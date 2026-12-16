@@ -715,7 +715,7 @@ ipcMain.handle("setup:chooseWow", async () => {
 ipcMain.handle("setup:installAddon", () => {
   if (!isWowDir(WOW_DIR)) return { ok: false, error: "Dossier du jeu inconnu." };
   const dst = path.join(WOW_DIR, "Interface", "AddOns", "BigiTools");
-  const keep = new Set(["Needs.lua", "Reminder.lua"].filter((f) => fs.existsSync(path.join(dst, f)))); // écrits par l'app : on garde ceux du jeu
+  const keep = new Set(["Needs.lua", "Reminder.lua", "ItemTips.lua"].filter((f) => fs.existsSync(path.join(dst, f)))); // écrits par l'app : on garde ceux du jeu
   fs.cpSync(path.join(ROOT, "addon", "BigiTools"), dst, { recursive: true, force: true, filter: (src) => !keep.has(path.basename(src)) });
   return { ok: true, version: tocVersion(path.join(dst, "BigiTools.toc")) };
 });

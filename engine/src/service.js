@@ -27,6 +27,7 @@ import * as LOGS from "./logs.js";
 import * as ACC from "./account.js";
 import * as QR from "./questrewards.js";
 import * as NEEDS from "./needs.js";
+import * as TIPS from "./itemtips.js";
 import * as RES from "./resume.js";
 import * as DM from "./dungeonmode.js";
 import * as GOAL from "./goal.js";
@@ -53,6 +54,7 @@ async function runNeeds() {
   if (needsBusy) return;
   needsBusy = true;
   try { await NEEDS.writeNeeds(); needsDone = true; } catch (e) { send({ event: "error", data: `radar : ${e.message || e}` }); }
+  try { await TIPS.writeItemTips(); } catch (e) { send({ event: "error", data: `infobulle : ${e.message || e}` }); }
   finally { needsBusy = false; }
 }
 // journaux du jeu (écrits à la fermeture du jeu) : lus en tâche de fond, puis MP et butin rangés par perso

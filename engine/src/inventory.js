@@ -58,7 +58,7 @@ export function accountHoldings() {
 }
 
 // raisons de garder un objet, propres à ce perso
-function keepReasons(d) {
+export function keepReasons(d) {
   const { G } = dbs();
   const reasons = new Map();
   const add = (id, r) => { if (!reasons.has(id)) reasons.set(id, r); };

@@ -51,6 +51,18 @@ function loadTSM() {
 }
 
 // marché TSM pour un nom de marché Auctionator (« PvP Horde ») ou une faction (« Horde »)
+// identifiants de tous les objets qui ont un prix connu sur ce marché (TSM serveur et région, Auctionator)
+export function pricedItemIds(market) {
+  const ids = new Set();
+  const t = loadTSM();
+  const rn = t && tsmRealm(market);
+  if (rn && t.realms[rn]) for (const set of Object.values(t.realms[rn].sets || {})) for (const id of set.rows?.keys?.() || []) ids.add(Number(id));
+  if (t?.region) for (const set of Object.values(t.region.sets || {})) for (const id of set.rows?.keys?.() || []) ids.add(Number(id));
+  const { P } = dbs();
+  for (const r of (market ? P.prepare("SELECT DISTINCT item_id FROM ah_latest WHERE ah = ?").all(market) : P.prepare("SELECT DISTINCT item_id FROM ah_latest").all())) ids.add(r.item_id);
+  return ids;
+}
+
 export function tsmRealm(hint) {
   const t = loadTSM();
   if (!t) return null;

@@ -980,6 +980,14 @@ SlashCmdList.BIGITOOLS = function(msg)
         print(("|cff9f7fffBigiTools|r radar de groupes : %s (%d donjon(s) utiles pour ce perso). /bigitools radar test pour voir une alerte."):format(db.noRadar and "désactivé" or "activé", BigiToolsRadar and BigiToolsRadar.Count() or 0))
         return
     end
+    if msg and msg:lower():find("infobulle") then
+        if BigiToolsTips then
+            if msg:lower():find("info") and msg:lower():find("infos") then print("|cff9f7fffBigiTools|r infobulle : " .. BigiToolsTips.Info()) return end
+            BigiToolsTips.Toggle()
+            print("|cff9f7fffBigiTools|r infobulle : " .. BigiToolsTips.Info())
+        end
+        return
+    end
     if msg and msg:lower():find("journ") then
         db.noLogs = msg:lower():find("off") and true or nil
         if db.noLogs then
