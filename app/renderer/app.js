@@ -1907,11 +1907,12 @@ async function showQuestOnMap(q) {
 // ================================================================= inventaire
 let invTab = "bags";
 $$("[data-inv]").forEach((b) => b.addEventListener("click", () => { invTab = b.dataset.inv; $$("[data-inv]").forEach((x) => x.classList.toggle("on", x === b)); renderInventory(); }));
+const INV_Q = new Map(); // objet -> qualité (rempli par la vue Sacs), pour les cases reçues en direct sans lien
 function containerHTML(title, bagLink, data) {
   const items = data?.items ? (Array.isArray(data.items) ? data.items : Object.values(data.items)) : [];
   const bySlot = Object.fromEntries(items.map((it) => [it.slot, it]));
   const cells = [];
-  for (let s = 1; s <= (data?.size || items.length); s++) cells.push(bySlot[s] ? slotHTML({ link: bySlot[s].link, count: bySlot[s].count }) : slotHTML({}));
+  for (let s = 1; s <= (data?.size || items.length); s++) cells.push(bySlot[s] ? slotHTML({ id: bySlot[s].id, link: bySlot[s].link, count: bySlot[s].count, quality: bySlot[s].link ? undefined : INV_Q.get(Number(bySlot[s].id)) }) : slotHTML({}));
   const bp = bagLink ? parseLink(bagLink) : null;
   return `<div class="bag"><div class="bt">${bp ? `<img src="${icon()}" data-icon="item:${bp.id}" style="width:20px;height:20px;border-radius:3px">` : ""}${esc(bp?.name || title)} <span class="muted small">${items.length}/${data?.size ?? "?"}</span></div><div class="grid">${cells.join("")}</div></div>`;
 }
@@ -1954,6 +1955,7 @@ async function renderInventory() {
   if (tok !== renderInventory.tok || tab !== invTab || key0 !== state.key) return;
   if (v.error) { body.innerHTML = `<div class="empty-note">${esc(v.error)}</div>`; return; }
   state.inv = v;
+  for (const r of v.rows || []) if (r.quality != null) INV_Q.set(Number(r.id), r.quality);
   const fresh = await priceFreshness();
   const rows = invFilter === "tout" ? v.rows : v.rows.filter((x) => x.verdict === invFilter);
   let main;
@@ -1961,7 +1963,7 @@ async function renderInventory() {
     const mail = Array.isArray(r.mail) ? r.mail : [];
     main = mail.length ? mail.map((m) => `<div class="found"><img src="wowicon://large/inv_letter_15" style="width:32px;height:32px;border-radius:3px">
       <div style="flex:1"><div class="gold">${esc(m.subject)}</div><div class="muted small">De ${esc(m.sender)} · <span class="${(m.daysLeft ?? 99) <= 3 ? "warn" : ""}">expire dans ${m.daysLeft ?? "?"} j</span>${m.money ? ` · ${moneyHTML(m.money)}` : ""}</div></div>
-      <div style="display:flex;gap:6px">${(m.items || []).map((it) => slotHTML({ link: it.link, count: it.count })).join("")}</div></div>`).join("") + (v.rows.length ? invTable(rows) : "")
+      <div style="display:flex;gap:6px">${(m.items || []).map((it) => slotHTML({ id: it.id, link: it.link, count: it.count })).join("")}</div></div>`).join("") + (v.rows.length ? invTable(rows) : "")
       : `<div class="empty-note">Courrier pas encore enregistré (ouvre ta boîte aux lettres en jeu).</div>`;
   } else if (invTab === "bank" && !r.bank) {
     main = `<div class="empty-note">Banque pas encore enregistrée : ouvre-la une fois en jeu.</div>`;
