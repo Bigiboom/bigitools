@@ -156,12 +156,18 @@ async function routeMode(question) {
 const pool = {}; // canal -> { proc, session, mode, busy, stderr, idleTimer }
 const send = (ch, data) => win?.webContents.send(ch, data);
 
+const WEB_DOMAINS = ["wowhead.com", "*.wowhead.com", "icy-veins.com", "*.icy-veins.com", "method.gg", "*.method.gg", "warcraft.wiki.gg",
+  "warcrafttavern.com", "*.warcrafttavern.com", "curseforge.com", "*.curseforge.com", "github.com", "*.github.com", "raw.githubusercontent.com",
+  "blizzard.com", "*.blizzard.com", "tradeskillmaster.com", "*.tradeskillmaster.com"];
 function claudeArgs(sessionId, mode) {
   const m = MODES[mode] || MODES.approfondi;
   const args = ["-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--include-partial-messages",
     "--setting-sources", "", "--disable-slash-commands",
     "--mcp-config", MCP_FILE, "--strict-mcp-config",
-    "--tools", "WebSearch,WebFetch", "--allowedTools", "mcp__bigitools__*,WebSearch,WebFetch",
+    // WebFetch limité aux sites de jeu : le Conseiller lit des textes écrits par d'autres joueurs (MP, courrier, pages web) ;
+    // une consigne cachée dedans ne doit pas pouvoir envoyer les données du joueur vers un site quelconque.
+    // En mode -p, une adresse hors liste est refusée sans question.
+    "--tools", "WebSearch,WebFetch", "--allowedTools", ["mcp__bigitools__*", "WebSearch", ...WEB_DOMAINS.map((d) => `WebFetch(domain:${d})`)].join(","),
     "--append-system-prompt-file", path.join(AGENT_DIR, "bigitools-prompt.md")];
   if (sessionId) args.push("--resume", sessionId);
   const model = m === MODES.approfondi ? settings.model || m.model : m.model; // le choix des Réglages ne vaut que pour Approfondi
