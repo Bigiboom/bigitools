@@ -635,7 +635,7 @@ let appUpdate = null; // dernier état envoyé à l'interface
 function sendUpdate(u) { appUpdate = u; send("app:update", u); }
 function startAppUpdates() {
   if (process.env.BIGITOOLS_USERDATA && !process.env.BIGITOOLS_UPDATE_TEST) return; // tests : pas de réseau ni d'installation, sauf test de mise à jour explicite
-  if (INSTALLED) {
+  if (INSTALLED && process.platform === "win32") { // Mac : pas de signature Apple, donc pas d'installation automatique ; notification plus bas
     let au;
     try { au = require("electron-updater").autoUpdater; } catch { return; }
     au.autoDownload = true; au.autoInstallOnAppQuit = !process.env.BIGITOOLS_UPDATE_TEST; // test : on télécharge, on n'installe jamais
@@ -659,7 +659,7 @@ function startAppUpdates() {
 }
 ipcMain.handle("app:update:get", () => appUpdate);
 ipcMain.handle("app:update:install", () => {
-  if (!INSTALLED || appUpdate?.state !== "ready") return false;
+  if (!INSTALLED || process.platform !== "win32" || appUpdate?.state !== "ready") return false;
   app.isQuitting = true;
   require("electron-updater").autoUpdater.quitAndInstall(true, true); // electron-updater 6 : (silencieux, relancer après) ; fermeture, installation, relance
   return true;

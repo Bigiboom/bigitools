@@ -83,29 +83,93 @@ function cleanHTML(html) {
 
 const tipEl = $("#tooltip");
 let tipFor = null;
-document.addEventListener("mouseover", async (e) => {
+// ---- mode tactile : écran tactile, iPad en second écran d'un Mac (Sidecar), stylet. Réglages : Automatique / Activé / Désactivé.
+// Au toucher, l'infobulle s'ouvre et reste épinglée avec ses actions ; appui long = clic droit ; cibles plus grandes ; carte au doigt.
+const TOUCH = { on: false, pin: null, lastLong: 0 };
+function applyTouch(pref) {
+  TOUCH.on = pref === "on" || ((pref || "auto") === "auto" && matchMedia("(any-pointer: coarse)").matches);
+  document.body.classList.toggle("touch", TOUCH.on);
+  if (!TOUCH.on) unpinTip();
+}
+G.settings.get().then((s) => applyTouch(s.touch)).catch(() => applyTouch("auto"));
+function unpinTip() { if (!TOUCH.pin) return; TOUCH.pin = null; tipFor = null; tipEl.classList.remove("show", "pinned"); }
+// position près de l'élément touché (pas de curseur à suivre)
+function placeTipAt(el) {
+  const r = el.getBoundingClientRect(), w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+  let x = r.right + 58, y = r.top;
+  if (x + w > innerWidth - 8) x = r.left - w - 10;
+  if (x < 58) { x = Math.max(58, Math.min(innerWidth - w - 8, r.left)); y = r.bottom + 8; }
+  if (y + h > innerHeight - 8) y = Math.max(8, (r.top - h - 8 > 8 ? r.top - h - 8 : innerHeight - h - 8));
+  tipEl.style.left = x + "px"; tipEl.style.top = Math.max(8, y) + "px";
+}
+function pinTip(el, html) {
+  TOUCH.pin = el;
+  tipEl.classList.add("pinned");
+  if (html != null) { tipFor = el; tipEl.innerHTML = html; tipEl.classList.add("show"); placeTipAt(el); return; }
+  fillTip(el, null);
+}
+document.addEventListener("mouseover", (e) => {
+  if (TOUCH.on || TOUCH.pin) return;
   const el = e.target.closest("[data-tt]");
-  if (!el) return;
+  if (el) fillTip(el, e);
+});
+// e : événement souris (infobulle qui suit le curseur), ou null (épinglée près de l'élément, avec ses actions)
+async function fillTip(el, e) {
   const [kind, id] = el.dataset.tt.split(":");
+  const place = () => (e ? placeTip(e) : placeTipAt(el));
   tipFor = el;
   tipEl.innerHTML = `<span class="muted">Chargement…</span>`;
-  placeTip(e);
+  place();
   tipEl.classList.add("show");
   const t = await getTooltip(kind, Number(id));
   if (tipFor !== el) return;
+  const web = WOWHEAD_KINDS.has(kind) && /^\d+$/.test(id);
   tipEl.innerHTML = (t ? `${t.icon ? `<img class="tt-icon" src="${icon(t.icon)}">` : ""}${cleanHTML(t.html)}` : `<span class="muted">Pas d'infobulle disponible.</span>`) +
     (kind === "item" ? `<div class="tt-price" id="tt-price"></div>` : "") +
-    (WOWHEAD_KINDS.has(kind) ? `<div class="tt-hint">Clic : ouvrir sur Wowhead${kind === "item" ? " · clic droit : comment l'obtenir" : ""}</div>` : "");
-  placeTip(e);
+    (e ? (WOWHEAD_KINDS.has(kind) ? `<div class="tt-hint">Clic : ouvrir sur Wowhead${kind === "item" ? " · clic droit : comment l'obtenir" : ""}</div>` : "")
+       : `<div class="tt-acts">${kind === "item" ? `<button class="btn small" data-tip-act="obtain">Comment l'obtenir</button>` : ""}${web ? `<button class="btn small ghost" data-tip-act="web">Wowhead</button>` : ""}<button class="btn small ghost" data-tip-act="close">Fermer</button></div>`);
+  place();
   if (kind === "item") {
     const m = await itemMarketCached(Number(id));
     const box = $("#tt-price");
     if (tipFor !== el || !box) return;
     box.innerHTML = marketLines(m);
     if (!box.innerHTML) box.remove();
-    placeTip(e);
+    place();
   }
+}
+// actions de l'infobulle épinglée
+tipEl.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-tip-act]"), el = TOUCH.pin;
+  if (!b || !el) return;
+  e.stopPropagation();
+  const [kind, id] = (el.dataset.tt || "").split(":");
+  unpinTip();
+  if (b.dataset.tipAct === "obtain") openObtain(Number(id));
+  else if (b.dataset.tipAct === "web") G.openExternal(`https://www.wowhead.com/forever/fr/${kind}=${id}`);
 });
+// toucher ailleurs ferme l'infobulle épinglée
+document.addEventListener("pointerdown", (e) => {
+  if (TOUCH.pin && !tipEl.contains(e.target) && !TOUCH.pin.contains(e.target)) unpinTip();
+}, true);
+// appui long (doigt, stylet, ou souris en mode tactile) = clic droit : « Comment l'obtenir » sur un objet, sinon le texte d'aide de l'élément
+let longP = null;
+document.addEventListener("pointerdown", (e) => {
+  clearTimeout(longP?.t); longP = null;
+  if (e.button !== 0 || (!TOUCH.on && e.pointerType === "mouse") || e.target.closest("#map-stage")) return;
+  const el = e.target.closest('[data-tt^="item:"], [title]');
+  if (!el) return;
+  longP = { x: e.clientX, y: e.clientY, el, t: setTimeout(() => {
+    if (Date.now() - TOUCH.lastLong < 1500) return; // le clic droit natif de l'appui long est déjà passé
+    TOUCH.lastLong = Date.now(); longP.fired = true;
+    if (el.matches('[data-tt^="item:"]')) { unpinTip(); openObtain(Number(el.dataset.tt.split(":")[1])); }
+    else if (el.title) pinTip(el, esc(el.title));
+  }, 550) };
+}, true);
+document.addEventListener("pointermove", (e) => { if (longP && Math.hypot(e.clientX - longP.x, e.clientY - longP.y) > 10) { clearTimeout(longP.t); longP = null; } }, true);
+for (const ev of ["pointerup", "pointercancel"]) document.addEventListener(ev, () => { if (longP && !longP.fired) { clearTimeout(longP.t); longP = null; } }, true);
+// le clic qui termine un appui long ne déclenche rien d'autre
+document.addEventListener("click", (e) => { if (longP?.fired) { e.preventDefault(); e.stopPropagation(); longP = null; } }, true);
 // prix et possessions d'un objet, pour les infobulles (cache d'une minute)
 const MARKET = new Map();
 async function itemMarketCached(id) {
@@ -134,12 +198,18 @@ document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-tt]");
   if (!el) return;
   const [kind, id] = el.dataset.tt.split(":");
+  if (TOUCH.on) { // au toucher : l'infobulle s'ouvre, épinglée, avec Wowhead et « Comment l'obtenir » (toucher encore = fermer)
+    e.preventDefault();
+    if (TOUCH.pin === el) unpinTip(); else pinTip(el);
+    return;
+  }
   if (!WOWHEAD_KINDS.has(kind) || !/^\d+$/.test(id)) return;
   e.preventDefault();
   G.openExternal(`https://www.wowhead.com/forever/fr/${kind}=${id}`);
 });
-document.addEventListener("mousemove", (e) => { if (tipFor) placeTip(e); });
+document.addEventListener("mousemove", (e) => { if (tipFor && !TOUCH.pin) placeTip(e); });
 document.addEventListener("mouseout", (e) => {
+  if (TOUCH.pin) return;
   const el = e.target.closest("[data-tt]");
   if (el && !el.contains(e.relatedTarget)) { tipFor = null; tipEl.classList.remove("show"); }
 });
@@ -1813,19 +1883,45 @@ function renderMapSideBase() {
   };
   stage.addEventListener("wheel", (e) => { if (MAPV.drawnZone) return; e.preventDefault(); zoomAt(e, Math.pow(1.0018, -e.deltaY)); }, { passive: false });
   stage.addEventListener("dblclick", (e) => { if (!MAPV.drawnZone && !e.target.closest(".mpin, .mpoi, .mpoi-n, .mhit")) zoomAt(e, 2); });
-  stage.addEventListener("mousedown", (e) => {
+  // doigts posés sur la carte : un = glisser, deux = pincer (zoom au milieu des doigts)
+  const fingers = new Map();
+  let pinch = null;
+  stage.addEventListener("pointerdown", (e) => {
     if (e.button !== 0 || MAPV.drawnZone) return;
+    if (e.pointerType !== "mouse") {
+      fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (fingers.size === 2) {
+        const [a, b] = [...fingers.values()];
+        pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1 }; drag = null; moved = true;
+        return;
+      }
+    }
     drag = { x: e.clientX, y: e.clientY, cx: MAPV.cx, cy: MAPV.cy }; moved = false;
     stage.classList.add("dragging");
   });
-  window.addEventListener("mousemove", (e) => {
+  window.addEventListener("pointermove", (e) => {
+    if (fingers.has(e.pointerId)) {
+      fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pinch && fingers.size === 2) {
+        const [a, b] = [...fingers.values()], d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+        zoomAt({ clientX: (a.x + b.x) / 2, clientY: (a.y + b.y) / 2 }, d / pinch.d);
+        pinch.d = d;
+        return;
+      }
+    }
     if (!drag) return;
     if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 3) moved = true;
     MAPV.cx = drag.cx - (e.clientX - drag.x) / MAPV.s; MAPV.cy = drag.cy - (e.clientY - drag.y) / MAPV.s;
     cancelAnimationFrame(MAPV.anim); MAPV.anim = null;
     mapRedraw();
   });
-  window.addEventListener("mouseup", () => {
+  const lift = (e) => {
+    fingers.delete(e.pointerId);
+    if (pinch && fingers.size < 2) { pinch = null; mapFocusTerrain(); }
+  };
+  window.addEventListener("pointercancel", (e) => { lift(e); drag = null; stage.classList.remove("dragging"); });
+  window.addEventListener("pointerup", (e) => {
+    lift(e);
     if (!drag) return;
     // (le centre peut sortir du premier tour du monde : les copies du monde le gèrent, rien à corriger)
     drag = null; stage.classList.remove("dragging");
@@ -2449,6 +2545,9 @@ async function renderSettings() {
     <div class="settings-row"><span class="gold">Modèle du mode Approfondi</span><select class="input" id="set-model">
       ${[["", "Par défaut (Opus)"], ["opus", "Opus : le plus fin"], ["sonnet", "Sonnet : plus rapide"], ["haiku", "Haiku : le plus rapide"]]
         .map(([v, l]) => `<option value="${v}" ${s.model === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+    <div class="settings-row"><span class="gold">Mode tactile</span><div><select class="input" id="set-touch">
+      ${[["auto", "Automatique (écran tactile détecté)"], ["on", "Activé (iPad en second écran, stylet)"], ["off", "Désactivé"]].map(([v, l]) => `<option value="${v}" ${(s.touch || "auto") === v ? "selected" : ""}>${l}</option>`).join("")}</select>
+      <div class="muted small" style="margin-top:4px">Toucher un objet ouvre son infobulle avec ses actions. Appui long = clic droit. Boutons plus grands, carte au doigt.</div></div></div>
     <div class="settings-row"><span class="gold">Mises à jour d'addons</span><div><label class="small"><input type="checkbox" id="set-auto" ${s.addonsAuto ? "checked" : ""}> Les installer automatiquement</label>
       <div class="small muted">Vérification sans IA au lancement puis toutes les 6 h. Jamais pour RXPGuides ni Wooty Portals (patch maison). Sauvegarde avant chaque remplacement. Il faut quand même un /reload en jeu.</div></div></div>
     <div class="settings-row"><span class="gold">Listes BiS</span><div class="small muted">Sources : fiche Method + guides Wowhead, ${bisSt.specs} spé(s)${bisSt.newest ? `, relevés ${ago(bisSt.newest)}` : ""}. Pas de mise à jour automatique : quand un guide change, demande à Claude de relire les listes.</div></div>
@@ -2470,6 +2569,7 @@ ${sndRow(cat, "done", "Sons quand la réponse est prête", "Joués quand BigiToo
   $("#set-setup").addEventListener("click", () => openSetup(true));
   sndBind();
   $("#set-auto").addEventListener("change", (e) => G.settings.set({ addonsAuto: e.target.checked }));
+  $("#set-touch").addEventListener("change", (e) => { G.settings.set({ touch: e.target.value }); applyTouch(e.target.value); });
   $("#set-ingest").addEventListener("click", async (e) => { e.target.disabled = true; await call("ingest", { force: true }); await loadChars(); await refreshStatus(); e.target.disabled = false; renderSettings(); });
   $("#set-game").addEventListener("click", async (e) => {
     e.target.disabled = true; $("#set-game-st").textContent = "Téléchargement et construction… (1 min environ)";
@@ -3384,7 +3484,9 @@ document.addEventListener("contextmenu", (e) => {
   const el = e.target.closest('[data-tt^="item:"]');
   if (!el) return;
   e.preventDefault();
-  tipFor = null; tipEl.classList.remove("show");
+  if (Date.now() - TOUCH.lastLong < 1500) return;
+  TOUCH.lastLong = Date.now();
+  unpinTip(); tipFor = null; tipEl.classList.remove("show");
   openObtain(Number(el.dataset.tt.split(":")[1]));
 });
 

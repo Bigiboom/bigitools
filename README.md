@@ -87,7 +87,7 @@ Un assistant de jeu qui connaît tes persos, Forever et ses patchs. Il passe par
 ## Il te faut
 
 - World of Warcraft: Forever installé.
-- Sur Windows, rien d'autre à installer : le moteur tourne avec le Node.js intégré à BigiTools. Sur Mac ou depuis le code : [Node.js](https://nodejs.org/) 22.13 ou plus récent.
+- Rien d'autre à installer avec l'installeur Windows ou le zip Mac : le moteur tourne avec le Node.js intégré à BigiTools. Depuis le code : [Node.js](https://nodejs.org/) 22.13 ou plus récent.
 - [Claude Code](https://claude.com/claude-code), connecté à ton compte Claude : ouvre un terminal, tape `claude` et suis la connexion. Un abonnement Claude est nécessaire pour le Conseiller.
 - Conseillé : les addons Questie (avec QuestieDB), Dungeon Journal, TomTom et Auctionator. Avec Dungeon Journal, la liste des quêtes de chaque donjon et raid est la sienne, plus complète. L'assistant de premier lancement installe Questie, QuestieDB et Dungeon Journal en un clic : sans eux, la base de quêtes est moins complète.
 - Conseillé pour l'hôtel des ventes : [TradeSkillMaster](https://tradeskillmaster.com/download), l'addon et son appli Windows (compte TSM gratuit). L'appli met à jour les prix de ton serveur toutes les heures, sans que tu passes à l'HV. L'assistant installe l'addon et ouvre la page de l'appli. Sans TSM, les prix viennent de tes scans Auctionator.
@@ -115,13 +115,21 @@ npm start
 
 ## Mac
 
-La version Mac n'a pas encore été testée sur un vrai Mac. Ce qui est prévu :
+Chaque version contient un zip Mac, construit par GitHub sur un Mac : `BigiTools-<version>-mac-arm64.zip` pour les Mac à puce M, `-mac-x64.zip` pour les Mac Intel.
 
+1. Télécharge le zip qui correspond à ton Mac, ouvre-le et glisse `BigiTools.app` dans Applications.
+2. L'app n'a pas de signature Apple (elle coûte 99 $ par an). macOS la bloque donc au premier lancement. Ouvre le Terminal et tape une seule fois :
+   ```
+   xattr -cr /Applications/BigiTools.app
+   ```
+3. Lance BigiTools. Pour la liaison en direct, macOS demandera l'autorisation « Enregistrement de l'écran ».
+
+Ce qui change par rapport à Windows :
+
+- Pas d'installation automatique des mises à jour : BigiTools te prévient quand une nouvelle version sort, tu remplaces l'app par la nouvelle.
 - Dossier du jeu cherché dans `/Applications/World of Warcraft/_forever_`, sinon l'assistant te le demande.
-- La liaison en direct lit la fenêtre du jeu : macOS demandera l'autorisation « Enregistrement de l'écran » pour BigiTools.
-- L'app n'est pas signée. Au premier lancement, fais clic droit puis Ouvrir. Si macOS dit qu'elle est endommagée : `xattr -cr BigiTools.app` dans un terminal.
-
-Si quelque chose casse sur Mac, ouvre une issue avec la capture du message.
+- La version Mac est construite et lancée sur un Mac de GitHub à chaque version, mais pas encore testée avec le jeu sur un vrai Mac. Si quelque chose casse, ouvre une issue avec la capture du message.
+- Un iPad en second écran (Sidecar) marche avec le mode tactile : Réglages, « Mode tactile », Activé.
 
 ## Liaison en direct
 

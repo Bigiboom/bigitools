@@ -1,0 +1,73 @@
+# Version Mac : construite par GitHub sur un Mac à chaque version publiée, puis jointe à la version (zip Apple Silicon et Intel).
+# Pas de certificat Apple payant : signature « ad hoc » (sans elle, les Mac à puce M refusent de lancer l'app).
+# Au premier lancement, macOS la bloque : une commande dans le Terminal la débloque (voir le README, section Mac).
+# Mise à jour sur Mac : notification seulement (l'installation automatique exige une signature Apple).
+name: Version Mac
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Version à construire (ex. v0.12.0)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  mac:
+    runs-on: macos-14
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Dépendances
+        run: npm install --no-audit --no-fund
+
+      - name: Icône 1024 px (exigée par macOS)
+        run: test -f app/build/icon-1024.png || sips -z 1024 1024 app/build/icon.png --out app/build/icon-1024.png
+
+      - name: Construire (Apple Silicon et Intel)
+        working-directory: app
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: >
+          npx electron-builder --mac zip --arm64 --x64 --publish never
+          -c.mac.identity=-
+          -c.mac.hardenedRuntime=false
+          -c.mac.icon=build/icon-1024.png
+          -c.mac.category=public.app-category.games
+          "-c.mac.artifactName=BigiTools-\${version}-mac-\${arch}.\${ext}"
+
+      - name: Vérifier la signature et le moteur
+        working-directory: app/dist-installer
+        run: |
+          APP="$(ls -d mac-arm64/BigiTools.app)"
+          codesign --verify --deep --strict "$APP" && echo "signature ad hoc valide"
+          test -d "$APP/Contents/Resources/payload/engine" && echo "moteur présent"
+          ELECTRON_RUN_AS_NODE=1 "$APP/Contents/MacOS/BigiTools" -e "require('node:sqlite'); console.log('moteur : Node', process.versions.node, 'et SQLite OK')"
+
+      - name: Lancement de l'app (20 s, profil vide)
+        working-directory: app/dist-installer
+        run: |
+          export BIGITOOLS_USERDATA="$RUNNER_TEMP/profil" BIGITOOLS_DATA="$RUNNER_TEMP/donnees"
+          mkdir -p "$BIGITOOLS_USERDATA" "$BIGITOOLS_DATA"
+          "mac-arm64/BigiTools.app/Contents/MacOS/BigiTools" > "$RUNNER_TEMP/app.log" 2>&1 &
+          PID=$!
+          sleep 20
+          if kill -0 $PID 2>/dev/null; then echo "l'app tourne toujours après 20 s"; kill $PID; else echo "l'app s'est arrêtée :"; cat "$RUNNER_TEMP/app.log"; exit 1; fi
+          tail -20 "$RUNNER_TEMP/app.log" || true
+
+      - name: Joindre à la version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" app/dist-installer/BigiTools-*-mac-*.zip --clobber

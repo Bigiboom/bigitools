@@ -1,5 +1,10 @@
 # Journal des changements
 
+## 0.12.1 (16 décembre 2026)
+
+- Version Mac : un zip pour les Mac à puce M et un pour les Mac Intel, construits par GitHub sur un Mac à chaque version. Pas de signature Apple : une commande dans le Terminal au premier lancement (voir le README). Sur Mac, les mises à jour sont annoncées, pas installées toutes seules.
+- Mode tactile (Réglages) : toucher un objet ouvre son infobulle avec « Comment l'obtenir » et Wowhead, appui long = clic droit, boutons plus grands, carte au doigt (glisser, pincer). Automatique sur écran tactile ; à activer pour un iPad en second écran d'un Mac.
+
 ## 0.12.0 (16 décembre 2026)
 
 - Sacs et quêtes en direct : un objet déplacé, utilisé, vendu ou ramassé, une quête qui avance s'affichent dans BigiTools en 2 à 3 secondes, sans /reload. Fiable même quand des images se perdent.

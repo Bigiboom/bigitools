@@ -1039,3 +1039,20 @@ nav.tabs button.active { background: var(--s3); color: var(--text); box-shadow: 
 /* console Addons : titre et bouton « Nouvelle conversation » sur une ligne */
 .addon-console-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px 0 14px; }
 .addon-console-h .btn { text-transform: none; letter-spacing: 0; font-size: 11px; }
+
+/* ---- mode tactile (Réglages) : cibles d'au moins 40 px, infobulle épinglée avec actions, carte au doigt */
+#map-stage { touch-action: none; }
+#tooltip.pinned { pointer-events: auto; box-shadow: 0 0 0 1px var(--gold), 0 8px 30px rgba(0, 0, 0, .6); }
+#tooltip .tt-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, .1); font-family: var(--font-ui); }
+body.touch .btn { min-height: 40px; padding: 9px 18px; font-size: 14px; }
+body.touch .btn.small { min-height: 36px; padding: 7px 13px; font-size: 13px; }
+body.touch .btn.small[data-gps-x] { min-height: 28px; line-height: 26px; padding: 0 10px; font-size: 12px; }
+body.touch .input, body.touch select { min-height: 40px; font-size: 15px; }
+body.touch input[type="checkbox"], body.touch input[type="radio"] { width: 20px; height: 20px; }
+body.touch nav.tabs button { min-height: 46px; padding: 9px 12px; font-size: 14.5px; }
+body.touch #titlebar .wbtn { min-width: 46px; }
+body.touch .conv-item, body.touch .qitem, body.touch .contact, body.touch .sess-row, body.touch .ms-res, body.touch .mf-row, body.touch .deal, body.touch .wline, body.touch .alt { padding-top: 11px; padding-bottom: 11px; }
+body.touch .suggests button { padding: 11px 15px; font-size: 14px; }
+body.touch .inv-t td { padding-top: 9px; padding-bottom: 9px; }
+body.touch ::-webkit-scrollbar { width: 16px; height: 16px; }
+body.touch .slot:hover, body.touch .btn:hover { filter: none; }
