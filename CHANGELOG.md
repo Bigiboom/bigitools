@@ -1,5 +1,10 @@
 # Journal des changements
 
+## 0.12.5 (17 décembre 2026)
+
+- Cartes de donjon : la carte s'ouvre bien toute seule en entrant dans un donjon ou un raid. Dans certaines instances, le jeu donne la carte de la zone dehors (sans position) ; l'addon envoie maintenant toujours l'instance.
+- Addon en jeu 0.13.3.
+
 ## 0.12.4 (17 décembre 2026)
 
 - Cartes de donjon dans l'onglet Carte (menu « Donjons… ») : 38 donjons et raids, étage par étage, boss numérotés, flèches pour passer d'un étage à l'autre, liste des boss à droite. En instance, la carte du donjon s'ouvre toute seule. Les cartes viennent de l'addon Dungeon Journal installé chez toi (le jeu n'en a pas) ; pour les donjons classiques, l'image vient du jeu lui-même. Le jeu ne donne pas ta position dans un donjon.

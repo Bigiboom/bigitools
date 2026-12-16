@@ -388,10 +388,12 @@ local function Encode()
     local f = R(GetPlayerFacing)
     local _, _, classID = R(UnitClass, "player")
     local qid, done = TrackedQuest()
-    -- dans une instance, le jeu ne donne pas de carte : on envoie l'identifiant de l'instance (GetInstanceInfo), décalé de 60 000
-    if (not mapID or mapID == 0) and R(IsInInstance) then
+    -- dans une instance, le jeu ne donne pas de position (et parfois la carte de la zone dehors, sans position) :
+    -- en donjon ou en raid, on envoie toujours l'identifiant de l'instance (GetInstanceInfo), décalé de 60 000
+    local inInst, instType = R(IsInInstance)
+    if inInst and (instType == "party" or instType == "raid" or not mapID or mapID == 0) then
         local instID = select(8, R(GetInstanceInfo))
-        if type(instID) == "number" and instID > 0 and instID < 5000 then mapID = 60000 + instID end
+        if type(instID) == "number" and instID > 0 and instID < 5000 then mapID = 60000 + instID x, y = nil, nil end
     end
     put(mapID or 0, 16)
     put(x and math.floor(x * 1000 + 0.5) or 1023, 10)
