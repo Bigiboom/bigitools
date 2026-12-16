@@ -4,6 +4,7 @@
 // - Le plus rapide est trouvé par un plus court chemin (Dijkstra) en secondes estimées.
 // - Positions en coordonnées du monde du jeu (x vers le nord, y vers l'ouest), par continent (0 Royaumes de l'Est, 1 Kalimdor).
 import { dbs } from "./knowledge.js";
+import { questObjectives } from "./lua.js";
 import { gatherPoints } from "./gather.js";
 import fs from "node:fs";
 import path from "node:path";
@@ -11,7 +12,6 @@ import { DATA_DIR } from "./paths.js";
 // startedBy / finishedBy : tableau [pnj, objets, objets du sac], ou table Lua clairsemée ({"3": [...]})
 const byQ = (v) => (Array.isArray(v) ? [v[0] || [], v[1] || []] : v && typeof v === "object" ? [v[1] || v["1"] || [], v[2] || v["2"] || []] : [[], []]);
 
-const objQ = (v) => (Array.isArray(v) ? v : v && typeof v === "object" ? [v[1] || v["1"], v[2] || v["2"], v[3] || v["3"]] : []);
 const jparse = (s) => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
 const HORDE_RACES = new Set(["Orc", "Scourge", "Tauren", "Troll", "Goblin", "BloodElf"]);
 
@@ -199,7 +199,7 @@ export function questPlan(charKey, questID) {
   const [sNpc, sObj] = byQ(qd.startedBy);
   for (const id of sNpc || []) take.push(...pts(npcPoints(id).slice(0, 2), "prendre", named("npc", id), id));
   for (const id of sObj || []) take.push(...pts(objPoints(id).slice(0, 2), "prendre", named("object", id)));
-  const [creatures, objects, items] = objQ(qd.objectives);
+  const [creatures, objects, items] = questObjectives(qd.objectives);
   for (const [id] of (creatures || []).filter(Array.isArray)) doit.push(...pts(npcPoints(id).slice(0, 40), "faire", named("npc", id)));
   for (const [id] of (objects || []).filter(Array.isArray)) doit.push(...pts(objPoints(id).slice(0, 40), "faire", named("object", id)));
   for (const [id] of (items || []).filter(Array.isArray)) {

@@ -7,6 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import { spawn } from "node:child_process";
+import { DatabaseSync } from "node:sqlite";
 import { DATA_DIR, WOW_DIR, GAME_DB, ROOT } from "./paths.js";
 import { downloadSources, buildGameDB, GAMEDATA_SCHEMA } from "./gamedata.js";
 import { closeGameDB } from "./knowledge.js";
@@ -43,6 +44,10 @@ export function swapPendingGameDB() {
   const tmp = GAME_DB + ".tmp";
   try {
     if (!fs.existsSync(tmp) || fs.statSync(tmp).size < 1e6) return false;
+    // construction interrompue (app fermée en cours) : journal orphelin ou base incomplète -> on jette le .tmp
+    let ok = !fs.existsSync(tmp + "-journal");
+    if (ok) { try { const t = new DatabaseSync(tmp, { readOnly: true }); ok = !!t.prepare("SELECT value FROM meta WHERE key = 'built_at'").get(); t.close(); } catch { ok = false; } }
+    if (!ok) { for (const f of [tmp, tmp + "-journal"]) try { fs.unlinkSync(f); } catch {} return false; }
     closeGameDB();
     if (fs.existsSync(GAME_DB)) fs.unlinkSync(GAME_DB);
     fs.renameSync(tmp, GAME_DB);
@@ -56,14 +61,16 @@ export async function checkGameData({ force = false, log } = {}) {
   if (!prev) { st.sources = sig; save(st); return { changed: false, first: true, sig }; } // première fois : la base actuelle sert de référence
   if (!force && prev.client === sig.client && prev.questiedb === sig.questiedb && prev.schema === sig.schema) return { changed: false, sig };
   log?.(`[maj] données du jeu : client ${prev.client} -> ${sig.client}, QuestieDB ${prev.questiedb} -> ${sig.questiedb}, schéma ${prev.schema ?? 1} -> ${sig.schema}`);
-  try { await downloadSources(null); } catch (e) { log?.(`[maj] téléchargement des tables impossible (${e.message}) : on reconstruit avec les fichiers déjà là`); }
+  let downloaded = true;
+  try { await downloadSources(null); } catch (e) { downloaded = false; log?.(`[maj] téléchargement des tables impossible (${e.message}) : on reconstruit avec les fichiers déjà là, nouvel essai au prochain contrôle`); }
   closeGameDB();
   let installed = true;
   try { buildGameDB(null); } catch (e) {
     if (e.code !== "EBUSY" && e.code !== "EPERM") throw e;
     installed = false; // base occupée (un chat est ouvert) : la nouvelle attend en .tmp, installée au prochain démarrage du service
   }
-  st.sources = sig; st.gameDataAt = Date.now(); save(st);
+  if (downloaded) st.sources = sig; // sinon on retentera (tables neuves pas encore là)
+  st.gameDataAt = Date.now(); save(st);
   return { changed: true, installed, sig, prev };
 }
 

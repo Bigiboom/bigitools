@@ -28,7 +28,7 @@ export function accountDashboard() {
     const rested = restedNow(d, now);
     const mailAt = d.ts?.mail || null;
     const mails = (Array.isArray(d.mail) ? d.mail : []).map((m) => ({ ...m, daysNow: m.daysLeft != null && mailAt ? m.daysLeft - (now - mailAt) / 86400 : m.daysLeft }));
-    const soon = mails.filter((m) => (m.items?.length || m.money) && m.daysNow != null).sort((a, b) => a.daysNow - b.daysNow)[0] || null;
+    const soon = mails.filter((m) => (m.items?.length || m.money) && m.daysNow != null && m.daysNow > 0).sort((a, b) => a.daysNow - b.daysNow)[0] || null;
     const bags = Object.entries(d.bags || {}).filter(([k]) => Number(k) !== -2).reduce((s, [, b]) => ({ size: s.size + (b?.size || 0), used: s.used + Object.values(b?.items || {}).length }), { size: 0, used: 0 });
     const dura = Object.values(d.durability || {}).filter((x) => Array.isArray(x) && x[1]).map((x) => x[0] / x[1]);
     const minDura = dura.length ? Math.round(Math.min(...dura) * 100) : null;

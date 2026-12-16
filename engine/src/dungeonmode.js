@@ -11,6 +11,7 @@ import { evalAccess, charData } from "./acces.js";
 import { bisForChar } from "./bis.js";
 import path from "node:path";
 import { RAW_DIR } from "./paths.js";
+import { questObjectives } from "./lua.js";
 
 const DATA = JSON.parse(fs.readFileSync(new URL("../data/acces.json", import.meta.url), "utf8"));
 const jparse = (s) => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
@@ -78,7 +79,7 @@ export async function dungeonMode(charKey, nameEn) {
   const questItems = new Map();
   for (const q of d.quests || []) {
     const qd = jparse(G.prepare("SELECT data FROM quest WHERE id = ?").get(q.id)?.data);
-    for (const it of qd?.objectives?.[3] || qd?.objectives?.["3"] || []) if (Array.isArray(it) && it[0]) questItems.set(it[0], q.title);
+    for (const it of questObjectives(qd?.objectives)[2]) if (Array.isArray(it) && it[0]) questItems.set(it[0], q.title);
   }
   // BiS (pré-raid et raid) : id -> case
   const bis = new Map();

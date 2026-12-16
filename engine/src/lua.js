@@ -228,6 +228,13 @@ export function extractAssignment(src, lhs) {
   return r.readValue();
 }
 
+// Objectifs d'une quête Questie : [créatures, objets au sol, objets, réputation].
+// La base les a sous deux formes : tableau (index 0..3) ou objet à clés « 1 »..« 4 » (table Lua à trous) ; listes internes idem.
+export function questObjectives(v) {
+  const at = (i) => (Array.isArray(v) ? v[i] : v && typeof v === "object" ? v[i + 1] ?? v[String(i + 1)] : null);
+  return [asList(at(0)), asList(at(1)), asList(at(2)), at(3) ?? null];
+}
+
 // Petit utilitaire : tableau JS ou objet indexé 1..n -> tableau
 export function asList(v) {
   if (Array.isArray(v)) return v;

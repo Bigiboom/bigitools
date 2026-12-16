@@ -393,8 +393,9 @@ export function whisperContacts({ charKey } = {}) {
 export function sql(which, query) {
   if (!/^\s*(select|with)\b/i.test(query)) throw new Error("Lecture seule : SELECT ou WITH uniquement.");
   const db = which === "perso" ? (sql.ro ||= openPlayerDBReadOnly()) : dbs().G;
-  const rows = db.prepare(query).all();
-  return { rows: rows.slice(0, 200), truncated: rows.length > 200 };
+  const rows = [];
+  for (const r of db.prepare(query).iterate()) { if (rows.length === 200) return { rows, truncated: true }; rows.push(r); }
+  return { rows, truncated: false };
 }
 
 // ------------------------------------------------------------------ screens : faits calculés sans IA

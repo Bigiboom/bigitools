@@ -181,8 +181,8 @@ export async function ingestLogs({ log } = {}) {
       const fd = fs.openSync(CHAT, "r");
       const buf = Buffer.alloc(st.size - offset);
       fs.readSync(fd, buf, 0, buf.length, offset); fs.closeSync(fd);
-      const text = buf.toString("utf8");
-      const cut = text.lastIndexOf("\n") + 1; // on ne garde que les lignes complètes
+      const cutB = buf.lastIndexOf(0x0a) + 1; // on ne garde que les lignes complètes (coupé en octets, pas en caractères)
+      const text = buf.subarray(0, cutB).toString("utf8"), cut = text.length;
       const parsed = parseChat(text.slice(0, cut), new Date(st.mtimeMs).getFullYear());
       const wim = P.prepare("SELECT 1 FROM whisper WHERE contact LIKE ? AND msg = ? AND abs(t - ?) <= 3 LIMIT 1");
       const insW = P.prepare("INSERT OR IGNORE INTO whisper (realm, character, contact, t, inbound, sender, msg, char_key) VALUES (?, ?, ?, ?, ?, ?, ?, NULL)");
@@ -196,7 +196,7 @@ export async function ingestLogs({ log } = {}) {
           whispers += Number(insW.run("journal", "", w.contact, t, w.inbound, w.inbound ? w.contact : "moi", w.msg).changes);
         }
         for (const l of parsed.loot) loot += Number(insL.run(null, Math.floor(l.t / 1000), itemByName.get(l.name)?.id ?? null, l.name, l.count).changes);
-        setSeen.run("WoWChatLog.txt", Math.round(st.mtimeMs), st.size, offset + Buffer.byteLength(text.slice(0, cut)));
+        setSeen.run("WoWChatLog.txt", Math.round(st.mtimeMs), st.size, offset + cutB);
       });
     }
   }

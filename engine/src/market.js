@@ -164,15 +164,17 @@ export function itemCard(id, { key } = {}) {
 // avec un prix de mise en vente prudent : 1 pc sous l'enchère la moins chère si elle est proche de la valeur habituelle ;
 // sinon (quelqu'un brade), la valeur habituelle, en conseillant d'attendre que les bradeurs soient partis.
 export function stockToSell() {
-  const rows = new Map();
+  const rows = new Map(), keepIds = new Set();
   let pnj = 0, pnjCount = 0;
   for (const c of dbs().P.prepare("SELECT key FROM character").all()) {
     let v;
     try { v = inventoryView(c.key, "all"); } catch { continue; }
+    const fac = jparse(dbs().P.prepare("SELECT data FROM character WHERE key = ?").get(c.key)?.data)?.faction;
     for (const r of v.rows) {
+      if (r.verdict === "garder") { keepIds.add(r.id); continue; }
       if (r.verdict === "pnj") { pnj += r.vendorTotal; pnjCount += r.count; continue; }
       if (r.verdict !== "hv") continue;
-      const e = rows.get(r.id) || { id: r.id, name: r.name, quality: r.quality, count: 0, where: [], ah: r.ah, perDay: r.soldPerDay, saleRate: r.saleRate, vendor: r.vendor };
+      const e = rows.get(r.id) || { id: r.id, name: r.name, quality: r.quality, count: 0, where: [], ah: r.ah, perDay: r.soldPerDay, saleRate: r.saleRate, vendor: r.vendor, market: fac ? `PvP ${fac}` : undefined };
       e.count += r.count;
       e.where.push({ char: c.key, count: r.count, places: r.places });
       rows.set(r.id, e);
@@ -180,7 +182,8 @@ export function stockToSell() {
   }
   const out = [];
   for (const e of rows.values()) {
-    const p = itemPrice(e.id, {});
+    if (keepIds.has(e.id)) continue; // un autre perso du compte en a besoin (quête, recette, accès)
+    const p = itemPrice(e.id, { market: e.market });
     const market = p.tsm?.market || p.tsm?.recent || p.ah?.value || 0;
     const min = p.tsm?.min || null;
     let price, note;

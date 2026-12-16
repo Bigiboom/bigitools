@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import { dbs, parseLink, resolveChar, currentProfessions } from "./knowledge.js";
 import { itemPrice } from "./prices.js";
+import { questObjectives } from "./lua.js";
 import { recipesData } from "./professions.js";
 
 const jparse = (s) => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
@@ -65,7 +66,7 @@ function keepReasons(d) {
   for (const q of d.quests || []) {
     const row = q.id && G.prepare("SELECT data FROM quest WHERE id = ?").get(q.id);
     const qd = jparse(row?.data);
-    const items = qd?.objectives?.[3] || qd?.objectives?.["3"] || [];
+    const items = questObjectives(qd?.objectives)[2];
     for (const it of items) if (Array.isArray(it) && it[0]) add(it[0], `objectif de la quête « ${q.title} »`);
     for (const id of qd?.requiredSourceItems || []) add(id, `nécessaire à la quête « ${q.title} »`);
   }

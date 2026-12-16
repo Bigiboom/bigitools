@@ -53,7 +53,7 @@ export function openPlayerDB() {
   db.exec(PLAYER_SCHEMA);
   // migrations : colonnes ajoutées après coup (une base plus ancienne les reçoit ici)
   const cols = (t) => db.prepare(`PRAGMA table_info(${t})`).all().map((c) => c.name);
-  if (!cols("whisper").includes("char_key")) db.exec("ALTER TABLE whisper ADD COLUMN char_key TEXT");
+  if (!cols("whisper").includes("char_key")) { try { db.exec("ALTER TABLE whisper ADD COLUMN char_key TEXT"); } catch (e) { if (!/duplicate column/i.test(e.message)) throw e; } }
   db.exec("CREATE INDEX IF NOT EXISTS whisper_char ON whisper (char_key, contact, t)");
   return db;
 }

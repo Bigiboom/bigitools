@@ -107,10 +107,10 @@ document.addEventListener("mouseover", async (e) => {
 // prix et possessions d'un objet, pour les infobulles (cache d'une minute)
 const MARKET = new Map();
 async function itemMarketCached(id) {
-  const c = MARKET.get(id);
+  const k = `${state.key}:${id}`, c = MARKET.get(k);
   if (c && Date.now() - c.t < 60000) return c.v;
   const v = await call("itemMarket", { id, key: state.key }).catch(() => null);
-  MARKET.set(id, { t: Date.now(), v });
+  if (v) { if (MARKET.size > 2000) MARKET.clear(); MARKET.set(k, { t: Date.now(), v }); }
   return v;
 }
 function marketLines(m) {
@@ -525,6 +525,8 @@ G.chat.onTool(({ name, input, phase }) => {
   // installer ou retirer un addon : jamais sans un clic du joueur (le Conseiller ne fait que demander)
   if (phase === "input" && input && /(^|__)addon_installer$/.test(name) && input.ref) addonConfirm("install", input);
   if (phase === "input" && input && /(^|__)addon_desinstaller$/.test(name) && input.cle) addonConfirm("uninstall", input);
+  if (phase === "input" && input && /(^|__)addon_mettre_a_jour$/.test(name) && input.cle) addonConfirm("update", input);
+  if (phase === "input" && /(^|__)addons_tout_mettre_a_jour$/.test(name)) addonConfirm("updateAll", input || {});
   if (phase === "input" && input && /(^|__)recolte$/.test(name) && !/d[ée]pe/i.test(input.metier || "")) openChatMap({ noeuds: { metier: input.metier, noeud: input.noeud, zone: input.zone } });
   const tools = streaming.msg.tools;
   if (phase === "start") { tools.push({ name }); streaming.msg.textAfterTool = false; }
@@ -1930,7 +1932,9 @@ async function renderInventory() {
   $("#inv-viewsw").style.display = invTab === "bags" || invTab === "bank" ? "" : "none";
   if (invTab === "all") return renderAccountInv();
   if (!body.firstChild || body.querySelector(".empty-note")) body.innerHTML = `<div class="loading">Calcul des prix…</div>`;
+  const tab = invTab, key0 = state.key, tok = renderInventory.tok = (renderInventory.tok || 0) + 1;
   const v = await call("inventoryView", { key: state.key, where: invTab }).catch((e) => ({ error: e.message }));
+  if (tok !== renderInventory.tok || tab !== invTab || key0 !== state.key) return;
   if (v.error) { body.innerHTML = `<div class="empty-note">${esc(v.error)}</div>`; return; }
   state.inv = v;
   const fresh = await priceFreshness();
@@ -2008,7 +2012,8 @@ async function renderAccountInv() {
   const go = async () => {
     const q = $("#inv-q").value.trim();
     if (q.length < 2) { $("#inv-found").innerHTML = ""; return; }
-    const res = await call("findItem", { query: q });
+    const res = await call("findItem", { query: q }).catch((e) => ({ error: e.message }));
+    if (res.error || !res.hits) { $("#inv-found").innerHTML = `<div class="empty-note">${esc(res.error || "Recherche impossible.")}</div>`; return; }
     $("#inv-found").innerHTML = `<div class="muted small" style="margin-bottom:8px">${res.total} au total</div>` + res.hits.map((h) => `<div class="found">${slotHTML({ id: h.id, count: h.count })}
         <div style="flex:1"><div>${esc(h.name)}</div><div class="muted small">${esc(charLabel(h.character))} · ${esc(h.place)}</div></div><div class="gold">×${h.count}</div></div>`).join("");
     hydrateIcons($("#inv-found"));
@@ -2020,11 +2025,13 @@ const note = (ts) => `<div class="muted small" style="margin-top:8px">Enregistr�
 // ================================================================= HV
 // Cinq vues : fiche d'un objet, bonnes affaires, revente au PNJ, rentabilité de mes recettes, recettes à apprendre.
 let acSel = -1, acItems = [];
-const AHV = { mode: localStorage.getItem("bt.ahMode") || "deals", item: null, cache: {}, sort: { k: "score", dir: -1 } };
+const AHV = { mode: localStorage.getItem("bt.ahMode") || "deals", item: null, cache: {}, sort: { k: "score", dir: -1 }, tok: 0 };
 $$("#ah-mode button").forEach((b) => b.addEventListener("click", () => { AHV.mode = b.dataset.ahm; localStorage.setItem("bt.ahMode", AHV.mode); AHV.sort = { k: "score", dir: -1 }; renderAH(); }));
 async function renderAH() {
+  const tok = ++AHV.tok;
   $$("#ah-mode button").forEach((b) => b.classList.toggle("on", b.dataset.ahm === AHV.mode));
   $("#ah-fresh").innerHTML = await priceFreshness();
+  if (tok !== AHV.tok) return;
   const box = $("#ah-body");
   if (AHV.mode === "item") { if (AHV.item) showPrice(AHV.item); else box.innerHTML = `<div class="empty-note">Cherche un objet pour voir tous ses prix : TSM (ton serveur et la région), ton historique Auctionator, le PNJ, qui le possède, ce qu'il sert à fabriquer.</div>`; return; }
   const key = `${AHV.mode}:${state.key}`;
@@ -2033,13 +2040,15 @@ async function renderAH() {
     const v = AHV.mode === "deals" || AHV.mode === "vendor" ? await call("marketOpps", { key: state.key, kind: AHV.mode }).catch((e) => ({ error: e.message }))
       : AHV.mode === "stock" ? await call("stockToSell").catch((e) => ({ error: e.message }))
       : await call("marketCrafts", { key: state.key, mode: AHV.mode }).catch((e) => ({ error: e.message }));
-    AHV.cache[key] = { t: Date.now(), v };
+    if (!v.error) AHV.cache[key] = { t: Date.now(), v };
+    if (tok !== AHV.tok) return;
+    if (v.error) { box.innerHTML = `<div class="empty-note">${esc(v.error)}</div>`; return; }
   }
   const v = AHV.cache[key].v;
   if (v.error) { box.innerHTML = `<div class="empty-note">${esc(v.error)}</div>`; return; }
   box.innerHTML = AHV.mode === "deals" || AHV.mode === "vendor" ? oppTable(v) : AHV.mode === "stock" ? stockTable(v) : craftTable(v);
   $$("[data-ahs]", box).forEach((th) => th.addEventListener("click", () => { const k = th.dataset.ahs; AHV.sort = { k, dir: AHV.sort.k === k ? -AHV.sort.dir : k === "name" ? 1 : -1 }; renderAH(); }));
-  $$("[data-open-item]", box).forEach((el) => el.addEventListener("click", (e) => { if (e.target.closest("[data-tt]") && e.ctrlKey) return; AHV.mode = "item"; AHV.item = Number(el.dataset.openItem); renderAH(); }));
+  $$("[data-open-item]", box).forEach((el) => el.addEventListener("click", (e) => { if (e.target.closest("[data-tt]") && e.ctrlKey) return; e.stopPropagation(); AHV.mode = "item"; AHV.item = Number(el.dataset.openItem); renderAH(); }));
   hydrateIcons(box);
 }
 const itemCell = (id, name, quality) => `<span class="wowlink itemlink inv-name" data-tt="item:${id}" data-kind="item" data-id="${id}"><img src="${icon()}" data-icon="item:${id}"><span class="q${quality ?? 1}">${esc(name || "#" + id)}</span></span>`;
@@ -2124,7 +2133,7 @@ async function showPrice(id) {
   AHV.item = id;
   const box = $("#ah-body");
   const [c, t] = await Promise.all([call("itemCard", { id, key: state.key }).catch((e) => ({ error: e.message })), getTooltip("item", id)]);
-  if (AHV.item !== id) return;
+  if (AHV.item !== id || AHV.mode !== "item") return;
   if (c.error) { box.innerHTML = `<div class="empty-note">${esc(c.error)}</div>`; return; }
   const kpi = (label, v, sub = "") => `<div class="kpi"><div class="label">${label}</div><div class="v">${v}</div>${sub ? `<div class="muted small">${sub}</div>` : ""}</div>`;
   const tsm = c.tsm, reg = c.region, hist = c.history;
@@ -3053,13 +3062,19 @@ async function openSetup(force) {
   renderSetup();
 }
 $("#setup-ok").addEventListener("click", async () => { await G.setup.done(); $("#setup").hidden = true; loadChars?.(); });
-$("#setup-all").addEventListener("click", async () => {
+$("#setup-all").addEventListener("click", async (ev) => {
+  const btn = ev.currentTarget;
+  if (btn.disabled) return;
+  btn.disabled = true;
+  try { await setupAll(); } finally { btn.disabled = false; }
+});
+async function setupAll() {
   for (const k of ["addon", "questie", "journal", "assets", "db"]) { // Questie avant la base : elle en dépend ; TSM demande une appli et un compte : bouton à part
     const st = SETUP_STEPS.find((x) => x.key === k);
     if (!setupState || st.ok(setupState) || (st.need && !st.need(setupState))) continue;
     await setupRun(k, $(`[data-setup="${k}"]`));
   }
-});
+}
 window.__openSetup = openSetup; // diagnostic (tests)
 setTimeout(() => openSetup(false), 1500);
 
@@ -3067,18 +3082,25 @@ setTimeout(() => openSetup(false), 1500);
 function addonConfirm(kind, input) {
   const el = document.createElement("div");
   el.className = "frame toast confirm";
-  const what = kind === "install"
+  const LABEL = { install: "Installer", uninstall: "Retirer", update: "Mettre à jour", updateAll: "Tout mettre à jour" };
+  const DONE = { install: "Installé", uninstall: "Retiré", update: "Mis à jour", updateAll: "Mises à jour faites" };
+  const what = kind === "update" ? `Mettre à jour l'addon <b>${esc(input.cle)}</b> ?<div class="muted small">Demandé par le Conseiller. L'ancienne version est sauvegardée.</div>`
+    : kind === "updateAll" ? `Mettre à jour tous les addons qui en ont besoin ?<div class="muted small">Demandé par le Conseiller. Sauf addons protégés et patchs maison ; anciennes versions sauvegardées.</div>`
+    : kind === "install"
     ? `Installer l'addon <b>${esc(input.ref)}</b>${input.fichier_id ? ` (fichier ${esc(input.fichier_id)})` : ""} ?<div class="muted small">Source demandée par le Conseiller. Vérifie que c'est bien l'addon voulu : les anciens dossiers sont sauvegardés.</div>`
     : `Retirer l'addon <b>${esc(input.cle)}</b> ?<div class="muted small">Ses dossiers sont déplacés dans la sauvegarde du jour (Documents), rien n'est effacé.</div>`;
-  el.innerHTML = `${what}<div class="confirm-btns"><button class="btn small" data-ok>${kind === "install" ? "Installer" : "Retirer"}</button><button class="btn small ghost" data-no>Annuler</button></div>`;
+  el.innerHTML = `${what}<div class="confirm-btns"><button class="btn small" data-ok>${LABEL[kind]}</button><button class="btn small ghost" data-no>Annuler</button></div>`;
   $("#toasts").appendChild(el);
   el.querySelector("[data-no]").addEventListener("click", () => el.remove());
   el.querySelector("[data-ok]").addEventListener("click", async () => {
     el.querySelector(".confirm-btns").innerHTML = `<span class="muted small">En cours…</span>`;
     try {
-      const r = kind === "install" ? await call("addonInstall", { ref: input.ref, fileId: input.fichier_id || undefined }) : await call("addonUninstall", { key: input.cle });
+      const r = kind === "install" ? await call("addonInstall", { ref: input.ref, fileId: input.fichier_id || undefined })
+        : kind === "update" ? await call("addonUpdate", { key: input.cle })
+        : kind === "updateAll" ? await call("addonsCycle", { auto: true })
+        : await call("addonUninstall", { key: input.cle });
       el.remove();
-      toast(r?.error ? `<b>Échec</b> : ${esc(r.error)}` : `<b>${kind === "install" ? "Installé" : "Retiré"}</b> : ${esc(r?.title || input.ref || input.cle)}<div class="muted small">En jeu : /reload</div>`);
+      toast(r?.error ? `<b>Échec</b> : ${esc(r.error)}` : `<b>${DONE[kind]}</b> : ${esc(r?.title || input.ref || input.cle)}<div class="muted small">En jeu : /reload</div>`);
     } catch (e) { el.remove(); toast(`<b>Échec</b> : ${esc(e.message)}`); }
   });
 }
@@ -3168,6 +3190,7 @@ async function accDetail() {
     if (state.key !== p.key) { state.key = p.key; await loadChar(); }
     const dl = await call("dungeonList");
     const dg = dl.find((x) => x.name === i.nom) || null;
+    DMODE.auto = false; // ouvert à la main : la sortie d'instance ne le ferme pas
     openDungeonMode(dg?.name_en || i.nom);
   });
   $("#acc-openq")?.addEventListener("click", async () => {
@@ -3196,8 +3219,10 @@ function applyCharMode() {
 async function renderBis() {
   const box = $("#char-bis");
   if (!state.key) return;
+  const ver = CB.ver = (CB.ver || 0) + 1;
   if (!CB.data || CB.data.key !== state.key) box.innerHTML = `<div class="loading">Calcul de ta BiS…</div>`;
   const d = await call("bisForChar", { key: state.key, spec: CB.spec[state.key], phase: CB.phase }).catch((e) => ({ error: e.message }));
+  if (ver !== CB.ver) return;
   CB.data = d;
   if (d.error) { box.innerHTML = `<div class="empty-note">${esc(d.error)}</div>`; return; }
   const meta = d.meta?.sites || {};
@@ -3219,13 +3244,13 @@ async function renderBis() {
   // améliorations à ta portée (calculées après l'affichage)
   call("upgradesForChar", { key: state.key, spec: CB.spec[state.key] }).then((u) => {
     const el = $("#bis-up");
-    if (!el || !u?.upgrades?.length) return;
+    if (ver !== CB.ver || !el || !u?.upgrades?.length) return;
     const EASE = { facile: "c-green", moyen: "c-yellow", difficile: "c-orange" };
     el.innerHTML = `<div class="rs-card wide bis-upcard"><h4>À ta portée <span class="muted small">le meilleur objet que tu peux obtenir maintenant, case par case</span></h4>
       ${u.upgrades.map((x) => `<div class="bis-up" data-obtain="${x.item.id}"><span class="tag ${EASE[x.ease] || ""}">${esc(x.ease)}</span> <b>${esc(x.label)}</b> :
         <img src="${icon()}" data-icon="item:${x.item.id}"><span class="q${x.item.quality ?? 1}" data-tt="item:${x.item.id}">${esc(x.item.name)}</span>
         <span class="muted small">${esc(x.how || "")}</span></div>`).join("")}</div>`;
-    $$("[data-obtain]", el).forEach((n) => n.addEventListener("click", () => openObtain(Number(n.dataset.obtain))));
+    $$("[data-obtain]", el).forEach((n) => n.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openObtain(Number(n.dataset.obtain)); }));
     hydrateIcons(el);
   }).catch(() => {});
   // une ligne « comment l'obtenir » pour chaque objet à obtenir (calculée après l'affichage)
@@ -3233,7 +3258,7 @@ async function renderBis() {
     if (!s.best || s.state === "BiS") continue;
     call("howToGet", { id: s.best.id, key: state.key }).then((h) => {
       const el = $(`#bis-how-${s.slot}`);
-      if (el && h?.sources) el.innerHTML = esc(h.sources.filter((x) => x.type !== "hv").map((x) => x.summary)[0] || h.sources[0]?.summary || "");
+      if (ver === CB.ver && el && h?.sources) el.innerHTML = esc(h.sources.filter((x) => x.type !== "hv").map((x) => x.summary)[0] || h.sources[0]?.summary || "");
     }).catch(() => {});
   }
 }
@@ -3252,11 +3277,14 @@ function bisCard(s) {
 }
 
 // ---- panneau « Comment l'obtenir »
+let obtainTok = 0;
 async function openObtain(id) {
+  const tok = ++obtainTok;
   const pane = $("#obtain"), body = $("#obtain-body");
   pane.hidden = false;
   body.innerHTML = `<div class="loading">Recherche des sources…</div>`;
   const h = await call("howToGet", { id, key: state.key }).catch((e) => ({ error: e.message }));
+  if (tok !== obtainTok) return;
   if (h.error) { body.innerHTML = `<div class="empty-note">${esc(h.error)}</div>`; return; }
   const placeLine = (p, label = "") => p ? `<div class="small">${label}${esc(p.name || "")}${p.zone ? ` · <span class="muted">${esc(p.zone)} ${p.x ?? ""}, ${p.y ?? ""}</span>` : ""}${p.uimap ? ` <button class="btn small ghost" data-gps-x="${p.x}" data-gps-y="${p.y}" data-gps-m="${p.uimap}" data-gps-n="${esc(p.name || "")}" data-gps-npc="${p.type === "npc" ? p.id : 0}">GPS</button>` : ""}</div>` : "";
   const sec = (s) => {
@@ -3362,7 +3390,8 @@ async function renderAccount() {
   $("#who-q").addEventListener("input", () => { clearTimeout(tm); tm = setTimeout(async () => {
     const q = $("#who-q").value.trim();
     if (q.length < 2) { $("#who-res").innerHTML = ""; return; }
-    const r = await call("whoKnows", { query: q });
+    const r = await call("whoKnows", { query: q }).catch((e) => ({ error: e.message }));
+    if (r.error) return;
     const by = {};
     for (const h of r.hits) (by[h.kind] ||= []).push(h);
     $("#who-res").innerHTML = r.hits.length ? Object.entries(by).map(([k, list]) => `<div class="dq"><div class="dq-h"><b>${esc(k)}</b><span class="muted small">${list.length}</span></div>
@@ -3431,13 +3460,14 @@ async function openDungeonMode(nameEn, auto = false) {
   hydrateIcons(body);
 }
 function closeDungeonMode() { $("#dmode").hidden = true; DMODE.nameEn = null; }
-$("#dmode-x").addEventListener("click", closeDungeonMode);
+$("#dmode-x").addEventListener("click", () => { DMODE.auto = false; closeDungeonMode(); });
 // appelé par la liaison en direct à chaque image : entrée et sortie d'instance
 async function dungeonLive(instMap) {
   if (instMap === DMODE.map) return;
   DMODE.map = instMap;
   if (!instMap) { if (DMODE.auto) { closeDungeonMode(); DMODE.auto = false; } return; }
   const dg = await call("dungeonForInstance", { map: instMap }).catch(() => null);
+  if (DMODE.map !== instMap) return; // sorti (ou changé d'instance) pendant la recherche
   if (!dg || dg.unknown || !dg.name_en) { toast(`<b>Instance</b> : ${esc(dg?.name || `#${instMap}`)}`); return; }
   DMODE.auto = true;
   openDungeonMode(dg.name_en, true);
@@ -3479,7 +3509,7 @@ function goalPicker() {
   $$("[data-gp]", box).forEach((b) => b.addEventListener("click", () => {
     const k = b.dataset.gp;
     if (k === "niveau") setGoal("niveau", $("#gp-lvl").value, `niveau ${$("#gp-lvl").value}`);
-    if (k === "or") setGoal("or", Math.round(Number($("#gp-or").value) * 10000), `${$("#gp-or").value} po`);
+    if (k === "or") { const po = Number($("#gp-or").value); if (!(po > 0)) return toast("Indique un montant d'or."); setGoal("or", Math.round(po * 10000), `${po} po`); }
     if (k === "metier") setGoal("metier", `${$("#gp-prof").value}:${$("#gp-rank").value}`, `${$("#gp-prof").value} ${$("#gp-rank").value}`);
   }));
 }
@@ -3487,6 +3517,7 @@ function goalPicker() {
 // ================================================================= addons : revenir à une version sauvegardée
 $("#addon-backups")?.addEventListener("click", openBackups);
 async function openBackups() {
+  const tok = ++obtainTok;
   const pane = $("#obtain"), body = $("#obtain-body");
   pane.hidden = false;
   body.innerHTML = `<div class="loading">Lecture des sauvegardes…</div>`;
@@ -3511,7 +3542,8 @@ async function openBackups() {
       el.innerHTML = `Remettre <b>${esc(btn.dataset.bkn)}</b> en version <b>${esc(btn.dataset.bkv || "?")}</b> ?<div class="muted small">La version installée est d'abord sauvegardée : tu pourras y revenir.</div><div class="confirm-btns"><button class="btn small" data-ok>Restaurer</button><button class="btn small ghost" data-no>Annuler</button></div>`;
       $("#toasts").appendChild(el);
       el.querySelector("[data-no]").addEventListener("click", () => el.remove());
-      el.querySelector("[data-ok]").addEventListener("click", async () => {
+      el.querySelector("[data-ok]").addEventListener("click", async (ev) => {
+        ev.currentTarget.disabled = true;
         const r = await call("addonRestore", { path: btn.dataset.bk }).catch((e) => ({ error: e.message }));
         el.remove();
         toast(r.error ? esc(r.error) : `<b>${esc(r.folder)}</b> remis en ${esc(r.restored || "?")}<div class="muted small">${esc(r.note)}</div>`);

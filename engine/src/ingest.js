@@ -165,7 +165,7 @@ function parseBlob(blob) {
 
 function ingestWim(db, file) {
   const sv = parseSavedVariables(fs.readFileSync(file, "utf8"));
-  const ins = db.prepare("INSERT OR IGNORE INTO whisper VALUES (?, ?, ?, ?, ?, ?, ?)");
+  const ins = db.prepare("INSERT OR IGNORE INTO whisper (realm, character, contact, t, inbound, sender, msg) VALUES (?, ?, ?, ?, ?, ?, ?)");
   let n = 0;
   const addConvo = (realm, character, convo, tbl) => {
     for (const r of asList(tbl)) {

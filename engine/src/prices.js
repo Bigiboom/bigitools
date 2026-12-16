@@ -17,7 +17,8 @@ function loadTSM() {
   let st;
   try { st = fs.statSync(TSM_FILE); } catch { TSM = null; return null; }
   if (TSM && st.mtimeMs === tsmMtime) return TSM;
-  const src = fs.readFileSync(TSM_FILE, "utf8");
+  let src;
+  try { src = fs.readFileSync(TSM_FILE, "utf8"); } catch { return TSM; } // fichier en cours d'écriture par l'appli TSM : on garde la version précédente
   const out = { file: TSM_FILE, mtime: st.mtimeMs, realms: {}, region: null };
   const re = /LoadData\("([^"]+)","([^"]+)",\[\[return (.*?)\]\]\)/gs;
   let m;
@@ -74,8 +75,8 @@ function stmts() {
   if (ST && stG === G) return ST;
   stG = G;
   ST = { item: G.prepare("SELECT id, name, quality, sell_price, buy_price, bonding, class FROM item WHERE id = ?"),
-    ahM: P.prepare("SELECT ah, price, last_day FROM ah_latest WHERE item_id = ? AND ah = ? ORDER BY last_day DESC LIMIT 1"),
-    ah: P.prepare("SELECT ah, price, last_day FROM ah_latest WHERE item_id = ? ORDER BY last_day DESC LIMIT 1") };
+    ahM: P.prepare("SELECT ah, item_key, price, last_day FROM ah_latest WHERE item_id = ? AND ah = ? ORDER BY last_day DESC"),
+    ah: P.prepare("SELECT ah, item_key, price, last_day FROM ah_latest WHERE item_id = ? ORDER BY last_day DESC") };
   return ST;
 }
 export function itemPrice(id, { market } = {}) {
@@ -100,7 +101,17 @@ export function itemPrice(id, { market } = {}) {
         saleRate: sa?.regionSalePercent != null ? sa.regionSalePercent / 1000 : null, at: iso(g.at) };
     }
   }
-  const a = market ? S.ahM.get(id, market) : S.ah.get(id);
+  // Auctionator : une ligne par variante (suffixe aléatoire « de l'aigle »…). On prend l'objet de base s'il a un prix ce jour-là,
+  // sinon la médiane des variantes du dernier jour (jamais une variante au hasard).
+  const a = (() => {
+    const all = market ? S.ahM.all(id, market) : S.ah.all(id);
+    if (!all.length) return null;
+    const day = all[0].last_day, same = all.filter((r) => r.last_day === day && (!market || r.ah === all[0].ah));
+    const base = same.find((r) => r.item_key === String(id));
+    if (base) return base;
+    const p = same.map((r) => r.price).sort((x, y) => x - y);
+    return { ...same[0], price: p[Math.floor((p.length - 1) / 2)] };
+  })();
   if (a) out.auctionator = { ah: a.ah, price: a.price, date: dayToDate(a.last_day), ageDays: today() - a.last_day };
   // valeur retenue pour vendre à l'HV : TSM récent, sinon le prix Auctionator s'il a moins de 7 jours, sinon TSM marché, sinon région
   const pick = [
@@ -115,7 +126,9 @@ export function itemPrice(id, { market } = {}) {
   out.liquidity = out.region?.soldPerDay == null ? "inconnue" : out.region.soldPerDay >= 50 ? "forte" : out.region.soldPerDay >= 5 ? "moyenne" : out.region.soldPerDay >= 0.5 ? "faible" : "très faible";
   // meilleure façon de s'en défaire : PNJ si l'HV ne rapporte pas nettement plus (commission de 5 %, risque d'invendu)
   const net = out.ah ? Math.round(out.ah.value * 0.95) : 0;
-  out.verdict = out.bound || !out.ah ? (out.vendorSell ? "pnj" : "aucune valeur")
+  // sans prix HV : PNJ pour les objets blancs ou gris ; à partir des verts, valeur inconnue (on ne conseille pas de brader)
+  out.verdict = out.bound ? (out.vendorSell ? "pnj" : "aucune valeur")
+    : !out.ah ? (out.vendorSell && (out.quality ?? 1) < 2 ? "pnj" : "aucune valeur")
     : net > out.vendorSell * 1.3 && net - out.vendorSell >= 20 && out.liquidity !== "très faible" ? "hv" : out.vendorSell ? "pnj" : "hv";
   out.net = net;
   return out;

@@ -44,12 +44,13 @@ export function goalStatus(charKey) {
       if (r) st = { done: r.statut === "acquis", progress: `${r.fait}/${r.total}`, next: r.prochaine ? { text: r.prochaine.texte, place: r.prochaine.place } : null, label: g.label || r.nom };
     } else if (g.kind === "objet") {
       const h = howToGet(Number(g.target), key);
+      h.sources ||= [];
       const mine = (h.held || []).filter((x) => x.char === key);
       if (mine.length) st = { done: true, progress: null, next: { text: `tu l'as (${mine.map((x) => x.where).join(", ")})${mine.some((x) => x.where !== "équipé") ? " : à équiper" : ""}` }, label: g.label || h.name };
       else {
-        const pick = h.sources.find((s) => s.type === "quête" && s.next && s.next.status !== "niveau trop bas") || h.sources.find((s) => s.type === "hv" && s.min && s.min <= (d.money || 0))
+        const pick = h.sources.find((s) => s.type === "quête" && s.next?.status && s.next.status !== "niveau trop bas") || h.sources.find((s) => s.type === "hv" && s.min && s.min <= (d.money || 0))
           || h.sources.find((s) => s.type === "fabrication" && s.known) || h.sources.find((s) => s.type === "donjon") || h.sources.find((s) => s.type === "marchand") || h.sources[0];
-        const n = pick?.type === "quête" ? { text: `${pick.next.status === "à rendre" ? "Rendre" : pick.next.status === "en cours" ? "Finir" : "Prendre"} « ${pick.next.name} »`, place: pick.next.place }
+        const n = pick?.type === "quête" && pick.next ? { text: `${pick.next.status === "à rendre" ? "Rendre" : pick.next.status === "en cours" ? "Finir" : "Prendre"} « ${pick.next.name} »`, place: pick.next.place }
           : pick?.type === "donjon" ? { text: pick.summary + (pick.access?.some((a) => a.obligatoire && a.statut !== "acquis") ? " (accès à finir d'abord)" : ""), place: pick.mobs?.[0]?.place || null }
           : pick?.type === "marchand" ? { text: pick.summary, place: pick.vendors?.[0]?.place || null }
           : pick ? { text: pick.summary } : null;

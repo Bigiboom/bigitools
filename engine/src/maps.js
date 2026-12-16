@@ -8,9 +8,8 @@ import path from "node:path";
 import { DATA_DIR, RAW_DIR } from "./paths.js";
 import { decodeBLP, encodePNG } from "../tools/blp2png.js";
 import { dbs } from "./knowledge.js";
+import { questObjectives } from "./lua.js";
 // startedBy / finishedBy : tableau [pnj, objets, objets du sac], ou table Lua clairsemée ({"3": [...]})
-// objectifs d'une quête : liste [créatures, objets, butin] ou objet à clés « 1 », « 2 », « 3 » (table Lua à trous)
-const objQ = (v) => (Array.isArray(v) ? v : v && typeof v === "object" ? [v[1] || v["1"], v[2] || v["2"], v[3] || v["3"]] : []);
 // Points de vol : zone d'après le nom du point. Les noms du client sont courts, parfois en anglais (« Tarides », « Hillsbrad »).
 const CITY_MAPS = new Set([1453, 1454, 1455, 1456, 1457, 1458]); // Hurlevent, Orgrimmar, Forgefer, Thunder Bluff, Darnassus, Fossoyeuse
 const TAXI_ALIAS = { hillsbrad: 1424, ashenvale: 1440 };
@@ -205,7 +204,7 @@ export function mapMarkers(uimapID, charKey) {
     for (const id of enderNpcs || []) { const n = npcRow.get(id); if (n) for (const [x, y] of ptsIn(n.data)) pin(q.complete ? "turnin-done" : "turnin", x, y, { type: "npc", id, name: n.name, sub: n.subname }, ref); }
     for (const id of enderObjs || []) { const o = objRow.get(id); if (o) for (const [x, y] of ptsIn(o.data)) pin(q.complete ? "turnin-done" : "turnin", x, y, { type: "object", id, name: o.name }, ref); }
     if (q.complete) continue;
-    const [creatures, objects, items] = objQ(qd.objectives);
+    const [creatures, objects, items] = questObjectives(qd.objectives);
     const spots = [];
     const add = (pts, label) => { for (const [x, y] of pts.slice(0, 80)) spots.push({ x, y, label }); };
     for (const [id] of (creatures || []).filter(Array.isArray)) { const n = npcRow.get(id); if (n) add(ptsIn(n.data), n.name); }
@@ -274,7 +273,7 @@ export function questMap(questID) {
   const qd = jparse(G.prepare("SELECT data FROM quest WHERE id = ?").get(Number(questID))?.data) || {};
   const count = new Map();
   const bump = (data, w = 1) => { for (const [z, pts] of Object.entries(jparse(data)?.spawns || {})) count.set(Number(z), (count.get(Number(z)) || 0) + w * (pts?.length || 0)); };
-  const [creatures, objects, items] = objQ(qd.objectives);
+  const [creatures, objects, items] = questObjectives(qd.objectives);
   for (const [id] of (creatures || []).filter(Array.isArray)) bump(G.prepare("SELECT data FROM npc WHERE id = ?").get(id)?.data);
   for (const [id] of (objects || []).filter(Array.isArray)) bump(G.prepare("SELECT data FROM object WHERE id = ?").get(id)?.data);
   for (const [id] of (items || []).filter(Array.isArray)) {

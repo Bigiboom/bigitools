@@ -11,14 +11,15 @@ local needs, me = nil, nil
 local seen = {} -- auteur + instance -> heure de la dernière alerte (pas plus d'une toutes les 5 minutes)
 
 -- motifs « cherche du monde » (anglais et français, en minuscules)
-local LF = { "lfm", "lf1m", "lf2m", "lf3m", "lf4m", "lf ", "lfg", "need ", "needs ", "cherche", "recherche", "il manque", "manque ", "besoin", "spot", "go " }
+-- comparés en mots entiers : « lf » ne doit pas trouver « wolf », ni « go » « gorge »
+local LF = { "lfm", "lf1m", "lf2m", "lf3m", "lf4m", "lf", "lfg", "need", "needs", "cherche", "recherche", "il manque", "manque", "besoin", "spot", "go" }
 
 local function esc(s) return (s:gsub("([%(%)%.%%%+%-%*%?%[%]%^%$])", "%%%1")) end
 local function hasWord(text, word)
     return text:find("%f[%w']" .. esc(word) .. "%f[^%w']") ~= nil
 end
 local function looksLikeLF(text)
-    for _, w in ipairs(LF) do if text:find(w, 1, true) then return true end end
+    for _, w in ipairs(LF) do if hasWord(text, w) then return true end end
     return false
 end
 
@@ -77,9 +78,10 @@ close:SetScript("OnClick", function() alert:Hide() end)
 local hideAt = 0
 alert:SetScript("OnUpdate", function(self) if GetTime() > hideAt then self:Hide() end end)
 
+local function plain(s, n) return (s:sub(1, n):gsub("|", "||")) end -- coupe puis échappe : jamais une séquence coupée en deux
 local function show(author, need, msg)
     title:SetText(("|cff9f7fffBigiTools|r  Groupe pour |cffffd100%s|r"):format(need.name))
-    body:SetText(("|cffffffff%s|r : « %s »\n|cff9a8d6dToi : %s|r"):format(author, msg:sub(1, 90), need.why or ""))
+    body:SetText(("|cffffffff%s|r : « %s »\n|cff9a8d6dToi : %s|r"):format(author, plain(msg, 90), need.why or ""))
     tell:SetScript("OnClick", function()
         if ChatFrame_SendTell then ChatFrame_SendTell(author) end -- ouvre le chuchotement ; c'est toi qui écris et envoies
         alert:Hide()
@@ -87,7 +89,7 @@ local function show(author, need, msg)
     hideAt = GetTime() + 25
     alert:Show()
     if PlaySound then pcall(PlaySound, SOUNDKIT and SOUNDKIT.TELL_MESSAGE or 3081) end
-    print(("|cff9f7fffBigiTools|r groupe pour |cffffd100%s|r : %s — « %s » (|cff9a8d6d%s|r)"):format(need.name, author, msg:sub(1, 120), need.why or ""))
+    print(("|cff9f7fffBigiTools|r groupe pour |cffffd100%s|r : %s — « %s » (|cff9a8d6d%s|r)"):format(need.name, author, plain(msg, 120), need.why or ""))
 end
 
 local function onChat(msg, author)

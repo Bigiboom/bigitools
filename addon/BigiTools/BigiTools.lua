@@ -666,9 +666,9 @@ local function CopyJournal()
     if type(J) ~= "table" or type(J.DB) ~= "table" then db.journal = nil; return end
     local pages = {}
     for name, p in pairs(J.DB) do
-        if type(name) == "string" and type(p) == "table" and type(p.quests) == "table" then
+        if type(name) == "string" and type(p) == "table" and (type(p.quests) == "table" or type(p.bosses) == "table") then
             local q = {}
-            for _, x in ipairs(p.quests) do
+            for _, x in ipairs(type(p.quests) == "table" and p.quests or {}) do
                 local id = type(x) == "table" and tonumber(x.id)
                 if id then
                     q[#q + 1] = { id, type(x.faction) == "string" and x.faction or nil, tonumber(x.level), tonumber(x.requires),
@@ -714,8 +714,10 @@ end
 -- session de l'app (combat, butin, MP rangés par perso). Le jeu ne les écrit qu'à sa fermeture.
 -- /bigitools journaux off pour ne plus les activer.
 ---------------------------------------------------------------------------
+local logsDone = false
 local function EnableLogs()
-    if db.noLogs then return end
+    if db.noLogs or logsDone then return end
+    logsDone = true
     if type(LoggingCombat) == "function" and not LoggingCombat() then pcall(LoggingCombat, true) end
     if type(LoggingChat) == "function" and not LoggingChat() then pcall(LoggingChat, true) end
 end
@@ -774,6 +776,7 @@ local ALL = { "identity", "position", "equipment", "bags", "quests", "completed"
 ---------------------------------------------------------------------------
 -- Événements
 ---------------------------------------------------------------------------
+local reminderShown, ShowReminder -- définis plus bas, appelés à l'entrée en jeu
 local ON = {
     PLAYER_ENTERING_WORLD = function()
         C_Timer.After(3, function() Mark(unpack(ALL)) end)
@@ -862,7 +865,10 @@ frame:SetScript("OnEvent", function(_, event, ...)
     if event == "ADDON_LOADED" then
         if ... == "BigiTools" then
             InitDB()
-            for ev in pairs(ON) do pcall(frame.RegisterEvent, frame, ev) end
+            for ev in pairs(ON) do
+                if ev == "UNIT_SPELLCAST_SUCCEEDED" and frame.RegisterUnitEvent then pcall(frame.RegisterUnitEvent, frame, ev, "player")
+                else pcall(frame.RegisterEvent, frame, ev) end
+            end
         end
         return
     end
@@ -883,8 +889,8 @@ end)
 ---------------------------------------------------------------------------
 -- Rappel des mises à jour d'addons (fichier Reminder.lua écrit par l'app)
 ---------------------------------------------------------------------------
-local reminderShown = false
-local function ShowReminder(force)
+reminderShown = false
+ShowReminder = function(force)
     local r = BigiToolsReminder
     if type(r) ~= "table" or type(r.updates) ~= "table" or #r.updates == 0 then
         if force then print("|cff9f7fffBigiTools|r : tous tes addons sont à jour (dernière vérification par l'app).") end

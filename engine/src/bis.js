@@ -180,13 +180,23 @@ export async function bisForChar(charKey, { spec, phase = "preraid" } = {}) {
   const { G } = dbs();
   const itemRow = G.prepare("SELECT id, name, quality, ilvl, req_level FROM item WHERE id = ?");
   const anyItem = (id) => itemRow.get(id) || WH.get(id) || null;
+  // Cases jumelles : anneaux, bijoux, et les deux mains (une arme à une main peut être portée de l'un ou l'autre côté).
+  // La 2e case d'anneau ou de bijou ne recommande pas le même objet que la 1re (objets uniques).
+  const TWIN = { finger1: "finger2", finger2: "finger1", trinket1: "trinket2", trinket2: "trinket1", mainhand: "offhand", offhand: "mainhand" };
+  const candsOf = {};
+  for (const slot of SLOTS) candsOf[slot] = [...(B.phases[phase][slot] || [])];
+  for (const [a, b] of [["finger1", "finger2"], ["trinket1", "trinket2"]]) {
+    const top = candsOf[a][0]?.id;
+    const rest = top ? candsOf[b].filter((c) => c.id !== top) : [];
+    if (rest.length) candsOf[b] = rest;
+  }
   const slots = SLOTS.map((slot) => {
-    const cands = B.phases[phase][slot] || [];
+    const cands = candsOf[slot];
     const eqId = equipped[EQUIP_SLOT[slot]] || null;
     const eq = eqId ? anyItem(eqId) : null;
-    // pour les anneaux et bijoux, un objet porté dans l'autre case compte aussi
-    const pairSlot = PAIRS[slot] ? SLOTS.find((x) => PAIRS[x] === PAIRS[slot] && x !== slot) : null;
-    const wornIds = new Set([eqId, pairSlot ? equipped[EQUIP_SLOT[pairSlot]] : null].filter(Boolean));
+    // un objet porté dans la case jumelle compte pour cette case seulement s'il n'est pas déjà le meilleur choix de la jumelle
+    const twin = TWIN[slot], twinEq = twin ? equipped[EQUIP_SLOT[twin]] : null;
+    const wornIds = new Set([eqId, twinEq && twinEq !== candsOf[twin]?.[0]?.id ? twinEq : null].filter(Boolean));
     const list = cands.map((c, i) => {
       const held = (holdings.get(c.id) || []).filter((h) => h.char === key);
       return { ...c, rank: i + 1, worn: wornIds.has(c.id), owned: held.length > 0 && !wornIds.has(c.id), ownedWhere: held.map((h) => h.where), reqLevel: itemRow.get(c.id)?.req_level || null };
@@ -223,9 +233,10 @@ export async function upgradesForChar(charKey, { spec } = {}) {
     const cands = [...(s1?.list || []), ...(s2?.list || [])].filter((c) => !c.worn);
     let best = null;
     for (const c of cands) {
+      if (c.reqLevel && c.reqLevel > lvl + 1) continue;
       if (c.owned) { best = { ...c, ease: "facile", how: `déjà en ${c.ownedWhere.join(", ")} : à équiper`, cost: 0 }; break; }
       const h = howToGet(c.id, key);
-      if (c.reqLevel && c.reqLevel > lvl + 1) continue;
+      h.sources ||= [];
       let ease = null, how = null, cost = null;
       for (const src of h.sources) {
         if (src.type === "hv" && src.min && src.min <= gold) { ease = "facile"; how = `à l'HV pour ${Math.round(src.min / 100) / 100} po`; cost = src.min; break; }

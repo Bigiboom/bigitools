@@ -421,10 +421,17 @@ export function listBackups() {
 // remet une sauvegarde en place ; la version installée est d'abord sauvegardée à son tour (rien n'est perdu)
 export function restoreBackup(backupPath) {
   const p = path.resolve(String(backupPath || ""));
-  if (!p.startsWith(path.resolve(BACKUP_BASE) + path.sep) || !/WoW-addons-backup-\d{4}-\d{2}-\d{2}/.test(p) || !fs.existsSync(p)) return { error: "Sauvegarde introuvable." };
+  const day = path.dirname(p);
+  if (path.dirname(day) !== path.resolve(BACKUP_BASE) || !/^WoW-addons-backup-\d{4}-\d{2}-\d{2}$/.test(path.basename(day)) || !fs.existsSync(p) || !fs.statSync(p).isDirectory())
+    return { error: "Sauvegarde introuvable." };
   const folder = path.basename(p).replace(/-\d{13}$/, "");
   if (folder === "BigiTools") return { error: "L'addon BigiTools est géré par l'app : pas de restauration." };
+  if (PROTECTED[folder]) return { error: `${folder} est protégé (${PROTECTED[folder]}) : pas de restauration automatique.` };
+  // copie d'abord à côté, puis échange : si la copie échoue, l'addon en place n'est pas touché
+  const tmp = path.join(ADDONS_DIR, `.${folder}.restauration`);
+  fs.rmSync(tmp, { recursive: true, force: true });
+  fs.cpSync(p, tmp, { recursive: true });
   const saved = moveToBackup(folder);
-  fs.cpSync(p, path.join(ADDONS_DIR, folder), { recursive: true });
+  fs.renameSync(tmp, path.join(ADDONS_DIR, folder));
   return { ok: true, folder, restored: tocVersion(path.join(ADDONS_DIR, folder)), previousSavedTo: saved, note: "Fais /reload en jeu (ou relance) pour charger cette version." };
 }

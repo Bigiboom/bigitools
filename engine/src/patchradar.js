@@ -55,7 +55,7 @@ export function patchRadar({ sections = 3 } = {}) {
       for (const g of sec.groups) {
         const gt = norm(g.title);
         const classGroup = /classe/.test(gt);
-        const forMyClass = classWords.some((w) => gt.includes(w));
+        const forMyClass = classWords.some((w) => new RegExp("(^|[^a-zà-ÿ])" + w).test(gt));
         if (classGroup && !forMyClass && classWords.length && /classes? :/.test(gt)) continue; // section d'une autre classe
         for (const line of g.lines) {
           if (forMyClass) { hits.push({ date: sec.date, group: g.title, line, why: "ta classe" }); continue; }

@@ -45,7 +45,7 @@ export async function computeNeeds() {
       try {
         const b = await bisForChar(c.key, { phase });
         for (const s of b.slots || []) {
-          if (!s.best || s.state === "BiS" || s.state === "proche") continue;
+          if (!s.best || s.state === "BiS" || s.state === "proche" || s.state === "en sac") continue;
           const h = howToGet(s.best.id, c.key);
           for (const src of h.sources || []) if (src.type === "donjon" && src.instance) bisHere.set(src.instance, [...(bisHere.get(src.instance) || []), s.best.name]);
         }

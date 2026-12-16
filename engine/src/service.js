@@ -198,6 +198,7 @@ function runAddonCheck() {
   if (!checking) {
     checking = A.checkUpdates({ onProgress: (i, n, title) => send({ event: "addons-progress", data: { i, n, title } }) })
       .then((r) => { send({ event: "addons", data: r }); return r; })
+      .catch((e) => ({ error: String(e.message || e) }))
       .finally(() => { checking = null; });
   }
   return checking;
@@ -227,6 +228,7 @@ Object.assign(METHODS, {
 });
 
 const rl = readline.createInterface({ input: process.stdin });
+rl.on("close", () => process.exit(0)); // l'app s'est fermée (ou a planté) : pas de service orphelin qui garde la base ouverte
 rl.on("line", async (line) => {
   let msg;
   try { msg = JSON.parse(line); } catch { return; }

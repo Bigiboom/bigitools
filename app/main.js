@@ -626,8 +626,9 @@ app.on("window-all-closed", () => app.quit());
 // Extraites du jeu du joueur dans <userData>\assets (premier lancement) ; en dev, repli sur app\renderer\assets.
 function registerAssetProtocol() {
   protocol.handle("btasset", (req) => {
-    const rel = decodeURIComponent(new URL(req.url).pathname).replace(/^\/+/, "").replace(/\.\.[\\/]/g, "");
-    const f = [path.join(ASSET_DIR, rel), path.join(APP_DIR, "renderer", "assets", rel)].find((p) => fs.existsSync(p));
+    const rel = decodeURIComponent(new URL(req.url).pathname).replace(/^\/+/, "");
+    const inside = (base) => { const p = path.resolve(base, rel); return p.startsWith(path.resolve(base) + path.sep) ? p : null; };
+    const f = [inside(ASSET_DIR), inside(path.join(APP_DIR, "renderer", "assets"))].find((p) => p && fs.existsSync(p));
     if (!f) return new Response("", { status: 404 });
     const type = /\.ttf$/i.test(f) ? "font/ttf" : /\.png$/i.test(f) ? "image/png" : "application/octet-stream";
     return new Response(fs.readFileSync(f), { headers: { "content-type": type, "access-control-allow-origin": "*", "cache-control": "max-age=31536000" } });
@@ -671,7 +672,8 @@ ipcMain.handle("setup:chooseWow", async () => {
 ipcMain.handle("setup:installAddon", () => {
   if (!isWowDir(WOW_DIR)) return { ok: false, error: "Dossier du jeu inconnu." };
   const dst = path.join(WOW_DIR, "Interface", "AddOns", "BigiTools");
-  fs.cpSync(path.join(ROOT, "addon", "BigiTools"), dst, { recursive: true, force: true });
+  const keep = new Set(["Needs.lua", "Reminder.lua"].filter((f) => fs.existsSync(path.join(dst, f)))); // écrits par l'app : on garde ceux du jeu
+  fs.cpSync(path.join(ROOT, "addon", "BigiTools"), dst, { recursive: true, force: true, filter: (src) => !keep.has(path.basename(src)) });
   return { ok: true, version: tocVersion(path.join(dst, "BigiTools.toc")) };
 });
 ipcMain.handle("setup:assets", async () => {
