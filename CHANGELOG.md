@@ -1,5 +1,12 @@
 # Journal des changements
 
+## 0.10.2 (16 décembre 2026)
+
+- Carte : les points de quête et les maîtres de vol ne s'affichaient plus pour certains persos (une quête du journal faisait planter le calcul). Corrigé, trajets compris.
+- Carte : les points de vol viennent maintenant du client du jeu. Ils sont tous là, nouvelles zones de Forever comprises (mont Hyjal…), chacun dans sa zone.
+- Base du jeu : la liste des quêtes du client fait foi. 767 quêtes qui n'existent pas dans Forever ne sont plus proposées. Les noms anglais des objets viennent aussi du client.
+- La base du jeu se reconstruit toute seule au premier lancement (1 à 3 minutes).
+
 ## 0.10.1 (16 décembre 2026)
 
 Correctif de sécurité.
