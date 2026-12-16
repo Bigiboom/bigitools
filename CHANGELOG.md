@@ -1,5 +1,14 @@
 # Journal des changements
 
+## 0.12.0 (16 décembre 2026)
+
+- Sacs et quêtes en direct : un objet déplacé, utilisé, vendu ou ramassé, une quête qui avance s'affichent dans BigiTools en 2 à 3 secondes, sans /reload. Fiable même quand des images se perdent.
+- Menu de l'addon en jeu (Ctrl+clic sur la longue-vue, ou /bigitools) : liaison en direct, infobulle, radar, journaux, bouton longue-vue. Plus besoin de commandes.
+- Bloc de pixels déplaçable à la souris, et forme au choix : colonne, large, bloc ou carré, même contenu. Aperçu immédiat avec un cadre doré, un seul /reload à la fin.
+- BigiTools retrouve le bloc où qu'il soit à l'écran, même déplacé sans /reload. La barre d'état affiche le nombre d'images lues par seconde.
+- Sacs en grille : les objets reçus en direct s'affichent à leur nouvelle case.
+- Addon en jeu 0.13.1.
+
 ## 0.11.0 (16 décembre 2026)
 
 - Infobulle d'objet en jeu : au survol, sous l'en-tête BigiTools, le prix de la moins chère en vente (TSM), le nombre d'enchères et de ventes par jour, le conseil pour ton perso (garder et pourquoi, vendre à l'HV avec le gain net, vendre au PNJ), la BiS, et ce que tes autres persos en ont. /bigitools infobulle pour la couper.
