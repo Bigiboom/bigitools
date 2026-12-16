@@ -1,5 +1,18 @@
 # Journal des changements
 
+## 0.10.3 (16 décembre 2026)
+
+Revue complète du code de la 0.10.
+- MP : ceux de WIM sont de nouveau importés (l'import échouait depuis la 0.10).
+- Prix HV : un objet à suffixe (« … de l'aigle ») prenait le prix d'une variante au hasard. C'est maintenant l'objet de base, ou la médiane des variantes.
+- Sacs : les objets demandés par une quête sont protégés pour toutes les quêtes. Un objet vert ou mieux sans prix HV connu n'est plus conseillé au PNJ. « Vendre mon stock » ne propose plus un objet dont un autre perso a besoin.
+- BiS : anneaux, bijoux et armes portés dans l'autre case bien comptés ; le même objet unique n'est plus conseillé deux fois ; niveau requis respecté.
+- Conseiller : les mises à jour d'addons qu'il propose attendent ton clic ; les MP lui sont signalés comme données de tiers.
+- Addons : restauration d'une sauvegarde plus sûre (chemin vérifié, addons protégés refusés, copie avant échange).
+- Addon en jeu 0.10.1 : journaux activés une fois par session, rappel des mises à jour d'addons réparé, radar plus précis.
+- Interface : un écran lent ne remplace plus celui choisi ensuite ; un clic sur une ligne d'objet n'ouvre plus Wowhead en plus.
+- Stabilité : le service ne s'arrête plus sur une erreur d'addon, et s'arrête avec l'appli ; une base du jeu à moitié construite n'est plus installée.
+
 ## 0.10.2 (16 décembre 2026)
 
 - Carte : les points de quête et les maîtres de vol ne s'affichaient plus pour certains persos (une quête du journal faisait planter le calcul). Corrigé, trajets compris.
