@@ -80,13 +80,14 @@ local function SetShape(cols)
     if (tonumber(DB().liveCols) or 2) ~= cols then pendingReload = true end
     DB().liveCols = cols
     for c, cb in pairs(shapeChecks) do cb:SetChecked(c == cols) end
+    if BigiToolsLive and BigiToolsLive.SetShape then BigiToolsLive.SetShape(cols) end -- aperçu immédiat à l'écran
 end
 for i, sh in ipairs(SHAPES) do
     local cb = Check(sh[2], 0, function() SetShape(sh[1]) end)
     cb:SetPoint("TOPLEFT", (i % 2 == 1) and 40 or 220, (i <= 2) and -92 or -114)
     shapeChecks[sh[1]] = cb
 end
-Note("Forme du bloc de pixels : le contenu est le même, seule la place change. Choisis celle qui gêne le moins.", -140, 66)
+Note("Forme du bloc de pixels : même contenu, seule la place change. Le bloc se redessine tout de suite (cadre doré).", -140, 66)
 local moving = false
 local bMove
 bMove = Button("Déplacer la colonne", 44, -162, 170, function()
@@ -99,7 +100,7 @@ Button("Remettre à droite", 222, -162, 150, function()
     if BigiToolsLive then BigiToolsLive.ResetPosition() end
     pendingReload = true
 end)
-Note("Clique « Déplacer », attrape la colonne (cadre doré) et pose-la où elle ne te gêne pas, puis « Valider ».", -192)
+Note("Clique « Déplacer », attrape le bloc et pose-le où il ne te gêne pas, puis « Valider ». Ajuste forme et place : un seul rechargement à la fin.", -192)
 
 -- En jeu -------------------------------------------------------------------
 Heading("En jeu", -226)
@@ -132,9 +133,10 @@ local function Refresh()
     cLogs:SetChecked(not db.noLogs)
     cBtn:SetChecked(not db.screenBtnHidden)
 end
-f:SetScript("OnShow", Refresh)
+f:SetScript("OnShow", function() Refresh() if BigiToolsLive and BigiToolsLive.SetPreview then BigiToolsLive.SetPreview(true) end end)
 -- à la fermeture : fin du déplacement, et proposition de recharger si le format ou la position ont changé
 f:SetScript("OnHide", function()
+    if BigiToolsLive and BigiToolsLive.SetPreview then BigiToolsLive.SetPreview(false) end
     if moving then moving = false if BigiToolsLive then BigiToolsLive.SetMoving(false) end bMove:SetText("Déplacer la colonne") pendingReload = true end
     if pendingReload then pendingReload = false StaticPopup_Show("BIGITOOLS_RELOAD") end
 end)

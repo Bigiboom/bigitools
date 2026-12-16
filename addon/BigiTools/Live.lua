@@ -78,7 +78,18 @@ local function SaveGeo()
         screenW = sw, screenH = sh, cols = COLS, rows = ROWS, version = FMT.version, t = time() } -- format affiché (pas celui demandé pour le prochain /reload)
 end
 
--- Construit les cases pour le format choisi (une seule fois par session : changer de format demande un /reload)
+-- Range les cases selon la forme (COLS colonnes) ; appelé à la construction et quand la forme change dans le menu
+local function Layout()
+    ROWS = math.ceil(#cells / COLS) -- cases par colonne
+    for i, t in ipairs(cells) do
+        local col, row = math.floor((i - 1) / ROWS), (i - 1) % ROWS
+        t:ClearAllPoints()
+        t:SetPoint("TOPLEFT", strip, "TOPLEFT", col * PX, -row * PX)
+    end
+    strip:SetSize(COLS * PX, ROWS * PX)
+end
+
+-- Construit les cases (une fois par session) puis les range selon la forme choisie
 local function Build()
     if FMT then return end
     FMT = FORMATS.grand -- un seul format : le petit ne gagnait aucune place
@@ -86,17 +97,14 @@ local function Build()
     NBITS = 4 + 4 + FMT.payload + FMT.seq + FMT.check
     for _, n in ipairs(CORE) do NBITS = NBITS + n end
     local dataCells = math.ceil(NBITS / FMT.bpc)
-    ROWS = math.ceil((#MARK + dataCells + 1) / COLS) -- cases par colonne
     for i = 1, #MARK + dataCells + 1 do
         local t = strip:CreateTexture(nil, "OVERLAY")
         t:SetSize(PX, PX)
-        local col, row = math.floor((i - 1) / ROWS), (i - 1) % ROWS
-        t:SetPoint("TOPLEFT", strip, "TOPLEFT", col * PX, -row * PX)
         local c = MARK[i] or (i == #MARK + dataCells + 1 and { 1, 1, 0 }) -- marqueur de fin jaune
         t:SetColorTexture(c and c[1] or 0, c and c[2] or 0, c and c[3] or 0, 1)
         cells[i] = t
     end
-    strip:SetSize(COLS * PX, ROWS * PX)
+    Layout()
     Rescale()
     Place()
 end
@@ -414,6 +422,7 @@ ev:SetScript("OnEvent", function(_, event)
 end)
 
 -- Déplacement de la colonne (depuis le menu) : poignée bien visible, glisser-déposer, position gardée
+local previewOn = false
 local handle = CreateFrame("Frame", nil, strip, "BackdropTemplate")
 handle:SetPoint("TOPLEFT", -6, 6)
 handle:SetPoint("BOTTOMRIGHT", 6, -6)
@@ -461,7 +470,8 @@ BigiToolsLive = {
     SetMoving = function(on)
         if not FMT then return end
         strip:EnableMouse(on and true or false)
-        handle:SetShown(on and true or false)
+        handle:SetShown((on and true or false) or previewOn)
+        handleText:SetText(on and "Colonne BigiTools\nglisse-la avec la souris" or "Bloc BigiTools")
         if on then strip:Show() end
     end,
     ResetPosition = function()
@@ -470,4 +480,22 @@ BigiToolsLive = {
         SaveGeo()
     end,
     Shape = function() return COLS end,
+    -- forme changée dans le menu : redessinée tout de suite (l'app essaie toutes les formes : la lecture continue)
+    SetShape = function(cols)
+        cols = ({ [2] = 2, [4] = 4, [8] = 8, [15] = 15 })[tonumber(cols)]
+        if not cols or not FMT then return end
+        BigiToolsDB = BigiToolsDB or {}
+        BigiToolsDB.liveCols = cols
+        COLS = cols
+        Layout()
+        Place()
+        SaveGeo()
+    end,
+    -- cadre doré autour du bloc tant que le menu est ouvert (aperçu de la place prise)
+    SetPreview = function(on)
+        if not FMT then return end
+        previewOn = on and true or false
+        handle:SetShown(previewOn or strip:IsMouseEnabled())
+        if previewOn then strip:Show() end
+    end,
 }
