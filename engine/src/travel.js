@@ -11,6 +11,7 @@ import { DATA_DIR } from "./paths.js";
 // startedBy / finishedBy : tableau [pnj, objets, objets du sac], ou table Lua clairsemée ({"3": [...]})
 const byQ = (v) => (Array.isArray(v) ? [v[0] || [], v[1] || []] : v && typeof v === "object" ? [v[1] || v["1"] || [], v[2] || v["2"] || []] : [[], []]);
 
+const objQ = (v) => (Array.isArray(v) ? v : v && typeof v === "object" ? [v[1] || v["1"], v[2] || v["2"], v[3] || v["3"]] : []);
 const jparse = (s) => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
 const HORDE_RACES = new Set(["Orc", "Scourge", "Tauren", "Troll", "Goblin", "BloodElf"]);
 
@@ -78,7 +79,7 @@ export function route(charKey, from, to) {
   if (!known) warnings.push("Points de vol connus pas encore relevés (parle à un maître de vol en jeu puis /reload) : l'itinéraire suppose que tu les as tous.");
   const taxi = new Map();
   for (const t of G.prepare("SELECT * FROM taxi_node WHERE continent_id IN (0, 1) AND (flags & 1024) != 0").all()) {
-    if (!(horde ? t.mount_horde : t.mount_alliance) || t.name.startsWith("Transport")) continue;
+    if (!(t.flags & (horde ? 2 : 1)) || /^(zz|Quest Path|Chemin de quête|Transport)/i.test(t.name)) continue; // points de vol réels de sa faction
     if (known && !known.has(t.id)) continue;
     taxi.set(t.id, add({ cont: t.continent_id, wx: t.x, wy: t.y, name: t.name.replace(/,.*$/, ""), full: t.name, kind: "taxi", taxi: t.id }));
   }
@@ -198,7 +199,7 @@ export function questPlan(charKey, questID) {
   const [sNpc, sObj] = byQ(qd.startedBy);
   for (const id of sNpc || []) take.push(...pts(npcPoints(id).slice(0, 2), "prendre", named("npc", id), id));
   for (const id of sObj || []) take.push(...pts(objPoints(id).slice(0, 2), "prendre", named("object", id)));
-  const [creatures, objects, items] = qd.objectives || [];
+  const [creatures, objects, items] = objQ(qd.objectives);
   for (const [id] of (creatures || []).filter(Array.isArray)) doit.push(...pts(npcPoints(id).slice(0, 40), "faire", named("npc", id)));
   for (const [id] of (objects || []).filter(Array.isArray)) doit.push(...pts(objPoints(id).slice(0, 40), "faire", named("object", id)));
   for (const [id] of (items || []).filter(Array.isArray)) {

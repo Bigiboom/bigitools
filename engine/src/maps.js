@@ -9,6 +9,23 @@ import { DATA_DIR, RAW_DIR } from "./paths.js";
 import { decodeBLP, encodePNG } from "../tools/blp2png.js";
 import { dbs } from "./knowledge.js";
 // startedBy / finishedBy : tableau [pnj, objets, objets du sac], ou table Lua clairsemée ({"3": [...]})
+// objectifs d'une quête : liste [créatures, objets, butin] ou objet à clés « 1 », « 2 », « 3 » (table Lua à trous)
+const objQ = (v) => (Array.isArray(v) ? v : v && typeof v === "object" ? [v[1] || v["1"], v[2] || v["2"], v[3] || v["3"]] : []);
+// Points de vol : zone d'après le nom du point. Les noms du client sont courts, parfois en anglais (« Tarides », « Hillsbrad »).
+const CITY_MAPS = new Set([1453, 1454, 1455, 1456, 1457, 1458]); // Hurlevent, Orgrimmar, Forgefer, Thunder Bluff, Darnassus, Fossoyeuse
+const TAXI_ALIAS = { hillsbrad: 1424, ashenvale: 1440 };
+const normZ = (s) => String(s || "").replace(/[’‘`´]/g, "'").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+let ZONES = null, ZG = null;
+export function taxiZone(t) {
+  const { G } = dbs();
+  if (!ZONES || ZG !== G) { ZG = G; ZONES = G.prepare("SELECT id, name FROM uimap WHERE type = 3 AND parent_id IN (1414, 1415, 1945, 947)").all().map((u) => ({ id: u.id, n: normZ(u.name) })); }
+  const part = normZ(t.name.includes(",") ? t.name.slice(t.name.lastIndexOf(",") + 1) : t.name);
+  if (TAXI_ALIAS[part]) return TAXI_ALIAS[part];
+  const exact = ZONES.find((z) => z.n === part);
+  if (exact) return exact.id;
+  const hit = ZONES.filter((z) => !CITY_MAPS.has(z.id) && (z.n.includes(part) || part.includes(z.n)));
+  return hit.length === 1 ? hit[0].id : null;
+}
 const byQ = (v) => (Array.isArray(v) ? [v[0] || [], v[1] || []] : v && typeof v === "object" ? [v[1] || v["1"] || [], v[2] || v["2"] || []] : [[], []]);
 
 const MAPS_DIR = path.join(DATA_DIR, "maps");
@@ -188,7 +205,7 @@ export function mapMarkers(uimapID, charKey) {
     for (const id of enderNpcs || []) { const n = npcRow.get(id); if (n) for (const [x, y] of ptsIn(n.data)) pin(q.complete ? "turnin-done" : "turnin", x, y, { type: "npc", id, name: n.name, sub: n.subname }, ref); }
     for (const id of enderObjs || []) { const o = objRow.get(id); if (o) for (const [x, y] of ptsIn(o.data)) pin(q.complete ? "turnin-done" : "turnin", x, y, { type: "object", id, name: o.name }, ref); }
     if (q.complete) continue;
-    const [creatures, objects, items] = qd.objectives || [];
+    const [creatures, objects, items] = objQ(qd.objectives);
     const spots = [];
     const add = (pts, label) => { for (const [x, y] of pts.slice(0, 80)) spots.push({ x, y, label }); };
     for (const [id] of (creatures || []).filter(Array.isArray)) { const n = npcRow.get(id); if (n) add(ptsIn(n.data), n.name); }
@@ -226,11 +243,24 @@ export function mapMarkers(uimapID, charKey) {
         for (const [x, y] of pts.slice(0, 3)) pin("available", x, y, { type: "npc", id: n.id, name: n.name, sub: n.subname }, ref);
       }
     }
-    // Maîtres de vol amicaux
-    const fms = zoneNpcs(zone).fms;
-    for (const n of fms) {
-      if (!friendlyOK(n.friendly)) continue;
-      for (const [x, y] of ptsIn(n.data).slice(0, 1)) pin("flight", x, y, { type: "npc", id: n.id, name: n.name, sub: n.subname });
+  }
+
+  // Points de vol : table du client du jeu (taxi_node), complète et à jour, nouvelles zones de Forever comprises.
+  // Marqueur de faction : 1 Alliance, 2 Horde. Sans lui : transports, trajets de quête, points de test.
+  const rect = G.prepare("SELECT * FROM uimap_area WHERE uimap_id = ?").get(uimapID);
+  if (rect && rect.max_x > rect.min_x && rect.max_y > rect.min_y) {
+    const known = Array.isArray(d.taxi) ? new Set(d.taxi) : null;
+    const nodes = G.prepare("SELECT * FROM taxi_node WHERE continent_id = ? AND x BETWEEN ? AND ? AND y BETWEEN ? AND ?")
+      .all(rect.map_id, rect.min_x, rect.max_x, rect.min_y, rect.max_y);
+    // Zone d'un point : écrite dans son nom (« La Croisée, Tarides »), car les rectangles des zones voisines se chevauchent.
+    // Une capitale montre en plus les points situés dans son rectangle (« Orgrimmar, Durotar » apparaît sur Orgrimmar et Durotar).
+    for (const t of nodes) {
+      if (!(t.flags & (horde ? 2 : 1)) || /^(zz|Quest Path|Chemin de quête|Transport)/i.test(t.name)) continue;
+      const home = taxiZone(t);
+      if (home !== uimapID && !CITY_MAPS.has(uimapID)) continue;
+      const x = ((rect.max_y - t.y) / (rect.max_y - rect.min_y)) * 100, y = ((rect.max_x - t.x) / (rect.max_x - rect.min_x)) * 100;
+      const sub = known && !known.has(t.id) ? "Point de vol pas encore découvert" : "Point de vol";
+      pin("flight", x, y, { type: "taxi", id: t.id, name: t.name.replace(/,.*$/, ""), sub });
     }
   }
 
@@ -244,7 +274,7 @@ export function questMap(questID) {
   const qd = jparse(G.prepare("SELECT data FROM quest WHERE id = ?").get(Number(questID))?.data) || {};
   const count = new Map();
   const bump = (data, w = 1) => { for (const [z, pts] of Object.entries(jparse(data)?.spawns || {})) count.set(Number(z), (count.get(Number(z)) || 0) + w * (pts?.length || 0)); };
-  const [creatures, objects, items] = qd.objectives || [];
+  const [creatures, objects, items] = objQ(qd.objectives);
   for (const [id] of (creatures || []).filter(Array.isArray)) bump(G.prepare("SELECT data FROM npc WHERE id = ?").get(id)?.data);
   for (const [id] of (objects || []).filter(Array.isArray)) bump(G.prepare("SELECT data FROM object WHERE id = ?").get(id)?.data);
   for (const [id] of (items || []).filter(Array.isArray)) {
