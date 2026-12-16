@@ -19,7 +19,8 @@
 --     3 cible : ID du PNJ 24 | niveau 7 (0 aucune, 127 = ??) | type 3 | vie % 7 | réaction 2 | joueur 1
 --     4 message (question tapée avec /bt) : numéro 6 | morceau 5 (0..) | nombre de morceaux 5 | 9 octets de texte UTF-8
 --       chaque morceau passe deux fois ; pendant l'envoi, la page 4 remplace les autres
---     5 (grand seulement) enregistrements, chacun : type 3 puis ses champs ; type 0 = fin
+--     5 (grand seulement) enregistrements, chacun : type 3 puis ses champs ; type 0 = fin. Une page qui porte un changement
+--       part deux fois de suite (même contenu) ; l'envoi complet (toutes les 30 s) part une fois
 --       1 case de sac : sac 4, case 6, objet 20 (0 = vide), quantité 10      2 taille d'un sac : sac 4, places 6
 --       3 quête : ID 20, terminée 1, nb d'objectifs 3, puis (fait 8, requis 8) par objectif
 --       4 quête retirée : ID 20      5 début d'envoi complet : quoi 1 (0 sacs, 1 quêtes), génération 4
@@ -197,13 +198,16 @@ end
 local queue, qpos = {}, 1
 local lastSlot, lastSize, lastQuest = {}, {}, {}
 local gen, lastFull = 0, -1000
-local function Push(rec) if #queue - qpos < 2000 then queue[#queue + 1] = rec end end
+-- rep : changement en direct, envoyé deux fois (une image perdue ne le perd pas) ; l'envoi complet, lui, part une fois
+local inFull = false
+local function Push(rec) if #queue - qpos < 2000 then rec.rep = not inFull queue[#queue + 1] = rec end end
 local function RecBits(rec) local n = 0 for _, f in ipairs(rec) do n = n + f[2] end return n end
 local REAGENT_BAG = (Enum and Enum.BagIndex and Enum.BagIndex.ReagentBag) or ((NUM_BAG_SLOTS or 4) + 1)
 
 local function ScanBags(full)
     local CC = NS("C_Container")
     if not CC then return end
+    inFull = full and true or false
     if full then Push({ { 5, 3 }, { 0, 1 }, { gen, 4 } }) end
     for _, bag in ipairs({ 0, 1, 2, 3, 4, REAGENT_BAG }) do
         local n = R(CC.GetContainerNumSlots, bag) or 0
@@ -222,6 +226,7 @@ local function ScanBags(full)
         end
     end
     if full then Push({ { 6, 3 }, { 0, 1 }, { gen, 4 }, { 1, 1 } }) end
+    inFull = false
 end
 
 local function ScanQuests(full)
@@ -229,6 +234,7 @@ local function ScanQuests(full)
     local n = QL and R(QL.GetNumQuestLogEntries)
     if not n then return end
     local seen, hidden = {}, false
+    inFull = full and true or false
     if full then Push({ { 5, 3 }, { 1, 1 }, { gen, 4 } }) end
     for i = 1, n do
         local info = R(QL.GetInfo, i)
@@ -268,20 +274,31 @@ local function ScanQuests(full)
         end
     end
     if full then Push({ { 6, 3 }, { 1, 1 }, { gen, 4 }, { hidden and 0 or 1, 1 } }) end
+    inFull = false
 end
 
+-- page en cours : remplie depuis la file, envoyée deux fois si elle contient un changement en direct
+local cur, curLeft = nil, 0
 local function PageRecords(put)
-    local used = 0
-    while queue[qpos] do
-        local rec = queue[qpos]
-        local nb = RecBits(rec)
-        if used + nb + 3 > FMT.payload then break end -- garde la place du type 0 de fin
-        for _, f in ipairs(rec) do put(f[1], f[2]) end
-        used = used + nb
-        queue[qpos] = nil
-        qpos = qpos + 1
+    if not cur then
+        cur = {}
+        local used, again = 0, false
+        while queue[qpos] do
+            local rec = queue[qpos]
+            local nb = RecBits(rec)
+            if used + nb + 3 > FMT.payload then break end -- garde la place du type 0 de fin
+            cur[#cur + 1] = rec
+            if rec.rep then again = true end
+            used = used + nb
+            queue[qpos] = nil
+            qpos = qpos + 1
+        end
+        if not queue[qpos] then queue, qpos = {}, 1 end
+        curLeft = again and 2 or 1
     end
-    if not queue[qpos] then queue, qpos = {}, 1 end
+    for _, rec in ipairs(cur) do for _, f in ipairs(rec) do put(f[1], f[2]) end end
+    curLeft = curLeft - 1
+    if curLeft <= 0 then cur = nil end
 end
 
 -- Encodage ---------------------------------------------------------------
@@ -298,7 +315,7 @@ local function Encode()
     local which, fn
     flip = not flip
     if msg then which, fn = 4, PageMessage
-    elseif FMT.version >= 4 and queue[qpos] and flip then which, fn = 5, PageRecords
+    elseif FMT.version >= 4 and (cur or queue[qpos]) and flip then which, fn = 5, PageRecords
     else page = page % #PAGES + 1 which, fn = page, PAGES[page] end
     put(FMT.version, 4)
     put(which, 4)
@@ -366,7 +383,7 @@ strip:SetScript("OnUpdate", function(_, dt)
     elapsed = 0
     if FMT.version >= 4 and not msg then
         local now = GetTime()
-        if now - lastFull > 60 then -- envoi complet : une fois par minute
+        if now - lastFull > 30 then -- envoi complet : toutes les 30 secondes (rattrape une image perdue)
             lastFull, gen = now, (gen + 1) % 16
             pcall(ScanBags, true) pcall(ScanQuests, true)
             bagsDirty, questsDirty = false, false

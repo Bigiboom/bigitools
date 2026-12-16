@@ -2,7 +2,7 @@
 ## Title: BigiTools
 ## Notes: Enregistre l'état de chaque perso (quêtes, gear, talents, sacs, banque, courrier, réputations, métiers) pour l'app BigiTools.
 ## Author: BigiTools
-## Version: 0.12.0
+## Version: 0.12.1
 ## SavedVariables: BigiToolsDB
 ## OptionalDeps: ForeverDungeonJournal
 

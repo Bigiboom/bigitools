@@ -2559,15 +2559,21 @@ async function liveTick() {
       if (cw > 0 && ch > 0) {
         c.width = cw; c.height = ch;
         g.drawImage(src, x0, y0, cw, ch, 0, 0, cw, ch);
-        st = liveDecodeV(g.getImageData(0, 0, cw, ch).data, cw, ch);
+        st = liveDecodeV(g.getImageData(0, 0, cw, ch).data, cw, ch, LIVE.hintGeo);
+        if (st) LIVE.hintGeo = st.hint;
       }
     }
     if (!st) {
       cw = Math.min(fw, 96); ch = Math.min(fh, 1100);
       c.width = cw; c.height = ch;
       g.drawImage(src, fw - cw, 0, cw, ch, 0, 0, cw, ch);
-      st = liveDecodeV(g.getImageData(0, 0, cw, ch).data, cw, ch);
+      st = liveDecodeV(g.getImageData(0, 0, cw, ch).data, cw, ch, LIVE.hintRight);
+      if (st) LIVE.hintRight = st.hint;
     }
+    // compteur : images lues par seconde (affiché dans la barre d'état)
+    const S = (LIVE.stats ||= { ok: 0, fail: 0, t0: Date.now(), rate: null });
+    if (st) S.ok++; else S.fail++;
+    if (Date.now() - S.t0 > 3000) { S.rate = { ok: S.ok / ((Date.now() - S.t0) / 1000), fail: S.fail / ((Date.now() - S.t0) / 1000) }; S.ok = 0; S.fail = 0; S.t0 = Date.now(); }
     if (!st) {
       cw = Math.min(fw, 1800); ch = Math.min(fh, 60);
       c.width = cw; c.height = ch;
@@ -2578,6 +2584,7 @@ async function liveTick() {
     liveApply(st);
   } finally { frame?.close?.(); liveBusy = false; }
 }
+window.__liveApply = (st) => liveApply(st); // diagnostic (tests)
 function liveApply(st) {
   const instMap = st.mapID >= 60000 ? st.mapID - 60000 : null;
   if (instMap) st = { ...st, mapID: 0, x: 1023, y: 1023 };
@@ -2588,6 +2595,11 @@ function liveApply(st) {
   LIVE.at = Date.now();
   // page de détails reçue : gardée avec son heure (perso 1, quête suivie 2, cible 3)
   LIVE.pages ||= {};
+  if (st.version >= 4) {
+    const I = LIVE.inv;
+    if (I.seqAll !== undefined && st.seq !== I.seqAll && (st.seq - I.seqAll + 256) % 256 > 1) for (const p of Object.values(I.pass)) p.clean = false;
+    I.seqAll = st.seq;
+  }
   if (st.records) liveRecords(st);
   else if (st.page === 4 && st.pageVals) liveMessage(st.pageVals);
   else if (st.pageVals && Object.keys(st.pageVals).length) LIVE.pages[st.page] = { ...st.pageVals, at: LIVE.at };
@@ -2597,23 +2609,29 @@ function liveApply(st) {
 }
 // Sacs et quêtes en direct (format grand) : enregistrements appliqués à une copie locale, puis envoyés au moteur (toutes les 2 s au plus)
 // Les sacs ne partent qu'après un premier envoi complet ; les quêtes disparues ne sont retirées qu'après un envoi complet sans image perdue.
-LIVE.inv = { bags: {}, quests: new Map(), removed: new Set(), pass: {}, bagsReady: false, questsAll: false, lastSeq: null, dirty: false, timer: null };
+// Sacs : chaque case reçue est envoyée telle quelle (fusion case par case : une case n'est vidée que si l'addon la dit vide).
+// Après un envoi complet sans image perdue, les sacs entiers partent en « complets » (remplacent ce que l'app avait).
+LIVE.inv = { bags: {}, delta: {}, fullBags: false, quests: new Map(), removed: new Set(), pass: {}, questsAll: false, lastSeq: null, dirty: false, timer: null };
 function liveRecords(st) {
   const I = LIVE.inv;
   if (I.lastSeq !== null && st.seq === I.lastSeq) return; // même image lue deux fois
-  const gap = I.lastSeq !== null && (st.seq - I.lastSeq + 256) % 256 > 1;
   I.lastSeq = st.seq;
-  if (gap) for (const p of Object.values(I.pass)) p.clean = false; // une image perdue pendant l'envoi complet : pas de nettoyage
+  const d = (bag) => (I.delta[bag] ||= { size: null, slots: {} });
   for (const r of st.records) {
-    if (r.type === 1) { const b = (I.bags[r.bag] ||= { size: null, slots: {} }); if (r.item) b.slots[r.slot] = [r.item, r.count]; else delete b.slots[r.slot]; I.pass[0]?.seen.add(`${r.bag}:${r.slot}`); }
-    else if (r.type === 2) { const b = (I.bags[r.bag] ||= { size: null, slots: {} }); b.size = r.size; for (const k of Object.keys(b.slots)) if (Number(k) > r.size) delete b.slots[k]; }
+    if (r.type === 1) {
+      const b = (I.bags[r.bag] ||= { size: null, slots: {} });
+      if (r.item) b.slots[r.slot] = [r.item, r.count]; else delete b.slots[r.slot];
+      d(r.bag).slots[r.slot] = r.item ? [r.item, r.count] : [0, 0];
+      I.pass[0]?.seen.add(`${r.bag}:${r.slot}`);
+    }
+    else if (r.type === 2) { const b = (I.bags[r.bag] ||= { size: null, slots: {} }); b.size = r.size; d(r.bag).size = r.size; for (const k of Object.keys(b.slots)) if (Number(k) > r.size) delete b.slots[k]; }
     else if (r.type === 3) { I.quests.set(r.quest, { id: r.quest, done: r.done, obj: r.obj }); I.removed.delete(r.quest); I.pass[1]?.seen.add(r.quest); }
     else if (r.type === 4) { I.quests.delete(r.quest); I.removed.add(r.quest); }
     else if (r.type === 5) I.pass[r.what] = { gen: r.gen, seen: new Set(), clean: true };
     else if (r.type === 6) {
       const p = I.pass[r.what];
       if (p && p.gen === r.gen) {
-        if (r.what === 0) I.bagsReady = true;
+        if (r.what === 0 && p.clean) I.fullBags = true; // sacs connus en entier : ils remplaceront ceux de l'app
         if (r.what === 1 && r.prune && p.clean) { for (const id of [...I.quests.keys()]) if (!p.seen.has(id)) I.quests.delete(id); I.questsAll = true; }
         else if (r.what === 1) I.questsAll = false;
       }
@@ -2628,9 +2646,11 @@ async function liveOverlaySend() {
   I.timer = null;
   if (!I.dirty || !state.key || !L) return;
   I.dirty = false;
+  const bags = I.fullBags ? Object.fromEntries(Object.entries(I.bags).map(([b, x]) => [b, { size: x.size, slots: { ...x.slots }, full: true }]))
+    : Object.keys(I.delta).length ? I.delta : null;
   const r = await call("liveOverlay", { key: state.key, level: L.level, classFile: L.classFile,
-    bags: I.bagsReady ? I.bags : null, quests: [...I.quests.values()], questsAll: I.questsAll, removed: [...I.removed] }).catch(() => null);
-  I.removed.clear();
+    bags, quests: [...I.quests.values()], questsAll: I.questsAll, removed: [...I.removed] }).catch(() => null);
+  I.removed.clear(); I.delta = {}; I.fullBags = false;
   if (r?.changed) { await loadChar?.(); }
 }
 window.__liveRecords = liveRecords; // diagnostic (tests)
@@ -2663,7 +2683,9 @@ function liveStatus() {
   const el = $("#st-live");
   if (!el) return;
   const fresh = LIVE.state && Date.now() - LIVE.at < 10000;
-  el.innerHTML = !LIVE.enabled ? "" : fresh ? `<span class="live-dot on"></span>Direct` : LIVE.video ? `<span class="live-dot"></span>Direct : bande non vue (addon 0.6 ?)` : `<span class="live-dot"></span>Direct : jeu non détecté`;
+  const rate = LIVE.stats?.rate;
+  const rt = rate ? ` · ${rate.ok.toFixed(1).replace(".", ",")} images/s${LIVE.state?.version >= 4 ? " (grand)" : ""}` : "";
+  el.innerHTML = !LIVE.enabled ? "" : fresh ? `<span class="live-dot on"></span>Direct${rt}` : LIVE.video ? `<span class="live-dot"></span>Direct : bande non vue (addon 0.6 ?)` : `<span class="live-dot"></span>Direct : jeu non détecté`;
   el.title = fresh ? "Position, vie, combat et quête suivie lus en direct sur l'écran du jeu (sans IA)." : "Lance le jeu avec l'addon BigiTools 0.6 (/bigitools direct pour la couper).";
 }
 setTimeout(liveStart, 3000);

@@ -84,8 +84,29 @@ export function liveParse(bits, v = 3) {
 // Colonne verticale au bord droit : cases lues de haut en bas, colonne par colonne, de gauche à droite.
 // data = zone du bord droit de l'image (w × h). La taille d'une case est mesurée sur l'image (capture réduite ou agrandie).
 // Essaie le format v4 (6 colonnes) puis v3 (2 colonnes) : la somme de contrôle tranche.
-export function liveDecodeV(data, w, h) {
+// Lecture des cases avec des réglages donnés (version, coin, taille d'une case) ; null si la somme de contrôle ne colle pas
+function readWith(px, w, h, v, xl, y0, bh, bw) {
+  const nbits = liveNbits(v), bpc = LIVE_FORMATS[v].bpc, cellsN = Math.ceil(nbits / bpc), rows = Math.ceil((4 + cellsN + 1) / LIVE_FORMATS[v].cols);
+  const bits = [];
+  for (let i = 4; i < 4 + cellsN; i++) {
+    const col = Math.floor(i / rows), row = i % rows;
+    const sx = Math.min(w - 1, Math.max(0, Math.round(xl + (col + 0.5) * bw))), sy = Math.round(y0 + (row + 0.5) * bh);
+    if (sy >= h || sy < 0) return null;
+    const [r, g, b] = px(sx, sy);
+    if (bpc === 1) bits.push((r + g + b) / 3 > 127 ? 1 : 0);
+    else bits.push(r > 127 ? 1 : 0, g > 127 ? 1 : 0, b > 127 ? 1 : 0);
+  }
+  if (bits.length < nbits) return null;
+  bits.length = nbits;
+  const st = liveParse(bits, v);
+  if (st) st.hint = { v, xl, y0, bh, bw };
+  return st;
+}
+
+// hint : réglages de la dernière image réussie (st.hint) ; essayés d'abord, la recherche complète seulement s'ils échouent
+export function liveDecodeV(data, w, h, hint) {
   const px = (x, y) => { const i = (y * w + x) * 4; return [data[i], data[i + 1], data[i + 2]]; };
+  if (hint) { const st = readWith(px, w, h, hint.v, hint.xl, hint.y0, hint.bh, hint.bw); if (st) return st; }
   const k = (x, y) => liveKind(px(x, y));
   const tried = new Set();
   for (let x = w - 1; x >= 0; x--) {
@@ -110,24 +131,12 @@ export function liveDecodeV(data, w, h) {
       const est = (seq[3][1] - y) / 3;
       if (est < 1 || est > 14) continue;
       for (const v of [4, 3]) {
-        const nbits = liveNbits(v), bpc = LIVE_FORMATS[v].bpc, cellsN = Math.ceil(nbits / bpc), rows = Math.ceil((4 + cellsN + 1) / LIVE_FORMATS[v].cols);
         // hauteur exacte d'une case : on essaie autour de l'estimation, la somme de contrôle tranche
         for (let f = 0; f <= 16; f++) {
           const bh = est * (1 + (f % 2 ? 1 : -1) * Math.ceil(f / 2) * 0.02);
           for (const y0 of [y, y - bh * 0.25, y + bh * 0.25]) {
             for (const bw of [xr - xl + 1, bh]) {
-              const bits = [];
-              for (let i = 4; i < 4 + cellsN; i++) {
-                const col = Math.floor(i / rows), row = i % rows;
-                const sx = Math.min(w - 1, Math.max(0, Math.round(xl + (col + 0.5) * bw))), sy = Math.round(y0 + (row + 0.5) * bh);
-                if (sy >= h || sy < 0) { bits.length = 0; break; }
-                const [r, g, b] = px(sx, sy);
-                if (bpc === 1) bits.push((r + g + b) / 3 > 127 ? 1 : 0);
-                else bits.push(r > 127 ? 1 : 0, g > 127 ? 1 : 0, b > 127 ? 1 : 0);
-              }
-              if (bits.length < nbits) continue;
-              bits.length = nbits;
-              const st = liveParse(bits, v);
+              const st = readWith(px, w, h, v, xl, y0, bh, bw);
               if (st) return st;
             }
           }

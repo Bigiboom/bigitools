@@ -8,7 +8,8 @@ import { invalidateHoldings } from "./inventory.js";
 const jparse = (s) => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
 
 // payload : { key, level, classFile,
-//   bags: { "<sac>": { size, slots: { "<case>": [objet, quantité] } } } (sacs complets, envoyés après un envoi complet), ou null
+//   bags: { "<sac>": { size, slots: { "<case>": [objet, quantité] ([0, 0] = case vide) }, full } } ; full : le sac entier (remplace),
+//         sinon seulement les cases qui ont changé (fusion : les autres cases restent telles quelles)
 //   quests: [{ id, done, obj: [[fait, requis], …] }], questsAll : true si la liste est complète (aucun titre replié), removed: [id] }
 export function liveOverlay(p = {}) {
   const key = resolveChar(p.key);
@@ -27,13 +28,17 @@ export function liveOverlay(p = {}) {
     for (const [b, info] of Object.entries(p.bags)) {
       const old = d.bags[b] || {};
       const oldBySlot = new Map((Array.isArray(old.items) ? old.items : Object.values(old.items || {})).map((it) => [Number(it.slot), it]));
-      const items = [];
+      // sac complet : on repart de zéro ; sinon on part de l'existant et on n'applique que les cases reçues
+      const bySlot = info.full ? new Map() : new Map(oldBySlot);
       for (const [slot, v] of Object.entries(info.slots || {})) {
         const [id, count] = Array.isArray(v) ? v : [];
-        if (!id) continue;
-        const o = oldBySlot.get(Number(slot));
-        items.push(o && Number(o.id) === id ? { ...o, count } : { id, count, slot: Number(slot) }); // même objet : on garde son lien
+        const s = Number(slot);
+        if (!id) { bySlot.delete(s); continue; }
+        const o = oldBySlot.get(s);
+        bySlot.set(s, o && Number(o.id) === id ? { ...o, count } : { id, count, slot: s }); // même objet : on garde son lien
       }
+      if (info.size) for (const s of [...bySlot.keys()]) if (s > info.size) bySlot.delete(s);
+      const items = [...bySlot.values()];
       items.sort((a, b) => a.slot - b.slot);
       const next = { ...old, size: info.size ?? old.size, items };
       if (JSON.stringify(next) !== JSON.stringify(old)) { d.bags[b] = next; changed = true; }
