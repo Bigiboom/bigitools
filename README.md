@@ -56,7 +56,7 @@ Un assistant de jeu qui connaît tes persos, Forever et ses patchs. Il passe par
 - L'addon enregistre l'état de chaque perso, relu par l'app à chaque `/reload` ou déconnexion.
 - Radar de groupes : quand quelqu'un cherche du monde pour un donjon dont ton perso a besoin (quêtes, clé, objet BiS), une alerte s'affiche avec un bouton pour lui chuchoter. C'est toi qui envoies.
 - Mode donjon : en entrant dans une instance, l'app ouvre tout seule ses boss, le butin qui t'intéresse, tes quêtes et tes accès.
-- `/ia ta question` (ou le bouton longue-vue de la minicarte) : capture d'écran et question envoyées au Conseiller. La réponse arrive dans l'app.
+- `/bt ta question` : la question part au Conseiller, sans capture d'écran (elle passe par la liaison en direct). Le bouton longue-vue de la minicarte envoie la question avec une capture d'écran. La réponse arrive dans l'app, puis Entrée, Ctrl+V, Entrée en jeu pour la réponse courte ou le GPS.
 - Le GPS de la réponse est copié dans ton presse-papiers. Entrée, Ctrl+V, Entrée : une flèche TomTom pointe l'endroit, et un bouton « Cibler » prend le PNJ en cible.
 - Deux voix au choix (péon, paysan, orc, humain, en français ou en anglais) : une quand ta question arrive, une quand la réponse est prête.
 - Liaison en direct : voir plus bas.

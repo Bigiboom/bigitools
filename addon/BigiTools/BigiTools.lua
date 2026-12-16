@@ -933,7 +933,6 @@ ShowReminder = function(force)
         f:SetScript("OnDragStart", f.StartMoving)
         f:SetScript("OnDragStop", f.StopMovingOrSizing)
         C_Timer.After(25, function() if f:IsShown() then f:Hide() end end)
-        if PlaySound and SOUNDKIT and SOUNDKIT.READY_CHECK then PlaySound(SOUNDKIT.READY_CHECK) end
     end)
     if not ok then print("|cff9f7fffBigiTools|r : (fenêtre de rappel indisponible, voir le chat)") end
 end
@@ -1005,6 +1004,6 @@ SlashCmdList.BIGITOOLS = function(msg)
     print("  Banque, courrier et recettes : ouvre la fenêtre une fois pour les enregistrer. Données écrites sur le disque au /reload ou à la déco.")
     print("  |cffffd100/bigitools addons|r : addons à mettre à jour (vérifiés par l'app).")
     print("  |cffffd100/bigitools direct|r : couper ou remettre la liaison en direct avec l'app (colonne de 8 pixels en haut à droite).")
-    print("  |cffffd100/ia ta question|r puis Entrée, Ctrl+V, Entrée : GPS (flèche TomTom) copié par l'app. |cffffd100/bt stop|r : effacer le repère.")
+    print("  |cffffd100/bt ta question|r (sans screen) puis Entrée, Ctrl+V, Entrée : réponse ou GPS (flèche TomTom) copié par l'app. |cffffd100/bt stop|r : effacer le repère.")
     print("  |cffffd100/bigitools screen|r : envoie un screen à l'app (comme le bouton longue-vue). |cffffd100/bigitools bouton|r : masquer/afficher le bouton.")
 end

@@ -404,7 +404,7 @@ btn:SetScript("OnEnter", function(self)
     GameTooltip:AddLine("BigiTools")
     GameTooltip:AddLine("Clic : poser une question + envoyer le screen à l'app.", 1, 1, 1)
     GameTooltip:AddLine("Clic droit : screen sans question.", 1, 1, 1)
-    GameTooltip:AddLine("Dans le chat : /ia ta question", 1, 1, 1)
+    GameTooltip:AddLine("Dans le chat : /bt ta question (sans screen)", 1, 1, 1)
     GameTooltip:AddLine("Glisser : déplacer autour de la minicarte. /bigitools bouton : masquer.", 0.7, 0.7, 0.7)
     GameTooltip:Show()
 end)
@@ -444,9 +444,4 @@ SlashCmdList.BIGITOOLS = function(msg)
     if base then base(msg) end
 end
 
--- /ia <question> : screen + question directement depuis le chat (sans texte : ouvre la ligne de saisie)
-SLASH_BIGITOOLSIA1 = "/ia"
-SlashCmdList.BIGITOOLSIA = function(msg)
-    msg = strtrim(msg or "")
-    if msg == "" then Ask() else Capture(msg) end
-end
+-- /ia a été remplacé par /bt (question sans screen, dans Guide.lua) ; le screen se fait au bouton longue-vue.

@@ -13,6 +13,8 @@
 --     1 perso : or en pièces de cuivre 32 | XP ‰ 10 | repos % du niveau 8 | places libres 8 | places totales 8 | durabilité mini % 7
 --     2 quête suivie : ID 20 | nb d'objectifs 3 | 4 × (fait 8, requis 8)
 --     3 cible : ID du PNJ 24 | niveau 7 (0 aucune, 127 = ??) | type 3 | vie % 7 | réaction 2 | joueur 1
+--     4 message (question tapée avec /bt) : numéro 6 | morceau 5 (0..) | nombre de morceaux 5 | 9 octets de texte UTF-8
+--       chaque morceau passe deux fois ; pendant l'envoi, la page 4 remplace les autres (≈ 0,5 s par morceau)
 --   compteur 4 | somme de contrôle 8 (somme de tous les champs % 256)
 -- Valeurs illisibles (« secrètes ») : 127, 1023… = inconnu.
 
@@ -139,6 +141,19 @@ local function PageCible(put)
 end
 local PAGES = { PagePerso, PageQuete, PageCible }
 
+-- Message en cours d'envoi : { id, bytes, parts, order = liste des morceaux à envoyer, pos }
+local MSG_MAX, msgId, msg = 279, 0, nil -- 31 morceaux de 9 octets au plus
+local function PageMessage(put)
+    local part = msg.order[msg.pos]
+    put(msg.id, 6)
+    put(part, 5)
+    put(msg.parts, 5)
+    for k = 1, 9 do put(msg.bytes[part * 9 + k] or 0, 8) end
+    msg.pos = msg.pos + 1
+    if msg.pos > #msg.order then msg = nil end
+    return 6 + 5 + 5 + 72
+end
+
 -- Encodage ---------------------------------------------------------------
 local seq, page = 0, 0
 local function Encode()
@@ -149,9 +164,10 @@ local function Encode()
         if v < 0 then v = 0 elseif v > max then v = max end
         fields[#fields + 1] = { v, n }
     end
-    page = page % #PAGES + 1
+    local sendMsg = msg ~= nil
+    if not sendMsg then page = page % #PAGES + 1 end
     put(VERSION, 4)
-    put(page, 4)
+    put(sendMsg and 4 or page, 4)
     local M = NS("C_Map")
     local mapID = M and R(M.GetBestMapForUnit, "player") or 0
     local x, y
@@ -182,7 +198,7 @@ local function Encode()
     put(qid or 0, 20)
     put(done and 1 or 0, 1)
     -- page de détails, complétée par des zéros jusqu'à PAYLOAD bits
-    local ok, used = pcall(PAGES[page], put)
+    local ok, used = pcall(sendMsg and PageMessage or PAGES[page], put)
     used = ok and used or 0
     if not ok then fields = { fields[1], fields[2], unpack(fields, 3, 16) } end
     local filled = 0
@@ -224,6 +240,18 @@ end)
 
 -- /bigitools direct : couper ou remettre la bande
 BigiToolsLive = {
+    -- envoie un texte à l'app par la bande (renvoie false si la bande est coupée)
+    Send = function(text)
+        if not strip:IsShown() then return false end
+        text = tostring(text or ""):sub(1, MSG_MAX)
+        local bytes = { text:byte(1, -1) }
+        local parts = math.max(1, math.ceil(#bytes / 9))
+        local order = {}
+        for pass = 1, 2 do for p = 0, parts - 1 do order[#order + 1] = p end end
+        msgId = msgId % 63 + 1
+        msg = { id = msgId, bytes = bytes, parts = parts, order = order, pos = 1 }
+        return true, parts
+    end,
     Toggle = function()
         BigiToolsDB = BigiToolsDB or {}
         BigiToolsDB.live = not (BigiToolsDB.live ~= false)

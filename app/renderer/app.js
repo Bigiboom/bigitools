@@ -551,7 +551,7 @@ G.chat.onDone(({ result, sessionId, cost, durationMs, isError, contextTokens }) 
   if (!m.text && result) m.text = result;
   if (isError) m.error = "Claude a signalé une erreur.";
   m.meta = `${(durationMs / 1000).toFixed(1)} s${streaming.route ? ` · ${streaming.route}` : ""}${streaming.model ? ` · ${streaming.model}` : ""}${contextTokens ? ` · contexte ${Math.round(contextTokens / 1000)} k` : ""}${cost ? ` · équivalent API ${cost.toFixed(3)} $ (inclus dans l'abonnement)` : ""}`;
-  if (IA && streaming.ch === "main") { if (!IA.gps && m.text) { clipGame(`/bt dit ${shortAnswer(m.text)}`); playReady(); } IA = null; } // question /ia : réponse sans lieu -> résumé collable en jeu
+  if (IA && streaming.ch === "main") { if (!IA.gps && m.text) { clipGame(`/bt dit ${shortAnswer(m.text)}`); playReady(); } IA = null; } // question du jeu : réponse sans lieu -> résumé collable en jeu
 });
 G.chat.onExit(({ code, stderr }) => {
   const chKey = streaming?.ch || "main";
@@ -586,6 +586,20 @@ async function nextScreen() {
     IA = { gps: false }; clipGame("/bt attente"); playSound("recv"); // un Ctrl+V trop tôt ne colle pas un vieux texte dans le chat
     if (state.view !== "chat") show("chat");
     const heure = new Date(s.at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+    if (s.kind === "question") {
+      // question tapée en jeu (/bt) : pas d'image ; la position en direct sert à la carte instantanée
+      const L = LIVE.state && Date.now() - LIVE.at < 15000 ? LIVE.state : null;
+      let instant = null, zone = null;
+      if (L?.mapID) {
+        const facts = { mapID: L.mapID, x: L.x, y: L.y, facing: L.facing != null ? Math.round((L.facing / (2 * Math.PI)) * 8) % 8 : null, level: L.level, questID: L.quest || null, questComplete: !!L.questDone };
+        zone = await call("zoneName", { mapID: L.mapID }).catch(() => null);
+        instant = (await call("screenFacts", { facts, key: state.key }).catch(() => null))?.text || null;
+      }
+      newConversation(`En jeu${zone ? ` : ${zone}` : ""} (${heure})`);
+      const prompt = `Question posée en jeu (commande /bt, sans screen) : ${s.text}${instant ? `\n\n[Faits calculés par l'app d'après la position en direct, déjà affichés au joueur]\n${instant}` : ""}`;
+      await sendPrompt(prompt, "main", { label: `En jeu : ${s.text}`, instant, mode: chatMode });
+      return;
+    }
     // Données lues dans le code-barres de la bande : carte instantanée calculée sans IA
     let instant = null, zone = null;
     if (s.facts?.mapID) {
@@ -2433,9 +2447,9 @@ async function renderSettings() {
     <div class="settings-row"><span class="gold">Mises à jour d'addons</span><div><label class="small"><input type="checkbox" id="set-auto" ${s.addonsAuto ? "checked" : ""}> Les installer automatiquement</label>
       <div class="small muted">Vérification sans IA au lancement puis toutes les 6 h. Jamais pour RXPGuides ni Wooty Portals (patch maison). Sauvegarde avant chaque remplacement. Il faut quand même un /reload en jeu.</div></div></div>
     <div class="settings-row"><span class="gold">Listes BiS</span><div class="small muted">Sources : fiche Method + guides Wowhead, ${bisSt.specs} spé(s)${bisSt.newest ? `, relevés ${ago(bisSt.newest)}` : ""}. Pas de mise à jour automatique : quand un guide change, demande à Claude de relire les listes.</div></div>
-${sndRow(cat, "recv", "Sons quand ta question arrive", "Joués quand BigiTools reçoit une question posée en jeu (/ia ou bouton longue-vue) : tu sais qu'elle est partie.")}
+${sndRow(cat, "recv", "Sons quand ta question arrive", "Joués quand BigiTools reçoit une question posée en jeu (/bt ou bouton longue-vue) : tu sais qu'elle est partie.")}
 ${sndRow(cat, "done", "Sons quand la réponse est prête", "Joués quand BigiTools a copié le GPS (ou la réponse) : Entrée, Ctrl+V, Entrée en jeu. La toute première écoute prend quelques secondes.")}
-    <div class="settings-row"><span class="gold">Bouton screen en jeu</span><div class="small muted">Clique l'icône longue-vue de la minicarte, tape ta question, Entrée (clic droit : sans question). Ou dans le chat : <span class="gold">/ia ta question</span>. Raccourcis dans Touches > AddOns. Le screen arrive ici et BigiTools répond. Les screens ordinaires (Impr. écran) sont ignorés. Icône longue-vue sur le bord de la minicarte : glisse-la pour la déplacer.</div></div>
+    <div class="settings-row"><span class="gold">Bouton screen en jeu</span><div class="small muted">Clique l'icône longue-vue de la minicarte, tape ta question, Entrée (clic droit : sans question). Ou dans le chat : <span class="gold">/bt ta question</span>, sans screen (la question passe par la liaison en direct). Raccourcis dans Touches > AddOns. Le screen arrive ici et BigiTools répond. Les screens ordinaires (Impr. écran) sont ignorés. Icône longue-vue sur le bord de la minicarte : glisse-la pour la déplacer.</div></div>
     <div class="settings-row"><span class="gold">Fichiers du jeu surveillés</span><div class="small">${(st.files || []).map((f) => `${esc(f.file)} : modifié ${ago(f.modified)}`).join("<br>") || "—"}</div></div>
     <div class="settings-row"><span class="gold">Réimporter</span><div><button class="btn small" id="set-ingest">Relire les fichiers du jeu</button> <span class="muted small">Automatique à chaque /reload ou déco.</span></div></div>
     <div class="settings-row"><span class="gold">Base du jeu</span><div><button class="btn small" id="set-game">Mettre à jour (Questie + tables du client)</button> <span class="muted small" id="set-game-st">Construite le ${st.gameDbBuilt ? new Date(st.gameDbBuilt).toLocaleString("fr-FR") : "?"}</span></div></div>
@@ -2494,6 +2508,8 @@ const LIVE_PAGES = {
   1: [["money", 32], ["xp", 10], ["rested", 8], ["bagFree", 8], ["bagTotal", 8], ["durability", 7]],
   2: [["oQuest", 20], ["oCount", 3], ["o1have", 8], ["o1need", 8], ["o2have", 8], ["o2need", 8], ["o3have", 8], ["o3need", 8], ["o4have", 8], ["o4need", 8]],
   3: [["tNpc", 24], ["tLevel", 7], ["tClass", 3], ["tHp", 7], ["tReaction", 2], ["tPlayer", 1]],
+  // 4 : question tapée en jeu avec /bt, envoyée par morceaux de 9 octets (chaque morceau deux fois)
+  4: [["mId", 6], ["mPart", 5], ["mTotal", 5], ...Array.from({ length: 9 }, (_, k) => [`b${k}`, 8])],
 };
 const LIVE_FIELDS = [...LIVE_HEAD, ["payload", LIVE_PAYLOAD], ["seq", 4], ["checksum", 8]]; // longueur totale de la bande
 const LIVE_CLASS = { 1: "WARRIOR", 2: "PALADIN", 3: "HUNTER", 4: "ROGUE", 5: "PRIEST", 6: "DEATHKNIGHT", 7: "SHAMAN", 8: "MAGE", 9: "WARLOCK", 10: "MONK", 11: "DRUID" };
@@ -2679,11 +2695,28 @@ function liveApply(st) {
   LIVE.at = Date.now();
   // page de détails reçue : gardée avec son heure (perso 1, quête suivie 2, cible 3)
   LIVE.pages ||= {};
-  if (st.pageVals && Object.keys(st.pageVals).length) LIVE.pages[st.page] = { ...st.pageVals, at: LIVE.at };
+  if (st.page === 4 && st.pageVals) liveMessage(st.pageVals);
+  else if (st.pageVals && Object.keys(st.pageVals).length) LIVE.pages[st.page] = { ...st.pageVals, at: LIVE.at };
   if (moved && state.view === "map" || moved && chatMapOpen) mapRedraw();
   if (Date.now() - liveSent > 2000) { liveSent = Date.now(); G.live.state({ ...LIVE.state, pageVals: undefined, pages: LIVE.pages, at: LIVE.at }).catch(() => {}); }
   liveStatus();
 }
+// Question tapée en jeu (/bt) : morceaux rassemblés, puis posée au Conseiller (une seule fois par numéro)
+window.__liveMessage = (v) => liveMessage(v); // diagnostic (tests)
+function liveMessage(v) {
+  const m = LIVE.msg;
+  if (!m || m.id !== v.mId || m.total !== v.mTotal || Date.now() - m.at > 30000) LIVE.msg = { id: v.mId, total: v.mTotal, parts: {}, at: Date.now() };
+  const cur = LIVE.msg;
+  cur.parts[v.mPart] = Array.from({ length: 9 }, (_, k) => v[`b${k}`]);
+  if (Object.keys(cur.parts).length < cur.total || LIVE.msgDone === cur.id) return;
+  LIVE.msgDone = cur.id;
+  const bytes = [];
+  for (let p = 0; p < cur.total; p++) bytes.push(...(cur.parts[p] || []));
+  while (bytes.length && bytes[bytes.length - 1] === 0) bytes.pop();
+  const text = new TextDecoder("utf-8").decode(new Uint8Array(bytes)).trim();
+  if (text) { screenQueue.push({ kind: "question", text, at: Date.now() }); nextScreen(); }
+}
+
 // Position en direct si elle est récente et que c'est bien le perso affiché (même classe et niveau)
 function livePos() {
   const s = LIVE.state;
@@ -2752,7 +2785,7 @@ window.__chatFind = chatFind; // diagnostic (tests)
 
 // ---- envoi au jeu par le presse-papiers : « /bt va <carte> <x> <y> <idPNJ> <a|h|o> <nom> » (addon Guide.lua)
 // En jeu : Entrée, Ctrl+V, Entrée -> flèche TomTom (ou repère natif) ; message dans le chat quand le PNJ apparaît à l'écran.
-// Question posée en jeu par /ia : le presse-papiers contient « /bt attente » tant que la réponse n'est pas prête, puis le GPS,
+// Question posée en jeu (/bt ou bouton longue-vue) : le presse-papiers contient « /bt attente » tant que la réponse n'est pas prête, puis le GPS,
 // ou, sans lieu, « /bt dit <début de la réponse> » (l'addon l'affiche dans le chat).
 let IA = null;
 async function clipGame(cmd) {
@@ -2791,9 +2824,12 @@ function sndAll() {
 const soundPref = (k) => ({ ...SND_DEF[k], ...(sndAll()[k] || {}) });
 function soundSave(k, p) { const all = sndAll(); all[k] = { ...soundPref(k), ...p }; localStorage.setItem("bt.sound", JSON.stringify(all)); }
 const sndLast = {};
+// Volume : le curseur suit l'oreille (courbe au carré : 10 % du curseur = 1 % de l'amplitude, soit -40 dB ;
+// en linéaire, 10 % restait fort).
 function playId(id, vol, force) {
   const a = new Audio(`wowsound://s/${id}`);
-  a.volume = Math.max(0, Math.min(1, vol));
+  const v = Math.max(0, Math.min(1, Number(vol) || 0));
+  a.volume = v * v;
   a.play().catch(() => { if (force) toast("Son pas encore prêt : lecture dans les fichiers du jeu en cours, réessaie dans quelques secondes."); });
 }
 function playSound(k, force) {

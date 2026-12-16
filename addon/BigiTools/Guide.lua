@@ -1,4 +1,6 @@
--- BigiTools : GPS envoyé par l'app. Après une question (/ia ou dans l'app), l'app met une commande dans le presse-papiers ;
+-- BigiTools : questions et GPS.
+--   /bt <ta question>                                 question au Conseiller, sans screen (envoyée par la bande en direct)
+-- Après une question (/bt ou dans l'app), l'app met une commande dans le presse-papiers ;
 -- en jeu : Entrée, Ctrl+V, Entrée.
 --   /bt va <uiMapID> <x> <y> <npcID> <a|h|o> <nom>   flèche TomTom (sinon repère natif) + bouton « Cibler » si PNJ ou monstre
 --   /bt dit <texte>                                   réponse sans lieu : son début s'affiche dans le chat
@@ -166,7 +168,15 @@ SlashCmdList.BIGITOOLSGO = function(msg)
         say("réponse pas encore prête : recolle (Ctrl+V) dans quelques secondes.")
     elseif cmd == "stop" then
         stop()
+    elseif msg ~= "" then
+        -- tout autre texte : une question pour le Conseiller, envoyée à l'app par la bande en direct (pas de screen)
+        local ok, parts = BigiToolsLive and BigiToolsLive.Send(msg)
+        if ok then
+            say(("question envoyée à l'app (%s s). Quand elle a répondu : Entrée, Ctrl+V, Entrée."):format(parts > 2 and tostring(math.ceil(parts / 2)) or "1"))
+        else
+            say("la liaison en direct est coupée : /bigitools direct pour la remettre (ou utilise le bouton longue-vue).")
+        end
     else
-        say("|cffffd100/ia ta question|r, puis Entrée, Ctrl+V, Entrée : GPS + bouton pour cibler. |cffffd100/bt stop|r : effacer.")
+        say("|cffffd100/bt ta question|r : la question part à l'app (sans screen). Puis Entrée, Ctrl+V, Entrée : réponse ou GPS. |cffffd100/bt stop|r : effacer le GPS. Le bouton longue-vue : question + screen.")
     end
 end
