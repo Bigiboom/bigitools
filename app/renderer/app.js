@@ -2524,7 +2524,8 @@ async function liveStart() {
     LIVE.canvas = document.createElement("canvas");
     LIVE.cap = typeof ImageCapture === "function" ? new ImageCapture(stream.getVideoTracks()[0]) : null;
     stream.getVideoTracks()[0].addEventListener("ended", () => liveStop(true)); // jeu fermé
-    LIVE.geo = await call("liveGeo").catch(() => null); // position et format choisis dans le menu de l'addon
+    LIVE.geo = await call("liveGeo").catch(() => null); // position et forme choisies dans le menu de l'addon
+    if (LIVE.geo?.cols) LIVE.hintGeo = LIVE.hintRight = { cols: LIVE.geo.cols }; // la forme connue est essayée en premier
     LIVE.timer = setInterval(liveTick, 100);
   } catch {
     LIVE.timer = setTimeout(liveStart, 15000); // on réessaie : le jeu sera peut-être lancé

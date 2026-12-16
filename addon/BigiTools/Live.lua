@@ -1,13 +1,11 @@
 -- BigiTools : liaison en direct avec l'app.
--- Une colonne de cases de 4 px (2 colonnes de large), par défaut collée en haut du bord droit de l'écran, déplaçable depuis
--- le menu de l'addon. Elle commence par un marqueur de couleur (magenta, cyan, jaune, magenta) puis porte des bits, lus de
--- haut en bas dans la colonne de gauche, puis dans celle de droite. L'app la lit en capture d'écran, sur le PC, sans IA.
--- Aucune action n'est envoyée au jeu.
+-- Un bloc de cases de 4 px, par défaut collé en haut du bord droit de l'écran. Position et forme se choisissent dans le menu
+-- de l'addon (appliquées au /reload) : colonne (2 cases de large), large (4), bloc (8) ou carré (15) : même contenu.
+-- Il commence par un marqueur de couleur (magenta, cyan, jaune, magenta) en haut à gauche, puis porte des bits, lus de haut en
+-- bas colonne par colonne, de gauche à droite. L'app le lit en capture d'écran, sur le PC, sans IA. Aucune action n'est envoyée au jeu.
 --
--- Deux formats, choisis dans le menu (appliqués au /reload) :
---   petit (v3) : 1 bit par case (noir ou blanc). Page de 88 bits, compteur 4, somme de contrôle 8.
---   grand (v4) : 3 bits par case (rouge, vert, bleu allumés ou non), même largeur. Page de 480 bits, compteur 8,
---                somme de contrôle 16, et une page 5 en plus : les cases de sac et les quêtes qui changent, en direct.
+-- Format v4 : 3 bits par case (rouge, vert, bleu allumés ou non). Page de 480 bits, compteur 8, somme de contrôle 16, et une
+-- page 5 : les cases de sac et les quêtes qui changent, en direct. (L'ancien format v3, noir et blanc, reste lu par l'app.)
 --
 -- Chaque image : en-tête + état de base (toujours) + une « page » à tour de rôle.
 --   en-tête : version 4 | page 4
@@ -53,7 +51,7 @@ strip:SetFrameLevel(9999)
 strip:SetIgnoreParentScale(true)
 strip:Hide()
 
-local FMT, NBITS, ROWS, cells = nil, 0, 0, {}
+local FMT, NBITS, ROWS, COLS, cells = nil, 0, 0, 2, {}
 
 -- 1 unité = 1 pixel physique, quelle que soit l'échelle de l'interface
 local function Rescale()
@@ -77,17 +75,18 @@ local function SaveGeo()
     if not BigiToolsDB or not FMT then return end
     local sw, sh = GetPhysicalScreenSize()
     BigiToolsDB.liveGeo = { left = strip:GetLeft(), top = strip:GetTop(), w = strip:GetWidth(), h = strip:GetHeight(),
-        screenW = sw, screenH = sh, format = (FMT.version >= 4) and "grand" or "petit", version = FMT.version, t = time() } -- format affiché (pas celui demandé pour le prochain /reload)
+        screenW = sw, screenH = sh, cols = COLS, rows = ROWS, version = FMT.version, t = time() } -- format affiché (pas celui demandé pour le prochain /reload)
 end
 
 -- Construit les cases pour le format choisi (une seule fois par session : changer de format demande un /reload)
 local function Build()
     if FMT then return end
-    FMT = FORMATS[(BigiToolsDB and BigiToolsDB.liveFormat) or "petit"] or FORMATS.petit
+    FMT = FORMATS.grand -- un seul format : le petit ne gagnait aucune place
+    COLS = ({ [2] = 2, [4] = 4, [8] = 8, [15] = 15 })[tonumber(BigiToolsDB and BigiToolsDB.liveCols) or 2] or 2
     NBITS = 4 + 4 + FMT.payload + FMT.seq + FMT.check
     for _, n in ipairs(CORE) do NBITS = NBITS + n end
     local dataCells = math.ceil(NBITS / FMT.bpc)
-    ROWS = math.ceil((#MARK + dataCells + 1) / 2) -- cases par colonne
+    ROWS = math.ceil((#MARK + dataCells + 1) / COLS) -- cases par colonne
     for i = 1, #MARK + dataCells + 1 do
         local t = strip:CreateTexture(nil, "OVERLAY")
         t:SetSize(PX, PX)
@@ -97,7 +96,7 @@ local function Build()
         t:SetColorTexture(c and c[1] or 0, c and c[2] or 0, c and c[3] or 0, 1)
         cells[i] = t
     end
-    strip:SetSize(2 * PX, ROWS * PX)
+    strip:SetSize(COLS * PX, ROWS * PX)
     Rescale()
     Place()
 end
@@ -470,5 +469,5 @@ BigiToolsLive = {
         Place()
         SaveGeo()
     end,
-    Format = function() return FMT and ((FMT.version >= 4) and "grand" or "petit") or nil end,
+    Shape = function() return COLS end,
 }

@@ -1,14 +1,14 @@
 -- BigiTools : menu de réglages en jeu (sans commande à taper).
 -- Ouverture : Ctrl+clic sur le bouton longue-vue de la minicarte, ou Échap > Options > AddOns > BigiTools, ou /bigitools.
---   Liaison en direct : activer, format Petit (position, quête suivie, cible, /bt) ou Grand (en plus : sacs et quêtes en direct),
---   déplacer la colonne de pixels à la souris. Format et position s'appliquent au rechargement de l'interface : le menu le propose.
+--   Liaison en direct : activer, forme du bloc de pixels (colonne, large, bloc, carré : même contenu), le déplacer à la souris.
+--   Forme et position s'appliquent au rechargement de l'interface : le menu le propose.
 --   En jeu : infobulle d'objet, radar de groupes, journaux de combat et de chat, bouton longue-vue.
 
 local PURPLE = "|cff9f7fff"
 local pendingReload = false
 
 StaticPopupDialogs["BIGITOOLS_RELOAD"] = {
-    text = "BigiTools : recharger l'interface pour appliquer ?\n\nL'app apprend ainsi la position et le format de la colonne.",
+    text = "BigiTools : recharger l'interface pour appliquer ?\n\nL'app apprend ainsi la position et la forme du bloc de pixels.",
     button1 = "Recharger", button2 = "Plus tard",
     OnAccept = function() ReloadUI() end,
     timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
@@ -70,21 +70,23 @@ local function DB() BigiToolsDB = BigiToolsDB or {} return BigiToolsDB end
 
 -- Liaison en direct --------------------------------------------------------
 Heading("Liaison en direct avec l'app", -48)
-local cLive = Check("Activer (position, quête suivie, cible, questions /bt)", -66, function(on)
+local cLive = Check("Activer (position, quête, cible, /bt, sacs et quêtes en direct)", -66, function(on)
     if BigiToolsLive then BigiToolsLive.Toggle(on) end
 end)
-local rSmall, rBig
-rSmall = Check("Petit format", -92, function()
-    if DB().liveFormat ~= "petit" and DB().liveFormat ~= nil then pendingReload = true end
-    DB().liveFormat = "petit" rSmall:SetChecked(true) rBig:SetChecked(false)
-end)
-rBig = Check("Grand format : en plus, tes sacs et tes quêtes en direct", -114, function()
-    if DB().liveFormat ~= "grand" then pendingReload = true end
-    DB().liveFormat = "grand" rBig:SetChecked(true) rSmall:SetChecked(false)
-end)
-rSmall:SetPoint("TOPLEFT", 40, -92)
-rBig:SetPoint("TOPLEFT", 40, -114)
-Note("Le grand format garde la même largeur : il utilise des couleurs au lieu du noir et blanc.", -140, 66)
+-- forme du bloc : même contenu, rangé autrement (largeur × hauteur en pixels)
+local SHAPES = { { 2, "Colonne (8 × 428)" }, { 4, "Large (16 × 216)" }, { 8, "Bloc (32 × 108)" }, { 15, "Carré (60 × 60)" } }
+local shapeChecks = {}
+local function SetShape(cols)
+    if (tonumber(DB().liveCols) or 2) ~= cols then pendingReload = true end
+    DB().liveCols = cols
+    for c, cb in pairs(shapeChecks) do cb:SetChecked(c == cols) end
+end
+for i, sh in ipairs(SHAPES) do
+    local cb = Check(sh[2], 0, function() SetShape(sh[1]) end)
+    cb:SetPoint("TOPLEFT", (i % 2 == 1) and 40 or 220, (i <= 2) and -92 or -114)
+    shapeChecks[sh[1]] = cb
+end
+Note("Forme du bloc de pixels : le contenu est le même, seule la place change. Choisis celle qui gêne le moins.", -140, 66)
 local moving = false
 local bMove
 bMove = Button("Déplacer la colonne", 44, -162, 170, function()
@@ -123,8 +125,8 @@ Button("Fermer", 150, -358, 130, function() f:Hide() end)
 local function Refresh()
     local db = DB()
     cLive:SetChecked(db.live ~= false)
-    local big = (db.liveFormat == "grand")
-    rBig:SetChecked(big) rSmall:SetChecked(not big)
+    local cols = tonumber(db.liveCols) or 2
+    for c, cb in pairs(shapeChecks) do cb:SetChecked(c == cols) end
     cTips:SetChecked(not db.noTips)
     cRadar:SetChecked(not db.noRadar)
     cLogs:SetChecked(not db.noLogs)
