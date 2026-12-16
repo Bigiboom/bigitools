@@ -170,9 +170,12 @@ SlashCmdList.BIGITOOLSGO = function(msg)
         stop()
     elseif msg ~= "" then
         -- tout autre texte : une question pour le Conseiller, envoyée à l'app par la bande en direct (pas de screen)
-        local ok, parts = BigiToolsLive and BigiToolsLive.Send(msg)
+        -- appel direct : « A and f() » ne garderait que la première valeur renvoyée (parts serait nil)
+        local ok, parts = false, 0
+        if BigiToolsLive and BigiToolsLive.Send then ok, parts = BigiToolsLive.Send(msg) end
         if ok then
-            say(("question envoyée à l'app (%s s). Quand elle a répondu : Entrée, Ctrl+V, Entrée."):format(parts > 2 and tostring(math.ceil(parts / 2)) or "1"))
+            local secs = math.max(1, math.ceil((tonumber(parts) or 1) * 2 * 0.25)) -- chaque morceau passe deux fois, 4 images par seconde
+            say(("question envoyée à l'app (environ %d s). Quand elle a répondu : Entrée, Ctrl+V, Entrée."):format(secs))
         else
             say("la liaison en direct est coupée : /bigitools direct pour la remettre (ou utilise le bouton longue-vue).")
         end
