@@ -1,6 +1,6 @@
 // BigiTools : interface
 import { Marked } from "./vendor/marked.esm.js";
-import { liveDecodeV, liveDecode, LIVE_CLASS } from "./livecodec.js";
+import { liveDecodeV, liveDecode, liveFind, liveReadAt, LIVE_CLASS } from "./livecodec.js";
 
 const G = window.bigitools;
 const $ = (s, el = document) => el.querySelector(s);
@@ -262,6 +262,7 @@ async function refreshStatus() {
 }
 G.onService(async (m) => {
   if (m.event === "updated" || m.event === "ready") {
+    call("liveGeo").then((g) => { if (g && g.t !== LIVE.geo?.t) { LIVE.geo = g; LIVE.hintGeo = g.cols ? { cols: g.cols } : null; } }).catch(() => {});
     await loadChars();
     refreshStatus();
     ACC.data = null; // accès à recalculer avec les nouvelles données
@@ -2577,6 +2578,27 @@ async function liveTick() {
     const S = (LIVE.stats ||= { ok: 0, fail: 0, t0: Date.now(), rate: null });
     if (st) S.ok++; else S.fail++;
     if (Date.now() - S.t0 > 3000) { S.rate = { ok: S.ok / ((Date.now() - S.t0) / 1000), fail: S.fail / ((Date.now() - S.t0) / 1000) }; S.ok = 0; S.fail = 0; S.t0 = Date.now(); }
+    if (!st && Date.now() - (LIVE.at || 0) > 2000 && Date.now() - (LIVE.scanAt || 0) > 2000) {
+      LIVE.scanAt = Date.now();
+      const k = Math.min(1, 1280 / fw); // image réduite pour chercher vite
+      const sw = Math.round(fw * k), sh = Math.round(fh * k);
+      c.width = sw; c.height = sh;
+      g.drawImage(src, 0, 0, fw, fh, 0, 0, sw, sh);
+      for (const p of liveFind(g.getImageData(0, 0, sw, sh).data, sw, sh)) {
+        const x0 = Math.max(0, Math.round(p.x / k) - 12), y0 = Math.max(0, Math.round(p.y / k) - 12);
+        cw = Math.min(fw - x0, 110); ch = Math.min(fh - y0, 470);
+        c.width = cw; c.height = ch;
+        g.drawImage(src, x0, y0, cw, ch, 0, 0, cw, ch);
+        // lecture express à l'endroit et à la taille mesurés sur le marqueur (pas de tâtonnement : rapide même avec beaucoup de candidats)
+        st = liveReadAt(g.getImageData(0, 0, cw, ch).data, cw, ch, Math.round(p.x / k) - x0, Math.round(p.y / k) - y0, p.cell / k);
+        if (st) { // trouvé : on lira désormais à cet endroit (en pixels de l'écran)
+          const sx = (fw / (LIVE.geo?.screenW || fw)), sy = (fh / (LIVE.geo?.screenH || fh));
+          LIVE.geo = { ...(LIVE.geo || {}), screenW: fw / sx, screenH: fh / sy, left: (x0 + 12) / sx, top: (fh - y0 - 12) / sy, w: 64, h: 440, cols: st.hint?.cols, found: true };
+          LIVE.hintGeo = null;
+          break;
+        }
+      }
+    }
     if (!st) {
       cw = Math.min(fw, 1800); ch = Math.min(fh, 60);
       c.width = cw; c.height = ch;

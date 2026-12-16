@@ -103,6 +103,16 @@ function readWith(px, w, h, v, xl, y0, bh, bw, cols) {
   return st;
 }
 
+// Lecture express à un endroit connu (coin haut gauche du marqueur, taille d'une case) : toutes les formes, sans tâtonner
+export function liveReadAt(data, w, h, x, y, cell) {
+  const px = (xx, yy) => { const i = (yy * w + xx) * 4; return [data[i], data[i + 1], data[i + 2]]; };
+  for (const v of [4, 3]) {
+    const list = Array.isArray(LIVE_FORMATS[v].cols) ? LIVE_FORMATS[v].cols : [LIVE_FORMATS[v].cols];
+    for (const cols of list) for (const k of [1, 0.98, 1.02, 0.96, 1.04]) { const st = readWith(px, w, h, v, x, y, cell * k, cell * k, cols); if (st) return st; }
+  }
+  return null;
+}
+
 // hint : réglages de la dernière image réussie (st.hint) ; essayés d'abord, la recherche complète seulement s'ils échouent
 export function liveDecodeV(data, w, h, hint) {
   const px = (x, y) => { const i = (y * w + x) * 4; return [data[i], data[i + 1], data[i + 2]]; };
@@ -147,6 +157,35 @@ export function liveDecodeV(data, w, h, hint) {
     }
   }
   return null;
+}
+
+// Repère le bloc n'importe où dans l'image (déplacé dans le menu de l'addon, emplacement pas encore connu de l'app) :
+// renvoie les coins haut gauche probables (marqueur magenta, puis cyan, jaune, magenta en dessous), à lire ensuite avec liveDecodeV.
+export function liveFind(data, w, h) {
+  const kind = (x, y) => { if (x < 0 || y < 0 || x >= w || y >= h) return null; const i = (y * w + x) * 4; return liveKind([data[i], data[i + 1], data[i + 2]]); };
+  // longueur d'une suite verticale de pixels de la même couleur à partir de (x, y)
+  const run = (x, y, k) => { let n = 0; while (n < 20 && kind(x, y + n) === k) n++; return n; };
+  const out = [];
+  for (let y = 1; y < h - 8; y++) {
+    for (let x = 1; x < w - 1; x++) {
+      if (kind(x, y) !== "M" || kind(x, y - 1) === "M" || kind(x - 1, y) === "M") continue; // coin haut gauche d'un carré magenta
+      const a = run(x + 1, y, "M"); // un pixel à droite du bord : moins sensible au flou
+      if (a < 2 || a > 16 || kind(x + 1, y) !== "M") continue;
+      // carrés cyan, jaune puis magenta en dessous, de hauteur voisine (flou du bord toléré : 0 à 2 pixels de transition)
+      let yy = y + a, ok = true;
+      for (const k of ["C", "Y", "M"]) {
+        let skip = 0; while (skip < 3 && kind(x + 1, yy) !== k) { yy++; skip++; }
+        const n = run(x + 1, yy, k);
+        if (n < Math.max(1, a * 0.5) || n > a * 1.6 + 2) { ok = false; break; }
+        yy += n;
+      }
+      if (!ok) continue;
+      out.push({ x, y, cell: a });
+      if (out.length >= 40) return out;
+      x += a * 2;
+    }
+  }
+  return out;
 }
 
 // Ancienne bande horizontale en haut à gauche (addon d'avant, format v3) : gardée en secours
