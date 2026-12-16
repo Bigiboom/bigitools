@@ -523,10 +523,10 @@ G.chat.onTool(({ name, input, phase }) => {
   if (phase === "input" && input && /(^|__)carte$/.test(name)) openChatMap({ quete: input.quete, lieu: input.lieu, itineraire: input.itineraire });
   if (phase === "input" && input && /(^|__)trouver$/.test(name) && input.quoi) chatFind(input);
   // installer ou retirer un addon : jamais sans un clic du joueur (le Conseiller ne fait que demander)
-  if (phase === "input" && input && /(^|__)addon_installer$/.test(name) && input.ref) addonConfirm("install", input);
-  if (phase === "input" && input && /(^|__)addon_desinstaller$/.test(name) && input.cle) addonConfirm("uninstall", input);
-  if (phase === "input" && input && /(^|__)addon_mettre_a_jour$/.test(name) && input.cle) addonConfirm("update", input);
-  if (phase === "input" && /(^|__)addons_tout_mettre_a_jour$/.test(name)) addonConfirm("updateAll", input || {});
+  if (phase === "input" && input && /(^|__)addon_installer$/.test(name) && input.ref) addonConfirm("install", input, streaming.ch);
+  if (phase === "input" && input && /(^|__)addon_desinstaller$/.test(name) && input.cle) addonConfirm("uninstall", input, streaming.ch);
+  if (phase === "input" && input && /(^|__)addon_mettre_a_jour$/.test(name) && input.cle) addonConfirm("update", input, streaming.ch);
+  if (phase === "input" && /(^|__)addons_tout_mettre_a_jour$/.test(name)) addonConfirm("updateAll", input || {}, streaming.ch);
   if (phase === "input" && input && /(^|__)recolte$/.test(name) && !/d[ée]pe/i.test(input.metier || "")) openChatMap({ noeuds: { metier: input.metier, noeud: input.noeud, zone: input.zone } });
   const tools = streaming.msg.tools;
   if (phase === "start") { tools.push({ name }); streaming.msg.textAfterTool = false; }
@@ -565,6 +565,7 @@ G.chat.onExit(({ code, stderr }) => {
   setBusy(false);
   if (c) { c.updated = Date.now(); saveConv(); }
   renderMessages(chKey);
+  if (chKey === "addons" && addonResetPending !== null) { const n = addonResetPending; addonResetPending = null; resetAddonConsole(n); }
   // Claude a pu installer ou retirer des addons : on rafraîchit
   if (chKey === "addons" || /addon/i.test(c?.messages?.at(-1)?.tools?.map((t) => t.name).join(" ") || "")) loadAddons();
   setTimeout(nextScreen, 300);
@@ -3109,7 +3110,22 @@ window.__openSetup = openSetup; // diagnostic (tests)
 setTimeout(() => openSetup(false), 1500);
 
 // ---- confirmation d'installation ou de retrait d'addon demandé par le Conseiller (reste affichée jusqu'au choix)
-function addonConfirm(kind, input) {
+// Console Addons : après une action faite, on repart d'une session Claude neuve (le contexte ne grossit plus sans fin).
+// On garde à l'écran le dernier message du Conseiller et le résultat de l'action.
+let addonResetPending = null;
+function resetAddonConsole(note) {
+  if (streaming?.ch === "addons") { addonResetPending = note || ""; return; } // réponse en cours : à la fin du tour
+  const old = CH.addons.conv;
+  const last = [...(old.messages || [])].reverse().find((m) => m.role === "bot" && (m.text || m.error));
+  conv.addons = { id: "addons", title: "Addons", sessionId: null, created: Date.now(),
+    messages: [...(last ? [{ ...last, streaming: false }] : []), ...(note ? [{ role: "bot", text: note, tools: [], t: Date.now(), instant: true }] : [])] };
+  saveConv();
+  renderMessages("addons");
+}
+window.__resetAddonConsole = resetAddonConsole; // diagnostic (tests)
+$("#addon-clear").addEventListener("click", () => { if (streaming?.ch === "addons") return toast("Attends la fin de la réponse."); conv.addons = null; saveConv(); renderMessages("addons"); });
+
+function addonConfirm(kind, input, fromCh = "main") {
   const el = document.createElement("div");
   el.className = "frame toast confirm";
   const LABEL = { install: "Installer", uninstall: "Retirer", update: "Mettre à jour", updateAll: "Tout mettre à jour" };
@@ -3130,6 +3146,7 @@ function addonConfirm(kind, input) {
         : kind === "updateAll" ? await call("addonsCycle", { auto: true })
         : await call("addonUninstall", { key: input.cle });
       el.remove();
+      if (!r?.error && fromCh === "addons") resetAddonConsole(`${DONE[kind]} : ${r?.title || input.ref || input.cle || "addons"}. Nouvelle conversation : demande la suite quand tu veux.`);
       toast(r?.error ? `<b>Échec</b> : ${esc(r.error)}` : `<b>${DONE[kind]}</b> : ${esc(r?.title || input.ref || input.cle)}<div class="muted small">En jeu : /reload</div>`);
     } catch (e) { el.remove(); toast(`<b>Échec</b> : ${esc(e.message)}`); }
   });

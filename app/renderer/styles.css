@@ -1036,3 +1036,6 @@ nav.tabs button.active { background: var(--s3); color: var(--text); box-shadow: 
 /* boutons GPS : petite pastille dans le texte, plus un bouton qui casse la ligne */
 .btn.small[data-gps-x] { padding: 0 7px; font-size: 10.5px; line-height: 17px; border-radius: 5px; margin-left: 4px; vertical-align: 1px; color: var(--gold); border-color: rgba(233, 185, 73, .3); }
 .btn.small[data-gps-x]:hover { background: rgba(233, 185, 73, .12); }
+/* console Addons : titre et bouton « Nouvelle conversation » sur une ligne */
+.addon-console-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px 0 14px; }
+.addon-console-h .btn { text-transform: none; letter-spacing: 0; font-size: 11px; }
