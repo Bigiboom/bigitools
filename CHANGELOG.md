@@ -1,5 +1,17 @@
 # Journal des changements
 
+## 0.11.0 (16 décembre 2026)
+
+- Infobulle d'objet en jeu : au survol, sous l'en-tête BigiTools, le prix de la moins chère en vente (TSM), le nombre d'enchères et de ventes par jour, le conseil pour ton perso (garder et pourquoi, vendre à l'HV avec le gain net, vendre au PNJ), la BiS, et ce que tes autres persos en ont. /bigitools infobulle pour la couper.
+- Prix : TSM d'abord partout (mis à jour toutes les heures par l'appli TSM) ; Auctionator seulement si TSM n'a rien. Le gain net se calcule sur la moins chère en vente.
+- /bt ta question : la question part au Conseiller sans capture d'écran, par la liaison en direct. Le bouton longue-vue garde la question avec capture. /ia est retiré.
+- Fenêtre de question du bouton longue-vue : une croix, et Échap la ferme même hors de la zone de texte.
+- Déconnexion : l'or et l'XP ne sont plus remplacés par des zéros.
+- Messages privés : les amis Battle.net apparaissent sous leur pseudo, plus sous un code du jeu, et sans doublon.
+- Console Addons : nouvelle conversation après chaque installation ou mise à jour validée (le contexte ne grossit plus), bouton « Nouvelle conversation ».
+- Sons : le volume suit l'oreille (bas veut dire vraiment bas). Le rappel des addons en jeu ne joue plus de son.
+- Addon en jeu 0.11.2.
+
 ## 0.10.4 (16 décembre 2026)
 
 - Installeur Windows : `BigiTools-Setup-<version>.exe` installe BigiTools dans ton dossier utilisateur, avec raccourcis Bureau et menu Démarrer.
