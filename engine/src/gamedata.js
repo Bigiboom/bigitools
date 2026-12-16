@@ -27,9 +27,12 @@ const QUESTIE_FILES = {
 // Version du schéma de game.db : l'augmenter force une reconstruction chez tout le monde (updates.js la compare).
 // 2 : catégorie et sous-catégorie de chaque objet tirées de la table Item du client (consommables compris).
 // 3 : quêtes absentes du client retirées (QuestV2 = liste des quêtes qui existent dans Forever) ; nom anglais des objets tiré du client.
-export const GAMEDATA_SCHEMA = 3;
+export const GAMEDATA_SCHEMA = 4; // 4 : tables de la carte et des métiers téléchargées (avant, absentes d'une installation neuve)
 const WAGO_TABLES = ["Item", "ItemSparse", "TaxiNodes", "TaxiPath", "AreaTable", "Faction", "SpellName", "Map",
-  "UiMap", "UiMapAssignment", "SkillLine", "ChrClasses", "ChrRaces", "ItemSet", "QuestV2"];
+  "UiMap", "UiMapAssignment", "SkillLine", "ChrClasses", "ChrRaces", "ItemSet", "QuestV2",
+  // lues directement par la carte (maps.js : image du monde) et les métiers (professions.js : recettes et composants)
+  "UiMapArt", "UiMapArtStyleLayer", "UiMapArtTile", "UiMapXMapArt",
+  "SkillLineAbility", "SpellReagents", "SpellEffect", "ItemEffect", "ItemXItemEffect"];
 // tables du client téléchargées aussi en anglais (fichier <table>.enUS.csv)
 const WAGO_EN = ["ItemSparse"];
 

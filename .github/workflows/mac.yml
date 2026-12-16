@@ -56,6 +56,15 @@ jobs:
           test -d "$APP/Contents/Resources/payload/engine" && echo "moteur présent"
           ELECTRON_RUN_AS_NODE=1 "$APP/Contents/MacOS/BigiTools" -e "require('node:sqlite'); console.log('moteur : Node', process.versions.node, 'et SQLite OK')"
 
+      - name: Serveur d'outils du Conseiller (doit lister ses outils)
+        working-directory: app/dist-installer
+        run: |
+          APP="mac-arm64/BigiTools.app"
+          OUT="$(printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}' '{"jsonrpc":"2.0","method":"notifications/initialized"}' '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' | (cat; sleep 8) | ELECTRON_RUN_AS_NODE=1 BIGITOOLS_DATA="$RUNNER_TEMP/donnees-mcp" "$APP/Contents/MacOS/BigiTools" --no-warnings "$APP/Contents/Resources/payload/engine/src/mcp.js" 2>&1 || true)"
+          N="$(printf '%s' "$OUT" | grep -o '"name":"[a-z_]*"' | wc -l | tr -d ' ')"
+          echo "outils listés : $N"
+          if [ "$N" -lt 30 ]; then echo "$OUT" | tail -20; exit 1; fi
+
       - name: Lancement de l'app (20 s, profil vide)
         working-directory: app/dist-installer
         run: |

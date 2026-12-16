@@ -1,5 +1,11 @@
 # Journal des changements
 
+## 0.12.2 (16 décembre 2026)
+
+- Conseiller : les outils (prix HV, sacs, savoir, carte…) manquaient dans l'installeur Windows depuis la 0.10.4 et dans le zip Mac. Le Conseiller répondait « serveur BigiTools injoignable ». Ils sont inclus, et la construction Mac vérifie désormais que le serveur répond avant de publier.
+- Installation neuve : la carte du monde et les plans de métiers restaient vides, faute de 9 tables du jeu jamais téléchargées. Elles le sont, et une installation existante les récupère à la prochaine vérification.
+- Carte : bouton « Suivre mon perso ». La carte reste centrée sur toi en direct, le zoom aussi ; la faire glisser la libère.
+
 ## 0.12.1 (16 décembre 2026)
 
 - Version Mac : un zip pour les Mac à puce M et un pour les Mac Intel, construits par GitHub sur un Mac à chaque version. Pas de signature Apple : une commande dans le Terminal au premier lancement (voir le README). Sur Mac, les mises à jour sont annoncées, pas installées toutes seules.

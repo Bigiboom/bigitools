@@ -1330,6 +1330,29 @@ function mapResize() {
   const r = $("#map-stage").getBoundingClientRect();
   MAPV.W = r.width; MAPV.H = r.height;
 }
+// ---- suivi : la carte reste centrée sur le perso (position en direct, sinon celle du dernier /reload) ; glisser la libère
+MAPV.follow = localStorage.getItem("bt.mapFollow") === "1";
+function mapFollowCenter(animate) {
+  const lv = livePos(), pos = lv || state.raw?.position, z = zoneById(pos?.mapID);
+  if (!z?.g || pos?.x == null) return false;
+  if (MAPV.drawnZone) hideDrawnZone();
+  const [ax, ay] = zonePt(z, pos.x, pos.y);
+  MAPV.zone = z.id;
+  if ($("#map-zone").value !== String(z.id)) $("#map-zone").value = String(z.id);
+  if (animate) {
+    const fit = Math.min(MAPV.W / (z.g[2] - z.g[0]), MAPV.H / (z.g[3] - z.g[1])) * 0.98;
+    flyTo({ cx: nearX(ax), cy: ay, s: Math.max(MAPV.s, fit * 1.6) });
+  } else { MAPV.cx = nearX(ax); MAPV.cy = ay; }
+  return true;
+}
+function setMapFollow(on) {
+  MAPV.follow = !!on;
+  localStorage.setItem("bt.mapFollow", on ? "1" : "0");
+  const b = $("#map-follow");
+  b.classList.toggle("on", MAPV.follow);
+  b.textContent = MAPV.follow ? "Suivi en direct" : "Suivre mon perso";
+  if (MAPV.follow) mapFollowCenter(true);
+}
 function flyToZone(z, instant) {
   MAPV.zone = z.id;
   $("#map-zone").value = String(z.id);
@@ -1874,6 +1897,7 @@ function renderMapSideBase() {
     return [MAPV.cx + (e.clientX - r.left - MAPV.W / 2) / MAPV.s, MAPV.cy + (e.clientY - r.top - MAPV.H / 2) / MAPV.s, e.clientX - r.left, e.clientY - r.top];
   };
   const zoomAt = (e, k) => {
+    if (MAPV.follow) { const r = stage.getBoundingClientRect(); e = { clientX: r.left + MAPV.W / 2, clientY: r.top + MAPV.H / 2 }; }
     const [wx, wy, sx, sy] = toWorld(e);
     MAPV.s *= k;
     MAPV.s = Math.max(MAPV.W / (MAPV.world.period * 1.15), Math.min(TILE * 1.25, MAPV.s));
@@ -1910,7 +1934,7 @@ function renderMapSideBase() {
       }
     }
     if (!drag) return;
-    if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 3) moved = true;
+    if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 3) { if (!moved && MAPV.follow) setMapFollow(false); moved = true; }
     MAPV.cx = drag.cx - (e.clientX - drag.x) / MAPV.s; MAPV.cy = drag.cy - (e.clientY - drag.y) / MAPV.s;
     cancelAnimationFrame(MAPV.anim); MAPV.anim = null;
     mapRedraw();
@@ -1970,6 +1994,9 @@ function renderMapSideBase() {
 })();
 window.addEventListener("resize", () => { if (state.view === "map") { mapResize(); mapRedraw(); } });
 $("#map-zone").addEventListener("change", () => { const z = zoneById($("#map-zone").value); if (z) flyToZone(z); });
+$("#map-follow").addEventListener("click", () => setMapFollow(!MAPV.follow));
+$("#map-follow").classList.toggle("on", MAPV.follow);
+if (MAPV.follow) $("#map-follow").textContent = "Suivi en direct";
 $("#map-here").addEventListener("click", () => { const z = zoneById(livePos()?.mapID ?? state.raw?.position?.mapID); if (z) flyToZone(z); });
 
 // ---- relief en préparation : progression, et rechargement des tuiles qui arrivent à l'écran
@@ -2728,6 +2755,7 @@ function liveApply(st) {
   if (st.records) liveRecords(st);
   else if (st.page === 4 && st.pageVals) liveMessage(st.pageVals);
   else if (st.pageVals && Object.keys(st.pageVals).length) LIVE.pages[st.page] = { ...st.pageVals, at: LIVE.at };
+  if (moved && state.view === "map" && MAPV.follow && !MAPV.anim) mapFollowCenter(false);
   if (moved && state.view === "map" || moved && chatMapOpen) mapRedraw();
   if (Date.now() - liveSent > 2000) { liveSent = Date.now(); G.live.state({ ...LIVE.state, pageVals: undefined, pages: LIVE.pages, at: LIVE.at }).catch(() => {}); }
   liveStatus();
