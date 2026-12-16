@@ -279,7 +279,7 @@ end
 -- Ligne de saisie de la question (Entrée : envoyer ; Échap : annuler ; vide : screen sans question)
 ---------------------------------------------------------------------------
 local ask = CreateFrame("Frame", "BigiToolsAskFrame", UIParent, "BackdropTemplate")
-ask:SetSize(520, 62)
+ask:SetSize(560, 62)
 ask:SetPoint("TOP", UIParent, "TOP", 0, -150)
 ask:SetFrameStrata("DIALOG")
 ask:SetBackdrop({ bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background-Dark",
@@ -288,7 +288,12 @@ ask:SetBackdrop({ bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background-Dark
 ask:Hide()
 local askTitle = ask:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 askTitle:SetPoint("TOPLEFT", 12, -9)
-askTitle:SetText("BigiTools : ta question sur ce que tu vois  |cff999999(Entrée : envoyer, Échap : annuler)|r")
+askTitle:SetText("BigiTools : ta question sur ce que tu vois  |cff999999(Entrée : envoyer, Échap ou X : fermer)|r")
+-- fermer sans envoyer : la croix, ou Échap même quand le curseur n'est plus dans la zone de texte
+local askClose = CreateFrame("Button", nil, ask, "UIPanelCloseButton")
+askClose:SetPoint("TOPRIGHT", 2, 2)
+askClose:SetScript("OnClick", function() BigiToolsAskInput:ClearFocus() ask:Hide() end)
+tinsert(UISpecialFrames, "BigiToolsAskFrame")
 local input = CreateFrame("EditBox", "BigiToolsAskInput", ask, "BackdropTemplate")
 input:SetPoint("TOPLEFT", 10, -28)
 input:SetPoint("BOTTOMRIGHT", -10, 9)
@@ -306,6 +311,9 @@ input:SetScript("OnEnterPressed", function(self)
     Capture(q) -- la ligne de saisie est masquée avant la capture (2 images d'attente)
 end)
 input:SetScript("OnEscapePressed", function(self) self:ClearFocus() ask:Hide() end)
+-- un clic dans le cadre remet le curseur dans la zone de texte
+ask:EnableMouse(true)
+ask:SetScript("OnMouseDown", function() input:SetFocus() end)
 
 local function Ask()
     if capturing then return end
