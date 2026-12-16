@@ -1261,6 +1261,9 @@ const MAPV = {
   layers: { log: true, available: true, flight: true },
 };
 window.__MAPV = MAPV; // diagnostic (tests)
+// carte de donjon affichée à la place du monde (clé Dungeon Journal, étage, détail : étages, boss, passages)
+const DMAP = { list: null, key: null, floor: 1, data: null, sel: null };
+window.__DMAP = DMAP; // diagnostic (tests)
 const TILE = 512, LEVELS = 6;
 const OBJ_COLORS = ["#ff5a5a", "#4fc3ff", "#ffd84a", "#b07cff", "#52e07a", "#ff9a3c", "#ff6fd2", "#7ef0e0"];
 const questTint = (id) => OBJ_COLORS[Math.abs(id * 2654435761 | 0) % OBJ_COLORS.length];
@@ -1284,7 +1287,49 @@ async function renderMap(opts = {}) {
   else if (first) { MAPV.s = MAPV.W / (MAPV.world.period * 0.9); MAPV.cx = MAPV.world.period / 2; MAPV.cy = MAPV.world.height / 2; drawMap(); }
   else drawMap();
   mapFocusTerrain();
+  loadDungeonList();
+  if (LIVE.lastInst && LIVE.instDungeon && !DMAP.key) showDungeon(LIVE.instDungeon);
 }
+// ---- cartes de donjon (lues dans l'addon Dungeon Journal : le jeu n'en a pas) : étage par étage, boss numérotés
+async function loadDungeonList() {
+  if (DMAP.list) return;
+  const r = await call("dungeonMaps").catch(() => ({ list: [] }));
+  DMAP.list = r.list || [];
+  $("#map-dungeon").innerHTML = `<option value="">${DMAP.list.length ? "Donjons…" : "Donjons (addon Dungeon Journal requis)"}</option>`
+    + DMAP.list.map((d) => `<option value="${esc(d.key)}">${esc(d.name)}</option>`).join("");
+  if (DMAP.key) $("#map-dungeon").value = DMAP.key;
+}
+async function showDungeon(key, floor = 1) {
+  DMAP.key = key; DMAP.floor = floor;
+  $("#map-dungeon").value = key;
+  MAPV.drawnZone = "dungeon";
+  $("#map-world").hidden = true;
+  const box = $("#map-drawn");
+  box.hidden = false;
+  if (DMAP.data?.key !== key) { DMAP.data = null; DMAP.sel = null; }
+  box.innerHTML = `<div class="map-status"><span class="spinner"></span>Préparation de la carte du donjon (une seule fois, jusqu'à 30 s)…</div>`;
+  const data = DMAP.data || await call("dungeonMap", { key }).catch((e) => ({ error: e.message }));
+  if (DMAP.key !== key) return;
+  DMAP.data = data;
+  renderMapSide();
+  if (data.error) { box.innerHTML = `<div class="empty-note">${esc(data.error)}</div>`; return; }
+  const img = await call("dungeonMapImage", { key, floor }).catch((e) => ({ error: e.message }));
+  if (DMAP.key !== key || DMAP.floor !== floor) return;
+  if (img.error) { box.innerHTML = `<div class="empty-note">Carte indisponible : ${esc(img.error)}</div>`; return; }
+  const bosses = data.bosses.filter((b) => b.floor === floor), links = data.links.filter((l) => l.floor === floor);
+  box.innerHTML = `<div class="dmap">
+    ${data.floors.length > 1 ? `<div class="dmap-floors">${data.floors.map((f) => `<button class="btn small ${f.floor === floor ? "on" : "ghost"}" data-dfloor="${f.floor}">${esc(f.label)}</button>`).join("")}</div>` : ""}
+    <div class="drawn-stage dmap-stage" style="aspect-ratio:${img.w}/${img.h};width:min(100%, calc((100vh - 260px) * ${(img.w / img.h).toFixed(3)}))"><img src="${img.src}">
+      ${bosses.map((b) => `<b class="dboss${DMAP.sel === b.n ? " sel" : ""}" style="left:${b.x}%;top:${b.y}%" data-boss="${b.n}" ${b.id ? `data-tt="npc:${b.id}"` : `title="${esc(b.name)}"`}>${b.n}</b>`).join("")}
+      ${links.map((l) => `<b class="dlink" style="left:${l.x}%;top:${l.y}%" data-dfloor="${l.to}" title="Vers ${esc(data.floors[l.to - 1]?.label || "l'étage " + l.to)}">➜</b>`).join("")}
+    </div></div>`;
+  $$("[data-dfloor]", box).forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); showDungeon(key, Number(b.dataset.dfloor)); }));
+  hydrateIcons?.(box);
+}
+$("#map-dungeon").addEventListener("change", (e) => {
+  if (e.target.value) showDungeon(e.target.value);
+  else { hideDrawnZone(); mapRedraw(); renderMapSide(); }
+});
 // La carte (un seul exemplaire) vit soit dans l'onglet Carte, soit à côté du chat : on déplace son cadre, elle garde
 // ses tuiles et sa vue.
 function mapMount(where) {
@@ -1333,6 +1378,7 @@ function mapResize() {
 // ---- suivi : la carte reste centrée sur le perso (position en direct, sinon celle du dernier /reload) ; glisser la libère
 MAPV.follow = localStorage.getItem("bt.mapFollow") === "1";
 function mapFollowCenter(animate) {
+  if (DMAP.key) return false;
   const lv = livePos(), pos = lv || state.raw?.position, z = zoneById(pos?.mapID);
   if (!z?.g || pos?.x == null) return false;
   if (MAPV.drawnZone) hideDrawnZone();
@@ -1551,7 +1597,7 @@ async function mapSearch(q) {
   MAPV.search = { q, results: res.results, byZone, sel: null };
   MAPV.poiSel = null; MAPV.pin = null;
   mapRedraw(); renderMapSide();
-  if (MAPV.drawnZone) showDrawnZone(zoneById(MAPV.drawnZone));
+  if (MAPV.drawnZone && !DMAP.key) showDrawnZone(zoneById(MAPV.drawnZone));
 }
 $("#map-q").addEventListener("input", (e) => { clearTimeout(searchTimer); searchTimer = setTimeout(() => mapSearch(e.target.value), 250); });
 $("#map-q").addEventListener("keydown", (e) => {
@@ -1777,7 +1823,7 @@ async function showDrawnZone(z) {
   box.innerHTML = img ? `<div class="drawn-stage"><img src="${img}">${(d?.pins || []).map((p, i) => `<b class="mpin ${p.kind}" style="left:${p.x}%;top:${p.y}%" data-z="${z.id}" data-i="${i}">${p.kind === "available" ? "!" : p.kind === "flight" ? "" : "?"}</b>`).join("")}${MAPV.search ? searchHTML(z, (x, y) => `left:${x}%;top:${y}%`) : ""}</div>` : `<div class="map-status">Carte indisponible.</div>`;
   renderMapSide();
 }
-function hideDrawnZone() { MAPV.drawnZone = null; $("#map-drawn").hidden = true; $("#map-world").hidden = false; }
+function hideDrawnZone() { MAPV.drawnZone = null; DMAP.key = null; $("#map-dungeon").value = ""; $("#map-drawn").hidden = true; $("#map-world").hidden = false; }
 
 // ---- panneau de droite : le point choisi, sinon les quêtes de la zone au centre de l'écran
 // Infobulle d'un point d'intérêt
@@ -1792,6 +1838,23 @@ const npcLink = (type, id, name) => type === "npc" ? `<span class="wowlink" data
 // Panneau de droite : fiche d'un point > résultats de recherche > zone (quêtes, puis ce qui est affiché ici)
 function renderMapSide() {
   const side = $("#map-side");
+  if (DMAP.key && DMAP.data && !DMAP.data.error) {
+    const d = DMAP.data;
+    side.innerHTML = `<h3>${esc(d.name)}</h3>
+      <div class="ms-sub">Boss <span class="muted">${d.bosses.length}</span></div>
+      ${d.floors.map((f) => {
+        const bs = d.bosses.filter((b) => b.floor === f.floor);
+        return bs.length ? (d.floors.length > 1 ? `<div class="muted small" style="margin:8px 0 2px">${esc(f.label)}</div>` : "")
+          + bs.map((b) => `<div class="ms-res${DMAP.sel === b.n ? " on" : ""}" data-bsel="${b.n}"><b class="dboss-n">${b.n}</b> ${b.id ? `<span class="wowlink" data-tt="npc:${b.id}">${esc(b.name)}</span>` : esc(b.name)}</div>`).join("") : "";
+      }).join("")}
+      <div class="muted small" style="margin-top:12px">Carte et repères : addon Dungeon Journal. Le jeu ne donne pas ta position dans un donjon.</div>`;
+    $$("[data-bsel]", side).forEach((el) => el.addEventListener("click", (e) => {
+      if (e.target.closest(".wowlink")) return;
+      const b = d.bosses.find((x) => x.n === Number(el.dataset.bsel));
+      DMAP.sel = b.n; showDungeon(DMAP.key, b.floor);
+    }));
+    return;
+  }
   const route = MAPV.plan && MAPV.where !== "chat"
     ? `<div class="ms-route"><div class="ms-sub">Trajet <button class="btn small ghost" id="map-route-x" title="Effacer le trajet">×</button></div>${planLegendHTML(MAPV.plan)}</div>` : "";
   const sel = MAPV.poiSel && zonePois(MAPV.poiSel.z)?.pois[MAPV.poiSel.i];
@@ -2767,6 +2830,10 @@ async function liveTick() {
 window.__liveApply = (st) => liveApply(st); // diagnostic (tests)
 function liveApply(st) {
   const instMap = st.mapID >= 60000 ? st.mapID - 60000 : null;
+  if (instMap && instMap !== LIVE.lastInst) {
+    LIVE.lastInst = instMap;
+    call("dungeonMapForInstance", { map: instMap }).then((k) => { LIVE.instDungeon = k; if (k && state.view === "map" && DMAP.key !== k) showDungeon(k); }).catch(() => {});
+  } else if (!instMap) LIVE.lastInst = null;
   if (instMap) st = { ...st, mapID: 0, x: 1023, y: 1023 };
   if (typeof dungeonLive === "function") dungeonLive(instMap);
   const moved = !LIVE.state || LIVE.state.mapID !== st.mapID || Math.abs(LIVE.state.x - st.x) + Math.abs(LIVE.state.y - st.y) > 0 || LIVE.state.facing !== st.facing;

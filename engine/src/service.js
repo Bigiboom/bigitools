@@ -12,6 +12,7 @@ import { savedVariablesDirs, GAME_DB, ROOT, DATA_DIR } from "./paths.js";
 import { downloadSources, buildGameDB } from "./gamedata.js";
 import * as A from "./addons.js";
 import * as MAP from "./maps.js";
+import * as DMAP from "./dungeonmaps.js";
 import * as POI from "./pois.js";
 import * as DG from "./dungeons.js";
 import * as AC from "./acces.js";
@@ -174,6 +175,11 @@ const METHODS = {
   mapZones: () => MAP.mapZones(),
   mapWorld: () => MAP.mapWorld(),
   mapImage: ({ id }) => MAP.mapImage(id),
+  // cartes de donjon (lues dans l'addon Dungeon Journal installé)
+  dungeonMaps: () => DMAP.dungeonMaps(),
+  dungeonMap: ({ key }) => DMAP.dungeonMap(key),
+  dungeonMapImage: ({ key, floor }) => DMAP.dungeonMapImage(key, floor),
+  dungeonMapForInstance: ({ map }) => { const d = DM.dungeonForInstance(map); return d ? DMAP.dungeonMapFor(d.name_en || d.name) : null; },
   mapMarkers: ({ id, key }) => MAP.mapMarkers(id, K.resolveChar(key)),
   mapPois: ({ id, key }) => POI.mapPois(id, K.resolveChar(key)),
   mapSearch: ({ q, key }) => POI.mapSearch(q, K.resolveChar(key)),

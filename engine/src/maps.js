@@ -123,7 +123,7 @@ async function buildImage(uimapID, file) {
 
 // Fichier du client via wago.tools (débit limité : on espace les requêtes et on réessaie sur 429)
 let lastFetch = 0;
-async function fetchCasc(fdid) {
+export async function fetchCasc(fdid) {
   for (let attempt = 0; attempt < 5; attempt++) {
     const wait = lastFetch + 900 - Date.now();
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));

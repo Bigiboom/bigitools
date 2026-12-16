@@ -1,5 +1,9 @@
 # Journal des changements
 
+## 0.12.4 (17 décembre 2026)
+
+- Cartes de donjon dans l'onglet Carte (menu « Donjons… ») : 38 donjons et raids, étage par étage, boss numérotés, flèches pour passer d'un étage à l'autre, liste des boss à droite. En instance, la carte du donjon s'ouvre toute seule. Les cartes viennent de l'addon Dungeon Journal installé chez toi (le jeu n'en a pas) ; pour les donjons classiques, l'image vient du jeu lui-même. Le jeu ne donne pas ta position dans un donjon.
+
 ## 0.12.3 (17 décembre 2026)
 
 - Carte : ton groupe en direct. Chaque membre apparaît avec son nom, à la couleur de sa classe ; au survol, son niveau et sa vie. Le jeu donne leur position hors des instances. Il suffit que ton addon soit à jour : tes coéquipiers n'ont rien à installer.
