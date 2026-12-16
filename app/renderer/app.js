@@ -1623,6 +1623,13 @@ function drawMapPins(inView) {
     if (!MAPV.search.byZone.has(z.id)) continue;
     html += searchHTML(z, (x, y) => { const [ax, ay] = zonePt(z, x, y); return `--x:${ax + sh}px;--y:${ay}px`; });
   }
+  // ton groupe (position donnée par le jeu, hors instance) : pastille à la couleur de la classe, avec le nom
+  for (const g of liveGroup()) {
+    const gz = zoneById(g.map);
+    if (!gz?.g || g.x == null) continue;
+    const [gx, gy] = zonePt(gz, g.x, g.y);
+    html += `<span class="mgrp${g.dead ? " dead" : ""}" style="--x:${nearX(gx)}px;--y:${gy}px;--cc:${classColor(g.classFile)}" title="${esc(g.name || "Membre du groupe")} · niveau ${g.level}${g.hp != null ? ` · ${g.hp} % de vie` : ""}${g.dead ? " · mort" : ""}"><b>${esc(g.name || "?")}</b></span>`;
+  }
   // ta position : visible à tous les zooms
   // en direct si la liaison voit le jeu (avec l'orientation), sinon au dernier /reload
   const lv = livePos();
@@ -1994,6 +2001,27 @@ function renderMapSideBase() {
 })();
 window.addEventListener("resize", () => { if (state.view === "map") { mapResize(); mapRedraw(); } });
 $("#map-zone").addEventListener("change", () => { const z = zoneById($("#map-zone").value); if (z) flyToZone(z); });
+// ---- plein écran : la carte prend tout l'écran (barre latérale, titre et barre d'état masqués) ; Échap revient
+function setMapFull(on) {
+  document.body.classList.toggle("map-full", !!on);
+  $("#map-full").textContent = on ? "Quitter le plein écran" : "Plein écran";
+  $("#map-full").classList.toggle("on", !!on);
+  if (on && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+  if (!on && document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+  requestAnimationFrame(() => { mapResize(); mapRedraw(); });
+}
+$("#map-full").addEventListener("click", () => setMapFull(!document.body.classList.contains("map-full")));
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && document.body.classList.contains("map-full")) setMapFull(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && document.body.classList.contains("map-full") && $("#obtain").hidden) setMapFull(false); });
+// panneau de droite masquable (plus de place pour la carte), choix gardé
+const sideHidden = () => localStorage.getItem("bt.mapSide") === "0";
+function applyMapSide() {
+  document.body.classList.toggle("map-noside", sideHidden());
+  $("#map-side-btn").classList.toggle("on", !sideHidden());
+  requestAnimationFrame(() => { mapResize(); mapRedraw(); });
+}
+$("#map-side-btn").addEventListener("click", () => { localStorage.setItem("bt.mapSide", sideHidden() ? "1" : "0"); applyMapSide(); });
+applyMapSide();
 $("#map-follow").addEventListener("click", () => setMapFollow(!MAPV.follow));
 $("#map-follow").classList.toggle("on", MAPV.follow);
 if (MAPV.follow) $("#map-follow").textContent = "Suivi en direct";
@@ -2754,7 +2782,12 @@ function liveApply(st) {
   }
   if (st.records) liveRecords(st);
   else if (st.page === 4 && st.pageVals) liveMessage(st.pageVals);
+  else if (st.page === 7 && st.pageVals) { // nom d'un membre du groupe
+    const v = st.pageVals, bytes = Array.from({ length: Math.min(24, v.nLen) }, (_, k) => v["n" + k]);
+    (LIVE.groupNames ||= {})[v.nSlot] = new TextDecoder("utf-8").decode(new Uint8Array(bytes));
+  }
   else if (st.pageVals && Object.keys(st.pageVals).length) LIVE.pages[st.page] = { ...st.pageVals, at: LIVE.at };
+  if (st.page === 6 && (state.view === "map" || chatMapOpen)) mapRedraw();
   if (moved && state.view === "map" && MAPV.follow && !MAPV.anim) mapFollowCenter(false);
   if (moved && state.view === "map" || moved && chatMapOpen) mapRedraw();
   if (Date.now() - liveSent > 2000) { liveSent = Date.now(); G.live.state({ ...LIVE.state, pageVals: undefined, pages: LIVE.pages, at: LIVE.at }).catch(() => {}); }
@@ -2824,6 +2857,19 @@ function liveMessage(v) {
   if (text) { screenQueue.push({ kind: "question", text, at: Date.now() }); nextScreen(); }
 }
 
+// Membres du groupe vus par le jeu (page 6, moins de 10 s), hors instance ; seulement si la liaison voit le perso affiché
+function liveGroup() {
+  const p = LIVE.pages?.[6];
+  if (!p || Date.now() - p.at > 10000 || !livePos()) return [];
+  const out = [];
+  for (let k = 1; k <= Math.min(4, p.gN); k++) {
+    const x = p[`g${k}x`], y = p[`g${k}y`];
+    out.push({ slot: k - 1, map: p[`g${k}map`], x: x < 1023 ? x / 10 : null, y: y < 1023 ? y / 10 : null, classFile: LIVE_CLASS[p[`g${k}class`]] || null,
+      level: p[`g${k}level`], hp: p[`g${k}hp`] <= 100 ? p[`g${k}hp`] : null, dead: !!p[`g${k}dead`], name: LIVE.groupNames?.[k - 1] || "" });
+  }
+  return out;
+}
+window.__liveGroup = liveGroup; // diagnostic (tests)
 // Position en direct si elle est récente et que c'est bien le perso affiché (même classe et niveau)
 function livePos() {
   const s = LIVE.state;

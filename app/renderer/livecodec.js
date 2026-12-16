@@ -11,6 +11,10 @@ export const LIVE_PAGES = {
   3: [["tNpc", 24], ["tLevel", 7], ["tClass", 3], ["tHp", 7], ["tReaction", 2], ["tPlayer", 1]],
   // 4 : question tapée en jeu avec /bt, envoyée par morceaux de 9 octets (chaque morceau deux fois)
   4: [["mId", 6], ["mPart", 5], ["mTotal", 5], ...Array.from({ length: 9 }, (_, k) => [`b${k}`, 8])],
+  // 6 : ton groupe (v4) : nombre, puis pour chacun des 4 : carte, x, y (millièmes ; 1023 = inconnu, en instance), classe, niveau, vie %, mort
+  6: [["gN", 3], ...[1, 2, 3, 4].flatMap((k) => [[`g${k}map`, 16], [`g${k}x`, 10], [`g${k}y`, 10], [`g${k}class`, 4], [`g${k}level`, 7], [`g${k}hp`, 7], [`g${k}dead`, 1]])],
+  // 7 : nom d'un membre du groupe : place (0 = party1), longueur, 24 octets UTF-8
+  7: [["nSlot", 2], ["nLen", 5], ...Array.from({ length: 24 }, (_, k) => [`n${k}`, 8])],
 };
 // Enregistrements de la page 5 (v4) : type sur 3 bits, puis ses champs. Type 0 = fin.
 //   1 case de sac : sac 4 (0 à 5 ; 15 = trousseau), case 6, objet 20 (0 = vide), quantité 10

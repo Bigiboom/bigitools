@@ -186,7 +186,55 @@ local function PageCible(put)
     put(not re and 3 or re < 4 and 0 or re == 4 and 1 or 2, 2)
     put(exists and R(UnitIsPlayer, "target") and 1 or 0, 1)
 end
+-- Groupe : les autres membres (party1 à party4 ; en raid, ceux de ton sous-groupe), dans l'ordre du jeu.
+-- Le jeu donne leur position hors des instances ; dedans, x et y valent 1023 (inconnus).
+local function GroupUnits()
+    local list = {}
+    for k = 1, 4 do local u = "party" .. k if R(UnitExists, u) then list[#list + 1] = u end end
+    return list
+end
+-- page 6 : nombre de membres, puis pour chacun carte 16, x 10, y 10 (millièmes), classe 4, niveau 7, vie 7 (%), mort 1
+local function PageGroupe(put)
+    local list, M = GroupUnits(), NS("C_Map")
+    put(#list, 3)
+    for k = 1, 4 do
+        local u = list[k]
+        local map, x, y = 0, nil, nil
+        if u and M and R(UnitIsConnected, u) ~= false then
+            map = R(M.GetBestMapForUnit, u) or 0
+            if map > 0 then
+                local pos = R(M.GetPlayerMapPosition, map, u)
+                if pos and pos.GetXY then x, y = R(pos.GetXY, pos) end
+            end
+        end
+        local classID = 0
+        if u then local _, _, c = R(UnitClass, u) classID = c or 0 end
+        put(map, 16)
+        put(x and math.floor(x * 1000 + 0.5) or 1023, 10)
+        put(y and math.floor(y * 1000 + 0.5) or 1023, 10)
+        put(classID, 4)
+        put(u and (R(UnitLevel, u) or 0) or 0, 7)
+        put(u and pct(R(UnitHealth, u), R(UnitHealthMax, u)) or 127, 7)
+        put(u and R(UnitIsDeadOrGhost, u) and 1 or 0, 1)
+    end
+end
+-- page 7 : le nom d'un membre (à tour de rôle) : place 2 (0 = party1), longueur 5, puis 24 octets UTF-8
+local namePos = 0
+local function PageNoms(put)
+    local list = GroupUnits()
+    if #list == 0 then put(0, 2) put(0, 5) return end
+    namePos = namePos % #list + 1
+    local name = R(UnitName, list[namePos]) or ""
+    if #name > 24 then name = name:sub(1, 24) end
+    if #name > 0 and name:byte(#name) >= 192 then name = name:sub(1, #name - 1) end -- début de caractère coupé
+    put(namePos - 1, 2)
+    put(#name, 5)
+    for k = 1, 24 do put(name:byte(k) or 0, 8) end
+end
 local PAGES = { PagePerso, PageQuete, PageCible }
+-- rotation des pages de détails ; en groupe (format couleurs), la position du groupe passe souvent et les noms de temps en temps
+local ROT_SOLO = { { 1, PagePerso }, { 2, PageQuete }, { 3, PageCible } }
+local ROT_GROUP = { { 1, PagePerso }, { 6, PageGroupe }, { 2, PageQuete }, { 6, PageGroupe }, { 3, PageCible }, { 6, PageGroupe }, { 7, PageNoms } }
 
 -- Message en cours d'envoi (/bt) : { id, bytes, parts, order = liste des morceaux à envoyer, pos }
 local MSG_MAX, msgId, msg = 279, 0, nil -- 31 morceaux de 9 octets au plus
@@ -323,7 +371,11 @@ local function Encode()
     flip = not flip
     if msg then which, fn = 4, PageMessage
     elseif FMT.version >= 4 and (cur or queue[qpos]) and flip then which, fn = 5, PageRecords
-    else page = page % #PAGES + 1 which, fn = page, PAGES[page] end
+    else
+        local rot = (FMT.version >= 4 and #GroupUnits() > 0) and ROT_GROUP or ROT_SOLO
+        page = page % #rot + 1
+        which, fn = rot[page][1], rot[page][2]
+    end
     put(FMT.version, 4)
     put(which, 4)
     local M = NS("C_Map")

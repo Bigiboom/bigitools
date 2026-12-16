@@ -1,5 +1,11 @@
 # Journal des changements
 
+## 0.12.3 (17 décembre 2026)
+
+- Carte : ton groupe en direct. Chaque membre apparaît avec son nom, à la couleur de sa classe ; au survol, son niveau et sa vie. Le jeu donne leur position hors des instances. Il suffit que ton addon soit à jour : tes coéquipiers n'ont rien à installer.
+- Carte en plein écran (Échap pour revenir) et panneau de droite masquable.
+- Addon en jeu 0.13.2.
+
 ## 0.12.2 (16 décembre 2026)
 
 - Conseiller : les outils (prix HV, sacs, savoir, carte…) manquaient dans l'installeur Windows depuis la 0.10.4 et dans le zip Mac. Le Conseiller répondait « serveur BigiTools injoignable ». Ils sont inclus, et la construction Mac vérifie désormais que le serveur répond avant de publier.

@@ -1056,3 +1056,17 @@ body.touch .suggests button { padding: 11px 15px; font-size: 14px; }
 body.touch .inv-t td { padding-top: 9px; padding-bottom: 9px; }
 body.touch ::-webkit-scrollbar { width: 16px; height: 16px; }
 body.touch .slot:hover, body.touch .btn:hover { filter: none; }
+
+/* ---- carte en plein écran (bouton de la carte) et panneau de droite masquable */
+body.map-full #titlebar, body.map-full #sidebar, body.map-full #statusbar { display: none; }
+body.map-full #layout { grid-template-columns: 1fr; padding: 8px; gap: 0; height: 100vh; box-sizing: border-box; }
+body.map-full .view[data-view="map"] .view-head h2 { display: none; }
+body.map-noside #map-side { display: none; }
+body.map-noside .mapview { grid-template-columns: 1fr; }
+
+/* ---- carte : membres du groupe (couleur de leur classe, nom dessous) */
+.mgrp { position: absolute; left: 0; top: 0; transform-origin: 0 0; width: 12px; height: 12px; border-radius: 50%; background: var(--cc); z-index: 5;
+  transform: translate(var(--x), var(--y)) scale(calc(1 / var(--s))) translate(-50%, -50%); box-shadow: 0 0 0 2px #000, 0 0 0 3.5px rgba(255, 255, 255, .85); }
+.mgrp b { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); white-space: nowrap; font: 600 11.5px var(--font-ui); color: var(--cc);
+  text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 2px #000; pointer-events: none; }
+.mgrp.dead { filter: grayscale(1); opacity: .65; }
