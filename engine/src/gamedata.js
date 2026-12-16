@@ -26,9 +26,12 @@ const QUESTIE_FILES = {
 };
 // Version du schéma de game.db : l'augmenter force une reconstruction chez tout le monde (updates.js la compare).
 // 2 : catégorie et sous-catégorie de chaque objet tirées de la table Item du client (consommables compris).
-export const GAMEDATA_SCHEMA = 2;
+// 3 : quêtes absentes du client retirées (QuestV2 = liste des quêtes qui existent dans Forever) ; nom anglais des objets tiré du client.
+export const GAMEDATA_SCHEMA = 3;
 const WAGO_TABLES = ["Item", "ItemSparse", "TaxiNodes", "TaxiPath", "AreaTable", "Faction", "SpellName", "Map",
-  "UiMap", "UiMapAssignment", "SkillLine", "ChrClasses", "ChrRaces", "ItemSet"];
+  "UiMap", "UiMapAssignment", "SkillLine", "ChrClasses", "ChrRaces", "ItemSet", "QuestV2"];
+// tables du client téléchargées aussi en anglais (fichier <table>.enUS.csv)
+const WAGO_EN = ["ItemSparse"];
 
 const qDir = path.join(RAW_DIR, "questie");
 const wDir = path.join(RAW_DIR, "wago");
@@ -49,6 +52,10 @@ export async function downloadSources(log = console.log) {
   for (const t of WAGO_TABLES) {
     await download(`https://wago.tools/db2/${t}/csv?product=wowf&locale=frFR`, path.join(wDir, t + ".csv"));
     log?.("[gamedata] wago", t);
+  }
+  for (const t of WAGO_EN) {
+    await download(`https://wago.tools/db2/${t}/csv?product=wowf&locale=enUS`, path.join(wDir, t + ".enUS.csv"));
+    log?.("[gamedata] wago (anglais)", t);
   }
 }
 
@@ -167,6 +174,14 @@ export function buildGameDB(log = console.log) {
   tx(db, () => {
     // ---------- Questie
     const quests = merge(questieTable(path.join(qDir, "quest.lua"), "QuestieDB.questData", "QuestieDB.questKeys"), "Quest");
+    // Le client liste toutes les quêtes de Forever (QuestV2) : celles que Questie connaît en plus n'existent pas dans le jeu.
+    // Sécurité : on ne filtre que si la liste du client est complète (plus de 5 000 quêtes).
+    const clientQuests = fs.existsSync(path.join(wDir, "QuestV2.csv")) ? new Set(readCSV(path.join(wDir, "QuestV2.csv")).map((r) => num(r.ID)).filter(Boolean)) : null;
+    if (clientQuests && clientQuests.size > 5000) {
+      let gone = 0;
+      for (const id of [...quests.keys()]) if (!clientQuests.has(id)) { quests.delete(id); gone++; }
+      log?.("[gamedata] quêtes absentes du client retirées", gone);
+    }
     const questFr = questieLookup(path.join(qDir, "questFr.lua"));
     const qi = db.prepare("INSERT INTO quest VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
     for (const [id, q] of quests) {
@@ -207,6 +222,7 @@ export function buildGameDB(log = console.log) {
     const qItems = merge(questieTable(path.join(qDir, "item.lua"), "QuestieDB.itemData", "QuestieDB.itemKeys"), "Item");
     const itemFr = questieLookup(path.join(qDir, "itemFr.lua"));
     const sparse = new Map(readCSV(path.join(wDir, "ItemSparse.csv")).map((r) => [Number(r.ID), r]));
+    const sparseEn = fs.existsSync(path.join(wDir, "ItemSparse.enUS.csv")) ? new Map(readCSV(path.join(wDir, "ItemSparse.enUS.csv")).map((r) => [Number(r.ID), r.Display_lang])) : new Map();
     const itemCls = fs.existsSync(path.join(wDir, "Item.csv")) ? new Map(readCSV(path.join(wDir, "Item.csv")).map((r) => [Number(r.ID), r])) : new Map();
     const ii = db.prepare("INSERT INTO item VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
     const ids = new Set([...qItems.keys(), ...sparse.keys()]);
@@ -225,7 +241,7 @@ export function buildGameDB(log = console.log) {
           reqSkillRank: num(sp.RequiredSkillRank), itemSet: num(sp.ItemSet), startQuest: num(sp.StartQuestID),
           description: sp.Description_lang || null });
       }
-      ii.run(id, nameFr ?? null, q.name ?? null, num(sp?.OverallQualityID), num(sp?.ItemLevel) ?? q.itemLevel ?? null,
+      ii.run(id, nameFr ?? null, sparseEn.get(id) || q.name || null, num(sp?.OverallQualityID), num(sp?.ItemLevel) ?? q.itemLevel ?? null,
         num(sp?.RequiredLevel) ?? q.requiredLevel ?? null, num(sp?.InventoryType) ?? num(itemCls.get(id)?.InventoryType),
         num(itemCls.get(id)?.ClassID) ?? q.class ?? null, num(itemCls.get(id)?.SubclassID) ?? q.subClass ?? null,
         num(sp?.SellPrice), num(sp?.BuyPrice), num(sp?.AllowableClass), num(sp?.Bonding), spJson,
