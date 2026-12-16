@@ -15,6 +15,17 @@ import { itemPrice } from "./prices.js";
 
 const LOGS = path.join(WOW_DIR, "Logs");
 const CHAT = path.join(LOGS, "WoWChatLog.txt");
+const BNET_CODE = /^\|K[a-z]\d+\|k$/; // ami Battle.net dans le journal du jeu : code de session, pas un nom
+const BNET_FRIEND = "Ami Battle.net";
+// Nettoie les MP d'amis Battle.net déjà importés sous leur code : doublons d'un message de WIM retirés, le reste renommé.
+function cleanBnetCodes() {
+  const { P } = dbs();
+  const code = "contact LIKE '|K%|k'";
+  let n = P.prepare(`DELETE FROM whisper WHERE realm = 'journal' AND ${code} AND EXISTS (SELECT 1 FROM whisper w2 WHERE w2.realm != 'journal' AND w2.msg = whisper.msg AND abs(w2.t - whisper.t) <= 5)`).run().changes;
+  n += P.prepare(`UPDATE OR IGNORE whisper SET contact = ?1, sender = CASE WHEN inbound = 1 THEN ?1 ELSE sender END WHERE ${code}`).run(BNET_FRIEND).changes;
+  n += P.prepare(`DELETE FROM whisper WHERE ${code}`).run().changes; // déjà présent sous « Ami Battle.net »
+  return Number(n);
+}
 const jparse = (s) => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
 
 // « Prénom-Nom-JcJ-EU » -> « Prénom-Nom » (clé des persos : prénom-nom, sans royaume ni région)
@@ -188,9 +199,20 @@ export async function ingestLogs({ log } = {}) {
       const insW = P.prepare("INSERT OR IGNORE INTO whisper (realm, character, contact, t, inbound, sender, msg, char_key) VALUES (?, ?, ?, ?, ?, ?, ?, NULL)");
       const insL = P.prepare("INSERT OR IGNORE INTO loot VALUES (?, ?, ?, ?, ?)");
       const itemByName = G.prepare("SELECT id FROM item WHERE name = ? ORDER BY ilvl DESC LIMIT 1");
+      // Amis Battle.net : le journal du jeu n'écrit pas leur nom mais un code de session (« |Ks61|k »), qui change à chaque connexion.
+      // Le même message est en général aussi dans WIM, sous le vrai pseudo (« Cere#2449 ») : on s'en sert pour nommer le code.
+      const sameMsg = P.prepare("SELECT contact FROM whisper WHERE realm != 'journal' AND msg = ? AND abs(t - ?) <= 5 LIMIT 1");
+      const alias = new Map(); // code -> pseudo, valable pour ce morceau de journal seulement
       tx(P, () => {
         for (const w of parsed.whispers) {
           const t = Math.floor(w.t / 1000);
+          if (BNET_CODE.test(w.contact)) {
+            const known = sameMsg.get(w.msg, t)?.contact;
+            if (known) { alias.set(w.contact, known); continue; } // déjà enregistré par WIM
+            const name = alias.get(w.contact) || BNET_FRIEND;
+            whispers += Number(insW.run("journal", "", name, t, w.inbound, w.inbound ? name : "moi", w.msg).changes);
+            continue;
+          }
           // déjà connu par WIM (contact « Prénom Nom » ou « Prénom-Royaume ») : on ne double pas
           if (wim.get(`${w.contact.split(" ")[0]}%`, w.msg, t)) continue;
           whispers += Number(insW.run("journal", "", w.contact, t, w.inbound, w.inbound ? w.contact : "moi", w.msg).changes);
@@ -200,6 +222,7 @@ export async function ingestLogs({ log } = {}) {
       });
     }
   }
+  cleanBnetCodes();
   const attributed = attributeAll();
   if (files || whispers || loot) log?.(`[journaux] ${files} journal(aux) de combat, ${sessions} session(s), ${whispers} MP, ${loot} butin(s), ${attributed} attribution(s)`);
   return { files, sessions, whispers, loot, attributed };
