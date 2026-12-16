@@ -1,0 +1,725 @@
+{
+ "note": "Voix lues dans les fichiers du jeu installé (CASC), en cache dans data\\sounds. IDs : listfile communautaire wowdev. ID + 100 000 000 = version française (frFR) du même fichier (engine\\terrain.mjs gameFiles).",
+ "groups": [
+  {
+   "name": "Péon (orc) — français",
+   "short": "Péon FR",
+   "sounds": [
+    {
+     "id": 100558136,
+     "label": "Oui 1"
+    },
+    {
+     "id": 100558139,
+     "label": "Oui 2"
+    },
+    {
+     "id": 100558147,
+     "label": "Oui 3"
+    },
+    {
+     "id": 100558140,
+     "label": "Oui 4"
+    },
+    {
+     "id": 100558141,
+     "label": "Quoi ? 1"
+    },
+    {
+     "id": 100558134,
+     "label": "Quoi ? 2"
+    },
+    {
+     "id": 100558143,
+     "label": "Quoi ? 3"
+    },
+    {
+     "id": 100558135,
+     "label": "Quoi ? 4"
+    },
+    {
+     "id": 100558137,
+     "label": "Prêt"
+    },
+    {
+     "id": 100558132,
+     "label": "Travail terminé"
+    },
+    {
+     "id": 100558133,
+     "label": "Énervé 1"
+    },
+    {
+     "id": 100558144,
+     "label": "Énervé 2"
+    },
+    {
+     "id": 100558142,
+     "label": "Énervé 3"
+    },
+    {
+     "id": 100558146,
+     "label": "Énervé 4"
+    }
+   ]
+  },
+  {
+   "name": "Paysan (humain) — français",
+   "short": "Paysan FR",
+   "sounds": [
+    {
+     "id": 100558119,
+     "label": "Oui 1"
+    },
+    {
+     "id": 100558124,
+     "label": "Oui 2"
+    },
+    {
+     "id": 100558125,
+     "label": "Oui 3"
+    },
+    {
+     "id": 100558128,
+     "label": "Quoi ? 1"
+    },
+    {
+     "id": 100558127,
+     "label": "Quoi ? 2"
+    },
+    {
+     "id": 100558120,
+     "label": "Quoi ? 3"
+    },
+    {
+     "id": 100558118,
+     "label": "Prêt"
+    },
+    {
+     "id": 100558122,
+     "label": "Énervé"
+    }
+   ]
+  },
+  {
+   "name": "Orc (homme) — français",
+   "short": "Orc homme FR",
+   "sounds": [
+    {
+     "id": 100541424,
+     "label": "Oui 1"
+    },
+    {
+     "id": 100541399,
+     "label": "Oui 2"
+    },
+    {
+     "id": 100541379,
+     "label": "Oui 3"
+    },
+    {
+     "id": 100541377,
+     "label": "Oui 4"
+    },
+    {
+     "id": 100541388,
+     "label": "Merci 1"
+    },
+    {
+     "id": 100541411,
+     "label": "Merci 2"
+    },
+    {
+     "id": 100541380,
+     "label": "Merci 3"
+    },
+    {
+     "id": 100541408,
+     "label": "Bonjour 1"
+    },
+    {
+     "id": 100541425,
+     "label": "Bonjour 2"
+    },
+    {
+     "id": 100541418,
+     "label": "Bonjour 3"
+    },
+    {
+     "id": 100541396,
+     "label": "Bravo 1"
+    },
+    {
+     "id": 100541401,
+     "label": "Bravo 2"
+    },
+    {
+     "id": 100541423,
+     "label": "Bravo 3"
+    },
+    {
+     "id": 100541435,
+     "label": "Hourra 1"
+    },
+    {
+     "id": 100541404,
+     "label": "Hourra 2"
+    }
+   ]
+  },
+  {
+   "name": "Orc (femme) — français",
+   "short": "Orc femme FR",
+   "sounds": [
+    {
+     "id": 100541331,
+     "label": "Oui 1"
+    },
+    {
+     "id": 100541365,
+     "label": "Oui 2"
+    },
+    {
+     "id": 100541319,
+     "label": "Oui 3"
+    },
+    {
+     "id": 100541338,
+     "label": "Oui 4"
+    },
+    {
+     "id": 100541348,
+     "label": "Merci 1"
+    },
+    {
+     "id": 100541316,
+     "label": "Merci 2"
+    },
+    {
+     "id": 100541323,
+     "label": "Merci 3"
+    },
+    {
+     "id": 100541370,
+     "label": "Bonjour 1"
+    },
+    {
+     "id": 100541375,
+     "label": "Bonjour 2"
+    },
+    {
+     "id": 100541329,
+     "label": "Bonjour 3"
+    },
+    {
+     "id": 100541317,
+     "label": "Bravo 1"
+    },
+    {
+     "id": 100541358,
+     "label": "Bravo 2"
+    },
+    {
+     "id": 100541332,
+     "label": "Bravo 3"
+    },
+    {
+     "id": 100541328,
+     "label": "Hourra 1"
+    },
+    {
+     "id": 100541320,
+     "label": "Hourra 2"
+    }
+   ]
+  },
+  {
+   "name": "Humain (homme) — français",
+   "short": "Humain homme FR",
+   "sounds": [
+    {
+     "id": 100540702,
+     "label": "Oui 1"
+    },
+    {
+     "id": 100540709,
+     "label": "Oui 2"
+    },
+    {
+     "id": 100540667,
+     "label": "Oui 3"
+    },
+    {
+     "id": 100540672,
+     "label": "Merci 1"
+    },
+    {
+     "id": 100540682,
+     "label": "Merci 2"
+    },
+    {
+     "id": 100540662,
+     "label": "Merci 3"
+    },
+    {
+     "id": 100540674,
+     "label": "Bonjour 1"
+    },
+    {
+     "id": 100540664,
+     "label": "Bonjour 2"
+    },
+    {
+     "id": 100540681,
+     "label": "Bonjour 3"
+    },
+    {
+     "id": 100540665,
+     "label": "Bonjour 4"
+    },
+    {
+     "id": 100540703,
+     "label": "Bravo 1"
+    },
+    {
+     "id": 100540676,
+     "label": "Bravo 2"
+    },
+    {
+     "id": 100540712,
+     "label": "Bravo 3"
+    },
+    {
+     "id": 100540694,
+     "label": "Hourra 1"
+    },
+    {
+     "id": 100540707,
+     "label": "Hourra 2"
+    }
+   ]
+  },
+  {
+   "name": "Humain (femme) — français",
+   "short": "Humain femme FR",
+   "sounds": [
+    {
+     "id": 100540624,
+     "label": "Oui 1"
+    },
+    {
+     "id": 100540605,
+     "label": "Oui 2"
+    },
+    {
+     "id": 100540632,
+     "label": "Oui 3"
+    },
+    {
+     "id": 100540650,
+     "label": "Merci 1"
+    },
+    {
+     "id": 100540659,
+     "label": "Merci 2"
+    },
+    {
+     "id": 100540635,
+     "label": "Merci 3"
+    },
+    {
+     "id": 100540629,
+     "label": "Bonjour 1"
+    },
+    {
+     "id": 100540608,
+     "label": "Bonjour 2"
+    },
+    {
+     "id": 100540657,
+     "label": "Bonjour 3"
+    },
+    {
+     "id": 100540654,
+     "label": "Bravo 1"
+    },
+    {
+     "id": 100540640,
+     "label": "Bravo 2"
+    },
+    {
+     "id": 100540655,
+     "label": "Bravo 3"
+    },
+    {
+     "id": 100540628,
+     "label": "Hourra 1"
+    },
+    {
+     "id": 100540610,
+     "label": "Hourra 2"
+    }
+   ]
+  },
+  {
+   "name": "Péon (orc) — anglais",
+   "short": "Péon EN",
+   "sounds": [
+    {
+     "id": 558136,
+     "label": "Oui 1"
+    },
+    {
+     "id": 558139,
+     "label": "Oui 2"
+    },
+    {
+     "id": 558147,
+     "label": "Oui 3"
+    },
+    {
+     "id": 558140,
+     "label": "Oui 4"
+    },
+    {
+     "id": 558141,
+     "label": "Quoi ? 1"
+    },
+    {
+     "id": 558134,
+     "label": "Quoi ? 2"
+    },
+    {
+     "id": 558143,
+     "label": "Quoi ? 3"
+    },
+    {
+     "id": 558135,
+     "label": "Quoi ? 4"
+    },
+    {
+     "id": 558137,
+     "label": "Prêt"
+    },
+    {
+     "id": 558132,
+     "label": "Travail terminé"
+    },
+    {
+     "id": 558133,
+     "label": "Énervé 1"
+    },
+    {
+     "id": 558144,
+     "label": "Énervé 2"
+    },
+    {
+     "id": 558142,
+     "label": "Énervé 3"
+    },
+    {
+     "id": 558146,
+     "label": "Énervé 4"
+    }
+   ]
+  },
+  {
+   "name": "Paysan (humain) — anglais",
+   "short": "Paysan EN",
+   "sounds": [
+    {
+     "id": 558119,
+     "label": "Oui 1"
+    },
+    {
+     "id": 558124,
+     "label": "Oui 2"
+    },
+    {
+     "id": 558125,
+     "label": "Oui 3"
+    },
+    {
+     "id": 558128,
+     "label": "Quoi ? 1"
+    },
+    {
+     "id": 558127,
+     "label": "Quoi ? 2"
+    },
+    {
+     "id": 558120,
+     "label": "Quoi ? 3"
+    },
+    {
+     "id": 558118,
+     "label": "Prêt"
+    },
+    {
+     "id": 558122,
+     "label": "Énervé"
+    }
+   ]
+  },
+  {
+   "name": "Orc (homme) — anglais",
+   "short": "Orc homme EN",
+   "sounds": [
+    {
+     "id": 541424,
+     "label": "Oui 1"
+    },
+    {
+     "id": 541399,
+     "label": "Oui 2"
+    },
+    {
+     "id": 541379,
+     "label": "Oui 3"
+    },
+    {
+     "id": 541377,
+     "label": "Oui 4"
+    },
+    {
+     "id": 541388,
+     "label": "Merci 1"
+    },
+    {
+     "id": 541411,
+     "label": "Merci 2"
+    },
+    {
+     "id": 541380,
+     "label": "Merci 3"
+    },
+    {
+     "id": 541408,
+     "label": "Bonjour 1"
+    },
+    {
+     "id": 541425,
+     "label": "Bonjour 2"
+    },
+    {
+     "id": 541418,
+     "label": "Bonjour 3"
+    },
+    {
+     "id": 541396,
+     "label": "Bravo 1"
+    },
+    {
+     "id": 541401,
+     "label": "Bravo 2"
+    },
+    {
+     "id": 541423,
+     "label": "Bravo 3"
+    },
+    {
+     "id": 541435,
+     "label": "Hourra 1"
+    },
+    {
+     "id": 541404,
+     "label": "Hourra 2"
+    }
+   ]
+  },
+  {
+   "name": "Orc (femme) — anglais",
+   "short": "Orc femme EN",
+   "sounds": [
+    {
+     "id": 541331,
+     "label": "Oui 1"
+    },
+    {
+     "id": 541365,
+     "label": "Oui 2"
+    },
+    {
+     "id": 541319,
+     "label": "Oui 3"
+    },
+    {
+     "id": 541338,
+     "label": "Oui 4"
+    },
+    {
+     "id": 541348,
+     "label": "Merci 1"
+    },
+    {
+     "id": 541316,
+     "label": "Merci 2"
+    },
+    {
+     "id": 541323,
+     "label": "Merci 3"
+    },
+    {
+     "id": 541370,
+     "label": "Bonjour 1"
+    },
+    {
+     "id": 541375,
+     "label": "Bonjour 2"
+    },
+    {
+     "id": 541329,
+     "label": "Bonjour 3"
+    },
+    {
+     "id": 541317,
+     "label": "Bravo 1"
+    },
+    {
+     "id": 541358,
+     "label": "Bravo 2"
+    },
+    {
+     "id": 541332,
+     "label": "Bravo 3"
+    },
+    {
+     "id": 541328,
+     "label": "Hourra 1"
+    },
+    {
+     "id": 541320,
+     "label": "Hourra 2"
+    }
+   ]
+  },
+  {
+   "name": "Humain (homme) — anglais",
+   "short": "Humain homme EN",
+   "sounds": [
+    {
+     "id": 540702,
+     "label": "Oui 1"
+    },
+    {
+     "id": 540709,
+     "label": "Oui 2"
+    },
+    {
+     "id": 540667,
+     "label": "Oui 3"
+    },
+    {
+     "id": 540672,
+     "label": "Merci 1"
+    },
+    {
+     "id": 540682,
+     "label": "Merci 2"
+    },
+    {
+     "id": 540662,
+     "label": "Merci 3"
+    },
+    {
+     "id": 540674,
+     "label": "Bonjour 1"
+    },
+    {
+     "id": 540664,
+     "label": "Bonjour 2"
+    },
+    {
+     "id": 540681,
+     "label": "Bonjour 3"
+    },
+    {
+     "id": 540665,
+     "label": "Bonjour 4"
+    },
+    {
+     "id": 540703,
+     "label": "Bravo 1"
+    },
+    {
+     "id": 540676,
+     "label": "Bravo 2"
+    },
+    {
+     "id": 540712,
+     "label": "Bravo 3"
+    },
+    {
+     "id": 540694,
+     "label": "Hourra 1"
+    },
+    {
+     "id": 540707,
+     "label": "Hourra 2"
+    }
+   ]
+  },
+  {
+   "name": "Humain (femme) — anglais",
+   "short": "Humain femme EN",
+   "sounds": [
+    {
+     "id": 540624,
+     "label": "Oui 1"
+    },
+    {
+     "id": 540605,
+     "label": "Oui 2"
+    },
+    {
+     "id": 540632,
+     "label": "Oui 3"
+    },
+    {
+     "id": 540650,
+     "label": "Merci 1"
+    },
+    {
+     "id": 540659,
+     "label": "Merci 2"
+    },
+    {
+     "id": 540635,
+     "label": "Merci 3"
+    },
+    {
+     "id": 540629,
+     "label": "Bonjour 1"
+    },
+    {
+     "id": 540608,
+     "label": "Bonjour 2"
+    },
+    {
+     "id": 540657,
+     "label": "Bonjour 3"
+    },
+    {
+     "id": 540654,
+     "label": "Bravo 1"
+    },
+    {
+     "id": 540640,
+     "label": "Bravo 2"
+    },
+    {
+     "id": 540655,
+     "label": "Bravo 3"
+    },
+    {
+     "id": 540628,
+     "label": "Hourra 1"
+    },
+    {
+     "id": 540610,
+     "label": "Hourra 2"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,59 @@
+# Journal des changements
+
+## 0.10.0 (16 décembre 2026)
+
+Chaque onglet a été repris pour atteindre le niveau de la carte.
+- Listes BiS de Wowhead et Icy Veins livrées pour 26 spés (druide farouche : Method seulement, pas de guide Wowhead Forever).
+- Assistant de premier lancement : installe Dungeon Journal et l'addon TSM, et guide vers l'appli TSM.
+- Nouveau look « Ardoise » : appli sombre et sobre, police lisible pour les données, l'or réservé à ce qui est actif ; la police du jeu reste pour les noms et les infobulles d'objets.
+- Sacs : prix PNJ et HV de chaque objet, ventes par jour, quantités ailleurs, conseil garder ou vendre avec sa raison, valeur du compte.
+- Hôtel des ventes refait sur les prix TSM : fiche objet, bonnes affaires qui se revendent, revente au PNJ, rentabilité des recettes, recettes à apprendre.
+- Personnage : BiS multi-sources (Method, Wowhead, Icy Veins) avec le chemin de chaque objet ; sessions de jeu (journaux du jeu) ; tableau de bord du compte.
+- « Comment l'obtenir » au clic droit sur n'importe quel objet ; prix et possessions dans toutes les infobulles.
+- Messages privés rangés par perso, anciens messages compris.
+- Journal de quêtes : récompenses de la quête et de la fin de sa chaîne.
+- Conseiller : « Reprendre ta partie » à l'accueil, et neuf nouveaux outils (sacs, HV, BiS, obtenir, sessions, compte, hotfix…).
+- En jeu : radar de groupes, mode donjon automatique, journaux de combat et de chat activés à chaque connexion.
+- Radar des patchs : les hotfixes qui touchent chacun de tes persos.
+- La base du jeu connaît la catégorie de chaque objet. Elle se reconstruit toute seule une fois.
+- Objectif actif par perso (accès, objet, métier, or, niveau), affiché dans la barre de gauche avec sa prochaine étape et suivi par le Conseiller.
+- BiS : « À ta portée », le meilleur objet obtenable maintenant pour chaque emplacement. Listes Wowhead des spés relevées le 16/12/2026 (Icy Veins quand il est lisible).
+- HV : « Vendre mon stock », tout ce qui est à vendre sur tous les persos, avec un prix prudent.
+- Mode donjon : « Prêt à partir ? » (quêtes à prendre avant d'entrer, accès bloquants, usure, place, consommables).
+- Carte : « Sur ton chemin », les détours utiles d'un trajet.
+- Sessions : constats tirés des chiffres (qui t'a tué, sort principal, progrès).
+- Les métiers oubliés ne comptent plus dans les conseils.
+
+## 0.9.8 (16 décembre 2026)
+
+- Onglet Accès : les 37 donjons et raids, perso par perso. Il montre les quêtes de donjon faites, ainsi que les clés et harmonisations (22 accès). Les étapes restantes ont chacune leur GPS.
+- Outil `acces` pour le Conseiller : « où j'en suis de l'harmo Onyxia », « quel perso a la clé de Scholomance ».
+- Quêtes de donjon : avec l'addon Dungeon Journal installé, BigiTools prend sa liste de quêtes et ses chaînes, raids compris. L'addon BigiTools 0.9.0 la recopie en jeu à chaque connexion.
+- Le niveau de la quête et le niveau requis ne sont plus confondus.
+- Correction : le dépôt GitHub n'avait pas `engine/data/` (liste des tuiles de la carte en relief, catalogue des voix). Une installation depuis GitHub n'avait donc ni carte en relief ni voix.
+- Correction : les quêtes qui démarrent sur un objet faisaient planter la carte et les quêtes de donjon.
+
+## 0.9.7 (15 décembre 2026)
+
+- Assistant de premier lancement : un bouton installe Questie et QuestieDB. Avec eux, la base compte environ 6 100 quêtes, contre 4 200 sans. Si la base était déjà construite, elle est refaite avec les données complètes.
+- « Tout faire » installe Questie avant de construire la base.
+
+## 0.9.6 (15 décembre 2026)
+
+Correctifs de sécurité.
+
+- Hotfixes officiels : leur texte est traité comme une donnée. Il passe par l'entrée standard et jamais par une ligne de commande. Seuls les messages du personnel Blizzard sont lus, et l'IA ne peut plus créer de fichier.
+- Addons : le Conseiller ne peut plus installer ni retirer un addon tout seul. L'app affiche la source exacte, avec Installer et Annuler, et n'agit qu'après ton clic.
+
+## 0.9.5 (15 décembre 2026)
+
+Première version publique.
+
+- App de bureau : Conseiller IA par Claude Code, personnage (et vue 3D), journal de quêtes, sacs et banque, hôtel des ventes, messages privés, addons, réglages.
+- Carte du monde en relief tirée du jeu, avec PNJ de service, marchands, filons, herbes, rares, recherche par nom et trajets (vols, zeppelins, bateaux, pierre de foyer).
+- Quêtes de donjon avec leurs chaînes préalables et un guide pas à pas.
+- Questions en jeu avec `/ia`, GPS copié dans le presse-papiers, flèche TomTom, bouton « Cibler ».
+- Liaison en direct par lecture de l'écran (position, vie, quête suivie, cible, or, sacs).
+- Base de savoir sur Forever : 9 classes, donjons, raids, BiS, métiers, JcJ, systèmes, contenu neuf, farm, or.
+- Mises à jour automatiques : base du jeu reconstruite quand le client ou QuestieDB change, hotfixes officiels intégrés aux fiches.
+- Assistant de premier lancement : dossier du jeu, Node.js, Claude Code, addon, polices et images extraites du jeu, base du jeu.

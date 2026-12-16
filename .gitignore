@@ -1,0 +1,26 @@
+# Dépendances (npm install)
+node_modules/
+
+# Données locales du joueur : persos, prix, conversations, base du jeu construite, carte, sons, screens
+/data/
+engine/data/live.json
+
+# Builds et sauvegardes
+app/dist/
+backups/
+app/root.json
+
+# Fichiers de Blizzard : jamais distribués (extraits du jeu du joueur au premier lancement)
+app/renderer/assets/fonts/
+app/renderer/assets/ui/
+ref/
+
+# Textes bruts des hotfixes (relus par l'app) et scripts de test
+knowledge/_hotfixes-bruts/
+*.log
+q-tmp*.mjs
+.DS_Store
+Thumbs.db
+
+# journaux de travail internes (restent en local)
+docs/NUIT-*.md

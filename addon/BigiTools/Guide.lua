@@ -1,0 +1,172 @@
+-- BigiTools : GPS envoyé par l'app. Après une question (/ia ou dans l'app), l'app met une commande dans le presse-papiers ;
+-- en jeu : Entrée, Ctrl+V, Entrée.
+--   /bt va <uiMapID> <x> <y> <npcID> <a|h|o> <nom>   flèche TomTom (sinon repère natif) + bouton « Cibler » si PNJ ou monstre
+--   /bt dit <texte>                                   réponse sans lieu : son début s'affiche dans le chat
+--   /bt attente                                       collé avant que la réponse soit prête
+--   /bt stop                                          efface le repère et le bouton
+-- Bouton « Cibler » : clic (ou touche : Raccourcis > Addons > BigiTools) = cible exacte + crâne. Le jeu interdit de cibler
+-- sans action du joueur, d'où le bouton (bouton sécurisé, macro posée hors combat). Il s'illumine quand le PNJ apparaît.
+
+local issecret = (type(issecretvalue) == "function") and issecretvalue or function() return false end
+local function R(fn, ...)
+    if type(fn) ~= "function" then return end
+    local res = { pcall(fn, ...) }
+    if not res[1] then return end
+    for i = 2, #res do if issecret(res[i]) then res[i] = nil end end
+    return unpack(res, 2, table.maxn(res))
+end
+local function say(msg) print("|cff9f7fffBigiTools|r " .. msg) end
+
+BINDING_HEADER_BIGITOOLS = "BigiTools"
+_G["BINDING_NAME_CLICK BigiToolsMarkButton:LeftButton"] = "Cibler la cible donnée par l'IA"
+
+local current -- { map, x, y, npc, name, tt }
+local pending -- macro à poser après le combat ("" = cacher le bouton)
+
+-- Bouton « Cibler »
+local btn = CreateFrame("Button", "BigiToolsMarkButton", UIParent, "SecureActionButtonTemplate,BackdropTemplate")
+btn:SetSize(230, 34)
+btn:SetPoint("TOP", UIParent, "TOP", 0, -140)
+btn:SetMovable(true)
+btn:SetClampedToScreen(true)
+btn:RegisterForClicks("AnyUp", "AnyDown")
+btn:RegisterForDrag("RightButton")
+btn:SetScript("OnDragStart", function(self) if not InCombatLockdown() then self:StartMoving() end end)
+btn:SetScript("OnDragStop", function(self)
+    self:StopMovingOrSizing()
+    local p, _, rp, x, y = self:GetPoint()
+    BigiToolsDB = BigiToolsDB or {}
+    BigiToolsDB.markPos = { p, rp, x, y }
+end)
+if btn.SetBackdrop then
+    btn:SetBackdrop({ bgFile = "Interface\\Tooltips\\UI-Tooltip-Background", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 12,
+        insets = { left = 3, right = 3, top = 3, bottom = 3 } })
+    btn:SetBackdropColor(0.08, 0.06, 0.03, 0.92)
+    btn:SetBackdropBorderColor(0.8, 0.64, 0.3, 1)
+end
+local ico = btn:CreateTexture(nil, "ARTWORK")
+ico:SetSize(22, 22)
+ico:SetPoint("LEFT", 7, 0)
+ico:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcon_8")
+local txt = btn:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+txt:SetPoint("LEFT", ico, "RIGHT", 6, 0)
+txt:SetPoint("RIGHT", -24, 0)
+txt:SetJustifyH("LEFT")
+txt:SetWordWrap(false)
+local glow = btn:CreateTexture(nil, "OVERLAY")
+glow:SetAllPoints()
+glow:SetColorTexture(1, 0.82, 0, 0.18)
+glow:Hide()
+local close = CreateFrame("Button", nil, btn, "UIPanelCloseButton")
+close:SetSize(22, 22)
+close:SetPoint("RIGHT", -2, 0)
+btn:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+    GameTooltip:AddLine("BigiTools : " .. (current and current.name or ""))
+    GameTooltip:AddLine("Clic : le cibler et lui mettre le crâne (il doit être à portée de vue).", 1, 1, 1, true)
+    GameTooltip:AddLine("Clic droit maintenu : déplacer. Touche : Raccourcis > Addons > BigiTools.", 0.7, 0.7, 0.7, true)
+    GameTooltip:Show()
+end)
+btn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+btn:Hide()
+
+local function showButton(name)
+    -- « /tm !8 » (syntaxe Forever, comme RXPGuides) : crâne sans le retirer s'il y est déjà (le bouton peut partir deux fois :
+    -- appui et relâchement d'une touche)
+    local macro = ("/cleartarget\n/targetexact %s\n/tm !8"):format(name)
+    txt:SetText("Cibler : " .. name)
+    glow:Hide()
+    if InCombatLockdown() then pending = macro return end
+    btn:SetAttribute("type1", "macro") -- clic gauche seulement (le droit sert à déplacer)
+    btn:SetAttribute("macrotext1", macro)
+    local p = BigiToolsDB and BigiToolsDB.markPos
+    if p then btn:ClearAllPoints() btn:SetPoint(p[1], UIParent, p[2], p[3], p[4]) end
+    btn:Show()
+end
+local function hideButton()
+    glow:Hide()
+    if InCombatLockdown() then pending = "" else btn:Hide() end
+end
+
+local function clearWaypoint()
+    if current and current.tt and TomTom and TomTom.RemoveWaypoint then pcall(TomTom.RemoveWaypoint, TomTom, current.tt) end
+    if C_Map and C_Map.ClearUserWaypoint then pcall(C_Map.ClearUserWaypoint) end
+end
+local function stop()
+    clearWaypoint()
+    current = nil
+    hideButton()
+    say("repère effacé.")
+end
+close:SetScript("OnClick", stop)
+
+local function go(map, x, y, npc, kind, name)
+    clearWaypoint()
+    current = { map = map, x = x, y = y, npc = npc, name = name }
+    local how
+    if TomTom and TomTom.AddWaypoint then
+        local ok, uid = pcall(TomTom.AddWaypoint, TomTom, map, x / 100, y / 100,
+            { title = name, persistent = false, minimap = true, world = true, crazy = true, from = "BigiTools" })
+        if ok and uid then current.tt = uid how = "flèche TomTom" end
+    end
+    if not how and C_Map and C_Map.SetUserWaypoint and UiMapPoint then
+        local can = not C_Map.CanSetUserWaypointOnMap or R(C_Map.CanSetUserWaypointOnMap, map)
+        if can and pcall(C_Map.SetUserWaypoint, UiMapPoint.CreateFromCoordinates(map, x / 100, y / 100)) then
+            if C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint then pcall(C_SuperTrack.SetSuperTrackedUserWaypoint, true) end
+            how = "repère sur la carte et la boussole"
+        end
+    end
+    local info = C_Map and C_Map.GetMapInfo and R(C_Map.GetMapInfo, map)
+    say(("|cffffd100%s|r — %s %.1f, %.1f%s"):format(name, info and info.name or ("carte " .. map), x, y,
+        how and (" (" .. how .. ")") or " (aucun repère possible sur cette carte)"))
+    if npc > 0 and kind ~= "o" then showButton(name) else hideButton() end
+end
+
+-- La barre de nom du PNJ apparaît : bouton illuminé + message (une fois par apparition) ; fin de combat : macro en attente
+local seen = {}
+local function npcOf(unit)
+    local guid = R(UnitGUID, unit)
+    return guid and tonumber(guid:match("^%a+%-%d+%-%d+%-%d+%-%d+%-(%d+)%-")) or nil
+end
+local ev = CreateFrame("Frame")
+ev:RegisterEvent("NAME_PLATE_UNIT_ADDED")
+ev:RegisterEvent("NAME_PLATE_UNIT_REMOVED")
+ev:RegisterEvent("PLAYER_TARGET_CHANGED")
+ev:RegisterEvent("PLAYER_REGEN_ENABLED")
+ev:SetScript("OnEvent", function(_, e, unit)
+    if e == "PLAYER_REGEN_ENABLED" then
+        if pending == "" then btn:Hide()
+        elseif pending and current then showButton(current.name) end
+        pending = nil
+        return
+    end
+    if e == "NAME_PLATE_UNIT_REMOVED" then seen[unit] = nil return end
+    if not current or current.npc == 0 then return end
+    if e == "PLAYER_TARGET_CHANGED" then
+        if npcOf("target") == current.npc then glow:Hide() end
+    elseif not seen[unit] and npcOf(unit) == current.npc then
+        seen[unit] = true
+        glow:Show()
+        say(("|cffffd100%s|r est en vue : clique le bouton pour le cibler."):format(current.name))
+    end
+end)
+
+SLASH_BIGITOOLSGO1 = "/bt"
+SlashCmdList.BIGITOOLSGO = function(msg)
+    msg = strtrim(msg or "")
+    local cmd, rest = msg:match("^(%S+)%s*(.*)$")
+    cmd = cmd and cmd:lower()
+    if cmd == "va" then
+        local map, x, y, npc, kind, name = rest:match("^(%d+)%s+([%d%.]+)%s+([%d%.]+)%s+(%d+)%s+([aho])%s+(.+)$")
+        if not map then say("format : /bt va <carte> <x> <y> <idPNJ> <a|h|o> <nom> (copié par l'app)") return end
+        go(tonumber(map), tonumber(x), tonumber(y), tonumber(npc), kind, strtrim(name))
+    elseif cmd == "dit" then
+        say(rest)
+    elseif cmd == "attente" then
+        say("réponse pas encore prête : recolle (Ctrl+V) dans quelques secondes.")
+    elseif cmd == "stop" then
+        stop()
+    else
+        say("|cffffd100/ia ta question|r, puis Entrée, Ctrl+V, Entrée : GPS + bouton pour cibler. |cffffd100/bt stop|r : effacer.")
+    end
+end

@@ -1,0 +1,289 @@
+// Journaux du jeu (Logs\WoWCombatLog-*.txt et Logs\WoWChatLog.txt). Forever ne les écrit qu'à la FERMETURE du jeu :
+// tout ce qui sort d'ici est un bilan après coup (la bande de pixels et l'addon couvrent le temps réel).
+//  - combat : une session par fichier et par perso ; combats (dégâts faits et subis, soins, DPS), monstres tués, morts avec
+//    les 10 dernières secondes, sorts utilisés ;
+//  - chat : MP (reçus « X chuchote : », envoyés « À X : »), butin reçu ;
+//  - sessions de jeu : qui était connecté quand (journal de combat, puis instantanés de l'addon), pour ranger chaque MP
+//    sous le bon perso (WIM ne connaît que le prénom, identique sur tous les persos).
+import fs from "node:fs";
+import path from "node:path";
+import readline from "node:readline";
+import { WOW_DIR } from "./paths.js";
+import { dbs } from "./knowledge.js";
+import { tx } from "./db.js";
+import { itemPrice } from "./prices.js";
+
+const LOGS = path.join(WOW_DIR, "Logs");
+const CHAT = path.join(LOGS, "WoWChatLog.txt");
+const jparse = (s) => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
+
+// « Prénom-Nom-JcJ-EU » -> « Prénom-Nom » (clé des persos : prénom-nom, sans royaume ni région)
+export const charKeyOf = (unitName) => String(unitName || "").split("-").slice(0, -2).join("-") || null;
+
+function splitCSV(s) {
+  const out = [];
+  let cur = "", q = false;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (q) { if (c === '"') q = false; else cur += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { out.push(cur); cur = ""; }
+    else cur += c;
+  }
+  out.push(cur);
+  return out;
+}
+const timeOf = (stamp) => { // « 12/16/2026 02:22:26.9071 »
+  const m = /^(\d+)\/(\d+)\/(\d+) (\d+):(\d+):(\d+)\.(\d+)/.exec(stamp);
+  return m ? new Date(+m[3], +m[1] - 1, +m[2], +m[4], +m[5], +m[6], Number(m[7].slice(0, 3))).getTime() : null;
+};
+const MINE = 0x1, PLAYER = 0x400, PET = 0x1000, GUARDIAN = 0x2000;
+const isMine = (flags) => (flags & MINE) && (flags & PLAYER);
+const isMyPet = (flags) => (flags & MINE) && (flags & (PET | GUARDIAN));
+const ADV = 19; // bloc « avancé » : GUID, propriétaire, vie, vie max, PA, PS, armure, absorption, …, x, y, carte, orientation, niveau
+
+// ---------------------------------------------------------------- journal de combat : un fichier -> sessions par perso
+async function parseCombatFile(file) {
+  const rl = readline.createInterface({ input: fs.createReadStream(file, { encoding: "utf8" }), crlfDelay: Infinity });
+  const S = new Map(); // perso -> stats
+  let current = null;
+  const get = (key, t) => {
+    let s = S.get(key);
+    if (!s) S.set(key, (s = { char: key, start: t, end: t, fights: [], spells: {}, kills: {}, deaths: [], dmgDone: 0, dmgTaken: 0, healDone: 0, recent: [], hit: new Set(), zone: null }));
+    return s;
+  };
+  const fightOf = (s, t) => {
+    let f = s.fights[s.fights.length - 1];
+    if (!f || t - f.end > 5000) { f = { start: t, end: t, dmgDone: 0, dmgTaken: 0, healDone: 0, kills: 0, died: false, targets: {} }; s.fights.push(f); }
+    f.end = t;
+    return f;
+  };
+  for await (const line of rl) {
+    const sp = line.indexOf("  ");
+    if (sp < 0) continue;
+    const t = timeOf(line.slice(0, sp));
+    if (!t) continue;
+    const f = splitCSV(line.slice(sp + 2));
+    const ev = f[0];
+    if (ev === "ZONE_CHANGE") { if (current) current.zone = f[2]; continue; }
+    if (f.length < 9) continue;
+    const srcFlags = parseInt(f[3], 16) || 0, dstFlags = parseInt(f[7], 16) || 0;
+    const srcMine = isMine(srcFlags), dstMine = isMine(dstFlags), srcPet = isMyPet(srcFlags);
+    if (srcMine) current = get(charKeyOf(f[2]), t);
+    else if (dstMine) current = get(charKeyOf(f[6]), t);
+    const s = current;
+    if (!s || !(srcMine || dstMine || srcPet || ev === "UNIT_DIED")) continue;
+    s.end = t;
+    const pre = ev.startsWith("SWING") ? 0 : ev.startsWith("ENVIRONMENTAL") ? 0 : 3;
+    const spell = pre === 3 ? f[10] : ev.startsWith("SWING") ? "Mêlée" : null;
+    const adv = f[9 + pre] && (f[9 + pre].includes("-") || /^0{16}$/.test(f[9 + pre])) ? ADV : 0;
+    let base = 9 + pre + adv;
+    if (ev.startsWith("ENVIRONMENTAL")) base += 1; // type (« Falling »…) avant le montant
+    if (/_DAMAGE$/.test(ev) && !ev.endsWith("_LANDED")) {
+      const amount = Number(f[base]) || 0;
+      if (srcMine || srcPet) {
+        const fi = fightOf(s, t);
+        fi.dmgDone += amount; s.dmgDone += amount;
+        fi.targets[f[6]] = (fi.targets[f[6]] || 0) + amount;
+        s.hit.add(f[5]);
+        const k = srcPet && !srcMine ? `${spell} (familier)` : spell || "?";
+        const e = (s.spells[k] ||= { casts: 0, dmg: 0, heal: 0, hits: 0, crits: 0 });
+        e.dmg += amount; e.hits++; if (f[base + 7] === "1") e.crits++;
+      }
+      if (dstMine) {
+        const fi = fightOf(s, t);
+        fi.dmgTaken += amount; s.dmgTaken += amount;
+        s.recent.push({ t, from: f[2] === "nil" ? (ev.startsWith("ENVIRONMENTAL") ? `chute ou environnement (${f[9 + ADV] || "?"})` : "?") : f[2], spell: spell || "", amount, hp: Number(f[9 + pre + 2]) || null });
+        if (s.recent.length > 40) s.recent.shift();
+      }
+    } else if (/_HEAL$/.test(ev)) {
+      const amount = Number(f[base]) || 0, over = Number(f[base + 2]) || 0;
+      if (srcMine) { const fi = fightOf(s, t); fi.healDone += amount - over; s.healDone += amount - over; const e = (s.spells[spell || "?"] ||= { casts: 0, dmg: 0, heal: 0, hits: 0, crits: 0 }); e.heal += amount - over; }
+    } else if (ev === "SPELL_CAST_SUCCESS" && srcMine) {
+      const e = (s.spells[spell || "?"] ||= { casts: 0, dmg: 0, heal: 0, hits: 0, crits: 0 });
+      e.casts++;
+    } else if (ev === "UNIT_DIED") {
+      if (dstMine) {
+        const fi = fightOf(s, t); fi.died = true;
+        s.deaths.push({ t, zone: s.zone, recap: s.recent.filter((x) => t - x.t <= 10000).map((x) => ({ ...x, ago: Math.round((t - x.t) / 100) / 10 })) });
+      } else if (s.hit.has(f[5])) {
+        s.kills[f[6]] = (s.kills[f[6]] || 0) + 1;
+        const fi = s.fights[s.fights.length - 1]; if (fi && t - fi.end < 6000) fi.kills++;
+        s.hit.delete(f[5]);
+      }
+    }
+  }
+  const out = [];
+  for (const s of S.values()) {
+    const combatMs = s.fights.reduce((a, f) => a + Math.max(1000, f.end - f.start), 0);
+    out.push({ char: s.char, start: s.start, end: s.end, zone: s.zone, combatMs, dmgDone: s.dmgDone, dmgTaken: s.dmgTaken, healDone: s.healDone,
+      dps: combatMs ? Math.round(s.dmgDone / (combatMs / 1000)) : 0, fights: s.fights.length,
+      bigFights: s.fights.filter((f) => f.dmgDone + f.dmgTaken > 0).sort((a, b) => b.dmgDone - a.dmgDone).slice(0, 15)
+        .map((f) => ({ start: f.start, sec: Math.round((f.end - f.start) / 1000), dmgDone: f.dmgDone, dmgTaken: f.dmgTaken, healDone: f.healDone, kills: f.kills, died: f.died,
+          dps: Math.round(f.dmgDone / Math.max(1, (f.end - f.start) / 1000)), targets: Object.entries(f.targets).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([n, d]) => ({ name: n, dmg: d })) })),
+      spells: Object.entries(s.spells).map(([name, e]) => ({ name, ...e })).sort((a, b) => b.dmg + b.heal - (a.dmg + a.heal) || b.casts - a.casts).slice(0, 25),
+      kills: Object.entries(s.kills).map(([name, n]) => ({ name, n })).sort((a, b) => b.n - a.n),
+      deaths: s.deaths });
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- journal de chat : MP et butin
+// Le client français met une espace insécable (U+00A0) avant « : » ; \s la couvre.
+const CHAT_RE = /^(\d+)\/(\d+) (\d+):(\d+):(\d+)\.(\d+)\s+(.*)$/;
+function parseChat(text, year) {
+  const out = { whispers: [], loot: [] };
+  for (const line of text.split(/\r?\n/)) {
+    const m = CHAT_RE.exec(line);
+    if (!m) continue;
+    const t = new Date(year, +m[1] - 1, +m[2], +m[3], +m[4], +m[5], Number(m[6].slice(0, 3))).getTime();
+    const msg = m[7];
+    let w;
+    if ((w = /^(?:\[[^\]]*\]\s*)?([^:\[\]]+?) chuchote\s*:\s(.*)$/.exec(msg))) out.whispers.push({ t, contact: w[1].trim(), inbound: 1, msg: w[2] });
+    else if ((w = /^À ([^:]+?)\s*:\s(.*)$/.exec(msg))) out.whispers.push({ t, contact: w[1].trim(), inbound: 0, msg: w[2] });
+    else if ((w = /^Vous recevez (?:le butin|l'objet|l’objet)\s*:\s(.+?)(?:\s?x(\d+))?\.?$/.exec(msg))) out.loot.push({ t, name: w[1].replace(/[\[\]]/g, "").trim(), count: Number(w[2]) || 1 });
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- import
+export async function ingestLogs({ log } = {}) {
+  if (!fs.existsSync(LOGS)) return { files: 0 };
+  const { P, G } = dbs();
+  const seen = P.prepare("SELECT mtime, size, offset FROM log_file WHERE file = ?");
+  const setSeen = P.prepare("INSERT OR REPLACE INTO log_file VALUES (?, ?, ?, ?)");
+  let files = 0, sessions = 0, whispers = 0, loot = 0;
+  // combat : un fichier entier, relu seulement s'il a changé
+  for (const name of fs.readdirSync(LOGS).filter((n) => /^WoWCombatLog.*\.txt$/i.test(n))) {
+    const file = path.join(LOGS, name);
+    const st = fs.statSync(file);
+    const prev = seen.get(name);
+    if (!st.size || (prev && prev.mtime === Math.round(st.mtimeMs) && prev.size === st.size)) continue;
+    let res;
+    try { res = await parseCombatFile(file); } catch (e) { log?.(`[journaux] ${name} illisible : ${e.message}`); continue; }
+    tx(P, () => {
+      P.prepare("DELETE FROM play_session WHERE file = ?").run(name);
+      for (const s of res) {
+        if (!s.char) continue;
+        P.prepare("INSERT OR REPLACE INTO play_session VALUES (?, ?, ?, ?, ?, ?)").run(s.char, Math.floor(s.start / 1000), Math.floor(s.end / 1000), "combat", name, JSON.stringify(s));
+        sessions++;
+      }
+      setSeen.run(name, Math.round(st.mtimeMs), st.size, st.size);
+    });
+    files++;
+  }
+  // chat : seulement la fin nouvelle du fichier
+  if (fs.existsSync(CHAT)) {
+    const st = fs.statSync(CHAT);
+    const prev = seen.get("WoWChatLog.txt");
+    let offset = prev && st.size >= prev.offset ? prev.offset : 0;
+    if (st.size > offset) {
+      const fd = fs.openSync(CHAT, "r");
+      const buf = Buffer.alloc(st.size - offset);
+      fs.readSync(fd, buf, 0, buf.length, offset); fs.closeSync(fd);
+      const text = buf.toString("utf8");
+      const cut = text.lastIndexOf("\n") + 1; // on ne garde que les lignes complètes
+      const parsed = parseChat(text.slice(0, cut), new Date(st.mtimeMs).getFullYear());
+      const wim = P.prepare("SELECT 1 FROM whisper WHERE contact LIKE ? AND msg = ? AND abs(t - ?) <= 3 LIMIT 1");
+      const insW = P.prepare("INSERT OR IGNORE INTO whisper (realm, character, contact, t, inbound, sender, msg, char_key) VALUES (?, ?, ?, ?, ?, ?, ?, NULL)");
+      const insL = P.prepare("INSERT OR IGNORE INTO loot VALUES (?, ?, ?, ?, ?)");
+      const itemByName = G.prepare("SELECT id FROM item WHERE name = ? ORDER BY ilvl DESC LIMIT 1");
+      tx(P, () => {
+        for (const w of parsed.whispers) {
+          const t = Math.floor(w.t / 1000);
+          // déjà connu par WIM (contact « Prénom Nom » ou « Prénom-Royaume ») : on ne double pas
+          if (wim.get(`${w.contact.split(" ")[0]}%`, w.msg, t)) continue;
+          whispers += Number(insW.run("journal", "", w.contact, t, w.inbound, w.inbound ? w.contact : "moi", w.msg).changes);
+        }
+        for (const l of parsed.loot) loot += Number(insL.run(null, Math.floor(l.t / 1000), itemByName.get(l.name)?.id ?? null, l.name, l.count).changes);
+        setSeen.run("WoWChatLog.txt", Math.round(st.mtimeMs), st.size, offset + Buffer.byteLength(text.slice(0, cut)));
+      });
+    }
+  }
+  const attributed = attributeAll();
+  if (files || whispers || loot) log?.(`[journaux] ${files} journal(aux) de combat, ${sessions} session(s), ${whispers} MP, ${loot} butin(s), ${attributed} attribution(s)`);
+  return { files, sessions, whispers, loot, attributed };
+}
+
+// ---------------------------------------------------------------- qui jouait quand
+// 1. sessions du journal de combat (certaines) ; 2. activité enregistrée par l'addon (instantanés, événements), à 20 min près
+function charAt(t) {
+  const { P } = dbs();
+  const s = P.prepare("SELECT char_key FROM play_session WHERE ? BETWEEN start - 120 AND end + 120 ORDER BY end - start DESC LIMIT 1").get(t);
+  if (s) return s.char_key;
+  const near = P.prepare(`SELECT char_key, MIN(ABS(t - ?)) d FROM (SELECT char_key, t FROM section_history UNION ALL SELECT char_key, t FROM char_event)
+    WHERE t BETWEEN ? AND ? GROUP BY char_key ORDER BY d LIMIT 1`).get(t, t - 1200, t + 1200);
+  return near?.char_key || null;
+}
+export function attributeAll() {
+  const { P } = dbs();
+  let n = 0;
+  const rows = P.prepare("SELECT rowid, t FROM whisper WHERE char_key IS NULL").all();
+  const upW = P.prepare("UPDATE whisper SET char_key = ? WHERE rowid = ?");
+  const loots = P.prepare("SELECT rowid, t FROM loot WHERE char_key IS NULL").all();
+  const upL = P.prepare("UPDATE loot SET char_key = ? WHERE rowid = ?");
+  tx(P, () => {
+    for (const r of rows) { const k = charAt(r.t); if (k) { upW.run(k, r.rowid); n++; } }
+    for (const r of loots) { const k = charAt(r.t); if (k) { upL.run(k, r.rowid); n++; } }
+  });
+  return n;
+}
+
+// ---------------------------------------------------------------- bilans de session d'un perso
+export function sessions(charKey, opts = {}) {
+  const list = sessionsRaw(charKey, opts);
+  // constats : seulement ce que les chiffres montrent (pas de cause devinée)
+  list.forEach((x, i) => {
+    const prev = list[i + 1];
+    const ins = [];
+    if (x.deaths.length) {
+      const by = {};
+      for (const dd of x.deaths) { const top = [...dd.recap].sort((p, q) => q.amount - p.amount)[0]; if (top) { const k = `${top.from}${top.spell ? ` (${top.spell})` : ""}`; by[k] = (by[k] || 0) + 1; } }
+      const worst = Object.entries(by).sort((p, q) => q[1] - p[1])[0];
+      if (worst) ins.push({ kind: "mort", text: `${x.deaths.length} mort${x.deaths.length > 1 ? "s" : ""} : le plus gros coup venait de ${worst[0]}${worst[1] > 1 ? ` (${worst[1]} fois)` : ""}` });
+    }
+    const dmgSpells = x.spells.filter((p) => p.dmg > 0);
+    const totalDmg = dmgSpells.reduce((t, p) => t + p.dmg, 0);
+    if (totalDmg > 0 && dmgSpells[0]) {
+      const share = Math.round((dmgSpells[0].dmg / totalDmg) * 100);
+      if (share >= 60) ins.push({ kind: "sorts", text: `${share} % de tes dégâts viennent de ${dmgSpells[0].name}` });
+      const crit = dmgSpells[0].hits ? Math.round((dmgSpells[0].crits / dmgSpells[0].hits) * 100) : null;
+      if (crit != null && dmgSpells[0].hits >= 20) ins.push({ kind: "sorts", text: `${dmgSpells[0].name} : ${crit} % de critiques sur ${dmgSpells[0].hits} coups` });
+    }
+    if (prev && prev.combat.dps && x.combat.dps && x.combat.minutes >= 2 && prev.combat.minutes >= 2) {
+      const d = Math.round(((x.combat.dps - prev.combat.dps) / prev.combat.dps) * 100);
+      if (Math.abs(d) >= 10) ins.push({ kind: "progrès", text: `DPS ${d > 0 ? "+" : ""}${d} % par rapport à la session précédente` });
+    }
+    if (prev && prev.perHour.loot && x.perHour.loot && x.minutes >= 15 && prev.minutes >= 15) {
+      const d = Math.round(((x.perHour.loot - prev.perHour.loot) / prev.perHour.loot) * 100);
+      if (Math.abs(d) >= 20) ins.push({ kind: "or", text: `butin à l'heure ${d > 0 ? "+" : ""}${d} % par rapport à la session précédente (${x.zone || "?"} contre ${prev.zone || "?"})` });
+    }
+    x.insights = ins;
+  });
+  return list;
+}
+function sessionsRaw(charKey, { limit = 30 } = {}) {
+  const { P } = dbs();
+  const rows = P.prepare("SELECT start, end, file, data FROM play_session WHERE char_key = ? AND source = 'combat' ORDER BY start DESC LIMIT ?").all(charKey, limit);
+  const fac = P.prepare("SELECT faction FROM character WHERE key = ?").get(charKey)?.faction;
+  return rows.map((r) => {
+    const d = jparse(r.data) || {};
+    const loot = P.prepare("SELECT item_id, name, SUM(count) n FROM loot WHERE char_key = ? AND t BETWEEN ? AND ? GROUP BY name ORDER BY n DESC").all(charKey, r.start - 60, r.end + 60)
+      .map((l) => { const p = l.item_id ? itemPrice(l.item_id, { market: fac ? `PvP ${fac}` : undefined }) : null;
+        const unit = p ? (p.bound ? p.vendorSell : Math.max(p.vendorSell, p.ah ? Math.round(p.ah.value * 0.95) : 0)) : 0;
+        return { id: l.item_id, name: l.name, count: l.n, value: unit * l.n }; });
+    // XP et or : premiers et derniers instantanés de l'addon dans la session
+    const snap = (section) => P.prepare("SELECT t, data FROM section_history WHERE char_key = ? AND section = ? AND t BETWEEN ? AND ? ORDER BY t").all(charKey, section, r.start - 300, r.end + 300);
+    const xs = snap("xp"), ms = snap("money");
+    const xpGain = xs.length > 1 ? Math.max(0, (jparse(xs[xs.length - 1].data)?.cur ?? 0) - (jparse(xs[0].data)?.cur ?? 0)) : null;
+    const moneyGain = ms.length > 1 ? (Number(jparse(ms[ms.length - 1].data)) || 0) - (Number(jparse(ms[0].data)) || 0) : null;
+    const events = P.prepare("SELECT kind, data FROM char_event WHERE char_key = ? AND t BETWEEN ? AND ?").all(charKey, r.start - 60, r.end + 60).map((e) => ({ kind: e.kind, ...jparse(e.data) }));
+    const hours = Math.max(1 / 60, (r.end - r.start) / 3600);
+    const lootValue = loot.reduce((s, l) => s + l.value, 0);
+    return { start: new Date(r.start * 1000).toISOString(), end: new Date(r.end * 1000).toISOString(), minutes: Math.round((r.end - r.start) / 60), file: r.file, zone: d.zone,
+      combat: { minutes: Math.round(d.combatMs / 60000), dps: d.dps, dmgDone: d.dmgDone, dmgTaken: d.dmgTaken, healDone: d.healDone, fights: d.fights },
+      kills: d.kills || [], killsTotal: (d.kills || []).reduce((s, k) => s + k.n, 0), deaths: d.deaths || [], spells: d.spells || [], bigFights: d.bigFights || [],
+      loot, lootValue, perHour: { loot: Math.round(lootValue / hours), xp: xpGain != null ? Math.round(xpGain / hours) : null, kills: Math.round(((d.kills || []).reduce((s, k) => s + k.n, 0)) / hours) },
+      xpGain, moneyGain, quests: events.filter((e) => e.kind === "quest_turnin" || e.kind === "questTurnIn" || /quest/i.test(e.kind)).length, levelUps: events.filter((e) => /level/i.test(e.kind)).length };
+  });
+}

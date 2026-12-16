@@ -1,0 +1,185 @@
+// Sacs, banque et courrier d'un perso, objet par objet : quantités (ici et sur les autres persos), prix marchand et HV,
+// ventes par jour, et un conseil (garder, vendre au PNJ, vendre à l'HV) toujours accompagné de sa raison.
+import fs from "node:fs";
+import { dbs, parseLink, resolveChar, currentProfessions } from "./knowledge.js";
+import { itemPrice } from "./prices.js";
+import { recipesData } from "./professions.js";
+
+const jparse = (s) => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
+const ACCESS = (() => {
+  try {
+    const A = JSON.parse(fs.readFileSync(new URL("../data/acces.json", import.meta.url), "utf8"));
+    const m = new Map();
+    for (const a of A.acces) {
+      const inst = A.instances.find((i) => i.key === a.inst)?.nom;
+      for (const id of [a.objet, ...a.etapes.flatMap((s) => [].concat(s.o ?? []))].filter(Boolean)) m.set(id, `${a.nom} (${inst})`);
+    }
+    return m;
+  } catch { return new Map(); }
+})();
+const PLACE = { bags: "sacs", bank: "banque", mail: "courrier" };
+
+// contenu d'un perso : [{ id, count, where, link }]
+function contents(d) {
+  const out = [];
+  const push = (it, where) => { const p = parseLink(it?.link); const id = it?.id || p?.id; if (id) out.push({ id, count: it.count || 1, where, link: it.link }); };
+  for (const [bag, b] of Object.entries(d.bags || {})) for (const it of Object.values(b?.items || {})) push(it, Number(bag) === -2 ? "trousseau" : "sacs");
+  for (const b of Object.values(d.bank || {})) for (const it of Object.values(b?.items || {})) push(it, "banque");
+  for (const ml of Array.isArray(d.mail) ? d.mail : []) for (const it of ml.items || []) push(it, "courrier");
+  return out;
+}
+function slots(src) {
+  let size = 0, used = 0;
+  for (const [bag, b] of Object.entries(src || {})) {
+    if (Number(bag) === -2) continue; // le trousseau ne compte pas dans la place
+    size += b?.size || 0; used += Object.values(b?.items || {}).length;
+  }
+  return { size, used, free: Math.max(0, size - used) };
+}
+
+// toutes les possessions du compte : id -> [{ char, where, count }]
+export function accountHoldings() {
+  const m = new Map();
+  for (const c of dbs().P.prepare("SELECT key, data FROM character").all()) {
+    const d = jparse(c.data) || {};
+    for (const it of contents(d)) {
+      const list = m.get(it.id) || [];
+      const same = list.find((x) => x.char === c.key && x.where === it.where);
+      if (same) same.count += it.count; else list.push({ char: c.key, where: it.where, count: it.count });
+      m.set(it.id, list);
+    }
+    for (const link of Object.values(d.equipment || {})) {
+      const p = parseLink(link);
+      if (p) m.set(p.id, [...(m.get(p.id) || []), { char: c.key, where: "équipé", count: 1 }]);
+    }
+  }
+  return m;
+}
+
+// raisons de garder un objet, propres à ce perso
+function keepReasons(d) {
+  const { G } = dbs();
+  const reasons = new Map();
+  const add = (id, r) => { if (!reasons.has(id)) reasons.set(id, r); };
+  // objets demandés par une quête du journal
+  for (const q of d.quests || []) {
+    const row = q.id && G.prepare("SELECT data FROM quest WHERE id = ?").get(q.id);
+    const qd = jparse(row?.data);
+    const items = qd?.objectives?.[3] || qd?.objectives?.["3"] || [];
+    for (const it of items) if (Array.isArray(it) && it[0]) add(it[0], `objectif de la quête « ${q.title} »`);
+    for (const id of qd?.requiredSourceItems || []) add(id, `nécessaire à la quête « ${q.title} »`);
+  }
+  // composants des recettes que le perso connaît
+  try {
+    const profs = currentProfessions(d);
+    const known = new Set(Object.values(profs).flatMap((p) => (p.recipes || []).map((r) => r.id)));
+    for (const r of recipesData().recipes) {
+      if (!known.has(r.spell)) continue;
+      const name = Object.values(profs).flatMap((p) => p.recipes || []).find((x) => x.id === r.spell)?.name;
+      for (const x of r.reagents) add(x.id, `composant de ta recette « ${name || "?"} »`);
+    }
+  } catch {}
+  for (const [id, label] of ACCESS) add(id, `sert à l'accès : ${label}`);
+  return reasons;
+}
+
+// potions, élixirs, flacons, parchemins, nourriture et boissons, bandages (catégorie 0 du client) ; pas les gadgets ni les explosifs
+const isConsumable = (it) => it?.class === 0 && [1, 2, 3, 4, 5, 7].includes(it.subclass);
+function staticReason(it, level) {
+  if (!it) return null;
+  // consommables (potions, élixirs, flacons, nourriture, bandages…) : à garder s'ils sont de ton niveau
+  if (isConsumable(it) && (it.req_level || 0) >= level - 15) return "consommable de ton niveau";
+  if (it.id === 6948) return "pierre de foyer";
+  if (it.class === 13) return "clé";
+  if (it.class === 12) return "objet de quête";
+  if (it.class === 2 && (it.subclass === 14 || it.subclass === 20)) return "outil de métier";
+  if (it.class === 1) return "sac";
+  if (it.class === 5 || (it.class === 15 && it.subclass === 1)) return "composant de sort";
+  return null;
+}
+
+export function inventoryView(charKey, where = "bags") {
+  const key = resolveChar(charKey);
+  const row = key && dbs().P.prepare("SELECT key, data FROM character WHERE key = ?").get(key);
+  if (!row) return { error: "Perso introuvable." };
+  const d = jparse(row.data) || {};
+  const { G } = dbs();
+  const itemRow = G.prepare("SELECT id, name, quality, class, subclass, inv_type, bonding, ilvl, req_level FROM item WHERE id = ?");
+  const market = (d.faction && `PvP ${d.faction}`) || undefined; // nom de marché Auctionator (« PvP Horde »)
+  const holdings = accountHoldings();
+  const reasons = keepReasons(d);
+  const wanted = where === "all" ? null : where === "bags" ? new Set(["sacs", "trousseau"]) : new Set([PLACE[where]]);
+  const agg = new Map();
+  for (const it of contents(d)) {
+    if (wanted && !wanted.has(it.where)) continue;
+    const a = agg.get(it.id) || { id: it.id, count: 0, places: {} };
+    a.count += it.count; a.places[it.where] = (a.places[it.where] || 0) + it.count;
+    agg.set(it.id, a);
+  }
+  const rows = [];
+  const totals = { vendor: 0, ah: 0, sellPnj: 0, sellHv: 0, keep: 0 };
+  for (const a of agg.values()) {
+    const it = itemRow.get(a.id);
+    const p = itemPrice(a.id, { market });
+    const others = (holdings.get(a.id) || []).filter((h) => h.char !== key);
+    const keep = staticReason(it, d.level || 1) || reasons.get(a.id) || null;
+    let verdict = keep ? "garder" : p.verdict === "hv" ? "hv" : p.verdict === "pnj" ? "pnj" : "aucune valeur";
+    let why = keep;
+    if (!keep) {
+      if (isConsumable(it)) why = "consommable trop bas pour toi : ";
+      if (verdict === "hv") why = (why || "") + `${fmt(p.net)} net à l'HV contre ${fmt(p.vendorSell)} au PNJ${p.region?.soldPerDay != null ? `, ${Math.round(p.region.soldPerDay)} vente${Math.round(p.region.soldPerDay) > 1 ? "s" : ""}/jour` : ""}`;
+      else if (verdict === "pnj") why = (why || "") + (p.bound ? "lié, invendable à l'HV" : !p.ah ? "pas de prix HV connu" : p.liquidity === "très faible" ? "se vend très rarement à l'HV" : "l'HV ne rapporte pas plus");
+      else why = "pas de prix connu (ni PNJ ni HV) : peut servir ailleurs, vérifie avant de t'en séparer";
+    }
+    const vendorTotal = p.vendorSell * a.count, ahTotal = (p.ah?.value || 0) * a.count;
+    totals.vendor += vendorTotal; totals.ah += p.bound ? vendorTotal : Math.max(ahTotal, vendorTotal);
+    if (verdict === "pnj") totals.sellPnj += vendorTotal;
+    if (verdict === "hv") totals.sellHv += Math.round(p.net * a.count);
+    if (verdict === "garder") totals.keep++;
+    rows.push({ id: a.id, name: it?.name || p.name || `#${a.id}`, quality: it?.quality ?? p.quality ?? 1, count: a.count, places: a.places,
+      others: others.map((o) => ({ char: o.char, where: o.where, count: o.count })), othersTotal: others.reduce((s, o) => s + o.count, 0),
+      vendor: p.vendorSell, ah: p.ah, soldPerDay: p.region?.soldPerDay ?? null, saleRate: p.region?.saleRate ?? null, liquidity: p.liquidity,
+      bound: p.bound, verdict, why, vendorTotal, ahTotal });
+  }
+  rows.sort((x, y) => Math.max(y.ahTotal, y.vendorTotal) - Math.max(x.ahTotal, x.vendorTotal));
+  const ts = d.ts || {};
+  return { key, where, rows, totals,
+    space: { bags: slots(d.bags), bank: d.bank && Object.keys(d.bank).length ? slots(d.bank) : null },
+    recorded: { bags: ts.bags ? new Date(ts.bags * 1000).toISOString() : null, bank: ts.bank ? new Date(ts.bank * 1000).toISOString() : null, mail: ts.mail ? new Date(ts.mail * 1000).toISOString() : null } };
+}
+
+// pour l'infobulle de n'importe quel objet : prix et possessions sur le compte
+export function itemMarket(id, charKey) {
+  const key = resolveChar(charKey);
+  const fac = key && dbs().P.prepare("SELECT faction FROM character WHERE key = ?").get(key)?.faction;
+  const p = itemPrice(Number(id), { market: fac ? `PvP ${fac}` : undefined });
+  const held = accountHoldingsCached().get(Number(id)) || [];
+  return { ...p, held };
+}
+let HOLD = null, holdAt = 0;
+function accountHoldingsCached() {
+  if (!HOLD || Date.now() - holdAt > 30000) { HOLD = accountHoldings(); holdAt = Date.now(); }
+  return HOLD;
+}
+export function invalidateHoldings() { HOLD = null; }
+
+const fmt = (c) => { if (!c) return "0"; const g = Math.floor(c / 10000), s = Math.floor((c % 10000) / 100), b = c % 100; return [g && `${g} po`, s && `${s} pa`, !g && b && `${b} pc`].filter(Boolean).join(" ") || "0"; };
+
+// tous les persos d'un coup d'œil : or, valeur des sacs et de la banque, place libre, fraîcheur
+export function accountOverview() {
+  const out = [];
+  for (const c of dbs().P.prepare("SELECT key, name, class, level, faction, updated, data FROM character ORDER BY level DESC").all()) {
+    const d = jparse(c.data) || {};
+    const market = d.faction ? `PvP ${d.faction}` : undefined;
+    let bags = 0, bank = 0;
+    for (const it of contents(d)) {
+      const p = itemPrice(it.id, { market });
+      const unit = p.bound ? p.vendorSell : Math.max(p.vendorSell, p.ah ? Math.round(p.ah.value * 0.95) : 0);
+      if (it.where === "banque") bank += unit * it.count; else bags += unit * it.count;
+    }
+    out.push({ key: c.key, name: c.name, cls: c.class, level: c.level, money: d.money || 0, bags, bank,
+      space: { bags: slots(d.bags), bank: d.bank && Object.keys(d.bank).length ? slots(d.bank) : null },
+      updated: c.updated ? new Date(c.updated * 1000).toISOString() : null, bankSeen: d.ts?.bank ? new Date(d.ts.bank * 1000).toISOString() : null });
+  }
+  return { chars: out, total: out.reduce((s, c) => s + c.money + c.bags + c.bank, 0), money: out.reduce((s, c) => s + c.money, 0) };
+}

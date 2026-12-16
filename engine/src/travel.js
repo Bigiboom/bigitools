@@ -1,0 +1,305 @@
+// Itinéraires et plans de quête pour la carte et le Conseiller.
+// - Moyens de déplacement : à pied ou à monture, vols (points de vol et liaisons du client Forever ; ceux que le perso
+//   connaît si l'addon les a relevés), zeppelins et bateaux, pierre de foyer, téléportations de mage.
+// - Le plus rapide est trouvé par un plus court chemin (Dijkstra) en secondes estimées.
+// - Positions en coordonnées du monde du jeu (x vers le nord, y vers l'ouest), par continent (0 Royaumes de l'Est, 1 Kalimdor).
+import { dbs } from "./knowledge.js";
+import { gatherPoints } from "./gather.js";
+import fs from "node:fs";
+import path from "node:path";
+import { DATA_DIR } from "./paths.js";
+// startedBy / finishedBy : tableau [pnj, objets, objets du sac], ou table Lua clairsemée ({"3": [...]})
+const byQ = (v) => (Array.isArray(v) ? [v[0] || [], v[1] || []] : v && typeof v === "object" ? [v[1] || v["1"] || [], v[2] || v["2"] || []] : [[], []]);
+
+const jparse = (s) => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
+const HORDE_RACES = new Set(["Orc", "Scourge", "Tauren", "Troll", "Goblin", "BloodElf"]);
+
+// ---------------------------------------------------------------- positions
+// % d'une carte de zone -> monde. uimap : ID de carte (addon, app) ; area : ID de zone (Questie)
+export function toWorld({ uimap, area, x, y }) {
+  const { G } = dbs();
+  const r = uimap ? G.prepare("SELECT * FROM uimap_area WHERE uimap_id = ?").get(Number(uimap))
+    : G.prepare("SELECT * FROM uimap_area WHERE area_id = ?").get(Number(area));
+  if (!r || x == null || y == null) return null;
+  const zone = G.prepare("SELECT name FROM uimap WHERE id = ?").get(r.uimap_id)?.name;
+  return { cont: r.map_id, wx: r.max_x - (y / 100) * (r.max_x - r.min_x), wy: r.max_y - (x / 100) * (r.max_y - r.min_y), uimap: r.uimap_id, zone, x: +Number(x).toFixed(1), y: +Number(y).toFixed(1) };
+}
+// Monde -> % de la zone qui contient le point (la plus petite), pour dire « Gangrebois 51.2, 82.4 »
+export function toZone(cont, wx, wy) {
+  const { G } = dbs();
+  const rows = G.prepare("SELECT a.*, u.name FROM uimap_area a JOIN uimap u ON u.id = a.uimap_id WHERE a.map_id = ? AND u.type = 3 AND ? BETWEEN a.min_x AND a.max_x AND ? BETWEEN a.min_y AND a.max_y").all(cont, wx, wy);
+  rows.sort((a, b) => (a.max_x - a.min_x) * (a.max_y - a.min_y) - (b.max_x - b.min_x) * (b.max_y - b.min_y));
+  const r = rows[0];
+  if (!r) return null;
+  return { uimap: r.uimap_id, zone: r.name, x: +(((r.max_y - wy) / (r.max_y - r.min_y)) * 100).toFixed(1), y: +(((r.max_x - wx) / (r.max_x - r.min_x)) * 100).toFixed(1) };
+}
+const dist = (a, b) => Math.hypot(a.wx - b.wx, a.wy - b.wy);
+const npcPoints = (id) => {
+  const d = jparse(dbs().G.prepare("SELECT data FROM npc WHERE id = ?").get(id)?.data);
+  return Object.entries(d?.spawns || {}).flatMap(([z, pts]) => (pts || []).filter((p) => p[0] >= 0).map((p) => toWorld({ area: Number(z), x: p[0], y: p[1] }))).filter(Boolean);
+};
+const objPoints = (id) => {
+  const d = jparse(dbs().G.prepare("SELECT data FROM object WHERE id = ?").get(id)?.data);
+  return Object.entries(d?.spawns || {}).flatMap(([z, pts]) => (pts || []).filter((p) => p[0] >= 0).map((p) => toWorld({ area: Number(z), x: p[0], y: p[1] }))).filter(Boolean);
+};
+
+// ---------------------------------------------------------------- transports (zeppelins : maîtres des zeppelins de la base Forever)
+// Bateau Ratchet <-> Baie-du-Butin : quai de Ratchet = repère « Transport » du client ; Baie-du-Butin d'après Classic (à vérifier).
+const ZEPPELINS = [
+  { name: "Zeppelin Orgrimmar ↔ Fossoyeuse", a: { npc: 9564 }, b: { npc: 9566 } },
+  { name: "Zeppelin Orgrimmar ↔ Grom'gol", a: { npc: 12136 }, b: { npc: 3149 } },
+  { name: "Zeppelin Fossoyeuse ↔ Grom'gol", a: { npc: 3150 }, b: { npc: 12137 } },
+  { name: "Bateau Ratchet ↔ Baie-du-Butin", a: { taxi: 34 }, b: { uimap: 1434, x: 25.9, y: 73.1 }, boat: true },
+];
+// Points d'arrivée des téléportations de mage (sorts du perso), approximés au centre de la capitale
+const TELEPORTS = [
+  { spell: "Téléportation : Orgrimmar", uimap: 1454 }, { spell: "Téléportation : Fossoyeuse", uimap: 1458 },
+  { spell: "Téléportation : Thunder Bluff", uimap: 1456 }, { spell: "Téléportation : Hurlevent", uimap: 1453 },
+  { spell: "Téléportation : Forgefer", uimap: 1455 }, { spell: "Téléportation : Darnassus", uimap: 1457 },
+];
+
+// ---------------------------------------------------------------- itinéraire le plus rapide
+// from / to : { cont, wx, wy } (toWorld). Renvoie les étapes, le temps total et le tracé pour la carte.
+export function route(charKey, from, to) {
+  const { G, P } = dbs();
+  const d = jparse(P.prepare("SELECT data FROM character WHERE key = ?").get(charKey)?.data) || {};
+  const horde = HORDE_RACES.has(d.raceFile);
+  const warnings = [];
+  const level = d.level || 1;
+  // vitesses en mètres (yards) par seconde : course 7 ; monture 60 % dès 40, 100 % au 60 si elle est connue (on suppose 60 %)
+  const ground = level >= 40 ? 11.2 : 7;
+  const FLY = 30;
+  const nodes = [];
+  const add = (n) => { nodes.push(n); return nodes.length - 1; };
+  const start = add({ ...from, name: "Ta position", kind: "start" });
+  const end = add({ ...to, name: to.name || "Destination", kind: "end" });
+  // Points de vol de sa faction (connus d'après l'addon si relevés)
+  const known = Array.isArray(d.taxi) ? new Set(d.taxi) : null;
+  if (!known) warnings.push("Points de vol connus pas encore relevés (parle à un maître de vol en jeu puis /reload) : l'itinéraire suppose que tu les as tous.");
+  const taxi = new Map();
+  for (const t of G.prepare("SELECT * FROM taxi_node WHERE continent_id IN (0, 1) AND (flags & 1024) != 0").all()) {
+    if (!(horde ? t.mount_horde : t.mount_alliance) || t.name.startsWith("Transport")) continue;
+    if (known && !known.has(t.id)) continue;
+    taxi.set(t.id, add({ cont: t.continent_id, wx: t.x, wy: t.y, name: t.name.replace(/,.*$/, ""), full: t.name, kind: "taxi", taxi: t.id }));
+  }
+  const edges = nodes.map(() => []);
+  const link = (a, b, secs, mode, extra = {}) => edges[a].push({ to: b, secs, mode, ...extra });
+  // vols : liaisons directes du client entre deux points connus (Dijkstra enchaîne les correspondances)
+  for (const p of G.prepare("SELECT from_node, to_node FROM taxi_path").all()) {
+    const a = taxi.get(p.from_node), b = taxi.get(p.to_node);
+    if (a == null || b == null) continue;
+    link(a, b, (dist(nodes[a], nodes[b]) * 1.15) / FLY + 8, "vol");
+  }
+  // zeppelins et bateaux
+  for (const z of ZEPPELINS) {
+    const at = (s) => s.npc ? npcPoints(s.npc)[0] : s.taxi ? (() => { const t = G.prepare("SELECT * FROM taxi_node WHERE id = ?").get(s.taxi); return t && { cont: t.continent_id, wx: t.x, wy: t.y }; })() : toWorld({ uimap: s.uimap, x: s.x, y: s.y });
+    const pa = at(z.a), pb = at(z.b);
+    if (!pa || !pb) continue;
+    const zone = (p) => p.zone || toZone(p.cont, p.wx, p.wy)?.zone || "";
+    const a = add({ ...pa, name: `${z.boat ? "Quai" : "Tour des zeppelins"} (${zone(pa)})`, kind: "dock" });
+    const b = add({ ...pb, name: `${z.boat ? "Quai" : "Tour des zeppelins"} (${zone(pb)})`, kind: "dock" });
+    edges.push([], []);
+    // trajet ≈ 1 min 30 + attente moyenne ≈ 1 min 30
+    link(a, b, 180, z.boat ? "bateau" : "zeppelin", { line: z.name });
+    link(b, a, 180, z.boat ? "bateau" : "zeppelin", { line: z.name });
+  }
+  while (edges.length < nodes.length) edges.push([]);
+  // pierre de foyer : vers l'auberge du lieu de rappel (recharge d'une heure : on ne sait pas si elle est prête)
+  const inn = bindInn(d.bind, horde);
+  if (inn) {
+    const i = add({ ...inn, name: `Auberge (${d.bind})`, kind: "inn" });
+    edges.push([]);
+    link(start, i, 30, "foyer");
+  }
+  // téléportations de mage connues
+  const spells = new Set((d.spells || []).map((s) => s.name));
+  for (const t of TELEPORTS) {
+    if (!spells.has(t.spell)) continue;
+    const r = G.prepare("SELECT * FROM uimap_area WHERE uimap_id = ?").get(t.uimap);
+    if (!r) continue;
+    const i = add({ cont: r.map_id, wx: (r.min_x + r.max_x) / 2, wy: (r.min_y + r.max_y) / 2, name: t.spell.replace("Téléportation : ", ""), kind: "tp" });
+    edges.push([]);
+    link(start, i, 15, "téléportation", { spell: t.spell });
+  }
+  // à pied ou à monture entre deux points du même continent (détours compris : × 1,3)
+  for (let a = 0; a < nodes.length; a++) for (let b = 0; b < nodes.length; b++) {
+    if (a === b || nodes[a].cont !== nodes[b].cont || b === start || a === end) continue;
+    link(a, b, (dist(nodes[a], nodes[b]) * 1.3) / ground, "sol");
+  }
+  // plus court chemin
+  const best = nodes.map(() => Infinity), prev = nodes.map(() => null);
+  best[start] = 0;
+  const done = new Set();
+  while (true) {
+    let u = -1;
+    for (let i = 0; i < nodes.length; i++) if (!done.has(i) && best[i] < Infinity && (u < 0 || best[i] < best[u])) u = i;
+    if (u < 0 || u === end) break;
+    done.add(u);
+    for (const e of edges[u]) {
+      const t = best[u] + e.secs;
+      if (t < best[e.to]) { best[e.to] = t; prev[e.to] = { from: u, e }; }
+    }
+  }
+  if (best[end] === Infinity) return { error: "Aucun chemin trouvé (destination sur une île ou un continent sans liaison connue).", warnings };
+  const legs = [];
+  for (let v = end; prev[v]; v = prev[v].from) legs.unshift({ a: nodes[prev[v].from], b: nodes[v], ...prev[v].e });
+  // vols successifs = un seul vol avec correspondances
+  const merged = [];
+  for (const l of legs) {
+    const last = merged[merged.length - 1];
+    if (last && last.mode === "vol" && l.mode === "vol") { last.b = l.b; last.secs += l.secs; last.via.push(l.a.name); }
+    else merged.push({ ...l, via: [] });
+  }
+  // dernier bout à pied de quelques mètres (arrivée pile au point de vol) : inutile
+  while (merged.length > 1 && merged[merged.length - 1].mode === "sol" && merged[merged.length - 1].secs < 12) merged.pop();
+  if (merged.some((l) => l.mode === "foyer")) warnings.push("Pierre de foyer : vérifie qu'elle est rechargée (1 h).");
+  if (merged.some((l) => l.mode === "sol" && l.secs > 600)) warnings.push("Long trajet au sol : vérifie le relief (montagnes, falaises) sur la carte.");
+  const fmtPlace = (n) => { if (n.zone && n.x != null) return `${n.zone} ${n.x}, ${n.y}`; const z = toZone(n.cont, n.wx, n.wy); return z ? `${z.zone} ${z.x}, ${z.y}` : ""; };
+  const steps = merged.map((l) => ({
+    mode: l.mode, secs: Math.round(l.secs),
+    from: { name: l.a.name, cont: l.a.cont, wx: l.a.wx, wy: l.a.wy, place: fmtPlace(l.a) },
+    to: { name: l.b.name, cont: l.b.cont, wx: l.b.wx, wy: l.b.wy, place: fmtPlace(l.b) },
+    text: l.mode === "vol" ? `Vol de ${l.a.name} à ${l.b.name}${l.via.length ? ` (correspondance${l.via.length > 1 ? "s" : ""} : ${l.via.join(", ")})` : ""}`
+      : l.mode === "zeppelin" || l.mode === "bateau" ? `${l.line} : de ${l.a.name} à ${l.b.name}`
+      : l.mode === "foyer" ? `Pierre de foyer vers ${l.b.name}`
+      : l.mode === "téléportation" ? `${l.spell}`
+      : `${level >= 40 ? "À monture" : "À pied"} jusqu'à ${l.b.kind === "end" ? l.b.name : l.b.name} (${fmtPlace(l.b)})`,
+  }));
+  return { from, to, total: Math.round(best[end]), totalText: fmtTime(best[end]), steps, warnings };
+}
+export const fmtTime = (s) => (s < 90 ? `${Math.round(s)} s` : `${Math.round(s / 60)} min`);
+
+// Auberge du lieu de rappel : l'aubergiste de la zone dont fait partie le lieu de la pierre de foyer
+function bindInn(bind, horde) {
+  if (!bind) return null;
+  const { G } = dbs();
+  const area = G.prepare("SELECT * FROM area WHERE name = ?").get(bind);
+  if (!area) return null;
+  const zones = [area.id, area.parent_id].filter(Boolean);
+  for (const n of G.prepare("SELECT id, friendly, data FROM npc WHERE subname LIKE 'Aubergiste%'").all()) {
+    if (n.friendly && !n.friendly.includes(horde ? "H" : "A")) continue;
+    const sp = jparse(n.data)?.spawns || {};
+    for (const z of zones) if (sp[z]?.[0]) return toWorld({ area: z, x: sp[z][0][0], y: sp[z][0][1] });
+  }
+  return null;
+}
+
+// ---------------------------------------------------------------- plan d'une quête : où la prendre, la faire, la rendre
+export function questPlan(charKey, questID) {
+  const { G, P } = dbs();
+  const q = G.prepare("SELECT id, name, level, data FROM quest WHERE id = ?").get(Number(questID));
+  const qd = jparse(q?.data) || {};
+  const d = jparse(P.prepare("SELECT data FROM character WHERE key = ?").get(charKey)?.data) || {};
+  const inLog = (d.quests || []).find((x) => x.id === Number(questID));
+  const title = q?.name || inLog?.title || `Quête ${questID}`;
+  const pts = (list, kind, label, npc) => list.map((p) => ({ ...p, kind, label, ...(npc ? { npc } : {}) })); // zone et % d'origine (Questie) gardés
+  const named = (table, id) => G.prepare(`SELECT name FROM ${table} WHERE id = ?`).get(id)?.name || `#${id}`;
+  const take = [], doit = [], ret = [];
+  const [sNpc, sObj] = byQ(qd.startedBy);
+  for (const id of sNpc || []) take.push(...pts(npcPoints(id).slice(0, 2), "prendre", named("npc", id), id));
+  for (const id of sObj || []) take.push(...pts(objPoints(id).slice(0, 2), "prendre", named("object", id)));
+  const [creatures, objects, items] = qd.objectives || [];
+  for (const [id] of (creatures || []).filter(Array.isArray)) doit.push(...pts(npcPoints(id).slice(0, 40), "faire", named("npc", id)));
+  for (const [id] of (objects || []).filter(Array.isArray)) doit.push(...pts(objPoints(id).slice(0, 40), "faire", named("object", id)));
+  for (const [id] of (items || []).filter(Array.isArray)) {
+    const it = jparse(G.prepare("SELECT data FROM item WHERE id = ?").get(id)?.data) || {};
+    for (const n of (it.npcDrops || []).slice(0, 6)) doit.push(...pts(npcPoints(n).slice(0, 20), "faire", `${named("npc", n)} (butin : ${named("item", id)})`));
+    for (const o of (it.objectDrops || []).slice(0, 6)) doit.push(...pts(objPoints(o).slice(0, 20), "faire", `${named("object", o)} (${named("item", id)})`));
+  }
+  const [eNpc, eObj] = byQ(qd.finishedBy);
+  for (const id of eNpc || []) ret.push(...pts(npcPoints(id).slice(0, 2), "rendre", named("npc", id), id));
+  for (const id of eObj || []) ret.push(...pts(objPoints(id).slice(0, 2), "rendre", named("object", id)));
+  // prochaine étape pour ce perso
+  const status = !inLog ? "à prendre" : inLog.complete ? "à rendre" : "en cours";
+  const next = status === "à prendre" ? "prendre" : status === "à rendre" ? "rendre" : "faire";
+  return { id: Number(questID), title, level: q?.level ?? inLog?.level ?? null, req: qd.requiredLevel || null, status, next, take, doit, ret,
+    objectives: inLog?.objectives?.map((o) => o.text) || null, known: !!q };
+}
+
+// Point d'arrivée de l'étape : le point de l'étape le plus proche du perso (pour « faire » : centre du groupe le plus proche)
+export function stepTarget(plan, from) {
+  const list = plan[{ prendre: "take", faire: "doit", rendre: "ret" }[plan.next]] || [];
+  if (!list.length) return null;
+  const same = list.filter((p) => !from || p.cont === from.cont);
+  const pool = same.length ? same : list;
+  const near = from ? pool.slice().sort((a, b) => dist(a, from) - dist(b, from))[0] : pool[0];
+  if (plan.next !== "faire") return near;
+  const cluster = pool.filter((p) => p.label === near.label && dist(p, near) < 400);
+  return { ...near, wx: cluster.reduce((s, p) => s + p.wx, 0) / cluster.length, wy: cluster.reduce((s, p) => s + p.wy, 0) / cluster.length };
+}
+
+// ---------------------------------------------------------------- ce que la carte du Conseiller affiche
+// demande : { quete?: id, lieu?: { zone (nom ou ID de carte), x, y, nom }, itineraire?: bool (défaut vrai) }
+export function mapPlan(charKey, req = {}) {
+  const { G, P } = dbs();
+  const d = jparse(P.prepare("SELECT data FROM character WHERE key = ?").get(charKey)?.data) || {};
+  // position : celle donnée par l'app (en direct), sinon la liaison en direct récente (data\live.json), sinon le dernier /reload
+  const live = req.depuis ? null : liveState(d);
+  const me = req.depuis ? toWorld(req.depuis)
+    : live ? toWorld({ uimap: live.mapID, x: live.x, y: live.y })
+    : d.position?.mapID ? toWorld({ uimap: d.position.mapID, x: d.position.x, y: d.position.y }) : null;
+  const out = { me, points: [], route: null, quest: null, warnings: [] };
+  let target = null;
+  if (req.quete) {
+    const plan = questPlan(charKey, req.quete);
+    if (live && live.quest === Number(req.quete) && live.questDone) req = { ...req, termine: true }; // liaison en direct
+    if (req.termine && plan.next !== "rendre") { plan.next = "rendre"; plan.status = "à rendre"; } // vu terminé en direct
+    out.quest = { id: plan.id, title: plan.title, level: plan.level, req: plan.req, status: plan.status, next: plan.next, objectives: plan.objectives };
+    out.points.push(...plan.take, ...plan.doit, ...plan.ret);
+    target = stepTarget(plan, me);
+    if (!out.points.length) out.warnings.push("Quête absente de la base (probablement propre à Forever) : pas de position connue.");
+  }
+  if (req.lieu) {
+    let uimap = Number(req.lieu.zone) || null;
+    if (!uimap && req.lieu.zone) uimap = zoneByName(req.lieu.zone);
+    const p = uimap && toWorld({ uimap, x: Number(req.lieu.x), y: Number(req.lieu.y) });
+    if (p) { target = { ...p, kind: "lieu", label: req.lieu.nom || "Ici" }; out.points.push(target); }
+    else out.warnings.push(`Lieu introuvable : ${req.lieu.zone} ${req.lieu.x}, ${req.lieu.y}`);
+  }
+  // récolte : nœuds de minerai ou d'herbe de la meilleure zone (ou de la zone demandée), trajet vers le plus proche
+  if (req.noeuds) {
+    const g = gatherPoints(charKey, req.noeuds);
+    out.gather = { prof: g.plan.prof, skill: g.plan.skill, zone: g.zone?.zone, chosen: g.plan.chosen, zones: g.plan.zones?.slice(0, 5), note: g.plan.note, error: g.plan.error };
+    out.points.push(...g.points);
+    if (g.points.length && !target) {
+      const near = me ? g.points.slice().sort((a, b) => Math.hypot(a.wx - me.wx, a.wy - me.wy) - Math.hypot(b.wx - me.wx, b.wy - me.wy))[0] : g.points[0];
+      target = { ...near, kind: "lieu", label: `${near.label} (${g.zone.zone})` };
+    }
+  }
+  if (target && me && req.itineraire !== false) {
+    out.route = route(charKey, me, { ...target, name: target.label });
+    if (out.route?.warnings) out.warnings.push(...out.route.warnings);
+  }
+  out.target = target;
+  return out;
+}
+
+// Liaison en direct (écrite par l'app dans data\live.json) : récente (< 1 min) et du même perso (classe et niveau)
+function liveState(d) {
+  try {
+    const s = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "live.json"), "utf8"));
+    if (Date.now() - (s.savedAt || 0) > 60000 || s.x == null) return null;
+    if (d.classFile && s.classFile && s.classFile !== d.classFile) return null;
+    if (d.level && Math.abs((s.level || 0) - d.level) > 1) return null;
+    return s;
+  } catch { return null; }
+}
+
+// Position du perso dans le repère monde (en direct si la liaison est récente, sinon au dernier /reload)
+export function playerWorld(charKey) {
+  const d = jparse(dbs().P.prepare("SELECT data FROM character WHERE key = ?").get(charKey)?.data) || {};
+  const live = liveState(d);
+  return live ? toWorld({ uimap: live.mapID, x: live.x, y: live.y })
+    : d.position?.mapID ? toWorld({ uimap: d.position.mapID, x: d.position.x, y: d.position.y }) : null;
+}
+
+// Zone par son nom, tolérant : apostrophes typographiques (la base écrit « Maleterres de l’ouest »), majuscules, _ des liens,
+// accents. D'abord le nom exact, puis une zone (type 3) qui le contient.
+const normZone = (s) => String(s || "").replace(/_/g, " ").replace(/[’‘`´]/g, "'").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+let ZONES = null;
+export function zoneByName(name) {
+  if (!ZONES) ZONES = dbs().G.prepare("SELECT id, name, type FROM uimap").all().map((r) => ({ ...r, n: normZone(r.name) }));
+  const q = normZone(name);
+  if (!q) return null;
+  return (ZONES.find((z) => z.n === q && z.type === 3) || ZONES.find((z) => z.n === q) || ZONES.find((z) => z.type === 3 && z.n.includes(q)) || ZONES.find((z) => z.type === 3 && q.includes(z.n)))?.id ?? null;
+}

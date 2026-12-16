@@ -1,0 +1,680 @@
+// BigiTools : processus principal (fenêtre, service de données, Claude, cache d'icônes).
+const { app, BrowserWindow, ipcMain, protocol, net, shell, nativeImage, desktopCapturer, clipboard, dialog } = require("electron");
+const path = require("node:path");
+const fs = require("node:fs");
+const os = require("node:os");
+const { spawn } = require("node:child_process");
+const readline = require("node:readline");
+
+// Dossier du projet (moteur, agent, savoir) : noté dans root.json (installation de dev), sinon retrouvé en remontant depuis
+// l'exe ou depuis ce fichier (archive GitHub : l'exe est dans app\dist\BigiTools-…\, le projet trois dossiers plus haut)
+const ROOT = (() => {
+  const ok = (d) => !!d && fs.existsSync(path.join(d, "engine", "src", "service.js"));
+  try { const r = JSON.parse(fs.readFileSync(path.join(__dirname, "root.json"), "utf8")).root; if (ok(r)) return r; } catch { /* absent */ }
+  for (const start of [path.dirname(process.execPath), __dirname]) {
+    let d = start;
+    for (let i = 0; i < 7; i++) { if (ok(d)) return d; d = path.dirname(d); }
+  }
+  return path.resolve(__dirname, "..");
+})();
+const ENGINE = path.join(ROOT, "engine", "src");
+// Interface lue depuis le projet si présent : une modif de l'interface s'applique au prochain lancement, sans reconstruire l'exe
+const APP_DIR = fs.existsSync(path.join(ROOT, "app", "renderer", "index.html")) ? path.join(ROOT, "app") : __dirname;
+const AGENT_DIR = path.join(ROOT, "agent");
+// Tests : BIGITOOLS_USERDATA=<dossier> isole conversations et réglages (ne jamais tester sur ceux du joueur)
+if (process.env.BIGITOOLS_USERDATA) app.setPath("userData", process.env.BIGITOOLS_USERDATA);
+const USER = app.getPath("userData");
+const ICON_CACHE = path.join(USER, "icons");
+const CONV_FILE = path.join(USER, "conversations.json");
+const SETTINGS_FILE = path.join(USER, "settings.json");
+const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
+const writeJSON = (f, v) => fs.writeFileSync(f, JSON.stringify(v, null, 1));
+let settings = { model: "", ...readJSON(SETTINGS_FILE, {}) };
+
+// Dossier du jeu (…\World of Warcraft\_forever_) : variable d'environnement, sinon choix fait à l'installation, sinon
+// emplacements habituels. Vide : l'assistant de premier lancement le demande.
+const isWowDir = (d) => !!d && (fs.existsSync(path.join(d, ".flavor.info")) || fs.existsSync(path.join(d, "Interface", "AddOns")));
+const WOW_CANDIDATES = process.platform === "darwin"
+  ? ["/Applications/World of Warcraft/_forever_", path.join(os.homedir(), "Applications", "World of Warcraft", "_forever_")]
+  : ["C:/Program Files (x86)/World of Warcraft/_forever_", "C:/Program Files/World of Warcraft/_forever_",
+    ...["C", "D", "E", "F"].flatMap((l) => [`${l}:/World of Warcraft/_forever_`, `${l}:/Games/World of Warcraft/_forever_`, `${l}:/Jeux/World of Warcraft/_forever_`])];
+const WOW_DIR = process.env.BIGITOOLS_WOW_DIR || (isWowDir(settings.wowDir) ? settings.wowDir : WOW_CANDIDATES.find(isWowDir)) || "";
+// Données (base du jeu, persos, carte, sons) : le dossier data du projet s'il est déjà rempli (installation existante),
+// sinon le dossier utilisateur de l'app (installation d'un autre joueur, dossier du programme pas forcément modifiable)
+const DATA = process.env.BIGITOOLS_DATA || (fs.existsSync(path.join(ROOT, "data", "game.db")) ? path.join(ROOT, "data") : path.join(USER, "data"));
+process.env.BIGITOOLS_DATA = DATA; // transmis au service moteur et au serveur MCP
+if (WOW_DIR) process.env.BIGITOOLS_WOW_DIR = WOW_DIR;
+const ASSET_DIR = path.join(USER, "assets"); // polices et textures extraites du jeu du joueur (jamais distribuées)
+const SCREENS_DIR = process.env.BIGITOOLS_USERDATA ? path.join(USER, "screens") : path.join(DATA, "screens"); // copies des screens envoyés à Claude
+fs.mkdirSync(DATA, { recursive: true });
+fs.mkdirSync(ICON_CACHE, { recursive: true });
+fs.mkdirSync(SCREENS_DIR, { recursive: true });
+
+let win;
+
+function findExe(name, extra = []) {
+  const dirs = [...extra, ...(process.env.PATH || "").split(path.delimiter)];
+  for (const d of dirs) {
+    for (const ext of ["", ".exe", ".cmd"]) {
+      const p = path.join(d, name + ext);
+      if (fs.existsSync(p) && fs.statSync(p).isFile()) return p;
+    }
+  }
+  return name;
+}
+const MAC_BINS = ["/opt/homebrew/bin", "/usr/local/bin"];
+const NODE = findExe("node", ["C:/Program Files/nodejs", ...MAC_BINS]);
+const CLAUDE = findExe("claude", [path.join(os.homedir(), ".local", "bin"), ...MAC_BINS]);
+// Configuration MCP du Conseiller, écrite au lancement avec les vrais chemins de cette installation
+const MCP_FILE = path.join(USER, "mcp.json");
+writeJSON(MCP_FILE, { mcpServers: { bigitools: { command: NODE, args: ["--no-warnings", path.join(ENGINE, "mcp.js")],
+  env: { BIGITOOLS_DATA: DATA, ...(WOW_DIR ? { BIGITOOLS_WOW_DIR: WOW_DIR } : {}) } } } });
+
+// ---------------------------------------------------------------- service de données (node système)
+let svc, svcSeq = 0;
+const pending = new Map();
+function startService() {
+  svc = spawn(NODE, ["--no-warnings", path.join(ENGINE, "service.js")], { cwd: ENGINE, windowsHide: true });
+  readline.createInterface({ input: svc.stdout }).on("line", (line) => {
+    let m;
+    try { m = JSON.parse(line); } catch { return; }
+    if (m.id !== undefined && pending.has(m.id)) {
+      const { resolve, reject } = pending.get(m.id);
+      pending.delete(m.id);
+      m.error ? reject(new Error(m.error)) : resolve(m.result);
+    } else if (m.event) {
+      if (m.event === "ready") addonsCycle();
+      win?.webContents.send("svc:event", m);
+    }
+  });
+  svc.stderr.on("data", (d) => console.error("[service]", String(d)));
+  svc.on("exit", (code) => {
+    for (const { reject } of pending.values()) reject(new Error("service arrêté"));
+    pending.clear();
+    if (!app.isQuitting) setTimeout(startService, 1500);
+    console.error("[service] arrêt", code);
+  });
+}
+function call(method, params) {
+  return new Promise((resolve, reject) => {
+    const id = ++svcSeq;
+    pending.set(id, { resolve, reject });
+    svc.stdin.write(JSON.stringify({ id, method, params }) + "\n");
+  });
+}
+ipcMain.handle("svc:call", (_, method, params) => call(method, params));
+
+// ---------------------------------------------------------------- addons : vérification au démarrage puis toutes les 6 h, sans IA
+let addonsTimer = null;
+function addonsCycle() {
+  clearTimeout(addonsTimer);
+  addonsTimer = setTimeout(addonsCycle, 6 * 3600e3);
+  call("addonsCycle", { auto: !!settings.addonsAuto }).catch((e) => console.error("[addons]", e.message));
+}
+
+// ---------------------------------------------------------------- Claude (abonnement, via Claude Code)
+// Un processus Claude par canal (Conseiller, console Addons), gardé ouvert entre les messages :
+// pas de redémarrage ni de rechargement des outils à chaque question. Il est relancé si on change
+// de conversation ou de mode, et préparé à l'avance (prewarm) quand une conversation s'affiche.
+// --setting-sources "" : n'applique pas les réglages et consignes globales de Claude Code du joueur
+// (elles poussaient à chercher sur le web) ; le prompt de BigiTools reprend ce qui sert.
+const MODES = {
+  rapide: { model: "sonnet", effort: "low" },
+  // Modèle des Réglages, sinon Opus. Avant la v0.5 : « celui de Claude Code », mais --setting-sources "" ignore le réglage
+  // global du joueur et Claude Code retombait sur Sonnet. Approfondi tournait donc sur Sonnet sans que personne le voie.
+  approfondi: { model: "opus", effort: null },
+};
+// Mode Auto : Jev (TypeSafe) trie chaque question en ~150 ms. Question factuelle -> Rapide, demande de conseil -> Approfondi.
+// Dans le doute (Rapide à moins de 80 %), Approfondi. Sans clé, sans réseau ou au-delà de 1,5 s : tri par mots-clés.
+const ROUTE_CRITERIA = {
+  rapide: "Demande factuelle à réponse directe : un prix, un lieu, un PNJ, une quête, un vol, un objet, une info de son perso (or, sacs, pierre de foyer), installer ou trouver un addon, une salutation ou un remerciement.",
+  approfondi: "Demande de conseil ou de jugement qui exige de peser sa situation : quoi faire ensuite, où monter de niveau ou farmer, quel build ou quels talents, quelle spé, quel équipement viser, est-ce rentable, est-ce que son plan est bon, comparer des options, ou remettre en cause une réponse précédente de l’assistant (« tu sors ça d’où », « c’est faux », « pourquoi tu ne me conseilles pas… »).",
+};
+const ROUTE_WORDS = /conseil|je fais quoi|je fait quoi|que faire|quoi faire|meilleur|build|talent|sp[ée]\b|stuff|upgrade|rentable|farm|leveling|lvling|monter|vaut le coup|j'ai raison|pourquoi|tu sors|faux|compar|plut[ôo]t|optimi|strat/i;
+async function routeMode(question) {
+  const fallback = (why) => ({ mode: ROUTE_WORDS.test(question) ? "approfondi" : "rapide", by: `mots-clés (${why})` });
+  const key = process.env.TYPESAFE_API_KEY;
+  if (!key || !question) return fallback("pas de clé");
+  try {
+    const r = await fetch("https://api.typesafe.ai/v1/systemone", {
+      method: "POST", signal: AbortSignal.timeout(1500),
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+      body: JSON.stringify({ model: "jev-latest", state: { message: question.slice(0, 1500) }, questions: { mode: { type: "choice",
+        instructions: "Un joueur de World of Warcraft pose `message` à son assistant de jeu. Choisis le niveau de réflexion nécessaire pour bien répondre.",
+        criteria: ROUTE_CRITERIA } } }),
+    });
+    const a = (await r.json())?.answers?.mode;
+    if (!a?.choice) return fallback(`réponse Jev ${r.status}`);
+    const p = a.probabilities?.[a.choice] ?? 0;
+    // Rapide seulement si Jev en est sûr : une erreur vers Approfondi coûte quelques secondes, l’inverse une mauvaise réponse
+    return { mode: a.choice === "rapide" && p >= 0.8 ? "rapide" : "approfondi", by: `Jev ${Math.round(p * 100)} % ${a.choice}` };
+  } catch (e) {
+    return fallback(e.name === "TimeoutError" ? "Jev trop lent" : "Jev injoignable");
+  }
+}
+
+const pool = {}; // canal -> { proc, session, mode, busy, stderr, idleTimer }
+const send = (ch, data) => win?.webContents.send(ch, data);
+
+function claudeArgs(sessionId, mode) {
+  const m = MODES[mode] || MODES.approfondi;
+  const args = ["-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--include-partial-messages",
+    "--setting-sources", "", "--disable-slash-commands",
+    "--mcp-config", MCP_FILE, "--strict-mcp-config",
+    "--tools", "WebSearch,WebFetch", "--allowedTools", "mcp__bigitools__*,WebSearch,WebFetch",
+    "--append-system-prompt-file", path.join(AGENT_DIR, "bigitools-prompt.md")];
+  if (sessionId) args.push("--resume", sessionId);
+  const model = m === MODES.approfondi ? settings.model || m.model : m.model; // le choix des Réglages ne vaut que pour Approfondi
+  if (model) args.push("--model", model);
+  if (m.effort) args.push("--effort", m.effort);
+  return args;
+}
+
+function killWorker(ch) {
+  const w = pool[ch];
+  if (!w) return;
+  delete pool[ch];
+  clearTimeout(w.idleTimer);
+  try { w.proc.kill(); } catch { /* déjà arrêté */ }
+}
+
+function worker(ch, sessionId, mode) {
+  const w = pool[ch];
+  if (w && !w.busy && w.mode === mode && w.session === (sessionId || null)) return w;
+  killWorker(ch);
+  const proc = spawn(CLAUDE, claudeArgs(sessionId, mode), { cwd: AGENT_DIR, windowsHide: true, env: { ...process.env } });
+  const nw = { proc, session: sessionId || null, mode, busy: false, stderr: "", ctx: 0 };
+  pool[ch] = nw;
+  readline.createInterface({ input: proc.stdout }).on("line", (line) => {
+    if (pool[ch] !== nw) return;
+    let m;
+    try { m = JSON.parse(line); } catch { return; }
+    if (m.type === "system" && m.subtype === "init") { nw.session = m.session_id; send("chat:session", { sessionId: m.session_id, model: m.model }); }
+    else if (m.type === "stream_event") {
+      const e = m.event;
+      if (e?.type === "content_block_delta" && e.delta?.type === "text_delta") send("chat:delta", { text: e.delta.text });
+      else if (e?.type === "content_block_start" && e.content_block?.type === "tool_use") send("chat:tool", { name: e.content_block.name, phase: "start" });
+      else if (e?.type === "message_start") send("chat:turn", {});
+    } else if (m.type === "assistant") {
+      const u = m.message?.usage;
+      if (u) nw.ctx = (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0);
+      for (const c of m.message?.content || []) {
+        if (c.type === "tool_use") send("chat:tool", { name: c.name, input: c.input, phase: "input" });
+      }
+    } else if (m.type === "result") {
+      nw.busy = false;
+      nw.session = m.session_id || nw.session;
+      if (win && !win.isFocused()) win.flashFrame(true); // réponse prête : la barre des tâches clignote, rien ne s'affiche par-dessus le jeu
+      send("chat:done", { result: m.result, sessionId: m.session_id, cost: m.total_cost_usd, isError: m.is_error,
+        durationMs: m.duration_ms, turns: m.num_turns, contextTokens: nw.ctx });
+      send("chat:exit", { code: 0, stderr: "" }); // fin du tour : le processus reste ouvert pour la suite
+      clearTimeout(nw.idleTimer);
+      nw.idleTimer = setTimeout(() => { if (pool[ch] === nw && !nw.busy) killWorker(ch); }, 30 * 60e3);
+    }
+  });
+  proc.stderr.on("data", (d) => { nw.stderr = (nw.stderr + String(d)).slice(-3000); });
+  proc.on("exit", (code) => {
+    const wasBusy = nw.busy;
+    if (pool[ch] === nw) delete pool[ch];
+    if (wasBusy) send("chat:exit", { code: code ?? 0, stderr: code ? nw.stderr.slice(-1500) : "" });
+  });
+  proc.on("error", (err) => {
+    if (pool[ch] === nw) delete pool[ch];
+    if (nw.busy) send("chat:exit", { code: -1, stderr: String(err.message) });
+  });
+  return nw;
+}
+
+ipcMain.handle("chat:prewarm", (_, { ch = "main", sessionId, mode = "approfondi" } = {}) => {
+  const w = pool[ch];
+  if (w?.busy) return false;
+  worker(ch, sessionId, mode === "auto" ? "rapide" : mode); // en Auto, la plupart des questions sont rapides
+  return true;
+});
+
+let sending = false;
+ipcMain.handle("chat:send", async (_, { ch = "main", prompt, sessionId, context, screen, screens, mode = "approfondi", question }) => {
+  if (sending || Object.values(pool).some((w) => w.busy)) return { error: "Une réponse est déjà en cours." };
+  let route = null;
+  if (mode === "auto") {
+    sending = true;
+    try { route = await routeMode(question || prompt); } finally { sending = false; }
+    mode = route.mode;
+    send("chat:route", route);
+  }
+  const full = context ? `[Contexte app : ${context}]\n\n${prompt}` : prompt;
+  // screen = screen du bouton en jeu ; screens = images collées ou glissées dans la conversation (même dossier)
+  const images = [screen, ...(Array.isArray(screens) ? screens.slice(0, 6) : [])].filter(Boolean).flatMap((n) => screenImages(n) || []);
+  const content = [...images.map((b) => ({ type: "image", source: { type: "base64", media_type: "image/jpeg", data: b.toString("base64") } })),
+    { type: "text", text: full }];
+  const w = worker(ch, sessionId, mode);
+  w.busy = true;
+  clearTimeout(w.idleTimer);
+  w.proc.stdin.write(JSON.stringify({ type: "user", message: { role: "user", content } }) + "\n");
+  return { ok: true };
+});
+ipcMain.handle("chat:stop", () => {
+  for (const [ch, w] of Object.entries(pool)) if (w.busy) killWorker(ch); // la sortie du processus prévient l'interface
+  return true;
+});
+
+ipcMain.handle("conv:load", () => readJSON(CONV_FILE, { current: null, list: [] }));
+ipcMain.handle("conv:save", (_, data) => { writeJSON(CONV_FILE, data); return true; });
+ipcMain.handle("settings:get", () => settings);
+ipcMain.handle("settings:set", (_, s) => {
+  const turnedOn = s.addonsAuto && !settings.addonsAuto;
+  settings = { ...settings, ...s };
+  writeJSON(SETTINGS_FILE, settings);
+  if (turnedOn) addonsCycle();
+  return settings;
+});
+ipcMain.handle("open:external", (_, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); });
+ipcMain.handle("win:action", (_, a) => {
+  if (a === "min") win.minimize();
+  else if (a === "max") win.isMaximized() ? win.unmaximize() : win.maximize();
+  else if (a === "close") win.close();
+  else if (a === "top") { win.setAlwaysOnTop(!win.isAlwaysOnTop()); return win.isAlwaysOnTop(); }
+  return null;
+});
+
+// ---------------------------------------------------------------- screens pris avec le bouton BigiTools en jeu
+// L'addon affiche une bande en bas de l'écran le temps d'une image : marqueur de couleur (magenta, cyan, jaune, magenta)
+// + position, orientation, quête suivie, cible. L'app surveille le dossier Screenshots et ne garde que les screens marqués.
+function findMarker(img) {
+  const { width: w, height: h } = img.getSize();
+  if (w < 300 || h < 200) return null;
+  const bmp = img.toBitmap(); // BGRA
+  const cls = (x, y) => {
+    const i = (y * w + x) * 4, b = bmp[i], g = bmp[i + 1], r = bmp[i + 2];
+    const hi = (v) => v > 150, lo = (v) => v < 100;
+    if (hi(r) && lo(g) && hi(b)) return "M";
+    if (lo(r) && hi(g) && hi(b)) return "C";
+    if (hi(r) && hi(g) && lo(b)) return "Y";
+    return ".";
+  };
+  for (let k = 2; k < Math.min(60, h); k += 2) {
+    const y = h - 1 - k;
+    const runs = []; // [couleur, longueur, début]
+    for (let x = 0; x < Math.min(w, 500); x++) {
+      const c = cls(x, y);
+      if (runs.length && runs[runs.length - 1][0] === c) runs[runs.length - 1][1]++; else runs.push([c, 1, x]);
+    }
+    const big = runs.filter(([, n]) => n >= 4);
+    for (let i = 0; i + 3 < big.length; i++) {
+      if (big[i][0] + big[i + 1][0] + big[i + 2][0] + big[i + 3][0] === "MCYM") {
+        const last = big[i + 3];
+        return { block: (big[i + 1][1] + big[i + 2][1]) / 2, y, x0: big[i][2], xEnd: last[2] + last[1], bmp, w, h, cls };
+      }
+    }
+  }
+  return null;
+}
+
+// Code-barres de la bande (voir Screen.lua) : 84 cases noir/blanc entre la fin du marqueur et le carré jaune de fin.
+// Renvoie les données en direct (carte, position, orientation, niveau, quête suivie) ou null si illisible.
+const BAR_FIELDS = [["version", 4], ["mapID", 16], ["x", 10], ["y", 10], ["facing", 4], ["level", 7], ["questID", 20],
+  ["questComplete", 1], ["hasQuestion", 1], ["reserved", 3], ["checksum", 8]];
+function decodeBar(mk) {
+  if (!mk) return null;
+  const { bmp, w, y, xEnd, cls } = mk;
+  // Début du carré jaune de fin
+  let x1 = -1, run = 0;
+  for (let x = xEnd + 4; x < w; x++) {
+    if (cls(x, y) === "Y") { if (++run >= 4) { x1 = x - run + 1; break; } } else run = 0;
+  }
+  if (x1 < 0) return null;
+  const cell = (x1 - xEnd) / 84;
+  if (cell < 3) return null;
+  const lum = (x, yy) => { const i = (yy * w + x) * 4; return (bmp[i] + bmp[i + 1] + bmp[i + 2]) / 3; };
+  const bits = [];
+  for (let i = 0; i < 84; i++) {
+    const cx = Math.round(xEnd + (i + 0.5) * cell);
+    let sum = 0, n = 0;
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) { sum += lum(cx + dx, y + dy); n++; }
+    bits.push(sum / n > 128 ? 1 : 0);
+  }
+  const out = {};
+  let p = 0, total = 0;
+  for (const [name, n] of BAR_FIELDS) {
+    let v = 0;
+    for (let k = 0; k < n; k++) v = v * 2 + bits[p++];
+    out[name] = v;
+    if (name !== "checksum") total += v;
+  }
+  if (out.version !== 1 || total % 256 !== out.checksum) return null;
+  return { mapID: out.mapID || null, x: out.x === 1023 ? null : out.x / 10, y: out.y === 1023 ? null : out.y / 10,
+    facing: out.facing === 15 ? null : out.facing, level: out.level, questID: out.questID || null,
+    questComplete: !!out.questComplete, hasQuestion: !!out.hasQuestion };
+}
+
+// Image entière (réduite à 1568 px de large, la taille que Claude lit) + la bande d'infos en pleine résolution
+function screenImages(name) {
+  const file = path.join(SCREENS_DIR, path.basename(name));
+  const img = nativeImage.createFromPath(file);
+  if (img.isEmpty()) return null;
+  const { width: w, height: h } = img.getSize();
+  const full = w > 1568 ? img.resize({ width: 1568, quality: "best" }) : img;
+  const out = [full.toJPEG(88)];
+  const mk = findMarker(img);
+  if (mk) {
+    const u = (mk.block + 1) / 16; // pixels par unité d'interface (le JPEG rogne ~1 px au bord des carrés)
+    const sh = Math.min(h, Math.ceil(202 * u)), sw = Math.min(w, Math.ceil(1160 * u));
+    out.push(img.crop({ x: 0, y: h - sh, width: sw, height: sh }).toJPEG(92));
+  }
+  return out;
+}
+
+const SHOT_DIR = path.join(WOW_DIR, "Screenshots");
+const seenShots = new Set();
+let shotsReady = false;
+function scanShots() {
+  let files = [];
+  try { files = fs.readdirSync(SHOT_DIR).filter((f) => /\.(jpe?g|png|tga)$/i.test(f)); } catch { /* dossier pas encore créé par le jeu */ }
+  if (!shotsReady) { files.forEach((f) => seenShots.add(f)); shotsReady = true; return; } // les anciens screens sont ignorés
+  for (const f of files) {
+    if (seenShots.has(f)) continue;
+    seenShots.add(f);
+    handleShot(f);
+  }
+}
+async function handleShot(f) {
+  const src = path.join(SHOT_DIR, f);
+  // Le jeu écrit le fichier en plusieurs fois : on attend que la taille ne bouge plus
+  let size = -1;
+  for (let i = 0; i < 20; i++) {
+    await new Promise((r) => setTimeout(r, 300));
+    let s2 = -1;
+    try { s2 = fs.statSync(src).size; } catch { return; }
+    if (s2 > 0 && s2 === size) break;
+    size = s2;
+  }
+  if (/\.tga$/i.test(f)) return; // format que l'app ne sait pas lire
+  const img = nativeImage.createFromPath(src);
+  const mk = img.isEmpty() ? null : findMarker(img);
+  if (!mk) return; // screen ordinaire : on n'y touche pas
+  const facts = decodeBar(mk);
+  const name = `${Date.now()}-${f.replace(/\.[^.]+$/, "")}.jpg`;
+  fs.writeFileSync(path.join(SCREENS_DIR, name), img.toJPEG(90));
+  pruneScreens();
+  win?.webContents.send("screen:new", { name, original: f, at: Date.now(), facts });
+}
+// On ne garde que les 120 derniers (screens du bouton + images collées)
+function pruneScreens() {
+  const all = fs.readdirSync(SCREENS_DIR).filter((x) => x.endsWith(".jpg")).sort();
+  for (const old of all.slice(0, Math.max(0, all.length - 120))) { try { fs.unlinkSync(path.join(SCREENS_DIR, old)); } catch { /* ignoré */ } }
+}
+// Image collée (Ctrl+V) ou glissée dans une conversation : l'interface l'envoie déjà en JPEG, on vérifie et on range
+ipcMain.handle("img:save", (_, bytes) => {
+  const buf = Buffer.from(bytes || []);
+  if (!buf.length || buf.length > 25e6) return { error: "Image vide ou trop lourde." };
+  const img = nativeImage.createFromBuffer(buf);
+  if (img.isEmpty()) return { error: "Format d'image illisible." };
+  fs.mkdirSync(SCREENS_DIR, { recursive: true });
+  const name = `${Date.now()}-colle-${Math.random().toString(36).slice(2, 7)}.jpg`;
+  fs.writeFileSync(path.join(SCREENS_DIR, name), img.toJPEG(90));
+  pruneScreens();
+  return { name };
+});
+function startShotWatch() {
+  scanShots();
+  setInterval(scanShots, 1000);
+}
+
+// ---------------------------------------------------------------- perso en 3D (onglet Personnage) via wow.export
+// wow.export (MIT, copie dans vendor\wow.export) lit les fichiers du jeu installé. Il tourne dans un <webview>.
+const WEX_DIR = path.join(ROOT, "vendor", "wow.export");
+function char3dInfo() {
+  const index = path.join(WEX_DIR, "src", "index.html");
+  if (!fs.existsSync(index)) return { error: "Module 3D absent (vendor\\wow.export)." };
+  // Le dossier du jeu (_forever_) dit quelle version c'est : .flavor.info, 2e ligne (wowf pour Forever)
+  let product = null;
+  try { product = fs.readFileSync(path.join(WOW_DIR, ".flavor.info"), "utf8").split(/\r?\n/)[1]?.trim() || null; } catch { /* absent */ }
+  if (!product) return { error: `Version du jeu introuvable (${path.join(WOW_DIR, ".flavor.info")}).` };
+  const data = path.join(USER, "wowexport");
+  const src = `${require("node:url").pathToFileURL(index).href}?data=${encodeURIComponent(data)}`;
+  return { src, installPath: path.dirname(WOW_DIR).replace(/\\/g, "/"), product };
+}
+ipcMain.handle("char3d:info", () => char3dInfo());
+
+// ---------------------------------------------------------------- icônes WoW en cache local : wowicon://large/inv_sword_39
+protocol.registerSchemesAsPrivileged([{ scheme: "wowicon", privileges: { standard: true, secure: true, supportFetchAPI: true } },
+  { scheme: "screen", privileges: { standard: true, secure: true, supportFetchAPI: true } },
+  { scheme: "terrain", privileges: { standard: true, secure: true, supportFetchAPI: true } },
+  { scheme: "wowsound", privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } },
+  { scheme: "btasset", privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }]);
+
+// ---------------------------------------------------------------- carte en relief : terrain://c<continent>/<niveau>/<x>_<y>.jpg
+// La logique est dans engine\terrain.mjs (hors de l'exe : elle se corrige sans reconstruire l'app).
+let terrain = null;
+async function startTerrain() {
+  try {
+    terrain = await import(require("node:url").pathToFileURL(path.join(ROOT, "engine", "terrain.mjs")).href);
+    terrain.init({ nativeImage, dataDir: DATA, onEvent: (ch, d) => win?.webContents.send(ch, d) });
+    // Les tuiles se lisent dans les fichiers du jeu installé, avec le moteur de wow.export (comme la vue 3D)
+    const info = char3dInfo();
+    if (info.src && terrain.useGameFiles) terrain.useGameFiles({ BrowserWindow, src: info.src, shim: path.join(WEX_DIR, "bigitools-shim.js"), installPath: info.installPath, product: info.product });
+  } catch (e) { console.error("[terrain]", e); terrain = null; }
+  protocol.handle("terrain", (req) => {
+    const u = new URL(req.url);
+    const [L, file] = u.pathname.replace(/^\//, "").split("/");
+    const [x, y] = String(file || "").replace(".jpg", "").split("_").map(Number);
+    const f = terrain?.tilePath(Number(u.hostname.replace(/^c/, "")), Number(L), x, y); // hôte « c1 » : un hôte numérique serait lu comme une adresse IP
+    if (!f) return new Response("", { status: 404 });
+    return new Response(fs.readFileSync(f), { headers: { "content-type": "image/jpeg", "cache-control": "no-cache" } });
+  });
+}
+// ---------------------------------------------------------------- voix de notification : wowsound://s/<FileDataID>
+// Seulement les sons du catalogue engine\data\sounds.json ; lus une fois dans les fichiers du jeu, puis gardés dans data\sounds.
+const SOUND_DIR = path.join(DATA, "sounds");
+let soundJob = null;
+function soundCatalog() {
+  try { return JSON.parse(fs.readFileSync(path.join(ROOT, "engine", "data", "sounds.json"), "utf8")).groups.flatMap((g) => g.sounds.map((s) => s.id)); }
+  catch { return []; }
+}
+function ensureSounds() {
+  if (soundJob) return soundJob;
+  soundJob = (async () => {
+    fs.mkdirSync(SOUND_DIR, { recursive: true });
+    const missing = soundCatalog().filter((id) => !fs.existsSync(path.join(SOUND_DIR, `${id}.ogg`)));
+    if (!missing.length || !terrain?.gameFiles) return;
+    const bufs = await terrain.gameFiles(missing);
+    bufs.forEach((b, i) => { if (b?.length) fs.writeFileSync(path.join(SOUND_DIR, `${missing[i]}.ogg`), b); });
+  })().catch((e) => console.error("[sons]", e)).finally(() => { soundJob = null; });
+  return soundJob;
+}
+function registerSoundProtocol() {
+  protocol.handle("wowsound", async (req) => {
+    const id = Number(new URL(req.url).pathname.replace(/\D/g, ""));
+    if (!id || !soundCatalog().includes(id)) return new Response("", { status: 404 });
+    const f = path.join(SOUND_DIR, `${id}.ogg`);
+    if (!fs.existsSync(f)) await ensureSounds();
+    if (!fs.existsSync(f)) return new Response("", { status: 404 });
+    return new Response(fs.readFileSync(f), { headers: { "content-type": "audio/ogg", "cache-control": "max-age=31536000" } });
+  });
+}
+// ---------------------------------------------------------------- liaison en direct avec le jeu (bande de pixels de l'addon)
+// L'interface capture la fenêtre du jeu (identifiant fourni ici) et décode la bande ; l'état est recopié dans
+// data\live.json pour le moteur et le serveur MCP (trajets depuis la vraie position). Aucune IA, aucun envoi au jeu.
+// Presse-papiers écrit par le processus principal : marche même quand la fenêtre est en arrière-plan (jeu au premier plan).
+// Seulement les commandes de l'addon (/bt …), rien d'autre.
+ipcMain.handle("clip:game", (_, text) => {
+  if (typeof text !== "string" || !/^\/bt [^\r\n]{1,250}$/.test(text)) return false;
+  clipboard.writeText(text);
+  return true;
+});
+ipcMain.handle("live:source", async () => {
+  const list = await desktopCapturer.getSources({ types: ["window"], thumbnailSize: { width: 0, height: 0 } }).catch(() => []);
+  const w = list.find((s) => /^World of Warcraft$/i.test(s.name)) || list.find((s) => /World of Warcraft/i.test(s.name));
+  return w ? { id: w.id, name: w.name } : null;
+});
+let liveTimer = null, liveLast = null;
+ipcMain.handle("live:state", (_, st) => {
+  liveLast = st;
+  if (!liveTimer) liveTimer = setTimeout(() => {
+    liveTimer = null;
+    try { fs.writeFileSync(path.join(DATA, "live.json"), JSON.stringify({ ...liveLast, savedAt: Date.now() })); } catch { /* disque plein ou verrouillé : prochain essai */ }
+  }, 1500);
+  return true;
+});
+ipcMain.handle("terrain:status", () => terrain?.status() ?? null);
+// L'onglet Carte s'ouvre : on lance le téléchargement (une fois), en commençant là où regarde le joueur
+ipcMain.handle("terrain:focus", (_, f) => { if (!terrain) return null; terrain.setFocus(f); terrain.start(); return terrain.status(); });
+
+function registerScreenProtocol() {
+  protocol.handle("screen", (req) => {
+    const name = path.basename(decodeURIComponent(new URL(req.url).pathname)).replace(/[^\w.-]/g, "");
+    const file = path.join(SCREENS_DIR, name);
+    if (!name.endsWith(".jpg") || !fs.existsSync(file)) return new Response("", { status: 404 });
+    return new Response(fs.readFileSync(file), { headers: { "content-type": "image/jpeg" } });
+  });
+}
+
+function registerIconProtocol() {
+  protocol.handle("wowicon", async (req) => {
+    const u = new URL(req.url);
+    const size = ["small", "medium", "large"].includes(u.hostname) ? u.hostname : "large";
+    const name = u.pathname.replace(/^\//, "").replace(/[^a-z0-9_\-]/gi, "").toLowerCase() || "inv_misc_questionmark";
+    const file = path.join(ICON_CACHE, `${size}-${name}.jpg`);
+    if (!fs.existsSync(file)) {
+      try {
+        const res = await net.fetch(`https://wow.zamimg.com/images/wow/icons/${size}/${name}.jpg`);
+        if (!res.ok) throw new Error(String(res.status));
+        fs.writeFileSync(file, Buffer.from(await res.arrayBuffer()));
+      } catch {
+        return net.fetch(`https://wow.zamimg.com/images/wow/icons/${size}/inv_misc_questionmark.jpg`);
+      }
+    }
+    return new Response(fs.readFileSync(file), { headers: { "content-type": "image/jpeg", "cache-control": "max-age=31536000" } });
+  });
+}
+
+// ---------------------------------------------------------------- fenêtre
+function createWindow() {
+  const iconPath = path.join(__dirname, "build", "icon.png");
+  win = new BrowserWindow({
+    width: 1440, height: 900, minWidth: 1100, minHeight: 700, frame: false, backgroundColor: "#07070a",
+    title: "BigiTools", icon: fs.existsSync(iconPath) ? nativeImage.createFromPath(iconPath) : undefined,
+    webPreferences: { preload: path.join(APP_DIR, "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: true, webviewTag: true,
+      backgroundThrottling: false }, // la liaison en direct doit tourner même cachée derrière le jeu
+  });
+  // Seul <webview> autorisé : wow.export (vue 3D du perso). Il a besoin de Node (lecture des fichiers du jeu) ;
+  // tout autre contenu est refusé.
+  win.webContents.on("will-attach-webview", (e, prefs, params) => {
+    const info = char3dInfo();
+    if (!info.src || !params.src.startsWith(info.src.split("?")[0])) { e.preventDefault(); return; }
+    delete prefs.preloadURL;
+    prefs.preload = path.join(WEX_DIR, "bigitools-shim.js");
+    Object.assign(prefs, { nodeIntegration: true, contextIsolation: false, sandbox: false, webSecurity: false });
+  });
+  win.loadFile(path.join(APP_DIR, "renderer", "index.html"));
+  // Vérification visuelle : BIGITOOLS_SNAPSHOT=fichier.png [BIGITOOLS_VIEW=quests] capture la fenêtre puis quitte
+  if (process.env.BIGITOOLS_SNAPSHOT) {
+    win.webContents.once("did-finish-load", () => setTimeout(async () => {
+      // Plusieurs questions à la suite : séparées par « || »
+      for (const q of (process.env.BIGITOOLS_PROMPT || "").split("||").filter(Boolean)) {
+        await win.webContents.executeJavaScript(`document.querySelector('#prompt').value = ${JSON.stringify(q.trim())}; document.querySelector('#send').click();`);
+        await new Promise((r) => setTimeout(r, Number(process.env.BIGITOOLS_WAIT || 60000)));
+      }
+      if (process.env.BIGITOOLS_VIEW) {
+        await win.webContents.executeJavaScript(`document.querySelector('#tabs [data-view="${process.env.BIGITOOLS_VIEW}"]').click()`);
+        await new Promise((r) => setTimeout(r, Number(process.env.BIGITOOLS_WAIT || 4000)));
+      }
+      const img = await win.webContents.capturePage();
+      fs.writeFileSync(process.env.BIGITOOLS_SNAPSHOT, img.toPNG());
+      app.quit();
+    }, Number(process.env.BIGITOOLS_DELAY || 6000)));
+  }
+  win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: "deny" }; });
+  win.webContents.on("will-navigate", (e, url) => { if (!url.startsWith("file://")) { e.preventDefault(); if (/^https:\/\//.test(url)) shell.openExternal(url); } });
+}
+
+// La vue 3D ne peut ni ouvrir de fenêtre ni changer de page
+app.on("web-contents-created", (_, wc) => {
+  if (wc.getType() !== "webview") return;
+  wc.setWindowOpenHandler(() => ({ action: "deny" }));
+  wc.on("will-navigate", (e) => e.preventDefault());
+});
+
+// Fenêtre couverte par le jeu : Windows la signale « cachée » et Chromium la ralentit (minuteries, vidéo). Désactivé pour la
+// liaison en direct ; le coût reste faible (une petite zone d'image lue 4 fois par seconde).
+app.commandLine.appendSwitch("disable-features", "CalculateNativeWinOcclusion");
+app.commandLine.appendSwitch("disable-background-timer-throttling");
+app.commandLine.appendSwitch("disable-renderer-backgrounding");
+// Défilement fluide forcé : Chromium le coupe quand les animations de Windows sont désactivées (cas du joueur), d'où un défilement par crans.
+app.commandLine.appendSwitch("enable-smooth-scrolling");
+app.setAppUserModelId("BigiTools");
+app.whenReady().then(() => {
+  registerAssetProtocol();
+  registerIconProtocol();
+  registerScreenProtocol();
+  startTerrain();
+  registerSoundProtocol();
+  startService();
+  createWindow();
+  startShotWatch();
+});
+app.on("before-quit", () => { app.isQuitting = true; svc?.kill(); for (const ch of Object.keys(pool)) killWorker(ch); });
+app.on("window-all-closed", () => app.quit());
+
+// ---------------------------------------------------------------- polices et textures du jeu : btasset://a/<fonts|ui>/<fichier>
+// Extraites du jeu du joueur dans <userData>\assets (premier lancement) ; en dev, repli sur app\renderer\assets.
+function registerAssetProtocol() {
+  protocol.handle("btasset", (req) => {
+    const rel = decodeURIComponent(new URL(req.url).pathname).replace(/^\/+/, "").replace(/\.\.[\\/]/g, "");
+    const f = [path.join(ASSET_DIR, rel), path.join(APP_DIR, "renderer", "assets", rel)].find((p) => fs.existsSync(p));
+    if (!f) return new Response("", { status: 404 });
+    const type = /\.ttf$/i.test(f) ? "font/ttf" : /\.png$/i.test(f) ? "image/png" : "application/octet-stream";
+    return new Response(fs.readFileSync(f), { headers: { "content-type": type, "access-control-allow-origin": "*", "cache-control": "max-age=31536000" } });
+  });
+}
+
+// ---------------------------------------------------------------- assistant de premier lancement
+// Chaque étape est vérifiable et rejouable : dossier du jeu, Node.js, Claude Code, addon, polices/textures, base du jeu.
+let assetsMod = null;
+const loadAssetsMod = async () => (assetsMod ||= await import(require("node:url").pathToFileURL(path.join(ROOT, "engine", "assets.mjs")).href));
+const versionOf = (exe) => { try { return require("node:child_process").execFileSync(exe, ["--version"], { timeout: 15000, windowsHide: true, shell: /\.cmd$/i.test(exe) }).toString().trim(); } catch { return null; } };
+const tocVersion = (f) => { try { return /## Version:\s*(\S+)/.exec(fs.readFileSync(f, "utf8"))?.[1] || null; } catch { return null; } };
+ipcMain.handle("setup:status", async () => {
+  const nodeV = versionOf(NODE);
+  const nm = /v(\d+)\.(\d+)/.exec(nodeV || "");
+  const nodeOk = !!nm && (Number(nm[1]) > 22 || (Number(nm[1]) === 22 && Number(nm[2]) >= 13));
+  const claudeV = versionOf(CLAUDE);
+  const addonSrc = tocVersion(path.join(ROOT, "addon", "BigiTools", "BigiTools.toc"));
+  const addonDst = WOW_DIR ? tocVersion(path.join(WOW_DIR, "Interface", "AddOns", "BigiTools", "BigiTools.toc")) : null;
+  let missing = null;
+  try { missing = (await loadAssetsMod()).missingAssets(ASSET_DIR).filter((m) => !fs.existsSync(path.join(APP_DIR, "renderer", "assets", m.kind === "font" ? "fonts" : "ui", m.kind === "font" ? m.name : m.name + ".png"))).length; } catch { /* module absent */ }
+  return {
+    platform: process.platform, wowDir: WOW_DIR, wowOk: isWowDir(WOW_DIR),
+    node: nodeV, nodeOk, claude: claudeV, claudeOk: !!claudeV,
+    addon: { have: addonDst, want: addonSrc, ok: !!addonDst && addonDst === addonSrc },
+    questiedb: !!WOW_DIR && fs.existsSync(path.join(WOW_DIR, "Interface", "AddOns", "QuestieDB", "QuestieDB_Forever.toc")),
+    assetsMissing: missing, gameDb: fs.existsSync(path.join(DATA, "game.db")), data: DATA, done: !!settings.setupDone,
+  };
+});
+ipcMain.handle("setup:chooseWow", async () => {
+  const r = await dialog.showOpenDialog(win, { title: "Dossier de World of Warcraft (ou son sous-dossier _forever_)", properties: ["openDirectory"] });
+  if (r.canceled || !r.filePaths[0]) return { ok: false };
+  let d = r.filePaths[0];
+  if (!isWowDir(d) && isWowDir(path.join(d, "_forever_"))) d = path.join(d, "_forever_");
+  if (!isWowDir(d)) return { ok: false, error: "Ce dossier ne ressemble pas à WoW Forever (il doit contenir Interface\\AddOns ou .flavor.info, souvent dans …\\World of Warcraft\\_forever_)." };
+  settings.wowDir = d.replace(/\\/g, "/");
+  writeJSON(SETTINGS_FILE, settings);
+  setTimeout(() => { app.relaunch(); app.exit(0); }, 300); // tout repart avec le bon dossier
+  return { ok: true, wowDir: settings.wowDir };
+});
+ipcMain.handle("setup:installAddon", () => {
+  if (!isWowDir(WOW_DIR)) return { ok: false, error: "Dossier du jeu inconnu." };
+  const dst = path.join(WOW_DIR, "Interface", "AddOns", "BigiTools");
+  fs.cpSync(path.join(ROOT, "addon", "BigiTools"), dst, { recursive: true, force: true });
+  return { ok: true, version: tocVersion(path.join(dst, "BigiTools.toc")) };
+});
+ipcMain.handle("setup:assets", async () => {
+  if (!terrain?.gameFiles) return { ok: false, error: "Lecture des fichiers du jeu indisponible (dossier du jeu ou module wow.export manquant)." };
+  try { const r = await (await loadAssetsMod()).extractAssets(ASSET_DIR, terrain.gameFiles); return { ok: !r.failed.length, ...r }; }
+  catch (e) { return { ok: false, error: String(e.message || e) }; }
+});
+ipcMain.handle("setup:buildDb", async () => {
+  try { await call("rebuildGame", {}); return { ok: true }; } catch (e) { return { ok: false, error: String(e.message || e) }; }
+});
+ipcMain.handle("setup:done", () => { settings.setupDone = true; writeJSON(SETTINGS_FILE, settings); return true; });
+ipcMain.handle("setup:open", (_, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return true; });

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; img-src 'self' btasset: wowicon: screen: terrain: data: blob: https://wow.zamimg.com https://media.forgecdn.net; style-src 'self' 'unsafe-inline'; font-src 'self' btasset:; script-src 'self'; connect-src 'self' wowicon:; media-src 'self' wowsound:" />
+  <title>BigiTools</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="bg"></div>
+  <div id="vignette"></div>
+
+  <header id="titlebar">
+    <img class="logo" src="wowicon://large/inv_misc_book_09" alt="" />
+    <span class="brand">BigiTools</span>
+    <span class="tag">Compagnon de World of Warcraft: Forever</span>
+    <span class="spacer"></span>
+    <button class="wbtn" id="w-top" title="Toujours au premier plan (par-dessus le jeu)"><svg viewBox="0 0 24 24"><path d="M16 3l5 5-3 1-4 4 1 5-2 2-4-4-5 5-1-1 5-5-4-4 2-2 5 1 4-4z"/></svg></button>
+    <button class="wbtn" data-w="min" title="Réduire">—</button>
+    <button class="wbtn" data-w="max" title="Agrandir">▢</button>
+    <button class="wbtn close" data-w="close" title="Fermer">✕</button>
+  </header>
+
+  <div id="layout">
+    <aside id="sidebar">
+      <section class="frame char-card" id="char-card"><div class="loading">Chargement…</div></section>
+      <section class="frame goal-box" id="goal-box"></section>
+      <section class="frame alts" id="alts" hidden></section>
+      <nav class="frame tabs" id="tabs">
+        <button data-view="chat" class="active"><img src="wowicon://large/inv_misc_book_09" alt="" />Conseiller</button>
+        <button data-view="character"><img src="wowicon://large/inv_chest_cloth_17" alt="" />Personnage</button>
+        <button data-view="quests"><img src="wowicon://large/inv_misc_note_01" alt="" />Journal de quêtes</button>
+        <button data-view="access"><img src="wowicon://large/inv_misc_key_03" alt="" />Accès</button>
+        <button data-view="map"><img src="wowicon://large/inv_misc_map_01" alt="" />Carte</button>
+        <button data-view="inventory"><img src="wowicon://large/inv_misc_bag_08" alt="" />Sacs &amp; banque</button>
+        <button data-view="ah"><img src="wowicon://large/inv_misc_coin_02" alt="" />Hôtel des ventes</button>
+        <button data-view="whispers"><img src="wowicon://large/inv_letter_15" alt="" />Messages privés</button>
+        <button data-view="addons"><img src="wowicon://large/trade_engineering" alt="" />Addons<span class="badge" id="addon-badge" hidden></span></button>
+        <button data-view="settings"><img src="wowicon://large/inv_misc_wrench_01" alt="" />Réglages</button>
+      </nav>
+    </aside>
+
+    <main id="view">
+      <!-- Conseiller -->
+      <section class="view active" id="chat-view" data-view="chat">
+        <div class="view-head">
+          <h2>Conseiller</h2>
+          <span class="grow"></span>
+          <button class="btn ghost small" id="conv-history">Historique</button>
+          <button class="btn small" id="conv-new">Nouvelle conversation</button>
+        </div>
+        <div class="frame conv-list" id="conv-list"></div>
+        <div class="chat-split">
+          <div class="frame chat-wrap">
+            <div id="messages"></div>
+          </div>
+          <!-- Carte à côté du chat : ouverte par l'agent (outil « carte ») ou par un lieu cliqué dans une réponse -->
+          <aside class="frame chat-map" id="chat-map" hidden>
+            <div class="cm-head"><b id="cm-title">Carte</b><span class="grow"></span>
+              <button class="btn small ghost" id="cm-big" title="Ouvrir dans l'onglet Carte">Agrandir</button>
+              <button class="btn small ghost" id="cm-close" title="Fermer la carte">✕</button></div>
+            <div class="cm-stage" id="cm-stage"></div>
+            <div class="cm-legend scroll" id="cm-legend"></div>
+          </aside>
+        </div>
+        <div class="long-conv" id="long-conv" hidden></div>
+        <div class="frame composer">
+          <div class="mode" id="mode" title="Auto : BigiTools choisit pour chaque question (factuelle = Rapide, conseil = Approfondi). Rapide : Sonnet, réflexion courte. Approfondi : modèle complet (plans de leveling, stuff, économie).">
+            <button data-mode="auto"><img src="wowicon://small/inv_misc_gear_01" alt="">Auto</button><button data-mode="rapide"><img src="wowicon://small/spell_nature_swiftness" alt="">Rapide</button><button data-mode="approfondi"><img src="wowicon://small/spell_holy_mindvision" alt="">Approfondi</button>
+          </div>
+          <div class="field"><div class="attach" id="prompt-attach" hidden></div>
+          <textarea id="prompt" class="input" rows="1" placeholder="Demande n'importe quoi sur le jeu ou sur ton perso…  (Entrée pour envoyer, Ctrl+V pour coller une image)"></textarea></div>
+          <button class="btn" id="send">Envoyer</button>
+          <button class="btn ghost" id="stop" hidden>Arrêter</button>
+        </div>
+      </section>
+
+      <!-- Personnage -->
+      <section class="view" data-view="character">
+        <div class="view-head"><h2>Personnage</h2>
+          <div class="qmode" id="char-mode"><button data-cmode="gear" class="on">Équipement</button><button data-cmode="bis">BiS</button><button data-cmode="sessions">Sessions</button><button data-cmode="account">Compte</button></div>
+          <span class="grow"></span><span class="pill" id="char-fresh"></span></div>
+        <div class="frame panel scroll" id="char-bis" hidden></div>
+        <div class="frame panel scroll" id="char-sessions" hidden></div>
+        <div class="frame panel scroll" id="char-account" hidden></div>
+        <div class="scroll" id="character-body">
+          <div class="empty-note" id="char-empty" hidden>Aucun perso.</div>
+          <!-- La vue 3D (#char3d) n'est jamais recréée : un <webview> déplacé ou remplacé recharge tout (≈ 40 s) -->
+          <div class="frame rock char-grid" id="char-grid">
+            <div class="slotcol" id="char-left"></div>
+            <div class="char-center">
+              <div class="char-title" id="char-title"></div>
+              <div class="char3d" id="char3d">
+                <div class="char3d-status" id="char3d-status"></div>
+                <button class="btn char3d-open" id="char3d-open" title="Charge le perso en 3D depuis les fichiers du jeu (15-30 s, ≈ 3 Go de mémoire tant que la vue est ouverte)">Afficher en 3D</button>
+                <div class="char3d-tools" id="char3d-tools">
+                  <button class="btn small ghost" id="char3d-close" title="Ferme la vue 3D et libère la mémoire">Fermer la 3D</button>
+                  <button class="btn small ghost" id="char3d-look" title="Choisir visage, coiffure et couleurs (l'addon ne peut pas les lire)">Apparence</button>
+                </div>
+              </div>
+            </div>
+            <div class="slotcol right" id="char-right"></div>
+            <div class="slotrow" id="char-bottom"></div>
+          </div>
+          <div id="char-rest"></div>
+        </div>
+      </section>
+
+      <!-- Carte -->
+      <section class="view" data-view="map">
+        <div class="view-head"><h2>Carte</h2>
+          <select class="input map-zone" id="map-zone" title="Zone affichée"></select>
+          <button class="btn small ghost" id="map-here" title="Revenir à la zone où est le perso">Ma position</button>
+          <span class="grow"></span>
+          <div class="map-search">
+            <input class="input" id="map-q" type="search" placeholder="Chercher un PNJ, un monstre, un objet…" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="map-show">
+            <button class="btn small" id="map-show-btn" title="Choisir ce que la carte affiche">Afficher <span class="muted" id="map-show-n"></span> ▾</button>
+            <div class="map-filters frame scroll" id="map-filters" hidden></div>
+          </div>
+        </div>
+        <div class="mapview">
+          <div class="frame mapframe"><div class="mapstage" id="map-stage">
+            <!-- calque monde : 1 px = 1 bloc de terrain, mis à l'échelle en CSS -->
+            <div class="map-world" id="map-world">
+              <div id="map-tiles"></div>
+              <div id="map-labels"></div>
+              <svg id="map-route" width="1" height="1"></svg>
+              <div id="map-pins"></div>
+            </div>
+            <div class="map-drawn" id="map-drawn" hidden></div>
+            <div class="map-progress" id="map-progress" hidden></div>
+            <div class="map-help">Molette : zoom · glisser : déplacer · double-clic : zoomer</div>
+          </div></div>
+          <aside class="frame map-side scroll" id="map-side"></aside>
+        </div>
+        <div class="map-tip" id="map-tip" hidden></div>
+      </section>
+
+      <!-- Quêtes -->
+      <section class="view" data-view="quests">
+        <div class="view-head"><h2>Journal de quêtes</h2>
+          <div class="qmode" id="qmode"><button data-qmode="log" class="on">Journal</button><button data-qmode="dungeons">Donjons</button></div>
+          <span class="grow"></span><span class="pill" id="quest-count"></span></div>
+        <div class="questlog" id="qlog-view">
+          <div class="frame qlist scroll" id="qlist"></div>
+          <div class="frame parchment qdetail" id="qdetail"><div class="empty-note">Choisis une quête.</div></div>
+        </div>
+        <!-- Quêtes de donjon : toutes les quêtes d'un donjon et leurs chaînes préalables, avec guidage pas à pas -->
+        <div class="questlog" id="dungeon-view" hidden>
+          <div class="frame qlist scroll" id="dlist"></div>
+          <div class="frame ddetail scroll" id="ddetail"><div class="empty-note">Choisis un donjon.</div></div>
+        </div>
+      </section>
+
+      <!-- Accès : clés, harmonisations et quêtes de chaque donjon et raid, pour chaque perso -->
+      <section class="view" data-view="access">
+        <div class="view-head"><h2>Accès</h2>
+          <div class="qmode" id="acc-mode"><button data-acc="tout" class="on">Tout</button><button data-acc="raid">Raids</button><button data-acc="donjon">Donjons</button><button data-acc="cle">Avec clé ou harmo</button></div>
+          <span class="grow"></span><span class="pill" id="acc-src"></span></div>
+        <div class="acc">
+          <div class="frame panel scroll" id="acc-grid"><div class="loading">Calcul des accès de tes persos…</div></div>
+          <div class="frame ddetail scroll" id="acc-detail"><div class="empty-note">Clique une case : une instance et un perso.</div></div>
+        </div>
+      </section>
+
+      <!-- Inventaire -->
+      <section class="view" data-view="inventory">
+        <div class="view-head">
+          <h2>Sacs &amp; banque</h2>
+          <div class="qmode" id="inv-viewsw"><button data-invview="liste">Liste</button><button data-invview="grille">Grille</button></div>
+          <span class="grow"></span>
+          <div class="inv-tabs">
+            <button class="btn small on" data-inv="bags">Sacs</button>
+            <button class="btn small" data-inv="bank">Banque</button>
+            <button class="btn small" data-inv="mail">Courrier</button>
+            <button class="btn small" data-inv="all">Tous les persos</button>
+          </div>
+        </div>
+        <div class="frame panel scroll" id="inv-body" style="flex:1"></div>
+      </section>
+
+      <!-- HV -->
+      <section class="view" data-view="ah">
+        <div class="view-head"><h2>Hôtel des ventes</h2>
+          <div class="qmode" id="ah-mode"><button data-ahm="item">Fiche objet</button><button data-ahm="deals">Bonnes affaires</button><button data-ahm="vendor">Revente au PNJ</button><button data-ahm="stock">Vendre mon stock</button><button data-ahm="known">Mes recettes</button><button data-ahm="learn">Recettes à apprendre</button></div>
+          <span class="grow"></span><span class="muted small" id="ah-fresh"></span></div>
+        <div class="ah-search" style="margin-bottom:10px">
+          <input class="input" id="ah-q" placeholder="Chercher un objet (ex. étoffe runique, lotus noir)…" style="width:100%" autocomplete="off" />
+          <div class="frame plain ac" id="ah-ac"></div>
+        </div>
+        <div class="frame panel scroll" id="ah-body" style="flex:1"></div>
+      </section>
+
+      <!-- MP -->
+      <section class="view" data-view="whispers">
+        <div class="view-head"><h2>Messages privés</h2>
+          <div class="qmode" id="mp-scope"><button data-mps="char" class="on">Ce perso</button><button data-mps="all">Tous les persos</button></div><span class="grow"></span><input class="input" id="mp-q" placeholder="Chercher dans les MP…" /></div>
+        <div class="mp">
+          <div class="frame panel scroll" id="mp-contacts"></div>
+          <div class="frame wlog" id="mp-log"><div class="empty-note">Tes MP (WIM) apparaîtront ici, gardés sans limite.</div></div>
+        </div>
+      </section>
+
+      <!-- Addons -->
+      <section class="view" data-view="addons">
+        <div class="view-head">
+          <h2>Addons</h2><span class="grow"></span>
+          <span class="pill" id="addon-checked">Jamais vérifié</span>
+          <input class="input" id="addon-link" placeholder="Coller un lien CurseForge ou GitHub" style="width:300px">
+          <button class="btn ghost small" id="addon-link-go">Ajouter</button>
+          <button class="btn ghost small" id="addon-check">Vérifier les mises à jour</button>
+          <button class="btn small" id="addon-update-all">Tout mettre à jour</button>
+          <button class="btn small ghost" id="addon-backups" title="Remettre une version sauvegardée d'un addon">Revenir en arrière</button>
+        </div>
+        <div class="addons">
+          <div class="frame panel scroll" id="addon-installed"><div class="loading">Lecture des addons…</div></div>
+          <div class="addons-right">
+            <div class="frame panel scroll" id="addon-top"><div class="loading">Chargement du top 50…</div></div>
+            <div class="frame addon-console">
+              <div class="label" style="padding:10px 14px 0">Demander à BigiTools</div>
+              <div id="addon-log"></div>
+              <div class="composer plain">
+                <div class="field"><div class="attach" id="addon-prompt-attach" hidden></div>
+                <textarea id="addon-prompt" class="input" rows="1" placeholder="Ex. « installe-moi un addon pour les rares »… (Ctrl+V pour coller une image)"></textarea></div>
+                <button class="btn" id="addon-send">Envoyer</button>
+                <button class="btn ghost" id="addon-stop" hidden>Arrêter</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Réglages -->
+      <section class="view" data-view="settings">
+        <div class="view-head"><h2>Réglages</h2></div>
+        <div class="frame panel scroll" id="settings-body"></div>
+      </section>
+    </main>
+  </div>
+
+  <footer id="statusbar"><span id="st-data"><span class="dot warn"></span>Démarrage…</span><span id="st-ah"></span><span id="st-game"></span><span style="flex:1"></span><span id="st-live"></span><span id="st-claude"></span></footer>
+  <aside class="obtain dmode frame" id="dmode" hidden><button class="btn small ghost obtain-x" id="dmode-x" title="Fermer">✕</button><div id="dmode-body"></div></aside>
+  <aside class="obtain frame" id="obtain" hidden><button class="btn small ghost obtain-x" id="obtain-x" title="Fermer (Échap)">✕</button><div id="obtain-body"></div></aside>
+  <div id="tooltip"></div>
+  <div id="toasts"></div>
+  <!-- Assistant de premier lancement (et Réglages > Installation) -->
+  <div class="setup-back" id="setup" hidden><div class="frame setup-box"><h2>Bienvenue dans BigiTools</h2>
+    <p class="muted small">Quelques vérifications pour que tout marche sur ce PC. Chaque étape peut être refaite plus tard depuis Réglages.</p>
+    <div id="setup-steps"></div>
+    <div class="setup-foot"><button class="btn ghost" id="setup-all">Tout faire</button><span class="grow"></span><button class="btn" id="setup-ok">Terminer</button></div></div></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
