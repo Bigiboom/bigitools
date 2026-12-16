@@ -1,5 +1,6 @@
 // BigiTools : interface
 import { Marked } from "./vendor/marked.esm.js";
+import { liveDecodeV, liveDecode, LIVE_CLASS } from "./livecodec.js";
 
 const G = window.bigitools;
 const $ = (s, el = document) => el.querySelector(s);
@@ -8,6 +9,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const call = (m, p) => G.call(m, p);
 
 const state = { chars: [], key: null, char: null, raw: null, status: null, view: "chat" };
+window.__state = state; // diagnostic (tests)
 
 // ================================================================= utilitaires WoW
 const CLASS_COLORS = { MAGE: "--c-mage", WARRIOR: "--c-warrior", PALADIN: "--c-paladin", HUNTER: "--c-hunter", ROGUE: "--c-rogue",
@@ -2500,134 +2502,10 @@ document.addEventListener("click", (e) => {
 // L'addon (Live.lua) dessine en haut à gauche une bande de 3 px : marqueur magenta-cyan-jaune-magenta puis des bits
 // noir/blanc. On capture la fenêtre du jeu (4 images/s au plus), on lit cette bande, on obtient position, orientation,
 // vie, mana, combat, quête suivie. Tout reste sur le PC : aucune IA, aucun token, aucune action envoyée au jeu.
-// Format v3 (Live.lua) : en-tête + état de base à chaque image + une page de détails (88 bits) à tour de rôle
-const LIVE_HEAD = [["version", 4], ["page", 4], ["mapID", 16], ["x", 10], ["y", 10], ["facing", 6], ["level", 7], ["classID", 4], ["hp", 7], ["mp", 7],
-  ["combat", 1], ["dead", 1], ["mounted", 1], ["taxi", 1], ["quest", 20], ["questDone", 1]];
-const LIVE_PAYLOAD = 88;
-const LIVE_PAGES = {
-  1: [["money", 32], ["xp", 10], ["rested", 8], ["bagFree", 8], ["bagTotal", 8], ["durability", 7]],
-  2: [["oQuest", 20], ["oCount", 3], ["o1have", 8], ["o1need", 8], ["o2have", 8], ["o2need", 8], ["o3have", 8], ["o3need", 8], ["o4have", 8], ["o4need", 8]],
-  3: [["tNpc", 24], ["tLevel", 7], ["tClass", 3], ["tHp", 7], ["tReaction", 2], ["tPlayer", 1]],
-  // 4 : question tapée en jeu avec /bt, envoyée par morceaux de 9 octets (chaque morceau deux fois)
-  4: [["mId", 6], ["mPart", 5], ["mTotal", 5], ...Array.from({ length: 9 }, (_, k) => [`b${k}`, 8])],
-};
-const LIVE_FIELDS = [...LIVE_HEAD, ["payload", LIVE_PAYLOAD], ["seq", 4], ["checksum", 8]]; // longueur totale de la bande
-const LIVE_CLASS = { 1: "WARRIOR", 2: "PALADIN", 3: "HUNTER", 4: "ROGUE", 5: "PRIEST", 6: "DEATHKNIGHT", 7: "SHAMAN", 8: "MAGE", 9: "WARLOCK", 10: "MONK", 11: "DRUID" };
+// Décodage (formats petit v3 et grand v4) : ./livecodec.js
 const LIVE = { state: null, at: 0, video: null, canvas: null, timer: null, retry: 0, enabled: true };
 window.__LIVE = LIVE; // diagnostic (tests)
 window.__liveDebug = async () => { const f = await LIVE.cap.grabFrame(); const c = document.createElement("canvas"); c.width = f.width; c.height = f.height; c.getContext("2d").drawImage(f, 0, 0); const r = { w: f.width, h: f.height, src: await G.live.source() }; const g = c.getContext("2d"); const cw = Math.min(f.width, 96), ch = Math.min(f.height, 1100); r.v = !!liveDecodeV(g.getImageData(f.width - cw, 0, cw, ch).data, cw, ch); r.hz = !!liveDecode(g.getImageData(0, 0, Math.min(f.width, 1800), 60).data, Math.min(f.width, 1800), 60); r.png = c.toDataURL("image/png"); return r; };
-
-// Décode la bande dans une image RGBA (data, largeur, hauteur) ; null si absente ou illisible
-// Couleurs du marqueur, tolérantes : le flux vidéo de la capture bave sur les couleurs (FFDE5D pour un jaune pur)
-const liveKind = ([r, g, b]) => r > 140 && b > 140 && g < Math.min(r, b) - 80 ? "M" : g > 140 && b > 140 && r < Math.min(g, b) - 80 ? "C" : r > 140 && g > 140 && b < Math.min(r, g) - 80 ? "Y" : null;
-const LIVE_NBITS = () => LIVE_FIELDS.reduce((s, f) => s + f[1], 0);
-// bits -> état (en-tête, base, page) ; null si la somme de contrôle ne colle pas
-function liveParse(bits) {
-  const st = {};
-  let i = 0, sum = 0;
-  const read = (n) => { let v = 0; for (let k = 0; k < n; k++) v = v * 2 + bits[i++]; return v; };
-  for (const [name, n] of LIVE_HEAD) { st[name] = read(n); sum += st[name]; }
-  // page : ses champs, puis des zéros jusqu'à 88 bits (la somme de contrôle se fait champ par champ, comme dans l'addon)
-  const start = i, layout = LIVE_PAGES[st.page] || [];
-  const pageVals = {};
-  for (const [name, n] of layout) { pageVals[name] = read(n); sum += pageVals[name]; }
-  let rest = 0;
-  while (i < start + LIVE_PAYLOAD) rest += bits[i++];
-  st.seq = read(4); sum += st.seq;
-  st.checksum = read(8);
-  if (st.version !== 3 || rest !== 0 || sum % 256 !== st.checksum) return null;
-  st.pageVals = pageVals;
-  return st;
-}
-
-// Colonne verticale au bord droit (addon actuel) : 2 colonnes de cases, lues de haut en bas, gauche puis droite.
-// data = zone du bord droit de l'image (w × h). La taille d'une case est mesurée sur l'image (capture réduite ou agrandie).
-function liveDecodeV(data, w, h) {
-  const px = (x, y) => { const i = (y * w + x) * 4; return [data[i], data[i + 1], data[i + 2]]; };
-  const k = (x, y) => liveKind(px(x, y));
-  const nbits = LIVE_NBITS(), total = 4 + nbits + 1, rows = Math.ceil(total / 2);
-  const tried = new Set();
-  for (let x = w - 1; x >= 0; x--) {
-    for (let y = 0; y < Math.min(h, 140); y++) {
-      if (k(x, y) !== "M" || (y > 0 && k(x, y - 1) === "M")) continue;
-      // suite verticale magenta → cyan → jaune → magenta (petits trous tolérés : bavure du flux vidéo)
-      const seq = [];
-      let yy = y, last = null, gap = 0;
-      while (yy < h && seq.length < 4 && gap < 8) {
-        const c = k(x, yy);
-        if (c && c !== last) { seq.push([c, yy]); last = c; gap = 0; } else if (!c) gap++; else gap = 0;
-        yy++;
-      }
-      if (seq.map((s) => s[0]).join("") !== "MCYM") continue;
-      // colonne de gauche de la bande (série magenta horizontale)
-      let xl = x, xr = x;
-      while (xl > 0 && k(xl - 1, y) === "M") xl--;
-      while (xr < w - 1 && k(xr + 1, y) === "M") xr++;
-      const key = `${xl}:${y}`;
-      if (tried.has(key)) continue;
-      tried.add(key);
-      const est = (seq[3][1] - y) / 3;
-      if (est < 1 || est > 14) continue;
-      // hauteur exacte d'une case : on essaie autour de l'estimation, la somme de contrôle tranche
-      for (let f = 0; f <= 16; f++) {
-        const bh = est * (1 + (f % 2 ? 1 : -1) * Math.ceil(f / 2) * 0.02);
-        for (const y0 of [y, y - bh * 0.25, y + bh * 0.25]) {
-          for (const bw of [xr - xl + 1, bh]) {
-            const bits = [];
-            for (let i = 4; i < 4 + nbits; i++) {
-              const col = Math.floor(i / rows), row = i % rows;
-              const sx = Math.min(w - 1, Math.max(0, Math.round(xl + (col + 0.5) * bw))), sy = Math.round(y0 + (row + 0.5) * bh);
-              if (sy >= h || sy < 0) { bits.length = 0; break; }
-              const [r, g, b] = px(sx, sy);
-              bits.push((r + g + b) / 3 > 127 ? 1 : 0);
-            }
-            if (bits.length !== nbits) continue;
-            const st = liveParse(bits);
-            if (st) return st;
-          }
-        }
-      }
-    }
-  }
-  return null;
-}
-
-// Ancienne bande horizontale en haut à gauche (addon d'avant) : gardée en secours
-function liveDecode(data, w, h) {
-  const px = (x, y) => { const i = (y * w + x) * 4; return [data[i], data[i + 1], data[i + 2]]; };
-  const kind = liveKind;
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < Math.min(w, 200); x++) {
-      if (kind(px(x, y)) !== "M") continue;
-      let run = 0;
-      while (x + run < w && kind(px(x + run, y)) === "M") run++;
-      if (run < 1 || run > 12) continue;
-      let x2 = x + run;
-      while (x2 < w && kind(px(x2, y)) !== "M") x2++;
-      if (x2 >= w) continue;
-      let bw = (x2 - x) / 3;
-      if (bw < 1 || bw > 12) continue;
-      const at = (k) => kind(px(Math.min(w - 1, Math.round(x + (k + 0.5) * bw)), y));
-      if (at(1) !== "C" || at(2) !== "Y") continue;
-      const nbits = LIVE_NBITS();
-      const guess = Math.round(x + (4 + nbits) * bw);
-      const span = Math.ceil((4 + nbits) * bw * 0.1) + 3;
-      for (let e = Math.max(x + 1, guess - span); e < Math.min(w, guess + span); e++) {
-        if (kind(px(e, y)) === "Y" && kind(px(e - 1, y)) !== "Y") { bw = (e - x) / (4 + nbits); break; }
-      }
-      const bits = [];
-      for (let i = 0; i < nbits; i++) {
-        const sx = Math.round(x + (4 + i + 0.5) * bw);
-        if (sx >= w) return null;
-        const [r, g, b] = px(sx, y);
-        bits.push((r + g + b) / 3 > 127 ? 1 : 0);
-      }
-      const st = liveParse(bits);
-      if (st) return st;
-    }
-  }
-  return null;
-}
 
 async function liveStart() {
   clearTimeout(LIVE.timer);
@@ -2636,7 +2514,7 @@ async function liveStart() {
     const src = await G.live.source();
     if (!src) throw new Error("jeu non lancé");
     const stream = await navigator.mediaDevices.getUserMedia({ audio: false,
-      video: { mandatory: { chromeMediaSource: "desktop", chromeMediaSourceId: src.id, maxFrameRate: 4 } } });
+      video: { mandatory: { chromeMediaSource: "desktop", chromeMediaSourceId: src.id, maxFrameRate: 10 } } });
     const v = document.createElement("video");
     v.muted = true; v.srcObject = stream;
     await v.play();
@@ -2644,7 +2522,8 @@ async function liveStart() {
     LIVE.canvas = document.createElement("canvas");
     LIVE.cap = typeof ImageCapture === "function" ? new ImageCapture(stream.getVideoTracks()[0]) : null;
     stream.getVideoTracks()[0].addEventListener("ended", () => liveStop(true)); // jeu fermé
-    LIVE.timer = setInterval(liveTick, 250);
+    LIVE.geo = await call("liveGeo").catch(() => null); // position et format choisis dans le menu de l'addon
+    LIVE.timer = setInterval(liveTick, 100);
   } catch {
     LIVE.timer = setTimeout(liveStart, 15000); // on réessaie : le jeu sera peut-être lancé
   }
@@ -2670,11 +2549,25 @@ async function liveTick() {
     const fw = frame ? frame.width : LIVE.video?.videoWidth, fh = frame ? frame.height : LIVE.video?.videoHeight;
     if (!src || !fw) return;
     const c = LIVE.canvas, g = c.getContext("2d", { willReadFrequently: true });
-    // 1) colonne au bord droit (addon actuel) ; 2) ancienne bande en haut à gauche
-    let cw = Math.min(fw, 96), ch = Math.min(fh, 1100);
-    c.width = cw; c.height = ch;
-    g.drawImage(src, fw - cw, 0, cw, ch, 0, 0, cw, ch);
-    let st = liveDecodeV(g.getImageData(0, 0, cw, ch).data, cw, ch);
+    // 1) là où l'addon a posé la colonne (menu, connu après le /reload) ; 2) bord droit (par défaut) ; 3) ancienne bande en haut à gauche
+    let st = null, cw, ch;
+    const geo = LIVE.geo;
+    if (geo?.screenW && geo?.screenH && geo.left != null && geo.top != null && !(geo.left >= geo.screenW - geo.w - 2 && geo.top >= geo.screenH - 2)) {
+      const kx = fw / geo.screenW, ky = fh / geo.screenH;
+      const x0 = Math.max(0, Math.floor((geo.left - 24) * kx)), y0 = Math.max(0, Math.floor((geo.screenH - geo.top - 16) * ky));
+      cw = Math.min(fw - x0, Math.ceil((geo.w + 48) * kx) + 8); ch = Math.min(fh - y0, Math.ceil((geo.h + 40) * ky) + 8);
+      if (cw > 0 && ch > 0) {
+        c.width = cw; c.height = ch;
+        g.drawImage(src, x0, y0, cw, ch, 0, 0, cw, ch);
+        st = liveDecodeV(g.getImageData(0, 0, cw, ch).data, cw, ch);
+      }
+    }
+    if (!st) {
+      cw = Math.min(fw, 96); ch = Math.min(fh, 1100);
+      c.width = cw; c.height = ch;
+      g.drawImage(src, fw - cw, 0, cw, ch, 0, 0, cw, ch);
+      st = liveDecodeV(g.getImageData(0, 0, cw, ch).data, cw, ch);
+    }
     if (!st) {
       cw = Math.min(fw, 1800); ch = Math.min(fh, 60);
       c.width = cw; c.height = ch;
@@ -2695,12 +2588,53 @@ function liveApply(st) {
   LIVE.at = Date.now();
   // page de détails reçue : gardée avec son heure (perso 1, quête suivie 2, cible 3)
   LIVE.pages ||= {};
-  if (st.page === 4 && st.pageVals) liveMessage(st.pageVals);
+  if (st.records) liveRecords(st);
+  else if (st.page === 4 && st.pageVals) liveMessage(st.pageVals);
   else if (st.pageVals && Object.keys(st.pageVals).length) LIVE.pages[st.page] = { ...st.pageVals, at: LIVE.at };
   if (moved && state.view === "map" || moved && chatMapOpen) mapRedraw();
   if (Date.now() - liveSent > 2000) { liveSent = Date.now(); G.live.state({ ...LIVE.state, pageVals: undefined, pages: LIVE.pages, at: LIVE.at }).catch(() => {}); }
   liveStatus();
 }
+// Sacs et quêtes en direct (format grand) : enregistrements appliqués à une copie locale, puis envoyés au moteur (toutes les 2 s au plus)
+// Les sacs ne partent qu'après un premier envoi complet ; les quêtes disparues ne sont retirées qu'après un envoi complet sans image perdue.
+LIVE.inv = { bags: {}, quests: new Map(), removed: new Set(), pass: {}, bagsReady: false, questsAll: false, lastSeq: null, dirty: false, timer: null };
+function liveRecords(st) {
+  const I = LIVE.inv;
+  if (I.lastSeq !== null && st.seq === I.lastSeq) return; // même image lue deux fois
+  const gap = I.lastSeq !== null && (st.seq - I.lastSeq + 256) % 256 > 1;
+  I.lastSeq = st.seq;
+  if (gap) for (const p of Object.values(I.pass)) p.clean = false; // une image perdue pendant l'envoi complet : pas de nettoyage
+  for (const r of st.records) {
+    if (r.type === 1) { const b = (I.bags[r.bag] ||= { size: null, slots: {} }); if (r.item) b.slots[r.slot] = [r.item, r.count]; else delete b.slots[r.slot]; I.pass[0]?.seen.add(`${r.bag}:${r.slot}`); }
+    else if (r.type === 2) { const b = (I.bags[r.bag] ||= { size: null, slots: {} }); b.size = r.size; for (const k of Object.keys(b.slots)) if (Number(k) > r.size) delete b.slots[k]; }
+    else if (r.type === 3) { I.quests.set(r.quest, { id: r.quest, done: r.done, obj: r.obj }); I.removed.delete(r.quest); I.pass[1]?.seen.add(r.quest); }
+    else if (r.type === 4) { I.quests.delete(r.quest); I.removed.add(r.quest); }
+    else if (r.type === 5) I.pass[r.what] = { gen: r.gen, seen: new Set(), clean: true };
+    else if (r.type === 6) {
+      const p = I.pass[r.what];
+      if (p && p.gen === r.gen) {
+        if (r.what === 0) I.bagsReady = true;
+        if (r.what === 1 && r.prune && p.clean) { for (const id of [...I.quests.keys()]) if (!p.seen.has(id)) I.quests.delete(id); I.questsAll = true; }
+        else if (r.what === 1) I.questsAll = false;
+      }
+      delete I.pass[r.what];
+    }
+    I.dirty = true;
+  }
+  if (I.dirty && !I.timer) I.timer = setTimeout(liveOverlaySend, 2000);
+}
+async function liveOverlaySend() {
+  const I = LIVE.inv, L = LIVE.state;
+  I.timer = null;
+  if (!I.dirty || !state.key || !L) return;
+  I.dirty = false;
+  const r = await call("liveOverlay", { key: state.key, level: L.level, classFile: L.classFile,
+    bags: I.bagsReady ? I.bags : null, quests: [...I.quests.values()], questsAll: I.questsAll, removed: [...I.removed] }).catch(() => null);
+  I.removed.clear();
+  if (r?.changed) { await loadChar?.(); }
+}
+window.__liveRecords = liveRecords; // diagnostic (tests)
+
 // Question tapée en jeu (/bt) : morceaux rassemblés, puis posée au Conseiller (une seule fois par numéro)
 window.__liveMessage = (v) => liveMessage(v); // diagnostic (tests)
 function liveMessage(v) {

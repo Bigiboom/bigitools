@@ -28,6 +28,7 @@ import * as ACC from "./account.js";
 import * as QR from "./questrewards.js";
 import * as NEEDS from "./needs.js";
 import * as TIPS from "./itemtips.js";
+import * as LIVEO from "./liveoverlay.js";
 import * as RES from "./resume.js";
 import * as DM from "./dungeonmode.js";
 import * as GOAL from "./goal.js";
@@ -145,6 +146,9 @@ const METHODS = {
   inventoryView: ({ key, where }) => INV.inventoryView(key, where),
   itemMarket: ({ id, key }) => INV.itemMarket(id, key),
   tsmStatus: () => PR.tsmStatus(),
+  // bande de pixels : où la lire (menu de l'addon), et sacs / quêtes reçus en direct
+  liveGeo: () => { try { return JSON.parse(fs.readFileSync(path.join(DATA_DIR, "live-geo.json"), "utf8")); } catch { return null; } },
+  liveOverlay: (p) => LIVEO.liveOverlay(p),
   marketOpps: ({ key, kind }) => MK.opportunities({ key, kind }),
   marketCrafts: ({ key, mode }) => MK.crafts({ key, mode }),
   stockToSell: () => MK.stockToSell(),

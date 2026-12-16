@@ -970,6 +970,8 @@ end
 
 SLASH_BIGITOOLS1 = "/bigitools"
 SlashCmdList.BIGITOOLS = function(msg)
+    -- sans rien derrière : le menu de réglages ; « /bigitools etat » : l'état de la collecte
+    if strtrim(msg or "") == "" then if BigiToolsOptions then BigiToolsOptions.Open() end return end
     if not me then return end
     if msg and msg:lower():find("addon") then ShowReminder(true) return end
     if msg and msg:lower():find("direct") then if BigiToolsLive then BigiToolsLive.Toggle() end return end

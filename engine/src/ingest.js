@@ -7,7 +7,7 @@ import crypto from "node:crypto";
 import { parseSavedVariables, LuaReader, asList } from "./lua.js";
 import { decodeCBOR } from "./cbor.js";
 import { openPlayerDB, tx } from "./db.js";
-import { savedVariablesDirs } from "./paths.js";
+import { savedVariablesDirs, DATA_DIR } from "./paths.js";
 
 // JSON à clés triées : même contenu => même empreinte, quel que soit l'ordre Lua
 export function stableStringify(v) {
@@ -58,6 +58,8 @@ function ingestBigiTools(db, file) {
   // quêtes de donjon de l'addon Dungeon Journal, copiées en jeu par l'addon BigiTools
   let journal = false;
   try { journal = saveFromGame(g.journal); } catch {}
+  // position et format de la bande de pixels (menu de l'addon) : l'app sait où la lire après le /reload
+  if (g.liveGeo && typeof g.liveGeo === "object") { try { fs.writeFileSync(path.join(DATA_DIR, "live-geo.json"), JSON.stringify({ ...g.liveGeo, readAt: Date.now() })); } catch {} }
   const lastHash = db.prepare("SELECT hash FROM section_history WHERE char_key = ? AND section = ? ORDER BY t DESC LIMIT 1");
   const insHist = db.prepare("INSERT OR IGNORE INTO section_history VALUES (?, ?, ?, ?, ?)");
   const insEv = db.prepare("INSERT OR IGNORE INTO char_event VALUES (?, ?, ?, ?)");

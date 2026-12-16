@@ -1,0 +1,80 @@
+// Sacs et quêtes reçus en direct (bande de pixels, format grand de l'addon) appliqués au perso, sans attendre le /reload.
+// Le direct ne transporte que l'essentiel (objet, quantité ; quête, terminée, objectifs faits/requis) : on garde tout le reste
+// du dernier relevé de l'addon (liens d'objets, textes des objectifs, titres, banque, courrier…). Le prochain /reload remplace
+// tout par le relevé complet. La colonne « updated » n'est pas touchée : le relevé suivant de l'addon passe toujours.
+import { dbs, questInfo, resolveChar } from "./knowledge.js";
+import { invalidateHoldings } from "./inventory.js";
+
+const jparse = (s) => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
+
+// payload : { key, level, classFile,
+//   bags: { "<sac>": { size, slots: { "<case>": [objet, quantité] } } } (sacs complets, envoyés après un envoi complet), ou null
+//   quests: [{ id, done, obj: [[fait, requis], …] }], questsAll : true si la liste est complète (aucun titre replié), removed: [id] }
+export function liveOverlay(p = {}) {
+  const key = resolveChar(p.key);
+  const { P } = dbs();
+  const row = key && P.prepare("SELECT data FROM character WHERE key = ?").get(key);
+  if (!row) return { error: "Perso introuvable." };
+  const d = jparse(row.data) || {};
+  // garde-fou : le direct vient-il bien de ce perso ? (même classe, niveau à un près)
+  if ((p.classFile && d.classFile && p.classFile !== d.classFile) || (p.level && d.level && Math.abs(p.level - d.level) > 1)) return { skipped: "autre perso" };
+  const now = Math.floor(Date.now() / 1000);
+  d.ts ||= {};
+  let changed = false;
+
+  if (p.bags && typeof p.bags === "object") {
+    d.bags ||= {};
+    for (const [b, info] of Object.entries(p.bags)) {
+      const old = d.bags[b] || {};
+      const oldBySlot = new Map((Array.isArray(old.items) ? old.items : Object.values(old.items || {})).map((it) => [Number(it.slot), it]));
+      const items = [];
+      for (const [slot, v] of Object.entries(info.slots || {})) {
+        const [id, count] = Array.isArray(v) ? v : [];
+        if (!id) continue;
+        const o = oldBySlot.get(Number(slot));
+        items.push(o && Number(o.id) === id ? { ...o, count } : { id, count, slot: Number(slot) }); // même objet : on garde son lien
+      }
+      items.sort((a, b) => a.slot - b.slot);
+      const next = { ...old, size: info.size ?? old.size, items };
+      if (JSON.stringify(next) !== JSON.stringify(old)) { d.bags[b] = next; changed = true; }
+    }
+    d.ts.bags = now; d.ts.liveBags = now;
+  }
+
+  if (Array.isArray(p.quests)) {
+    const list = Array.isArray(d.quests) ? d.quests.map((q) => ({ ...q })) : [];
+    const byId = new Map(list.map((q) => [Number(q.id), q]));
+    const before = JSON.stringify(list);
+    for (const q of p.quests) {
+      const obj = Array.isArray(q.obj) ? q.obj : [];
+      const e = byId.get(Number(q.id));
+      if (e) {
+        e.complete = !!q.done;
+        const objs = Array.isArray(e.objectives) ? e.objectives.map((o) => ({ ...o })) : [];
+        obj.forEach(([have, need], i) => {
+          const o = objs[i] || (objs[i] = { text: "" });
+          o.have = have; o.need = need; o.done = need > 0 ? have >= need : !!q.done;
+          if (typeof o.text === "string" && /\d+\s*\/\s*\d+\s*$/.test(o.text)) o.text = o.text.replace(/\d+\s*\/\s*\d+\s*$/, `${have}/${need}`);
+          else if (!o.text) o.text = `${have}/${need}`;
+        });
+        e.objectives = objs;
+      } else {
+        const info = questInfo(Number(q.id));
+        const nq = { id: Number(q.id), title: info?.name || `Quête ${q.id}`, level: info?.level ?? null, header: info?.zone || null, complete: !!q.done, live: true,
+          objectives: obj.map(([have, need]) => ({ have, need, done: need > 0 ? have >= need : !!q.done, text: `${have}/${need}` })) };
+        list.push(nq);
+        byId.set(nq.id, nq);
+      }
+    }
+    let kept = list;
+    if (p.questsAll) { const ids = new Set(p.quests.map((q) => Number(q.id))); kept = list.filter((q) => ids.has(Number(q.id))); }
+    else if (Array.isArray(p.removed) && p.removed.length) { const gone = new Set(p.removed.map(Number)); kept = list.filter((q) => !gone.has(Number(q.id))); }
+    if (JSON.stringify(kept) !== before) { d.quests = kept; changed = true; }
+    d.ts.quests = now; d.ts.liveQuests = now;
+  }
+
+  if (!changed) return { ok: true, changed: false };
+  P.prepare("UPDATE character SET data = ? WHERE key = ?").run(JSON.stringify(d), key);
+  invalidateHoldings();
+  return { ok: true, changed: true };
+}

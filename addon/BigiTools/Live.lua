@@ -1,21 +1,30 @@
 -- BigiTools : liaison en direct avec l'app.
--- Une colonne de 8 pixels de large (2 colonnes de cases de 4 px), collée au bord droit de l'écran, depuis le haut,
--- mise à jour 4 fois par seconde : un marqueur de couleur (magenta, cyan, jaune, magenta) puis des cases noires ou
--- blanches (les bits), lus de haut en bas dans la colonne de gauche, puis dans celle de droite. Toujours au premier plan
--- (sinon l'app ne peut pas la lire) ; elle descend d'environ 410 px, loin des fenêtres du bas (Recount…). L'app la lit en capture
--- d'écran, sur le PC, sans IA. Aucune action n'est envoyée au jeu. /bigitools direct pour la couper ou la remettre.
+-- Une colonne de cases de 4 px (2 colonnes de large), par défaut collée en haut du bord droit de l'écran, déplaçable depuis
+-- le menu de l'addon. Elle commence par un marqueur de couleur (magenta, cyan, jaune, magenta) puis porte des bits, lus de
+-- haut en bas dans la colonne de gauche, puis dans celle de droite. L'app la lit en capture d'écran, sur le PC, sans IA.
+-- Aucune action n'est envoyée au jeu.
 --
--- Chaque image : en-tête + état de base (toujours) + une « page » de détails, à tour de rôle (1, 2, 3).
---   version 4 (=3) | page 4
+-- Deux formats, choisis dans le menu (appliqués au /reload) :
+--   petit (v3) : 1 bit par case (noir ou blanc). Page de 88 bits, compteur 4, somme de contrôle 8.
+--   grand (v4) : 3 bits par case (rouge, vert, bleu allumés ou non), même largeur. Page de 480 bits, compteur 8,
+--                somme de contrôle 16, et une page 5 en plus : les cases de sac et les quêtes qui changent, en direct.
+--
+-- Chaque image : en-tête + état de base (toujours) + une « page » à tour de rôle.
+--   en-tête : version 4 | page 4
 --   base : uiMapID 16 (dans une instance : 60 000 + identifiant de l'instance) | x 10 (‰) | y 10 (‰) | orientation 6 (63 = inconnue) | niveau 7 | classe 4 | vie % 7 | mana % 7
 --          combat 1 | mort 1 | monture 1 | en vol 1 | quête suivie 20 | quête terminée 1
---   page (88 bits) :
+--   pages :
 --     1 perso : or en pièces de cuivre 32 | XP ‰ 10 | repos % du niveau 8 | places libres 8 | places totales 8 | durabilité mini % 7
 --     2 quête suivie : ID 20 | nb d'objectifs 3 | 4 × (fait 8, requis 8)
 --     3 cible : ID du PNJ 24 | niveau 7 (0 aucune, 127 = ??) | type 3 | vie % 7 | réaction 2 | joueur 1
 --     4 message (question tapée avec /bt) : numéro 6 | morceau 5 (0..) | nombre de morceaux 5 | 9 octets de texte UTF-8
---       chaque morceau passe deux fois ; pendant l'envoi, la page 4 remplace les autres (≈ 0,5 s par morceau)
---   compteur 4 | somme de contrôle 8 (somme de tous les champs % 256)
+--       chaque morceau passe deux fois ; pendant l'envoi, la page 4 remplace les autres
+--     5 (grand seulement) enregistrements, chacun : type 3 puis ses champs ; type 0 = fin
+--       1 case de sac : sac 4, case 6, objet 20 (0 = vide), quantité 10      2 taille d'un sac : sac 4, places 6
+--       3 quête : ID 20, terminée 1, nb d'objectifs 3, puis (fait 8, requis 8) par objectif
+--       4 quête retirée : ID 20      5 début d'envoi complet : quoi 1 (0 sacs, 1 quêtes), génération 4
+--       6 fin d'envoi complet : quoi 1, génération 4, nettoyage permis 1 (0 si des quêtes sont cachées sous un titre replié)
+--   compteur | somme de contrôle (somme de tous les champs, modulo 2^bits)
 -- Valeurs illisibles (« secrètes ») : 127, 1023… = inconnu.
 
 local issecret = (type(issecretvalue) == "function") and issecretvalue or function() return false end
@@ -27,36 +36,69 @@ local function R(fn, ...)
     return unpack(res, 2, table.maxn(res))
 end
 local function NS(name) local t = _G[name] return type(t) == "table" and t or nil end
+local function F(t, k) if type(t) ~= "table" then return nil end local v = t[k] if issecret(v) then return nil end return v end
 
-local VERSION, PX, PAYLOAD = 3, 4, 88 -- une case = 4 × 4 pixels physiques (lisible même si la capture est réduite à 60 %)
+local PX = 4 -- une case = 4 × 4 pixels physiques (lisible même si la capture est réduite à 60 %)
+local FORMATS = {
+    petit = { version = 3, payload = 88, seq = 4, check = 8, bpc = 1 },
+    grand = { version = 4, payload = 480, seq = 8, check = 16, bpc = 3 },
+}
 local CORE = { 16, 10, 10, 6, 7, 4, 7, 7, 1, 1, 1, 1, 20, 1 }
-local NBITS = 4 + 4 + PAYLOAD + 4 + 8
-for _, n in ipairs(CORE) do NBITS = NBITS + n end
+local MARK = { { 1, 0, 1 }, { 0, 1, 1 }, { 1, 1, 0 }, { 1, 0, 1 } }
 
 local strip = CreateFrame("Frame", "BigiToolsLiveStrip", UIParent)
 strip:SetFrameStrata("TOOLTIP")
 strip:SetFrameLevel(9999)
 strip:SetIgnoreParentScale(true)
-strip:SetPoint("TOPRIGHT", UIParent, "TOPRIGHT", 0, 0)
+strip:Hide()
 
-local ROWS = math.ceil((4 + NBITS + 1) / 2) -- cases par colonne
-local cells = {}
-local MARK = { { 1, 0, 1 }, { 0, 1, 1 }, { 1, 1, 0 }, { 1, 0, 1 } }
-for i = 1, #MARK + NBITS + 1 do
-    local t = strip:CreateTexture(nil, "OVERLAY")
-    t:SetSize(PX, PX)
-    local col, row = math.floor((i - 1) / ROWS), (i - 1) % ROWS
-    t:SetPoint("TOPLEFT", strip, "TOPLEFT", col * PX, -row * PX)
-    local c = MARK[i] or (i == #MARK + NBITS + 1 and { 1, 1, 0 }) -- marqueur de fin jaune
-    if c then t:SetColorTexture(c[1], c[2], c[3], 1) end
-    cells[i] = t
-end
-strip:SetSize(2 * PX, ROWS * PX)
+local FMT, NBITS, ROWS, cells = nil, 0, 0, {}
 
 -- 1 unité = 1 pixel physique, quelle que soit l'échelle de l'interface
 local function Rescale()
     local _, h = GetPhysicalScreenSize()
     if h and h > 0 then strip:SetScale(768 / h) end
+end
+
+-- Emplacement : en haut à droite par défaut, sinon celui choisi dans le menu (coin haut gauche, en pixels depuis le bas gauche)
+local function Place()
+    strip:ClearAllPoints()
+    local p = BigiToolsDB and BigiToolsDB.livePos
+    if type(p) == "table" and tonumber(p.left) and tonumber(p.top) then
+        strip:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", p.left, p.top)
+    else
+        strip:SetPoint("TOPRIGHT", UIParent, "TOPRIGHT", 0, 0)
+    end
+end
+
+-- Position et format, gardés dans les données de l'addon : l'app les lit après le /reload pour savoir où regarder
+local function SaveGeo()
+    if not BigiToolsDB or not FMT then return end
+    local sw, sh = GetPhysicalScreenSize()
+    BigiToolsDB.liveGeo = { left = strip:GetLeft(), top = strip:GetTop(), w = strip:GetWidth(), h = strip:GetHeight(),
+        screenW = sw, screenH = sh, format = (FMT.version >= 4) and "grand" or "petit", version = FMT.version, t = time() } -- format affiché (pas celui demandé pour le prochain /reload)
+end
+
+-- Construit les cases pour le format choisi (une seule fois par session : changer de format demande un /reload)
+local function Build()
+    if FMT then return end
+    FMT = FORMATS[(BigiToolsDB and BigiToolsDB.liveFormat) or "petit"] or FORMATS.petit
+    NBITS = 4 + 4 + FMT.payload + FMT.seq + FMT.check
+    for _, n in ipairs(CORE) do NBITS = NBITS + n end
+    local dataCells = math.ceil(NBITS / FMT.bpc)
+    ROWS = math.ceil((#MARK + dataCells + 1) / 2) -- cases par colonne
+    for i = 1, #MARK + dataCells + 1 do
+        local t = strip:CreateTexture(nil, "OVERLAY")
+        t:SetSize(PX, PX)
+        local col, row = math.floor((i - 1) / ROWS), (i - 1) % ROWS
+        t:SetPoint("TOPLEFT", strip, "TOPLEFT", col * PX, -row * PX)
+        local c = MARK[i] or (i == #MARK + dataCells + 1 and { 1, 1, 0 }) -- marqueur de fin jaune
+        t:SetColorTexture(c and c[1] or 0, c and c[2] or 0, c and c[3] or 0, 1)
+        cells[i] = t
+    end
+    strip:SetSize(2 * PX, ROWS * PX)
+    Rescale()
+    Place()
 end
 
 local function TrackedQuest()
@@ -98,7 +140,6 @@ local function PagePerso(put)
         if cur and max and max > 0 then worst = math.min(worst, math.floor(cur / max * 100)) end
     end
     put(worst, 7)
-    return 32 + 10 + 8 + 8 + 8 + 7
 end
 
 local function PageQuete(put)
@@ -121,7 +162,6 @@ local function PageQuete(put)
         put(have, 8)
         put(need, 8)
     end
-    return 20 + 3 + 64
 end
 
 local CLASSIF = { normal = 0, elite = 1, rare = 2, rareelite = 3, worldboss = 4, trivial = 5, minus = 6 }
@@ -137,11 +177,10 @@ local function PageCible(put)
     local re = exists and R(UnitReaction, "player", "target") or nil
     put(not re and 3 or re < 4 and 0 or re == 4 and 1 or 2, 2)
     put(exists and R(UnitIsPlayer, "target") and 1 or 0, 1)
-    return 24 + 7 + 3 + 7 + 2 + 1
 end
 local PAGES = { PagePerso, PageQuete, PageCible }
 
--- Message en cours d'envoi : { id, bytes, parts, order = liste des morceaux à envoyer, pos }
+-- Message en cours d'envoi (/bt) : { id, bytes, parts, order = liste des morceaux à envoyer, pos }
 local MSG_MAX, msgId, msg = 279, 0, nil -- 31 morceaux de 9 octets au plus
 local function PageMessage(put)
     local part = msg.order[msg.pos]
@@ -151,11 +190,102 @@ local function PageMessage(put)
     for k = 1, 9 do put(msg.bytes[part * 9 + k] or 0, 8) end
     msg.pos = msg.pos + 1
     if msg.pos > #msg.order then msg = nil end
-    return 6 + 5 + 5 + 72
+end
+
+-- Flux des sacs et des quêtes (format grand) -------------------------------
+-- Chaque enregistrement : liste de { valeur, bits }. On n'envoie que ce qui change ; tout est renvoyé une fois par minute.
+local queue, qpos = {}, 1
+local lastSlot, lastSize, lastQuest = {}, {}, {}
+local gen, lastFull = 0, -1000
+local function Push(rec) if #queue - qpos < 2000 then queue[#queue + 1] = rec end end
+local function RecBits(rec) local n = 0 for _, f in ipairs(rec) do n = n + f[2] end return n end
+local REAGENT_BAG = (Enum and Enum.BagIndex and Enum.BagIndex.ReagentBag) or ((NUM_BAG_SLOTS or 4) + 1)
+
+local function ScanBags(full)
+    local CC = NS("C_Container")
+    if not CC then return end
+    if full then Push({ { 5, 3 }, { 0, 1 }, { gen, 4 } }) end
+    for _, bag in ipairs({ 0, 1, 2, 3, 4, REAGENT_BAG }) do
+        local n = R(CC.GetContainerNumSlots, bag) or 0
+        if bag >= 0 and bag < 15 then
+            if full or lastSize[bag] ~= n then lastSize[bag] = n Push({ { 2, 3 }, { bag, 4 }, { math.min(n, 63), 6 } }) end
+            for slot = 1, math.min(n, 63) do
+                local info = R(CC.GetContainerItemInfo, bag, slot)
+                local id, count = tonumber(F(info, "itemID")) or 0, tonumber(F(info, "stackCount")) or 0
+                if id == 0 then count = 0 end
+                local key, val = bag * 100 + slot, id * 1024 + math.min(count, 1023)
+                if full or lastSlot[key] ~= val then
+                    lastSlot[key] = val
+                    Push({ { 1, 3 }, { bag, 4 }, { slot, 6 }, { id, 20 }, { math.min(count, 1023), 10 } })
+                end
+            end
+        end
+    end
+    if full then Push({ { 6, 3 }, { 0, 1 }, { gen, 4 }, { 1, 1 } }) end
+end
+
+local function ScanQuests(full)
+    local QL = NS("C_QuestLog")
+    local n = QL and R(QL.GetNumQuestLogEntries)
+    if not n then return end
+    local seen, hidden = {}, false
+    if full then Push({ { 5, 3 }, { 1, 1 }, { gen, 4 } }) end
+    for i = 1, n do
+        local info = R(QL.GetInfo, i)
+        if info then
+            if F(info, "isHeader") then
+                if F(info, "isCollapsed") then hidden = true end
+            elseif not F(info, "isHidden") then
+                local qid = tonumber(F(info, "questID"))
+                if qid and qid > 0 then
+                    seen[qid] = true
+                    local done = R(QL.IsComplete, qid) and 1 or 0
+                    local objs = R(QL.GetQuestObjectives, qid)
+                    local list, sig = {}, tostring(done)
+                    if type(objs) == "table" then
+                        for _, o in ipairs(objs) do
+                            if #list == 7 then break end
+                            local have, need = tonumber(F(o, "numFulfilled")) or 0, tonumber(F(o, "numRequired")) or 0
+                            if F(o, "finished") and need == 0 then have, need = 1, 1 end
+                            list[#list + 1] = { math.min(have, 255), math.min(need, 255) }
+                            sig = sig .. "," .. list[#list][1] .. "/" .. list[#list][2]
+                        end
+                    end
+                    if full or lastQuest[qid] ~= sig then
+                        lastQuest[qid] = sig
+                        local rec = { { 3, 3 }, { qid, 20 }, { done, 1 }, { #list, 3 } }
+                        for _, o in ipairs(list) do rec[#rec + 1] = { o[1], 8 } rec[#rec + 1] = { o[2], 8 } end
+                        Push(rec)
+                    end
+                end
+            end
+        end
+    end
+    -- quêtes disparues du journal (rendues ou abandonnées), sauf si un titre est replié : on ne voit pas tout
+    if not hidden then
+        for qid in pairs(lastQuest) do
+            if not seen[qid] then lastQuest[qid] = nil Push({ { 4, 3 }, { qid, 20 } }) end
+        end
+    end
+    if full then Push({ { 6, 3 }, { 1, 1 }, { gen, 4 }, { hidden and 0 or 1, 1 } }) end
+end
+
+local function PageRecords(put)
+    local used = 0
+    while queue[qpos] do
+        local rec = queue[qpos]
+        local nb = RecBits(rec)
+        if used + nb + 3 > FMT.payload then break end -- garde la place du type 0 de fin
+        for _, f in ipairs(rec) do put(f[1], f[2]) end
+        used = used + nb
+        queue[qpos] = nil
+        qpos = qpos + 1
+    end
+    if not queue[qpos] then queue, qpos = {}, 1 end
 end
 
 -- Encodage ---------------------------------------------------------------
-local seq, page = 0, 0
+local seq, page, flip = 0, 0, false
 local function Encode()
     local fields = {}
     local function put(v, n)
@@ -164,10 +294,14 @@ local function Encode()
         if v < 0 then v = 0 elseif v > max then v = max end
         fields[#fields + 1] = { v, n }
     end
-    local sendMsg = msg ~= nil
-    if not sendMsg then page = page % #PAGES + 1 end
-    put(VERSION, 4)
-    put(sendMsg and 4 or page, 4)
+    -- page de l'image : message > flux (une image sur deux, pour garder la position fraîche) > rotation 1, 2, 3
+    local which, fn
+    flip = not flip
+    if msg then which, fn = 4, PageMessage
+    elseif FMT.version >= 4 and queue[qpos] and flip then which, fn = 5, PageRecords
+    else page = page % #PAGES + 1 which, fn = page, PAGES[page] end
+    put(FMT.version, 4)
+    put(which, 4)
     local M = NS("C_Map")
     local mapID = M and R(M.GetBestMapForUnit, "player") or 0
     local x, y
@@ -197,34 +331,51 @@ local function Encode()
     put(R(UnitOnTaxi, "player") and 1 or 0, 1)
     put(qid or 0, 20)
     put(done and 1 or 0, 1)
-    -- page de détails, complétée par des zéros jusqu'à PAYLOAD bits
-    local ok, used = pcall(sendMsg and PageMessage or PAGES[page], put)
-    used = ok and used or 0
-    if not ok then fields = { fields[1], fields[2], unpack(fields, 3, 16) } end
+    -- page, complétée par des zéros jusqu'à la taille de la charge
+    local head = #fields
+    local ok = pcall(fn, put)
+    if not ok then for i = #fields, head + 1, -1 do fields[i] = nil end end
     local filled = 0
-    for i = 17, #fields do filled = filled + fields[i][2] end
-    while filled < PAYLOAD do local n = math.min(16, PAYLOAD - filled) put(0, n) filled = filled + n end
-    seq = (seq + 1) % 16
-    put(seq, 4)
+    for i = head + 1, #fields do filled = filled + fields[i][2] end
+    while filled < FMT.payload do local n = math.min(16, FMT.payload - filled) put(0, n) filled = filled + n end
+    seq = (seq + 1) % (2 ^ FMT.seq)
+    put(seq, FMT.seq)
     local sum = 0
     for _, fv in ipairs(fields) do sum = sum + fv[1] end
-    put(sum % 256, 8)
-    local i = #MARK
+    put(sum % (2 ^ FMT.check), FMT.check)
+    -- bits -> cases : 1 bit par case (noir/blanc) ou 3 bits par case (rouge, vert, bleu)
+    local bits = {}
     for _, fv in ipairs(fields) do
         local v, n = fv[1], fv[2]
-        for b = n - 1, 0, -1 do
-            i = i + 1
-            local bit = math.floor(v / 2 ^ b) % 2
-            cells[i]:SetColorTexture(bit, bit, bit, 1)
-        end
+        for b = n - 1, 0, -1 do bits[#bits + 1] = math.floor(v / 2 ^ b) % 2 end
+    end
+    local c = #MARK
+    for k = 1, #bits, FMT.bpc do
+        c = c + 1
+        if FMT.bpc == 1 then cells[c]:SetColorTexture(bits[k], bits[k], bits[k], 1)
+        else cells[c]:SetColorTexture(bits[k] or 0, bits[k + 1] or 0, bits[k + 2] or 0, 1) end
     end
 end
 
-local elapsed = 0
+-- 5 images par seconde (l'app lit 10 fois par seconde : chaque image est vue au moins une fois)
+local elapsed, scanAt, bagsDirty, questsDirty = 0, 0, true, true
 strip:SetScript("OnUpdate", function(_, dt)
+    if not FMT then return end -- pas encore construite (avant la connexion du perso)
     elapsed = elapsed + dt
-    if elapsed < 0.25 then return end
+    if elapsed < 0.2 then return end
     elapsed = 0
+    if FMT.version >= 4 and not msg then
+        local now = GetTime()
+        if now - lastFull > 60 then -- envoi complet : une fois par minute
+            lastFull, gen = now, (gen + 1) % 16
+            pcall(ScanBags, true) pcall(ScanQuests, true)
+            bagsDirty, questsDirty = false, false
+        elseif now - scanAt > 0.5 then
+            scanAt = now
+            if bagsDirty then bagsDirty = false pcall(ScanBags, false) end
+            if questsDirty then questsDirty = false pcall(ScanQuests, false) end
+        end
+    end
     Encode()
 end)
 
@@ -232,17 +383,48 @@ local ev = CreateFrame("Frame")
 ev:RegisterEvent("PLAYER_LOGIN")
 ev:RegisterEvent("UI_SCALE_CHANGED")
 ev:RegisterEvent("DISPLAY_SIZE_CHANGED")
-ev:SetScript("OnEvent", function()
+ev:RegisterEvent("BAG_UPDATE_DELAYED")
+ev:RegisterEvent("QUEST_LOG_UPDATE")
+ev:RegisterEvent("UNIT_QUEST_LOG_CHANGED")
+ev:SetScript("OnEvent", function(_, event)
+    if event == "BAG_UPDATE_DELAYED" then bagsDirty = true return end
+    if event == "QUEST_LOG_UPDATE" or event == "UNIT_QUEST_LOG_CHANGED" then questsDirty = true return end
+    if event == "PLAYER_LOGIN" then Build() end
+    if not FMT then return end
     Rescale()
-    local db = BigiToolsDB or {}
-    strip:SetShown(db.live ~= false)
+    Place()
+    strip:SetShown((BigiToolsDB or {}).live ~= false)
+    SaveGeo()
 end)
 
--- /bigitools direct : couper ou remettre la bande
+-- Déplacement de la colonne (depuis le menu) : poignée bien visible, glisser-déposer, position gardée
+local handle = CreateFrame("Frame", nil, strip, "BackdropTemplate")
+handle:SetPoint("TOPLEFT", -6, 6)
+handle:SetPoint("BOTTOMRIGHT", 6, -6)
+handle:SetBackdrop({ edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 2 })
+handle:SetBackdropBorderColor(1, 0.82, 0, 1)
+handle:Hide()
+local handleText = handle:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+handleText:SetPoint("TOPRIGHT", handle, "TOPLEFT", -8, 0)
+handleText:SetJustifyH("RIGHT")
+handleText:SetText("Colonne BigiTools\nglisse-la avec la souris")
+strip:SetMovable(true)
+strip:SetClampedToScreen(true)
+strip:RegisterForDrag("LeftButton")
+strip:SetScript("OnDragStart", function(self) if handle:IsShown() then self:StartMoving() end end)
+strip:SetScript("OnDragStop", function(self)
+    self:StopMovingOrSizing()
+    BigiToolsDB = BigiToolsDB or {}
+    BigiToolsDB.livePos = { left = math.floor(self:GetLeft() + 0.5), top = math.floor(self:GetTop() + 0.5) }
+    Place()
+    SaveGeo()
+end)
+
+-- API pour le menu (Options.lua) et /bt (Guide.lua)
 BigiToolsLive = {
     -- envoie un texte à l'app par la bande (renvoie false si la bande est coupée)
     Send = function(text)
-        if not strip:IsShown() then return false end
+        if not FMT or not strip:IsShown() then return false end
         text = tostring(text or ""):sub(1, MSG_MAX)
         local bytes = { text:byte(1, -1) }
         local parts = math.max(1, math.ceil(#bytes / 9))
@@ -252,10 +434,24 @@ BigiToolsLive = {
         msg = { id = msgId, bytes = bytes, parts = parts, order = order, pos = 1 }
         return true, parts
     end,
-    Toggle = function()
+    Toggle = function(on)
         BigiToolsDB = BigiToolsDB or {}
-        BigiToolsDB.live = not (BigiToolsDB.live ~= false)
+        if on == nil then on = BigiToolsDB.live == false end
+        BigiToolsDB.live = on and true or false
         strip:SetShown(BigiToolsDB.live)
-        print(("|cff33ff99BigiTools|r liaison en direct %s"):format(BigiToolsDB.live and "|cff55ff55activée|r" or "|cffff5555coupée|r"))
+        return BigiToolsDB.live
     end,
+    -- mode déplacement : la colonne devient attrapable et entourée d'un cadre
+    SetMoving = function(on)
+        if not FMT then return end
+        strip:EnableMouse(on and true or false)
+        handle:SetShown(on and true or false)
+        if on then strip:Show() end
+    end,
+    ResetPosition = function()
+        if BigiToolsDB then BigiToolsDB.livePos = nil end
+        Place()
+        SaveGeo()
+    end,
+    Format = function() return FMT and ((FMT.version >= 4) and "grand" or "petit") or nil end,
 }
