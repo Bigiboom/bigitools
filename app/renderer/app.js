@@ -2219,6 +2219,36 @@ let mpT; $("#mp-q").addEventListener("input", () => { clearTimeout(mpT); mpT = s
 
 // ================================================================= addons
 let addonCheck = null;
+// ---- mises à jour de BigiTools (et de l'addon en jeu livré avec)
+let updBox = null;
+function showAppUpdate(u) {
+  if (!u) return;
+  if (!updBox) { updBox = document.createElement("div"); updBox.className = "frame toast confirm app-upd"; $("#toasts").appendChild(updBox); }
+  const notes = u.notes ? `<details class="small"><summary>Nouveautés</summary><div class="muted" style="white-space:pre-wrap;max-height:180px;overflow:auto">${esc(u.notes.replace(/<[^>]+>/g, ""))}</div></details>` : "";
+  updBox.innerHTML = u.state === "available" ? `<b>BigiTools ${esc(u.version)} est disponible</b>${notes}<div class="confirm-btns"><button class="btn small" data-ok>Télécharger</button><button class="btn small ghost" data-no>Plus tard</button></div>`
+    : u.state === "downloading" ? `<b>Mise à jour ${esc(u.version || "")}</b><div class="muted small">Téléchargement en cours${u.percent != null ? ` : ${u.percent} %` : "…"}</div>`
+    : u.state === "ready" ? `<b>BigiTools ${esc(u.version)} est prêt</b>${notes}<div class="confirm-btns"><button class="btn small" data-ok>Redémarrer et installer</button><button class="btn small ghost" data-no>À la fermeture</button></div>`
+    : `<b>Mise à jour ${esc(u.version || "")}</b><div class="muted small">Échec du téléchargement : nouvel essai dans quelques heures.</div><div class="confirm-btns"><button class="btn small ghost" data-no>OK</button></div>`;
+  updBox.querySelector("[data-no]")?.addEventListener("click", () => { updBox.remove(); updBox = null; });
+  updBox.querySelector("[data-ok]")?.addEventListener("click", async (e) => {
+    e.currentTarget.disabled = true;
+    if (u.state === "available") { G.openExternal(u.url); updBox.remove(); updBox = null; }
+    else if (u.state === "ready") await G.appUpdate.install();
+  });
+}
+window.__showAppUpdate = showAppUpdate; // diagnostic (tests)
+G.appUpdate?.on(showAppUpdate);
+G.appUpdate?.get().then(showAppUpdate).catch(() => {});
+// addon en jeu plus ancien que celui livré avec cette version : proposé une fois par lancement
+setTimeout(async () => {
+  const s = await G.setup.status().catch(() => null);
+  if (!s?.wowOk || !s.addon?.have || s.addon.ok) return;
+  toast(`<b>Addon BigiTools ${esc(s.addon.want)}</b> disponible (tu as la ${esc(s.addon.have)}). Clique pour l'installer, puis /reload en jeu.`, async () => {
+    const r = await G.setup.installAddon();
+    toast(r?.ok ? `<b>Addon ${esc(r.version)} installé</b><div class="muted small">En jeu : /reload</div>` : `<b>Échec</b> : ${esc(r?.error || "?")}`);
+  });
+}, 20000);
+
 function toast(html, onClick) {
   const el = document.createElement("div");
   el.className = "frame toast";
@@ -2980,7 +3010,7 @@ G.onService((m) => {
 const SETUP_STEPS = [
   { key: "wow", title: "Dossier du jeu", ok: (s) => s.wowOk, info: (s) => (s.wowOk ? esc(s.wowDir) : "Introuvable : choisis le dossier World of Warcraft (ou son sous-dossier _forever_)."),
     action: { label: "Choisir…", run: async () => { const r = await G.setup.chooseWow(); if (r?.error) toast(esc(r.error)); return r; } } },
-  { key: "node", title: "Node.js 22.13 ou plus", ok: (s) => s.nodeOk, info: (s) => (s.node ? `Version ${esc(s.node)}${s.nodeOk ? "" : " : trop ancienne"}` : "Absent : installe la version LTS depuis nodejs.org, puis relance BigiTools."),
+  { key: "node", hidden: true, title: "Node.js 22.13 ou plus", ok: (s) => s.nodeOk, info: (s) => (s.node ? `Version ${esc(s.node)}${s.nodeOk ? "" : " : trop ancienne"}` : "Absent : installe la version LTS depuis nodejs.org, puis relance BigiTools."),
     action: { label: "nodejs.org", run: () => G.setup.open("https://nodejs.org/") } },
   { key: "claude", title: "Claude Code (connecté à ton compte Claude)", ok: (s) => s.claudeOk, info: (s) => (s.claudeOk ? `Version ${esc(s.claude)}. Si le Conseiller ne répond pas : ouvre un terminal, tape <b>claude</b> et connecte-toi.` : "Absent : installe Claude Code, ouvre un terminal, tape <b>claude</b> et connecte-toi (abonnement Claude), puis relance BigiTools."),
     action: { label: "Installer Claude Code", run: () => G.setup.open("https://claude.com/claude-code") } },
@@ -3034,14 +3064,14 @@ async function renderSetup() {
   setupState.addonFolders = (inst || []).flatMap((a) => a.folders || []);
   setupState.tsm = tsm;
   const s = setupState;
-  $("#setup-steps").innerHTML = SETUP_STEPS.map((st) => {
+  $("#setup-steps").innerHTML = SETUP_STEPS.filter((st) => !st.hidden).map((st) => {
     const ok = st.ok(s), blocked = st.need && !st.need(s);
     return `<div class="setup-step ${ok ? "ok" : st.optional ? "opt" : "ko"}"><span class="setup-i">${ok ? "✓" : st.optional ? "○" : "!"}</span>
       <div class="grow"><b>${esc(st.title)}</b><div class="small muted">${st.info(s)}</div></div>
       ${st.action && !ok ? `<button class="btn small" data-setup="${st.key}" ${blocked ? "disabled title=\"Étape précédente d'abord\"" : ""}>${esc(st.action.label)}</button>` : ""}</div>`;
   }).join("");
   $$("[data-setup]", $("#setup-steps")).forEach((b) => b.addEventListener("click", () => setupRun(b.dataset.setup, b)));
-  const essentials = ["wow", "node", "claude", "db"].every((k) => SETUP_STEPS.find((x) => x.key === k).ok(s));
+  const essentials = ["wow", "claude", "db"].every((k) => SETUP_STEPS.find((x) => x.key === k).ok(s));
   $("#setup-ok").disabled = !essentials;
   $("#setup-ok").title = essentials ? "" : "Dossier du jeu, Node.js, Claude Code et base du jeu sont nécessaires";
 }

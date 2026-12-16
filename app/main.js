@@ -11,6 +11,7 @@ const readline = require("node:readline");
 const ROOT = (() => {
   const ok = (d) => !!d && fs.existsSync(path.join(d, "engine", "src", "service.js"));
   try { const r = JSON.parse(fs.readFileSync(path.join(__dirname, "root.json"), "utf8")).root; if (ok(r)) return r; } catch { /* absent */ }
+  if (process.resourcesPath && ok(path.join(process.resourcesPath, "payload"))) return path.join(process.resourcesPath, "payload"); // installeur
   for (const start of [path.dirname(process.execPath), __dirname]) {
     let d = start;
     for (let i = 0; i < 7; i++) { if (ok(d)) return d; d = path.dirname(d); }
@@ -63,18 +64,20 @@ function findExe(name, extra = []) {
   return name;
 }
 const MAC_BINS = ["/opt/homebrew/bin", "/usr/local/bin"];
-const NODE = findExe("node", ["C:/Program Files/nodejs", ...MAC_BINS]);
+// Le moteur tourne avec le Node.js intégré à l'appli (Electron en mode Node) : rien à installer pour le joueur.
+const NODE = process.execPath;
+const NODE_ENV = { ELECTRON_RUN_AS_NODE: "1" };
 const CLAUDE = findExe("claude", [path.join(os.homedir(), ".local", "bin"), ...MAC_BINS]);
 // Configuration MCP du Conseiller, écrite au lancement avec les vrais chemins de cette installation
 const MCP_FILE = path.join(USER, "mcp.json");
 writeJSON(MCP_FILE, { mcpServers: { bigitools: { command: NODE, args: ["--no-warnings", path.join(ENGINE, "mcp.js")],
-  env: { BIGITOOLS_DATA: DATA, ...(WOW_DIR ? { BIGITOOLS_WOW_DIR: WOW_DIR } : {}) } } } });
+  env: { ...NODE_ENV, BIGITOOLS_DATA: DATA, ...(WOW_DIR ? { BIGITOOLS_WOW_DIR: WOW_DIR } : {}) } } } });
 
 // ---------------------------------------------------------------- service de données (node système)
 let svc, svcSeq = 0;
 const pending = new Map();
 function startService() {
-  svc = spawn(NODE, ["--no-warnings", path.join(ENGINE, "service.js")], { cwd: ENGINE, windowsHide: true });
+  svc = spawn(NODE, ["--no-warnings", path.join(ENGINE, "service.js")], { cwd: ENGINE, windowsHide: true, env: { ...process.env, ...NODE_ENV } });
   readline.createInterface({ input: svc.stdout }).on("line", (line) => {
     let m;
     try { m = JSON.parse(line); } catch { return; }
@@ -618,6 +621,48 @@ app.whenReady().then(() => {
   startService();
   createWindow();
   startShotWatch();
+  startAppUpdates();
+});
+
+// ---------------------------------------------------------------- mises à jour de BigiTools
+// Installé par l'installeur : téléchargement en fond (electron-updater, versions publiées sur GitHub), installation au redémarrage.
+// Archive ou dossier de développement : on prévient seulement (jamais de remplacement de fichiers dans un dossier de projet).
+const RELEASES = { owner: "Bigiboom", repo: "bigitools" };
+const INSTALLED = app.isPackaged && !!process.resourcesPath && ROOT === path.join(process.resourcesPath, "payload");
+const currentVersion = () => { if (INSTALLED) return app.getVersion(); try { return JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")).version; } catch { return app.getVersion(); } };
+const newer = (a, b) => { const p = (v) => String(v).replace(/^v/, "").split(".").map(Number); const [x, y] = [p(a), p(b)]; for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+let appUpdate = null; // dernier état envoyé à l'interface
+function sendUpdate(u) { appUpdate = u; send("app:update", u); }
+function startAppUpdates() {
+  if (process.env.BIGITOOLS_USERDATA && !process.env.BIGITOOLS_UPDATE_TEST) return; // tests : pas de réseau ni d'installation, sauf test de mise à jour explicite
+  if (INSTALLED) {
+    let au;
+    try { au = require("electron-updater").autoUpdater; } catch { return; }
+    au.autoDownload = true; au.autoInstallOnAppQuit = true;
+    au.on("update-available", (i) => sendUpdate({ state: "downloading", version: i.version }));
+    au.on("download-progress", (p) => sendUpdate({ state: "downloading", version: appUpdate?.version, percent: Math.round(p.percent) }));
+    au.on("update-downloaded", (i) => sendUpdate({ state: "ready", version: i.version, notes: typeof i.releaseNotes === "string" ? i.releaseNotes : null }));
+    au.on("error", (e) => { if (appUpdate?.state === "downloading") sendUpdate({ state: "error", version: appUpdate.version, error: String(e?.message || e).slice(0, 200) }); });
+    const check = () => au.checkForUpdates().catch(() => {});
+    setTimeout(check, 30000); setInterval(check, 6 * 3600 * 1000);
+    return;
+  }
+  const check = async () => {
+    try {
+      const r = await fetch(`https://api.github.com/repos/${RELEASES.owner}/${RELEASES.repo}/releases/latest`, { headers: { "User-Agent": "bigitools-app", Accept: "application/vnd.github+json" } });
+      if (!r.ok) return;
+      const j = await r.json();
+      if (j?.tag_name && newer(j.tag_name, currentVersion())) sendUpdate({ state: "available", version: String(j.tag_name).replace(/^v/, ""), url: j.html_url, notes: String(j.body || "").slice(0, 1500) });
+    } catch { /* hors ligne */ }
+  };
+  setTimeout(check, 30000); setInterval(check, 6 * 3600 * 1000);
+}
+ipcMain.handle("app:update:get", () => appUpdate);
+ipcMain.handle("app:update:install", () => {
+  if (!INSTALLED || appUpdate?.state !== "ready") return false;
+  app.isQuitting = true;
+  require("electron-updater").autoUpdater.quitAndInstall(true, true); // electron-updater 6 : (silencieux, relancer après) ; fermeture, installation, relance
+  return true;
 });
 app.on("before-quit", () => { app.isQuitting = true; svc?.kill(); for (const ch of Object.keys(pool)) killWorker(ch); });
 app.on("window-all-closed", () => app.quit());
@@ -642,9 +687,7 @@ const loadAssetsMod = async () => (assetsMod ||= await import(require("node:url"
 const versionOf = (exe) => { try { return require("node:child_process").execFileSync(exe, ["--version"], { timeout: 15000, windowsHide: true, shell: /\.cmd$/i.test(exe) }).toString().trim(); } catch { return null; } };
 const tocVersion = (f) => { try { return /## Version:\s*(\S+)/.exec(fs.readFileSync(f, "utf8"))?.[1] || null; } catch { return null; } };
 ipcMain.handle("setup:status", async () => {
-  const nodeV = versionOf(NODE);
-  const nm = /v(\d+)\.(\d+)/.exec(nodeV || "");
-  const nodeOk = !!nm && (Number(nm[1]) > 22 || (Number(nm[1]) === 22 && Number(nm[2]) >= 13));
+  const nodeV = `v${process.versions.node} (intégré)`, nodeOk = true; // plus de Node.js à installer
   const claudeV = versionOf(CLAUDE);
   const addonSrc = tocVersion(path.join(ROOT, "addon", "BigiTools", "BigiTools.toc"));
   const addonDst = WOW_DIR ? tocVersion(path.join(WOW_DIR, "Interface", "AddOns", "BigiTools", "BigiTools.toc")) : null;

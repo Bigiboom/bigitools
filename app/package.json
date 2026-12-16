@@ -1,20 +1,133 @@
 {
   "name": "bigitools",
   "productName": "BigiTools",
-  "version": "0.10.3",
+  "version": "0.10.4",
   "description": "Compagnon WoW Forever propulsé par Claude",
   "main": "main.js",
   "private": true,
   "scripts": {
     "start": "electron .",
-    "package:win": "electron-packager . BigiTools --platform=win32 --arch=x64 --icon=build/icon.ico --out=dist --overwrite --asar --ignore=^/dist --ignore=^/root\\.json --app-version=0.10.3",
-    "package:mac": "electron-packager . BigiTools --platform=darwin --arch=arm64,x64 --out=dist --overwrite --asar --ignore=^/dist --ignore=^/root\\.json --app-version=0.10.3"
+    "package:win": "electron-packager . BigiTools --platform=win32 --arch=x64 --icon=build/icon.ico --out=dist --overwrite --asar --ignore=^/dist --ignore=^/root\\.json --app-version=0.10.4",
+    "package:mac": "electron-packager . BigiTools --platform=darwin --arch=arm64,x64 --out=dist --overwrite --asar --ignore=^/dist --ignore=^/root\\.json --app-version=0.10.4",
+    "dist:win": "electron-builder --win nsis --x64 --publish never"
   },
   "devDependencies": {
     "@electron/packager": "^20.3.1",
-    "electron": "^45.7.0"
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
   },
   "dependencies": {
+    "electron-updater": "^6.8.11",
     "marked": "^18.4.1"
+  },
+  "build": {
+    "appId": "com.bigitools.app",
+    "productName": "BigiTools",
+    "directories": {
+      "output": "dist-installer",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "package.json",
+      "renderer/**/*",
+      "!renderer/assets/**",
+      "build/icon.*"
+    ],
+    "extraResources": [
+      {
+        "from": "../engine",
+        "to": "payload/engine",
+        "filter": [
+          "**/*",
+          "!**/.git/**",
+          "!**/*.log"
+        ]
+      },
+      {
+        "from": "../knowledge",
+        "to": "payload/knowledge",
+        "filter": [
+          "**/*",
+          "!**/.git/**",
+          "!**/*.log"
+        ]
+      },
+      {
+        "from": "../addon",
+        "to": "payload/addon",
+        "filter": [
+          "**/*",
+          "!**/.git/**",
+          "!**/*.log"
+        ]
+      },
+      {
+        "from": "../agent",
+        "to": "payload/agent",
+        "filter": [
+          "**/*",
+          "!**/.git/**",
+          "!**/*.log"
+        ]
+      },
+      {
+        "from": "../vendor",
+        "to": "payload/vendor",
+        "filter": [
+          "**/*",
+          "!**/.git/**",
+          "!**/*.log"
+        ]
+      },
+      {
+        "from": "../CHANGELOG.md",
+        "to": "payload/CHANGELOG.md"
+      },
+      {
+        "from": "../LICENSE",
+        "to": "payload/LICENSE"
+      },
+      {
+        "from": "../README.md",
+        "to": "payload/README.md"
+      },
+      {
+        "from": "../package.json",
+        "to": "payload/package.json"
+      }
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "BigiTools",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "BigiTools-Setup-${version}.${ext}",
+      "language": "1036"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Bigiboom",
+        "repo": "bigitools",
+        "releaseType": "release"
+      }
+    ]
   }
 }

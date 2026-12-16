@@ -4,7 +4,17 @@ Compagnon de jeu pour **World of Warcraft: Forever**, sur Windows et Mac. Une ap
 
 Pour l'IA, BigiTools passe par **ta propre installation de Claude Code** : tu utilises ton compte Claude, rien ne part ailleurs.
 
-## Installation en une étape, avec Claude Code
+## Installation sur Windows
+
+1. Télécharge `BigiTools-Setup-<version>.exe` dans la [dernière version](https://github.com/Bigiboom/bigitools/releases/latest).
+2. Lance-le. BigiTools s'installe dans ton dossier utilisateur (pas besoin d'être administrateur), avec un raccourci sur le Bureau et dans le menu Démarrer.
+3. Au premier lancement, un assistant fait le reste : dossier du jeu, addon, polices et images de ton jeu, base du jeu, puis il propose Questie, Dungeon Journal et TSM.
+
+Windows peut afficher « Windows a protégé votre ordinateur » : l'installeur n'est pas signé (un certificat de signature est payant). Clique « Informations complémentaires », puis « Exécuter quand même ».
+
+Les mises à jour se font toutes seules : BigiTools télécharge la nouvelle version en fond et te propose de redémarrer pour l'installer. Tes données restent dans `%APPDATA%\BigiTools`.
+
+## Installation avec Claude Code
 
 Tu as déjà Claude Code ? Ouvre un terminal, tape `claude`, puis colle ce message. Il installe BigiTools, ou le met à jour s'il est déjà là.
 
@@ -12,22 +22,15 @@ Tu as déjà Claude Code ? Ouvre un terminal, tape `claude`, puis colle ce messa
 Installe ou mets à jour BigiTools pour moi : https://github.com/Bigiboom/bigitools
 
 1. Regarde mon système (Windows ou Mac).
-2. Vérifie Node.js avec « node --version ». Il faut la version 22.13 ou plus.
-   Absent ou trop ancien : demande-moi avant d'installer la version LTS
-   (Windows : winget install OpenJS.NodeJS.LTS ; Mac : brew install node).
-3. Windows : récupère la dernière release avec
-   https://api.github.com/repos/Bigiboom/bigitools/releases/latest
-   et télécharge l'archive « BigiTools-*-windows.zip ».
-   Décompresse-la dans %USERPROFILE%\BigiTools (pas dans Program Files).
-   S'il y a déjà une version, remplace ce dossier : mes données sont dans
-   %APPDATA%\BigiTools et ne bougent pas.
-   Crée un raccourci « BigiTools » sur le Bureau vers
-   %USERPROFILE%\BigiTools\app\dist\BigiTools-win32-x64\BigiTools.exe,
-   puis lance « Lancer BigiTools.cmd ».
-4. Mac : clone le dépôt dans ~/BigiTools (ou fais « git pull » s'il existe),
-   puis « npm install » et « npm start » dans ce dossier.
+2. Windows : récupère la dernière release avec
+   https://api.github.com/repos/Bigiboom/bigitools/releases/latest,
+   télécharge « BigiTools-Setup-*.exe » et lance-le. Il installe ou met à jour
+   BigiTools ; mes données sont dans %APPDATA%\BigiTools et ne bougent pas.
+3. Mac : vérifie Node.js avec « node --version » (22.13 ou plus ; sinon
+   demande-moi avant « brew install node »), clone le dépôt dans ~/BigiTools
+   (ou fais « git pull » s'il existe), puis « npm install » et « npm start ».
    Préviens-moi que macOS demandera l'autorisation « Enregistrement de l'écran ».
-5. Dis-moi ce que tu as fait. Au premier lancement, l'assistant de BigiTools
+4. Dis-moi ce que tu as fait. Au premier lancement, l'assistant de BigiTools
    termine l'installation : dossier du jeu, addon, polices, base du jeu,
    et propose Questie, Dungeon Journal et TSM.
 ```
@@ -84,7 +87,7 @@ Un assistant de jeu qui connaît tes persos, Forever et ses patchs. Il passe par
 ## Il te faut
 
 - World of Warcraft: Forever installé.
-- [Node.js](https://nodejs.org/) 22.13 ou plus récent (version LTS conseillée).
+- Sur Windows, rien d'autre à installer : le moteur tourne avec le Node.js intégré à BigiTools. Sur Mac ou depuis le code : [Node.js](https://nodejs.org/) 22.13 ou plus récent.
 - [Claude Code](https://claude.com/claude-code), connecté à ton compte Claude : ouvre un terminal, tape `claude` et suis la connexion. Un abonnement Claude est nécessaire pour le Conseiller.
 - Conseillé : les addons Questie (avec QuestieDB), Dungeon Journal, TomTom et Auctionator. Avec Dungeon Journal, la liste des quêtes de chaque donjon et raid est la sienne, plus complète. L'assistant de premier lancement installe Questie, QuestieDB et Dungeon Journal en un clic : sans eux, la base de quêtes est moins complète.
 - Conseillé pour l'hôtel des ventes : [TradeSkillMaster](https://tradeskillmaster.com/download), l'addon et son appli Windows (compte TSM gratuit). L'appli met à jour les prix de ton serveur toutes les heures, sans que tu passes à l'HV. L'assistant installe l'addon et ouvre la page de l'appli. Sans TSM, les prix viennent de tes scans Auctionator.
@@ -93,10 +96,10 @@ Un assistant de jeu qui connaît tes persos, Forever et ses patchs. Il passe par
 
 ## Installation à la main
 
-### Windows, avec l'archive prête à lancer
+### Windows, avec l'archive (sans installation)
 
-1. Télécharge la dernière version dans l'onglet Releases et décompresse-la où tu veux.
-2. Lance `BigiTools.exe`.
+1. Télécharge `BigiTools-<version>-windows.zip` dans l'onglet Releases et décompresse-la où tu veux.
+2. Lance `Lancer BigiTools.cmd`. Cette version ne se met pas à jour toute seule : elle te prévient quand une nouvelle version sort.
 3. L'assistant de premier lancement vérifie tout. Il installe l'addon, extrait les polices et images de ton jeu et construit la base du jeu (une à trois minutes).
 
 ### Windows ou Mac, depuis le code

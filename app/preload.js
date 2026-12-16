@@ -25,6 +25,7 @@ contextBridge.exposeInMainWorld("bigitools", {
   char3d: { info: () => ipcRenderer.invoke("char3d:info") },
   live: { source: () => ipcRenderer.invoke("live:source"), state: (s) => ipcRenderer.invoke("live:state", s) },
   clipGame: (text) => ipcRenderer.invoke("clip:game", text),
+  appUpdate: { get: () => ipcRenderer.invoke("app:update:get"), install: () => ipcRenderer.invoke("app:update:install"), on: on("app:update") },
   setup: { status: () => ipcRenderer.invoke("setup:status"), chooseWow: () => ipcRenderer.invoke("setup:chooseWow"), installAddon: () => ipcRenderer.invoke("setup:installAddon"),
     assets: () => ipcRenderer.invoke("setup:assets"), buildDb: () => ipcRenderer.invoke("setup:buildDb"), done: () => ipcRenderer.invoke("setup:done"), open: (u) => ipcRenderer.invoke("setup:open", u) },
   terrain: { status: () => ipcRenderer.invoke("terrain:status"), focus: (f) => ipcRenderer.invoke("terrain:focus", f), onTiles: on("terrain:tiles"), onStatus: on("terrain:status") },

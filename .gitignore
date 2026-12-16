@@ -24,3 +24,4 @@ Thumbs.db
 
 # journaux de travail internes (restent en local)
 docs/NUIT-*.md
+app/dist-installer/

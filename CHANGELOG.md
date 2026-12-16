@@ -1,5 +1,12 @@
 # Journal des changements
 
+## 0.10.4 (16 décembre 2026)
+
+- Installeur Windows : `BigiTools-Setup-<version>.exe` installe BigiTools dans ton dossier utilisateur, avec raccourcis Bureau et menu Démarrer.
+- Mises à jour automatiques pour la version installée : téléchargement en fond, installation au redémarrage. La version en archive te prévient quand une nouvelle version sort.
+- Plus besoin d'installer Node.js : le moteur tourne avec celui intégré à BigiTools.
+- Au lancement, BigiTools propose d'installer l'addon en jeu quand celui livré est plus récent.
+
 ## 0.10.3 (16 décembre 2026)
 
 Revue complète du code de la 0.10.
