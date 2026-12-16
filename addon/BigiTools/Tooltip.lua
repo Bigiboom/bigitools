@@ -17,10 +17,16 @@ local function charKey()
     return name .. "-" .. realm
 end
 
+-- montant avec les icônes de pièces du jeu (le client Forever n'a pas GetCoinTextureString)
+local COIN = { "|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t", "|TInterface\\MoneyFrame\\UI-SilverIcon:0:0:2:0|t", "|TInterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t" }
 local function money(c)
     if type(c) ~= "number" or c <= 0 then return nil end
-    if GetCoinTextureString then return GetCoinTextureString(c) end
-    return ("%d po %d pa %d pc"):format(math.floor(c / 10000), math.floor(c / 100) % 100, c % 100)
+    local g, sv, cu = math.floor(c / 10000), math.floor(c / 100) % 100, c % 100
+    local t = {}
+    if g > 0 then t[#t + 1] = g .. COIN[1] end
+    if sv > 0 then t[#t + 1] = sv .. COIN[2] end
+    if cu > 0 and g < 100 then t[#t + 1] = cu .. COIN[3] end
+    return table.concat(t, " ")
 end
 
 local function itemID(tt, data)
@@ -29,6 +35,21 @@ local function itemID(tt, data)
     if ok and type(link) == "string" then return tonumber(link:match("item:(%d+)")) end
 end
 
+-- « Wizz 3 (sacs), Hunt 1 (banque) » sans la ligne du perso connecté dans ses sacs (c'est l'objet qu'on survole)
+local function elsewhere(held, myName)
+    local out = {}
+    for part in held:gmatch("[^,]+") do
+        part = strtrim(part)
+        if not (myName and part:find("^" .. myName .. " %d+ %(sacs%)$")) then out[#out + 1] = part end
+    end
+    return #out > 0 and table.concat(out, ", ") or nil
+end
+
+-- Bloc compact, toujours à la même place et sous l'en-tête « BigiTools » (repérable parmi les autres addons) :
+--   BigiTools · HV (TSM, 1,7/j) ........ 2 po 68 pa      (pas de ligne PNJ : le jeu affiche déjà le prix de vente)
+--   Vendre à l'HV : 2 po 55 pa net                         (conseil pour ce perso, court)
+--   BiS pré-raid, Pieds                                    (si c'est une BiS de ce perso)
+--   Aussi : Hunt 1 (banque)                                (possessions ailleurs que dans tes sacs)
 local function Add(tt, data)
     if BigiToolsDB and BigiToolsDB.noTips then return end
     local D = BigiToolsItems
@@ -36,31 +57,30 @@ local function Add(tt, data)
     local id = itemID(tt, data)
     if not id or tt.__btID == id then return end -- une seule fois par affichage
     tt.__btID = id
-    local me = D.c and D.c[charKey()] or nil
+    local key = charKey()
+    local me = D.c and D.c[key] or nil
     local prices = D.m and (me and D.m[me.m] or select(2, next(D.m))) or nil
     local p = prices and prices[id]
-    local sell = select(11, GetItemInfo(id))
-    local added = false
-    local function line(l, r, cr, cg, cb)
-        if not added then tt:AddLine(" ") added = true end
-        if r then tt:AddDoubleLine(l, r, cr or 1, cg or 0.82, cb or 0, 1, 1, 1) else tt:AddLine(l, cr or 1, cg or 0.82, cb or 0, true) end
-    end
-    if p then
-        local per = (p[3] and p[3] >= 0) and (", %s ventes/j"):format(p[3] >= 100 and tostring(math.floor(p[3] / 10)) or tostring(p[3] / 10)) or ""
-        line(PURPLE .. "HV|r |cff999999(" .. (SRC[p[2]] or "?") .. per .. ")|r", money(p[1]))
-    end
-    if sell and sell > 0 then line(PURPLE .. "PNJ|r", money(sell)) end
     local v = me and me.v and me.v[id]
+    local b = me and me.b and me.b[id]
+    local h = D.held and D.held[id] and elsewhere(D.held[id], key:match("%-(.+)$"))
+    if not (p or v or b or h) then return end
+    local src = p and (SRC[p[2]] or "?"):gsub("TSM serveur", "TSM"):gsub("TSM %(moyenne%)", "TSM moy.")
+    local per = p and p[3] and p[3] >= 0 and (", %s/j"):format(p[3] >= 100 and tostring(math.floor(p[3] / 10)) or tostring(p[3] / 10):gsub("%.", ",")) or ""
+    tt:AddDoubleLine(PURPLE .. "BigiTools|r" .. (p and (" |cffbbbbbbHV (" .. src .. per .. ")|r") or ""), p and money(p[1]) or " ", 1, 1, 1, 1, 1, 1)
     if v then
         local code, why = v:match("^(%a):?(.*)$")
         local V = VERDICT[code]
-        if V then line(V[1] .. ((why and why ~= "") and (" |cffbbbbbb: " .. why .. "|r") or ""), nil, V[2], V[3], V[4]) end
+        if V then
+            -- conseil court : le gain net pour l'HV, la raison pour garder, rien de plus
+            local short = code == "h" and why:match("^(.-) net") or code == "g" and why or nil
+            if short and #short > 46 then short = short:sub(1, 44) .. "…" end
+            tt:AddLine(V[1] .. (short and short ~= "" and (" : " .. (code == "h" and (short .. " net") or short)) or ""), V[2], V[3], V[4])
+        end
     end
-    local b = me and me.b and me.b[id]
-    if b then line("|cffff8000" .. b .. "|r |cffbbbbbbpour ce perso|r", nil, 1, 0.5, 0) end
-    local h = D.held and D.held[id]
-    if h then line("|cffbbbbbbTu en as : " .. h .. "|r", nil, 0.75, 0.75, 0.75) end
-    if added then tt:Show() end
+    if b then tt:AddLine(b, 1, 0.5, 0) end
+    if h then tt:AddLine("Aussi : " .. h, 0.7, 0.7, 0.7, true) end
+    tt:Show()
 end
 
 local function Clear(tt) tt.__btID = nil end
