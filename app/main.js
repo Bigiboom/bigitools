@@ -638,7 +638,7 @@ function startAppUpdates() {
   if (INSTALLED) {
     let au;
     try { au = require("electron-updater").autoUpdater; } catch { return; }
-    au.autoDownload = true; au.autoInstallOnAppQuit = true;
+    au.autoDownload = true; au.autoInstallOnAppQuit = !process.env.BIGITOOLS_UPDATE_TEST; // test : on télécharge, on n'installe jamais
     au.on("update-available", (i) => sendUpdate({ state: "downloading", version: i.version }));
     au.on("download-progress", (p) => sendUpdate({ state: "downloading", version: appUpdate?.version, percent: Math.round(p.percent) }));
     au.on("update-downloaded", (i) => sendUpdate({ state: "ready", version: i.version, notes: typeof i.releaseNotes === "string" ? i.releaseNotes : null }));
