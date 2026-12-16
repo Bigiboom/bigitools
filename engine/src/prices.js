@@ -125,19 +125,21 @@ export function itemPrice(id, { market } = {}) {
     return { ...same[0], price: p[Math.floor((p.length - 1) / 2)] };
   })();
   if (a) out.auctionator = { ah: a.ah, price: a.price, date: dayToDate(a.last_day), ageDays: today() - a.last_day };
-  // valeur retenue pour vendre à l'HV : TSM récent, sinon le prix Auctionator s'il a moins de 7 jours, sinon TSM marché, sinon région
+  // valeur retenue : TSM d'abord (mis à jour toutes les heures par l'appli TSM, sans passer à l'HV), Auctionator en dernier recours
   const pick = [
     [out.tsm?.recent, "TSM serveur", out.tsm?.at],
-    [out.auctionator && out.auctionator.ageDays <= 7 ? out.auctionator.price : null, "Auctionator", out.auctionator?.date],
     [out.tsm?.market, "TSM serveur (moyenne)", out.tsm?.at],
     [out.region?.market, "TSM région", out.region?.at],
+    [out.auctionator && out.auctionator.ageDays <= 7 ? out.auctionator.price : null, "Auctionator", out.auctionator?.date],
     [out.auctionator?.price, "Auctionator (ancien)", out.auctionator?.date],
   ].find(([v]) => v > 0);
   out.ah = pick ? { value: pick[0], source: pick[1], at: pick[2] } : null;
   // liquidité : ventes par jour sur la région (TSM), et taux de vente (part des enchères qui se vendent)
   out.liquidity = out.region?.soldPerDay == null ? "inconnue" : out.region.soldPerDay >= 50 ? "forte" : out.region.soldPerDay >= 5 ? "moyenne" : out.region.soldPerDay >= 0.5 ? "faible" : "très faible";
   // meilleure façon de s'en défaire : PNJ si l'HV ne rapporte pas nettement plus (commission de 5 %, risque d'invendu)
-  const net = out.ah ? Math.round(out.ah.value * 0.95) : 0;
+  // ce que tu touches vraiment : tu te mets sous la moins chère en vente (TSM) si elle existe, commission de 5 % déduite
+  out.listAt = out.tsm?.min && out.tsm.auctions > 0 ? out.tsm.min : out.ah?.value || null;
+  const net = out.listAt ? Math.round(out.listAt * 0.95) : 0;
   // sans prix HV : PNJ pour les objets blancs ou gris ; à partir des verts, valeur inconnue (on ne conseille pas de brader)
   out.verdict = out.bound ? (out.vendorSell ? "pnj" : "aucune valeur")
     : !out.ah ? (out.vendorSell && (out.quality ?? 1) < 2 ? "pnj" : "aucune valeur")

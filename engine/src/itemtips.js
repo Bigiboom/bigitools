@@ -30,7 +30,8 @@ export async function computeItemTips() {
     for (const id of pricedItemIds(m)) {
       const p = itemPrice(id, { market: m });
       if (!p.ah?.value || p.bound) continue;
-      rows.set(id, [Math.round(p.ah.value), SRC[p.ah.source] || 0, p.region?.soldPerDay != null ? Math.round(p.region.soldPerDay * 10) : -1]);
+      // [valeur, source, ventes/j × 10, moins chère en vente (TSM), nombre d'enchères]
+      rows.set(id, [Math.round(p.ah.value), SRC[p.ah.source] || 0, p.region?.soldPerDay != null ? Math.round(p.region.soldPerDay * 10) : -1, p.tsm?.min || 0, p.tsm?.auctions || 0]);
     }
     out.markets[m || "?"] = rows;
   }
@@ -85,7 +86,7 @@ export async function writeItemTips() {
   L.push("  m = {");
   for (const [m, rows] of Object.entries(t.markets)) {
     L.push(`    [${q(m)}] = {`);
-    for (const [id, [v, s, d]] of rows) L.push(`[${id}]={${v},${s},${d}},`);
+    for (const [id, [v, s, d, mn, na]] of rows) L.push(`[${id}]={${v},${s},${d},${mn},${na}},`);
     L.push("    },");
   }
   L.push("  },");

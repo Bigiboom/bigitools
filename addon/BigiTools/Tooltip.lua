@@ -65,9 +65,15 @@ local function Add(tt, data)
     local b = me and me.b and me.b[id]
     local h = D.held and D.held[id] and elsewhere(D.held[id], key:match("%-(.+)$"))
     if not (p or v or b or h) then return end
-    local src = p and (SRC[p[2]] or "?"):gsub("TSM serveur", "TSM"):gsub("TSM %(moyenne%)", "TSM moy.")
-    local per = p and p[3] and p[3] >= 0 and (", %s/j"):format(p[3] >= 100 and tostring(math.floor(p[3] / 10)) or tostring(p[3] / 10):gsub("%.", ",")) or ""
-    tt:AddDoubleLine(PURPLE .. "BigiTools|r" .. (p and (" |cffbbbbbbHV (" .. src .. per .. ")|r") or ""), p and money(p[1]) or " ", 1, 1, 1, 1, 1, 1)
+    -- prix affiché : la moins chère en vente (TSM, relevé toutes les heures) ; sinon la valeur retenue par l'app
+    local per = p and p[3] and p[3] >= 0 and (", %s vendus/j"):format(p[3] >= 100 and tostring(math.floor(p[3] / 10)) or (tostring(p[3] / 10):gsub("%.", ","))) or ""
+    local label, amount
+    if p and p[4] and p[4] > 0 then
+        label, amount = " |cffbbbbbbHV dès (" .. (p[5] or 0) .. " en vente" .. per .. ")|r", p[4]
+    elseif p then
+        label, amount = " |cffbbbbbbHV (" .. ((SRC[p[2]] or "?"):gsub("TSM serveur", "TSM")) .. per .. ")|r", p[1]
+    end
+    tt:AddDoubleLine(PURPLE .. "BigiTools|r" .. (label or ""), amount and money(amount) or " ", 1, 1, 1, 1, 1, 1)
     if v then
         local code, why = v:match("^(%a):?(.*)$")
         local V = VERDICT[code]
