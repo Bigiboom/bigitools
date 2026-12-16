@@ -98,13 +98,17 @@ function S.identity()
     me.guild = gName and { name = gName, rank = gRank } or nil
     me.bind = R(GetBindLocation)
     me.locale = GetLocale()
-    me.xp = {
-        cur = R(UnitXP, "player"),
-        max = R(UnitXPMax, "player"),
-        rested = R(GetXPExhaustion),
-        restState = R(GetRestState),
-    }
-    me.money = R(GetMoney)
+    local xpMax = R(UnitXPMax, "player")
+    if (xpMax and xpMax > 0) or (me.level or 0) >= 60 or not me.xp then -- XP max à 0 avant le 60 : valeur vide, on garde l'ancienne
+        me.xp = {
+            cur = R(UnitXP, "player"),
+            max = xpMax,
+            rested = R(GetXPExhaustion),
+            restState = R(GetRestState),
+        }
+    end
+    local money = R(GetMoney)
+    if money then me.money = money end
     Stamp("identity")
 end
 
@@ -629,8 +633,10 @@ end
 local dirty = {}
 local pending = false
 
+local leaving = false -- déconnexion ou écran de chargement : le jeu renvoie des valeurs vides (or 0, XP 0)
 local function Flush()
     pending = false
+    if leaving then return end
     if InCombatLockdown() then return end -- repris à PLAYER_REGEN_ENABLED
     for section in pairs(dirty) do
         local fn = S[section]
@@ -778,7 +784,9 @@ local ALL = { "identity", "position", "equipment", "bags", "quests", "completed"
 ---------------------------------------------------------------------------
 local reminderShown, ShowReminder -- définis plus bas, appelés à l'entrée en jeu
 local ON = {
+    PLAYER_LEAVING_WORLD = function() leaving = true end,
     PLAYER_ENTERING_WORLD = function()
+        leaving = false
         C_Timer.After(3, function() Mark(unpack(ALL)) end)
         C_Timer.After(12, function() pcall(CopyJournal) end)
         C_Timer.After(4, function() pcall(EnableLogs) end)
@@ -855,6 +863,7 @@ local ON = {
     CRAFT_CLOSE = function() Flush() craftOpen = false end,
     PLAYER_DEAD = function() LogEvent("death", {}) end,
     PLAYER_LOGOUT = function()
+        leaving = true
         if me then me.lastLogout = time() end
     end,
 }

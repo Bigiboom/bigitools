@@ -61,6 +61,7 @@ function ingestBigiTools(db, file) {
   const lastHash = db.prepare("SELECT hash FROM section_history WHERE char_key = ? AND section = ? ORDER BY t DESC LIMIT 1");
   const insHist = db.prepare("INSERT OR IGNORE INTO section_history VALUES (?, ?, ?, ?, ?)");
   const insEv = db.prepare("INSERT OR IGNORE INTO char_event VALUES (?, ?, ?, ?)");
+  const lastGood = db.prepare("SELECT json FROM section_history WHERE char_key = ? AND section = ? ORDER BY t DESC LIMIT 12");
   const upChar = db.prepare(`INSERT INTO character VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(key) DO UPDATE SET name=excluded.name, realm=excluded.realm, class=excluded.class, race=excluded.race,
     faction=excluded.faction, level=excluded.level, updated=excluded.updated, data=excluded.data
@@ -79,6 +80,13 @@ function ingestBigiTools(db, file) {
         if (snapshot.bags && !Array.isArray(snapshot.bags) && !snapshot.bags["5"]) snapshot.bags = { ...snapshot.bags, 5: rb };
         const { 5: _moved, ...bank } = snapshot.bank; // l'emplacement 5 n'est jamais un sac de banque
         snapshot.bank = bank;
+      }
+      // Relevé pris pendant la déconnexion : le jeu renvoie déjà 0 pour l'XP maximale et l'or (addon < 0.10.5).
+      // Avant le niveau 60, une XP maximale à 0 est impossible : on reprend la dernière XP et le dernier or valables.
+      if ((snapshot.level || 0) > 0 && (snapshot.level || 0) < 60 && snapshot.xp && !snapshot.xp.max) {
+        const good = (sec, ok) => { for (const r of lastGood.all(key, sec)) { try { const v = JSON.parse(r.json); if (ok(v)) return v; } catch {} } return undefined; };
+        const xp = good("xp", (v) => v && v.max > 0);
+        if (xp) { snapshot.xp = xp; const m = good("money", (v) => typeof v === "number" && v > 0); if (m !== undefined && !snapshot.money) snapshot.money = m; }
       }
       upChar.run(key, c.name ?? null, realm, c.class ?? null, c.race ?? null, c.faction ?? null,
         c.level ?? null, c.updated ?? 0, JSON.stringify(snapshot));
