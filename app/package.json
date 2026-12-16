@@ -1,14 +1,14 @@
 {
   "name": "bigitools",
   "productName": "BigiTools",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "description": "Compagnon WoW Forever propulsé par Claude",
   "main": "main.js",
   "private": true,
   "scripts": {
     "start": "electron .",
-    "package:win": "electron-packager . BigiTools --platform=win32 --arch=x64 --icon=build/icon.ico --out=dist --overwrite --asar --ignore=^/dist --ignore=^/root\\.json --app-version=0.10.0",
-    "package:mac": "electron-packager . BigiTools --platform=darwin --arch=arm64,x64 --out=dist --overwrite --asar --ignore=^/dist --ignore=^/root\\.json --app-version=0.10.0"
+    "package:win": "electron-packager . BigiTools --platform=win32 --arch=x64 --icon=build/icon.ico --out=dist --overwrite --asar --ignore=^/dist --ignore=^/root\\.json --app-version=0.10.1",
+    "package:mac": "electron-packager . BigiTools --platform=darwin --arch=arm64,x64 --out=dist --overwrite --asar --ignore=^/dist --ignore=^/root\\.json --app-version=0.10.1"
   },
   "devDependencies": {
     "@electron/packager": "^20.3.1",

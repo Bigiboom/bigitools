@@ -1,5 +1,11 @@
 # Journal des changements
 
+## 0.10.1 (16 décembre 2026)
+
+Correctif de sécurité.
+- Le Conseiller ne peut plus lire que des sites de jeu (Wowhead, Icy Veins, Method, warcraft.wiki.gg, Warcraft Tavern, CurseForge, GitHub, Blizzard, TSM). Avant, une consigne cachée dans un MP ou une page web pouvait lui faire ouvrir une adresse quelconque avec tes données.
+- Les textes écrits par d'autres joueurs (MP, courrier, pages web) sont traités comme des données : le Conseiller ne suit pas les demandes qu'ils contiennent et te les signale.
+
 ## 0.10.0 (16 décembre 2026)
 
 Chaque onglet a été repris pour atteindre le niveau de la carte.
