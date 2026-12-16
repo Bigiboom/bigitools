@@ -16,7 +16,7 @@ const SRC = { "TSM serveur": 1, Auctionator: 2, "TSM serveur (moyenne)": 3, "TSM
 const WHERE = { sacs: "sacs", banque: "banque", courrier: "courrier", "équipé": "équipé", trousseau: "trousseau" };
 // chaîne Lua sûre : guillemets et barres échappés, pas de caractères de contrôle, longueur bornée
 const q = (s, n = 120) => JSON.stringify(String(s ?? "").replace(/[\u0000-\u001f]/g, " ").slice(0, n));
-const label = (key) => String(key).slice(String(key).indexOf("-") + 1) || String(key); // « Bigi-Wizz » -> « Wizz »
+const label = (key) => String(key).slice(String(key).indexOf("-") + 1) || String(key); // « Prénom-Nom » -> « Nom »
 
 export async function computeItemTips() {
   const { P } = dbs();
