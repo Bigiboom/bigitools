@@ -147,8 +147,19 @@ export function guideSkip({ key, guide: id, step, quest }) {
   if (quest) s.skipped.add(`q:${quest}`); else { s.skipped.add(`${id}:${step}`); s.hist.push(`${id}:${step}`); s.lastWhy = { step: Number(step), why: "tu l'as passée" }; }
   save(key, s); return { ok: true };
 }
-export function guideReset({ key, guide: id, from = 0 }) {
+// keepManual (bouton « Recommencer ») : les étapes que le jeu ne peut pas confirmer (maître, marchand, pierre de foyer, vol…) et déjà
+// faites restent faites ; tout le reste (passées, et faites que le jeu revérifie : quêtes, sacs, niveau…) est revu d'après ton perso.
+const VERIFIABLE = new Set(["accept", "turnin", "complete", "collect", "xp", "money", "skill", "rep", "buy", "auction", "craft"]);
+export function guideReset({ key, guide: id, from = 0, keepManual = false }) {
   const s = sess(key); id ||= s.current;
+  if (keepManual) {
+    const G = guide(id), me = charState(key).me; // seulement les actions qui concernent ce perso (classe, race…)
+    const manual = (i) => { const st = G?.steps?.[i]; return !!st && !st.actions.some((a) => VERIFIABLE.has(a.t) && applies(a.cond, me)); };
+    for (const k of [...s.skipped]) { const [g, i] = k.split(":"); if (g === id && Number(i) >= from) forget(s, k); }
+    for (const k of [...s.completed]) { const [g, i] = k.split(":"); if (g === id && Number(i) >= from && !manual(Number(i))) forget(s, k); }
+    for (const k of [...s.visited.keys()]) { const [g, i] = k.split(":"); if (g === id && parseInt(i, 10) >= from && !manual(parseInt(i, 10))) s.visited.delete(k); }
+    save(key, s); return { ok: true };
+  }
   for (const k of [...s.completed, ...s.skipped]) { const [g, i] = k.split(":"); if (g === id && Number(i) >= from) forget(s, k); }
   for (const k of [...s.visited.keys()]) { const [g, i] = k.split(":"); if (g === id && parseInt(i, 10) >= from) s.visited.delete(k); }
   save(key, s); return { ok: true };

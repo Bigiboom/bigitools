@@ -3189,7 +3189,7 @@ function qgStepHTML(d, full) {
       <button class="btn small ghost" data-g="back" title="Revenir à l'étape d'avant">↶</button>
       <button class="btn small ghost" data-g="skip" title="Passer cette étape (tu ne veux pas la faire)">Passer</button>
       <button class="btn small ghost" data-g="done" title="L'étape est faite (le jeu ne permet pas toujours de le voir)">Fait</button>
-      ${full ? "" : '<button class="btn small ghost" data-g="close" title="Fermer le guide">✕</button>'}</div>
+      ${full ? '<button class="btn small ghost" data-g="reset" title="Recommencer ce guide : les étapes passées et celles que le jeu peut revérifier (quêtes, sacs, niveau) sont revues d\'après ton perso ; maître, marchand et pierre de foyer déjà faits restent faits">Recommencer</button>' : '<button class="btn small ghost" data-g="close" title="Fermer le guide">✕</button>'}</div>
     ${full ? `<div class="gd-bar"><i style="width:${pct}%"></i></div>` : ""}
     ${d.switched ? `<div class="gd-switch">Guide suivant : ${esc(d.switched.to)} (après ${esc(d.switched.from)})</div>` : ""}
     ${qgChoiceHTML(d)}
@@ -3237,6 +3237,12 @@ function qgBind(box) {
     if (g === "close") return qgToggle(false);
     if (g === "next") return guidePage("pick", "pex");
     if (g === "plan") return profPlanOpen(d.guideId);
+    if (g === "reset") { // deux clics : le premier demande confirmation (pas de fenêtre)
+      if (!d?.guideId) return;
+      if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Sûr ? Reclique"; setTimeout(() => { b.dataset.armed = ""; b.textContent = "Recommencer"; }, 4000); return; }
+      await call("guideReset", { key: state.key, guide: d.guideId, keepManual: true }).catch(() => {});
+      GUIDE.frameKey = null; return qgRefresh(true);
+    }
     if (!d || d.step == null) return;
     if (g === "gps") return gameSend({ uimap: d.target.uimap, x: d.target.x, y: d.target.y, npc: d.target.npc || 0, kind: d.target.npc ? "a" : "o", name: d.target.label });
     if (g === "done") await call("guideMark", { key: state.key, guide: d.guideId, step: d.step }).catch(() => {});
