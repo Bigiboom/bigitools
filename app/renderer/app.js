@@ -2145,7 +2145,7 @@ function renderMapSideBase() {
     cancelAnimationFrame(MAPV.anim); MAPV.anim = null;
     mapRedraw();
   };
-  stage.addEventListener("wheel", (e) => { if (MAPV.drawnZone) return; e.preventDefault(); MAPV.userAt = Date.now(); zoomAt(e, Math.pow(1.0018, -e.deltaY)); }, { passive: false });
+  stage.addEventListener("wheel", (e) => { if (MAPV.drawnZone) return; e.preventDefault(); MAPV.userAt = Date.now(); MAPV.userStep = GUIDE.data ? `${GUIDE.data.guideId}:${GUIDE.data.step}` : null; zoomAt(e, Math.pow(1.0018, -e.deltaY)); }, { passive: false });
   stage.addEventListener("dblclick", (e) => { if (!MAPV.drawnZone && !e.target.closest(".mpin, .mpoi, .mpoi-n, .mhit")) zoomAt(e, 2); });
   // doigts posés sur la carte : un = glisser, deux = pincer (zoom au milieu des doigts)
   const fingers = new Map();
@@ -2174,7 +2174,7 @@ function renderMapSideBase() {
       }
     }
     if (!drag) return;
-    if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 3) { if (!moved && MAPV.follow && !MAPV.autoFrame) setMapFollow(false); moved = true; MAPV.userAt = Date.now(); }
+    if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 3) { if (!moved && MAPV.follow && !MAPV.autoFrame) setMapFollow(false); moved = true; MAPV.userAt = Date.now(); MAPV.userStep = GUIDE.data ? `${GUIDE.data.guideId}:${GUIDE.data.step}` : null; }
     MAPV.cx = drag.cx - (e.clientX - drag.x) / MAPV.s; MAPV.cy = drag.cy - (e.clientY - drag.y) / MAPV.s;
     cancelAnimationFrame(MAPV.anim); MAPV.anim = null;
     mapRedraw();
@@ -3195,6 +3195,7 @@ function qgStepHTML(d, full) {
     ${d.switched ? `<div class="gd-switch">Guide suivant : ${esc(d.switched.to)} (après ${esc(d.switched.from)})</div>` : ""}
     ${qgChoiceHTML(d)}
     ${d.lines.map((l) => `<div class="mg-line">▸ ${esc(l.text)}${qgProg(l.progress)}${qgParty(l)}${full && l.note ? `<div class="gd-note">${esc(l.note)}</div>` : ""}</div>`).join("")}
+    ${qgMobLegend(d)}
     ${d.also?.length ? `<div class="mg-also">En chemin : ${d.also.map((l) => esc(l.text) + qgProg(l.progress)).join(" · ")}</div>` : ""}
     ${d.why ? `<div class="mg-why">Pourquoi : ${esc(d.why)}</div>` : ""}
     ${full && d.notes?.length ? `<div class="gd-notes">${d.notes.map((n) => `<div>${esc(n)}</div>`).join("")}</div>` : ""}
@@ -3332,7 +3333,7 @@ function qgBannerHTML(d) {
     <div class="gb-face${fresh ? " talk" : ""}" style="${face}" title="${esc(F.name)}"></div>
     <div class="gb-body">
       <div class="gb-kicker"><b>${F.name}</b> « ${esc(GUIDE.quote || F.lines[0])} » <span>· ${esc(d.guide)}</span></div>
-      <div class="gb-lines">${(d.lines || []).map((l) => `<div class="gb-line"><i></i><span>${esc(l.text)}</span>${prog(l.progress)}${qgParty(l)}</div>`).join("")}</div>
+      <div class="gb-lines">${(d.lines || []).map((l) => `<div class="gb-line"><i></i><span>${esc(l.text)}</span>${prog(l.progress)}${qgParty(l)}</div>`).join("")}</div>${qgMobLegend(d)}
       ${qgChoiceHTML(d)}
       ${sub.length ? `<div class="gb-sub">${sub.map(esc).join(" · ")}</div>` : ""}
       ${extra.length ? `<div class="gb-extra">${extra.map((x) => `<div>${esc(x)}</div>`).join("")}</div>` : ""}
@@ -3349,12 +3350,32 @@ function qgBannerHTML(d) {
 }
 // cadrage : tout le trajet (toi, le chemin, la cible) dans la partie libre de la carte (sous le bandeau) ; près d'une grotte ou d'une
 // entrée de bâtiment sur ton chemin, cadrage serré sur toi et le passage. Si tu bouges la carte, elle est à toi 25 s.
+// bouton « Recadrer » (plein écran du guide) : visible quand tu as déplacé la carte ; rend la main au cadrage du guide
+function qgRecenterBtn() {
+  const box = $("#map-stage"); // cadre fixe de la carte (pas le calque monde, qui bouge et change d'échelle)
+  if (!box) return;
+  let b = box.querySelector(".mg-recenter");
+  const show = !!(MAPV.autoFrame && MAPV.userAt && GUIDE.on);
+  if (!show) { b?.remove(); return; }
+  if (!b) {
+    b = document.createElement("button"); b.className = "btn small mg-recenter"; b.textContent = "↺ Recadrer sur le guide";
+    b.title = "Tu as déplacé la carte : elle reste où tu l'as mise jusqu'à l'étape suivante. Clique pour revenir au cadrage du guide.";
+    b.addEventListener("pointerdown", (e) => e.stopPropagation());
+    b.addEventListener("click", (e) => { e.stopPropagation(); MAPV.userAt = 0; MAPV.userStep = null; GUIDE.frameKey = null; qgFrame(true); });
+    box.appendChild(b);
+  }
+}
 function qgFrame(force) {
   const d = GUIDE.data;
   if (!MAPV.autoFrame || !d?.target || !MAPV.world || MAPV.anim || DMAP.key) return;
   mapResize();
   if (MAPV.W < 300 || MAPV.H < 300) return; // carte en train de changer de place : pas encore sa taille
-  if (!force && Date.now() - (MAPV.userAt || 0) < 25000) return;
+  // tu as bougé ou zoomé la carte : elle reste où tu l'as mise jusqu'à l'étape suivante (ou le bouton « Recadrer »)
+  const stepKey = `${d.guideId}:${d.step}`;
+  if (MAPV.userAt && MAPV.userStep == null) MAPV.userStep = stepKey;
+  if (MAPV.userAt && MAPV.userStep !== stepKey) { MAPV.userAt = 0; MAPV.userStep = null; GUIDE.frameKey = null; }
+  qgRecenterBtn();
+  if (!force && MAPV.userAt) return;
   const cont = d.route?.cont ?? d.target.cont, t = MAPV.world.conts[cont];
   const T = blockToWorld(d.target.cont, d.target.bx, d.target.by);
   if (!T || !t) return;
@@ -3373,6 +3394,8 @@ function qgFrame(force) {
     if (cave && MAPV.cave?.id !== cave.id && (!MAPV.cave || MAPV.cave.auto === "guide")) showCave(cave.id, "guide"); // jamais par-dessus une grotte que tu as ouverte
     if (cave) { const gp = MAPV.cave?.id === cave.id ? guidePathPts(d) : null; set = [me, ...(gp?.entry ? gp.pts : []), [cave.g[0], cave.g[1]], [cave.g[2], cave.g[3]]]; } // toi, le chemin jusqu'à l'entrée, toute la grotte
   }
+  // étape de chasse : toute la zone des mobs dans le cadre (pas seulement le point le plus proche)
+  if (!tight) for (const z of d.mobZones || []) if (z.cont === cont) for (const [bx, by] of z.pts) { const w = blockToWorld(z.cont, bx, by); if (w) set.push(w); }
   if (!tight && MAPV.cave?.auto === "guide") hideCave(); // passage fini : retour à la carte normale
   if (!set.length) return;
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
@@ -3516,7 +3539,7 @@ function qgDraw() {
   let svg = box.querySelector(".mg-svg"), tgt = box.querySelector(".mg-target");
   const d = GUIDE.on && GUIDE.data;
   if (!d || !d.target || !MAPV.world) { svg?.remove(); tgt?.remove(); return; }
-  if (!svg) { svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("class", "mg-svg"); svg.setAttribute("width", "1"); svg.setAttribute("height", "1"); svg.innerHTML = '<polygon class="mg-loop"/><polyline class="mg-way"/><polyline class="mg-in"/>'; box.prepend(svg); }
+  if (!svg) { svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("class", "mg-svg"); svg.setAttribute("width", "1"); svg.setAttribute("height", "1"); svg.innerHTML = '<g class="mg-mobs"></g><polygon class="mg-loop"/><polyline class="mg-way"/><polyline class="mg-in"/>'; box.prepend(svg); }
   if (!tgt) { tgt = document.createElement("span"); tgt.className = "mg-target"; tgt.title = "Prochaine étape du guide"; box.appendChild(tgt); }
   const gp = guidePathPts(d), T = gp.T;
   if (!T) return;
@@ -3531,7 +3554,23 @@ function qgDraw() {
   // boucle de récolte (guides de métier) : la zone à parcourir en rond
   const lp = svg.querySelector(".mg-loop"), lpts = (d.loop?.pts || []).map(([bx, by]) => blockToWorld(d.loop.cont, bx, by)).filter(Boolean);
   lp.setAttribute("points", lpts.length > 2 ? str(lpts) : ""); lp.style.strokeWidth = 3 * k; lp.style.strokeDasharray = `${6 * k} ${5 * k}`;
+  // zones de chasse : un disque par point d'apparition (≈ 35 m), une couleur par mob ; refait seulement quand elles changent
+  const mg = svg.querySelector(".mg-mobs"), mz = d.mobZones || [];
+  const mkey = `${MAPV.world?.period}|${Math.round(MAPV.cx / (MAPV.world?.period || 1))}|` + mz.map((z) => `${z.npc}:${z.pts.length}`).join(",");
+  if (mg && mg.dataset.key !== mkey) {
+    mg.dataset.key = mkey;
+    mg.innerHTML = mz.map((z, i) => {
+      const t = MAPV.world?.conts[z.cont];
+      if (!t) return "";
+      const r = (t.k * 35) / 533.333, c = MOB_COLORS[i % MOB_COLORS.length];
+      return `<g fill="${c}" fill-opacity="0.22" stroke="${c}" stroke-opacity="0.55"><title>${esc(z.name)}</title>${z.pts.map(([bx, by]) => { const w = blockToWorld(z.cont, bx, by); return w ? `<circle cx="${nearX(w[0]).toFixed(4)}" cy="${w[1].toFixed(4)}" r="${r.toFixed(4)}"/>` : ""; }).join("")}</g>`;
+    }).join("");
+  }
+  if (mg) mg.querySelectorAll("g").forEach((g) => { g.style.strokeWidth = 1.5 * k; });
 }
+const MOB_COLORS = ["#f87171", "#fbbf24", "#a78bfa", "#38bdf8", "#f472b6", "#34d399"];
+// légende des zones de chasse (sous l'étape) : pastille de la couleur de la zone sur la carte
+const qgMobLegend = (d) => (d.mobZones?.length ? `<div class="mg-mobleg">Zones de chasse sur la carte : ${d.mobZones.map((z, i) => `<span><i style="background:${MOB_COLORS[i % MOB_COLORS.length]}"></i>${esc(z.name)}</span>`).join("")}</div>` : "");
 // bouton « Guide » de la carte : reprend le guide en cours du perso, sinon ouvre l'onglet Guide pour en choisir un
 async function qgToggle(on) {
   if (!on) { GUIDE.on = false; localStorage.setItem("bt.guideOn", "0"); qgRender(); if (state.view === "guide") guidePage("home"); return; }

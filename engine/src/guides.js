@@ -1084,6 +1084,9 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
   if (C.age?.journal != null && C.age.journal > 600 && cur.acts.some((a) => a.check && !a.done)) out.stale = `Ton journal et tes sacs datent d'il y a ${Math.round(C.age.journal / 60)} min : si une étape faite ne se valide pas, fais /reload en jeu (ou « Fait »).`;
   const lp = cur.acts.find((a) => a.loop && !a.done);
   if (lp) { out.loop = lp.loop; if (lp.loopInfo) out.notes.unshift(`Boucle de récolte — ${lp.loopInfo}`); }
+  // zones de chasse : pour chaque objectif de quête ouvert (tuer, ou récupérer sur des mobs), les points d'apparition des mobs
+  // (base Questie Forever), comme une zone de récolte ; près de toi ou de l'étape (3 000 m), 200 points par mob au plus
+  try { const mz = mobZones(cur, here); if (mz.length) out.mobZones = mz; } catch { /* données absentes : pas de zone */ }
   if (cur.tg) {
     const cont = cur.tg.cont ?? contOf(cur.tg.uimap);
     const [bx, by] = worldToBlock(cur.tg.X, cur.tg.Y);
@@ -1121,6 +1124,48 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
 // notes de RestedXP qui redisent ce que nos lignes disent déjà (en français, avec le nom du PNJ) : pas affichées
 const REDUNDANT = /^(Talk to|Speak (to|with)|Accept|Turn in|Fly to|Travel to|Go to|Enter|Head to|Run to)\b/i;
 // lieu d'une cible (zone, x, y) et consigne de déplacement explicite : la note du guide si elle est courte, sinon zone + coordonnées
+const areaRect = new Map();
+function mobZones(cur, here) {
+  const ref = here || (cur.tg ? { cont: cur.tg.cont ?? contOf(cur.tg.uimap), X: cur.tg.X, Y: cur.tg.Y } : null);
+  if (!ref) return [];
+  const out = [], seen = new Set();
+  for (const a of cur.acts) {
+    if (a.done || a.act !== "complete" || !a.quest) continue;
+    const obj = jparse(one("SELECT data FROM quest WHERE id = ?", a.quest)?.data)?.objectives || [];
+    // ordre du jeu : mobs, objets du décor, objets ; « obj » = rang de l'objectif dans cette liste (sinon tous)
+    const list = [...(obj[0] || []).map((o) => ({ npc: o[0] })), ...(obj[1] || []).map(() => null), ...(obj[2] || []).map((o) => ({ item: o[0] }))];
+    const pick = a.obj && list[a.obj - 1] !== undefined ? [list[a.obj - 1]] : list;
+    const npcs = [];
+    for (const o of pick) {
+      if (!o) continue;
+      const ids = [o.npc ?? []].flat().map(Number).filter(Boolean);
+      if (o.item) for (const it of [o.item].flat()) ids.push(...(jparse(one("SELECT data FROM item WHERE id = ?", Number(it))?.data)?.npcDrops || []).slice(0, 12).map(Number));
+      npcs.push(...ids);
+    }
+    for (const npc of npcs) {
+      if (seen.has(npc)) continue;
+      seen.add(npc);
+      const r = one("SELECT name, data FROM npc WHERE id = ?", npc);
+      const sp = jparse(r?.data)?.spawns || {};
+      const pts = [];
+      for (const [area, list2] of Object.entries(sp)) {
+        if (!areaRect.has(area)) areaRect.set(area, one("SELECT * FROM uimap_area WHERE area_id = ?", Number(area)) || null);
+        const rc = areaRect.get(area);
+        if (!rc || rc.map_id !== ref.cont) continue;
+        for (const p of list2 || []) {
+          if (!(p?.[0] >= 0)) continue;
+          const X = rc.max_x - (p[1] / 100) * (rc.max_x - rc.min_x), Y = rc.max_y - (p[0] / 100) * (rc.max_y - rc.min_y);
+          if (Math.hypot(X - ref.X, Y - ref.Y) > 3000) continue;
+          pts.push(worldToBlock(X, Y).map((v) => +v.toFixed(4)));
+          if (pts.length >= 200) break;
+        }
+      }
+      if (pts.length) out.push({ npc, name: r?.name || `PNJ ${npc}`, cont: ref.cont, pts, quest: a.quest });
+      if (out.length >= 6) return out;
+    }
+  }
+  return out;
+}
 function placeOf(tg) {
   // la carte donnée par le guide d'abord (les rectangles des zones se chevauchent : la Croisée tombe dans celui de Durotar)
   const r = Number.isInteger(Number(tg.uimap)) && Number(tg.uimap) > 0 && one("SELECT * FROM uimap_area WHERE uimap_id = ?", Number(tg.uimap)); // jamais un tableau (paramètre nommé « 0 »)
@@ -1431,3 +1476,4 @@ async function attachTarget(out, tg, npcId, { key, pos, here, noRoute, label }) 
     if (!out.route && !out.travel && here?.cont !== cont) out.elsewhere = true;
   }
 }
+export { mobZones as _mobZonesTest }; // tests
