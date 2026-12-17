@@ -1490,17 +1490,26 @@ async function showCave(id, auto = false) {
   const box = $("#map-caves");
   const fit = Math.min(MAPV.W / (c.g[2] - c.g[0]), MAPV.H / (c.g[3] - c.g[1])) * 0.92;
   flyTo({ cx: nearX((c.g[0] + c.g[2]) / 2), cy: (c.g[1] + c.g[3]) / 2, s: fit });
+  // autres niveaux de la même grotte (même nom, rectangles qui se chevauchent) : boutons dans le bandeau
+  const levels = (MAPV.caves || []).filter((x) => x.name === c.name && x.cont === c.cont && x.g[0] < c.g[2] && x.g[2] > c.g[0] && x.g[1] < c.g[3] && x.g[3] > c.g[1]);
+  const label = (loading) => {
+    const lab = $("#map-cave-label") || Object.assign(document.createElement("div"), { id: "map-cave-label", className: "map-cave-label" });
+    lab.innerHTML = `⛏ ${esc(c.name)}${levels.length > 1 ? levels.map((x, i) => ` <button class="btn small ${x.id === id ? "on" : "ghost"}" data-cave-lv="${x.id}">Niveau ${i + 1}</button>`).join("") : ""}`
+      + (loading ? ` <span class="muted small"><span class="spinner"></span> chargement de la carte (une seule fois, environ 10 s)…</span>` : "")
+      + ` <button class="btn small ghost" id="map-cave-x" title="Fermer la carte de la grotte">✕</button>`;
+    $("#map-stage").appendChild(lab);
+    $("#map-cave-x").addEventListener("click", (e) => { e.stopPropagation(); hideCave(); });
+    $$("[data-cave-lv]", lab).forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); showCave(Number(b.dataset.caveLv), auto); }));
+  };
+  label(!CAVE_IMG.has(id)); // tout de suite, même pendant le téléchargement
   if (!CAVE_IMG.has(id)) CAVE_IMG.set(id, await call("caveImage", { id }).catch(() => null));
   if (MAPV.cave?.id !== id) return;
   const src = CAVE_IMG.get(id);
-  if (!src) { MAPV.cave = null; return; }
+  if (!src) { CAVE_IMG.delete(id); hideCave(); return; }
   const x = nearX(c.g[0]), w = c.g[2] - c.g[0], h = c.g[3] - c.g[1];
   // image à sa taille (1002 × 668) puis réduite par la transformation : une image de moins d'un pixel ne serait pas dessinée
   box.innerHTML = `<img class="mcave-img" src="${src}" style="transform:translate(${x}px,${c.g[1]}px) scale(${w / 1002},${h / 668});width:1002px;height:668px" draggable="false">`;
-  const lab = $("#map-cave-label") || Object.assign(document.createElement("div"), { id: "map-cave-label", className: "map-cave-label" });
-  lab.innerHTML = `⛏ ${esc(c.name)} <button class="btn small ghost" id="map-cave-x" title="Fermer la carte de la grotte">✕</button>`;
-  $("#map-stage").appendChild(lab);
-  $("#map-cave-x").addEventListener("click", (e) => { e.stopPropagation(); hideCave(); });
+  label(false);
   mapRedraw();
 }
 function hideCave() {
@@ -1778,8 +1787,12 @@ function drawMapPins(inView) {
   let html = "";
   // grottes et mines : un repère au centre quand la grotte fait au moins 30 px à l'écran ; clic = sa carte
   const vw = MAPV.W / MAPV.s / 2, vh = MAPV.H / MAPV.s / 2;
+  const shown = [];
   for (const c of MAPV.caves || []) {
-    if ((c.g[2] - c.g[0]) * MAPV.s < 30 || MAPV.cave?.id === c.id) continue;
+    if ((c.g[2] - c.g[0]) * MAPV.s < 30 || MAPV.cave) continue;
+    // niveaux d'une même grotte (même nom, rectangles qui se chevauchent) : un seul repère
+    if (shown.some((o) => o.name === c.name && o.g[0] < c.g[2] && o.g[2] > c.g[0] && o.g[1] < c.g[3] && o.g[3] > c.g[1])) continue;
+    shown.push(c);
     const mx = nearX((c.g[0] + c.g[2]) / 2), my = (c.g[1] + c.g[3]) / 2;
     if (Math.abs(mx - MAPV.cx) > vw || Math.abs(my - MAPV.cy) > vh) continue; // hors de l'écran
     html += `<span class="mcave" style="--x:${nearX((c.g[0] + c.g[2]) / 2)}px;--y:${(c.g[1] + c.g[3]) / 2}px" data-cave="${c.id}" title="${esc(c.name)} : voir la carte de la grotte">⛏</span>`;

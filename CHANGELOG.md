@@ -1,5 +1,10 @@
 # Journal des changements
 
+## 0.12.8 (17 décembre 2026)
+
+- Grottes : le bandeau s'affiche tout de suite au clic, avec « chargement » pendant le premier téléchargement de l'image (environ 10 s, une seule fois par grotte). Avant, rien n'indiquait l'attente.
+- Grottes à plusieurs niveaux (Fargodeep, Mont Rochenoire, La cave du maître) : un seul repère, et des boutons « Niveau 1 / Niveau 2 » dans le bandeau.
+
 ## 0.12.7 (17 décembre 2026)
 
 - Carte : 38 grottes et mines (Mine de Fargodeep, Caverne des Terrevent, Grottes des Tisse-nuit, Mont Rochenoire…). Un repère ⛏ en vue rapprochée ouvre la carte de la grotte, posée à sa place. Quand tu entres dans une grotte, la carte zoome toute seule dessus, et se referme quand tu en sors. Images : fichiers du jeu ; emplacements : OpenMap (licence MIT).
