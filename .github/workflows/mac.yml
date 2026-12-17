@@ -12,13 +12,19 @@ on:
       tag:
         description: "Version à construire (ex. v0.12.0)"
         required: true
+      runner:
+        description: "Machine Mac (macos-15-intel si GitHub manque de Mac Apple Silicon : elle construit aussi les deux versions)"
+        required: false
+        default: "macos-15-intel"
 
 permissions:
   contents: write
 
 jobs:
   mac:
-    runs-on: macos-latest
+    # Intel par défaut : les Mac Apple Silicon de GitHub manquent souvent (travail annulé faute de machine, décembre 2026).
+    # Un Mac Intel construit quand même les deux versions ; les tests lancent celle de la machine.
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
     env:
       TAG: ${{ github.event.release.tag_name || inputs.tag }}
     steps:
@@ -51,15 +57,16 @@ jobs:
       - name: Vérifier la signature et le moteur
         working-directory: app/dist-installer
         run: |
-          APP="$(ls -d mac-arm64/BigiTools.app)"
+          APP="$(ls -d "$([ "$(uname -m)" = arm64 ] && echo mac-arm64 || echo mac)"/BigiTools.app)"
           codesign --verify --deep --strict "$APP" && echo "signature ad hoc valide"
+          for A in mac-arm64 mac; do codesign --verify --deep --strict "$A/BigiTools.app" && echo "$A : signature ad hoc valide"; done
           test -d "$APP/Contents/Resources/payload/engine" && echo "moteur présent"
           ELECTRON_RUN_AS_NODE=1 "$APP/Contents/MacOS/BigiTools" -e "require('node:sqlite'); console.log('moteur : Node', process.versions.node, 'et SQLite OK')"
 
       - name: Serveur d'outils du Conseiller (doit lister ses outils)
         working-directory: app/dist-installer
         run: |
-          APP="mac-arm64/BigiTools.app"
+          APP="$([ "$(uname -m)" = arm64 ] && echo mac-arm64 || echo mac)/BigiTools.app"
           OUT="$(printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}' '{"jsonrpc":"2.0","method":"notifications/initialized"}' '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' | (cat; sleep 8) | ELECTRON_RUN_AS_NODE=1 BIGITOOLS_DATA="$RUNNER_TEMP/donnees-mcp" "$APP/Contents/MacOS/BigiTools" --no-warnings "$APP/Contents/Resources/payload/engine/src/mcp.js" 2>&1 || true)"
           N="$(printf '%s' "$OUT" | grep -o '"name":"[a-z_]*"' | wc -l | tr -d ' ')"
           echo "outils listés : $N"
@@ -70,7 +77,7 @@ jobs:
         run: |
           export BIGITOOLS_USERDATA="$RUNNER_TEMP/profil" BIGITOOLS_DATA="$RUNNER_TEMP/donnees"
           mkdir -p "$BIGITOOLS_USERDATA" "$BIGITOOLS_DATA"
-          "mac-arm64/BigiTools.app/Contents/MacOS/BigiTools" > "$RUNNER_TEMP/app.log" 2>&1 &
+          "$([ "$(uname -m)" = arm64 ] && echo mac-arm64 || echo mac)/BigiTools.app/Contents/MacOS/BigiTools" > "$RUNNER_TEMP/app.log" 2>&1 &
           PID=$!
           sleep 20
           if kill -0 $PID 2>/dev/null; then echo "l'app tourne toujours après 20 s"; kill $PID; else echo "l'app s'est arrêtée :"; cat "$RUNNER_TEMP/app.log"; exit 1; fi
