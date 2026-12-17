@@ -109,6 +109,7 @@ const sess = (key) => {
   if (!s || m > s.mtime) {
     const saved = readProg(f) || {};
     s = { seen: s?.seen || new Set(), visited: s?.visited || new Map(), completed: new Set(saved.completed || []), skipped: new Set(saved.skipped || []),
+      behind: new Set(saved.behind || []), // étapes « laissées en route » (tu étais déjà plus loin) : cachées tant que tu ne repasses pas devant
       gone: new Set(saved.gone || []), // quêtes terminées vues dans le journal puis disparues (rendues) depuis le dernier /reload
       wasDone: new Set([...(saved.wasDone || []), ...(s?.wasDone || [])]), // quêtes vues « terminées » dans le journal (une quête qui disparaît sans l'être a été abandonnée)
       removed: new Set(), // suppressions faites ici depuis la dernière écriture (revenir, recommencer)
@@ -126,17 +127,18 @@ const save = (key, s) => {
       for (const k of disk.completed || []) if (!s.removed.has(k)) s.completed.add(k);
       for (const k of disk.skipped || []) if (!s.removed.has(k)) s.skipped.add(k);
       for (const k of disk.gone || []) s.gone.add(k);
+      for (const k of disk.behind || []) if (!s.removed.has(k)) s.behind.add(k);
       for (const k of disk.wasDone || []) s.wasDone.add(k);
     }
     const tmp = `${f}.${process.pid}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify({ completed: [...s.completed], skipped: [...s.skipped], current: s.current, hsAt: s.hsAt, settings: s.settings, gone: [...s.gone].slice(-400), wasDone: [...s.wasDone].slice(-400), hist: s.hist.slice(-300) }));
+    fs.writeFileSync(tmp, JSON.stringify({ completed: [...s.completed], skipped: [...s.skipped], current: s.current, hsAt: s.hsAt, settings: s.settings, gone: [...s.gone].slice(-400), behind: [...s.behind].slice(-200), wasDone: [...s.wasDone].slice(-400), hist: s.hist.slice(-300) }));
     for (let i = 0; ; i++) { try { fs.renameSync(tmp, f); break; } catch (e) { if (i > 4) { fs.writeFileSync(f, fs.readFileSync(tmp)); fs.rmSync(tmp, { force: true }); break; } } }
     s.mtime = mtime(f); s.removed.clear();
   } catch { /* disque plein : la session garde la progression */ }
 };
 const complete = (key, s, k) => { if (s.completed.has(k)) return; s.completed.add(k); s.hist.push(k); save(key, s); };
 // oublie une étape : faite, passée, et toutes ses visites (étape, objectifs « #n », heure d'arrivée « ^ », lieu choisi « =c »)
-const forget = (s, k) => { s.completed.delete(k); s.skipped.delete(k); s.removed.add(k); for (const v of [...s.visited.keys()]) if (v === k || v.startsWith(k + "@") || v.startsWith(k + "#") || v.startsWith(k + "^")) s.visited.delete(v); };
+const forget = (s, k) => { s.completed.delete(k); s.skipped.delete(k); s.behind?.delete(k); s.removed.add(k); for (const v of [...s.visited.keys()]) if (v === k || v.startsWith(k + "@") || v.startsWith(k + "#") || v.startsWith(k + "^")) s.visited.delete(v); };
 // « Étape faite » (bouton de l'app ou de l'IA) et « revenir » (annule les étapes faites à partir de celle-ci)
 export function guideMark({ key, guide: id, step }) { const s = sess(key); id ||= s.current;
   if (Number(step) === -1) { if (s.settings.shop?.[id]) s.settings.shop[id].done = true; save(key, s); return { ok: true }; } // « Achats » faits
@@ -900,7 +902,11 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
     // cible : l'objectif pas fini le plus proche (guides Polestar : un lieu par objectif), sinon le point de l'étape
     const open = acts.filter((a) => a.at && !a.done && !a.info);
     let tg = targetOf(st, C);
-    if (open.length) tg = tgOfAt((here ? open.sort((a, b) => wdist(here, a.at) - wdist(here, b.at)) : open)[0].at);
+    // les quêtes d'abord (prendre, faire, rendre) : le point de vol, la pierre de foyer ou le marchand d'une même étape passent après,
+    // même s'ils sont plus près (sinon la carte t'envoie au maître de vol alors que le donneur de quête est à côté)
+    const QUESTY = new Set(["accept", "turnin", "complete", "collect"]);
+    const prio = (a) => (QUESTY.has(a.act) ? 0 : 1);
+    if (open.length) tg = tgOfAt((here ? open.sort((a, b) => prio(a) - prio(b) || wdist(here, a.at) - wdist(here, b.at)) : open.sort((a, b) => prio(a) - prio(b)))[0].at);
     else if (!tg) { const any = acts.find((a) => a.at); if (any) tg = tgOfAt(any.at); }
     // passé sur place puis reparti : étape sans contrôle possible (vendeur, maître de classe…) faite
     const key2 = `${id}:${i}`;
@@ -961,10 +967,16 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
           ahead = sj.actions.some((a) => a.id && !takenHere.has(a.id) && applies(a.cond, C.me) && ((a.t === "accept" && (C.log.has(a.id) || turnedIn(C, a.id))) || (a.t === "turnin" && turnedIn(C, a.id))));
           if (ahead) there = locs.some((l) => apart(l) && !far(l));
         }
-        if (ahead && there) C.s.visited.set(bk, 1);
-        ahead = ahead && (there || C.s.visited.has(bk));
+        // une étape suivante que TU as passée (« Passer ») : preuve forte que tu es plus loin, pas besoin d'être sur place
+        if (!there) for (let j = i + 1; j < Math.min(G.steps.length, i + 16); j++) if (C.s.skipped.has(`${id}:${j}`)) {
+          const sj = G.steps[j];
+          const locs = sj.actions.filter((a) => a.at && applies(a.cond, C.me)).map((a) => a.at);
+          if (!locs.length || locs.some(apart)) { ahead = there = true; break; }
+        }
+        if (ahead && there && !C.s.behind.has(key2)) { C.s.behind.add(key2); C.s.visited.set(bk, 1); save(key, C.s); }
+        ahead = ahead && (there || C.s.visited.has(bk) || C.s.behind.has(key2));
         // laissée : elle ne revient que si tu passes vraiment devant le donneur (moins de 200 m), pas à la limite des 600 m
-        const gone = (loc) => !loc || loc.cont !== here.cont || Math.hypot(loc.X - here.X, loc.Y - here.Y) > (C.s.visited.has(bk) ? 200 : 600);
+        const gone = (loc) => !loc || loc.cont !== here.cont || Math.hypot(loc.X - here.X, loc.Y - here.Y) > (C.s.visited.has(bk) || C.s.behind.has(key2) ? 200 : 600);
         if (ahead && pend.every((a) => gone(a.at || tg))) {
           for (const a of pend) { const loc = a.at || tg; leftBehind.push({ text: a.text.replace(/^Prends /, ""), where: (() => { try { const m = Number(loc?.uimap ?? loc?.map); return loc ? placeOf({ ...loc, uimap: Number.isInteger(m) && m > 0 ? m : undefined })?.zone : null; } catch { return null; } })() }); }
           continue;
