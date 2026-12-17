@@ -1,5 +1,12 @@
 # Journal des changements
 
+## 0.13.6 (17 décembre 2026)
+
+- Suivi des rendus de quête : le guide restait parfois bloqué sur « Rends … » alors que la quête était rendue. C'était le cas quand ton journal avait des titres repliés : l'addon ne voyait pas les quêtes rangées dessous et ne signalait jamais leur disparition. L'addon demande maintenant au jeu, quête par quête, si elle est encore dans ton journal.
+- Si la suite d'une quête est dans ton journal, le guide sait que la quête d'avant est rendue, même sans /reload et même avec un ancien addon.
+- Les objectifs reçus en direct sans texte affichent le nom du mob ou de l'objet (« Tue : Tigre de Strangleronce »).
+- Addon 0.13.12.
+
 ## 0.13.5 (17 décembre 2026)
 
 - Zones de chasse : quand une étape demande de tuer des mobs ou de récupérer un objet sur eux, la carte montre tous leurs points d'apparition, une couleur par mob, avec la légende sous l'étape. Le plein écran cadre toute la zone.
