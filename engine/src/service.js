@@ -187,6 +187,8 @@ const METHODS = {
   // suiveur de quêtes (guides RestedXP corrigés, état réel du perso, itinéraire qui suit les routes)
   guideList: (p) => GUIDES.guideList(p || {}),
   guideSuggest: (p) => GUIDES.guideSuggest(p),
+  profPlan: (p) => GUIDES.profPlan(p),
+  guideProfStart: (p) => GUIDES.guideProfStart(p),
   guideStart: (p) => GUIDES.guideStart(p),
   guideSkip: (p) => GUIDES.guideSkip(p),
   guideBack: (p) => GUIDES.guideBack(p),

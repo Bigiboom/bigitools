@@ -3157,6 +3157,7 @@ function qgStepHTML(d, full) {
   const pct = d.total ? Math.round((d.doneCount / d.total) * 100) : 0;
   return `<div class="mg-head"><span class="grow">${esc(d.guide)}</span><span class="muted small">étape ${d.doneCount + 1}</span>
       ${d.target?.x != null ? '<button class="btn small ghost" data-g="gps" title="Copie /bt va … : en jeu, Entrée, Ctrl+V, Entrée (flèche TomTom vers l\'étape)">📋 GPS</button>' : ""}
+      ${/^ps-professions-/.test(d.guideId || "") ? '<button class="btn small ghost" data-g="plan" title="Objectif, coût et achats de ce métier">Plan</button>' : ""}
       <button class="btn small ghost" data-g="back" title="Revenir à l'étape d'avant">↶</button>
       <button class="btn small ghost" data-g="skip" title="Passer cette étape (tu ne veux pas la faire)">Passer</button>
       <button class="btn small ghost" data-g="done" title="L'étape est faite (le jeu ne permet pas toujours de le voir)">Fait</button>
@@ -3207,6 +3208,7 @@ function qgBind(box) {
     const g = b.dataset.g;
     if (g === "close") return qgToggle(false);
     if (g === "next") return guidePage("pick", "pex");
+    if (g === "plan") return profPlanOpen(d.guideId);
     if (!d || d.step == null) return;
     if (g === "gps") return gameSend({ uimap: d.target.uimap, x: d.target.x, y: d.target.y, npc: d.target.npc || 0, kind: d.target.npc ? "a" : "o", name: d.target.label });
     if (g === "done") await call("guideMark", { key: state.key, guide: d.guideId, step: d.step }).catch(() => {});
@@ -3675,6 +3677,8 @@ async function renderGuidePick(cat) {
 }
 function gdBindStart(box) {
   $$("[data-start]", box).forEach((b) => b.addEventListener("click", async () => {
+    // guide d'artisanat : d'abord le plan (objectif, coût, achats), validé par le joueur
+    if (/^ps-professions-/.test(b.dataset.start)) { const ok = await profPlanOpen(b.dataset.start); if (ok !== "plain") return; }
     await call("guideStart", { key: state.key, guide: b.dataset.start });
     GUIDE.on = true; localStorage.setItem("bt.guideOn", "1"); GUIDE.data = null; GUIDE.framed = null;
     guidePage("run");
@@ -4769,3 +4773,55 @@ $("#bug-copy").addEventListener("click", async () => {
   img.addEventListener("error", () => { if (!img.dataset.fallback) { img.dataset.fallback = "1"; img.hidden = true; img.insertAdjacentHTML("afterend", `<span class="bug-svg">${svg}</span>`); } });
   G.onAssets?.(() => { img.hidden = false; img.dataset.fallback = ""; $(".bugbtn .bug-svg")?.remove(); img.src = `btasset://a/ui/bug-help.png?${Date.now()}`; });
 }
+
+
+// ================================================================= plan d'un métier : objectif, coût, achats d'abord, validation
+async function profPlanOpen(guideId, startTarget) {
+  const p0 = await call("profPlan", { key: state.key, guide: guideId, target: startTarget || 300, pos: qgBlockPos() }).catch(() => null);
+  if (!p0 || !p0.craft) return "plain"; // métier de récolte : pas de composants à acheter
+  const dlg = $("#pp-dlg"), box = $("#pp-box");
+  let p = p0;
+  const caps = [75, 150, 225, 300].filter((c) => c > p.cur);
+  const cost = (c) => (c == null ? `<span class="muted">prix relevé à ta visite chez le maître</span>` : esc(fmtMoney(c)));
+  const stopName = { ah: "Hôtel des ventes", vendor: "Marchand", trainer: "Maître" };
+  const render = () => {
+    const short = p.money < p.totals.all;
+    box.innerHTML = `<div class="bug-head"><img src="wowicon://large/${GD_PROF_IC[Object.keys(GD_PROF_IC).find((k) => guideId.includes(k))] || "trade_blacksmithing"}" class="bug-ic" alt=""><b>${esc(p.skill)} : ton plan</b><span class="grow"></span><button class="btn small ghost" id="pp-x">✕</button></div>
+      <div class="pp-goal">Tu es à <b>${p.cur}</b>. Monter jusqu'à :
+        ${caps.map((c) => `<button class="btn small ${p.target === c ? "on" : "ghost"}" data-pt="${c}">${c}</button>`).join("")}
+        <input class="input" type="number" id="pp-t" min="${p.cur + 1}" max="300" value="${p.target}"></div>
+      <div class="pp-total"><div><span class="muted small">Coût estimé</span><b>${esc(p.text.all)}</b></div>
+        <div class="pp-split small"><span>HV ${esc(p.text.ah)}</span><span>marchands ${esc(p.text.vendor)}</span><span>formations ${p.train.length ? (p.train.some((t) => t.cost == null) ? "?" : esc(p.text.train)) : "aucune"}</span><span>recettes ${p.recipes.length ? (p.recipes.some((r) => r.cost == null) ? "?" : esc(p.text.recipes)) : "aucune"}</span></div>
+        <div class="small ${short ? "pp-warn" : "muted"}">Ton argent : ${esc(fmtMoney(p.money || 0))}${short ? ` · il te manque ≈ ${esc(fmtMoney(p.totals.all - (p.money || 0)))}` : ""}</div></div>
+      <div class="pp-sec">1. Achats (la première étape du guide : tout, d'un coup)</div>
+      ${p.stops.filter((st) => st.kind !== "trainer").map((st, k) => `<div class="pp-stop"><div class="pp-stop-h">${k + 1}. ${esc(stopName[st.kind] || "")} · ${esc(st.name || "")} <span class="muted">(${esc(st.where || "?")})${st.secs != null ? ` · ${st.secs < 90 ? `${st.secs} s` : `${Math.round(st.secs / 60)} min`} de trajet` : ""}</span></div>
+        ${p.buy.filter((l) => (l.npcName || "") === (st.name || "") && (st.kind === "ah" ? l.src === "ah" : l.src === "vendor")).map((l) => `<div class="pp-row"><span>${l.n} × ${esc(l.name)}</span><span class="muted">${esc(fmtMoney(l.total || 0))}</span></div>`).join("")}</div>`).join("") || `<div class="muted small">Rien à acheter : tu as déjà tout.</div>`}
+      ${p.unknown.length ? `<div class="pp-warn small">Sans prix à l'HV (à farmer ou à guetter) : ${esc(p.unknown.join(", "))}</div>` : ""}
+      ${p.farm.length ? `<div class="pp-sec">À récolter toi-même (ton métier de récolte)</div><div class="small muted">${esc(p.farm.map((f) => `${f.n} × ${f.name}`).join(" · "))}</div>` : ""}
+      <div class="pp-sec">2. Ensuite, les crafts (le guide s'arrête à ${p.target})</div>
+      ${p.train.length ? p.train.map((t) => `<div class="pp-row"><span>Formation ${esc(t.name)}${t.tooLow ? ` <span class="pp-warn">· niveau ${t.level} requis (tu es ${p.level})</span>` : ` <span class="muted">· niveau ${t.level}</span>`}</span><span>${cost(t.cost)}</span></div>`).join("") : ""}
+      <div class="pp-row"><span>${p.recipes.length} recette${p.recipes.length > 1 ? "s" : ""} à apprendre au fil du guide</span><span>${p.recipes.some((r) => r.cost == null) ? cost(null) : esc(p.text.recipes)}</span></div>
+      ${(() => { const other = [...new Map(p.recipes.filter((r) => r.otherTrainer && r.trainer).map((r) => [r.trainer, r])).values()];
+        return other.length ? `<div class="small pp-note">Changement de maître en route : ${other.map((r) => `${esc(r.trainer)} (${esc(r.where || "?")})`).join(", ")}. Le guide t'y emmène au bon moment, par le chemin le plus court.</div>` : ""; })()}
+      <div class="bug-btns"><span class="muted small">Prix de l'HV : derniers relevés TSM. Estimation : les crafts ratés ou les coups de chance changent un peu les quantités.</span><span class="grow"></span>
+        <button class="btn small ghost" id="pp-cancel">Annuler</button><button class="btn" id="pp-go">C'est parti</button></div>`;
+    $("#pp-x").onclick = $("#pp-cancel").onclick = () => { dlg.hidden = true; done(false); };
+    $$("[data-pt]", box).forEach((b) => (b.onclick = () => retarget(Number(b.dataset.pt))));
+    $("#pp-t").onchange = (e) => retarget(Number(e.target.value));
+    $("#pp-go").onclick = async () => {
+      $("#pp-go").disabled = true;
+      await call("guideProfStart", { key: state.key, guide: guideId, target: p.target, pos: qgBlockPos() }).catch(() => null);
+      dlg.hidden = true;
+      GUIDE.on = true; localStorage.setItem("bt.guideOn", "1"); GUIDE.data = null; GUIDE.framed = null;
+      guidePage("run");
+      done(true);
+    };
+  };
+  const retarget = async (t) => { const np = await call("profPlan", { key: state.key, guide: guideId, target: t, pos: qgBlockPos() }).catch(() => null); if (np?.craft) { p = np; render(); } };
+  let done;
+  const result = new Promise((r) => (done = r));
+  dlg.hidden = false;
+  render();
+  return result;
+}
+const fmtMoney = (c) => { c = Math.max(0, Math.round(c || 0)); const g = Math.floor(c / 10000), s = Math.floor((c % 10000) / 100), cu = c % 100; return [g && `${g} po`, s && `${s} pa`, (cu || (!g && !s)) && `${cu} pc`].filter(Boolean).join(" "); };

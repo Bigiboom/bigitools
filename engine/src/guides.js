@@ -130,9 +130,12 @@ const complete = (key, s, k) => { if (s.completed.has(k)) return; s.completed.ad
 // oublie une étape : faite, passée, et toutes ses visites (étape, objectifs « #n », heure d'arrivée « ^ », lieu choisi « =c »)
 const forget = (s, k) => { s.completed.delete(k); s.skipped.delete(k); s.removed.add(k); for (const v of [...s.visited.keys()]) if (v === k || v.startsWith(k + "@") || v.startsWith(k + "#") || v.startsWith(k + "^")) s.visited.delete(v); };
 // « Étape faite » (bouton de l'app ou de l'IA) et « revenir » (annule les étapes faites à partir de celle-ci)
-export function guideMark({ key, guide: id, step }) { const s = sess(key); id ||= s.current; complete(key, s, `${id}:${step}`); s.lastWhy = { step: Number(step), why: "tu l'as marquée faite" }; return { ok: true }; }
+export function guideMark({ key, guide: id, step }) { const s = sess(key); id ||= s.current;
+  if (Number(step) === -1) { if (s.settings.shop?.[id]) s.settings.shop[id].done = true; save(key, s); return { ok: true }; } // « Achats » faits
+  complete(key, s, `${id}:${step}`); s.lastWhy = { step: Number(step), why: "tu l'as marquée faite" }; return { ok: true }; }
 export function guideSkip({ key, guide: id, step, quest }) {
   const s = sess(key); id ||= s.current;
+  if (Number(step) === -1) { if (s.settings.shop?.[id]) s.settings.shop[id].done = true; save(key, s); return { ok: true }; }
   if (quest) s.skipped.add(`q:${quest}`); else { s.skipped.add(`${id}:${step}`); s.hist.push(`${id}:${step}`); s.lastWhy = { step: Number(step), why: "tu l'as passée" }; }
   save(key, s); return { ok: true };
 }
@@ -397,7 +400,8 @@ function shown(st, C, G) {
   const me = C.me;
   if (!condAll(st.cond, me)) return false;
   if (C.s.skipped.has(`${G.id}:${st.i}`)) return false;
-  if (st.ps?.via) return false; // Polestar : étape « de passage », indication sur le chemin de la suivante (jamais l'étape en cours)
+  if (st.ps?.via) return false;
+  { const t = C.s.settings.profTarget?.[G.id], sc = t && st.section ? G.sections?.[st.section - 1] : null; if (sc && sc.from >= t) return false; } // au-delà de ton objectif de métier // Polestar : étape « de passage », indication sur le chemin de la suivante (jamais l'étape en cours)
   for (const t of ["hardcore", "hardcoreserver", "som", "ssf", "season"]) if (tag(st, t, me) != null && !(t === "season" && /\b0\b/.test(tag(st, t, me)))) return false;
   const xr = tag(st, "xprate", me);
   if (xr != null) { const m = /^([<>]?)\s*([\d.]+)-?([\d.]*)/.exec(xr) || []; const a = Number(m[2]), b = Number(m[3]) || 4095; if (m[1] === "<" ? !(1 < a) : m[1] === ">" ? !(1 > a) : !(1 >= a && 1 <= b)) return false; }
@@ -627,6 +631,8 @@ function action(a, C, who, G) {
         auctionItem: a.t === "auction" ? a.item : null, priceTxt: pr };
     }
     case "craft": {
+      const tgt = C.s.settings.profTarget?.[G?.id];
+      if (tgt && a.untilSkill > tgt) a = { ...a, untilSkill: tgt }; // ton objectif de métier s'arrête avant
       const have = C.bagCount.get(a.item) || 0, v = a.untilSkill ? skillOf(C, a) : null;
       const done = a.untilSkill ? (v ?? 0) >= a.untilSkill : have >= (a.count || 1);
       // coût des composants qui te manquent (au moins cher entre marchand et HV)
@@ -637,7 +643,7 @@ function action(a, C, who, G) {
         if (!miss) continue;
         try { const p = itemPrice(rg.item), sold = (jparse(one("SELECT data FROM item WHERE id = ?", rg.item)?.data)?.vendors || []).length > 0; const u = Math.min(sold && p.vendorBuy || Infinity, p.ah?.value || Infinity); if (isFinite(u)) cost += u * miss; } catch { /* sans prix */ }
       }
-      return { check: true, done, text: `Fabrique ${a.untilSkill ? `des ${itemFr(a.item)} jusqu'à ${a.untilSkill}` : `${a.count || 1} × ${itemFr(a.item)}`}${a.reagents?.length ? ` — composants : ${a.reagents.map((rg) => `${rg.count * casts} ${itemFr(rg.item)}`).join(", ")}` : ""}${cost ? ` (il te manque ≈ ${money(Math.round(cost))})` : ""}`,
+      return { check: true, done, text: `Fabrique ${a.untilSkill ? `« ${itemFr(a.item)} » jusqu'à ${a.untilSkill} en ${skillFr(a.skillLine) || "métier"}` : `${a.count || 1} × ${itemFr(a.item)}`}${a.reagents?.length ? ` — composants : ${a.reagents.map((rg) => `${rg.count * casts} ${itemFr(rg.item)}`).join(", ")}` : ""}${cost ? ` (il te manque ≈ ${money(Math.round(cost))})` : ""}`,
         progress: a.untilSkill ? { have: v ?? 0, need: a.untilSkill } : { have, need: a.count || 1 }, reagents: a.reagents, note, craft: true };
     }
     case "learn": { const k = C.recipes.has(a.spell) || (a.makes && C.recipes.has(-a.makes)) || C.spells.has(a.spell);
@@ -767,6 +773,11 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
   if (!id) return { none: true, text: "Aucun guide en cours : choisis-en un dans l'onglet Guide." };
   if (id !== C.s.current) { C.s.current = id; save(key, C.s); }
   const G = guide(id);
+  // métier avec un objectif : atteint -> fini ; sinon l'étape « Achats » passe avant tout le reste
+  const pTarget = C.s.settings.profTarget?.[id];
+  if (pTarget && isCraftGuide(G) && skillOf(C, { skillLine: profLineOf(G) }) >= pTarget)
+    return { guideId: id, guide: titleOf(G), src: G.src, finished: true, text: `Objectif atteint : ${skillFr(profLineOf(G))} ${pTarget}. Bravo ! Pour aller plus loin, relance le guide avec un nouvel objectif.` };
+  if (pTarget) { const sh = await shopStep({ key, C, G, pos, here: posWorld(pos), noRoute }); if (sh) return sh; }
   const done = [], view = [];
   let side = [], jumpTo = null;
   const missingQ = []; // [étape, quête] : étapes cachées parce que la quête n'est pas dans ton journal
@@ -802,6 +813,9 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
     const acts = raw.map((a, ai) => {
       // quête ni dans ton journal ni rendue (pas prise : objet de départ absent, prérequis manquant, sautée) : son objectif et son rendu ne te concernent pas
       if ((a.t === "complete" || a.t === "turnin") && a.id && !accepts.has(a.id) && !C.log.has(a.id) && !turnedIn(C, a.id)) return { check: true, done: true, missing: a.id, explicit: !!a.skipIfMissing, text: "" };
+      // métier avec objectif (composants achetés d'avance) : un craft se valide par la compétence de son palier, pas par le stock en sac
+      const pt = C.s.settings.profTarget?.[id], sc = pt && st.section ? G.sections?.[st.section - 1] : null;
+      if (a.t === "craft" && pt && sc && !a.untilSkill && a.skillLine) a = { ...a, untilSkill: Math.min(sc.to, pt) };
       const r = action(a, C, who, G);
       if (!r) return r;
       const cand = a.candidates?.length ? pickCandidate(a, C, here, `${id}:${i}#${ai}=c`) : null;
@@ -1137,3 +1151,193 @@ export const _fill = (t, g) => fill(t, g); // diagnostic
 export const _weaponFr = (t) => weaponFr(t); // diagnostic
 export const _objText = (t, n) => objText(t, n); // diagnostic
 export const _titleFr = (t) => guideTitleFr(t); // diagnostic
+
+// ================================================================= plan d'un métier (artisanat) : objectif, coût, achats d'abord
+// Avant de lancer un guide de métier : jusqu'à quel niveau, combien ça coûte (composants à l'HV et chez le marchand, formations,
+// recettes), où aller et dans quel ordre. Puis la 1re étape du guide = acheter TOUS les composants jusqu'au niveau visé ;
+// ensuite les crafts. Les recettes et rangs restent à leur place (le jeu ne les apprend qu'une fois la compétence atteinte).
+const RANK_CAPS = [75, 150, 225, 300];
+const RANK_FR = ["Apprenti", "Compagnon", "Expert", "Artisan"];
+const RANK_LEVEL = [5, 10, 20, 35]; // niveau du perso demandé par chaque rang (métiers d'artisanat)
+let TRAINER_COSTS = null, TRAINER_AT = 0;
+function trainerCosts() { // prix relevés par l'addon chez les maîtres (fichier écrit à l'import)
+  const f = path.join(DATA_DIR, "trainer-costs.json");
+  try { const m = fs.statSync(f).mtimeMs; if (!TRAINER_COSTS || m !== TRAINER_AT) { TRAINER_COSTS = JSON.parse(fs.readFileSync(f, "utf8")); TRAINER_AT = m; } } catch { TRAINER_COSTS ||= {}; }
+  return TRAINER_COSTS;
+}
+const profLineOf = (G) => G?.steps?.flatMap((s) => s.actions).find((a) => a.t === "craft" && a.skillLine)?.skillLine || null;
+const isCraftGuide = (G) => /^ps-professions-/.test(G?.id || "") && !!profLineOf(G);
+function hereOf(C, pos) {
+  if (pos) return posWorld(pos);
+  const p = C.d.position;
+  if (!p?.mapID || p.x == null) return null;
+  const r = one("SELECT * FROM uimap_area WHERE uimap_id = ?", p.mapID);
+  return r ? { cont: r.map_id, X: r.max_x - (p.y / 100) * (r.max_x - r.min_x), Y: r.max_y - (p.x / 100) * (r.max_y - r.min_y) } : null;
+}
+function nearestCand(cands, C, from) {
+  const fac = C.me.faction === "Horde" ? "H" : "A";
+  let best = null, bd = Infinity;
+  for (const c of cands || []) { if (c.faction && !c.faction.includes(fac)) continue; const at = atOf(c); if (!at) continue; const d = from ? wdist(from, at) : 0; if (d < bd || !best) { bd = d; best = { ...c, at }; } }
+  return best;
+}
+export function profPlan({ key, guide: id, target, pos }) {
+  const C = charState(key);
+  const G = guide(id);
+  if (!isCraftGuide(G)) return { craft: false };
+  const line = profLineOf(G), here = hereOf(C, pos);
+  const cur = Math.max(0, skillOf(C, { skillLine: line }));
+  const maxNow = C.d.skills?.find((x) => Number(x.id) === Number(line))?.max || 0;
+  const tgt = Math.max(cur + 1, Math.min(300, Math.round(Number(target) || 300)));
+  const secOf = (s) => (s.section ? G.sections?.[s.section - 1] : null);
+  const inRange = (s) => { const sc = secOf(s); return !sc || (sc.to > cur && sc.from < tgt); };
+  const overlap = (s) => { const sc = secOf(s); if (!sc || sc.to <= sc.from) return 1; return Math.max(0, Math.min(1, (Math.min(sc.to, tgt) - Math.max(sc.from, cur)) / (sc.to - sc.from))); };
+  // mêmes règles que le guide (variantes selon les recettes connues, conditions…), sans l'objectif enregistré d'un lancement précédent
+  const C2 = { ...C, s: { ...C.s, settings: { ...C.s.settings, profTarget: {} } } };
+  const steps = G.steps.map((s, i) => ({ s, i })).filter(({ s, i }) => inRange(s) && shown({ ...s, i }, C2, G) === true);
+  // guide en duo avec un métier de récolte (Dépeçage + Travail du cuir…) : ce que tu récoltes ne s'achète pas ; guide d'artisanat seul : on achète tout
+  const GATHER_SLUG = { 186: "mining", 182: "herbalism", 393: "skinning", 356: "fishing" };
+  const gathered = new Set(steps.flatMap(({ s }) => s.actions.filter((a) => a.t === "collect" && a.gather?.skillLine && a.gather.skillLine !== line && id.includes(GATHER_SLUG[a.gather.skillLine] || "§") && applies(a.cond, C.me)).map((a) => a.item)));
+  // composants nets : crafts dans l'ordre, ce qu'un craft produit sert aux suivants, ce que tu as déjà compte
+  const stock = new Map(), buy = new Map(), farm = new Map(), need = new Map();
+  for (const { s } of steps) for (const a of s.actions) {
+    if (a.t !== "craft" || !applies(a.cond, C.me)) continue;
+    const casts = Math.ceil((a.casts || a.count || 1) * overlap(s));
+    if (!casts) continue;
+    for (const r of a.reagents || []) {
+      const n = r.count * casts;
+      need.set(r.item, (need.get(r.item) || 0) + n);
+      let have = stock.has(r.item) ? stock.get(r.item) : (C.bagCount.get(r.item) || 0);
+      const use = Math.min(have, n); have -= use; stock.set(r.item, have);
+      if (n - use > 0) (gathered.has(r.item) ? farm : buy).set(r.item, ((gathered.has(r.item) ? farm : buy).get(r.item) || 0) + n - use);
+    }
+    if (a.item) stock.set(a.item, (stock.has(a.item) ? stock.get(a.item) : (C.bagCount.get(a.item) || 0)) + casts);
+  }
+  // où : la ville avec un HV la plus proche de toi, puis le maître et les marchands les plus proches de cette ville (un seul tour)
+  const allActs = G.steps.flatMap((s) => s.actions);
+  const uniq = (arr) => [...new Map(arr.map((c) => [`${c.npc}:${c.map}:${c.x}:${c.y}`, c])).values()];
+  const auctionCands = uniq(allActs.filter((a) => a.t === "auction").flatMap((a) => a.candidates || []));
+  const trainerCands = uniq(allActs.filter((a) => (a.t === "trainer" && a.skillLine === line) || (a.t === "learn" && a.skillLine === line)).flatMap((a) => a.candidates || []));
+  const ah = nearestCand(auctionCands, C, here);
+  const mainTrainer = nearestCand(trainerCands, C, ah?.at || here);
+  const vendorCands = new Map();
+  for (const a of allActs) if (a.t === "buy" && a.item && a.candidates?.length) vendorCands.set(a.item, uniq([...(vendorCands.get(a.item) || []), ...a.candidates]));
+  const lines = [];
+  let tAh = 0, tVendor = 0;
+  const unknown = [];
+  for (const [item, n] of buy) {
+    const p = (() => { try { return itemPrice(item); } catch { return {}; } })();
+    // marchand : seulement s'il est localisé (le guide le donne) et pas plus cher que l'HV ; sinon l'HV
+    const sold = vendorCands.has(item) && p.vendorBuy && (!p.ah?.value || p.vendorBuy <= p.ah.value * 1.15);
+    if (sold) {
+      const v = nearestCand(vendorCands.get(item), C, mainTrainer?.at || here);
+      lines.push({ item, name: itemFr(item), n, src: "vendor", unit: p.vendorBuy, total: p.vendorBuy * n, npc: v?.npc || null, npcName: v ? npcById(v.npc) || v.npcName : null, at: v?.at || null, map: v?.map || null });
+      tVendor += p.vendorBuy * n;
+    } else if (p.ah?.value) {
+      lines.push({ item, name: itemFr(item), n, src: "ah", unit: Math.round(p.ah.value), total: Math.round(p.ah.value * n), npc: ah?.npc || null, npcName: ah ? npcById(ah.npc) || ah.npcName : null, at: ah?.at || null, map: ah?.map || null });
+      tAh += Math.round(p.ah.value * n);
+    } else { lines.push({ item, name: itemFr(item), n, src: "unknown" }); unknown.push(itemFr(item)); }
+  }
+  // formations de rang et recettes de la tranche (au prix relevé chez les maîtres, s'il est connu)
+  const TC = trainerCosts(), skillName = skillFr(line) || "";
+  const train = [];
+  for (let k = 0; k < 4; k++) {
+    const capPrev = k ? RANK_CAPS[k - 1] : 0;
+    if (tgt <= capPrev && k) break;
+    if (maxNow >= RANK_CAPS[k]) continue;
+    const hit = Object.values(TC).find((v) => v.name === skillName && (v.sub || "").toLowerCase() === RANK_FR[k].toLowerCase());
+    train.push({ name: `${skillName} (${RANK_FR[k]})`, cost: hit?.cost ?? null, level: RANK_LEVEL[k], skillReq: k ? [0, 50, 125, 200][k] : 0, tooLow: C.level < RANK_LEVEL[k] });
+  }
+  const recipes = [], seenRec = new Set();
+  for (const { s } of steps) for (const a of s.actions) {
+    if (a.t !== "learn" || !applies(a.cond, C.me) || seenRec.has(a.spell)) continue;
+    seenRec.add(a.spell);
+    if (C.recipes.has(a.spell) || (a.makes && C.recipes.has(-a.makes)) || C.spells.has(a.spell)) continue;
+    const hit = (a.makes && TC[`item:${a.makes}`]) || Object.values(TC).find((v) => v.name === spellFr(a.spell));
+    const t = a.candidates?.length ? nearestCand(a.candidates, C, mainTrainer?.at || here) : null;
+    const other = t && mainTrainer && t.npc !== mainTrainer.npc && !(a.candidates || []).some((c) => c.npc === mainTrainer.npc);
+    recipes.push({ name: spellFr(a.spell) || a.spellName, cost: hit?.cost ?? null, trainer: t ? npcById(t.npc) || t.npcName : null, where: t ? uimapFr(t.map) : null, otherTrainer: !!other });
+  }
+  const tTrain = train.reduce((x, r) => x + (r.cost || 0), 0), tRec = recipes.reduce((x, r) => x + (r.cost || 0), 0);
+  // arrêts dans le meilleur ordre (le plus proche d'abord, en temps de trajet : vols, bateaux, zeppelins compris)
+  const stopsMap = new Map();
+  const addStop = (kind, npc, npcName, at, map, what) => { if (!at) return; const k = `${npc || kind}:${Math.round(at.X)}:${Math.round(at.Y)}`; if (!stopsMap.has(k)) stopsMap.set(k, { kind, npc, name: npcName, where: uimapFr(map), at, what: [] }); stopsMap.get(k).what.push(what); };
+  for (const l of lines) if (l.at) addStop(l.src === "ah" ? "ah" : "vendor", l.npc, l.npcName, l.at, l.map, `${l.n} × ${l.name}`);
+  if (mainTrainer) addStop("trainer", mainTrainer.npc, npcById(mainTrainer.npc) || mainTrainer.npcName, mainTrainer.at, mainTrainer.map, `maître de ${skillName}`);
+  const stops = [...stopsMap.values()];
+  const ordered = [];
+  let from = here;
+  const eta = (a, b) => { if (!a || !b) return Infinity; if (a.cont === b.cont && Math.hypot(a.X - b.X, a.Y - b.Y) < 1200) return Math.hypot(a.X - b.X, a.Y - b.Y) / 7;
+    try { const r = travelRoute(key, { cont: a.cont, wx: a.X, wy: a.Y }, { cont: b.cont, wx: b.X, wy: b.Y, name: "arrêt" }); return r?.total ?? Infinity; } catch { return Infinity; } };
+  while (stops.length) {
+    let bi = 0, bt = Infinity;
+    stops.forEach((st, i) => { const t = eta(from, st.at); if (t < bt) { bt = t; bi = i; } });
+    const st = stops.splice(bi, 1)[0];
+    ordered.push({ ...st, secs: Number.isFinite(bt) ? Math.round(bt) : null });
+    from = st.at;
+  }
+  const missingCosts = train.filter((t) => t.cost == null).length + recipes.filter((r) => r.cost == null).length;
+  return {
+    craft: true, guide: id, skill: skillName, skillLine: line, cur, maxNow, target: tgt, level: C.level, money: C.money,
+    buy: lines.sort((a, b) => (a.src === b.src ? b.total - a.total : a.src === "ah" ? -1 : 1)),
+    farm: [...farm].map(([item, n]) => ({ item, name: itemFr(item), n })), unknown,
+    train, recipes, stops: ordered.map(({ at, ...x }) => x),
+    totals: { ah: tAh, vendor: tVendor, train: tTrain, recipes: tRec, all: tAh + tVendor + tTrain + tRec, missingCosts },
+    text: { ah: money(tAh), vendor: money(tVendor), train: money(tTrain), recipes: money(tRec), all: money(tAh + tVendor + tTrain + tRec) },
+  };
+}
+// Lancer le guide avec cet objectif : la liste d'achats est figée (ce qu'il faut AVOIR dans tes sacs), puis guide en cours
+export function guideProfStart({ key, guide: id, target, pos }) {
+  const p = profPlan({ key, guide: id, target, pos });
+  if (!p.craft) return guideStart({ key, guide: id });
+  const s = sess(key);
+  s.settings.profTarget = { ...(s.settings.profTarget || {}), [id]: p.target };
+  const C = charState(key);
+  const have = (it) => C.bagCount.get(it) || 0;
+  s.settings.shop = { ...(s.settings.shop || {}), [id]: { done: !p.buy.some((l) => l.src !== "unknown"), items: p.buy.filter((l) => l.src !== "unknown").map((l) => ({ item: l.item, need: l.n + have(l.item), src: l.src, unit: l.unit, npc: l.npc, map: l.map, at: l.at })) } };
+  s.current = id;
+  save(key, s);
+  return { ok: true, plan: p };
+}
+// étape « Achats » : tant que tes sacs n'ont pas tout, c'est l'étape en cours (arrêt le plus proche d'abord)
+async function shopStep({ key, C, G, pos, here, noRoute }) {
+  const sh = C.s.settings.shop?.[G.id];
+  if (!sh || sh.done) return null;
+  const items = sh.items.map((x) => ({ ...x, have: C.bagCount.get(x.item) || 0 }));
+  if (items.every((x) => x.have >= x.need)) { sh.done = true; save(key, C.s); return null; }
+  const todo = items.filter((x) => x.have < x.need);
+  const byStop = new Map();
+  for (const x of todo) { const k = `${x.npc || x.src}:${x.at ? Math.round(x.at.X) : ""}`; if (!byStop.has(k)) byStop.set(k, []); byStop.get(k).push(x); }
+  let first = null, fd = Infinity;
+  for (const arr of byStop.values()) { const d = here && arr[0].at ? wdist(here, arr[0].at) : 0; if (d < fd || !first) { fd = d; first = arr; } }
+  const where = (x) => (x.src === "ah" ? `à l'HV${x.map ? ` (${uimapFr(x.map)})` : ""}` : `chez ${x.npc ? npcById(x.npc) : "le marchand"}${x.map ? ` (${uimapFr(x.map)})` : ""}`);
+  const lines = todo.map((x) => ({ text: `Achète ${x.need - x.have} × ${itemFr(x.item)} ${where(x)}${x.unit ? ` (≈ ${money(Math.round(x.unit * (x.need - x.have)))})` : ""}`, progress: { have: x.have, need: x.need }, quest: null, note: null }));
+  const out = { guideId: G.id, guide: titleOf(G), src: G.src, step: -1, total: G.steps.length, doneCount: 0, lines, also: [], notes: ["D'abord tous les composants jusqu'à ton objectif : ensuite tu n'as plus qu'à crafter."],
+    why: "Tout acheter d'un coup : un seul passage à l'HV et chez le marchand, puis les crafts s'enchaînent sans retour en ville.", shopping: true };
+  const tg = first?.[0]?.at;
+  if (tg) await attachTarget(out, { ...tg, uimap: first[0].map }, first[0].npc, { key, pos, here, noRoute, label: first[0].src === "ah" ? "Hôtel des ventes" : null });
+  return out;
+}
+// cible, GPS et trajet d'une étape (partagé par l'étape « Achats »)
+async function attachTarget(out, tg, npcId, { key, pos, here, noRoute, label }) {
+  const cont = tg.cont;
+  const [bx, by] = worldToBlock(tg.X, tg.Y);
+  out.target = { cont, bx, by, uimap: tg.uimap, X: tg.X, Y: tg.Y };
+  const rc = one("SELECT * FROM uimap_area WHERE uimap_id = ?", tg.uimap);
+  if (rc) { out.target.x = Math.round(((rc.max_y - tg.Y) / (rc.max_y - rc.min_y)) * 1000) / 10; out.target.y = Math.round(((rc.max_x - tg.X) / (rc.max_x - rc.min_x)) * 1000) / 10; }
+  if (npcId) out.target.npc = npcId;
+  out.target.label = (npcId && npcById(npcId)) || label || out.lines[0]?.text?.slice(0, 60) || "Étape du guide";
+  if (pos && !noRoute) {
+    const far = here && (here.cont !== cont || Math.hypot(here.X - tg.X, here.Y - tg.Y) > 1200);
+    let walkTo = [bx, by];
+    if (far) {
+      const tr = travelPlan(key, here, tg);
+      if (tr && !tr.error && tr.steps.some((x) => x.mode !== "sol")) {
+        out.travel = { total: tr.totalText, steps: tr.steps.map((x) => `${x.text} (${x.secs < 90 ? `${x.secs} s` : `${Math.round(x.secs / 60)} min`})`), warnings: tr.warnings };
+        const f0 = tr.steps[0];
+        if (f0?.mode === "sol" && f0.to.cont === pos.cont) walkTo = worldToBlock(f0.to.wx, f0.to.wy); else walkTo = null;
+      }
+    }
+    if (walkTo && (!far || out.travel || here.cont === cont)) { const r = await walkPath(pos.cont, [pos.bx, pos.by], walkTo).catch(() => null); if (r) out.route = { ...r, cont: pos.cont }; }
+    if (!out.route && !out.travel && here?.cont !== cont) out.elsewhere = true;
+  }
+}
