@@ -76,6 +76,9 @@ function ingestBigiTools(db, file) {
       snapshot.realm = realm;
       // Les tables Lua par emplacement (1 = tête…) arrivent en tableau JS (index 0) : on remet les vraies clés
       for (const f of ["equipment", "durability"]) if (snapshot[f]) snapshot[f] = luaKeyed(snapshot[f]);
+      // texte d'objectif brut du jeu : « Sanglier tacheté : 0/10 |4personnage tué:personnages tués; » -> code de pluriel retiré
+      for (const q of Array.isArray(snapshot.quests) ? snapshot.quests : []) for (const o of q?.objectives || [])
+        if (o && typeof o.text === "string" && o.text.includes("|4")) { o.kill = o.kill || /\|4[^;]*tué/i.test(o.text); o.text = o.text.replace(/\s*\|4[^:;]*:[^;]*;/g, "").trim(); }
       // Addon < 0.4.1 : le sac de composants (emplacement 5 du client Forever) était rangé dans la banque. On le remet dans les sacs.
       const rb = snapshot.bank && !Array.isArray(snapshot.bank) ? snapshot.bank["5"] : null;
       if (rb) {

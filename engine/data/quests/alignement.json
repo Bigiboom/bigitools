@@ -1,0 +1,3943 @@
+[
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a-mage--1-10-dun-morogh-mage-aoe",
+  "step": 17,
+  "quest": 3364,
+  "detail": "366 m entre le point du guide et Nori Pridedrift"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a--11-13-loch-modan-hunter",
+  "step": 4,
+  "quest": 414,
+  "detail": "131 m entre le point du guide et Montagnard Kadrell"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a--5-11-dun-morogh",
+  "step": 204,
+  "quest": 414,
+  "detail": "131 m entre le point du guide et Montagnard Kadrell"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a-avec-donjons--11-13-loch-modan-hunter",
+  "step": 4,
+  "quest": 414,
+  "detail": "131 m entre le point du guide et Montagnard Kadrell"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a-avec-donjons--5-11-dun-morogh",
+  "step": 204,
+  "quest": 414,
+  "detail": "131 m entre le point du guide et Montagnard Kadrell"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a-mage-aoe-avance--1-10-adv-dun-morogh-gnome-mage-aoe",
+  "step": 174,
+  "quest": 414,
+  "detail": "178 m entre le point du guide et Montagnard Kadrell"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a--11-13-loch-modan-hunter",
+  "step": 4,
+  "quest": 416,
+  "detail": "131 m entre le point du guide et Montagnard Kadrell"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a--11-13-loch-modan",
+  "step": 14,
+  "quest": 416,
+  "detail": "131 m entre le point du guide et Montagnard Kadrell"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a--14-16-darkshore",
+  "step": 209,
+  "quest": 416,
+  "detail": "131 m entre le point du guide et Montagnard Kadrell"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a--15-16-loch-modan",
+  "step": 42,
+  "quest": 416,
+  "detail": "131 m entre le point du guide et Montagnard Kadrell"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a--5-11-dun-morogh",
+  "step": 204,
+  "quest": 416,
+  "detail": "131 m entre le point du guide et Montagnard Kadrell"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a-avec-donjons--11-13-loch-modan-hunter",
+  "step": 4,
+  "quest": 416,
+  "detail": "131 m entre le point du guide et Montagnard Kadrell"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a-avec-donjons--11-13-loch-modan",
+  "step": 14,
+  "quest": 416,
+  "detail": "131 m entre le point du guide et Montagnard Kadrell"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a-avec-donjons--11-16-darkshore-loch-modan",
+  "step": 216,
+  "quest": 416,
+  "detail": "131 m entre le point du guide et Montagnard Kadrell"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a-avec-donjons--5-11-dun-morogh",
+  "step": 204,
+  "quest": 416,
+  "detail": "131 m entre le point du guide et Montagnard Kadrell"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a-mage--10-12-loch-modan-mage-aoe",
+  "step": 15,
+  "quest": 416,
+  "detail": "187 m entre le point du guide et Montagnard Kadrell"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a-mage-aoe-avance--1-10-adv-dun-morogh-gnome-mage-aoe",
+  "step": 174,
+  "quest": 416,
+  "detail": "178 m entre le point du guide et Montagnard Kadrell"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a-mage-aoe-avance--10-11-adv-dun-morogh-human-mage-aoe",
+  "step": 36,
+  "quest": 416,
+  "detail": "178 m entre le point du guide et Montagnard Kadrell"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a--11-13-loch-modan-hunter",
+  "step": 28,
+  "quest": 416,
+  "detail": "131 m entre le point du guide et Montagnard Kadrell"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a--11-13-loch-modan",
+  "step": 42,
+  "quest": 416,
+  "detail": "131 m entre le point du guide et Montagnard Kadrell"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a--12-14-loch-modan-dwarf-gnome",
+  "step": 52,
+  "quest": 416,
+  "detail": "131 m entre le point du guide et Montagnard Kadrell"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a--14-16-darkshore",
+  "step": 237,
+  "quest": 416,
+  "detail": "131 m entre le point du guide et Montagnard Kadrell"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a--15-16-loch-modan",
+  "step": 70,
+  "quest": 416,
+  "detail": "131 m entre le point du guide et Montagnard Kadrell"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a-avec-donjons--11-13-loch-modan-hunter",
+  "step": 28,
+  "quest": 416,
+  "detail": "131 m entre le point du guide et Montagnard Kadrell"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a-avec-donjons--11-13-loch-modan",
+  "step": 42,
+  "quest": 416,
+  "detail": "131 m entre le point du guide et Montagnard Kadrell"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a-avec-donjons--11-16-darkshore-loch-modan",
+  "step": 244,
+  "quest": 416,
+  "detail": "131 m entre le point du guide et Montagnard Kadrell"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a-avec-donjons--12-14-loch-modan-dwarf-gnome",
+  "step": 52,
+  "quest": 416,
+  "detail": "131 m entre le point du guide et Montagnard Kadrell"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a-mage--10-12-loch-modan-mage-aoe",
+  "step": 37,
+  "quest": 416,
+  "detail": "187 m entre le point du guide et Montagnard Kadrell"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a-mage-aoe-avance--12-14-adv-loch-modan-mage-aoe",
+  "step": 43,
+  "quest": 416,
+  "detail": "178 m entre le point du guide et Montagnard Kadrell"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a--11-13-loch-modan-hunter",
+  "step": 4,
+  "quest": 1339,
+  "detail": "131 m entre le point du guide et Montagnard Kadrell"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a--11-13-loch-modan",
+  "step": 14,
+  "quest": 1339,
+  "detail": "131 m entre le point du guide et Montagnard Kadrell"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a--14-16-darkshore",
+  "step": 209,
+  "quest": 1339,
+  "detail": "131 m entre le point du guide et Montagnard Kadrell"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a--15-16-loch-modan",
+  "step": 42,
+  "quest": 1339,
+  "detail": "131 m entre le point du guide et Montagnard Kadrell"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a--5-11-dun-morogh",
+  "step": 204,
+  "quest": 1339,
+  "detail": "131 m entre le point du guide et Montagnard Kadrell"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a-avec-donjons--11-13-loch-modan-hunter",
+  "step": 4,
+  "quest": 1339,
+  "detail": "131 m entre le point du guide et Montagnard Kadrell"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a-avec-donjons--11-13-loch-modan",
+  "step": 14,
+  "quest": 1339,
+  "detail": "131 m entre le point du guide et Montagnard Kadrell"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a-avec-donjons--11-16-darkshore-loch-modan",
+  "step": 216,
+  "quest": 1339,
+  "detail": "131 m entre le point du guide et Montagnard Kadrell"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a-avec-donjons--5-11-dun-morogh",
+  "step": 204,
+  "quest": 1339,
+  "detail": "131 m entre le point du guide et Montagnard Kadrell"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a-mage--10-12-loch-modan-mage-aoe",
+  "step": 15,
+  "quest": 1339,
+  "detail": "187 m entre le point du guide et Montagnard Kadrell"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a-mage-aoe-avance--1-10-adv-dun-morogh-gnome-mage-aoe",
+  "step": 174,
+  "quest": 1339,
+  "detail": "178 m entre le point du guide et Montagnard Kadrell"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a-mage-aoe-avance--10-11-adv-dun-morogh-human-mage-aoe",
+  "step": 36,
+  "quest": 1339,
+  "detail": "178 m entre le point du guide et Montagnard Kadrell"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "a--11-13-loch-modan",
+  "step": 69,
+  "quest": 1641,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "a--12-14-loch-modan-dwarf-gnome",
+  "step": 3,
+  "quest": 1645,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a-donjon-quetes--03-the-deadmines",
+  "step": 8,
+  "quest": 2040,
+  "detail": "154 m entre le point du guide et Shoni la Silencieuse"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a-donjon-quetes--03-the-deadmines",
+  "step": 32,
+  "quest": 167,
+  "detail": "154 m entre le point du guide et Wilder Crispechardon"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a-donjon-quetes--03-the-deadmines",
+  "step": 32,
+  "quest": 168,
+  "detail": "154 m entre le point du guide et Wilder Crispechardon"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a--19-20-redridge",
+  "step": 97,
+  "quest": 98394,
+  "detail": "91 m entre le point du guide et Esprit du Grand félin"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a-avec-donjons--20-21-darkshore-ashenvale",
+  "step": 6,
+  "quest": 98394,
+  "detail": "91 m entre le point du guide et Esprit du Grand félin"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-alliance-03-darkshore-return",
+  "step": 32,
+  "quest": 98394,
+  "detail": "93 m entre le point du guide et Esprit du Grand félin"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-class-druid-cat-form",
+  "step": 3,
+  "quest": 98394,
+  "detail": "93 m entre le point du guide et Esprit du Grand félin"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a--19-20-redridge",
+  "step": 97,
+  "quest": 98396,
+  "detail": "91 m entre le point du guide et Esprit du Grand félin"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a-avec-donjons--20-21-darkshore-ashenvale",
+  "step": 6,
+  "quest": 98396,
+  "detail": "91 m entre le point du guide et Esprit du Grand félin"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-alliance-03-darkshore-return",
+  "step": 32,
+  "quest": 98396,
+  "detail": "93 m entre le point du guide et Esprit du Grand félin"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-class-druid-cat-form",
+  "step": 3,
+  "quest": 98396,
+  "detail": "93 m entre le point du guide et Esprit du Grand félin"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a--19-20-redridge",
+  "step": 103,
+  "quest": 98396,
+  "detail": "91 m entre le point du guide et Esprit du Grand félin"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a-avec-donjons--20-21-darkshore-ashenvale",
+  "step": 12,
+  "quest": 98396,
+  "detail": "91 m entre le point du guide et Esprit du Grand félin"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-alliance-03-darkshore-return",
+  "step": 32,
+  "quest": 98396,
+  "detail": "93 m entre le point du guide et Esprit du Grand félin"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-class-druid-cat-form",
+  "step": 3,
+  "quest": 98396,
+  "detail": "93 m entre le point du guide et Esprit du Grand félin"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a--19-20-redridge",
+  "step": 103,
+  "quest": 98731,
+  "detail": "91 m entre le point du guide et Esprit du Grand félin"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a-avec-donjons--20-21-darkshore-ashenvale",
+  "step": 12,
+  "quest": 98731,
+  "detail": "91 m entre le point du guide et Esprit du Grand félin"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-alliance-03-darkshore-return",
+  "step": 32,
+  "quest": 98731,
+  "detail": "93 m entre le point du guide et Esprit du Grand félin"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-class-druid-cat-form",
+  "step": 3,
+  "quest": 98731,
+  "detail": "93 m entre le point du guide et Esprit du Grand félin"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a--29-32-duskwood",
+  "step": 55,
+  "quest": 1243,
+  "detail": "202 m entre le point du guide et Gardien Backus"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a-avec-donjons--30-32-duskwood-gnomeregan",
+  "step": 61,
+  "quest": 1243,
+  "detail": "202 m entre le point du guide et Gardien Backus"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a--29-32-duskwood",
+  "step": 42,
+  "quest": 94503,
+  "detail": "11207 m entre le point du guide et Manifestation d'eau mineure"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a-avec-donjons--30-32-duskwood-gnomeregan",
+  "step": 47,
+  "quest": 94503,
+  "detail": "11207 m entre le point du guide et Manifestation d'eau mineure"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-class-shaman-call-of-water-alliance",
+  "step": 11,
+  "quest": 94503,
+  "detail": "11208 m entre le point du guide et Manifestation d'eau mineure"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a--29-32-duskwood",
+  "step": 42,
+  "quest": 94505,
+  "detail": "11207 m entre le point du guide et Manifestation d'eau mineure"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a-avec-donjons--30-32-duskwood-gnomeregan",
+  "step": 47,
+  "quest": 94505,
+  "detail": "11207 m entre le point du guide et Manifestation d'eau mineure"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-class-shaman-call-of-water-alliance",
+  "step": 11,
+  "quest": 94505,
+  "detail": "11208 m entre le point du guide et Manifestation d'eau mineure"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a--29-32-duskwood",
+  "step": 55,
+  "quest": 1244,
+  "detail": "202 m entre le point du guide et Gardien Backus"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a-avec-donjons--30-32-duskwood-gnomeregan",
+  "step": 61,
+  "quest": 1244,
+  "detail": "202 m entre le point du guide et Gardien Backus"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a--29-32-duskwood",
+  "step": 121,
+  "quest": 1244,
+  "detail": "202 m entre le point du guide et Gardien Backus"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a-avec-donjons--30-32-duskwood-gnomeregan",
+  "step": 116,
+  "quest": 1244,
+  "detail": "202 m entre le point du guide et Gardien Backus"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a--29-32-duskwood",
+  "step": 121,
+  "quest": 1245,
+  "detail": "202 m entre le point du guide et Gardien Backus"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a-avec-donjons--30-32-duskwood-gnomeregan",
+  "step": 116,
+  "quest": 1245,
+  "detail": "202 m entre le point du guide et Gardien Backus"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a--33-34-thousand-needles",
+  "step": 14,
+  "quest": 1265,
+  "detail": "453 m entre le point du guide et Archimage Tervosh"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a-avec-donjons--33-34-thousand-needles",
+  "step": 14,
+  "quest": 1265,
+  "detail": "453 m entre le point du guide et Archimage Tervosh"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a-mage--33-60-mage-aoe",
+  "step": 36,
+  "quest": 1265,
+  "detail": "452 m entre le point du guide et Archimage Tervosh"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-alliance-30-40-03-ashenvale",
+  "step": 10,
+  "quest": 1265,
+  "detail": "452 m entre le point du guide et Archimage Tervosh"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-alliance-40-50-01-stranglethorn-vale",
+  "step": 1,
+  "quest": 1265,
+  "detail": "452 m entre le point du guide et Archimage Tervosh"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a--33-34-thousand-needles",
+  "step": 14,
+  "quest": 1266,
+  "detail": "453 m entre le point du guide et Archimage Tervosh"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a-avec-donjons--33-34-thousand-needles",
+  "step": 14,
+  "quest": 1266,
+  "detail": "453 m entre le point du guide et Archimage Tervosh"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a-mage--33-60-mage-aoe",
+  "step": 36,
+  "quest": 1266,
+  "detail": "452 m entre le point du guide et Archimage Tervosh"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-alliance-30-40-03-ashenvale",
+  "step": 10,
+  "quest": 1266,
+  "detail": "452 m entre le point du guide et Archimage Tervosh"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-alliance-40-50-01-stranglethorn-vale",
+  "step": 1,
+  "quest": 1266,
+  "detail": "452 m entre le point du guide et Archimage Tervosh"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a--33-34-thousand-needles",
+  "step": 22,
+  "quest": 1324,
+  "detail": "1416 m entre le point du guide et Archimage Tervosh"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a--40-40-dustwallow-marsh",
+  "step": 55,
+  "quest": 1324,
+  "detail": "1416 m entre le point du guide et Archimage Tervosh"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a--40-40-dustwallow-marsh2",
+  "step": 54,
+  "quest": 1324,
+  "detail": "1416 m entre le point du guide et Archimage Tervosh"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a-avec-donjons--33-34-thousand-needles",
+  "step": 22,
+  "quest": 1324,
+  "detail": "1416 m entre le point du guide et Archimage Tervosh"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a-avec-donjons--40-40-dustwallow-marsh-rfd",
+  "step": 56,
+  "quest": 1324,
+  "detail": "1416 m entre le point du guide et Archimage Tervosh"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a-mage--33-60-mage-aoe",
+  "step": 38,
+  "quest": 1324,
+  "detail": "1417 m entre le point du guide et Archimage Tervosh"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-alliance-40-50-01-stranglethorn-vale",
+  "step": 4,
+  "quest": 1324,
+  "detail": "1414 m entre le point du guide et Archimage Tervosh"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a--33-34-thousand-needles",
+  "step": 22,
+  "quest": 1267,
+  "detail": "1405 m entre le point du guide et Dame Jaina Proudmoore"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a--40-40-dustwallow-marsh",
+  "step": 56,
+  "quest": 1267,
+  "detail": "1406 m entre le point du guide et Dame Jaina Proudmoore"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a--40-40-dustwallow-marsh2",
+  "step": 55,
+  "quest": 1267,
+  "detail": "1406 m entre le point du guide et Dame Jaina Proudmoore"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a-avec-donjons--33-34-thousand-needles",
+  "step": 22,
+  "quest": 1267,
+  "detail": "1405 m entre le point du guide et Dame Jaina Proudmoore"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a-avec-donjons--40-40-dustwallow-marsh-rfd",
+  "step": 57,
+  "quest": 1267,
+  "detail": "1406 m entre le point du guide et Dame Jaina Proudmoore"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a-mage--33-60-mage-aoe",
+  "step": 38,
+  "quest": 1267,
+  "detail": "1406 m entre le point du guide et Dame Jaina Proudmoore"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-alliance-40-50-01-stranglethorn-vale",
+  "step": 4,
+  "quest": 1267,
+  "detail": "1405 m entre le point du guide et Dame Jaina Proudmoore"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a--34-35-stranglethorn-vale-i",
+  "step": 19,
+  "quest": 198,
+  "detail": "262 m entre le point du guide et Soldat Thorsen"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a--34-35-stranglethorn-vale-i",
+  "step": 44,
+  "quest": 198,
+  "detail": "260 m entre le point du guide et Soldat Thorsen"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a-avec-donjons--34-35-stranglethorn-vale-i",
+  "step": 19,
+  "quest": 198,
+  "detail": "262 m entre le point du guide et Soldat Thorsen"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a-avec-donjons--34-35-stranglethorn-vale-i",
+  "step": 44,
+  "quest": 198,
+  "detail": "260 m entre le point du guide et Soldat Thorsen"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-alliance-30-40-04-stranglethorn-vale",
+  "step": 23,
+  "quest": 198,
+  "detail": "261 m entre le point du guide et Soldat Thorsen"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a--39-40-alterac-arathi",
+  "step": 11,
+  "quest": 543,
+  "detail": "210 m entre le point du guide et Comte Remington Ridgewell"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a-avec-donjons--38-39-swamp-of-sorrows",
+  "step": 78,
+  "quest": 543,
+  "detail": "210 m entre le point du guide et Comte Remington Ridgewell"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a--41-43-stv-swamp-of-sorrows",
+  "step": 11,
+  "quest": 543,
+  "detail": "210 m entre le point du guide et Comte Remington Ridgewell"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a-avec-donjons--41-43-stv-swamp-of-sorrows",
+  "step": 11,
+  "quest": 543,
+  "detail": "210 m entre le point du guide et Comte Remington Ridgewell"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "a--39-40-alterac-arathi",
+  "step": 25,
+  "quest": 1714,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "cible_differente",
+  "guide": "a--41-43-stv-swamp-of-sorrows",
+  "step": 73,
+  "quest": 587,
+  "detail": "le guide vise « Krazek, Kebok », la base dit « Deeg »"
+ },
+ {
+  "type": "cible_differente",
+  "guide": "a-avec-donjons--41-43-stv-swamp-of-sorrows",
+  "step": 73,
+  "quest": 587,
+  "detail": "le guide vise « Krazek, Kebok », la base dit « Deeg »"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "a--43-44-tanaris-dustwallow",
+  "step": 28,
+  "quest": 1191,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "a--48-49-tanaris-hinterlands",
+  "step": 6,
+  "quest": 2750,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "a--48-49-tanaris-hinterlands",
+  "step": 7,
+  "quest": 2749,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "a--48-49-tanaris-hinterlands",
+  "step": 8,
+  "quest": 2748,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "a--48-49-tanaris-hinterlands",
+  "step": 9,
+  "quest": 2747,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "cible_differente",
+  "guide": "a-mage-aoe-avance--1-10-adv-dun-morogh-gnome-mage-aoe",
+  "step": 117,
+  "quest": 311,
+  "detail": "le guide vise « Rejold Barleybrew », la base dit « Marleth Barleybrew »"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "a--5-11-dun-morogh",
+  "step": 89,
+  "quest": 308,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a--5-11-dun-morogh",
+  "step": 238,
+  "quest": 5639,
+  "detail": "4283 m entre le point du guide et Grande prêtresse Laurena"
+ },
+ {
+  "type": "cible_differente",
+  "guide": "a--5-11-dun-morogh",
+  "step": 238,
+  "quest": 5639,
+  "detail": "le guide vise « High Priest Rohan », la base dit « High Priestess Laurena »"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a-avec-donjons--5-11-dun-morogh",
+  "step": 238,
+  "quest": 5639,
+  "detail": "4283 m entre le point du guide et Grande prêtresse Laurena"
+ },
+ {
+  "type": "cible_differente",
+  "guide": "a-avec-donjons--5-11-dun-morogh",
+  "step": 238,
+  "quest": 5639,
+  "detail": "le guide vise « High Priest Rohan », la base dit « High Priestess Laurena »"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-alliance-dwarf-01-dun-morogh",
+  "step": 118,
+  "quest": 5639,
+  "detail": "4292 m entre le point du guide et Grande prêtresse Laurena"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-class-priest-desperate-prayer-and-chastise",
+  "step": 5,
+  "quest": 5639,
+  "detail": "4285 m entre le point du guide et Grande prêtresse Laurena"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a--51-52-wpl",
+  "step": 26,
+  "quest": 5090,
+  "detail": "360 m entre le point du guide et Messager Hammerfall"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a-avec-donjons--51-52-wpl",
+  "step": 25,
+  "quest": 5090,
+  "detail": "360 m entre le point du guide et Messager Hammerfall"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-alliance-50-60-04-western-plaguelands",
+  "step": 3,
+  "quest": 5090,
+  "detail": "372 m entre le point du guide et Messager Hammerfall"
+ },
+ {
+  "type": "cible_differente",
+  "guide": "h--52-53-azshara",
+  "step": 8,
+  "quest": 8419,
+  "detail": "le guide vise « Mirket », la base dit « Demisette Cloyce » / « Zevrost » / « Kaal Soulreaper » / « Briarthorn »"
+ },
+ {
+  "type": "cible_differente",
+  "guide": "h-avec-donjons--52-53-azshara",
+  "step": 8,
+  "quest": 8419,
+  "detail": "le guide vise « Mirket », la base dit « Demisette Cloyce » / « Zevrost » / « Kaal Soulreaper » / « Briarthorn »"
+ },
+ {
+  "type": "cible_differente",
+  "guide": "h-donjon-quetes--115-sunken-temple",
+  "step": 62,
+  "quest": 8419,
+  "detail": "le guide vise « Mirket », la base dit « Demisette Cloyce » / « Zevrost » / « Kaal Soulreaper » / « Briarthorn »"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h-donjon-quetes--115-sunken-temple",
+  "step": 70,
+  "quest": 8421,
+  "detail": "922 m entre le point du guide et Démonet"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "h-donjon-quetes--115-sunken-temple",
+  "step": 70,
+  "quest": 8422,
+  "detail": "922 m entre le point du guide et Démonet"
+ },
+ {
+  "type": "cible_differente",
+  "guide": "a--52-52-felwood",
+  "step": 111,
+  "quest": 7041,
+  "detail": "le guide vise « Keeper Marandis », la base dit « Talendria »"
+ },
+ {
+  "type": "cible_differente",
+  "guide": "a-avec-donjons--52-52-felwood",
+  "step": 101,
+  "quest": 7041,
+  "detail": "le guide vise « Keeper Marandis », la base dit « Talendria »"
+ },
+ {
+  "type": "cible_differente",
+  "guide": "a-donjon-quetes--15-maraudon",
+  "step": 5,
+  "quest": 7041,
+  "detail": "le guide vise « Keeper Marandis », la base dit « Talendria »"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "a--52-53-feralas",
+  "step": 11,
+  "quest": 7735,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "a--52-53-feralas",
+  "step": 27,
+  "quest": 4041,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "h--48-49-the-hinterlands",
+  "step": 160,
+  "quest": 7067,
+  "detail": "311 m entre le point du guide et Paria centaure"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "h-avec-donjons--49-50-maraudon",
+  "step": 3,
+  "quest": 7067,
+  "detail": "311 m entre le point du guide et Paria centaure"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "h-donjon-quetes--114-maraudon",
+  "step": 7,
+  "quest": 7067,
+  "detail": "311 m entre le point du guide et Paria centaure"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h--48-49-the-hinterlands",
+  "step": 191,
+  "quest": 7067,
+  "detail": "311 m entre le point du guide et Paria centaure"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h-avec-donjons--49-50-maraudon",
+  "step": 33,
+  "quest": 7067,
+  "detail": "311 m entre le point du guide et Paria centaure"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h-donjon-quetes--114-maraudon",
+  "step": 39,
+  "quest": 7067,
+  "detail": "311 m entre le point du guide et Paria centaure"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "a--53-53-azshara",
+  "step": 5,
+  "quest": 3503,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "a--53-53-azshara",
+  "step": 7,
+  "quest": 3421,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "mauvais_continent",
+  "guide": "a-donjon-quetes--16-sunken-temple",
+  "step": 101,
+  "quest": 8236,
+  "detail": "le point du guide n'est sur le continent d'aucun lieu de Seigneur Jorach Ravenholdt"
+ },
+ {
+  "type": "cible_differente",
+  "guide": "a-donjon-quetes--16-sunken-temple",
+  "step": 101,
+  "quest": 8236,
+  "detail": "le guide vise « Archmage Xylem », la base dit « Lord Jorach Ravenholdt »"
+ },
+ {
+  "type": "mauvais_continent",
+  "guide": "h-donjon-quetes--115-sunken-temple",
+  "step": 162,
+  "quest": 8236,
+  "detail": "le point du guide n'est sur le continent d'aucun lieu de Seigneur Jorach Ravenholdt"
+ },
+ {
+  "type": "cible_differente",
+  "guide": "h-donjon-quetes--115-sunken-temple",
+  "step": 162,
+  "quest": 8236,
+  "detail": "le guide vise « Archmage Xylem », la base dit « Lord Jorach Ravenholdt »"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a--53-54-ungoro-crater",
+  "step": 106,
+  "quest": 1047,
+  "detail": "326 m entre le point du guide et Héraut Moonstalker"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a-avec-donjons--53-54-ungoro-crater",
+  "step": 102,
+  "quest": 1047,
+  "detail": "326 m entre le point du guide et Héraut Moonstalker"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-alliance-50-60-03-winterspring",
+  "step": 159,
+  "quest": 1047,
+  "detail": "277 m entre le point du guide et Héraut Moonstalker"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-reputation-cenarion-circle",
+  "step": 23,
+  "quest": 1047,
+  "detail": "277 m entre le point du guide et Héraut Moonstalker"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a--54-55-felwood-winterspring",
+  "step": 38,
+  "quest": 8470,
+  "detail": "83 m entre le point du guide et Kernda"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a-avec-donjons--54-55-felwood-winterspring",
+  "step": 21,
+  "quest": 8470,
+  "detail": "83 m entre le point du guide et Kernda"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h--55-56-felwood-winterspring",
+  "step": 165,
+  "quest": 8470,
+  "detail": "83 m entre le point du guide et Kernda"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h-avec-donjons--55-56-felwood-winterspring",
+  "step": 165,
+  "quest": 8470,
+  "detail": "83 m entre le point du guide et Kernda"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a--57-59-western-eastern-plaguelands",
+  "step": 159,
+  "quest": 9136,
+  "detail": "504 m entre le point du guide et Rayne"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a-avec-donjons--57-59-western-eastern-plaguelands",
+  "step": 159,
+  "quest": 9136,
+  "detail": "504 m entre le point du guide et Rayne"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a--57-59-western-eastern-plaguelands",
+  "step": 159,
+  "quest": 9136,
+  "detail": "504 m entre le point du guide et Rayne"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a-avec-donjons--57-59-western-eastern-plaguelands",
+  "step": 159,
+  "quest": 9136,
+  "detail": "504 m entre le point du guide et Rayne"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "a--57-59-western-eastern-plaguelands",
+  "step": 31,
+  "quest": 5059,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a--57-59-western-eastern-plaguelands",
+  "step": 55,
+  "quest": 5542,
+  "detail": "253 m entre le point du guide et Tirion Fordring / Seigneur Tirion Fordring"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a-avec-donjons--57-59-western-eastern-plaguelands",
+  "step": 55,
+  "quest": 5542,
+  "detail": "253 m entre le point du guide et Tirion Fordring / Seigneur Tirion Fordring"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a--57-59-western-eastern-plaguelands",
+  "step": 82,
+  "quest": 5542,
+  "detail": "253 m entre le point du guide et Tirion Fordring"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a-avec-donjons--57-59-western-eastern-plaguelands",
+  "step": 82,
+  "quest": 5542,
+  "detail": "253 m entre le point du guide et Tirion Fordring"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a--57-59-western-eastern-plaguelands",
+  "step": 55,
+  "quest": 5543,
+  "detail": "253 m entre le point du guide et Tirion Fordring / Seigneur Tirion Fordring"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a-avec-donjons--57-59-western-eastern-plaguelands",
+  "step": 55,
+  "quest": 5543,
+  "detail": "253 m entre le point du guide et Tirion Fordring / Seigneur Tirion Fordring"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a--57-59-western-eastern-plaguelands",
+  "step": 82,
+  "quest": 5543,
+  "detail": "253 m entre le point du guide et Tirion Fordring"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a-avec-donjons--57-59-western-eastern-plaguelands",
+  "step": 82,
+  "quest": 5543,
+  "detail": "253 m entre le point du guide et Tirion Fordring"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a--57-59-western-eastern-plaguelands",
+  "step": 55,
+  "quest": 5544,
+  "detail": "253 m entre le point du guide et Tirion Fordring / Seigneur Tirion Fordring"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a-avec-donjons--57-59-western-eastern-plaguelands",
+  "step": 55,
+  "quest": 5544,
+  "detail": "253 m entre le point du guide et Tirion Fordring / Seigneur Tirion Fordring"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a--57-59-western-eastern-plaguelands",
+  "step": 82,
+  "quest": 5544,
+  "detail": "253 m entre le point du guide et Tirion Fordring"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a-avec-donjons--57-59-western-eastern-plaguelands",
+  "step": 82,
+  "quest": 5544,
+  "detail": "253 m entre le point du guide et Tirion Fordring"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a--57-59-western-eastern-plaguelands",
+  "step": 82,
+  "quest": 5742,
+  "detail": "253 m entre le point du guide et Tirion Fordring"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a-avec-donjons--57-59-western-eastern-plaguelands",
+  "step": 82,
+  "quest": 5742,
+  "detail": "253 m entre le point du guide et Tirion Fordring"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a--57-59-western-eastern-plaguelands",
+  "step": 84,
+  "quest": 5742,
+  "detail": "253 m entre le point du guide et Tirion Fordring"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a-avec-donjons--57-59-western-eastern-plaguelands",
+  "step": 84,
+  "quest": 5742,
+  "detail": "253 m entre le point du guide et Tirion Fordring"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a--57-59-western-eastern-plaguelands",
+  "step": 84,
+  "quest": 5781,
+  "detail": "253 m entre le point du guide et Tirion Fordring"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a-avec-donjons--57-59-western-eastern-plaguelands",
+  "step": 84,
+  "quest": 5781,
+  "detail": "253 m entre le point du guide et Tirion Fordring"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a--57-59-western-eastern-plaguelands",
+  "step": 90,
+  "quest": 5781,
+  "detail": "253 m entre le point du guide et Tirion Fordring"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a-avec-donjons--57-59-western-eastern-plaguelands",
+  "step": 90,
+  "quest": 5781,
+  "detail": "253 m entre le point du guide et Tirion Fordring"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a--57-59-western-eastern-plaguelands",
+  "step": 90,
+  "quest": 5845,
+  "detail": "253 m entre le point du guide et Tirion Fordring"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a--57-59-western-eastern-plaguelands",
+  "step": 91,
+  "quest": 5845,
+  "detail": "253 m entre le point du guide et Tirion Fordring"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a-avec-donjons--57-59-western-eastern-plaguelands",
+  "step": 90,
+  "quest": 5845,
+  "detail": "253 m entre le point du guide et Tirion Fordring"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a-avec-donjons--57-59-western-eastern-plaguelands",
+  "step": 91,
+  "quest": 5845,
+  "detail": "253 m entre le point du guide et Tirion Fordring"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a--57-59-western-eastern-plaguelands",
+  "step": 126,
+  "quest": 5845,
+  "detail": "253 m entre le point du guide et Tirion Fordring"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a-avec-donjons--57-59-western-eastern-plaguelands",
+  "step": 126,
+  "quest": 5845,
+  "detail": "253 m entre le point du guide et Tirion Fordring"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a--57-59-western-eastern-plaguelands",
+  "step": 126,
+  "quest": 5846,
+  "detail": "253 m entre le point du guide et Tirion Fordring"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a-avec-donjons--57-59-western-eastern-plaguelands",
+  "step": 126,
+  "quest": 5846,
+  "detail": "253 m entre le point du guide et Tirion Fordring"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a-donjon-quetes--18-lower-blackrock-spire",
+  "step": 26,
+  "quest": 6402,
+  "detail": "3263 m entre le point du guide et Reginald Windsor"
+ },
+ {
+  "type": "cible_differente",
+  "guide": "a-donjon-quetes--18-lower-blackrock-spire",
+  "step": 26,
+  "quest": 6402,
+  "detail": "le guide vise « Marshal Maxwell », la base dit « Reginald Windsor »"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a--6-11-elwynn-forest",
+  "step": 230,
+  "quest": 99130,
+  "detail": "220 m entre le point du guide et Remy \"Deux fois\""
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a-avec-donjons--6-11-elwynn-forest",
+  "step": 230,
+  "quest": 99130,
+  "detail": "220 m entre le point du guide et Remy \"Deux fois\""
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a--6-11-elwynn-forest",
+  "step": 230,
+  "quest": 99131,
+  "detail": "220 m entre le point du guide et Remy \"Deux fois\""
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a-avec-donjons--6-11-elwynn-forest",
+  "step": 230,
+  "quest": 99131,
+  "detail": "220 m entre le point du guide et Remy \"Deux fois\""
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a--6-11-teldrassil",
+  "step": 118,
+  "quest": 487,
+  "detail": "178 m entre le point du guide et Prêtresse de la lune Amara"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a-avec-donjons--6-11-teldrassil",
+  "step": 118,
+  "quest": 487,
+  "detail": "178 m entre le point du guide et Prêtresse de la lune Amara"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-alliance-nightelf-01-teldrassil",
+  "step": 33,
+  "quest": 487,
+  "detail": "148 m entre le point du guide et Prêtresse de la lune Amara"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-reputation-darnassus",
+  "step": 6,
+  "quest": 487,
+  "detail": "148 m entre le point du guide et Prêtresse de la lune Amara"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a--6-11-teldrassil",
+  "step": 217,
+  "quest": 487,
+  "detail": "178 m entre le point du guide et Prêtresse de la lune Amara"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "a-avec-donjons--6-11-teldrassil",
+  "step": 217,
+  "quest": 487,
+  "detail": "178 m entre le point du guide et Prêtresse de la lune Amara"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-alliance-nightelf-01-teldrassil",
+  "step": 56,
+  "quest": 487,
+  "detail": "104 m entre le point du guide et Prêtresse de la lune Amara"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-reputation-darnassus",
+  "step": 9,
+  "quest": 487,
+  "detail": "148 m entre le point du guide et Prêtresse de la lune Amara"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a--6-11-teldrassil",
+  "step": 212,
+  "quest": 1684,
+  "detail": "178 m entre le point du guide et Prêtresse de la lune Amara / Kyra Windblade / Sentinelle Elissa Starbreeze"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "a-avec-donjons--6-11-teldrassil",
+  "step": 212,
+  "quest": 1684,
+  "detail": "178 m entre le point du guide et Prêtresse de la lune Amara / Kyra Windblade / Sentinelle Elissa Starbreeze"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-reputation-stormwind",
+  "step": 25,
+  "quest": 388,
+  "detail": "104 m entre le point du guide et Nikova Raskol"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-reputation-stormwind",
+  "step": 27,
+  "quest": 388,
+  "detail": "104 m entre le point du guide et Nikova Raskol"
+ },
+ {
+  "type": "mauvais_continent",
+  "guide": "a-donjon-quetes--16-sunken-temple",
+  "step": 54,
+  "quest": 8410,
+  "detail": "le point du guide n'est sur le continent d'aucun lieu de Beram Skychaser / Sagorne Creststrider"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "a-donjon-quetes--20-scholomance",
+  "step": 11,
+  "quest": 5582,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "a-mage--31-33-hillsbrad-mage-aoe",
+  "step": 43,
+  "quest": 254,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "a-mage-aoe-avance--1-10-adv-dun-morogh-gnome-mage-aoe",
+  "step": 10,
+  "quest": 77667,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "a-mage-aoe-avance--1-10-adv-elwynn-forest-human-mage-aoe",
+  "step": 25,
+  "quest": 77620,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "a-mage-aoe-avance--14-16-adv-darkshore-2-mage-aoe",
+  "step": 63,
+  "quest": 4673,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "a-mage-aoe-avance--16-18-adv-westfall-mage-aoe",
+  "step": 23,
+  "quest": 117,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "h--10-12-durotar",
+  "step": 20,
+  "quest": 813,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "h--10-12-durotar",
+  "step": 81,
+  "quest": 926,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h--12-17-the-barrens",
+  "step": 301,
+  "quest": 4921,
+  "detail": "85 m entre le point du guide et Mankrik"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h-avec-donjons--18-21-the-barrens",
+  "step": 63,
+  "quest": 4921,
+  "detail": "85 m entre le point du guide et Mankrik"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h--12-17-the-barrens",
+  "step": 301,
+  "quest": 877,
+  "detail": "114 m entre le point du guide et Tonga Runetotem"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h-avec-donjons--18-21-the-barrens",
+  "step": 63,
+  "quest": 877,
+  "detail": "114 m entre le point du guide et Tonga Runetotem"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "h--12-17-the-barrens",
+  "step": 301,
+  "quest": 95774,
+  "detail": "85 m entre le point du guide et Mankrik"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "h-avec-donjons--18-21-the-barrens",
+  "step": 63,
+  "quest": 95774,
+  "detail": "85 m entre le point du guide et Mankrik"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "h--12-17-the-barrens",
+  "step": 301,
+  "quest": 880,
+  "detail": "114 m entre le point du guide et Tonga Runetotem"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "h-avec-donjons--18-21-the-barrens",
+  "step": 63,
+  "quest": 880,
+  "detail": "114 m entre le point du guide et Tonga Runetotem"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h--17-22-stonetalon-barrens-ashenvale",
+  "step": 169,
+  "quest": 98405,
+  "detail": "91 m entre le point du guide et Esprit du Grand félin"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h-avec-donjons--18-21-the-barrens",
+  "step": 214,
+  "quest": 98405,
+  "detail": "91 m entre le point du guide et Esprit du Grand félin"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-class-druid-cat-form",
+  "step": 9,
+  "quest": 98405,
+  "detail": "93 m entre le point du guide et Esprit du Grand félin"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-horde-02-the-barrens",
+  "step": 114,
+  "quest": 98405,
+  "detail": "93 m entre le point du guide et Esprit du Grand félin"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "h--17-22-stonetalon-barrens-ashenvale",
+  "step": 169,
+  "quest": 98342,
+  "detail": "91 m entre le point du guide et Esprit du Grand félin"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "h-avec-donjons--18-21-the-barrens",
+  "step": 214,
+  "quest": 98342,
+  "detail": "91 m entre le point du guide et Esprit du Grand félin"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-class-druid-cat-form",
+  "step": 9,
+  "quest": 98342,
+  "detail": "93 m entre le point du guide et Esprit du Grand félin"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-horde-02-the-barrens",
+  "step": 114,
+  "quest": 98342,
+  "detail": "93 m entre le point du guide et Esprit du Grand félin"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h--17-22-stonetalon-barrens-ashenvale",
+  "step": 175,
+  "quest": 98342,
+  "detail": "91 m entre le point du guide et Esprit du Grand félin"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h-avec-donjons--18-21-the-barrens",
+  "step": 220,
+  "quest": 98342,
+  "detail": "91 m entre le point du guide et Esprit du Grand félin"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-class-druid-cat-form",
+  "step": 9,
+  "quest": 98342,
+  "detail": "93 m entre le point du guide et Esprit du Grand félin"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-horde-02-the-barrens",
+  "step": 114,
+  "quest": 98342,
+  "detail": "93 m entre le point du guide et Esprit du Grand félin"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "h--17-22-stonetalon-barrens-ashenvale",
+  "step": 175,
+  "quest": 98739,
+  "detail": "91 m entre le point du guide et Esprit du Grand félin"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "h-avec-donjons--18-21-the-barrens",
+  "step": 220,
+  "quest": 98739,
+  "detail": "91 m entre le point du guide et Esprit du Grand félin"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-class-druid-cat-form",
+  "step": 9,
+  "quest": 98739,
+  "detail": "93 m entre le point du guide et Esprit du Grand félin"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-horde-02-the-barrens",
+  "step": 114,
+  "quest": 98739,
+  "detail": "93 m entre le point du guide et Esprit du Grand félin"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h--17-22-stonetalon-barrens-ashenvale",
+  "step": 262,
+  "quest": 98252,
+  "detail": "318 m entre le point du guide et Eye of Kilrogg"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h-avec-donjons--26-28-ashenvale",
+  "step": 37,
+  "quest": 98252,
+  "detail": "318 m entre le point du guide et Eye of Kilrogg"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-horde-05-stonetalon-mountains",
+  "step": 7,
+  "quest": 98252,
+  "detail": "361 m entre le point du guide et Eye of Kilrogg"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "h--24-26-southern-barrens-stonetalon",
+  "step": 51,
+  "quest": 843,
+  "detail": "136 m entre le point du guide et Gann Stonespire"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "h-avec-donjons--25-26-southern-barrens",
+  "step": 48,
+  "quest": 843,
+  "detail": "136 m entre le point du guide et Gann Stonespire"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h--24-26-southern-barrens-stonetalon",
+  "step": 66,
+  "quest": 843,
+  "detail": "136 m entre le point du guide et Gann Stonespire"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h-avec-donjons--25-26-southern-barrens",
+  "step": 63,
+  "quest": 843,
+  "detail": "136 m entre le point du guide et Gann Stonespire"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-horde-04-the-barrens",
+  "step": 17,
+  "quest": 843,
+  "detail": "290 m entre le point du guide et Gann Stonespire"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "h--24-26-southern-barrens-stonetalon",
+  "step": 66,
+  "quest": 846,
+  "detail": "136 m entre le point du guide et Gann Stonespire"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "h--24-26-southern-barrens-stonetalon",
+  "step": 67,
+  "quest": 846,
+  "detail": "136 m entre le point du guide et Gann Stonespire"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "h-avec-donjons--25-26-southern-barrens",
+  "step": 63,
+  "quest": 846,
+  "detail": "136 m entre le point du guide et Gann Stonespire"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "h-avec-donjons--25-26-southern-barrens",
+  "step": 64,
+  "quest": 846,
+  "detail": "136 m entre le point du guide et Gann Stonespire"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-horde-04-the-barrens",
+  "step": 17,
+  "quest": 846,
+  "detail": "290 m entre le point du guide et Gann Stonespire"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h--24-26-southern-barrens-stonetalon",
+  "step": 78,
+  "quest": 846,
+  "detail": "136 m entre le point du guide et Gann Stonespire"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h-avec-donjons--25-26-southern-barrens",
+  "step": 75,
+  "quest": 846,
+  "detail": "136 m entre le point du guide et Gann Stonespire"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-horde-04-the-barrens",
+  "step": 19,
+  "quest": 846,
+  "detail": "290 m entre le point du guide et Gann Stonespire"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "h--24-26-southern-barrens-stonetalon",
+  "step": 78,
+  "quest": 849,
+  "detail": "136 m entre le point du guide et Gann Stonespire"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "h-avec-donjons--25-26-southern-barrens",
+  "step": 75,
+  "quest": 849,
+  "detail": "136 m entre le point du guide et Gann Stonespire"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-horde-04-the-barrens",
+  "step": 19,
+  "quest": 849,
+  "detail": "290 m entre le point du guide et Gann Stonespire"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h--24-26-southern-barrens-stonetalon",
+  "step": 80,
+  "quest": 849,
+  "detail": "136 m entre le point du guide et Gann Stonespire"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h-avec-donjons--25-26-southern-barrens",
+  "step": 77,
+  "quest": 849,
+  "detail": "136 m entre le point du guide et Gann Stonespire"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-horde-04-the-barrens",
+  "step": 21,
+  "quest": 849,
+  "detail": "290 m entre le point du guide et Gann Stonespire"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "h--26-28-ashenvale",
+  "step": 83,
+  "quest": 6782,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "h--28-30-thousand-needles",
+  "step": 237,
+  "quest": 972,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "h--28-30-thousand-needles",
+  "step": 274,
+  "quest": 1431,
+  "detail": "109 m entre le point du guide et Craven Drok"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-horde-30-40-02-thousand-needles",
+  "step": 1,
+  "quest": 1431,
+  "detail": "83 m entre le point du guide et Craven Drok"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "h--34-35-desolace",
+  "step": 74,
+  "quest": 5421,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "h-mage-aoe--36-60-mage-aoe",
+  "step": 8,
+  "quest": 1322,
+  "detail": "327 m entre le point du guide et Do'gol"
+ },
+ {
+  "type": "cible_differente",
+  "guide": "h--37-38-dustwallow-marsh",
+  "step": 87,
+  "quest": 3631,
+  "detail": "le guide vise « Mirket », la base dit « Zevrost »"
+ },
+ {
+  "type": "cible_differente",
+  "guide": "h-avec-donjons--38-38-razorfen-downs",
+  "step": 41,
+  "quest": 3631,
+  "detail": "le guide vise « Mirket », la base dit « Zevrost »"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h--43-44-feralas",
+  "step": 12,
+  "quest": 2981,
+  "detail": "207 m entre le point du guide et Rok Orhan"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h-avec-donjons--43-44-feralas",
+  "step": 12,
+  "quest": 2981,
+  "detail": "207 m entre le point du guide et Rok Orhan"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-horde-40-50-02-feralas",
+  "step": 116,
+  "quest": 2981,
+  "detail": "118 m entre le point du guide et Rok Orhan"
+ },
+ {
+  "type": "mauvais_continent",
+  "guide": "h-donjon-quetes--112-uldaman",
+  "step": 18,
+  "quest": 2283,
+  "detail": "le point du guide n'est sur le continent d'aucun lieu de Dran Droffers"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "h--43-44-feralas",
+  "step": 12,
+  "quest": 2975,
+  "detail": "207 m entre le point du guide et Rok Orhan"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "h-avec-donjons--43-44-feralas",
+  "step": 12,
+  "quest": 2975,
+  "detail": "207 m entre le point du guide et Rok Orhan"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-horde-40-50-02-feralas",
+  "step": 116,
+  "quest": 2975,
+  "detail": "118 m entre le point du guide et Rok Orhan"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h--43-44-feralas",
+  "step": 28,
+  "quest": 2975,
+  "detail": "207 m entre le point du guide et Rok Orhan"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h-avec-donjons--43-44-feralas",
+  "step": 28,
+  "quest": 2975,
+  "detail": "207 m entre le point du guide et Rok Orhan"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h--43-44-feralas",
+  "step": 28,
+  "quest": 2978,
+  "detail": "207 m entre le point du guide et Rok Orhan"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h-avec-donjons--43-44-feralas",
+  "step": 28,
+  "quest": 2978,
+  "detail": "207 m entre le point du guide et Rok Orhan"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "h--43-44-feralas",
+  "step": 28,
+  "quest": 2980,
+  "detail": "207 m entre le point du guide et Rok Orhan"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "h-avec-donjons--43-44-feralas",
+  "step": 28,
+  "quest": 2980,
+  "detail": "207 m entre le point du guide et Rok Orhan"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h--43-44-feralas",
+  "step": 79,
+  "quest": 2980,
+  "detail": "207 m entre le point du guide et Rok Orhan"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h-avec-donjons--43-44-feralas",
+  "step": 79,
+  "quest": 2980,
+  "detail": "207 m entre le point du guide et Rok Orhan"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-horde-40-50-02-feralas",
+  "step": 130,
+  "quest": 2980,
+  "detail": "96 m entre le point du guide et Rok Orhan"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "h--43-44-feralas",
+  "step": 28,
+  "quest": 2979,
+  "detail": "207 m entre le point du guide et Rok Orhan"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "h-avec-donjons--43-44-feralas",
+  "step": 28,
+  "quest": 2979,
+  "detail": "207 m entre le point du guide et Rok Orhan"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h--43-44-feralas",
+  "step": 79,
+  "quest": 2979,
+  "detail": "207 m entre le point du guide et Rok Orhan"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h-avec-donjons--43-44-feralas",
+  "step": 79,
+  "quest": 2979,
+  "detail": "207 m entre le point du guide et Rok Orhan"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-horde-40-50-02-feralas",
+  "step": 130,
+  "quest": 2979,
+  "detail": "96 m entre le point du guide et Rok Orhan"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "h--43-44-feralas",
+  "step": 79,
+  "quest": 3002,
+  "detail": "207 m entre le point du guide et Rok Orhan"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "h-avec-donjons--43-44-feralas",
+  "step": 79,
+  "quest": 3002,
+  "detail": "207 m entre le point du guide et Rok Orhan"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-horde-40-50-02-feralas",
+  "step": 130,
+  "quest": 3002,
+  "detail": "96 m entre le point du guide et Rok Orhan"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "h-donjon-quetes--112-uldaman",
+  "step": 51,
+  "quest": 2965,
+  "detail": "159 m entre le point du guide et Sage Truthseeker"
+ },
+ {
+  "type": "cible_differente",
+  "guide": "h-donjon-quetes--112-uldaman",
+  "step": 51,
+  "quest": 2965,
+  "detail": "le guide vise « Bena Winterhoof », la base dit « Sage Truthseeker »"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "h--43-44-feralas",
+  "step": 120,
+  "quest": 349,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "cible_differente",
+  "guide": "h--45-46-swamp-of-sorrows",
+  "step": 4,
+  "quest": 2621,
+  "detail": "le guide vise « Fel'zerul, Dispatch Commander Ruags », la base dit « Dispatch Commander Ruag »"
+ },
+ {
+  "type": "cible_differente",
+  "guide": "h-avec-donjons--45-46-swamp-of-sorrows",
+  "step": 4,
+  "quest": 2621,
+  "detail": "le guide vise « Fel'zerul, Dispatch Commander Ruags », la base dit « Dispatch Commander Ruag »"
+ },
+ {
+  "type": "cible_differente",
+  "guide": "h--45-46-swamp-of-sorrows",
+  "step": 4,
+  "quest": 2622,
+  "detail": "le guide vise « Fel'zerul, Dispatch Commander Ruags », la base dit « Dispatch Commander Ruag »"
+ },
+ {
+  "type": "cible_differente",
+  "guide": "h-avec-donjons--45-46-swamp-of-sorrows",
+  "step": 4,
+  "quest": 2622,
+  "detail": "le guide vise « Fel'zerul, Dispatch Commander Ruags », la base dit « Dispatch Commander Ruag »"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-alliance-40-50-04-tanaris",
+  "step": 28,
+  "quest": 1560,
+  "detail": "146 m entre le point du guide et Tooga"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-horde-40-50-04-tanaris",
+  "step": 28,
+  "quest": 1560,
+  "detail": "146 m entre le point du guide et Tooga"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h--48-49-the-hinterlands",
+  "step": 102,
+  "quest": 7845,
+  "detail": "718 m entre le point du guide et L'Ancien Torntusk"
+ },
+ {
+  "type": "cible_differente",
+  "guide": "h--48-49-the-hinterlands",
+  "step": 102,
+  "quest": 7845,
+  "detail": "le guide vise « Primal Torntusk », la base dit « Elder Torntusk »"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h--48-49-the-hinterlands",
+  "step": 103,
+  "quest": 7845,
+  "detail": "718 m entre le point du guide et L'Ancien Torntusk"
+ },
+ {
+  "type": "cible_differente",
+  "guide": "h--48-49-the-hinterlands",
+  "step": 103,
+  "quest": 7845,
+  "detail": "le guide vise « Primal Torntusk », la base dit « Elder Torntusk »"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h-avec-donjons--48-49-the-hinterlands",
+  "step": 102,
+  "quest": 7845,
+  "detail": "718 m entre le point du guide et L'Ancien Torntusk"
+ },
+ {
+  "type": "cible_differente",
+  "guide": "h-avec-donjons--48-49-the-hinterlands",
+  "step": 102,
+  "quest": 7845,
+  "detail": "le guide vise « Primal Torntusk », la base dit « Elder Torntusk »"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h-avec-donjons--48-49-the-hinterlands",
+  "step": 103,
+  "quest": 7845,
+  "detail": "718 m entre le point du guide et L'Ancien Torntusk"
+ },
+ {
+  "type": "cible_differente",
+  "guide": "h-avec-donjons--48-49-the-hinterlands",
+  "step": 103,
+  "quest": 7845,
+  "detail": "le guide vise « Primal Torntusk », la base dit « Elder Torntusk »"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "h--49-50-feralas",
+  "step": 24,
+  "quest": 13062,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "h--49-50-feralas",
+  "step": 59,
+  "quest": 7738,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "donneur_inconnu",
+  "guide": "h--50-51-stranglethorn-blasted-lands",
+  "step": 9,
+  "quest": 615,
+  "detail": "la base ne dit pas qui donne / reprend la quête"
+ },
+ {
+  "type": "donneur_inconnu",
+  "guide": "h--50-51-stranglethorn-blasted-lands",
+  "step": 10,
+  "quest": 615,
+  "detail": "la base ne dit pas qui donne / reprend la quête"
+ },
+ {
+  "type": "donneur_inconnu",
+  "guide": "h-avec-donjons--50-51-stranglethorn-blasted-lands",
+  "step": 9,
+  "quest": 615,
+  "detail": "la base ne dit pas qui donne / reprend la quête"
+ },
+ {
+  "type": "donneur_inconnu",
+  "guide": "h-avec-donjons--50-51-stranglethorn-blasted-lands",
+  "step": 10,
+  "quest": 615,
+  "detail": "la base ne dit pas qui donne / reprend la quête"
+ },
+ {
+  "type": "finisseur_inconnu",
+  "guide": "h--50-51-stranglethorn-blasted-lands",
+  "step": 9,
+  "quest": 615,
+  "detail": "la base ne dit pas qui donne / reprend la quête"
+ },
+ {
+  "type": "finisseur_inconnu",
+  "guide": "h--50-51-stranglethorn-blasted-lands",
+  "step": 10,
+  "quest": 615,
+  "detail": "la base ne dit pas qui donne / reprend la quête"
+ },
+ {
+  "type": "finisseur_inconnu",
+  "guide": "h-avec-donjons--50-51-stranglethorn-blasted-lands",
+  "step": 9,
+  "quest": 615,
+  "detail": "la base ne dit pas qui donne / reprend la quête"
+ },
+ {
+  "type": "finisseur_inconnu",
+  "guide": "h-avec-donjons--50-51-stranglethorn-blasted-lands",
+  "step": 10,
+  "quest": 615,
+  "detail": "la base ne dit pas qui donne / reprend la quête"
+ },
+ {
+  "type": "cible_differente",
+  "guide": "h--50-51-stranglethorn-blasted-lands",
+  "step": 23,
+  "quest": 8554,
+  "detail": "le guide vise « Sprogger », la base dit « Captain Hecklebury Smotts »"
+ },
+ {
+  "type": "cible_differente",
+  "guide": "h-avec-donjons--50-51-stranglethorn-blasted-lands",
+  "step": 23,
+  "quest": 8554,
+  "detail": "le guide vise « Sprogger », la base dit « Captain Hecklebury Smotts »"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "h--50-51-stranglethorn-blasted-lands",
+  "step": 17,
+  "quest": 619,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h--52-53-azshara",
+  "step": 50,
+  "quest": 8250,
+  "detail": "339 m entre le point du guide et Sanath Lim-yo"
+ },
+ {
+  "type": "cible_differente",
+  "guide": "h--52-53-azshara",
+  "step": 50,
+  "quest": 8250,
+  "detail": "le guide vise « Archmage Xylem », la base dit « Sanath Lim-yo »"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h-avec-donjons--52-53-azshara",
+  "step": 50,
+  "quest": 8250,
+  "detail": "339 m entre le point du guide et Sanath Lim-yo"
+ },
+ {
+  "type": "cible_differente",
+  "guide": "h-avec-donjons--52-53-azshara",
+  "step": 50,
+  "quest": 8250,
+  "detail": "le guide vise « Archmage Xylem », la base dit « Sanath Lim-yo »"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h-donjon-quetes--115-sunken-temple",
+  "step": 24,
+  "quest": 8250,
+  "detail": "339 m entre le point du guide et Sanath Lim-yo"
+ },
+ {
+  "type": "cible_differente",
+  "guide": "h-donjon-quetes--115-sunken-temple",
+  "step": 24,
+  "quest": 8250,
+  "detail": "le guide vise « Archmage Xylem », la base dit « Sanath Lim-yo »"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-horde-50-60-05-eastern-plaguelands",
+  "step": 75,
+  "quest": 1000,
+  "detail": "132 m entre le point du guide et Messager de Thunder Bluff Windstrider"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h--6-12-mulgore",
+  "step": 149,
+  "quest": 743,
+  "detail": "116 m entre le point du guide et Ruul Eagletalon"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h--6-12-mulgore",
+  "step": 150,
+  "quest": 743,
+  "detail": "83 m entre le point du guide et Ruul Eagletalon"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h--6-12-mulgore",
+  "step": 151,
+  "quest": 743,
+  "detail": "116 m entre le point du guide et Ruul Eagletalon"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h-avec-donjons--6-12-mulgore",
+  "step": 150,
+  "quest": 743,
+  "detail": "116 m entre le point du guide et Ruul Eagletalon"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h-avec-donjons--6-12-mulgore",
+  "step": 151,
+  "quest": 743,
+  "detail": "83 m entre le point du guide et Ruul Eagletalon"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h-avec-donjons--6-12-mulgore",
+  "step": 152,
+  "quest": 743,
+  "detail": "116 m entre le point du guide et Ruul Eagletalon"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "h--6-12-mulgore",
+  "step": 69,
+  "quest": 749,
+  "detail": "108 m entre le point du guide et Morin Cloudstalker"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "h-avec-donjons--6-12-mulgore",
+  "step": 70,
+  "quest": 749,
+  "detail": "108 m entre le point du guide et Morin Cloudstalker"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-reputation-thunder-bluff",
+  "step": 9,
+  "quest": 749,
+  "detail": "279 m entre le point du guide et Morin Cloudstalker"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-reputation-thunder-bluff",
+  "step": 11,
+  "quest": 99081,
+  "detail": "166 m entre le point du guide et Brave Wildrunner"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h--6-12-mulgore",
+  "step": 170,
+  "quest": 751,
+  "detail": "108 m entre le point du guide et Morin Cloudstalker"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h-avec-donjons--6-12-mulgore",
+  "step": 171,
+  "quest": 751,
+  "detail": "108 m entre le point du guide et Morin Cloudstalker"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-horde-tauren-01-mulgore",
+  "step": 44,
+  "quest": 751,
+  "detail": "279 m entre le point du guide et Morin Cloudstalker"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-reputation-thunder-bluff",
+  "step": 11,
+  "quest": 751,
+  "detail": "279 m entre le point du guide et Morin Cloudstalker"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-reputation-thunder-bluff",
+  "step": 11,
+  "quest": 99101,
+  "detail": "166 m entre le point du guide et Brave Wildrunner"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "h--6-12-mulgore",
+  "step": 170,
+  "quest": 764,
+  "detail": "108 m entre le point du guide et Morin Cloudstalker"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "h-avec-donjons--6-12-mulgore",
+  "step": 171,
+  "quest": 764,
+  "detail": "108 m entre le point du guide et Morin Cloudstalker"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-horde-tauren-01-mulgore",
+  "step": 44,
+  "quest": 764,
+  "detail": "279 m entre le point du guide et Morin Cloudstalker"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-reputation-thunder-bluff",
+  "step": 11,
+  "quest": 764,
+  "detail": "279 m entre le point du guide et Morin Cloudstalker"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h--6-12-mulgore",
+  "step": 187,
+  "quest": 764,
+  "detail": "108 m entre le point du guide et Morin Cloudstalker"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h-avec-donjons--6-12-mulgore",
+  "step": 188,
+  "quest": 764,
+  "detail": "108 m entre le point du guide et Morin Cloudstalker"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "h--6-12-mulgore",
+  "step": 170,
+  "quest": 765,
+  "detail": "108 m entre le point du guide et Morin Cloudstalker"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "h-avec-donjons--6-12-mulgore",
+  "step": 171,
+  "quest": 765,
+  "detail": "108 m entre le point du guide et Morin Cloudstalker"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-reputation-thunder-bluff",
+  "step": 11,
+  "quest": 765,
+  "detail": "279 m entre le point du guide et Morin Cloudstalker"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h--6-12-mulgore",
+  "step": 187,
+  "quest": 765,
+  "detail": "108 m entre le point du guide et Morin Cloudstalker"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h-avec-donjons--6-12-mulgore",
+  "step": 188,
+  "quest": 765,
+  "detail": "108 m entre le point du guide et Morin Cloudstalker"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h--6-12-mulgore",
+  "step": 187,
+  "quest": 98424,
+  "detail": "108 m entre le point du guide et Morin Cloudstalker"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h-avec-donjons--6-12-mulgore",
+  "step": 188,
+  "quest": 98424,
+  "detail": "108 m entre le point du guide et Morin Cloudstalker"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "h--6-12-tirisfal-glades",
+  "step": 1,
+  "quest": 5481,
+  "detail": "594 m entre le point du guide et Gordo"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "h-avec-donjons--6-12-tirisfal-glades",
+  "step": 2,
+  "quest": 5481,
+  "detail": "594 m entre le point du guide et Gordo"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-horde-undead-01-tirisfal-glades",
+  "step": 21,
+  "quest": 5481,
+  "detail": "473 m entre le point du guide et Gordo"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-reputation-undercity",
+  "step": 7,
+  "quest": 86784,
+  "detail": "104 m entre le point du guide et Garde noir Bartholomew"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-horde-undead-01-tirisfal-glades",
+  "step": 61,
+  "quest": 5482,
+  "detail": "101 m entre le point du guide et Apprenti apothicaire Holland"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-horde-undead-01-tirisfal-glades",
+  "step": 61,
+  "quest": 99142,
+  "detail": "101 m entre le point du guide et Apprenti apothicaire Holland"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h-avec-donjons--32-33-excavation-site-wetlands",
+  "step": 3,
+  "quest": 95663,
+  "detail": "173 m entre le point du guide et Agent Traqueur noir"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h-donjon-quetes--108-excavation-site-wetlands",
+  "step": 5,
+  "quest": 95663,
+  "detail": "173 m entre le point du guide et Agent Traqueur noir"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "h-avec-donjons--32-33-excavation-site-wetlands",
+  "step": 3,
+  "quest": 95682,
+  "detail": "173 m entre le point du guide et Agent Traqueur noir"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "h-donjon-quetes--108-excavation-site-wetlands",
+  "step": 5,
+  "quest": 95682,
+  "detail": "173 m entre le point du guide et Agent Traqueur noir"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h-avec-donjons--32-33-excavation-site-wetlands",
+  "step": 11,
+  "quest": 95682,
+  "detail": "173 m entre le point du guide et Agent Traqueur noir"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "h-donjon-quetes--108-excavation-site-wetlands",
+  "step": 13,
+  "quest": 95682,
+  "detail": "173 m entre le point du guide et Agent Traqueur noir"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "h-mage-aoe--17-21-stonetalon-barrens-aoe",
+  "step": 45,
+  "quest": 889,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "les-deux--9-13-zephras-isle",
+  "step": 57,
+  "quest": 97968,
+  "detail": "1448 m entre le point du guide et Halasse Fougebrise"
+ },
+ {
+  "type": "cible_differente",
+  "guide": "les-deux--9-13-zephras-isle",
+  "step": 57,
+  "quest": 97968,
+  "detail": "le guide vise « Syriel Nightrain », la base dit « Halassa Fernbreeze »"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "les-deux--9-13-zephras-isle",
+  "step": 166,
+  "quest": 97968,
+  "detail": "1448 m entre le point du guide et Halasse Fougebrise"
+ },
+ {
+  "type": "cible_differente",
+  "guide": "les-deux--9-13-zephras-isle",
+  "step": 166,
+  "quest": 97968,
+  "detail": "le guide vise « Syriel Nightrain », la base dit « Halassa Fernbreeze »"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "les-deux--9-13-zephras-isle",
+  "step": 177,
+  "quest": 97968,
+  "detail": "1448 m entre le point du guide et Halasse Fougebrise"
+ },
+ {
+  "type": "cible_differente",
+  "guide": "les-deux--9-13-zephras-isle",
+  "step": 177,
+  "quest": 97968,
+  "detail": "le guide vise « Syriel Nightrain », la base dit « Halassa Fernbreeze »"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "les-deux-avec-donjons--9-13-zephras-isle",
+  "step": 58,
+  "quest": 97968,
+  "detail": "1448 m entre le point du guide et Halasse Fougebrise"
+ },
+ {
+  "type": "cible_differente",
+  "guide": "les-deux-avec-donjons--9-13-zephras-isle",
+  "step": 58,
+  "quest": 97968,
+  "detail": "le guide vise « Syriel Nightrain », la base dit « Halassa Fernbreeze »"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "les-deux-avec-donjons--9-13-zephras-isle",
+  "step": 167,
+  "quest": 97968,
+  "detail": "1448 m entre le point du guide et Halasse Fougebrise"
+ },
+ {
+  "type": "cible_differente",
+  "guide": "les-deux-avec-donjons--9-13-zephras-isle",
+  "step": 167,
+  "quest": 97968,
+  "detail": "le guide vise « Syriel Nightrain », la base dit « Halassa Fernbreeze »"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "les-deux-avec-donjons--9-13-zephras-isle",
+  "step": 178,
+  "quest": 97968,
+  "detail": "1448 m entre le point du guide et Halasse Fougebrise"
+ },
+ {
+  "type": "cible_differente",
+  "guide": "les-deux-avec-donjons--9-13-zephras-isle",
+  "step": 178,
+  "quest": 97968,
+  "detail": "le guide vise « Syriel Nightrain », la base dit « Halassa Fernbreeze »"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "les-deux-avec-donjons--9-13-zephras-isle",
+  "step": 494,
+  "quest": 97968,
+  "detail": "1448 m entre le point du guide et Halasse Fougebrise"
+ },
+ {
+  "type": "cible_differente",
+  "guide": "les-deux-avec-donjons--9-13-zephras-isle",
+  "step": 494,
+  "quest": 97968,
+  "detail": "le guide vise « Syriel Nightrain », la base dit « Halassa Fernbreeze »"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "les-deux-avec-donjons--9-13-zephras-isle",
+  "step": 603,
+  "quest": 97968,
+  "detail": "1448 m entre le point du guide et Halasse Fougebrise"
+ },
+ {
+  "type": "cible_differente",
+  "guide": "les-deux-avec-donjons--9-13-zephras-isle",
+  "step": 603,
+  "quest": 97968,
+  "detail": "le guide vise « Syriel Nightrain », la base dit « Halassa Fernbreeze »"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "les-deux-avec-donjons--9-13-zephras-isle",
+  "step": 614,
+  "quest": 97968,
+  "detail": "1448 m entre le point du guide et Halasse Fougebrise"
+ },
+ {
+  "type": "cible_differente",
+  "guide": "les-deux-avec-donjons--9-13-zephras-isle",
+  "step": 614,
+  "quest": 97968,
+  "detail": "le guide vise « Syriel Nightrain », la base dit « Halassa Fernbreeze »"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "les-deux--9-13-zephras-isle",
+  "step": 102,
+  "quest": 92693,
+  "detail": "138 m entre le point du guide et Aamelia Champ-des-Vents"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "les-deux-avec-donjons--9-13-zephras-isle",
+  "step": 103,
+  "quest": 92693,
+  "detail": "138 m entre le point du guide et Aamelia Champ-des-Vents"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "les-deux-avec-donjons--9-13-zephras-isle",
+  "step": 539,
+  "quest": 92693,
+  "detail": "138 m entre le point du guide et Aamelia Champ-des-Vents"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-alliance-skyborne-01-zephras-isle",
+  "step": 70,
+  "quest": 92693,
+  "detail": "84 m entre le point du guide et Aamelia Champ-des-Vents"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-horde-skyborne-01-zephras-isle",
+  "step": 61,
+  "quest": 92693,
+  "detail": "84 m entre le point du guide et Aamelia Champ-des-Vents"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "les-deux--9-13-zephras-isle",
+  "step": 102,
+  "quest": 92703,
+  "detail": "138 m entre le point du guide et Aamelia Champ-des-Vents"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "les-deux-avec-donjons--9-13-zephras-isle",
+  "step": 103,
+  "quest": 92703,
+  "detail": "138 m entre le point du guide et Aamelia Champ-des-Vents"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "les-deux-avec-donjons--9-13-zephras-isle",
+  "step": 539,
+  "quest": 92703,
+  "detail": "138 m entre le point du guide et Aamelia Champ-des-Vents"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-alliance-skyborne-01-zephras-isle",
+  "step": 70,
+  "quest": 92703,
+  "detail": "84 m entre le point du guide et Aamelia Champ-des-Vents"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-horde-skyborne-01-zephras-isle",
+  "step": 61,
+  "quest": 92703,
+  "detail": "84 m entre le point du guide et Aamelia Champ-des-Vents"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "les-deux--9-13-zephras-isle",
+  "step": 302,
+  "quest": 94489,
+  "detail": "210 m entre le point du guide et Elegael Piquepatte"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "les-deux-avec-donjons--9-13-zephras-isle",
+  "step": 303,
+  "quest": 94489,
+  "detail": "210 m entre le point du guide et Elegael Piquepatte"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "les-deux-avec-donjons--9-13-zephras-isle",
+  "step": 739,
+  "quest": 94489,
+  "detail": "210 m entre le point du guide et Elegael Piquepatte"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-50-60-mount-hyjal",
+  "step": 29,
+  "quest": 95320,
+  "detail": "86 m entre le point du guide et Gangrechique"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-50-60-mount-hyjal",
+  "step": 29,
+  "quest": 95318,
+  "detail": "86 m entre le point du guide et Gangrechique"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-50-60-mount-hyjal",
+  "step": 31,
+  "quest": 95318,
+  "detail": "86 m entre le point du guide et Gangrechique"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-50-60-mount-hyjal",
+  "step": 31,
+  "quest": 95319,
+  "detail": "86 m entre le point du guide et Gangrechique"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-50-60-mount-hyjal",
+  "step": 39,
+  "quest": 95319,
+  "detail": "86 m entre le point du guide et Gangrechique"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-50-60-mount-hyjal",
+  "step": 39,
+  "quest": 95378,
+  "detail": "86 m entre le point du guide et Gangrechique"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-50-60-mount-hyjal",
+  "step": 42,
+  "quest": 95378,
+  "detail": "86 m entre le point du guide et Gangrechique"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-50-60-mount-hyjal",
+  "step": 39,
+  "quest": 95379,
+  "detail": "86 m entre le point du guide et Gangrechique"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-50-60-mount-hyjal",
+  "step": 42,
+  "quest": 95379,
+  "detail": "86 m entre le point du guide et Gangrechique"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-50-60-mount-hyjal",
+  "step": 42,
+  "quest": 96435,
+  "detail": "86 m entre le point du guide et Gangrechique"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-50-60-mount-hyjal",
+  "step": 45,
+  "quest": 96255,
+  "detail": "86 m entre le point du guide et Gangrechique"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-50-60-mount-hyjal",
+  "step": 45,
+  "quest": 96322,
+  "detail": "86 m entre le point du guide et Gangrechique"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-horde-30-40-04-dustwallow-marsh",
+  "step": 51,
+  "quest": 5821,
+  "detail": "283 m entre le point du guide et Cork Gizelton"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-alliance-40-50-04-tanaris",
+  "step": 16,
+  "quest": 1878,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-alliance-40-50-04-tanaris",
+  "step": 29,
+  "quest": 97540,
+  "detail": "3006 m entre le point du guide et Tooga"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-horde-40-50-04-tanaris",
+  "step": 30,
+  "quest": 97540,
+  "detail": "3006 m entre le point du guide et Tooga"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-alliance-40-50-04-tanaris",
+  "step": 29,
+  "quest": 97540,
+  "detail": "3006 m entre le point du guide et Tooga"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-horde-40-50-04-tanaris",
+  "step": 30,
+  "quest": 97540,
+  "detail": "3006 m entre le point du guide et Tooga"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-alliance-40-50-05-the-hinterlands",
+  "step": 14,
+  "quest": 2881,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-alliance-50-60-02-felwood",
+  "step": 23,
+  "quest": 8466,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-alliance-50-60-03-winterspring",
+  "step": 137,
+  "quest": 8467,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-alliance-50-60-04-western-plaguelands",
+  "step": 38,
+  "quest": 5402,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-alliance-50-60-04-western-plaguelands",
+  "step": 39,
+  "quest": 5403,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-alliance-50-60-04-western-plaguelands",
+  "step": 123,
+  "quest": 8469,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-alliance-dwarf-01-dun-morogh",
+  "step": 47,
+  "quest": 403,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-alliance-human-01-elwynn-forest",
+  "step": 97,
+  "quest": 91736,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-alliance-nightelf-01-teldrassil",
+  "step": 48,
+  "quest": 490,
+  "detail": "91 m entre le point du guide et Sentinelle Shayla Nightbreeze"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-alliance-nightelf-01-teldrassil",
+  "step": 64,
+  "quest": 490,
+  "detail": "91 m entre le point du guide et Sentinelle Shayla Nightbreeze"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-class-paladin-lumina-windsinger",
+  "step": 9,
+  "quest": 95042,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-class-paladin-verigans-fist",
+  "step": 0,
+  "quest": 1794,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-class-paladin-verigans-fist",
+  "step": 1,
+  "quest": 1793,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-class-paladin-verigans-fist",
+  "step": 5,
+  "quest": 1655,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-class-paladin-verigans-fist",
+  "step": 10,
+  "quest": 1442,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "finisseur_inconnu",
+  "guide": "ps-class-priest-confounding-flash-and-contingency-plan",
+  "step": 8,
+  "quest": 94825,
+  "detail": "la base ne dit pas qui donne / reprend la quête"
+ },
+ {
+  "type": "finisseur_inconnu",
+  "guide": "ps-class-priest-confounding-flash-and-contingency-plan",
+  "step": 9,
+  "quest": 94826,
+  "detail": "la base ne dit pas qui donne / reprend la quête"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-class-priest-desperate-prayer-and-chastise",
+  "step": 6,
+  "quest": 5637,
+  "detail": "4285 m entre le point du guide et Grande prêtresse Laurena"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-class-priest-desperate-prayer-and-chastise",
+  "step": 7,
+  "quest": 5635,
+  "detail": "4285 m entre le point du guide et Grande prêtresse Laurena"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-class-priest-desperate-prayer-and-chastise",
+  "step": 8,
+  "quest": 5638,
+  "detail": "4285 m entre le point du guide et Grande prêtresse Laurena"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-class-priest-desperate-prayer-and-chastise",
+  "step": 9,
+  "quest": 5636,
+  "detail": "4285 m entre le point du guide et Grande prêtresse Laurena"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-class-priest-desperate-prayer-and-chastise",
+  "step": 10,
+  "quest": 5640,
+  "detail": "4285 m entre le point du guide et Grande prêtresse Laurena"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-class-priest-desperate-prayer-and-chastise",
+  "step": 11,
+  "quest": 5634,
+  "detail": "4285 m entre le point du guide et Grande prêtresse Laurena"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-class-rogue-ravenholdt",
+  "step": 3,
+  "quest": 6701,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-class-rogue-the-horn-of-xelthos",
+  "step": 1,
+  "quest": 78270,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-class-shaman-call-of-earth-alliance",
+  "step": 4,
+  "quest": 94472,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-class-shaman-call-of-earth-horde",
+  "step": 3,
+  "quest": 1463,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-class-shaman-call-of-earth-horde",
+  "step": 9,
+  "quest": 1462,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-class-shaman-call-of-fire-alliance",
+  "step": 6,
+  "quest": 94473,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-class-shaman-call-of-fire-horde",
+  "step": 12,
+  "quest": 1464,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-class-shaman-call-of-water-alliance",
+  "step": 10,
+  "quest": 94616,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-class-warlock-enchanted-gold-bloodrobe",
+  "step": 11,
+  "quest": 4785,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "finisseur_inconnu",
+  "guide": "ps-collectibles-mounts-horde-paladin-charger",
+  "step": 13,
+  "quest": 97182,
+  "detail": "la base ne dit pas qui donne / reprend la quête"
+ },
+ {
+  "type": "donneur_inconnu",
+  "guide": "ps-collectibles-mounts-horde-paladin-charger",
+  "step": 13,
+  "quest": 97183,
+  "detail": "la base ne dit pas qui donne / reprend la quête"
+ },
+ {
+  "type": "finisseur_inconnu",
+  "guide": "ps-collectibles-mounts-horde-paladin-charger",
+  "step": 17,
+  "quest": 97185,
+  "detail": "la base ne dit pas qui donne / reprend la quête"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-collectibles-mounts-neutral-warlock-dreadsteed",
+  "step": 3,
+  "quest": 7562,
+  "detail": "6487 m entre le point du guide et Spackle Thornberry / Kurgul / Jubahl Cherche-corps / Greshka"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-collectibles-pets-chicken-egg",
+  "step": 1,
+  "quest": 3861,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-collectibles-pets-excitable-slime",
+  "step": 1,
+  "quest": 97583,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-horde-02-the-barrens",
+  "step": 119,
+  "quest": 822,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-horde-40-50-04-tanaris",
+  "step": 38,
+  "quest": 841,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-horde-40-50-06-azshara",
+  "step": 26,
+  "quest": 7725,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-horde-40-50-06-azshara",
+  "step": 26,
+  "quest": 7726,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-horde-50-60-03-winterspring",
+  "step": 26,
+  "quest": 3804,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-horde-50-60-04-azshara",
+  "step": 112,
+  "quest": 5407,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-horde-50-60-04-azshara",
+  "step": 112,
+  "quest": 5408,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-horde-50-60-05-eastern-plaguelands",
+  "step": 29,
+  "quest": 5510,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-miscellaneous-night-watchmans-torch",
+  "step": 0,
+  "quest": 98372,
+  "detail": "232 m entre le point du guide et Garde des Veilleurs"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-professions-engineering",
+  "step": 156,
+  "quest": 4181,
+  "detail": "4022 m entre le point du guide et Lilliam Sparkspindle"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-professions-mining-engineering",
+  "step": 207,
+  "quest": 4181,
+  "detail": "4022 m entre le point du guide et Lilliam Sparkspindle"
+ },
+ {
+  "type": "donneur_inconnu",
+  "guide": "ps-reputation-alterac-valley",
+  "step": 2,
+  "quest": 7367,
+  "detail": "la base ne dit pas qui donne / reprend la quête"
+ },
+ {
+  "type": "finisseur_inconnu",
+  "guide": "ps-reputation-alterac-valley",
+  "step": 5,
+  "quest": 7367,
+  "detail": "la base ne dit pas qui donne / reprend la quête"
+ },
+ {
+  "type": "donneur_inconnu",
+  "guide": "ps-reputation-alterac-valley",
+  "step": 14,
+  "quest": 7368,
+  "detail": "la base ne dit pas qui donne / reprend la quête"
+ },
+ {
+  "type": "finisseur_inconnu",
+  "guide": "ps-reputation-alterac-valley",
+  "step": 17,
+  "quest": 7368,
+  "detail": "la base ne dit pas qui donne / reprend la quête"
+ },
+ {
+  "type": "donneur_inconnu",
+  "guide": "ps-reputation-arathi-basin",
+  "step": 0,
+  "quest": 8080,
+  "detail": "la base ne dit pas qui donne / reprend la quête"
+ },
+ {
+  "type": "finisseur_inconnu",
+  "guide": "ps-reputation-arathi-basin",
+  "step": 2,
+  "quest": 8080,
+  "detail": "la base ne dit pas qui donne / reprend la quête"
+ },
+ {
+  "type": "donneur_inconnu",
+  "guide": "ps-reputation-arathi-basin",
+  "step": 10,
+  "quest": 8123,
+  "detail": "la base ne dit pas qui donne / reprend la quête"
+ },
+ {
+  "type": "finisseur_inconnu",
+  "guide": "ps-reputation-arathi-basin",
+  "step": 12,
+  "quest": 8123,
+  "detail": "la base ne dit pas qui donne / reprend la quête"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-argent-dawn",
+  "step": 4,
+  "quest": 5227,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-argent-dawn",
+  "step": 10,
+  "quest": 5509,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-argent-dawn",
+  "step": 10,
+  "quest": 5508,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-brood-of-nozdormu",
+  "step": 5,
+  "quest": 8302,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-brood-of-nozdormu",
+  "step": 33,
+  "quest": 8784,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-brood-of-nozdormu",
+  "step": 35,
+  "quest": 8595,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-brood-of-nozdormu",
+  "step": 37,
+  "quest": 8789,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-brood-of-nozdormu",
+  "step": 37,
+  "quest": 8790,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-cenarion-circle",
+  "step": 5,
+  "quest": 8319,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-cenarion-circle",
+  "step": 33,
+  "quest": 8507,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-cenarion-circle",
+  "step": 33,
+  "quest": 8731,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-cenarion-circle",
+  "step": 33,
+  "quest": 9338,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-cenarion-circle",
+  "step": 34,
+  "quest": 8362,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-cenarion-circle",
+  "step": 35,
+  "quest": 8363,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-cenarion-circle",
+  "step": 35,
+  "quest": 8364,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-centaur-clans",
+  "step": 8,
+  "quest": 92812,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "donneur_inconnu",
+  "guide": "ps-reputation-centaur-clans",
+  "step": 23,
+  "quest": 93226,
+  "detail": "la base ne dit pas qui donne / reprend la quête"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-centaur-clans",
+  "step": 27,
+  "quest": 92811,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-darkspear-islands",
+  "step": 9,
+  "quest": 98888,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-darkspear-islands",
+  "step": 9,
+  "quest": 98890,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-darkspear-islands",
+  "step": 9,
+  "quest": 98892,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-darkspear-islands",
+  "step": 9,
+  "quest": 98894,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-reputation-darkspear-islands",
+  "step": 18,
+  "quest": 98895,
+  "detail": "4273 m entre le point du guide et Général de brigade de l'Alliance"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-reputation-darkspear-islands",
+  "step": 19,
+  "quest": 98895,
+  "detail": "4273 m entre le point du guide et Général de brigade de l'Alliance"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-reputation-darkspear-islands",
+  "step": 18,
+  "quest": 98897,
+  "detail": "4273 m entre le point du guide et Général de brigade de l'Alliance"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-reputation-darkspear-islands",
+  "step": 20,
+  "quest": 98897,
+  "detail": "4273 m entre le point du guide et Général de brigade de l'Alliance"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-reputation-darkspear-islands",
+  "step": 18,
+  "quest": 98899,
+  "detail": "4273 m entre le point du guide et Général de brigade de l'Alliance"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-reputation-darkspear-islands",
+  "step": 21,
+  "quest": 98899,
+  "detail": "4273 m entre le point du guide et Général de brigade de l'Alliance"
+ },
+ {
+  "type": "point_loin_du_donneur",
+  "guide": "ps-reputation-darkspear-islands",
+  "step": 18,
+  "quest": 98901,
+  "detail": "4273 m entre le point du guide et Général de brigade de l'Alliance"
+ },
+ {
+  "type": "point_loin_du_finisseur",
+  "guide": "ps-reputation-darkspear-islands",
+  "step": 22,
+  "quest": 98901,
+  "detail": "4273 m entre le point du guide et Général de brigade de l'Alliance"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-darkspear-islands",
+  "step": 23,
+  "quest": 98896,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-darkspear-islands",
+  "step": 23,
+  "quest": 98898,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-darkspear-islands",
+  "step": 23,
+  "quest": 98900,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-darkspear-islands",
+  "step": 23,
+  "quest": 98902,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-darkspear-trolls",
+  "step": 33,
+  "quest": 7837,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-darnassus",
+  "step": 33,
+  "quest": 3803,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-darnassus",
+  "step": 34,
+  "quest": 7801,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-gnomeregan-exiles",
+  "step": 26,
+  "quest": 7812,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-high-order",
+  "step": 19,
+  "quest": 99195,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-ironforge",
+  "step": 24,
+  "quest": 7806,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-merchants-favor",
+  "step": 7,
+  "quest": 91899,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-merchants-favor",
+  "step": 9,
+  "quest": 91904,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-merchants-favor",
+  "step": 52,
+  "quest": 93862,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-nightclaw-druids",
+  "step": 12,
+  "quest": 93459,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-orgrimmar",
+  "step": 57,
+  "quest": 7832,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-steamwheedle-cartel",
+  "step": 8,
+  "quest": 7429,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-stormwind",
+  "step": 45,
+  "quest": 7796,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-thorium-brotherhood",
+  "step": 8,
+  "quest": 8241,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-thorium-brotherhood",
+  "step": 8,
+  "quest": 7736,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-thorium-brotherhood",
+  "step": 8,
+  "quest": 8242,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-thorium-brotherhood",
+  "step": 9,
+  "quest": 7737,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-thorium-brotherhood",
+  "step": 11,
+  "quest": 6643,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-thorium-brotherhood",
+  "step": 11,
+  "quest": 6644,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-thorium-brotherhood",
+  "step": 11,
+  "quest": 6646,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-thorium-brotherhood",
+  "step": 11,
+  "quest": 6645,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-thorium-brotherhood",
+  "step": 11,
+  "quest": 6642,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-thunder-bluff",
+  "step": 36,
+  "quest": 7825,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-undercity",
+  "step": 39,
+  "quest": 7819,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "donneur_inconnu",
+  "guide": "ps-reputation-warsong-gulch",
+  "step": 0,
+  "quest": 7873,
+  "detail": "la base ne dit pas qui donne / reprend la quête"
+ },
+ {
+  "type": "finisseur_inconnu",
+  "guide": "ps-reputation-warsong-gulch",
+  "step": 0,
+  "quest": 7873,
+  "detail": "la base ne dit pas qui donne / reprend la quête"
+ },
+ {
+  "type": "donneur_inconnu",
+  "guide": "ps-reputation-warsong-gulch",
+  "step": 7,
+  "quest": 7876,
+  "detail": "la base ne dit pas qui donne / reprend la quête"
+ },
+ {
+  "type": "finisseur_inconnu",
+  "guide": "ps-reputation-warsong-gulch",
+  "step": 7,
+  "quest": 7876,
+  "detail": "la base ne dit pas qui donne / reprend la quête"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-wintersaber-trainers",
+  "step": 0,
+  "quest": 4970,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-wintersaber-trainers",
+  "step": 3,
+  "quest": 5201,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-wintersaber-trainers",
+  "step": 5,
+  "quest": 5981,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-zandalar-tribe",
+  "step": 4,
+  "quest": 8184,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-zandalar-tribe",
+  "step": 4,
+  "quest": 8185,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-zandalar-tribe",
+  "step": 4,
+  "quest": 8186,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-zandalar-tribe",
+  "step": 4,
+  "quest": 8187,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-zandalar-tribe",
+  "step": 4,
+  "quest": 8188,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-zandalar-tribe",
+  "step": 4,
+  "quest": 8189,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-zandalar-tribe",
+  "step": 4,
+  "quest": 8190,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-zandalar-tribe",
+  "step": 4,
+  "quest": 8191,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-zandalar-tribe",
+  "step": 4,
+  "quest": 8192,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-zandalar-tribe",
+  "step": 6,
+  "quest": 9209,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-zandalar-tribe",
+  "step": 6,
+  "quest": 9210,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-zandalar-tribe",
+  "step": 6,
+  "quest": 9208,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-zandalar-tribe",
+  "step": 6,
+  "quest": 8196,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-zandalar-tribe",
+  "step": 8,
+  "quest": 8195,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-zandalar-tribe",
+  "step": 8,
+  "quest": 8238,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-zandalar-tribe",
+  "step": 8,
+  "quest": 8239,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-zandalar-tribe",
+  "step": 8,
+  "quest": 8243,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ },
+ {
+  "type": "quete_inconnue",
+  "guide": "ps-reputation-zandalar-tribe",
+  "step": 9,
+  "quest": 8246,
+  "detail": "absente de la base du jeu (QuestieDB Forever + client)"
+ }
+]

@@ -1,6 +1,6 @@
 {
   "name": "bigitools",
-  "version": "0.12.10",
+  "version": "0.13.0",
   "private": true,
   "description": "Compagnon de jeu pour World of Warcraft: Forever : app de bureau, addon et Conseiller IA (Claude Code)",
   "license": "MIT",

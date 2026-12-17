@@ -167,8 +167,17 @@ Toutes les 6 heures, BigiTools regarde :
 - Liste des tuiles de minicarte, emplacement des cartes de grottes et de mines, et assemblage des grottes d'après les images de minicarte du jeu (`engine/data/caves.json`) : reprises du projet [OpenMap](https://www.curseforge.com/wow/addons/openmap), licence MIT, © 2026 OpenMap contributors (texte de la licence dans `engine/data/caves.LICENSE`). Les images viennent des fichiers du jeu.
 - Cartes de donjon : lues dans l'addon Dungeon Journal installé chez le joueur, au moment de l'affichage (rien n'est copié). Ta position en donjon : retrouvée sur ta minicarte, d'après la minicarte du donjon dans les fichiers du jeu.
 - La base de savoir résume des sources publiques (Blizzard, Warcraft Tavern, Method, warcraft.wiki.gg, Wowhead) et les données d'addons installés chez l'auteur (ForeverGuides, RestedXP, Polestar, DBM). Chaque fait porte son niveau de fiabilité et ses sources.
+- Guides de l'onglet Guide (`engine/data/guides/`) :
+  - [RestedXP](https://github.com/RestedXP/RXPGuides) (addon RXPGuides) : 282 guides convertis et traduits, licence CC BY-NC-SA 4.0. Merci à l'équipe RestedXP. Pas d'usage commercial.
+  - Polestar (Polestar_Guides, _Horde, _Alliance) : 294 guides convertis et traduits, licence GPL-3. Merci à ses auteurs.
+  - Les traductions françaises gardent la licence du guide d'origine. Détail et outils : `engine/data/guides/README.md`.
+- XP des quêtes et DPS des armes : EG Link (Efficient Games), licence CC BY 4.0. Noms français manquants : infobulles Wowhead.
+- Trajets à pied : les cartes de marche de Polestar (Polestar_Nav) sont lues sur le PC du joueur, au moment du calcul ; rien n'est copié dans ce dépôt.
 - World of Warcraft est une marque de Blizzard Entertainment. BigiTools est un projet de fan, sans lien avec Blizzard.
 
 ## Licence
 
-MIT, voir [LICENSE](LICENSE). Le dossier `vendor/wow.export` garde sa propre licence MIT.
+MIT, voir [LICENSE](LICENSE), sauf :
+- `vendor/wow.export` : sa propre licence MIT ;
+- `engine/data/guides/rxp/` et les traductions de ces guides : CC BY-NC-SA 4.0 (RestedXP) ;
+- `engine/data/guides/polestar/` et les traductions de ces guides : GPL-3 (Polestar).

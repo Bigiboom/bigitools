@@ -447,6 +447,7 @@ ipcMain.handle("char3d:info", () => char3dInfo());
 
 // ---------------------------------------------------------------- icônes WoW en cache local : wowicon://large/inv_sword_39
 protocol.registerSchemesAsPrivileged([{ scheme: "wowicon", privileges: { standard: true, secure: true, supportFetchAPI: true } },
+  { scheme: "wowmodel", privileges: { standard: true, secure: true, supportFetchAPI: true } },
   { scheme: "screen", privileges: { standard: true, secure: true, supportFetchAPI: true } },
   { scheme: "terrain", privileges: { standard: true, secure: true, supportFetchAPI: true } },
   { scheme: "wowsound", privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } },
@@ -556,6 +557,21 @@ function registerScreenProtocol() {
 }
 
 function registerIconProtocol() {
+  // rendu d'un modèle de PNJ (vignette Wowhead, en cache local comme les icônes) : wowmodel://npc/10038 (péon), portrait du guide
+  protocol.handle("wowmodel", async (req) => {
+    const u = new URL(req.url);
+    const id = Number(u.pathname.replace(/^\//, "")) || 0;
+    if (u.hostname !== "npc" || !id) return new Response("", { status: 404 });
+    const file = path.join(ICON_CACHE, `model-npc-${id}.png`);
+    if (!fs.existsSync(file)) {
+      try {
+        const res = await net.fetch(`https://wow.zamimg.com/modelviewer/classic/webthumbs/npc/${id & 255}/${id}.png`);
+        if (!res.ok) throw new Error(String(res.status));
+        fs.writeFileSync(file, Buffer.from(await res.arrayBuffer()));
+      } catch { return new Response("", { status: 404 }); }
+    }
+    return new Response(fs.readFileSync(file), { headers: { "content-type": "image/png", "cache-control": "max-age=31536000" } });
+  });
   protocol.handle("wowicon", async (req) => {
     const u = new URL(req.url);
     const size = ["small", "medium", "large"].includes(u.hostname) ? u.hostname : "large";
@@ -603,6 +619,11 @@ function createWindow() {
       }
       if (process.env.BIGITOOLS_VIEW) {
         await win.webContents.executeJavaScript(`document.querySelector('#tabs [data-view="${process.env.BIGITOOLS_VIEW}"]').click()`);
+        await new Promise((r) => setTimeout(r, Number(process.env.BIGITOOLS_WAIT || 4000)));
+      }
+      // tests : script à lancer avant la capture (clics, etc.), étapes séparées par « ||| » avec une pause entre chacune
+      for (const js of (process.env.BIGITOOLS_JS || "").split("|||").filter(Boolean)) {
+        await win.webContents.executeJavaScript(js).catch((e) => console.log("BIGITOOLS_JS", e.message));
         await new Promise((r) => setTimeout(r, Number(process.env.BIGITOOLS_WAIT || 4000)));
       }
       const img = await win.webContents.capturePage();

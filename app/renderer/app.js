@@ -238,9 +238,10 @@ function show(view) {
   state.view = view;
   char3dLeave(view !== "character");
   if (view === "chat" && chatMapOpen) mapMount("chat"); // la carte du chat reprend sa place
+  if (view === "guide" && GUIDE.page === "run") mapMount("guide");
   $$("#tabs button").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
   $$(".view").forEach((v) => v.classList.toggle("active", v.dataset.view === view));
-  ({ addons: loadAddons, character: () => { renderCharacter(); applyCharMode(); }, quests: renderQuests, access: renderAccess, map: renderMap, inventory: renderInventory, ah: renderAH, whispers: () => { renderWhispers(); loadWhispers(); }, settings: renderSettings })[view]?.();
+  ({ guide: renderGuideTab, addons: loadAddons, character: () => { renderCharacter(); applyCharMode(); }, quests: renderQuests, access: renderAccess, map: renderMap, inventory: renderInventory, ah: renderAH, whispers: () => { renderWhispers(); loadWhispers(); }, settings: renderSettings })[view]?.();
 }
 $$("#tabs button").forEach((b) => b.addEventListener("click", () => show(b.dataset.view)));
 
@@ -374,6 +375,7 @@ async function colorItemLinks(root) {
 }
 
 const TOOLS = {
+  guide_etat: ["Lit ton guide", "inv_misc_book_11"], guide_ajuster: ["Réajuste ton guide", "inv_misc_book_11"], guides_liste: ["Compare les guides", "inv_misc_book_11"],
   persos: ["Liste tes persos", "achievement_character_human_male"], perso: ["Lit ton perso", "spell_holy_mindvision"],
   historique_perso: ["Remonte l'historique", "inv_misc_pocketwatch_01"], journal_activite: ["Lit ton journal", "inv_misc_pocketwatch_02"],
   ou_est_objet: ["Fouille tes sacs", "inv_misc_bag_10"], chercher: ["Cherche dans la base", "inv_misc_spyglass_02"],
@@ -399,6 +401,10 @@ const CH = {
   main: { box: "#messages", input: "#prompt", get conv() { return currentConv(); } },
   addons: { box: "#addon-log", input: "#addon-prompt",
     get conv() { return (conv.addons ||= { id: "addons", title: "Addons", sessionId: null, created: Date.now(), messages: [] }); } },
+  // bulle IA de l'onglet Guide : sa propre conversation, qui connaît le guide et l'étape affichée
+  guide: { box: "#gd-msgs", input: "#gd-prompt",
+    // une conversation par perso et par guide (changer de guide ne mélange pas les échanges)
+    get conv() { const k = guideConvKey(); conv.guides ||= {}; return (conv.guides[k] ||= { id: "guide", title: "Guide", sessionId: null, created: Date.now(), messages: [] }); } },
 };
 
 function newConversation(title = "Nouvelle conversation") {
@@ -437,7 +443,9 @@ function updateLongConv() {
   $("#long-new").addEventListener("click", () => { if (!streaming) newConversation(); });
 }
 const currentConv = () => conv.list.find((c) => c.id === conv.current);
-const saveConv = () => G.conv.save({ current: conv.current, list: conv.list.slice(0, 60), addons: conv.addons ? { ...conv.addons, messages: conv.addons.messages.slice(-60) } : null });
+function guideConvKey() { try { return GUIDE.convKey || "_"; } catch { return "_"; } }
+const saveConv = () => G.conv.save({ current: conv.current, list: conv.list.slice(0, 60), addons: conv.addons ? { ...conv.addons, messages: conv.addons.messages.slice(-60) } : null,
+  guides: Object.fromEntries(Object.entries(conv.guides || {}).filter(([, v]) => v.messages.length).slice(-15).map(([k, v]) => [k, { ...v, messages: v.messages.slice(-60) }])) });
 
 function msgHTML(m, i) {
   if (m.role === "user") {
@@ -468,6 +476,8 @@ const EMPTY = {
         "Quels upgrades de stuff je peux acheter à l'HV ?", "Où farmer de l'étoffe de tisse-mage ?", "Combien j'ai d'or sur tous mes persos ?"]
         .map((x) => `<button>${esc(x)}</button>`).join("")}</div>
       <div class="resume" id="resume"></div></div>`,
+  guide: () => `<div class="empty-note" style="padding:8px 4px">Je suis le guide avec toi : je sais où tu en es. Une étape pas claire, une quête déjà faite, un détour à éviter : dis-le, je t'explique ou je réajuste le guide.
+      <div class="suggests" style="margin-top:10px">${["Je comprends pas cette étape", "C'est où exactement ?", "J'ai déjà fait cette quête", "Pourquoi ce guide-là ?"].map((x) => `<button>${esc(x)}</button>`).join("")}</div></div>`,
   addons: () => `<div class="empty-note" style="padding:10px 6px">Dis à BigiTools ce que tu veux : il cherche, installe, met à jour ou retire les addons lui-même, avec sauvegarde avant chaque changement.
       <div class="suggests" style="margin-top:12px">${["Mets tous mes addons à jour", "Il me faut un addon pour voir les rares", "Quel addon pour monter mes métiers ?",
         "Est-ce que j'ai des addons en double ?"].map((x) => `<button>${esc(x)}</button>`).join("")}</div></div>`,
@@ -555,8 +565,14 @@ async function sendPrompt(text, chKey = "main", { screen, label, instant, mode }
     if (g && !g.done) context += `. OBJECTIF ACTIF du joueur : ${g.label}${g.progress ? ` (${g.progress})` : ""}${g.next ? `, prochaine étape : ${g.next.text}` : ""}`;
   }
   if (chKey === "addons") context = `console de gestion des addons de l'app. ${context}`;
+  if (chKey === "guide") {
+    context = `bulle « Assistant du guide » de l'onglet Guide. ${context}`;
+    const d = GUIDE.data;
+    if (d && !d.none && !d.finished) text = `[Guide en cours : « ${d.guide} » (${d.src === "polestar" ? "Polestar" : "RestedXP"}), étape ${d.step} ; affiché : ${d.lines.map((l) => l.text + (l.progress ? ` ${l.progress.have}/${l.progress.need}` : "")).join(" | ")}${d.also?.length ? ` ; en chemin : ${d.also.map((l) => l.text).join(" | ")}` : ""}${d.why ? ` ; pourquoi : ${d.why}` : ""}${d.notes?.length ? ` ; notes du guide : ${d.notes.join(" / ")}` : ""}]\n\n${text}`;
+    else text = `[Aucun guide en cours dans l'onglet Guide]\n\n${text}`;
+  }
   // Nouvelle session : l'app joint le dossier du perso (évite à Claude d'aller le chercher)
-  if (!c.sessionId && chKey === "main" && state.key) {
+  if (!c.sessionId && (chKey === "main" || chKey === "guide") && state.key) {
     const dossier = await call("brief", { key: state.key }).catch(() => "");
     if (dossier) text = `[Dossier BigiTools : données de l'addon au dernier /reload]\n${dossier}\n[Fin du dossier]\n\n${text}`;
   }
@@ -568,6 +584,8 @@ function setBusy(b) {
   $("#send").hidden = b;
   $("#stop").hidden = !b;
   $("#addon-send").hidden = b;
+  $("#gd-send").hidden = b;
+  $("#gd-ia-stop").hidden = !b;
   $("#addon-stop").hidden = !b;
   $("#st-claude").innerHTML = b ? `<span class="dot"></span>BigiTools réfléchit…` : "";
 }
@@ -638,6 +656,7 @@ G.chat.onExit(({ code, stderr }) => {
   setBusy(false);
   if (c) { c.updated = Date.now(); saveConv(); }
   renderMessages(chKey);
+  if (chKey === "guide" || chKey === "main") qgRefresh(true);
   if (chKey === "addons" && addonResetPending !== null) { const n = addonResetPending; addonResetPending = null; resetAddonConsole(n); }
   // Claude a pu installer ou retirer des addons : on rafraîchit
   if (chKey === "addons" || /addon/i.test(c?.messages?.at(-1)?.tools?.map((t) => t.name).join(" ") || "")) loadAddons();
@@ -771,7 +790,7 @@ document.addEventListener("drop", (e) => {
   if (e.dataTransfer?.files?.length && state.view === "chat") addImages("main", e.dataTransfer.files);
 });
 
-const autoGrow = () => { for (const sel of ["#prompt", "#addon-prompt"]) { const t = $(sel); if (!t) continue; t.style.height = "auto"; t.style.height = Math.min(180, t.scrollHeight) + "px"; } };
+const autoGrow = () => { for (const sel of ["#prompt", "#addon-prompt", "#gd-prompt"]) { const t = $(sel); if (!t) continue; t.style.height = "auto"; t.style.height = Math.min(180, t.scrollHeight) + "px"; } };
 $("#prompt").addEventListener("input", autoGrow);
 $("#prompt").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendPrompt($("#prompt").value); } });
 $("#send").addEventListener("click", () => sendPrompt($("#prompt").value));
@@ -1193,7 +1212,8 @@ async function renderQuestDetail(q, enriched) {
   const givers = (enriched?.giver || []).filter((n) => n?.name), enders = (enriched?.turnIn || []).filter((n) => n?.name);
   const same = givers.length && enders.length && givers.map((n) => n.id).join() === enders.map((n) => n.id).join();
   // Objectif « Termites des Maleterres : 0/100 » -> barre de progression
-  const objective = (o) => {
+  const objective = (o0) => {
+    const o = { ...o0, text: String(o0.text || "").replace(/\s*\|4[^:;]*:[^;]*;/g, "").trim() }; // code de pluriel du jeu (|4un:plusieurs;)
     const m = /(\d+)\s*\/\s*(\d+)\s*$/.exec(o.text || "");
     const pct = m ? Math.min(100, (Number(m[1]) / Math.max(1, Number(m[2]))) * 100) : o.done ? 100 : 0;
     return `<li class="${o.done ? "ok" : ""}"><span class="box">${o.done ? "✔" : ""}</span><div class="ot"><div>${esc(o.text)}</div>
@@ -1360,6 +1380,7 @@ async function renderMap(opts = {}) {
   mapFocusTerrain();
   loadDungeonList();
   if (LIVE.lastInst && LIVE.instDungeon && !DMAP.key) showDungeon(LIVE.instDungeon, DMM.img && DMM.inst === LIVE.lastInst ? 0 : 1);
+  if (GUIDE.on) qgRefresh(true);
 }
 // ---- cartes de donjon (lues dans l'addon Dungeon Journal : le jeu n'en a pas) : étage par étage, boss numérotés
 async function loadDungeonList() {
@@ -1412,7 +1433,7 @@ $("#map-dungeon").addEventListener("change", (e) => {
 // La carte (un seul exemplaire) vit soit dans l'onglet Carte, soit à côté du chat : on déplace son cadre, elle garde
 // ses tuiles et sa vue.
 function mapMount(where) {
-  const stage = $("#map-stage"), host = where === "chat" ? $("#cm-stage") : $(".mapframe");
+  const stage = $("#map-stage"), host = where === "chat" ? $("#cm-stage") : where === "guide" ? $("#gd-map") : $(".mapframe");
   if (stage.parentElement !== host) host.appendChild(stage);
   MAPV.where = where;
   requestAnimationFrame(() => { mapResize(); mapRedraw(); });
@@ -1517,12 +1538,14 @@ async function showCave(id, auto = false) {
   box.innerHTML = `<img class="mcave-img${c.mini ? " mini" : ""}" src="${im.src}" style="transform:translate(${x}px,${c.g[1]}px) scale(${w / im.w},${h / im.h});width:${im.w}px;height:${im.h}px" draggable="false">`;
   label(false);
   mapRedraw();
+  qgDraw(); // chemin du guide dans la grotte
 }
 function hideCave() {
   MAPV.cave = null;
   $("#map-caves").innerHTML = "";
   $("#map-cave-label")?.remove();
   mapRedraw();
+  qgDraw();
 }
 // grotte où tu es : position en direct dans son rectangle, et le jeu dit que tu es à l'intérieur
 function caveHere() {
@@ -1539,7 +1562,7 @@ function caveAuto() {
   if (state.view !== "map" || !MAPV.caves || DMAP.key) return;
   const c = caveHere();
   if (c && MAPV.cave?.id !== c.id) showCave(c.id, true);
-  else if (!c && MAPV.cave?.auto) hideCave();
+  else if (!c && MAPV.cave?.auto === true) hideCave(); // (une grotte ouverte par le guide reste : c'est lui qui la ferme)
 }
 window.__showCave = showCave; window.__caveHere = caveHere; // diagnostic (tests)
 function flyToZone(z, instant) {
@@ -1554,6 +1577,8 @@ function flyToZone(z, instant) {
 // Vol de la vue vers un centre et un zoom (instantané à la première ouverture)
 function flyTo(target, instant) {
   cancelAnimationFrame(MAPV.anim); MAPV.anim = null;
+  if (!(target.s > 0) || !Number.isFinite(target.cx) || !Number.isFinite(target.cy)) return; // vue invalide : on garde l'actuelle
+  if (!(MAPV.s > 0) || !Number.isFinite(MAPV.s) || !Number.isFinite(MAPV.cx) || !Number.isFinite(MAPV.cy)) instant = true; // vue cassée : on saute
   if (instant) { Object.assign(MAPV, target); drawMap(); return; }
   // vol : on dézoome un peu en route si la destination est loin
   const from = { cx: MAPV.cx, cy: MAPV.cy, s: MAPV.s }, t0 = performance.now();
@@ -2115,7 +2140,7 @@ function renderMapSideBase() {
     cancelAnimationFrame(MAPV.anim); MAPV.anim = null;
     mapRedraw();
   };
-  stage.addEventListener("wheel", (e) => { if (MAPV.drawnZone) return; e.preventDefault(); zoomAt(e, Math.pow(1.0018, -e.deltaY)); }, { passive: false });
+  stage.addEventListener("wheel", (e) => { if (MAPV.drawnZone) return; e.preventDefault(); MAPV.userAt = Date.now(); zoomAt(e, Math.pow(1.0018, -e.deltaY)); }, { passive: false });
   stage.addEventListener("dblclick", (e) => { if (!MAPV.drawnZone && !e.target.closest(".mpin, .mpoi, .mpoi-n, .mhit")) zoomAt(e, 2); });
   // doigts posés sur la carte : un = glisser, deux = pincer (zoom au milieu des doigts)
   const fingers = new Map();
@@ -2144,7 +2169,7 @@ function renderMapSideBase() {
       }
     }
     if (!drag) return;
-    if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 3) { if (!moved && MAPV.follow) setMapFollow(false); moved = true; }
+    if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 3) { if (!moved && MAPV.follow && !MAPV.autoFrame) setMapFollow(false); moved = true; MAPV.userAt = Date.now(); }
     MAPV.cx = drag.cx - (e.clientX - drag.x) / MAPV.s; MAPV.cy = drag.cy - (e.clientY - drag.y) / MAPV.s;
     cancelAnimationFrame(MAPV.anim); MAPV.anim = null;
     mapRedraw();
@@ -2213,7 +2238,9 @@ function setMapFull(on) {
   $("#map-full").classList.toggle("on", !!on);
   if (on && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
   if (!on && document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
-  requestAnimationFrame(() => { mapResize(); mapRedraw(); });
+  guideFullSync();
+  if (!on && GUIDE.fullFrom === "guide") { GUIDE.fullFrom = null; show("guide"); } // venu de l'onglet Guide : on y revient
+  requestAnimationFrame(() => { mapResize(); mapRedraw(); if (on) qgFrame(true); });
 }
 $("#map-full").addEventListener("click", () => setMapFull(!document.body.classList.contains("map-full")));
 document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && document.body.classList.contains("map-full")) setMapFull(false); });
@@ -2868,6 +2895,7 @@ document.addEventListener("click", (e) => {
 // Décodage (formats petit v3 et grand v4) : ./livecodec.js
 const LIVE = { state: null, at: 0, video: null, canvas: null, timer: null, retry: 0, enabled: true };
 window.__LIVE = LIVE; // diagnostic (tests)
+window.__LIVE = LIVE; // diagnostic (tests)
 window.__liveDebug = async () => { const f = await LIVE.cap.grabFrame(); const c = document.createElement("canvas"); c.width = f.width; c.height = f.height; c.getContext("2d").drawImage(f, 0, 0); const r = { w: f.width, h: f.height, src: await G.live.source() }; const g = c.getContext("2d"); const cw = Math.min(f.width, 96), ch = Math.min(f.height, 1100); r.v = !!liveDecodeV(g.getImageData(f.width - cw, 0, cw, ch).data, cw, ch); r.hz = !!liveDecode(g.getImageData(0, 0, Math.min(f.width, 1800), 60).data, Math.min(f.width, 1800), 60); r.png = c.toDataURL("image/png"); return r; };
 
 async function liveStart() {
@@ -2999,8 +3027,10 @@ function liveApply(st) {
   }
   else if (st.pageVals && Object.keys(st.pageVals).length) LIVE.pages[st.page] = { ...st.pageVals, at: LIVE.at };
 
-  if (moved && state.view === "map" && MAPV.follow && !MAPV.anim) mapFollowCenter(false, true);
+  if (moved && state.view === "map" && MAPV.autoFrame) qgFrame(); // guide plein écran : la carte cadre le trajet
+  else if (moved && state.view === "map" && MAPV.follow && !MAPV.anim) mapFollowCenter(false, true);
   if (moved || st.page === 6) liveTargets();
+  if (GUIDE.on && (moved || st.page === 1 || st.records)) qgRefresh(!!st.records);
   if (moved || st.page === 1) caveAuto();
   if (moved && state.view === "map" || moved && chatMapOpen) mapRedraw();
   if (Date.now() - liveSent > 2000) { liveSent = Date.now(); G.live.state({ ...LIVE.state, pageVals: undefined, pages: LIVE.pages, at: LIVE.at }).catch(() => {}); }
@@ -3070,6 +3100,570 @@ function liveMessage(v) {
   if (text) { screenQueue.push({ kind: "question", text, at: Date.now() }); nextScreen(); }
 }
 
+// ---- suiveur de quêtes : étape du guide d'après l'état réel du perso (moteur guides.js), chemin qui suit les routes
+const GUIDE = { on: localStorage.getItem("bt.guideOn") === "1" || !!localStorage.getItem("bt.guide"), data: null, busy: false, at: 0, page: "home", pick: null };
+localStorage.removeItem("bt.guide"); // ancien réglage (un seul guide pour tous les persos) : le guide en cours est maintenant gardé PAR PERSO par le moteur
+window.__GUIDE = GUIDE; // diagnostic (tests)
+// ta position en blocs du continent (repère du moteur)
+function qgBlockPos() {
+  const lv = livePos(), pos = lv ? { mapID: lv.mapID, x: lv.x, y: lv.y } : state.raw?.position;
+  const z = zoneById(pos?.mapID), t = z && MAPV.world?.conts[z.cont];
+  if (!z?.g || pos?.x == null || !t) return null;
+  const [wx, wy] = zonePt(z, pos.x, pos.y);
+  return { cont: z.cont, bx: (wx - t.ox) / t.k, by: (wy - t.oy) / t.k };
+}
+const blockToWorld = (cont, bx, by) => { const t = MAPV.world?.conts[cont]; return t ? [t.ox + t.k * bx, t.oy + t.k * by] : null; };
+async function qgRefresh(force) {
+  if (GUIDE.busy && force) { GUIDE.pending = true; return; } // une demande en cours : celle-ci repart juste après
+  if (!GUIDE.on || GUIDE.busy || !state.key) return;
+  if (!force && Date.now() - GUIDE.at < 1200) return;
+  GUIDE.busy = true; GUIDE.at = Date.now();
+  try {
+    if (!MAPV.world) await mapEnsure().catch(() => {});
+    const p1 = LIVE.pages?.[1], lv = livePos(), fresh = p1 && Date.now() - p1.at < 30000;
+    const live = lv ? { level: LIVE.state.level, money: fresh ? p1.money : undefined, xpFrac: fresh && p1.xp <= 1000 ? p1.xp / 1000 : undefined, mapID: lv.mapID } : undefined;
+    const k0 = state.key;
+    const d = await call("guideState", { key: k0, pos: qgBlockPos(), live });
+    if (state.key !== k0) { GUIDE.busy = false; return qgRefresh(true); } // perso changé pendant le calcul : réponse périmée
+    GUIDE.data = d;
+    // autre perso ou autre guide : sa propre conversation (pas pendant une réponse en cours, qui reste dans la sienne)
+    const ck = `${k0}|${d?.guideId || ""}`;
+    if (ck !== GUIDE.convKey && streaming?.ch !== "guide") { GUIDE.convKey = ck; renderMessages("guide"); }
+  } catch (e) { GUIDE.data = { error: e.message }; }
+  GUIDE.busy = false;
+  if (GUIDE.data?.none) { GUIDE.on = false; localStorage.setItem("bt.guideOn", "0"); }
+  qgRender();
+  if (GUIDE.pending) { GUIDE.pending = false; qgRefresh(true); }
+}
+const qgProg = (p) => (p ? ` <b>${esc(String(p.have))}/${esc(String(p.need))}${p.unit || ""}</b>` : "");
+// étape : compacte sur la carte, complète dans l'onglet Guide
+function qgStepHTML(d, full) {
+  if (d.error) return `<div class="mg-head"><span class="grow">Guide</span><button class="btn small ghost" data-g="close">✕</button></div><div class="muted small">${esc(d.error)}</div>`;
+  if (d.finished) return `<div class="mg-head"><span class="grow">${esc(d.guide)}</span>${full ? "" : '<button class="btn small ghost" data-g="close">✕</button>'}</div>
+    <div class="mg-line">${esc(d.text)}</div>${full ? '<button class="btn small" data-g="next">Choisir la suite</button>' : ""}`;
+  const pct = d.total ? Math.round((d.doneCount / d.total) * 100) : 0;
+  return `<div class="mg-head"><span class="grow">${esc(d.guide)}</span><span class="muted small">étape ${d.doneCount + 1}</span>
+      ${d.target?.x != null ? '<button class="btn small ghost" data-g="gps" title="Copie /bt va … : en jeu, Entrée, Ctrl+V, Entrée (flèche TomTom vers l\'étape)">📋 GPS</button>' : ""}
+      <button class="btn small ghost" data-g="back" title="Revenir à l'étape d'avant">↶</button>
+      <button class="btn small ghost" data-g="skip" title="Passer cette étape (tu ne veux pas la faire)">Passer</button>
+      <button class="btn small ghost" data-g="done" title="L'étape est faite (le jeu ne permet pas toujours de le voir)">Fait</button>
+      ${full ? "" : '<button class="btn small ghost" data-g="close" title="Fermer le guide">✕</button>'}</div>
+    ${full ? `<div class="gd-bar"><i style="width:${pct}%"></i></div>` : ""}
+    ${d.switched ? `<div class="gd-switch">Guide suivant : ${esc(d.switched.to)} (après ${esc(d.switched.from)})</div>` : ""}
+    ${d.lines.map((l) => `<div class="mg-line">▸ ${esc(l.text)}${qgProg(l.progress)}${full && l.note ? `<div class="gd-note">${esc(l.note)}</div>` : ""}</div>`).join("")}
+    ${d.also?.length ? `<div class="mg-also">En chemin : ${d.also.map((l) => esc(l.text) + qgProg(l.progress)).join(" · ")}</div>` : ""}
+    ${d.why ? `<div class="mg-why">Pourquoi : ${esc(d.why)}</div>` : ""}
+    ${full && d.notes?.length ? `<div class="gd-notes">${d.notes.map((n) => `<div>${esc(n)}</div>`).join("")}</div>` : ""}
+    ${d.route ? `<div class="mg-route muted small">${d.route.meters} m à pied${d.route.roadShare ? `, ${d.route.roadShare} % par la route` : ""}${d.route.cut ? " ; trajet approximatif (calcul interrompu) : fie-toi à la flèche" : ""}${d.route.indoor && !d.route.cut ? " ; le point exact n'est pas joignable par la surface (grotte, bâtiment ou étage) : la ligne s'arrête au plus près, les pointillés montrent la cible" : ""}</div>` : ""}
+    ${d.travel ? `<div class="gd-travel"><div class="small"><b>Itinéraire</b> ≈ ${esc(d.travel.total)}</div>${d.travel.steps.map((x, k) => `<div class="small">${k + 1}. ${esc(x)}</div>`).join("")}${(d.travel.warnings || []).map((w) => `<div class="muted small">⚠ ${esc(w)}</div>`).join("")}</div>` : ""}
+    ${full && d.stale ? `<div class="mg-route small" style="color:#e9b949">⚠ ${esc(d.stale)}</div>` : ""}
+    ${full && d.missing ? `<div class="mg-route muted small">ℹ ${esc(d.missing)}</div>` : ""}
+    ${full && d.lastWhy ? `<div class="mg-route muted small" title="Si c'est faux, clique sur ↶">✓ Étape d'avant validée${d.lastWhy.text ? ` (« ${esc(d.lastWhy.text.slice(0, 60))} »)` : ""} : ${esc(d.lastWhy.why)}</div>` : ""}
+    ${d.elsewhere ? `<div class="mg-route muted small">La cible est sur l'autre continent : bateau, zeppelin ou pierre de foyer d'abord (demande l'itinéraire à l'assistant).</div>` : ""}`;
+}
+// réglages du guide (par perso) : quêtes de groupe, donjons, raccourcis par la mort
+async function qgSettingsHTML() {
+  const st = (await call("guideSettings", { key: state.key }).catch(() => null))?.settings || {};
+  return `<details class="gd-set"><summary>Réglages du guide</summary>
+    <label><input type="checkbox" data-gs="groupQuests" ${st.groupQuests ? "checked" : ""}> Proposer les quêtes de groupe</label>
+    <label><input type="checkbox" data-gs="noDeathSkip" ${st.noDeathSkip ? "checked" : ""}> Jamais de raccourci en mourant exprès</label>
+    <label><input type="checkbox" data-gs="dungeons" ${(st.dungeons || []).length ? "checked" : ""}> Inclure les quêtes de donjon du guide</label>
+    <label><input type="checkbox" data-gsl="bt.guideGps" ${localStorage.getItem("bt.guideGps") === "1" ? "checked" : ""}> Copier le GPS pour le jeu à chaque nouvelle étape</label></details>`;
+}
+function qgBindSettings(box) {
+  $$("[data-gsl]", box).forEach((c) => c.addEventListener("change", () => localStorage.setItem(c.dataset.gsl, c.checked ? "1" : "0")));
+  $$("[data-gs]", box).forEach((c) => c.addEventListener("change", async () => {
+    const k = c.dataset.gs;
+    const v = k === "dungeons" ? (c.checked ? ["RFC", "WC", "SFK", "BFD", "DM", "RFK", "SM", "GNOMER", "RFD", "ULDA", "ZF", "MARA", "ST", "BRD", "ROL"] : []) : c.checked;
+    await call("guideSettings", { key: state.key, settings: { [k]: v } }).catch(() => {});
+    qgRefresh(true);
+  }));
+}
+function qgBind(box) {
+  const d = GUIDE.data;
+  $$("[data-g]", box).forEach((b) => b.addEventListener("click", async (e) => {
+    e.stopPropagation();
+    const g = b.dataset.g;
+    if (g === "close") return qgToggle(false);
+    if (g === "next") return guidePage("pick", "pex");
+    if (!d || d.step == null) return;
+    if (g === "gps") return gameSend({ uimap: d.target.uimap, x: d.target.x, y: d.target.y, npc: d.target.npc || 0, kind: d.target.npc ? "a" : "o", name: d.target.label });
+    if (g === "done") await call("guideMark", { key: state.key, guide: d.guideId, step: d.step }).catch(() => {});
+    if (g === "skip") await call("guideSkip", { key: state.key, guide: d.guideId, step: d.step }).catch(() => {});
+    if (g === "back") await call("guideBack", { key: state.key }).catch(() => {});
+    qgRefresh(true);
+  }));
+}
+function qgRender() {
+  const box = $("#map-guide"), d = GUIDE.data;
+  $("#map-guide-btn").classList.toggle("on", GUIDE.on);
+  const full = guideFullSync();
+  box.classList.toggle("gb-on", full);
+  if (!GUIDE.on || !d || d.none) box.hidden = true;
+  else if (full) { if (d.target && MAPV.world) { const gp = guidePathPts(d); GUIDE.caveEntry = !!gp.entry; GUIDE.pathMeters = gp.meters || null; } box.hidden = false; box.innerHTML = qgBannerHTML(d); qgBind(box); }
+  else { box.hidden = false; box.innerHTML = qgStepHTML(d, false); qgBind(box); }
+  const step = $("#gd-step");
+  if (step) {
+    step.innerHTML = d && !d.none ? qgStepHTML(d, true) : `<div class="muted">${GUIDE.on ? "Chargement…" : "Aucun guide en cours."}</div>`;
+    qgBind(step);
+    if (GUIDE.on && state.key) qgSettingsHTML().then((h) => { if (!step.querySelector(".gd-set")) { step.insertAdjacentHTML("beforeend", h); qgBindSettings(step); } });
+    $("#gd-sub").textContent = GUIDE.on && d && !d.none && !d.error ? d.guide : "";
+  }
+  qgDraw();
+  if (full) qgFrame();
+  // GPS automatique (réglage) : à chaque nouvelle étape, la commande /bt va est copiée pour le jeu
+  if (GUIDE.on && d?.target?.x != null && localStorage.getItem("bt.guideGps") === "1") {
+    const k = `${d.guideId}:${d.step}:${d.target.x}:${d.target.y}`; // nouvel objectif dans la même étape = nouveau GPS
+    if (GUIDE.gpsAt && GUIDE.gpsAt !== k) gameSend({ uimap: d.target.uimap, x: d.target.x, y: d.target.y, npc: d.target.npc || 0, kind: d.target.npc ? "a" : "o", name: d.target.label });
+    GUIDE.gpsAt = k;
+  }
+  // onglet Guide sans position en direct : la carte se cadre sur la cible de chaque nouvelle étape
+  if (state.view === "guide" && GUIDE.page === "run" && d?.target && !livePos() && MAPV.world) {
+    const k = `${d.guideId}:${d.step}`;
+    if (GUIDE.framed !== k) {
+      GUIDE.framed = k;
+      const T = blockToWorld(d.target.cont, d.target.bx, d.target.by);
+      if (T) { mapResize(); flyTo({ cx: nearX(T[0]), cy: T[1], s: Math.max(MAPV.W, 300) / 1.2 }, !GUIDE.framedOnce); GUIDE.framedOnce = true; }
+    }
+  }
+}
+// chemin (ligne bleue de ta position à l'entrée, pointillés jusqu'à la cible si elle est à l'intérieur) et cible
+// ---- guide en plein écran (carte) : bandeau d'objectif avec un portrait (péon pour la Horde, paysan pour l'Alliance), assistant à droite,
+// carte qui cadre tout le trajet et serre sur les passages délicats (grotte, entrée de bâtiment)
+const GB_FACE = {
+  H: { npc: 10038, name: "Péon", fx: 150, fy: 50, size: 86, lines: ["Travail, travail !", "Prêt à travailler.", "D'accord.", "Je peux faire ça.", "Encore du boulot ?", "Zog zog."] },
+  A: { npc: 11354, name: "Paysan", fx: 147, fy: 40, size: 66, lines: ["Au travail !", "Prêt à travailler.", "Oui, mon seigneur ?", "D'accord.", "Encore du travail ?"] },
+};
+function guideFullSync() {
+  const on = document.body.classList.contains("map-full") && GUIDE.on && state.view === "map";
+  document.body.classList.toggle("guide-full", on);
+  const ia = $("#gd-ia"), host = $(".mapview"), back = $("#gd-run");
+  if (on && ia && host && ia.parentElement !== host) { host.appendChild(ia); renderMessages("guide"); }
+  if (!on && ia && back && ia.parentElement !== back) back.appendChild(ia);
+  if (on !== !!MAPV.autoFrame) { MAPV.autoFrame = on; GUIDE.frameKey = null; }
+  return on;
+}
+function qgBannerHTML(d) {
+  if (d.error) return `<div class="gb"><div class="gb-body"><div class="gb-line">${esc(d.error)}</div></div></div>`;
+  const F = GB_FACE[(state.raw?.faction || state.raw?.race || "").match(/Alliance|Human|Dwarf|Gnome|NightElf/) ? "A" : "H"];
+  const key = `${d.guideId}:${d.step}:${(d.lines || []).map((l) => l.text).join("|")}`;
+  const fresh = GUIDE.bannerKey !== key;
+  if (fresh) { GUIDE.bannerKey = key; GUIDE.quote = F.lines[Math.floor(Math.random() * F.lines.length)]; }
+  const k = 96 / F.size, face = `background-image:url(wowmodel://npc/${F.npc});background-size:${Math.round(300 * k)}px;background-position:${Math.round(48 - F.fx * k)}px ${Math.round(48 - F.fy * k)}px`;
+  if (d.finished) return `<div class="gb"><div class="gb-face" style="${face}"></div><div class="gb-body"><div class="gb-kicker"><b>${F.name}</b> « Travail terminé ! »</div>
+    <div class="gb-line">${esc(d.text)}</div></div><div class="gb-side"><button class="btn small" data-g="next">Choisir la suite</button></div></div>`;
+  const pct = d.total ? Math.round((d.doneCount / d.total) * 100) : 0;
+  const prog = (p) => (p ? `<span class="gb-prog${p.have >= p.need ? " ok" : ""}">${esc(String(p.have))}/${esc(String(p.need))}${p.unit || ""}</span>` : "");
+  const sub = [d.why && `Pourquoi : ${d.why}`, GUIDE.pathMeters ? `${GUIDE.pathMeters} m à pied` : d.route && `${d.route.meters} m à pied${d.route.roadShare ? ` (${d.route.roadShare} % par la route)` : ""}`,
+    d.travel && `Itinéraire ≈ ${d.travel.total} : ${d.travel.steps.join(" → ")}`, d.elsewhere && "La cible est sur l'autre continent : bateau, zeppelin ou pierre de foyer d'abord."].filter(Boolean);
+  const extra = [...(d.also?.length ? [`En chemin : ${d.also.map((l) => l.text + (l.progress ? ` ${l.progress.have}/${l.progress.need}` : "")).join(" · ")}`] : []), ...(d.notes || []).slice(0, 2)];
+  return `<div class="gb${fresh ? " fresh" : ""}">
+    <div class="gb-face${fresh ? " talk" : ""}" style="${face}" title="${esc(F.name)}"></div>
+    <div class="gb-body">
+      <div class="gb-kicker"><b>${F.name}</b> « ${esc(GUIDE.quote || F.lines[0])} » <span>· ${esc(d.guide)}</span></div>
+      <div class="gb-lines">${(d.lines || []).map((l) => `<div class="gb-line"><i></i><span>${esc(l.text)}</span>${prog(l.progress)}</div>`).join("")}</div>
+      ${sub.length ? `<div class="gb-sub">${sub.map(esc).join(" · ")}</div>` : ""}
+      ${extra.length ? `<div class="gb-extra">${extra.map((x) => `<div>${esc(x)}</div>`).join("")}</div>` : ""}
+      ${GUIDE.caveEntry ? `<div class="gb-sub">⛏ La cible est dans la grotte : entre par l'ouverture indiquée, puis suis les couloirs.</div>` : ""}
+      ${d.stale ? `<div class="gb-warn">⚠ ${esc(d.stale)}</div>` : ""}
+    </div>
+    <div class="gb-side">
+      <div class="gb-btns">${d.target?.x != null ? '<button class="btn small ghost" data-g="gps" title="Copie /bt va … pour la flèche en jeu">📋 GPS</button>' : ""}
+        <button class="btn small ghost" data-g="back" title="Revenir à l'étape d'avant">↶</button>
+        <button class="btn small ghost" data-g="skip" title="Passer cette étape">Passer</button>
+        <button class="btn small" data-g="done" title="L'étape est faite">Fait ✓</button></div>
+      <div class="gb-step">étape ${d.doneCount + 1} / ${d.total}</div><div class="gb-bar"><i style="width:${pct}%"></i></div>
+    </div></div>`;
+}
+// cadrage : tout le trajet (toi, le chemin, la cible) dans la partie libre de la carte (sous le bandeau) ; près d'une grotte ou d'une
+// entrée de bâtiment sur ton chemin, cadrage serré sur toi et le passage. Si tu bouges la carte, elle est à toi 25 s.
+function qgFrame(force) {
+  const d = GUIDE.data;
+  if (!MAPV.autoFrame || !d?.target || !MAPV.world || MAPV.anim || DMAP.key) return;
+  mapResize();
+  if (MAPV.W < 300 || MAPV.H < 300) return; // carte en train de changer de place : pas encore sa taille
+  if (!force && Date.now() - (MAPV.userAt || 0) < 25000) return;
+  const cont = d.route?.cont ?? d.target.cont, t = MAPV.world.conts[cont];
+  const T = blockToWorld(d.target.cont, d.target.bx, d.target.by);
+  if (!T || !t) return;
+  const me = LIVEDOT.me ? [LIVEDOT.me.x, LIVEDOT.me.y] : null;
+  const pts = (d.route?.points || []).map(([bx, by]) => blockToWorld(cont, bx, by)).filter(Boolean);
+  if (me && pts.length) pts[0] = me;
+  const near = 0.45 * t.k; // ≈ 240 m
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  let set = [...(me ? [me] : []), ...pts, ...(d.target.cont === cont || !pts.length ? [T] : [])], tight = false;
+  if (me && pts.length) {
+    const ahead = pts.filter((p) => dist(p, me) < near);
+    const cave = (MAPV.caves || []).find((c) => ahead.some((p) => p[0] >= c.g[0] && p[0] <= c.g[2] && p[1] >= c.g[1] && p[1] <= c.g[3]));
+    const door = d.route?.indoor && dist(pts[pts.length - 1], me) < near ? pts[pts.length - 1] : null;
+    if (cave || door) { tight = true; set = [me, ...ahead, ...(door ? [door, T] : [])]; }
+    // le chemin entre dans une grotte connue : sa carte du jeu s'ouvre (intérieur visible, zoom fin), toi et toute la grotte cadrés
+    if (cave && MAPV.cave?.id !== cave.id && (!MAPV.cave || MAPV.cave.auto === "guide")) showCave(cave.id, "guide"); // jamais par-dessus une grotte que tu as ouverte
+    if (cave) { const gp = MAPV.cave?.id === cave.id ? guidePathPts(d) : null; set = [me, ...(gp?.entry ? gp.pts : []), [cave.g[0], cave.g[1]], [cave.g[2], cave.g[3]]]; } // toi, le chemin jusqu'à l'entrée, toute la grotte
+  }
+  if (!tight && MAPV.cave?.auto === "guide") hideCave(); // passage fini : retour à la carte normale
+  if (!set.length) return;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const ref = set[0][0], P = MAPV.world.period;
+  for (const [x0r, y] of set) { const x = x0r + Math.round((ref - x0r) / P) * P; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } // même tour du monde que le 1er point
+  const banner = $("#map-guide")?.getBoundingClientRect().height || 0;
+  const pad = { l: 40, r: 40, t: banner + 40, b: 50 }, minSpan = (tight ? 0.18 : 0.3) * t.k;
+  const key = `${d.guideId}:${d.step}:${tight ? "serré" : "large"}`;
+  const inView = (() => { const hw = MAPV.W / 2 / MAPV.s, hh = MAPV.H / 2 / MAPV.s, vx0 = MAPV.cx - hw + pad.l / MAPV.s, vx1 = MAPV.cx + hw - pad.r / MAPV.s, vy0 = MAPV.cy - hh + pad.t / MAPV.s, vy1 = MAPV.cy + hh - pad.b / MAPV.s;
+    return nearX(x0) >= vx0 && nearX(x1) <= vx1 && y0 >= vy0 && y1 <= vy1; })();
+  if (!force && GUIDE.frameKey === key && inView) return;
+  GUIDE.frameKey = key;
+  const w = Math.max(x1 - x0, minSpan), h = Math.max(y1 - y0, minSpan);
+  const s = Math.min((MAPV.W - pad.l - pad.r) / w, (MAPV.H - pad.t - pad.b) / h, MAPV.cave ? TILE * 8 : TILE * 1.25);
+  const cx = (x0 + x1) / 2 - (pad.l - pad.r) / 2 / s, cy = (y0 + y1) / 2 - (pad.t - pad.b) / 2 / s;
+  MAPV.frameDbg = { x0, x1, y0, y1, w, h, s, cx, cy, pad, n: set.length, tight, me, first: set[0], last: set[set.length - 1] }; // diagnostic (tests)
+  if (!(s > 0) || !Number.isFinite(s) || !Number.isFinite(cx) || !Number.isFinite(cy)) return;
+  flyTo({ cx: nearX(cx), cy, s });
+}
+// ---- chemin DANS une grotte : la carte de surface ne voit pas l'intérieur (le chemin passerait par-dessus la colline, à travers
+// les murs). On le calcule sur l'image de la carte de la grotte :
+//  - sol : clair (grotte dessinée) ou non transparent (minicarte du jeu) ; seul le réseau de couloirs relié à la cible compte ;
+//  - entrée : là où le sol rejoint le bord de l'image en traversant le moins de contour sombre (le dessin ferme les murs, pas l'entrée) ;
+//  - chemin : au milieu des couloirs (passer près d'un mur coûte cher).
+// Dedans : depuis ta position ; dehors : la surface jusqu'à l'entrée (moteur), puis les couloirs.
+const CAVE_MASK = new Map();
+function heapPush(h, d, i) { h.push([d, i]); let k = h.length - 1; while (k > 0) { const p = (k - 1) >> 1; if (h[p][0] <= h[k][0]) break; [h[p], h[k]] = [h[k], h[p]]; k = p; } }
+function heapPop(h) { const top = h[0], last = h.pop(); if (h.length) { h[0] = last; let k = 0; for (;;) { const l = 2 * k + 1, r = l + 1; let m = k; if (l < h.length && h[l][0] < h[m][0]) m = l; if (r < h.length && h[r][0] < h[m][0]) m = r; if (m === k) break; [h[m], h[k]] = [h[k], h[m]]; k = m; } } return top; }
+function caveMask(c) {
+  if (CAVE_MASK.has(c.id)) return CAVE_MASK.get(c.id);
+  const im = CAVE_IMG.get(c.id);
+  if (!im) return null;
+  CAVE_MASK.set(c.id, null);
+  const img = new Image();
+  img.onload = () => {
+    const W = 260, H = Math.max(8, Math.round((W * im.h) / im.w)), N = W * H;
+    const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const g = cv.getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0, W, H);
+    const px = g.getImageData(0, 0, W, H).data, L = new Float32Array(N), A = new Uint8Array(N);
+    for (let i = 0; i < N; i++) { L[i] = px[i * 4] * 0.299 + px[i * 4 + 1] * 0.587 + px[i * 4 + 2] * 0.114; A[i] = px[i * 4 + 3]; }
+    let transp = 0; for (let i = 0; i < N; i++) if (A[i] < 20) transp++;
+    const mini = !!c.mini || transp > N * 0.2;
+    const sorted = Array.from(L).sort((a, b) => a - b), pct = (q) => sorted[Math.floor(sorted.length * q)];
+    const thr = mini ? 45 : pct(0.76), dark = pct(0.3);
+    const nb = (mm, i) => { const x = i % W, y = (i - x) / W; let n = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < W && Y < H && mm[Y * W + X]) n++; } return n; };
+    let m = new Uint8Array(N);
+    for (let i = 0; i < N; i++) m[i] = A[i] > 40 && L[i] > thr ? 1 : 0;
+    if (!mini) {
+      const m1 = new Uint8Array(N); for (let i = 0; i < N; i++) m1[i] = m[i] && nb(m, i) >= 4 ? 1 : 0; // bruit du dessin
+      const d1 = new Uint8Array(N); for (let i = 0; i < N; i++) d1[i] = m1[i] || nb(m1, i) >= 1 ? 1 : 0; // fermeture : relie les petites coupures
+      m = new Uint8Array(N); for (let i = 0; i < N; i++) m[i] = m1[i] || (d1[i] && nb(d1, i) >= 8) ? 1 : 0;
+    }
+    // distance au mur (pour rester au milieu des couloirs)
+    const wd = new Uint16Array(N).fill(65535), q = [];
+    for (let i = 0; i < N; i++) if (!m[i]) { wd[i] = 0; q.push(i); }
+    for (let h = 0; h < q.length; h++) { const i = q[h], x = i % W; for (const k of [i - 1, i + 1, i - W, i + W]) { if (k < 0 || k >= N || (k === i - 1 && x === 0) || (k === i + 1 && x === W - 1)) continue; if (wd[k] > wd[i] + 1) { wd[k] = wd[i] + 1; q.push(k); } } }
+    // coût pour rejoindre le bord de l'image sans traverser le contour sombre (grottes dessinées seulement)
+    let D = null;
+    if (!mini) {
+      D = new Float64Array(N).fill(Infinity); const hp = []; // Float64 : en Float32, l'arrondi fait revisiter les mêmes cases sans fin
+      for (let i = 0; i < N; i++) { const x = i % W, y = (i - x) / W; if (x === 0 || y === 0 || x === W - 1 || y === H - 1) { D[i] = L[i] < dark ? 25 : 1; heapPush(hp, D[i], i); } }
+      while (hp.length) { const [d0, i] = heapPop(hp); if (d0 > D[i] || m[i]) continue; const x = i % W, y = (i - x) / W;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const k = Y * W + X, nd = d0 + (L[k] < dark ? 25 : 1) * (dx && dy ? 1.414 : 1); if (nd < D[k]) { D[k] = nd; heapPush(hp, nd, k); } } }
+    }
+    CAVE_MASK.set(c.id, { W, H, m, wd, D });
+    qgDraw();
+  };
+  img.src = im.src;
+  return null;
+}
+const CAVE_PATH = new Map();
+function cavePath(c, from, to, inside) {
+  const M = caveMask(c);
+  if (!M) return null;
+  const { W, H, m, wd, D } = M, N = W * H;
+  const gx = (x) => ((x - c.g[0]) / (c.g[2] - c.g[0])) * W, gy = (y) => ((y - c.g[1]) / (c.g[3] - c.g[1])) * H;
+  const tx = Math.floor(gx(to[0])), ty = Math.floor(gy(to[1])), fx = gx(from[0]), fy = gy(from[1]);
+  const key = `${c.id}:${tx},${ty}:${inside ? `${Math.round(fx)},${Math.round(fy)}` : "dehors"}`;
+  if (CAVE_PATH.has(key)) return CAVE_PATH.get(key);
+  let goal = -1, bd = Infinity;
+  for (let i = 0; i < N; i++) if (m[i]) { const x = i % W, y = (i - x) / W, d = (x - tx) ** 2 + (y - ty) ** 2; if (d < bd) { bd = d; goal = i; } }
+  if (goal < 0) { CAVE_PATH.set(key, null); return null; }
+  // couloirs depuis la cible, au milieu (coût fort près des murs)
+  const gd = new Float64Array(N).fill(Infinity), prev = new Int32Array(N).fill(-1), hp = []; // Float64 (voir plus haut)
+  gd[goal] = 0; heapPush(hp, 0, goal);
+  while (hp.length) { const [d0, i] = heapPop(hp); if (d0 > gd[i]) continue; const x = i % W, y = (i - x) / W;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const k = Y * W + X; if (!m[k]) continue;
+      const nd = d0 + (dx && dy ? 1.414 : 1) * (1 + 6 / Math.max(1, wd[k])); if (nd < gd[k]) { gd[k] = nd; prev[k] = i; heapPush(hp, nd, k); } } }
+  let start = -1, bs = Infinity;
+  for (let i = 0; i < N; i++) { if (gd[i] === Infinity) continue; const x = i % W, y = (i - x) / W;
+    const sc = inside || !D ? (x - fx) ** 2 + (y - fy) ** 2 : D[i]; // dedans : là où tu es ; dehors : l'entrée (ou, sans dessin, le plus près de toi)
+    if (sc < bs) { bs = sc; start = i; } }
+  if (start < 0) { CAVE_PATH.set(key, null); return null; }
+  const out = [];
+  for (let i = start, n = 0; i >= 0 && n < N; i = prev[i], n++) { const x = i % W, y = (i - x) / W; out.push([c.g[0] + ((x + 0.5) / W) * (c.g[2] - c.g[0]), c.g[1] + ((y + 0.5) / H) * (c.g[3] - c.g[1])]); }
+  const smooth = out.filter((_, k) => k % 2 === 0 || k === out.length - 1);
+  if (CAVE_PATH.size > 40) CAVE_PATH.clear();
+  CAVE_PATH.set(key, smooth);
+  return smooth;
+}
+// trajet de surface jusqu'à l'entrée de la grotte (moteur), gardé tant que tu ne bouges pas de ~30 m
+const CAVE_WALK = new Map();
+function caveWalk(cont, me, E) {
+  const t = MAPV.world.conts[cont];
+  if (!t) return null;
+  const from = [(me[0] - t.ox) / t.k, (me[1] - t.oy) / t.k], to = [(E[0] - t.ox) / t.k, (E[1] - t.oy) / t.k];
+  const key = `${cont}:${Math.round(from[0] * 18)},${Math.round(from[1] * 18)}:${to[0].toFixed(3)},${to[1].toFixed(3)}`;
+  if (CAVE_WALK.has(key)) return CAVE_WALK.get(key);
+  CAVE_WALK.set(key, null);
+  if (CAVE_WALK.size > 30) CAVE_WALK.clear();
+  call("walkPath", { cont, from, to }).then((r) => { CAVE_WALK.set(key, r?.points?.length ? r.points.map(([bx, by]) => [t.ox + t.k * bx, t.oy + t.k * by]) : []); qgDraw(); qgFrame(true); }).catch(() => CAVE_WALK.set(key, []));
+  return null;
+}
+// points du chemin affiché (et cadré) : surface, puis l'intérieur de la grotte si la cible y est et que sa carte est ouverte
+function guidePathPts(d) {
+  const cont = d.route?.cont ?? d.target.cont;
+  const T = blockToWorld(d.target.cont, d.target.bx, d.target.by);
+  let pts = (d.route?.points || []).map(([bx, by]) => blockToWorld(cont, bx, by)).filter(Boolean);
+  if (pts.length && LIVEDOT.me) pts[0] = [LIVEDOT.me.x, LIVEDOT.me.y];
+  const c = MAPV.cave && (MAPV.caves || []).find((x) => x.id === MAPV.cave.id);
+  const inRect = (p) => c && p && p[0] >= c.g[0] && p[0] <= c.g[2] && p[1] >= c.g[1] && p[1] <= c.g[3];
+  if (!c || !T || !inRect(T)) return { pts, T, cave: false };
+  const me = pts[0] || (LIVEDOT.me ? [LIVEDOT.me.x, LIVEDOT.me.y] : null);
+  if (!me) return { pts, T, cave: false };
+  const inside = inRect(me) && !!LIVE.pages?.[1]?.indoors && Date.now() - (LIVE.pages[1].at || 0) < 15000;
+  const cp = cavePath(c, me, T, inside);
+  // longueur réelle du chemin affiché (1 bloc = 533,33 yards = 487,7 m)
+  const len = (arr) => { const k = MAPV.world.conts[c.cont]?.k || 1; let m = 0; for (let i = 1; i < arr.length; i++) m += Math.hypot(arr[i][0] - arr[i - 1][0], arr[i][1] - arr[i - 1][1]); return Math.round((m / k) * 487.7); };
+  if (cp?.length && inside) { const p = [me, ...cp, T]; return { pts: p, T, cave: true, meters: len(p) }; }
+  if (cp?.length) {
+    const walk = caveWalk(c.cont, me, cp[0]); // dehors : la surface jusqu'à l'entrée, puis les couloirs
+    if (walk?.length) { const p = [me, ...walk.slice(1), ...cp, T]; return { pts: p, T, cave: true, entry: cp[0], meters: len(p) }; }
+  }
+  // en attendant (carte de la grotte ou trajet en calcul) : trait plein jusqu'au bord, pointillés vers la cible
+  const k = pts.findIndex((p) => inRect(p));
+  return { pts: k > 0 ? pts.slice(0, k + 1) : inRect(me) ? [me] : pts, T, cave: true, dash: true };
+}
+function qgDraw() {
+  const box = $("#map-live");
+  if (!box) return;
+  let svg = box.querySelector(".mg-svg"), tgt = box.querySelector(".mg-target");
+  const d = GUIDE.on && GUIDE.data;
+  if (!d || !d.target || !MAPV.world) { svg?.remove(); tgt?.remove(); return; }
+  if (!svg) { svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("class", "mg-svg"); svg.setAttribute("width", "1"); svg.setAttribute("height", "1"); svg.innerHTML = '<polygon class="mg-loop"/><polyline class="mg-way"/><polyline class="mg-in"/>'; box.prepend(svg); }
+  if (!tgt) { tgt = document.createElement("span"); tgt.className = "mg-target"; tgt.title = "Prochaine étape du guide"; box.appendChild(tgt); }
+  const gp = guidePathPts(d), T = gp.T;
+  if (!T) return;
+  tgt.style.setProperty("--x", nearX(T[0]) + "px"); tgt.style.setProperty("--y", T[1] + "px");
+  const pts = gp.pts; // surface (+ intérieur de la grotte si sa carte est ouverte), départ = ton point
+  const str = (arr) => arr.map(([x, y]) => `${nearX(x).toFixed(5)},${y.toFixed(5)}`).join(" ");
+  const k = 1 / MAPV.s, way = svg.querySelector(".mg-way"), inn = svg.querySelector(".mg-in");
+  way.setAttribute("points", str(pts)); way.style.strokeWidth = 5 * k;
+  const last = pts[pts.length - 1];
+  inn.setAttribute("points", last && (gp.dash || (d.route?.indoor && !gp.cave)) ? str([last, T]) : "");
+  GUIDE.caveEntry = !!gp.entry; inn.style.strokeWidth = 4 * k; inn.style.strokeDasharray = `${1 * k} ${9 * k}`;
+  // boucle de récolte (guides de métier) : la zone à parcourir en rond
+  const lp = svg.querySelector(".mg-loop"), lpts = (d.loop?.pts || []).map(([bx, by]) => blockToWorld(d.loop.cont, bx, by)).filter(Boolean);
+  lp.setAttribute("points", lpts.length > 2 ? str(lpts) : ""); lp.style.strokeWidth = 3 * k; lp.style.strokeDasharray = `${6 * k} ${5 * k}`;
+}
+// bouton « Guide » de la carte : reprend le guide en cours du perso, sinon ouvre l'onglet Guide pour en choisir un
+async function qgToggle(on) {
+  if (!on) { GUIDE.on = false; localStorage.setItem("bt.guideOn", "0"); qgRender(); if (state.view === "guide") guidePage("home"); return; }
+  const st = await call("guideState", { key: state.key }).catch(() => null);
+  if (!st || st.none) { show("guide"); return; }
+  GUIDE.on = true; localStorage.setItem("bt.guideOn", "1");
+  if (!MAPV.follow) setMapFollow(true);
+  qgRefresh(true);
+}
+$("#map-guide-btn").addEventListener("click", () => qgToggle(!GUIDE.on));
+setInterval(() => { if (GUIDE.on && (state.view === "map" || state.view === "guide" || chatMapOpen)) qgRefresh(); }, 4000);
+
+// ================================================================= onglet Guide
+// gros boutons -> choix (PEX : « où j'en suis » ; métiers : bulles des métiers du perso) -> guide pas à pas
+const GD_CATS = [
+  { k: "pex", title: "Monter en niveau", ic: "ability_hunter_pathfinding", sub: "Le guide le plus rapide pour ton niveau, repris là où tu en es" },
+  { k: "metier", title: "Métiers", ic: "trade_blacksmithing", sub: "Artisanat (achats, HV) et récolte (routes de nœuds)" },
+  { k: "aoe", title: "Farm AoE", ic: "spell_fire_selfdestruct", sub: "Montée en AoE (mage) et spots de farm" },
+  { k: "classe", title: "Quêtes de classe", ic: "inv_sword_27", sub: "Sorts, familiers, armes et objets de classe" },
+  { k: "reputation", title: "Réputations", ic: "inv_shirt_guildtabard_01", sub: "Factions : quoi faire, où, combien" },
+  { k: "donjon", title: "Quêtes de donjon", ic: "inv_misc_key_03", sub: "Les quêtes à prendre avant chaque donjon" },
+  { k: "collection", title: "Montures & collection", ic: "ability_mount_ridinghorse", sub: "Montures, objets rares, jouets" },
+  { k: "exploration", title: "Exploration", ic: "inv_misc_spyglass_02", sub: "Découvrir toutes les zones" },
+  { k: "evenement", title: "Événements", ic: "inv_holiday_christmas_present_01", sub: "Fêtes saisonnières" },
+  { k: "divers", title: "Divers", ic: "inv_misc_questionmark", sub: "Petits objectifs utiles" },
+];
+// métiers : nom français -> guides Polestar (forever/professions/<nom>, et les combinaisons)
+const GD_PROFS = [["Minage", "mining"], ["Herboristerie", "herbalism"], ["Dépeçage", "skinning"], ["Alchimie", "alchemy"], ["Forge", "blacksmithing"], ["Enchantement", "enchanting"],
+  ["Ingénierie", "engineering"], ["Travail du cuir", "leatherworking"], ["Couture", "tailoring"], ["Cuisine", "cooking"], ["Secourisme", "first-aid"], ["Pêche", "fishing"], ["Crochetage", "lockpicking"]];
+function renderGuideTab() {
+  if (GUIDE.on && GUIDE.page !== "pick") guidePage("run");
+  else guidePage(GUIDE.page === "pick" ? "pick" : "home", GUIDE.pick);
+}
+function guidePage(page, arg) {
+  GUIDE.page = page;
+  $("#gd-home").hidden = page !== "home"; $("#gd-pick").hidden = page !== "pick"; $("#gd-run").hidden = page !== "run";
+  $("#gd-back-home").hidden = page === "home"; $("#gd-stop").hidden = page !== "run"; $("#gd-full").hidden = page !== "run";
+  if (page === "home") renderGuideHome();
+  if (page === "pick") { GUIDE.pick = arg; renderGuidePick(arg); }
+  if (page === "run") { mapMount("guide"); renderMessages("guide"); qgRender(); qgRefresh(true); if (!MAPV.follow) setMapFollow(true); }
+}
+$("#gd-back-home").addEventListener("click", () => guidePage("home"));
+$("#gd-full").addEventListener("click", () => { GUIDE.fullFrom = "guide"; show("map"); setMapFull(true); });
+$("#gd-stop").addEventListener("click", () => qgToggle(false));
+async function renderGuideHome() {
+  const box = $("#gd-home"), r = state.raw;
+  box.innerHTML = `<div class="gd-cards">${GD_CATS.map((c) => `<button class="gd-card" data-c="${c.k}"><img src="wowicon://large/${c.ic}" alt=""><b>${esc(c.title)}</b><span>${esc(c.sub)}</span><em id="gd-c-${c.k}"></em></button>`).join("")}</div>
+    ${GUIDE.data && !GUIDE.data.none && !GUIDE.data.finished && !GUIDE.data.error ? `<div class="frame gd-resume"><span>En cours : <b>${esc(GUIDE.data.guide)}</b></span><button class="btn small" id="gd-resume">Reprendre</button></div>` : ""}`;
+  $$(".gd-card", box).forEach((b) => b.addEventListener("click", () => guidePage("pick", b.dataset.c)));
+  $("#gd-resume")?.addEventListener("click", () => { GUIDE.on = true; localStorage.setItem("bt.guideOn", "1"); guidePage("run"); });
+  if (!state.key) return;
+  // sous-titres en direct : guide conseillé, métiers du perso, nombre de guides par catégorie
+  call("guideSuggest", { key: state.key }).then((s) => { const e = $("#gd-c-pex"); if (e && s.best) e.textContent = `Conseillé : ${s.best.title} (niv. ${s.best.minLevel}-${s.best.maxLevel})`; }).catch(() => {});
+  const profs = Object.keys(r?.professions || {});
+  const e2 = $("#gd-c-metier"); if (e2 && profs.length) e2.textContent = profs.map((p) => `${p} ${r.professions[p].rank ?? ""}`.trim()).join(" · ");
+  call("guideList", { key: state.key }).then((list) => { for (const c of GD_CATS) { if (c.k === "pex" || c.k === "metier") continue; const n = list.filter((g) => g.category === c.k).length; const e = $(`#gd-c-${c.k}`); if (e) e.textContent = n ? `${n} guide${n > 1 ? "s" : ""} pour ton perso` : "Rien pour ton perso"; } }).catch(() => {});
+}
+const gdPace = (g) => (g.stats?.xph ? ` · ≈ ${Math.round(g.stats.xph / 100) * 100} XP/h${g.stats.heures ? `, ~${String(g.stats.heures).replace(".", ",")} h` : ""}${g.lph ? ` (${String(g.lph).replace(".", ",")} niv./h)` : ""}` : "");
+const gdRow = (g, extra = "") => `<div class="gd-row"><div class="grow"><b>${esc(g.title)}</b> <span class="muted small">${g.minLevel != null ? `niv. ${g.minLevel}${g.maxLevel && g.maxLevel !== g.minLevel ? `-${g.maxLevel}` : ""}` : ""} · ${g.src === "polestar" ? "Polestar" : g.src === "bigitools" ? "BigiTools" : "RestedXP"}${g.withDungeons ? " · avec donjons" : ""}${gdPace(g)}</span>${extra}</div><button class="btn small" data-start="${esc(g.id)}">Lancer</button></div>`;
+// ---- pages de choix (Monter en niveau, Métiers, autres catégories)
+const RACE_DE = { Orc: "des orcs", Troll: "des trolls", Tauren: "des taurens", Undead: "des morts-vivants", Scourge: "des morts-vivants", Human: "des humains", Dwarf: "des nains",
+  Gnome: "des gnomes", NightElf: "des elfes de la nuit", Skyborne: "des Skyborne" };
+const raceDe = (r) => (r ? String(r).split("/").map((x) => RACE_DE[x] || x).join(" et ") : "");
+const gdSrc = (g) => (g.withDungeons ? ["Avec donjons", "dj", "RestedXP, en passant par les donjons de la tranche"] : g.src === "polestar" ? ["Polestar", "ps", "Plus de quêtes, plus d'explications"]
+  : g.src === "rxp" ? ["RestedXP", "rx", "Le parcours le plus rapide en solo"] : ["BigiTools", "bt", ""]);
+const gdLvl = (g) => (g.minLevel != null ? (g.maxLevel && g.maxLevel !== g.minLevel ? `${g.minLevel}-${g.maxLevel}` : `${g.minLevel}`) : "");
+const gdHrs = (g) => (g.stats?.heures ? `~${String(g.stats.heures).replace(".", ",")} h` : "");
+const gdLph = (g) => (g.lph ? `${String(g.lph).replace(".", ",")} niv./h` : "");
+// une version d'un guide (RestedXP, Polestar, avec donjons) dans la carte de sa zone
+function gdVariant(g, bestId) {
+  const [s, k, tip] = gdSrc(g), best = g.id === bestId;
+  const meta = [gdHrs(g), gdLph(g), g.done ? `${g.done}/${g.total} faites` : ""].filter(Boolean).join(" · ");
+  return `<div class="gv${best ? " best" : ""}" title="${esc(g.total ? `${g.done}/${g.total} quêtes de ce guide déjà rendues` : "")}"><span class="gv-src ${k}" title="${esc(tip)}">${s}</span><span class="gv-lvl">niv. ${gdLvl(g)}</span>
+    <span class="gv-meta">${esc(meta)}</span>${best ? `<span class="gv-star" title="Conseillé">★</span>` : ""}<button class="btn small" data-start="${esc(g.id)}">Lancer</button></div>`;
+}
+// une carte par zone, ses versions dedans (de la plus conseillée à la moins)
+function gdZoneCards(items, bestId) {
+  const by = new Map();
+  for (const g of items) { if (!by.has(g.title)) by.set(g.title, []); by.get(g.title).push(g); }
+  return [...by].map(([t, vs0]) => {
+    // même source dans la même zone : la version de ta race seulement (Durotar : orc, pas troll)
+    const vs = vs0.filter((v) => v.native !== false || !vs0.some((w) => w.native && w.src === v.src && !!w.withDungeons === !!v.withDungeons));
+    vs.sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
+    const g0 = vs.find((v) => v.native === false) && !vs.some((v) => v.native) ? vs[0] : null; // zone de départ d'une autre race
+    const tag = g0 ? `Départ ${raceDe(g0.raceFor)}` : vs.some((v) => v.native && v.minLevel <= 1) ? "Ta zone de départ" : "";
+    return `<div class="gz${vs.some((v) => v.id === bestId) ? " has-best" : ""}" data-q="${esc(`${t} ${vs.map(gdLvl).join(" ")} ${vs.map((v) => gdSrc(v)[0]).join(" ")}`.toLowerCase())}">
+      <div class="gz-head"><b>${esc(t)}</b>${tag ? `<span class="gz-tag${g0 ? " far" : ""}">${esc(tag)}</span>` : ""}</div>${vs.map((v) => gdVariant(v, bestId)).join("")}</div>`;
+  }).join("");
+}
+function gdHero(b, s) {
+  const [src, k] = gdSrc(b), pct = b.total ? Math.round((b.done / b.total) * 100) : 0;
+  const why = [b.native && b.minLevel <= 1 ? "Ta race démarre ici." : "", b.src === "rxp" && !b.withDungeons ? "Le parcours le plus rapide en solo." : b.src === "polestar" ? "Plus de quêtes et d'explications." : "",
+    b.onLog ? `Tu as déjà ${b.onLog} de ses quêtes en cours.` : "", b.done && b.total ? "Il reprend là où tu en es." : ""].filter(Boolean).join(" ");
+  return `<div class="gd-hero"><div class="gh-kicker">Conseillé pour toi · niveau ${s.level}</div>
+    <div class="gh-main"><div class="grow"><div class="gh-title">${esc(b.title)}</div>
+      <div class="gh-chips"><span class="gh-chip">niv. ${gdLvl(b)}</span><span class="gv-src ${k}">${src}</span>${gdHrs(b) ? `<span class="gh-chip">${gdHrs(b)}</span>` : ""}${gdLph(b) ? `<span class="gh-chip">${gdLph(b)}</span>` : ""}</div>
+      ${why ? `<div class="gh-why">${esc(why)}</div>` : ""}
+      ${b.total ? `<div class="gh-prog"><i style="width:${pct}%"></i></div><div class="gh-progt">${b.done}/${b.total} de ses quêtes déjà rendues${b.onLog ? ` · ${b.onLog} dans ton journal` : ""}</div>` : ""}</div>
+      <button class="btn gh-go" data-start="${esc(b.id)}">Lancer ce guide</button></div></div>`;
+}
+// recherche : filtre les cartes de zone (nom, niveaux, source) ; pendant une recherche, tout est fouillé
+function gdSearch(box, input) {
+  const run = () => {
+    const q = input.value.trim().toLowerCase(), words = q.split(/\s+/).filter(Boolean);
+    const all = $("#gd-all", box), more = $("#gd-more", box), hero = $(".gd-hero", box);
+    if (hero) hero.hidden = !!q; // pendant une recherche : les résultats d'abord
+    if (q && all) { all.hidden = false; if (more) more.hidden = true; }
+    if (!q && all && !all.dataset.open) { all.hidden = true; if (more) more.hidden = false; }
+    let n = 0;
+    $$(".gz", box).forEach((z) => { const ok = words.every((w) => z.dataset.q.includes(w) || (/^\d+$/.test(w) && z.dataset.q.split(" ").some((t) => { const m = /^(\d+)-(\d+)$/.exec(t); return m && +w >= +m[1] && +w <= +m[2]; }))); z.hidden = !ok; if (ok) n++; });
+    $$(".gd-sec", box).forEach((sec) => { sec.hidden = !$$(".gz", sec).some((z) => !z.hidden); });
+    const none = $("#gd-none", box); if (none) none.hidden = n > 0;
+  };
+  input.addEventListener("input", run);
+}
+const GD_PROF_IC = { mining: "trade_mining", herbalism: "spell_nature_naturetouchgrow", skinning: "inv_misc_pelt_wolf_01", alchemy: "trade_alchemy", blacksmithing: "trade_blacksmithing",
+  enchanting: "trade_engraving", engineering: "trade_engineering", leatherworking: "inv_misc_armorkit_17", tailoring: "trade_tailoring", cooking: "inv_misc_food_15",
+  "first-aid": "spell_holy_sealofsacrifice", fishing: "trade_fishing", lockpicking: "inv_misc_key_03" };
+async function renderGuidePick(cat) {
+  const box = $("#gd-pick");
+  const c = GD_CATS.find((x) => x.k === cat);
+  const head = (extra = "") => `<div class="gd-top"><h3 class="gd-h"><img src="wowicon://large/${c?.ic}" alt="">${esc(c?.title || "")}</h3>${extra}</div>`;
+  box.innerHTML = `${head()}<div class="muted">Chargement…</div>`;
+  if (!state.key) return;
+  let html = "";
+  if (cat === "pex") {
+    const s = await call("guideSuggest", { key: state.key, loose: true });
+    const all = (s.all || []).filter((g) => g.id !== s.best?.id || true);
+    const mine = all.filter((g) => g.forLevel), rest = all.filter((g) => !g.forLevel);
+    html = head(`<div class="gd-search"><input id="gd-q" type="search" placeholder="Rechercher une zone, un niveau (ex. « Tarides », « 25 », « Polestar »)…" autocomplete="off"></div>`);
+    if (s.best) html += gdHero(s.best, s);
+    html += `<div class="gd-sec"><div class="gd-sec-h">Pour ton niveau <span>${new Set(mine.map((g) => g.title)).size} zones</span></div><div class="gz-grid">${gdZoneCards(mine, s.best?.id)}</div></div>`;
+    html += `<button class="btn gd-more" id="gd-more">Voir les autres guides (${new Set(rest.map((g) => g.title)).size} zones) ▾</button><div id="gd-all" hidden>`;
+    const tranche = (g) => Math.min(50, Math.floor((g.minLevel || 1) / 10) * 10);
+    for (const t of [0, 10, 20, 30, 40, 50]) {
+      const arr = rest.filter((g) => tranche(g) === t).sort((a, b) => (a.minLevel ?? 0) - (b.minLevel ?? 0));
+      if (arr.length) html += `<div class="gd-sec"><div class="gd-sec-h">Niveaux ${t || 1} à ${t + 10}</div><div class="gz-grid">${gdZoneCards(arr, null)}</div></div>`;
+    }
+    html += `</div><div id="gd-none" class="muted" hidden>Aucun guide ne correspond.</div>`;
+    box.innerHTML = html;
+    $("#gd-more", box).addEventListener("click", () => { const a = $("#gd-all", box); a.hidden = false; a.dataset.open = "1"; $("#gd-more", box).hidden = true; });
+    gdSearch(box, $("#gd-q", box));
+    gdBindStart(box); hydrateIcons(box);
+    return;
+  }
+  if (cat === "metier") {
+    const list = await call("guideList", { key: state.key, category: "metier" });
+    const skills = state.raw?.skills || [], profs = state.raw?.professions || {};
+    const rankOf = (fr) => { const sk = skills.find((x) => x.name === fr); const p = profs[fr]; return sk ? { rank: sk.rank, max: sk.max } : p ? { rank: p.rank ?? null, max: p.max ?? null } : null; };
+    const known = GD_PROFS.filter(([fr]) => rankOf(fr));
+    const hasProf = (g, en) => { const x = g.id.replace(/^ps-professions-/, ""); return x === en || x.startsWith(`${en}-`) || x.endsWith(`-${en}`) || x.includes(`-${en}-`); }; // « skinning-leatherworking » : les deux
+    const guidesOf = (en) => list.filter((g) => hasProf(g, en)).sort((a, b) => (a.id === `ps-professions-${en}` ? -1 : b.id === `ps-professions-${en}` ? 1 : 0));
+    const knownEn = new Set(known.map(([, en]) => en));
+    const tile = (fr, en) => { const r = rankOf(fr); return `<button class="gp-tile${r ? " mine" : ""}" data-p="${en}"><img src="wowicon://large/${GD_PROF_IC[en] || "inv_misc_questionmark"}" alt=""><b>${esc(fr)}</b><span>${r ? `${r.rank}${r.max ? ` / ${r.max}` : ""}` : "pas appris"}</span></button>`; };
+    const guideLine = (g, en) => { const duo = g.id !== `ps-professions-${en}` && g.id.replace(`ps-professions-`, "").split("-").filter((x) => x !== en && x !== "aid" && x !== "first").every((x) => knownEn.has(x));
+      return `<div class="gv${duo ? " best" : ""}"><span class="gv-src ps">${g.id === `ps-professions-${en}` ? "Seul" : "Duo"}</span><span class="gv-name">${esc(g.title.replace(/ 1-300$/, ""))}</span><span class="gv-meta">${esc([gdHrs(g), g.stats?.km ? `${String(g.stats.km).replace(".", ",")} km` : ""].filter(Boolean).join(" · "))}</span>${duo ? `<span class="gv-star" title="Tes deux métiers ensemble">★</span>` : ""}<button class="btn small" data-start="${esc(g.id)}">Lancer</button></div>`; };
+    html = head();
+    if (known.length) {
+      html += `<div class="gd-sec"><div class="gd-sec-h">Tes métiers <span>le guide reprend à ton rang actuel</span></div><div class="gp-mine">${known.map(([fr, en]) => { const r = rankOf(fr), pct = r?.max ? Math.round((r.rank / r.max) * 100) : 0;
+        return `<div class="gp-card"><div class="gp-head"><img src="wowicon://large/${GD_PROF_IC[en]}" alt=""><div class="grow"><b>${esc(fr)}</b><div class="gp-bar"><i style="width:${pct}%"></i></div><span class="muted small">${r.rank}${r.max ? ` / ${r.max}` : ""}${r.max && r.rank >= r.max && r.max < 300 ? " · plafond atteint : va voir le maître pour le rang suivant" : ""}</span></div></div>
+          ${guidesOf(en).map((g) => guideLine(g, en)).join("") || `<div class="muted small">Pas encore de guide pour ce métier.</div>`}</div>`; }).join("")}</div></div>
+        <button class="btn gd-more" id="gd-more">Voir tous les métiers ▾</button>`;
+    }
+    html += `<div id="gd-all"${known.length ? " hidden" : ""}><div class="gd-sec">${known.length ? `<div class="gd-sec-h">Tous les métiers</div>` : `<div class="gd-sec-h">Tu n'as pas encore de métier <span>choisis-en un : un métier de récolte (minage, herboristerie, dépeçage) avec un métier d'artisanat qui l'utilise</span></div>`}
+      <div class="gp-tiles">${GD_PROFS.map(([fr, en]) => tile(fr, en)).join("")}</div><div id="gd-prof-list"></div></div></div>`;
+    box.innerHTML = html;
+    $("#gd-more", box)?.addEventListener("click", () => { $("#gd-all", box).hidden = false; $("#gd-more", box).hidden = true; });
+    $$(".gp-tile", box).forEach((b) => b.addEventListener("click", () => {
+      $$(".gp-tile", box).forEach((x) => x.classList.toggle("on", x === b));
+      const gl = guidesOf(b.dataset.p);
+      $("#gd-prof-list", box).innerHTML = gl.length ? `<div class="gp-card wide">${gl.map((g) => guideLine(g, b.dataset.p)).join("")}</div>` : `<div class="muted">Pas encore de guide pour ce métier.</div>`;
+      gdBindStart($("#gd-prof-list", box));
+    }));
+    gdBindStart(box); hydrateIcons(box);
+    return;
+  }
+  // autres catégories (classe, réputations, donjons, montures…) : recherche + liste par dossier
+  const list = await call("guideList", { key: state.key, category: cat });
+  html = head(list.length > 6 ? `<div class="gd-search"><input id="gd-q" type="search" placeholder="Rechercher…" autocomplete="off"></div>` : "");
+  const folders = [...new Set(list.map((g) => g.folder || ""))];
+  html += list.length ? folders.map((f) => `<div class="gd-sec">${f ? `<div class="gd-sec-h">${esc(f)}</div>` : ""}<div class="gz-grid">${list.filter((g) => (g.folder || "") === f)
+      .map((g) => `<div class="gz" data-q="${esc(`${g.title} ${gdLvl(g)} ${f}`.toLowerCase())}"><div class="gz-head"><b>${esc(g.title)}</b></div>${gdVariant(g, null)}</div>`).join("")}</div></div>`).join("")
+      + `<div id="gd-none" class="muted" hidden>Aucun guide ne correspond.</div>`
+    : cat === "aoe" ? `<div class="muted">Les guides de farm AoE sont faits pour le <b>mage</b> et le <b>paladin</b> : les classes qui tuent seules des groupes entiers de monstres. Ton perso n'en fait pas partie.</div>`
+    : `<div class="muted">Aucun guide de cette catégorie pour ton perso.</div>`;
+  if (cat === "aoe") html += `<div class="frame gd-best small">Les spots de farm pour toutes les classes (or, XP, objets) : demande « meilleur spot de farm pour moi » au Conseiller.</div>`;
+  box.innerHTML = html;
+  if ($("#gd-q", box)) gdSearch(box, $("#gd-q", box));
+  gdBindStart(box);
+  hydrateIcons(box);
+}
+function gdBindStart(box) {
+  $$("[data-start]", box).forEach((b) => b.addEventListener("click", async () => {
+    await call("guideStart", { key: state.key, guide: b.dataset.start });
+    GUIDE.on = true; localStorage.setItem("bt.guideOn", "1"); GUIDE.data = null; GUIDE.framed = null;
+    guidePage("run");
+  }));
+}
+// assistant du guide (canal « guide »)
+$("#gd-prompt").addEventListener("input", autoGrow);
+$("#gd-prompt").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendPrompt($("#gd-prompt").value, "guide"); } });
+$("#gd-send").addEventListener("click", () => sendPrompt($("#gd-prompt").value, "guide"));
+$("#gd-ia-stop").addEventListener("click", () => G.chat.stop());
+$("#gd-ia-new").addEventListener("click", () => { if (streaming?.ch === "guide") return toast("Attends la fin de la réponse."); if (conv.guides) delete conv.guides[guideConvKey()]; saveConv(); renderMessages("guide"); });
 // ---- points vivants (toi, ton groupe) : les positions arrivent par à-coups (5 par seconde pour toi, 1 ou 2 pour le groupe) ;
 // chaque point glisse vers sa dernière position, 60 fois par seconde, au rythme où elles arrivent. La carte suit en douceur.
 const LIVEDOT = { me: null, grp: new Map(), raf: 0, last: 0 };
@@ -3150,6 +3744,7 @@ function liveDotsRender() {
     e.style.setProperty("--x", nearX(d.x) + "px"); e.style.setProperty("--y", d.y + "px");
   }
   for (const e of els.values()) e.remove();
+  if (GUIDE.on) qgDraw();
 }
 // Membres du groupe vus par le jeu (page 6, moins de 10 s), hors instance ; seulement si la liaison voit le perso affiché
 function liveGroup() {

@@ -628,6 +628,8 @@ Comp. = seuil orange. Composants : [L]. Effets : rankedboost (⚠️ site vendeu
 | Darkclaw Bisque / Smoked Redgill | 300 | — | — | marchand |
 | Cleansing Stew | — | Viande de cerf + Œuf géant | — | ? |
 
+> ⚠ Hotfix du 16/12 : les Hyjal Berries (Sweetpaw Jam) peuvent maintenant tomber des Hyjal Bears et des furbolgs Deadwood du coin.
+
 - **Meilleure nourriture au 60** [1S, site vendeur] :
   - Force : Smoked Desert Dumplings ou Steaming Stag Steak (+20).
   - Agilité : Swiftstrike Steak ou Flank au Poivre (+20).

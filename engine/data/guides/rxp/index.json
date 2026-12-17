@@ -1,0 +1,8752 @@
+[
+ {
+  "id": "a--1-6-shadowglen",
+  "name": "1-6 Shadowglen",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 1-20",
+    "cond": null
+   }
+  ],
+  "range": [
+   1,
+   6
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--6-11-teldrassil"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "NightElf",
+  "steps": 71,
+  "file": "forever/Alliance-1-10_NightElf.lua"
+ },
+ {
+  "id": "a--6-11-teldrassil",
+  "name": "6-11 Teldrassil",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 1-20",
+    "cond": null
+   }
+  ],
+  "range": [
+   6,
+   11
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--14-16-darkshore"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "NightElf",
+  "steps": 289,
+  "file": "forever/Alliance-1-10_NightElf.lua"
+ },
+ {
+  "id": "a--1-6-northshire",
+  "name": "1-6 Northshire",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 1-20",
+    "cond": null
+   }
+  ],
+  "range": [
+   1,
+   6
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--6-11-elwynn-forest"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "Human",
+  "steps": 92,
+  "file": "forever/Alliance-1-13_Human.lua"
+ },
+ {
+  "id": "a--6-11-elwynn-forest",
+  "name": "6-11 Elwynn Forest",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 1-20",
+    "cond": null
+   }
+  ],
+  "range": [
+   6,
+   11
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--11-13-loch-modan"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "Human",
+  "steps": 400,
+  "file": "forever/Alliance-1-13_Human.lua"
+ },
+ {
+  "id": "a--11-13-loch-modan",
+  "name": "11-13 Loch Modan",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 1-20",
+    "cond": null
+   }
+  ],
+  "range": [
+   11,
+   13
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--13-15-westfall"
+    ],
+    "cond": "!Hunter"
+   },
+   {
+    "ids": [
+     "a--14-16-darkshore"
+    ],
+    "cond": "Hunter"
+   }
+  ],
+  "defaultfor": "Human",
+  "steps": 95,
+  "file": "forever/Alliance-1-13_Human.lua"
+ },
+ {
+  "id": "a--1-5-coldridge-valley",
+  "name": "1-5 Coldridge Valley",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 1-20",
+    "cond": null
+   }
+  ],
+  "range": [
+   1,
+   5
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--5-11-dun-morogh"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "Dwarf/Gnome",
+  "steps": 83,
+  "file": "forever/Alliance-1-14_DwarfGnome.lua"
+ },
+ {
+  "id": "a--5-11-dun-morogh",
+  "name": "5-11 Dun Morogh",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 1-20",
+    "cond": null
+   }
+  ],
+  "range": [
+   5,
+   11
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--11-12-elwynn-dwarf-gnome",
+     null,
+     "a--12-14-loch-modan-dwarf-gnome",
+     "a--11-13-loch-modan-hunter"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "Dwarf/Gnome",
+  "steps": 275,
+  "file": "forever/Alliance-1-14_DwarfGnome.lua"
+ },
+ {
+  "id": "a--11-12-elwynn-dwarf-gnome",
+  "name": "11-12 Elwynn (Dwarf/Gnome)",
+  "faction": "Alliance",
+  "cond": "Alliance !Hunter",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 1-20",
+    "cond": null
+   }
+  ],
+  "range": [
+   11,
+   12
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--12-14-loch-modan-dwarf-gnome"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "Gnome/Dwarf",
+  "steps": 97,
+  "file": "forever/Alliance-1-14_DwarfGnome.lua"
+ },
+ {
+  "id": "a--12-14-loch-modan-dwarf-gnome",
+  "name": "12-14 Loch Modan (Dwarf/Gnome)",
+  "faction": "Alliance",
+  "cond": "Alliance !Hunter",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 1-20",
+    "cond": null
+   }
+  ],
+  "range": [
+   12,
+   14
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--13-15-westfall",
+     "a--14-16-darkshore"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "Gnome/Dwarf",
+  "steps": 115,
+  "file": "forever/Alliance-1-14_DwarfGnome.lua"
+ },
+ {
+  "id": "a--11-13-loch-modan-hunter",
+  "name": "11-13 Loch Modan (Hunter)",
+  "faction": "Alliance",
+  "cond": "Alliance Hunter",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 1-20",
+    "cond": null
+   }
+  ],
+  "range": [
+   11,
+   13
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--14-16-darkshore"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "Dwarf",
+  "steps": 74,
+  "file": "forever/Alliance-1-14_DwarfGnome.lua"
+ },
+ {
+  "id": "a--13-15-westfall",
+  "name": "13-15 Westfall",
+  "faction": "Alliance",
+  "cond": "Alliance !NightElf",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 1-20",
+    "cond": null
+   }
+  ],
+  "range": [
+   13,
+   15
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--14-16-darkshore"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "!NightElf !Hunter/!Dwarf !Hunter/!Human !Hunter/!Skyborne !Hunter",
+  "steps": 104,
+  "file": "forever/Alliance-11-20.lua"
+ },
+ {
+  "id": "a--14-16-darkshore",
+  "name": "14-16 Darkshore",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 1-20",
+    "cond": null
+   }
+  ],
+  "range": [
+   14,
+   16
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--16-19-darkshore"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 344,
+  "file": "forever/Alliance-11-20.lua"
+ },
+ {
+  "id": "a--15-16-loch-modan",
+  "name": "15-16 Loch Modan",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 1-20",
+    "cond": null
+   }
+  ],
+  "range": [
+   15,
+   16
+  ],
+  "next": [],
+  "defaultfor": "None",
+  "steps": 105,
+  "file": "forever/Alliance-11-20.lua"
+ },
+ {
+  "id": "a--16-19-darkshore",
+  "name": "16-19 Darkshore",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 1-20",
+    "cond": null
+   }
+  ],
+  "range": [
+   16,
+   19
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--19-20-redridge",
+     "a--20-21-darkshore-ashenvale"
+    ],
+    "cond": "!Hunter"
+   },
+   {
+    "ids": [
+     "a--19-21-darkshore-ashenvale"
+    ],
+    "cond": "Hunter"
+   }
+  ],
+  "defaultfor": null,
+  "steps": 147,
+  "file": "forever/Alliance-11-20.lua"
+ },
+ {
+  "id": "a--19-20-redridge",
+  "name": "19-20 Redridge",
+  "faction": "Alliance",
+  "cond": "Alliance !Hunter",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 1-20",
+    "cond": null
+   }
+  ],
+  "range": [
+   19,
+   20
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--20-21-darkshore-ashenvale"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 178,
+  "file": "forever/Alliance-11-20.lua"
+ },
+ {
+  "id": "a--19-21-darkshore-ashenvale",
+  "name": "19-21 Darkshore/Ashenvale",
+  "faction": "Alliance",
+  "cond": "Alliance Hunter",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 1-20",
+    "cond": null
+   }
+  ],
+  "range": [
+   19,
+   21
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--21-23-ashenvale-stonetalon"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 97,
+  "file": "forever/Alliance-11-20.lua"
+ },
+ {
+  "id": "a--20-21-darkshore-ashenvale",
+  "name": "20-21 Darkshore/Ashenvale",
+  "faction": "Alliance",
+  "cond": "Alliance !Hunter",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 1-20",
+    "cond": null
+   }
+  ],
+  "range": [
+   20,
+   21
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--21-23-stonetalon-ashenvale"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 72,
+  "file": "forever/Alliance-11-20.lua"
+ },
+ {
+  "id": "a-mage-aoe-avance--1-10-adv-elwynn-forest-human-mage-aoe",
+  "name": "1-10 ADV Elwynn Forest Human Mage AoE",
+  "faction": "Alliance",
+  "cond": "Human Mage",
+  "group": [
+   {
+    "v": "RestedXP ADV AoE Alliance Mage",
+    "cond": null
+   }
+  ],
+  "subgroup": [],
+  "range": [
+   1,
+   10
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-mage-aoe-avance--10-11-adv-dun-morogh-human-mage-aoe"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "none Human Mage",
+  "steps": 154,
+  "file": "forever/Alliance-ADV-AoE-Mage-1-22.lua"
+ },
+ {
+  "id": "a-mage-aoe-avance--10-11-adv-dun-morogh-human-mage-aoe",
+  "name": "10-11 ADV Dun Morogh Human Mage AoE",
+  "faction": "Alliance",
+  "cond": "Human Mage",
+  "group": [
+   {
+    "v": "RestedXP ADV AoE Alliance Mage",
+    "cond": null
+   }
+  ],
+  "subgroup": [],
+  "range": [
+   10,
+   11
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-mage-aoe-avance--10-12-adv-darkshore-1-mage-aoe"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "none Human Mage",
+  "steps": 41,
+  "file": "forever/Alliance-ADV-AoE-Mage-1-22.lua"
+ },
+ {
+  "id": "a-mage-aoe-avance--1-10-adv-dun-morogh-gnome-mage-aoe",
+  "name": "1-10 ADV Dun Morogh Gnome Mage AoE",
+  "faction": "Alliance",
+  "cond": "Gnome Mage",
+  "group": [
+   {
+    "v": "RestedXP ADV AoE Alliance Mage",
+    "cond": null
+   }
+  ],
+  "subgroup": [],
+  "range": [
+   1,
+   10
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-mage-aoe-avance--10-12-adv-darkshore-1-mage-aoe"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "none Gnome Mage",
+  "steps": 191,
+  "file": "forever/Alliance-ADV-AoE-Mage-1-22.lua"
+ },
+ {
+  "id": "a-mage-aoe-avance--10-12-adv-darkshore-1-mage-aoe",
+  "name": "10-12 ADV Darkshore 1 Mage AoE",
+  "faction": "Alliance",
+  "cond": "Alliance Mage",
+  "group": [
+   {
+    "v": "RestedXP ADV AoE Alliance Mage",
+    "cond": null
+   }
+  ],
+  "subgroup": [],
+  "range": [
+   10,
+   12
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-mage-aoe-avance--12-14-adv-loch-modan-mage-aoe"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "none Mage",
+  "steps": 70,
+  "file": "forever/Alliance-ADV-AoE-Mage-1-22.lua"
+ },
+ {
+  "id": "a-mage-aoe-avance--10-12-launch-adv-darkshore-1-mage-aoe",
+  "name": "10-12 LAUNCH ADV Darkshore 1 Mage AoE",
+  "faction": "Alliance",
+  "cond": "Alliance Mage",
+  "group": [
+   {
+    "v": "RestedXP ADV AoE Alliance Mage",
+    "cond": null
+   }
+  ],
+  "subgroup": [],
+  "range": [
+   10,
+   12
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-mage-aoe-avance--12-14-adv-loch-modan-mage-aoe"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "none none",
+  "steps": 77,
+  "file": "forever/Alliance-ADV-AoE-Mage-1-22.lua"
+ },
+ {
+  "id": "a-mage-aoe-avance--12-14-adv-loch-modan-mage-aoe",
+  "name": "12-14 ADV Loch Modan Mage AoE",
+  "faction": "Alliance",
+  "cond": "Alliance Mage",
+  "group": [
+   {
+    "v": "RestedXP ADV AoE Alliance Mage",
+    "cond": null
+   }
+  ],
+  "subgroup": [],
+  "range": [
+   12,
+   14
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-mage-aoe-avance--14-16-adv-darkshore-2-mage-aoe"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "none Mage",
+  "steps": 87,
+  "file": "forever/Alliance-ADV-AoE-Mage-1-22.lua"
+ },
+ {
+  "id": "a-mage-aoe-avance--14-16-adv-darkshore-2-mage-aoe",
+  "name": "14-16 ADV Darkshore 2 Mage AoE",
+  "faction": "Alliance",
+  "cond": "Alliance Mage",
+  "group": [
+   {
+    "v": "RestedXP ADV AoE Alliance Mage",
+    "cond": null
+   }
+  ],
+  "subgroup": [],
+  "range": [
+   14,
+   16
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-mage-aoe-avance--16-18-adv-westfall-mage-aoe"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "none Mage",
+  "steps": 96,
+  "file": "forever/Alliance-ADV-AoE-Mage-1-22.lua"
+ },
+ {
+  "id": "a-mage-aoe-avance--16-18-adv-westfall-mage-aoe",
+  "name": "16-18 ADV Westfall Mage AoE",
+  "faction": "Alliance",
+  "cond": "Alliance Mage",
+  "group": [
+   {
+    "v": "RestedXP ADV AoE Alliance Mage",
+    "cond": null
+   }
+  ],
+  "subgroup": [],
+  "range": [
+   16,
+   18
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-mage-aoe-avance--18-20-adv-darkshore-3-mage-aoe"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "none Mage",
+  "steps": 93,
+  "file": "forever/Alliance-ADV-AoE-Mage-1-22.lua"
+ },
+ {
+  "id": "a-mage-aoe-avance--18-20-adv-darkshore-3-mage-aoe",
+  "name": "18-20 ADV Darkshore 3 Mage AoE",
+  "faction": "Alliance",
+  "cond": "Alliance Mage",
+  "group": [
+   {
+    "v": "RestedXP ADV AoE Alliance Mage",
+    "cond": null
+   }
+  ],
+  "subgroup": [],
+  "range": [
+   18,
+   20
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-mage-aoe-avance--20-22-adv-redridge-1-mage-aoe"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "none Mage",
+  "steps": 107,
+  "file": "forever/Alliance-ADV-AoE-Mage-1-22.lua"
+ },
+ {
+  "id": "a-mage-aoe-avance--20-22-adv-redridge-1-mage-aoe",
+  "name": "20-22 ADV Redridge 1 Mage AoE",
+  "faction": "Alliance",
+  "cond": "Alliance Mage",
+  "group": [
+   {
+    "v": "RestedXP ADV AoE Alliance Mage",
+    "cond": null
+   }
+  ],
+  "subgroup": [],
+  "range": [
+   20,
+   22
+  ],
+  "next": [
+   {
+    "ids": [
+     null
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "none Mage",
+  "steps": 136,
+  "file": "forever/Alliance-ADV-AoE-Mage-1-22.lua"
+ },
+ {
+  "id": "a-mage--1-10-elwynn-forest-mage-aoe",
+  "name": "1-10 Elwynn Forest Mage AoE",
+  "faction": "Alliance",
+  "cond": "Human Mage",
+  "group": [
+   {
+    "v": "RestedXP Alliance Mage",
+    "cond": null
+   }
+  ],
+  "subgroup": [],
+  "range": [
+   1,
+   10
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-mage--10-12-loch-modan-mage-aoe"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "none Human",
+  "steps": 148,
+  "file": "forever/Alliance-Mage-1-12.lua"
+ },
+ {
+  "id": "a-mage--1-10-dun-morogh-mage-aoe",
+  "name": "1-10 Dun Morogh Mage AoE",
+  "faction": "Alliance",
+  "cond": "Gnome Mage",
+  "group": [
+   {
+    "v": "RestedXP Alliance Mage",
+    "cond": null
+   }
+  ],
+  "subgroup": [],
+  "range": [
+   1,
+   10
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-mage--10-12-loch-modan-mage-aoe"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "none Gnome",
+  "steps": 110,
+  "file": "forever/Alliance-Mage-1-12.lua"
+ },
+ {
+  "id": "a-mage--10-12-loch-modan-mage-aoe",
+  "name": "10-12 Loch Modan Mage AoE",
+  "faction": "Alliance",
+  "cond": "Alliance Mage",
+  "group": [
+   {
+    "v": "RestedXP Alliance Mage",
+    "cond": null
+   }
+  ],
+  "subgroup": [],
+  "range": [
+   10,
+   12
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-mage--12-18-darkshore-mage-aoe"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "none Mage",
+  "steps": 70,
+  "file": "forever/Alliance-Mage-1-12.lua"
+ },
+ {
+  "id": "a-mage--12-18-darkshore-mage-aoe",
+  "name": "12-18 Darkshore Mage AoE",
+  "faction": "Alliance",
+  "cond": "Alliance Mage",
+  "group": [
+   {
+    "v": "RestedXP Alliance Mage",
+    "cond": null
+   }
+  ],
+  "subgroup": [],
+  "range": [
+   12,
+   18
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-mage--18-21-redridge-mage-aoe"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "none Alliance Mage",
+  "steps": 153,
+  "file": "forever/Alliance-Mage-12-21.lua"
+ },
+ {
+  "id": "a-mage--18-21-redridge-mage-aoe",
+  "name": "18-21 Redridge Mage AoE",
+  "faction": "Alliance",
+  "cond": "Alliance Mage",
+  "group": [
+   {
+    "v": "RestedXP Alliance Mage",
+    "cond": null
+   }
+  ],
+  "subgroup": [],
+  "range": [
+   18,
+   21
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-mage--21-22-duskwood-mage-aoe"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "none Alliance Mage",
+  "steps": 61,
+  "file": "forever/Alliance-Mage-12-21.lua"
+ },
+ {
+  "id": "a-avec-donjons--1-6-shadowglen",
+  "name": "1-6 Shadowglen",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 1-20",
+    "cond": null
+   }
+  ],
+  "range": [
+   1,
+   6
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--6-11-teldrassil"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "NightElf",
+  "steps": 71,
+  "file": "forever/dungeon/Alliance-1-10_NightElf.lua"
+ },
+ {
+  "id": "a-avec-donjons--6-11-teldrassil",
+  "name": "6-11 Teldrassil",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 1-20",
+    "cond": null
+   }
+  ],
+  "range": [
+   6,
+   11
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--11-16-darkshore-loch-modan"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "NightElf",
+  "steps": 289,
+  "file": "forever/dungeon/Alliance-1-10_NightElf.lua"
+ },
+ {
+  "id": "a-avec-donjons--1-6-northshire",
+  "name": "1-6 Northshire",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 1-20",
+    "cond": null
+   }
+  ],
+  "range": [
+   1,
+   6
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--6-11-elwynn-forest"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "Human",
+  "steps": 92,
+  "file": "forever/dungeon/Alliance-1-13_Human.lua"
+ },
+ {
+  "id": "a-avec-donjons--6-11-elwynn-forest",
+  "name": "6-11 Elwynn Forest",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 1-20",
+    "cond": null
+   }
+  ],
+  "range": [
+   6,
+   11
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--11-13-loch-modan"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "Human",
+  "steps": 400,
+  "file": "forever/dungeon/Alliance-1-13_Human.lua"
+ },
+ {
+  "id": "a-avec-donjons--11-13-loch-modan",
+  "name": "11-13 Loch Modan",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 1-20",
+    "cond": null
+   }
+  ],
+  "range": [
+   11,
+   13
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--13-15-westfall"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "Human",
+  "steps": 84,
+  "file": "forever/dungeon/Alliance-1-13_Human.lua"
+ },
+ {
+  "id": "a-avec-donjons--1-5-coldridge-valley",
+  "name": "1-5 Coldridge Valley",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 1-20",
+    "cond": null
+   }
+  ],
+  "range": [
+   1,
+   5
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--5-11-dun-morogh"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "Dwarf/Gnome",
+  "steps": 83,
+  "file": "forever/dungeon/Alliance-1-14_DwarfGnome.lua"
+ },
+ {
+  "id": "a-avec-donjons--5-11-dun-morogh",
+  "name": "5-11 Dun Morogh",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 1-20",
+    "cond": null
+   }
+  ],
+  "range": [
+   5,
+   11
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--11-12-elwynn-dwarf-gnome",
+     null,
+     "a-avec-donjons--12-14-loch-modan-dwarf-gnome",
+     "a-avec-donjons--11-13-loch-modan-hunter"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "Dwarf/Gnome",
+  "steps": 275,
+  "file": "forever/dungeon/Alliance-1-14_DwarfGnome.lua"
+ },
+ {
+  "id": "a-avec-donjons--11-12-elwynn-dwarf-gnome",
+  "name": "11-12 Elwynn (Dwarf/Gnome)",
+  "faction": "Alliance",
+  "cond": "Alliance !Hunter",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 1-20",
+    "cond": null
+   }
+  ],
+  "range": [
+   11,
+   12
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--12-14-loch-modan-dwarf-gnome"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "Gnome/Dwarf",
+  "steps": 97,
+  "file": "forever/dungeon/Alliance-1-14_DwarfGnome.lua"
+ },
+ {
+  "id": "a-avec-donjons--12-14-loch-modan-dwarf-gnome",
+  "name": "12-14 Loch Modan (Dwarf/Gnome)",
+  "faction": "Alliance",
+  "cond": "Alliance !Hunter",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 1-20",
+    "cond": null
+   }
+  ],
+  "range": [
+   12,
+   14
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--13-15-westfall"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "Gnome/Dwarf",
+  "steps": 115,
+  "file": "forever/dungeon/Alliance-1-14_DwarfGnome.lua"
+ },
+ {
+  "id": "a-avec-donjons--11-13-loch-modan-hunter",
+  "name": "11-13 Loch Modan (Hunter)",
+  "faction": "Alliance",
+  "cond": "Alliance Hunter",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 1-20",
+    "cond": null
+   }
+  ],
+  "range": [
+   11,
+   13
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--13-15-westfall"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "Dwarf",
+  "steps": 61,
+  "file": "forever/dungeon/Alliance-1-14_DwarfGnome.lua"
+ },
+ {
+  "id": "a-avec-donjons--11-16-darkshore-loch-modan",
+  "name": "11-16 Darkshore/Loch Modan",
+  "faction": "Alliance",
+  "cond": "Alliance NightElf",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 1-20",
+    "cond": null
+   }
+  ],
+  "range": [
+   11,
+   16
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--17-18-hall-of-thanes"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 285,
+  "file": "forever/dungeon/Alliance-11-20.lua"
+ },
+ {
+  "id": "a-avec-donjons--13-15-westfall",
+  "name": "13-15 Westfall",
+  "faction": "Alliance",
+  "cond": "Alliance !NightElf",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 1-20",
+    "cond": null
+   }
+  ],
+  "range": [
+   13,
+   15
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--15-17-darkshore"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 98,
+  "file": "forever/dungeon/Alliance-11-20.lua"
+ },
+ {
+  "id": "a-avec-donjons--15-17-darkshore",
+  "name": "15-17 Darkshore",
+  "faction": "Alliance",
+  "cond": "Alliance !NightElf",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 1-20",
+    "cond": null
+   }
+  ],
+  "range": [
+   15,
+   17
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--17-18-hall-of-thanes"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 139,
+  "file": "forever/dungeon/Alliance-11-20.lua"
+ },
+ {
+  "id": "a-avec-donjons--17-18-hall-of-thanes",
+  "name": "17-18 Hall of Thanes",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 1-20",
+    "cond": null
+   }
+  ],
+  "range": [
+   17,
+   18
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--18-19-ruins-of-lordaeron"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 41,
+  "file": "forever/dungeon/Alliance-11-20.lua"
+ },
+ {
+  "id": "a-avec-donjons--18-19-ruins-of-lordaeron",
+  "name": "18-19 Ruins of Lordaeron",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 1-20",
+    "cond": null
+   }
+  ],
+  "range": [
+   18,
+   19
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--19-20-deadmines"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 60,
+  "file": "forever/dungeon/Alliance-11-20.lua"
+ },
+ {
+  "id": "a-avec-donjons--19-20-deadmines",
+  "name": "19-20 Deadmines",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 1-20",
+    "cond": null
+   }
+  ],
+  "range": [
+   19,
+   20
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--20-21-darkshore-ashenvale"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 129,
+  "file": "forever/dungeon/Alliance-11-20.lua"
+ },
+ {
+  "id": "a-avec-donjons--20-21-darkshore-ashenvale",
+  "name": "20-21 Darkshore/Ashenvale",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 1-20",
+    "cond": null
+   }
+  ],
+  "range": [
+   20,
+   21
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--21-23-ashenvale-stonetalon"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 118,
+  "file": "forever/dungeon/Alliance-11-20.lua"
+ },
+ {
+  "id": "h-avec-donjons--1-6-durotar",
+  "name": "1-6 Durotar",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 1-22",
+    "cond": null
+   }
+  ],
+  "range": [
+   1,
+   6
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--6-10-durotar"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "Troll/Orc",
+  "steps": 125,
+  "file": "forever/dungeon/Horde-01-12_Durotar.lua"
+ },
+ {
+  "id": "h-avec-donjons--6-10-durotar",
+  "name": "6-10 Durotar",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 1-22",
+    "cond": null
+   }
+  ],
+  "range": [
+   6,
+   10
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--10-12-durotar"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "Troll/Orc",
+  "steps": 270,
+  "file": "forever/dungeon/Horde-01-12_Durotar.lua"
+ },
+ {
+  "id": "h-avec-donjons--10-12-durotar",
+  "name": "10-12 Durotar",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 1-22",
+    "cond": null
+   }
+  ],
+  "range": [
+   10,
+   12
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--10-12-tirisfal-orc-troll"
+    ],
+    "cond": "!Hunter !Shaman !Tauren !Skyborne"
+   },
+   {
+    "ids": [
+     "h-avec-donjons--12-16-the-barrens"
+    ],
+    "cond": "Orc Hunter/Troll Hunter/Orc Shaman/Troll Shaman"
+   }
+  ],
+  "defaultfor": "Troll/Orc",
+  "steps": 88,
+  "file": "forever/dungeon/Horde-01-12_Durotar.lua"
+ },
+ {
+  "id": "h-avec-donjons--10-12-tirisfal-orc-troll",
+  "name": "10-12 Tirisfal (Orc/Troll)",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 1-22",
+    "cond": null
+   }
+  ],
+  "range": [
+   10,
+   12
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--12-14-silverpine-forest"
+    ],
+    "cond": "!Hunter !Shaman !Tauren !Skyborne !Undead"
+   }
+  ],
+  "defaultfor": "!Hunter !Shaman !Tauren !Skyborne !Undead",
+  "steps": 72,
+  "file": "forever/dungeon/Horde-01-12_Durotar.lua"
+ },
+ {
+  "id": "h-avec-donjons--1-6-tirisfal-glades",
+  "name": "1-6 Tirisfal Glades",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 1-22",
+    "cond": null
+   }
+  ],
+  "range": [
+   1,
+   6
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--6-12-tirisfal-glades"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "Undead",
+  "steps": 82,
+  "file": "forever/dungeon/Horde-01-14_Undead.lua"
+ },
+ {
+  "id": "h-avec-donjons--6-12-tirisfal-glades",
+  "name": "6-12 Tirisfal Glades",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 1-22",
+    "cond": null
+   }
+  ],
+  "range": [
+   6,
+   12
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--12-14-silverpine-forest",
+     "h--12-17-the-barrens"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "Undead",
+  "steps": 356,
+  "file": "forever/dungeon/Horde-01-14_Undead.lua"
+ },
+ {
+  "id": "h-avec-donjons--12-14-silverpine-forest",
+  "name": "12-14 Silverpine Forest",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 1-22",
+    "cond": null
+   }
+  ],
+  "range": [
+   12,
+   14
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--12-16-the-barrens"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "!Hunter !Shaman !Tauren",
+  "steps": 146,
+  "file": "forever/dungeon/Horde-01-14_Undead.lua"
+ },
+ {
+  "id": "h-avec-donjons--1-6-mulgore",
+  "name": "1-6 Mulgore",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 1-22",
+    "cond": null
+   }
+  ],
+  "range": [
+   1,
+   6
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--6-12-mulgore",
+     null
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "Tauren",
+  "steps": 66,
+  "file": "forever/dungeon/Horde-1-12_Mulgore.lua"
+ },
+ {
+  "id": "h-avec-donjons--6-12-mulgore",
+  "name": "6-12 Mulgore",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 1-22",
+    "cond": null
+   }
+  ],
+  "range": [
+   6,
+   12
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--12-16-the-barrens"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "Tauren",
+  "steps": 282,
+  "file": "forever/dungeon/Horde-1-12_Mulgore.lua"
+ },
+ {
+  "id": "h-avec-donjons--12-16-the-barrens",
+  "name": "12-16 The Barrens",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 1-22",
+    "cond": null
+   }
+  ],
+  "range": [
+   12,
+   16
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--16-17-ragefire-chasm"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 216,
+  "file": "forever/dungeon/Horde-12-22_Barrens.lua"
+ },
+ {
+  "id": "h-avec-donjons--16-17-ragefire-chasm",
+  "name": "16-17 Ragefire Chasm",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 1-22",
+    "cond": null
+   }
+  ],
+  "range": [
+   16,
+   17
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--17-18-ruins-of-lordaeron"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 72,
+  "file": "forever/dungeon/Horde-12-22_Barrens.lua"
+ },
+ {
+  "id": "h-avec-donjons--17-18-ruins-of-lordaeron",
+  "name": "17-18 Ruins of Lordaeron",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 1-22",
+    "cond": null
+   }
+  ],
+  "range": [
+   17,
+   18
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--18-21-the-barrens"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 68,
+  "file": "forever/dungeon/Horde-12-22_Barrens.lua"
+ },
+ {
+  "id": "h-avec-donjons--18-21-the-barrens",
+  "name": "18-21 The Barrens",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 1-22",
+    "cond": null
+   }
+  ],
+  "range": [
+   18,
+   21
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--21-22-wailing-caverns"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 243,
+  "file": "forever/dungeon/Horde-12-22_Barrens.lua"
+ },
+ {
+  "id": "h-avec-donjons--21-22-wailing-caverns",
+  "name": "21-22 Wailing Caverns",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 1-22",
+    "cond": null
+   }
+  ],
+  "range": [
+   21,
+   22
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--22-24-hillsbrad"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 138,
+  "file": "forever/dungeon/Horde-12-22_Barrens.lua"
+ },
+ {
+  "id": "les-deux-avec-donjons--1-9-zephras-isle",
+  "name": "1-9 Zephras Isle",
+  "faction": null,
+  "cond": null,
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": "Alliance"
+   },
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": "Horde"
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 1-20",
+    "cond": "Alliance"
+   },
+   {
+    "v": "Dungeon Guide 1-22",
+    "cond": "Horde"
+   }
+  ],
+  "range": [
+   1,
+   9
+  ],
+  "next": [
+   {
+    "ids": [
+     "les-deux-avec-donjons--9-13-zephras-isle"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "Skyborne",
+  "steps": 691,
+  "file": "forever/dungeon/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "les-deux-avec-donjons--9-13-zephras-isle",
+  "name": "9-13 Zephras Isle",
+  "faction": null,
+  "cond": null,
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": "Alliance"
+   },
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": "Horde"
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 1-20",
+    "cond": "Alliance"
+   },
+   {
+    "v": "Dungeon Guide 1-22",
+    "cond": "Horde"
+   }
+  ],
+  "range": [
+   9,
+   13
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--13-15-westfall"
+    ],
+    "cond": "Alliance"
+   },
+   {
+    "ids": [
+     "h-avec-donjons--12-14-silverpine-forest"
+    ],
+    "cond": "Horde !Hunter"
+   },
+   {
+    "ids": [
+     "h-avec-donjons--12-16-the-barrens"
+    ],
+    "cond": "Horde Hunter"
+   }
+  ],
+  "defaultfor": "Skyborne",
+  "steps": 873,
+  "file": "forever/dungeon/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h--1-6-durotar",
+  "name": "1-6 Durotar",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 1-22",
+    "cond": null
+   }
+  ],
+  "range": [
+   1,
+   6
+  ],
+  "next": [
+   {
+    "ids": [
+     "h--6-10-durotar"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "Troll/Orc",
+  "steps": 124,
+  "file": "forever/Horde-01-12_Durotar.lua"
+ },
+ {
+  "id": "h--6-10-durotar",
+  "name": "6-10 Durotar",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 1-22",
+    "cond": null
+   }
+  ],
+  "range": [
+   6,
+   10
+  ],
+  "next": [
+   {
+    "ids": [
+     "h--10-12-durotar"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "Troll/Orc",
+  "steps": 269,
+  "file": "forever/Horde-01-12_Durotar.lua"
+ },
+ {
+  "id": "h--10-12-durotar",
+  "name": "10-12 Durotar",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 1-22",
+    "cond": null
+   }
+  ],
+  "range": [
+   10,
+   12
+  ],
+  "next": [
+   {
+    "ids": [
+     "h--10-12-tirisfal-orc-troll"
+    ],
+    "cond": "!Hunter !Shaman !Tauren !Skyborne"
+   },
+   {
+    "ids": [
+     "h--12-17-the-barrens"
+    ],
+    "cond": "Orc Hunter/Troll Hunter/Orc Shaman/Troll Shaman"
+   }
+  ],
+  "defaultfor": "Troll/Orc",
+  "steps": 87,
+  "file": "forever/Horde-01-12_Durotar.lua"
+ },
+ {
+  "id": "h--10-12-tirisfal-orc-troll",
+  "name": "10-12 Tirisfal (Orc/Troll)",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 1-22",
+    "cond": null
+   }
+  ],
+  "range": [
+   10,
+   12
+  ],
+  "next": [
+   {
+    "ids": [
+     "h--12-14-silverpine-forest"
+    ],
+    "cond": "!Hunter !Shaman !Tauren !Skyborne !Undead"
+   }
+  ],
+  "defaultfor": "!Hunter !Shaman !Tauren !Skyborne !Undead",
+  "steps": 71,
+  "file": "forever/Horde-01-12_Durotar.lua"
+ },
+ {
+  "id": "h--1-6-tirisfal-glades",
+  "name": "1-6 Tirisfal Glades",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 1-22",
+    "cond": null
+   }
+  ],
+  "range": [
+   1,
+   6
+  ],
+  "next": [
+   {
+    "ids": [
+     "h--6-12-tirisfal-glades"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "Undead",
+  "steps": 81,
+  "file": "forever/Horde-01-14_Undead.lua"
+ },
+ {
+  "id": "h--6-12-tirisfal-glades",
+  "name": "6-12 Tirisfal Glades",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 1-22",
+    "cond": null
+   }
+  ],
+  "range": [
+   6,
+   12
+  ],
+  "next": [
+   {
+    "ids": [
+     "h--12-14-silverpine-forest",
+     "h--12-17-the-barrens"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "Undead",
+  "steps": 355,
+  "file": "forever/Horde-01-14_Undead.lua"
+ },
+ {
+  "id": "h--12-14-silverpine-forest",
+  "name": "12-14 Silverpine Forest",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 1-22",
+    "cond": null
+   }
+  ],
+  "range": [
+   12,
+   14
+  ],
+  "next": [
+   {
+    "ids": [
+     "h--12-17-the-barrens"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "!Hunter !Shaman !Tauren",
+  "steps": 145,
+  "file": "forever/Horde-01-14_Undead.lua"
+ },
+ {
+  "id": "h--1-6-mulgore",
+  "name": "1-6 Mulgore",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 1-22",
+    "cond": null
+   }
+  ],
+  "range": [
+   1,
+   6
+  ],
+  "next": [
+   {
+    "ids": [
+     "h--6-12-mulgore",
+     null
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "Tauren",
+  "steps": 65,
+  "file": "forever/Horde-1-12_Mulgore.lua"
+ },
+ {
+  "id": "h--6-12-mulgore",
+  "name": "6-12 Mulgore",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 1-22",
+    "cond": null
+   }
+  ],
+  "range": [
+   6,
+   12
+  ],
+  "next": [
+   {
+    "ids": [
+     "h--12-17-the-barrens"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "Tauren",
+  "steps": 281,
+  "file": "forever/Horde-1-12_Mulgore.lua"
+ },
+ {
+  "id": "h--12-17-the-barrens",
+  "name": "12-17 The Barrens",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 1-22",
+    "cond": null
+   }
+  ],
+  "range": [
+   12,
+   17
+  ],
+  "next": [
+   {
+    "ids": [
+     "h--17-22-stonetalon-barrens-ashenvale"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 327,
+  "file": "forever/Horde-12-22_Barrens.lua"
+ },
+ {
+  "id": "h--17-22-stonetalon-barrens-ashenvale",
+  "name": "17-22 Stonetalon/Barrens/Ashenvale",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 1-22",
+    "cond": null
+   }
+  ],
+  "range": [
+   17,
+   22
+  ],
+  "next": [
+   {
+    "ids": [
+     "h--22-24-hillsbrad"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 351,
+  "file": "forever/Horde-12-22_Barrens.lua"
+ },
+ {
+  "id": "h-mage-aoe--12-17-the-barrens-aoe",
+  "name": "12-17 The Barrens AoE",
+  "faction": "Horde",
+  "cond": "Horde Mage",
+  "group": [
+   {
+    "v": "RestedXP Horde Mage AoE",
+    "cond": null
+   }
+  ],
+  "subgroup": [],
+  "range": [
+   12,
+   17
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-mage-aoe--17-21-stonetalon-barrens-aoe"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "none Horde Mage",
+  "steps": 124,
+  "file": "forever/Horde-Mage-12-21.lua"
+ },
+ {
+  "id": "h-mage-aoe--17-21-stonetalon-barrens-aoe",
+  "name": "17-21 Stonetalon/Barrens AoE",
+  "faction": "Horde",
+  "cond": "Horde Mage",
+  "group": [
+   {
+    "v": "RestedXP Horde Mage AoE",
+    "cond": null
+   }
+  ],
+  "subgroup": [],
+  "range": [
+   17,
+   21
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-mage-aoe--21-30-silverpine-hillsbrad-aoe"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "none Horde Mage",
+  "steps": 68,
+  "file": "forever/Horde-Mage-12-21.lua"
+ },
+ {
+  "id": "les-deux--1-9-zephras-isle",
+  "name": "1-9 Zephras Isle",
+  "faction": null,
+  "cond": null,
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": "Alliance"
+   },
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": "Horde"
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 1-20",
+    "cond": "Alliance"
+   },
+   {
+    "v": "Speedrun Guide 1-22",
+    "cond": "Horde"
+   }
+  ],
+  "range": [
+   1,
+   9
+  ],
+  "next": [
+   {
+    "ids": [
+     "les-deux--9-13-zephras-isle"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "Skyborne",
+  "steps": 345,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "les-deux--9-13-zephras-isle",
+  "name": "9-13 Zephras Isle",
+  "faction": null,
+  "cond": null,
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": "Alliance"
+   },
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": "Horde"
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 1-20",
+    "cond": "Alliance"
+   },
+   {
+    "v": "Speedrun Guide 1-22",
+    "cond": "Horde"
+   }
+  ],
+  "range": [
+   9,
+   13
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--13-15-westfall"
+    ],
+    "cond": "Alliance !Hunter"
+   },
+   {
+    "ids": [
+     "a--14-16-darkshore"
+    ],
+    "cond": "Alliance Hunter"
+   },
+   {
+    "ids": [
+     "h--12-14-silverpine-forest"
+    ],
+    "cond": "Horde !Hunter"
+   },
+   {
+    "ids": [
+     "h--12-17-the-barrens"
+    ],
+    "cond": "Horde Hunter"
+   }
+  ],
+  "defaultfor": "Skyborne",
+  "steps": 436,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-donjon-quetes--01-hall-of-thanes",
+  "name": "01. Hall of Thanes",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RXP Forever Dungeon Quests (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "15-30",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 34,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-donjon-quetes--02-ruins-of-lordaeron",
+  "name": "02. Ruins of Lordaeron",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RXP Forever Dungeon Quests (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "15-30",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 31,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-donjon-quetes--03-the-deadmines",
+  "name": "03. The Deadmines",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RXP Forever Dungeon Quests (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "15-30",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 35,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-donjon-quetes--04-shadowfang-keep",
+  "name": "04. Shadowfang Keep",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RXP Forever Dungeon Quests (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "15-30",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 5,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-donjon-quetes--05-blackfathom-deeps",
+  "name": "05. Blackfathom Deeps",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RXP Forever Dungeon Quests (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "15-30",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 31,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-donjon-quetes--06-the-stockade",
+  "name": "06. The Stockade",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RXP Forever Dungeon Quests (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "15-30",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 39,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-donjon-quetes--07-excavation-site-wetlands",
+  "name": "07. Excavation Site: Wetlands",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RXP Forever Dungeon Quests (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "15-30",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 34,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-donjon-quetes--08-gnomeregan",
+  "name": "08. Gnomeregan",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RXP Forever Dungeon Quests (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "30-50",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 44,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-donjon-quetes--09-city-of-dalaran",
+  "name": "09. City of Dalaran",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RXP Forever Dungeon Quests (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "30-50",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 26,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-donjon-quetes--10-razorfen-kraul",
+  "name": "10. Razorfen Kraul",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RXP Forever Dungeon Quests (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "30-50",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 21,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-donjon-quetes--11-scarlet-monastery",
+  "name": "11. Scarlet Monastery",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RXP Forever Dungeon Quests (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "30-50",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 19,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-donjon-quetes--12-razorfen-downs",
+  "name": "12. Razorfen Downs",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RXP Forever Dungeon Quests (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "30-50",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 15,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-donjon-quetes--13-uldaman",
+  "name": "13. Uldaman",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RXP Forever Dungeon Quests (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "30-50",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 61,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-donjon-quetes--14-zulfarrak",
+  "name": "14. Zul'Farrak",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RXP Forever Dungeon Quests (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "30-50",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 54,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-donjon-quetes--15-maraudon",
+  "name": "15. Maraudon",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RXP Forever Dungeon Quests (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "50-60",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 47,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-donjon-quetes--16-sunken-temple",
+  "name": "16. Sunken Temple",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RXP Forever Dungeon Quests (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "50-60",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 118,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-donjon-quetes--17-blackrock-depths",
+  "name": "17. Blackrock Depths",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RXP Forever Dungeon Quests (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "50-60",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 76,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-donjon-quetes--18-lower-blackrock-spire",
+  "name": "18. Lower Blackrock Spire",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RXP Forever Dungeon Quests (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "50-60",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 32,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-donjon-quetes--19-upper-blackrock-spire",
+  "name": "19. Upper Blackrock Spire",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RXP Forever Dungeon Quests (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "50-60",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 41,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-donjon-quetes--20-scholomance",
+  "name": "20. Scholomance",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RXP Forever Dungeon Quests (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "50-60",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 40,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-donjon-quetes--21-stratholme",
+  "name": "21. Stratholme",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RXP Forever Dungeon Quests (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "50-60",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 62,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-donjon-quetes--22-dire-maul-east",
+  "name": "22. Dire Maul (East)",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RXP Forever Dungeon Quests (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "50-60",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 20,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-donjon-quetes--23-dire-maul-west",
+  "name": "23. Dire Maul (West)",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RXP Forever Dungeon Quests (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "50-60",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 13,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-donjon-quetes--24-dire-maul-north",
+  "name": "24. Dire Maul (North)",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RXP Forever Dungeon Quests (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "50-60",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 11,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-donjon-quetes--101-ragefire-chasm",
+  "name": "101 Ragefire Chasm",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Quests (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "15-30",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 49,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-donjon-quetes--102-ruins-of-lordaeron",
+  "name": "102 Ruins of Lordaeron",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Quests (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "15-30",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 62,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-donjon-quetes--103-wailing-caverns",
+  "name": "103 Wailing Caverns",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Quests (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "15-30",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 78,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-donjon-quetes--104-shadowfang-keep",
+  "name": "104. Shadowfang Keep",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Quests (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "15-30",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 16,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-donjon-quetes--105-blackfathom-deeps",
+  "name": "105 Blackfathom Deeps",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Quests (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "15-30",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 30,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-donjon-quetes--106-razorfen-kraul",
+  "name": "106 Razorfen Kraul",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Quests (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "15-30",
+    "cond": "!classic"
+   },
+   {
+    "v": "30-50",
+    "cond": "classic"
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 26,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-donjon-quetes--107-gnomeregan",
+  "name": "107 Gnomeregan",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Quests (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "15-30",
+    "cond": "!classic"
+   },
+   {
+    "v": "30-50",
+    "cond": "classic"
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 25,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-donjon-quetes--108-excavation-site-wetlands",
+  "name": "108 Excavation Site: Wetlands",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Quests (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "30-50",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 22,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-donjon-quetes--109-city-of-dalaran",
+  "name": "109 City of Dalaran",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Quests (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "30-50",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 31,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-donjon-quetes--110-razorfen-downs",
+  "name": "110 Razorfen Downs",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Quests (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "30-50",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 24,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-donjon-quetes--111-scarlet-monastery",
+  "name": "111 Scarlet Monastery",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Quests (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "30-50",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 21,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-donjon-quetes--112-uldaman",
+  "name": "112 Uldaman",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Quests (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "30-50",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 67,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-donjon-quetes--113-zulfarrak",
+  "name": "113 Zul'Farrak",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Quests (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "30-50",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 42,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-donjon-quetes--114-maraudon",
+  "name": "114 Maraudon",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Quests (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "30-50",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 48,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-donjon-quetes--115-sunken-temple",
+  "name": "115 Sunken Temple",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Quests (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "30-50",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 172,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-donjon-quetes--116-blackrock-depths",
+  "name": "116 Blackrock Depths",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Quests (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "50-60",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 76,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-donjon-quetes--117-lower-blackrock-spire",
+  "name": "117 Lower Blackrock Spire",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Quests (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "50-60",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 29,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-donjon-quetes--118-upper-blackrock-spire",
+  "name": "118 Upper Blackrock Spire",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Quests (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "50-60",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 46,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-donjon-quetes--119-scholomance",
+  "name": "119 Scholomance",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Quests (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "50-60",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 48,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-donjon-quetes--120-stratholme",
+  "name": "120 Stratholme",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Quests (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "50-60",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 83,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-donjon-quetes--121-dire-maul-east",
+  "name": "121 Dire Maul (East)",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Quests (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "50-60",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 18,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-donjon-quetes--122-dire-maul-west",
+  "name": "122 Dire Maul (West)",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Quests (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "50-60",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 14,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-donjon-quetes--123-dire-maul-north",
+  "name": "123 Dire Maul (North)",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Quests (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "50-60",
+    "cond": null
+   }
+  ],
+  "range": null,
+  "next": [],
+  "defaultfor": null,
+  "steps": 11,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a--21-23-ashenvale-stonetalon",
+  "name": "21-23 Ashenvale/Stonetalon",
+  "faction": "Alliance",
+  "cond": "Alliance Hunter",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 20-30",
+    "cond": null
+   }
+  ],
+  "range": [
+   21,
+   23
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--23-24-wetlands-hunter"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 96,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a--23-24-wetlands-hunter",
+  "name": "23-24 Wetlands Hunter",
+  "faction": "Alliance",
+  "cond": "Alliance Hunter",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 20-30",
+    "cond": null
+   }
+  ],
+  "range": [
+   23,
+   24
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--24-27-duskwood-redridge"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 75,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a--21-23-stonetalon-ashenvale",
+  "name": "21-23 Stonetalon/Ashenvale",
+  "faction": "Alliance",
+  "cond": "Alliance !Hunter",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 20-30",
+    "cond": null
+   }
+  ],
+  "range": [
+   21,
+   23
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--23-24-wetlands"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 187,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a--23-24-wetlands",
+  "name": "23-24 Wetlands",
+  "faction": "Alliance",
+  "cond": "Alliance !Hunter",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 20-30",
+    "cond": null
+   }
+  ],
+  "range": [
+   23,
+   24
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--24-27-duskwood-redridge"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 66,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a--24-27-duskwood-redridge",
+  "name": "24-27 Duskwood/Redridge",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 20-30",
+    "cond": null
+   }
+  ],
+  "range": [
+   24,
+   27
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--27-29-wetlands-hillsbrad",
+     "a--29-32-duskwood"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 321,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a--27-29-wetlands-hillsbrad",
+  "name": "27-29 Wetlands/Hillsbrad",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 20-30",
+    "cond": null
+   }
+  ],
+  "range": [
+   27,
+   29
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--29-32-duskwood"
+    ],
+    "cond": "Hunter"
+   },
+   {
+    "ids": [
+     "a--29-30-ashenvale",
+     "a--29-32-duskwood"
+    ],
+    "cond": "!Hunter"
+   }
+  ],
+  "defaultfor": null,
+  "steps": 211,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a--29-30-ashenvale",
+  "name": "29-30 Ashenvale",
+  "faction": "Alliance",
+  "cond": "Alliance !Hunter",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 20-30",
+    "cond": null
+   }
+  ],
+  "range": [
+   29,
+   30
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--29-32-duskwood"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 91,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a--29-32-duskwood",
+  "name": "29-32 Duskwood",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 30-40",
+    "cond": null
+   }
+  ],
+  "range": [
+   29,
+   32
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--32-33-hillsbrad-arathi"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 214,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a--32-33-hillsbrad-arathi",
+  "name": "32-33 Hillsbrad/Arathi",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 30-40",
+    "cond": null
+   }
+  ],
+  "range": [
+   32,
+   33
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--33-34-thousand-needles"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 73,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a--33-34-thousand-needles",
+  "name": "33-34 Thousand Needles",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 30-40",
+    "cond": null
+   }
+  ],
+  "range": [
+   33,
+   34
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--34-35-stranglethorn-vale-i"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 84,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a--34-35-stranglethorn-vale-i",
+  "name": "34-35 Stranglethorn Vale I",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 30-40",
+    "cond": null
+   }
+  ],
+  "range": [
+   34,
+   35
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--35-36-desolace",
+     "a--36-38-stranglethorn-vale-ii"
+    ],
+    "cond": "Hunter"
+   },
+   {
+    "ids": [
+     "a--35-37-desolace",
+     "a--36-38-stranglethorn-vale-ii"
+    ],
+    "cond": "!Hunter"
+   }
+  ],
+  "defaultfor": null,
+  "steps": 115,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a--35-36-desolace",
+  "name": "35-36 Desolace",
+  "faction": "Alliance",
+  "cond": "Alliance Hunter",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 30-40",
+    "cond": null
+   }
+  ],
+  "range": [
+   35,
+   36
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--36-38-stranglethorn-vale-ii"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 115,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a--35-37-desolace",
+  "name": "35-37 Desolace",
+  "faction": "Alliance",
+  "cond": "Alliance !Hunter",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 30-40",
+    "cond": null
+   }
+  ],
+  "range": [
+   35,
+   37
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--36-38-stranglethorn-vale-ii"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 109,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a--36-38-stranglethorn-vale-ii",
+  "name": "36-38 Stranglethorn Vale II",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 30-40",
+    "cond": null
+   }
+  ],
+  "range": [
+   36,
+   38
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--38-39-swamp-of-sorrows"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 120,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a--38-39-swamp-of-sorrows",
+  "name": "38-39 Swamp of Sorrows",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 30-40",
+    "cond": null
+   }
+  ],
+  "range": [
+   38,
+   39
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--39-40-alterac-arathi"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 60,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a--39-40-alterac-arathi",
+  "name": "39-40 Alterac/Arathi",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 30-40",
+    "cond": null
+   }
+  ],
+  "range": [
+   39,
+   40
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--40-40-dustwallow-marsh",
+     "a--40-40-dustwallow-marsh2"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 250,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a--40-40-dustwallow-marsh2",
+  "name": "40-40 Dustwallow Marsh2",
+  "faction": "Alliance",
+  "cond": "Alliance !Hunter",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 40-50",
+    "cond": null
+   }
+  ],
+  "range": [
+   40,
+   40
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--40-41-desolace"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 68,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a--40-41-desolace",
+  "name": "40-41 Desolace",
+  "faction": "Alliance",
+  "cond": "Alliance !Hunter",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 40-50",
+    "cond": null
+   }
+  ],
+  "range": [
+   40,
+   41
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--41-41-badlands"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 54,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a--40-40-dustwallow-marsh",
+  "name": "40-40 Dustwallow Marsh",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 40-50",
+    "cond": null
+   }
+  ],
+  "range": [
+   40,
+   40
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--41-41-badlands"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 84,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a--41-41-badlands",
+  "name": "41-41 Badlands",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 40-50",
+    "cond": null
+   }
+  ],
+  "range": [
+   41,
+   41
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--41-43-stv-swamp-of-sorrows"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 100,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a--41-43-stv-swamp-of-sorrows",
+  "name": "41-43 STV/Swamp of Sorrows",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 40-50",
+    "cond": null
+   }
+  ],
+  "range": [
+   41,
+   43
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--43-44-tanaris"
+    ],
+    "cond": "!Warlock"
+   },
+   {
+    "ids": [
+     "a--43-44-tanaris-dustwallow"
+    ],
+    "cond": "Warlock"
+   }
+  ],
+  "defaultfor": null,
+  "steps": 145,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a--43-44-tanaris",
+  "name": "43-44 Tanaris",
+  "faction": "Alliance",
+  "cond": "Alliance !Warlock",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 40-50",
+    "cond": null
+   }
+  ],
+  "range": [
+   43,
+   44
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--44-48-feralas"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 83,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a--43-44-tanaris-dustwallow",
+  "name": "43-44 Tanaris/Dustwallow",
+  "faction": "Alliance",
+  "cond": "Alliance Warlock",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 40-50",
+    "cond": null
+   }
+  ],
+  "range": [
+   43,
+   44
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--44-48-feralas"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 74,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a--44-48-feralas",
+  "name": "44-48 Feralas",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 40-50",
+    "cond": null
+   }
+  ],
+  "range": [
+   44,
+   48
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--48-49-tanaris-hinterlands"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 118,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a--48-49-tanaris-hinterlands",
+  "name": "48-49 Tanaris/Hinterlands",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 40-50",
+    "cond": null
+   }
+  ],
+  "range": [
+   48,
+   49
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--49-50-tanaris-ungoro"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 56,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a--49-50-tanaris-ungoro",
+  "name": "49-50 Tanaris/Un'Goro",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 40-50",
+    "cond": null
+   }
+  ],
+  "range": [
+   49,
+   50
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--50-50-stranglethorn-vale"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 120,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a--50-50-stranglethorn-vale",
+  "name": "50-50 Stranglethorn Vale",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   50,
+   50
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--50-51-searing-gorge"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 54,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a--50-51-searing-gorge",
+  "name": "50-51 Searing Gorge",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   50,
+   51
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--51-51-blasted-lands"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 68,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a--51-51-blasted-lands",
+  "name": "51-51 Blasted Lands",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   51,
+   51
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--51-52-wpl"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 25,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a--51-52-wpl",
+  "name": "51-52 WPL",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   51,
+   52
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--52-52-felwood"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 75,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a--52-52-felwood",
+  "name": "52-52 Felwood",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   52,
+   52
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--52-53-feralas"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 116,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a--52-53-feralas",
+  "name": "52-53 Feralas",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   52,
+   53
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--53-53-azshara"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 79,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a--53-53-azshara",
+  "name": "53-53 Azshara",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   53,
+   53
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--53-54-ungoro-crater"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 62,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a--53-54-ungoro-crater",
+  "name": "53-54 UnGoro Crater",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   53,
+   54
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--54-55-felwood-winterspring"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 120,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a--54-55-felwood-winterspring",
+  "name": "54-55 Felwood/Winterspring",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   54,
+   55
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--55-56-winterspring"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 118,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a--55-56-winterspring",
+  "name": "55-56 Winterspring",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   55,
+   56
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--56-57-burning-steppes"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 57,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a--56-57-burning-steppes",
+  "name": "56-57 Burning Steppes",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   56,
+   57
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--57-59-western-eastern-plaguelands"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 141,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a--57-59-western-eastern-plaguelands",
+  "name": "57-59 Western/Eastern Plaguelands",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   57,
+   59
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--59-59-winterspring-silithus-part-1"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 178,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a--59-59-winterspring-silithus-part-1",
+  "name": "59-59 Winterspring/Silithus part 1",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   59,
+   59
+  ],
+  "next": [
+   {
+    "ids": [
+     "a--59-60-winterspring-silithus-part-2"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 174,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a--59-60-winterspring-silithus-part-2",
+  "name": "59-60 Winterspring/Silithus part 2",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   59,
+   60
+  ],
+  "next": [],
+  "defaultfor": null,
+  "steps": 135,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-mage--21-22-duskwood-mage-aoe",
+  "name": "21-22 Duskwood Mage AoE",
+  "faction": "Alliance",
+  "cond": "Alliance Mage",
+  "group": [
+   {
+    "v": "RestedXP Alliance Mage",
+    "cond": null
+   }
+  ],
+  "subgroup": [],
+  "range": [
+   21,
+   22
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-mage--22-26-wetlands-mage-aoe"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "None",
+  "steps": 66,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-mage--22-26-wetlands-mage-aoe",
+  "name": "22-26 Wetlands Mage AoE",
+  "faction": "Alliance",
+  "cond": "Alliance Mage",
+  "group": [
+   {
+    "v": "RestedXP Alliance Mage",
+    "cond": null
+   }
+  ],
+  "subgroup": [],
+  "range": [
+   22,
+   26
+  ],
+  "next": [
+   {
+    "ids": [
+     null
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "None",
+  "steps": 76,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-mage--26-31-duskwood-part-2-mage-aoe",
+  "name": "26-31 Duskwood Part 2 Mage AoE",
+  "faction": "Alliance",
+  "cond": "Alliance Mage",
+  "group": [
+   {
+    "v": "RestedXP Alliance Mage",
+    "cond": null
+   }
+  ],
+  "subgroup": [],
+  "range": [
+   26,
+   31
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-mage--31-33-hillsbrad-mage-aoe"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "None",
+  "steps": 100,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-mage--31-33-hillsbrad-mage-aoe",
+  "name": "31-33 Hillsbrad Mage AoE",
+  "faction": "Alliance",
+  "cond": "Alliance Mage",
+  "group": [
+   {
+    "v": "RestedXP Alliance Mage",
+    "cond": null
+   }
+  ],
+  "subgroup": [],
+  "range": [
+   31,
+   33
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-mage--33-60-mage-aoe"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "None",
+  "steps": 81,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-mage--33-60-mage-aoe",
+  "name": "33-60 Mage AoE",
+  "faction": "Alliance",
+  "cond": "Alliance Mage",
+  "group": [
+   {
+    "v": "RestedXP Alliance Mage",
+    "cond": null
+   }
+  ],
+  "subgroup": [],
+  "range": [
+   33,
+   60
+  ],
+  "next": [],
+  "defaultfor": "None",
+  "steps": 201,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-riverglades--38-40-riverglades-i-standalone",
+  "name": "38-40 Riverglades I (Standalone)",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Riverglades (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [],
+  "range": [
+   38,
+   40
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-riverglades--44-46-riverglades-ii-standalone"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 161,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-riverglades--44-46-riverglades-ii-standalone",
+  "name": "44-46 Riverglades II (Standalone)",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Riverglades (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [],
+  "range": [
+   44,
+   46
+  ],
+  "next": [],
+  "defaultfor": null,
+  "steps": 104,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-avec-donjons--21-23-ashenvale-stonetalon",
+  "name": "21-23 Ashenvale/Stonetalon",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 20-30",
+    "cond": null
+   }
+  ],
+  "range": [
+   21,
+   23
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--23-24-wetlands"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 134,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-avec-donjons--23-24-wetlands",
+  "name": "23-24 Wetlands",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 20-30",
+    "cond": null
+   }
+  ],
+  "range": [
+   23,
+   24
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--24-27-duskwood-redridge-stockades"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 90,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-avec-donjons--24-27-duskwood-redridge-stockades",
+  "name": "24-27 Duskwood/Redridge/Stockades",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 20-30",
+    "cond": null
+   }
+  ],
+  "range": [
+   24,
+   27
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--27-29-wetlands-excavation-site"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 291,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-avec-donjons--27-29-wetlands-excavation-site",
+  "name": "27-29 Wetlands/Excavation Site",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 20-30",
+    "cond": null
+   }
+  ],
+  "range": [
+   27,
+   29
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--29-30-ashenvale"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 225,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-avec-donjons--29-30-ashenvale",
+  "name": "29-30 Ashenvale",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 20-30",
+    "cond": null
+   }
+  ],
+  "range": [
+   29,
+   30
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--30-32-duskwood-gnomeregan"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 89,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-avec-donjons--30-32-duskwood-gnomeregan",
+  "name": "30-32 Duskwood/Gnomeregan",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 30-40",
+    "cond": null
+   }
+  ],
+  "range": [
+   30,
+   32
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--32-33-hillsbrad-arathi-dalaran"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 250,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-avec-donjons--32-33-hillsbrad-arathi-dalaran",
+  "name": "32-33 Hillsbrad/Arathi/Dalaran",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 30-40",
+    "cond": null
+   }
+  ],
+  "range": [
+   32,
+   33
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--33-34-thousand-needles"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 85,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-avec-donjons--33-34-thousand-needles",
+  "name": "33-34 Thousand Needles",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 30-40",
+    "cond": null
+   }
+  ],
+  "range": [
+   33,
+   34
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--34-35-stranglethorn-vale-i"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 98,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-avec-donjons--34-35-stranglethorn-vale-i",
+  "name": "34-35 Stranglethorn Vale I",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 30-40",
+    "cond": null
+   }
+  ],
+  "range": [
+   34,
+   35
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--35-36-desolace"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 119,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-avec-donjons--35-36-desolace",
+  "name": "35-36 Desolace",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 30-40",
+    "cond": null
+   }
+  ],
+  "range": [
+   35,
+   36
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--36-38-stranglethorn-vale-ii"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 115,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-avec-donjons--36-38-stranglethorn-vale-ii",
+  "name": "36-38 Stranglethorn Vale II",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 30-40",
+    "cond": null
+   }
+  ],
+  "range": [
+   36,
+   38
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--38-39-swamp-of-sorrows"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 119,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-avec-donjons--38-39-swamp-of-sorrows",
+  "name": "38-39 Swamp of Sorrows",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 30-40",
+    "cond": null
+   }
+  ],
+  "range": [
+   38,
+   39
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--39-40-alterac-arathi"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 102,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-avec-donjons--39-40-alterac-arathi",
+  "name": "39-40 Alterac/Arathi",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 30-40",
+    "cond": null
+   }
+  ],
+  "range": [
+   39,
+   40
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--40-40-dustwallow-marsh-rfd"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 225,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-avec-donjons--40-40-dustwallow-marsh-rfd",
+  "name": "40-40 Dustwallow Marsh/RFD",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 40-50",
+    "cond": null
+   }
+  ],
+  "range": [
+   40,
+   40
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--40-41-desolace"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 70,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-avec-donjons--40-41-desolace",
+  "name": "40-41 Desolace",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 40-50",
+    "cond": null
+   }
+  ],
+  "range": [
+   40,
+   41
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--41-41-badlands"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 57,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-avec-donjons--41-41-badlands",
+  "name": "41-41 Badlands",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 40-50",
+    "cond": null
+   }
+  ],
+  "range": [
+   41,
+   41
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--41-43-stv-swamp-of-sorrows"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 92,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-avec-donjons--41-43-stv-swamp-of-sorrows",
+  "name": "41-43 STV/Swamp of Sorrows",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 40-50",
+    "cond": null
+   }
+  ],
+  "range": [
+   41,
+   43
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--43-44-tanaris-zulfarrak"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 145,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-avec-donjons--43-44-tanaris-zulfarrak",
+  "name": "43-44 Tanaris/Zul'Farrak",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 40-50",
+    "cond": null
+   }
+  ],
+  "range": [
+   43,
+   44
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--44-48-feralas-uldaman"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 88,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-avec-donjons--44-48-feralas-uldaman",
+  "name": "44-48 Feralas/Uldaman",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 40-50",
+    "cond": null
+   }
+  ],
+  "range": [
+   44,
+   48
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--48-49-tanaris-hinterlands"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 152,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-avec-donjons--48-49-tanaris-hinterlands",
+  "name": "48-49 Tanaris/Hinterlands",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 40-50",
+    "cond": null
+   }
+  ],
+  "range": [
+   48,
+   49
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--49-50-tanaris-ungoro"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 57,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-avec-donjons--49-50-tanaris-ungoro",
+  "name": "49-50 Tanaris/Un'Goro",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 40-50",
+    "cond": null
+   }
+  ],
+  "range": [
+   49,
+   50
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--50-50-stranglethorn-vale"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 119,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-avec-donjons--50-50-stranglethorn-vale",
+  "name": "50-50 Stranglethorn Vale",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   50,
+   50
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--50-51-searing-gorge"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 54,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-avec-donjons--50-51-searing-gorge",
+  "name": "50-51 Searing Gorge",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   50,
+   51
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--51-51-blasted-lands"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 68,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-avec-donjons--51-51-blasted-lands",
+  "name": "51-51 Blasted Lands",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   51,
+   51
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--51-52-wpl"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 25,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-avec-donjons--51-52-wpl",
+  "name": "51-52 WPL",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   51,
+   52
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--52-52-felwood"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 71,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-avec-donjons--52-52-felwood",
+  "name": "52-52 Felwood",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   52,
+   52
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--52-53-feralas-maraudon"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 104,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-avec-donjons--52-53-feralas-maraudon",
+  "name": "52-53 Feralas/Maraudon",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   52,
+   53
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--53-53-azshara"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 79,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-avec-donjons--53-53-azshara",
+  "name": "53-53 Azshara",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   53,
+   53
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--53-54-ungoro-crater"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 61,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-avec-donjons--53-54-ungoro-crater",
+  "name": "53-54 UnGoro Crater",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   53,
+   54
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--54-55-felwood-winterspring"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 116,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-avec-donjons--54-55-felwood-winterspring",
+  "name": "54-55 Felwood/Winterspring",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   54,
+   55
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--55-56-winterspring"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 101,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-avec-donjons--55-56-winterspring",
+  "name": "55-56 Winterspring",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   55,
+   56
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--56-57-burning-steppes-blackrock-depths"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 49,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-avec-donjons--56-57-burning-steppes-blackrock-depths",
+  "name": "56-57 Burning Steppes/Blackrock Depths",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   56,
+   57
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--57-59-western-eastern-plaguelands"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 218,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-avec-donjons--57-59-western-eastern-plaguelands",
+  "name": "57-59 Western/Eastern Plaguelands",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   57,
+   59
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--59-59-winterspring-silithus-part-1"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 178,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-avec-donjons--59-59-winterspring-silithus-part-1",
+  "name": "59-59 Winterspring/Silithus part 1",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   59,
+   59
+  ],
+  "next": [
+   {
+    "ids": [
+     "a-avec-donjons--59-60-winterspring-silithus-part-2"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 174,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "a-avec-donjons--59-60-winterspring-silithus-part-2",
+  "name": "59-60 Winterspring/Silithus part 2",
+  "faction": "Alliance",
+  "cond": "Alliance",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (A)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   59,
+   60
+  ],
+  "next": [],
+  "defaultfor": null,
+  "steps": 49,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h--22-24-hillsbrad",
+  "name": "22-24 Hillsbrad",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 22-30",
+    "cond": null
+   }
+  ],
+  "range": [
+   22,
+   24
+  ],
+  "next": [
+   {
+    "ids": [
+     "h--24-26-southern-barrens-stonetalon"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 192,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h--24-26-southern-barrens-stonetalon",
+  "name": "24-26 Southern Barrens/Stonetalon",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 22-30",
+    "cond": null
+   }
+  ],
+  "range": [
+   24,
+   26
+  ],
+  "next": [
+   {
+    "ids": [
+     "h--26-28-ashenvale"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 209,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h--26-28-ashenvale",
+  "name": "26-28 Ashenvale",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 22-30",
+    "cond": null
+   }
+  ],
+  "range": [
+   26,
+   28
+  ],
+  "next": [
+   {
+    "ids": [
+     "h--28-30-thousand-needles"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 128,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h--28-30-thousand-needles",
+  "name": "28-30 Thousand Needles",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 22-30",
+    "cond": null
+   }
+  ],
+  "range": [
+   28,
+   30
+  ],
+  "next": [
+   {
+    "ids": [
+     "h--30-33-hillsbrad-arathi"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 315,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h--30-33-hillsbrad-arathi",
+  "name": "30-33 Hillsbrad/Arathi",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 30-40",
+    "cond": null
+   }
+  ],
+  "range": [
+   30,
+   33
+  ],
+  "next": [
+   {
+    "ids": [
+     "h--33-34-shimmering-flats"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 196,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h--33-34-shimmering-flats",
+  "name": "33-34 Shimmering Flats",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 30-40",
+    "cond": null
+   }
+  ],
+  "range": [
+   33,
+   34
+  ],
+  "next": [
+   {
+    "ids": [
+     "h--34-35-desolace"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 41,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h--34-35-desolace",
+  "name": "34-35 Desolace",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 30-40",
+    "cond": null
+   }
+  ],
+  "range": [
+   34,
+   35
+  ],
+  "next": [
+   {
+    "ids": [
+     "h--35-37-northern-stranglethorn"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 128,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h--35-37-northern-stranglethorn",
+  "name": "35-37 Northern Stranglethorn",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 30-40",
+    "cond": null
+   }
+  ],
+  "range": [
+   35,
+   37
+  ],
+  "next": [
+   {
+    "ids": [
+     "h--37-38-dustwallow-marsh"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 168,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h--37-38-dustwallow-marsh",
+  "name": "37-38 Dustwallow Marsh",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 30-40",
+    "cond": null
+   }
+  ],
+  "range": [
+   37,
+   38
+  ],
+  "next": [
+   {
+    "ids": [
+     "h--38-39-alterac-arathi"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 124,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h--38-39-alterac-arathi",
+  "name": "38-39 Alterac/Arathi",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 30-40",
+    "cond": null
+   }
+  ],
+  "range": [
+   38,
+   39
+  ],
+  "next": [
+   {
+    "ids": [
+     "h--39-40-badlands"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 169,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h--39-40-badlands",
+  "name": "39-40 Badlands",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 30-40",
+    "cond": null
+   }
+  ],
+  "range": [
+   39,
+   40
+  ],
+  "next": [
+   {
+    "ids": [
+     "h--40-41-stranglethorn-vale"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 80,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h--40-41-stranglethorn-vale",
+  "name": "40-41 Stranglethorn Vale",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 40-50",
+    "cond": null
+   }
+  ],
+  "range": [
+   40,
+   41
+  ],
+  "next": [
+   {
+    "ids": [
+     "h--41-400-41-41-swamp-of-sorrows"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 70,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h--41-400-41-41-swamp-of-sorrows",
+  "name": "41-400_41-41 Swamp of Sorrows",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 40-50",
+    "cond": null
+   }
+  ],
+  "range": [
+   41,
+   400
+  ],
+  "next": [
+   {
+    "ids": [
+     "h--41-41-desolace-ii"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 105,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h--41-41-desolace-ii",
+  "name": "41-41 Desolace II",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 40-50",
+    "cond": null
+   }
+  ],
+  "range": [
+   41,
+   41
+  ],
+  "next": [
+   {
+    "ids": [
+     "h--41-43-tanaris-dustwallow"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 33,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h--41-43-tanaris-dustwallow",
+  "name": "41-43 Tanaris/Dustwallow",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 40-50",
+    "cond": null
+   }
+  ],
+  "range": [
+   41,
+   43
+  ],
+  "next": [
+   {
+    "ids": [
+     "h--43-44-feralas"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 134,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h--43-44-feralas",
+  "name": "43-44 Feralas",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 40-50",
+    "cond": null
+   }
+  ],
+  "range": [
+   43,
+   44
+  ],
+  "next": [
+   {
+    "ids": [
+     "h--44-45-southern-stranglethorn"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 125,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h--44-45-southern-stranglethorn",
+  "name": "44-45 Southern Stranglethorn",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 40-50",
+    "cond": null
+   }
+  ],
+  "range": [
+   44,
+   45
+  ],
+  "next": [
+   {
+    "ids": [
+     "h--45-46-swamp-of-sorrows"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 98,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h--45-46-swamp-of-sorrows",
+  "name": "45-46 Swamp of Sorrows",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 40-50",
+    "cond": null
+   }
+  ],
+  "range": [
+   45,
+   46
+  ],
+  "next": [
+   {
+    "ids": [
+     "h--46-48-tanaris"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 45,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h--46-48-tanaris",
+  "name": "46-48 Tanaris",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 40-50",
+    "cond": null
+   }
+  ],
+  "range": [
+   46,
+   48
+  ],
+  "next": [
+   {
+    "ids": [
+     "h--48-49-the-hinterlands"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 200,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h--48-49-the-hinterlands",
+  "name": "48-49 The Hinterlands",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 40-50",
+    "cond": null
+   }
+  ],
+  "range": [
+   48,
+   49
+  ],
+  "next": [
+   {
+    "ids": [
+     "h--49-50-feralas"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 204,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h--49-50-feralas",
+  "name": "49-50 Feralas",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 40-50",
+    "cond": null
+   }
+  ],
+  "range": [
+   49,
+   50
+  ],
+  "next": [
+   {
+    "ids": [
+     "h--50-51-stranglethorn-blasted-lands"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 76,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h--50-51-stranglethorn-blasted-lands",
+  "name": "50-51 Stranglethorn/Blasted Lands",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   50,
+   51
+  ],
+  "next": [
+   {
+    "ids": [
+     "h--51-52-searing-gorge-burning-steppes"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 60,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h--51-52-searing-gorge-burning-steppes",
+  "name": "51-52 Searing Gorge/Burning Steppes",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   51,
+   52
+  ],
+  "next": [
+   {
+    "ids": [
+     "h--52-53-azshara"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 91,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h--52-53-azshara",
+  "name": "52-53 Azshara",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   52,
+   53
+  ],
+  "next": [
+   {
+    "ids": [
+     "h--53-54-felwood"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 97,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h--53-54-felwood",
+  "name": "53-54 Felwood",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   53,
+   54
+  ],
+  "next": [
+   {
+    "ids": [
+     "h--54-55-ungoro-crater"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 79,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h--54-55-ungoro-crater",
+  "name": "54-55 Un'Goro Crater",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   54,
+   55
+  ],
+  "next": [
+   {
+    "ids": [
+     "h--55-56-felwood-winterspring"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 130,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h--55-56-felwood-winterspring",
+  "name": "55-56 Felwood/Winterspring",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   55,
+   56
+  ],
+  "next": [
+   {
+    "ids": [
+     "h--56-58-western-pl-eastern-pl"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 207,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h--56-58-western-pl-eastern-pl",
+  "name": "56-58 Western PL/Eastern PL",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   56,
+   58
+  ],
+  "next": [
+   {
+    "ids": [
+     "h--58-59-winterspring-silithus-i"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 267,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h--58-59-winterspring-silithus-i",
+  "name": "58-59 Winterspring/Silithus I",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   58,
+   59
+  ],
+  "next": [
+   {
+    "ids": [
+     "h--59-60-winterspring-silithus-ii"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 169,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h--59-60-winterspring-silithus-ii",
+  "name": "59-60 Winterspring/Silithus II",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Speedrun Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   59,
+   60
+  ],
+  "next": [],
+  "defaultfor": null,
+  "steps": 25,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-riverglades--40-42-riverglades-i",
+  "name": "40-42 Riverglades I",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Riverglades (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [],
+  "range": [
+   40,
+   42
+  ],
+  "next": [],
+  "defaultfor": null,
+  "steps": 123,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-riverglades--43-44-riverglades-ii",
+  "name": "43-44 Riverglades II",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Riverglades (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [],
+  "range": [
+   43,
+   44
+  ],
+  "next": [],
+  "defaultfor": null,
+  "steps": 75,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-mage-aoe--21-30-silverpine-hillsbrad-aoe",
+  "name": "21-30 Silverpine/Hillsbrad AoE",
+  "faction": "Horde",
+  "cond": "Horde Mage",
+  "group": [
+   {
+    "v": "RestedXP Horde Mage AoE",
+    "cond": null
+   }
+  ],
+  "subgroup": [],
+  "range": [
+   21,
+   30
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-mage-aoe--30-36-arathi-alterac-aoe"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "None",
+  "steps": 105,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-mage-aoe--30-36-arathi-alterac-aoe",
+  "name": "30-36 Arathi/Alterac AoE",
+  "faction": "Horde",
+  "cond": "Horde Mage",
+  "group": [
+   {
+    "v": "RestedXP Horde Mage AoE",
+    "cond": null
+   }
+  ],
+  "subgroup": [],
+  "range": [
+   30,
+   36
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-mage-aoe--36-60-mage-aoe"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": "None",
+  "steps": 61,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-mage-aoe--36-60-mage-aoe",
+  "name": "36-60 Mage AoE",
+  "faction": "Horde",
+  "cond": "Horde Mage",
+  "group": [
+   {
+    "v": "RestedXP Horde Mage AoE",
+    "cond": null
+   }
+  ],
+  "subgroup": [],
+  "range": [
+   36,
+   60
+  ],
+  "next": [],
+  "defaultfor": "None",
+  "steps": 266,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-avec-donjons--22-24-hillsbrad",
+  "name": "22-24 Hillsbrad",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 22-30",
+    "cond": null
+   }
+  ],
+  "range": [
+   22,
+   24
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--24-25-shadowfang-keep"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 149,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-avec-donjons--24-25-shadowfang-keep",
+  "name": "24-25 Shadowfang Keep",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 22-30",
+    "cond": null
+   }
+  ],
+  "range": [
+   24,
+   25
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--25-26-southern-barrens"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 43,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-avec-donjons--25-26-southern-barrens",
+  "name": "25-26 Southern Barrens",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 22-30",
+    "cond": null
+   }
+  ],
+  "range": [
+   25,
+   26
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--26-28-ashenvale"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 139,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-avec-donjons--26-28-ashenvale",
+  "name": "26-28 Ashenvale",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 22-30",
+    "cond": null
+   }
+  ],
+  "range": [
+   26,
+   28
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--28-29-blackfathom-deeps"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 72,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-avec-donjons--28-29-blackfathom-deeps",
+  "name": "28-29 Blackfathom Deeps",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 22-30",
+    "cond": null
+   }
+  ],
+  "range": [
+   28,
+   29
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--29-30-thousand-needles"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 39,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-avec-donjons--29-30-thousand-needles",
+  "name": "29-30 Thousand Needles",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 22-30",
+    "cond": null
+   }
+  ],
+  "range": [
+   29,
+   30
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--30-31-razorfen-kraul"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 219,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-avec-donjons--30-31-razorfen-kraul",
+  "name": "30-31 Razorfen Kraul",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 30-40",
+    "cond": null
+   }
+  ],
+  "range": [
+   30,
+   31
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--31-31-gnomeregan"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 32,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-avec-donjons--31-31-gnomeregan",
+  "name": "31-31 Gnomeregan",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 30-40",
+    "cond": null
+   }
+  ],
+  "range": [
+   31,
+   31
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--31-32-hillsbrad-arathi"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 57,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-avec-donjons--31-32-hillsbrad-arathi",
+  "name": "31-32 Hillsbrad/Arathi",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 30-40",
+    "cond": null
+   }
+  ],
+  "range": [
+   31,
+   32
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--32-33-excavation-site-wetlands"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 140,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-avec-donjons--32-33-excavation-site-wetlands",
+  "name": "32-33 Excavation Site: Wetlands",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 30-40",
+    "cond": null
+   }
+  ],
+  "range": [
+   32,
+   33
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--33-34-city-of-dalaran"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 24,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-avec-donjons--33-34-city-of-dalaran",
+  "name": "33-34 City of Dalaran",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 30-40",
+    "cond": null
+   }
+  ],
+  "range": [
+   33,
+   34
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--34-35-shimmering-flats"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 76,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-avec-donjons--34-35-shimmering-flats",
+  "name": "34-35 Shimmering Flats",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 30-40",
+    "cond": null
+   }
+  ],
+  "range": [
+   34,
+   35
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--35-37-northern-stranglethorn"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 75,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-avec-donjons--35-37-northern-stranglethorn",
+  "name": "35-37 Northern Stranglethorn",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 30-40",
+    "cond": null
+   }
+  ],
+  "range": [
+   35,
+   37
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--37-38-dustwallow-marsh"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 171,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-avec-donjons--37-38-dustwallow-marsh",
+  "name": "37-38 Dustwallow Marsh",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 30-40",
+    "cond": null
+   }
+  ],
+  "range": [
+   37,
+   38
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--38-38-razorfen-downs"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 46,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-avec-donjons--38-38-razorfen-downs",
+  "name": "38-38 Razorfen Downs",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 30-40",
+    "cond": null
+   }
+  ],
+  "range": [
+   38,
+   38
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--38-39-alterac-arathi"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 79,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-avec-donjons--38-39-alterac-arathi",
+  "name": "38-39 Alterac/Arathi",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 30-40",
+    "cond": null
+   }
+  ],
+  "range": [
+   38,
+   39
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--39-40-badlands"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 164,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-avec-donjons--39-40-badlands",
+  "name": "39-40 Badlands",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 30-40",
+    "cond": null
+   }
+  ],
+  "range": [
+   39,
+   40
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--40-41-stranglethorn-vale"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 80,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-avec-donjons--40-41-stranglethorn-vale",
+  "name": "40-41 Stranglethorn Vale",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 40-50",
+    "cond": null
+   }
+  ],
+  "range": [
+   40,
+   41
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--41-400-41-41-swamp-of-sorrows"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 70,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-avec-donjons--41-400-41-41-swamp-of-sorrows",
+  "name": "41-400_41-41 Swamp of Sorrows",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 40-50",
+    "cond": null
+   }
+  ],
+  "range": [
+   41,
+   400
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--41-43-tanaris-dustwallow"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 104,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-avec-donjons--41-43-tanaris-dustwallow",
+  "name": "41-43 Tanaris/Dustwallow",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 40-50",
+    "cond": null
+   }
+  ],
+  "range": [
+   41,
+   43
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--43-44-feralas"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 133,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-avec-donjons--43-44-feralas",
+  "name": "43-44 Feralas",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 40-50",
+    "cond": null
+   }
+  ],
+  "range": [
+   43,
+   44
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--44-45-southern-stranglethorn"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 125,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-avec-donjons--44-45-southern-stranglethorn",
+  "name": "44-45 Southern Stranglethorn",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 40-50",
+    "cond": null
+   }
+  ],
+  "range": [
+   44,
+   45
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--45-46-swamp-of-sorrows"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 98,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-avec-donjons--45-46-swamp-of-sorrows",
+  "name": "45-46 Swamp of Sorrows",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 40-50",
+    "cond": null
+   }
+  ],
+  "range": [
+   45,
+   46
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--46-48-tanaris"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 45,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-avec-donjons--46-48-tanaris",
+  "name": "46-48 Tanaris",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 40-50",
+    "cond": null
+   }
+  ],
+  "range": [
+   46,
+   48
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--48-48-zulfarrak"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 88,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-avec-donjons--48-48-zulfarrak",
+  "name": "48-48 Zul'Farrak",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 40-50",
+    "cond": null
+   }
+  ],
+  "range": [
+   48,
+   48
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--48-49-the-hinterlands"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 111,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-avec-donjons--48-49-the-hinterlands",
+  "name": "48-49 The Hinterlands",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 40-50",
+    "cond": null
+   }
+  ],
+  "range": [
+   48,
+   49
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--49-50-maraudon"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 158,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-avec-donjons--49-50-maraudon",
+  "name": "49-50 Maraudon",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 40-50",
+    "cond": null
+   }
+  ],
+  "range": [
+   49,
+   50
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--50-50-feralas"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 47,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-avec-donjons--50-50-feralas",
+  "name": "50-50 Feralas",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 40-50",
+    "cond": null
+   }
+  ],
+  "range": [
+   50,
+   50
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--50-51-stranglethorn-blasted-lands"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 76,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-avec-donjons--50-51-stranglethorn-blasted-lands",
+  "name": "50-51 Stranglethorn/Blasted Lands",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   50,
+   51
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--51-52-searing-gorge-burning-steppes"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 60,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-avec-donjons--51-52-searing-gorge-burning-steppes",
+  "name": "51-52 Searing Gorge/Burning Steppes",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   51,
+   52
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--52-53-azshara"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 91,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-avec-donjons--52-53-azshara",
+  "name": "52-53 Azshara",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   52,
+   53
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--53-54-felwood"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 97,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-avec-donjons--53-54-felwood",
+  "name": "53-54 Felwood",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   53,
+   54
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--54-55-ungoro-crater"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 79,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-avec-donjons--54-55-ungoro-crater",
+  "name": "54-55 Un'Goro Crater",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   54,
+   55
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--55-56-felwood-winterspring"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 130,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-avec-donjons--55-56-felwood-winterspring",
+  "name": "55-56 Felwood/Winterspring",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   55,
+   56
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--56-57-blackrock-depths"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 202,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-avec-donjons--56-57-blackrock-depths",
+  "name": "56-57 Blackrock Depths",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   56,
+   57
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--57-59-western-pl-eastern-pl"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 79,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-avec-donjons--57-59-western-pl-eastern-pl",
+  "name": "57-59 Western PL/Eastern PL",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   57,
+   59
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--59-59-winterspring-silithus-i"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 198,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-avec-donjons--59-59-winterspring-silithus-i",
+  "name": "59-59 Winterspring/Silithus I",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   59,
+   59
+  ],
+  "next": [
+   {
+    "ids": [
+     "h-avec-donjons--59-60-winterspring-silithus-ii"
+    ],
+    "cond": null
+   }
+  ],
+  "defaultfor": null,
+  "steps": 168,
+  "file": "forever/RestedXP-Skyborne.lua"
+ },
+ {
+  "id": "h-avec-donjons--59-60-winterspring-silithus-ii",
+  "name": "59-60 Winterspring/Silithus II",
+  "faction": "Horde",
+  "cond": "Horde",
+  "group": [
+   {
+    "v": "RestedXP Forever Dungeon Guide (H)",
+    "cond": null
+   }
+  ],
+  "subgroup": [
+   {
+    "v": "Dungeon Guide 50-60",
+    "cond": null
+   }
+  ],
+  "range": [
+   59,
+   60
+  ],
+  "next": [],
+  "defaultfor": null,
+  "steps": 25,
+  "file": "forever/RestedXP-Skyborne.lua"
+ }
+]

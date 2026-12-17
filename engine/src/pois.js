@@ -138,7 +138,7 @@ function index() {
 }
 
 // Objets sans nom français dans la base : nom générique en français
-const FR_OBJ = [[/^Mailbox$/, "Boîte aux lettres"], [/Anvil$/, "Enclume"], [/Forge$/, "Forge"], [/Meeting Stone/, "Pierre de rencontre"], [/Cooking/i, "Feu de cuisine"],
+export const FR_OBJ = [[/^Mailbox$/, "Boîte aux lettres"], [/Anvil$/, "Enclume"], [/Forge$/, "Forge"], [/Meeting Stone/, "Pierre de rencontre"], [/Cooking/i, "Feu de cuisine"],
   [/Campfire/i, "Feu de camp"], [/Bonfire/i, "Feu de joie"], [/Brazier/i, "Brasero"]];
 function frObject(o, cat) {
   if (o.name && o.name !== o.name_en) return o.name;

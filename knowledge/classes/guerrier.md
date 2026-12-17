@@ -140,6 +140,8 @@ Arbres lus dans l'addon **[A]** (24/11), valeurs recoupées avec Metabot, cwf (1
 | 6 | Flurry | Rafale [FR-Kami] | 3 | +30 % de vitesse d'attaque pour 3 swings après un critique (10/20/30, cwf). Ne requiert plus Death Wish. Depuis le 16/11, Heroic Strike et Cleave ne consomment plus ses charges | 3 rangs (5 dans Classic) |
 | 7 | Bloodthirst | **Sanguinaire** [FR-client] | 1 | Requiert Death Wish. **[≠]** 45 % de la PA +30 (Metabot, cwf : « relevé de 35 % le 2/10 ») contre 35 % (addon, Kami bêta) | modifié |
 
+> ⚠ Hotfix du 16/12 : correction d'un bug : le talent Enrage (Fureur) ne donnait pas le bon bonus de dégâts après un coup critique subi.
+
 ### Protection
 | Rang. | Talent EN | FR | Pts | Effet au rang max | Statut |
 |---|---|---|---|---|---|
@@ -194,6 +196,7 @@ Arbres lus dans l'addon **[A]** (24/11), valeurs recoupées avec Metabot, cwf (1
   - Le plus faible n'écrase le plus fort que s'il reste moins de 3 s au plus fort.
 - Protection : **Iron Will** passe à 3 points (5/10/15 %).
 - **Statut** : non confirmé « live » (aucun post Blizzard du 15/12 trouvé). En Europe, prévu le **16/12**. Vérifier l'infobulle en jeu.
+> ⚠ Hotfix du 16/12 : Blizzard corrige Enrage, qui ne donnait pas le bon bonus de dégâts après un coup critique subi.
 
 ## 4. Leveling 1-60
 

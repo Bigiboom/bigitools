@@ -1,5 +1,18 @@
 # Journal des changements
 
+## 0.13.0 (17 décembre 2026)
+
+- Nouvel onglet Guide : tous les guides de RestedXP (282) et de Polestar (294), Horde et Alliance, en français. Le suivi avance d'après l'état réel de ton perso (journal, sacs, argent, métiers, réputations). Gros boutons pour monter en niveau, les métiers, le farm AoE, les quêtes de classe, les réputations, les quêtes de donjon, les montures, l'exploration et les événements.
+- Monter en niveau propose le guide fait pour ton niveau et dit pourquoi, puis les zones de ton niveau, une carte par zone avec ses versions (RestedXP, Polestar, avec donjons). Tu peux chercher une zone, un niveau ou une source ; « Voir les autres guides » range le reste par tranche de 10 niveaux.
+- Métiers montre d'abord les tiens (rang, plafond atteint, guide seul ou en duo avec un métier que tu as déjà). Pour la récolte, des boucles de nœuds sur la carte ; pour l'artisanat, les composants, leur prix et ce qu'il te manque.
+- Farm AoE pour le mage et le paladin, avec les spots et le rythme.
+- À gauche, la bulle de l'étape dit quoi faire, où, pourquoi, par quel chemin, et pourquoi l'étape d'avant est validée. À droite, un assistant qui sait où tu en es explique une étape ou réajuste le guide (passer, revenir, changer de guide). Chaque guide garde sa conversation.
+- En plein écran, un péon (un paysan côté Alliance) annonce l'objectif en gros dans un bandeau, l'assistant passe à droite et la carte cadre tout le trajet.
+- Les trajets suivent les routes, passent par les portes et les ponts, et prennent vols, bateaux et zeppelins. Dans une grotte, le chemin part de son entrée et suit les couloirs de sa carte.
+- Base de quêtes maison de 4 283 quêtes (donneurs, objectifs, XP, enchaînements). Quand le jeu n'a pas le nom ou l'objectif en français, BigiTools le reprend de Wowhead.
+- Le code de pluriel du jeu (« |4personnage tué:personnages tués; ») n'apparaît plus dans les objectifs.
+- Sources et licences des guides : RestedXP (CC BY-NC-SA 4.0), Polestar (GPL-3), XP des quêtes d'Efficient Games (CC BY 4.0). Le détail est dans `engine/data/guides/README.md`.
+
 ## 0.12.10 (17 décembre 2026)
 
 - Carte fluide : ton point et ceux de ton groupe glissent en douceur entre deux positions reçues (60 images par seconde), au lieu de sauter. En mode suivi, la carte glisse avec toi. Un saut (pierre de foyer, autre zone) reste immédiat.

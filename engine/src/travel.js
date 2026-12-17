@@ -107,7 +107,7 @@ export function route(charKey, from, to) {
   while (edges.length < nodes.length) edges.push([]);
   // pierre de foyer : vers l'auberge du lieu de rappel (recharge d'une heure : on ne sait pas si elle est prête)
   const inn = bindInn(d.bind, horde);
-  if (inn) {
+  if (inn && !(inn.cont === from.cont && dist(inn, from) < 600)) { // déjà à côté de l'auberge : la pierre ne fait rien gagner
     const i = add({ ...inn, name: `Auberge (${d.bind})`, kind: "inn" });
     edges.push([]);
     link(start, i, 30, "foyer");

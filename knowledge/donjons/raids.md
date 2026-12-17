@@ -184,6 +184,7 @@ Noms FR : client FR pour Froidhurle, Tisseffroi, Griffe-nouée, Améthrax, Sanct
 - Stratégie : 2 tanks, boss dans un coin, échange de tank sur Bitter Cold (~10 cumuls selon umbralmarket **[1S]**). Tout le monde écarté de 5 m. Pendant le Squall, courir et être à plus de 20 m à la fin. Trop de mêlée = difficile. **[V2]**
 - Hotfix 10/12 : PV −20 %, Blizzard −10 %, Stalagmite Upheaval ne touche plus 2 fois. **[V2]**
 > ⚠ Hotfix du 15/12 : Stalagmite Upheaval encore réduit : dégâts monocible −10 %, dégâts de zone −10 %.
+> ⚠ Hotfix du 16/12 : PV −14 %, mêlée −10 % ; Stalagmite Upheaval monocible et zone −10 % ; Blizzard −20 %.
 - Butin : Corrupted Chillhowl Shard (fragment), Crystalstring Hornbow (arc), Deepscar Knucklebreaker (masse 1M), **Eskhandar's Pelt** (cape), Crown of the Hollow Queen (tête tissu), Winterhide Cinch, Auroral Epaulets (cuir), Snowrunners (pieds maille, effet doublé dans la neige **[1S]**), Legguards of Bitter Cold (maille), Chillhowl's Dominion (mains plaque), Deepwell Armguards (poignets plaque). **[V2]**
 
 #### Boss 2 : Elder Tangleclaw (FR : Ancien Griffe-nouée)
@@ -200,6 +201,7 @@ Noms FR : client FR pour Froidhurle, Tisseffroi, Griffe-nouée, Améthrax, Sanct
 - 1 tank (+1 pour les adds), 2 soigneurs. Les totems sont immunisés aux debuffs : prêtre ombre et démo affliction en souffrent. **[1S]**
 - Hotfix 10/12 : les 4 totems −20 % PV, boss −20 % PV, Crushing Waters −20 % PV. **[V2]**
 > ⚠ Hotfix du 15/12 : Flame Nova −9 % de dégâts. Correction d'un reset involontaire du boss pendant le combat.
+> ⚠ Hotfix du 16/12 : totems PV −20 % ; Crushing Waters PV −20 %, dégâts −25 % ; boss PV −10 %, mêlée −20 % ; Chain Lightning −20 % ; mêlée des Raging Rumblers −20 %.
 - Butin : Corrupted Tangleclaw Shard, Blackmaw Chopper (hache 2M), **The Tangleclaw** (arme de pugilat main droite), Totem of Elders, Omenfur Pelt (cape), Hands of the Ancestors, Greatbear Legguards (cuir), Warbelt of the Wildlord, Skyhowl Spaulder (maille), Earthshaker Sabatons, Crown of the Blackmaw (plaque). **[V2]**
 
 #### Boss 3 : Khalith the Dreadspinner (FR : Khalith la Tisseffroi) + Broodweaver Arrax
@@ -214,6 +216,7 @@ Noms FR : client FR pour Froidhurle, Tisseffroi, Griffe-nouée, Améthrax, Sanct
 - Santé : quand l'un meurt, l'autre enrage et lance un compte à rebours (WT) / PV partagés (umbralmarket). **[≠]**
 - Hotfix 10/12 : Arrax −10 % PV, Khalith −10 % PV, Ruinous Blight impact −10 % (DoT inchangé). **[V2]**
 > ⚠ Hotfix du 15/12 : Ruinous Blight : dégâts initiaux encore −10 % et dégâts périodiques (DoT) −15 % (le DoT n'est donc plus inchangé). Correction : Coiled Gallows se comportait mal si le joueur sortait de Paralyzing Venom puis s'éloignait très loin de Khalith avant l'incantation.
+> ⚠ Hotfix du 16/12 : Khalith PV −10 %, déplacement ralenti ; Arrax PV −10 %, mêlée −30 % ; Ruinous Blight initial −15 %, périodique −25 % ; Dreadful Pierce −30 %.
 - Butin : Corrupted Dreadspinner Shard, Gallowsbough (bâton), Dreadspun Legwraps, Webwoven Sash (tissu), Twin Fang Mantle, Scarletfang Vest, **Mask of the Dreadmother** (cuir), Gravesilk Mantle (maille), Venomclasp Gauntlets, Broodweaver's Sabatons (plaque), **The Hanging Thread** (bijou). **[V2]**
 
 #### Boss 4 : Well of Sorrow (FR : Puits du chagrin)
@@ -229,6 +232,7 @@ Noms FR : client FR pour Froidhurle, Tisseffroi, Griffe-nouée, Améthrax, Sanct
 - Stratégie : 1 tank (pas d'échange), 2 soigneurs. Les DPS et soigneurs **prennent** le buff pour battre l'enrage, puis l'enlèvent dans une flaque avant qu'il tue. Rester écartés. Résistance Givre utile. **[1S]** (WT)
 - Hotfix 10/12 : PV −20 %, Power Overwhelming −20 % par cumul, Corrupted Tears −20 % PV. 14/12 : correction (impossible de lancer des sorts avec Power Overwhelming + Clearcasting) ; correction d'un bug qui permettait de sortir Power Overwhelming du raid. **[V2]**
 > ⚠ Hotfix du 15/12 : Power Overwhelming : dégâts périodiques encore −10 %.
+> ⚠ Hotfix du 16/12 : enrage repoussé de 60 s (5 min au lieu de 4) ; Corrupted Tears PV −10 % ; Merciless Flood −25 % ; Power Overwhelming −25 %.
 - Butin : Corrupted Sorrowful Shard, **Hexcalibur** (épée 2M), Sorrow's Reflection (baguette), Purified Loop (anneau), Riptide Pendant (cou), Manaflow Bracers, Leggings of Overwhelming Power (tissu), Moonmist Mask, Stillwater Striders (cuir, effet doublé dans l'eau **[1S]**), Breastplate of the Drowned Moon (maille), Undertow Legplates (plaque). **[V2]**
 
 #### Boss 5 : Amethrax (FR : Améthrax)
@@ -242,14 +246,18 @@ Noms FR : client FR pour Froidhurle, Tisseffroi, Griffe-nouée, Améthrax, Sanct
   - Les petits cristaux restent : la salle rétrécit.
 - Stratégie : 2 tanks (un devant, un derrière), dos au mur, échanger après la chute des Jagged Wounds, jamais 2 tanks dans le cône ; déplacer boss et raid loin de chaque Unstable Amethyst ; vider la salle avant le pull ; tuer vite. **[V2]**
 - Hotfix 10/12 : Geode Pulse −10 %. **[V2]**
+> ⚠ Hotfix du 16/12 : PV −20 %, mêlée −20 % ; Jagged Wounds 15 s (20 avant) ; Unstable Amethyst périodique −25 % ; Crystal Breaker −20 % ; Geode Pulse −25 %.
 - Butin : Corrupted Amethrax Shard, **Strataspike** (arme d'hast), **Crystalline Rampart** (bouclier), Ring of Violet Diamonds, Garb of Endless Gleam (tissu), Cabochon-Stitched Leggings (cuir), Pulsewalker Boots, Gemcutter's Grips, Crystalheart Skullcap, Vambraces of Echoing Stone (maille), Talusguard Legplates (plaque). **[V2]**
 
 #### Boss 6 à 8 (Prison de Vord'anaar, fermés par la Broche) : pas encore tués
 Aucun kill mondial au 14/12. Infos tirées des fichiers du jeu, **non vérifiées en combat**. **[1S]** (umbralmarket)
 - **Del'lynar Songwood** (FR : Del'lynar Chantebois) : runes arcaniques, orbe, images intouchables, **Time Stop**. Sorts : Runic Tempest, Arcane Orb, Inexorable Advance, Overflowing Mana, Time Stop, Open Portal.
 > ⚠ Hotfix du 15/12 : correction d'un bug qui l'empêchait de terminer son combat comme prévu.
+> ⚠ Hotfix du 16/12 : Runic Tempest −33 %, pulse 1,5 s plus tard ; impact d'Arcane Orb −33 % ; plus de délai avant Inexorable Advance ; PV −20 %, mêlée −20 %.
 - **Ravus and Darlissa** (FR : Ravus et Darlissa) : PV partagés, charment des joueurs, enragent à 7 « dévots ». Sorts : Eternal Bondage, Primal Attraction, Subjects, Love Crazed.
+> ⚠ Hotfix du 16/12 : PV des deux −40 %, mêlée −40 % ; Ravish −35 % ; Passion Nova −20 % ; Out With a Bang −30 % ; bonus de PV des joueurs charmés −25 %.
 - **Sonya Darkhallow** (FR : Sonya Sanctombre) : probablement le dernier boss (« The Fallen Warden »). Sorts : Fan of Knives, Enveloping Shadows, Shadowstep, Shadow Pool, Shadow Wave, Shadow Barrage.
+> ⚠ Hotfix du 16/12 : Sonya PV −20 %, mêlée −15 % ; Avatar of Vengeance PV −20 %, mêlée −25 % ; Fan of Knives recharge +5 s, initial −20 %, périodique −25 %, rayon réduit ; Deepening Shadows −50 %.
 - **Umbrinoth** : 9e rencontre dans les fichiers (créature 259913), liée à la quête « The Darkened Glaive ». Non comptée par Blizzard. **[1S]**
 
 ### 4.6 Butin du trash et objets notables
@@ -261,6 +269,7 @@ Aucun kill mondial au 14/12. Infos tirées des fichiers du jeu, **non vérifiée
 - Tous les ennemis : dégâts de mêlée **−25 %**.
 - Deepfrost Webspinner : Poison Spray −12 %. Deepfrost Matriarch : Poison Charge tick moins souvent. Deepscar Wendigo : Frost Breath −10 %. Deepscar Brute : War Stomp −30 %, Cleave −40 % et 3 cibles (au lieu de 5), Execute −30 %. Deepscar Hunter : Rend Flesh −10 %.
 > ⚠ Hotfix du 15/12 : tous les ennemis hors boss ont −15 % de PV. Deathvenom Crawler : portée minimale de Poison Charge portée à 8 m.
+> ⚠ Hotfix du 16/12 : ennemis hors boss PV −15 %, mêlée −10 %. Crystal Revenants insensibles au contrôle, impacts de sorts bien plus petits ; Fire Nova des Blackmaw Totemics −45 % ; Legashi Satyrs asservis : moins de dégâts ; Hungering Felhounds : plus d'asservissement (Subjugate) ni de peur.
 
 ## 5. Hyjal Summit (Sommet d'Hyjal) : raid à 20
 
@@ -315,6 +324,7 @@ Noms FR : journal ForeverDungeonJournal **[1S]** sauf mention.
 - 2 tanks (boss + tréants), 4-5 soigneurs, dissipation magie, AoE, résistance Nature. **[1S]**
 - Hotfix 10/12 : PV −20 %, Tréants −20 % PV, aura Thorns −15 %. **[V2]**
 > ⚠ Hotfix du 15/12 : dégâts de Thorns Aura encore −15 %.
+> ⚠ Hotfix du 16/12 : mêlée −30 % ; Thorns Aura −40 % ; Heaven's Wrath −25 % ; Wild Slash −25 % ; mêlée des Tréants −20 %.
 - Butin : Bandalar's Grasp, **Eskhandar's Left Claw**, Dreampiercer (arme d'hast), **Seed of Eternity** (bijou), Votive Ring, Drape of the Black Thorn, Moonwoven Leggings, etc. **[1S]**
 
 #### Old Gloomlurker (FR : Vieux Sombrerôdeur) : Undergrove
@@ -325,6 +335,7 @@ Noms FR : journal ForeverDungeonJournal **[1S]** sauf mention.
 - **Mournful Blow** (tank, ~35 s) et **Gruesome Wail** (raid, 16-36 s) ; projection du tank. **[V2]**
 - 2 tanks, 5 soigneurs. **[1S]**
 - Hotfix 10/12 : Horrors −25 % PV, Gruesome Wail −10 %. **[V2]**
+> ⚠ Hotfix du 16/12 : mêlée −30 % ; Gruesome Wail −25 % ; Mournful Blow −40 % ; Horrors PV −30 % ; Writhing Agony toutes les 3 s (2 avant).
 
 #### Gharalis the Abyssal (FR : Gharalis l'Abyssal) : Undergrove
 - Mort-vivant. ID 250075. Possédé par la banshee Kathris. **[V2]**
@@ -333,6 +344,7 @@ Noms FR : journal ForeverDungeonJournal **[1S]** sauf mention.
 - À 0 % : Kathris sort ; la descendre à ~60 % → **Unstable Possession** : Gharalis revient plein PV, +5 % dégâts infligés, **+20 % dégâts subis** : garder les CD pour ce moment. À 0 % de nouveau, Kathris à ~40 % lance **Piercing Wail** (étourdit le raid) et s'enfuit : fin du combat. **[V2]**
 - Hotfix 10/12 : Boiling Scream −10 % (impact), −20 % (DoT). **[V2]**
 > ⚠ Hotfix du 15/12 : Boiling Scream : dégâts périodiques encore −20 %.
+> ⚠ Hotfix du 16/12 : mêlée −30 % ; Boiling Scream initial −30 %, périodique −30 % ; Reeking Miasma toutes les 2 s (1,5 avant) ; Vicious Bite initial −40 %, périodique −50 % ; dégâts de Kathris dans ce combat −25 %.
 - Butin : Abysswalker Greathammer, Halberd of Regret, Totem of The Undergrove, Gharalis' Nightmare (cou)… **[1S]**
 
 #### Kathris the Haunted (FR : Kathris la Hantée) : Undergrove
@@ -341,6 +353,7 @@ Noms FR : journal ForeverDungeonJournal **[1S]** sauf mention.
 - **Shrouding Bolt** (tank, +100 % par cumul), **Aura of Fear**, **Shriek** (silence 6 s, à interrompre), **Haunt** (canalisation d'ombre). **[1S]**
 - 1 tank, 4 soigneurs ; ralentissements/étourdissements obligatoires sur les âmes ; Tremor Totem et Fear Ward ; résistance Ombre. **[1S]**
 > ⚠ Hotfix du 15/12 : santé des Fragmented Soul −20 %.
+> ⚠ Hotfix du 16/12 : PV −20 % ; Haunt recharge +15 s ; Tortured Mind −30 %, 5 cibles (7 avant) ; Shriek recharge +5 s ; Shrouding Bolt recharge +5 s, durée 15 s (25 avant) ; Fragmented Soul PV −80 %.
 - **Jeton T1 épaules** (Corrupted Pauldrons of the Warden/Sentinel/Harbinger). **[V2]**
 - Butin aussi : Soulrip Staff, Whisperchain Amulet, Shackles of Lost Sisters… **[1S]**
 
@@ -351,6 +364,7 @@ Noms FR : journal ForeverDungeonJournal **[1S]** sauf mention.
 - 2 tanks, 5 soigneurs, guérisons de maladie, résistance Nature. **[1S]**
 - Hotfix 10/12 : PV −20 %, Mycosis −20 %. **[V2]**
 > ⚠ Hotfix du 15/12 : Mycosis : dégâts périodiques encore −33 %.
+> ⚠ Hotfix du 16/12 : PV −35 %, mêlée −30 % ; Mycosis −40 % ; champignons explosifs 2 fois moins fréquents ; Spore Explosion −60 %, 3 s de recharge sur ses dégâts (plus de cumul).
 - Butin : Bulwark of Lost Seasons (bouclier), **Wyr'raendor, the Rotcleaver** (hache 2M), Seed of Unreason (cou)… **[1S]**
 
 #### Time-Lost Battalion (FR : Bataillon perdu dans le temps) : Verdant Labyrinth
@@ -361,6 +375,7 @@ Noms FR : journal ForeverDungeonJournal **[1S]** sauf mention.
 - Adds par 3 : Archer, Druid of the Claw, Dryad (Poison Spear), Huntress, Treant Sapling : regrouper et cleave. **[1S]**
 - 2 tanks, 4-5 soigneurs, dissipations magie/malédiction/poison. **[1S]**
 - Hotfix 10/12 : Chaotic Attack −10 %, Phasic Rend −10 %. **[V2]**
+> ⚠ Hotfix du 16/12 : les 3 boss PV −40 %, mêlée −20 % ; Prismatic Aegis absorption −40 %, dégâts −15 % ; Chaotic Attack −25 %, rayon d'éclaboussure −20 % ; Fel Kindling 5 cibles (6 avant) ; Phasic Rend −25 % ; Boulder Toss −60 % ; Druid of the Claw mêlée −50 %, PV −20 %.
 - Butin : Rumination (épée), Wraithfang Knives (armes de jet), Astral Veil, Astraea's Promise (anneau)… **[1S]**
 
 #### Sylvestris Dusksong (FR : Sylvestris Chandelaube) : Verdant Labyrinth
@@ -368,6 +383,7 @@ Noms FR : journal ForeverDungeonJournal **[1S]** sauf mention.
 - Phases : Stormwraith en vol au début ; ~75-80 % il atterrit ; ~60 % Sylvestris le monte. **[1S]**
 - Sylvestris : Charged Shot (projette le tank → échange), Rupture, Ricochet, **Rain of Arrows** (zone au sol). Stormwraith : Lightning Aura (s'écarter), **Ruination** (malédiction d'ombre, à décurser), **Storm Leap** (charge, ralentit à 10 m). **[V2]**
 - 2 tanks, 4-5 soigneurs, au moins un décurseur, résistance Nature. Rester écartés. **[1S]**
+> ⚠ Hotfix du 16/12 : Sylvestris et Stormwraith PV −30 % ; Ricochet −40 % ; Shoot −40 % ; Storm Leap −30 % ; Ruination 15 s (10 avant), 5 cibles (8 avant), relancée toutes les 30-35 s.
 - Butin : **Eskhandar's Right Claw**, Stormwraith's Talon, Featherstorm Longbow, Libram of the Wild Sky… **[1S]**
 
 #### Anara Chillwind (FR : Anara Noroît) : Southern Peaks
@@ -377,6 +393,7 @@ Noms FR : journal ForeverDungeonJournal **[1S]** sauf mention.
 - 2 tanks, 5 soigneurs, dissipations, résistance Ombre. Rôle des soigneurs le plus dur. **[1S]**
 - Hotfix 10/12 : PV −20 %, Lunar Cascade −20 %, Starfall impact +0,5 s et marqueur au sol, Singularity DoT −20 %. Hotfix 11/12 : Singularity et Starfall −35 % et **résistibles** ; Starfall 1er CD +2 s ; Lunar Mark CD +7 s, 5 cibles, −4 % ; Lunar Fire CD −2 s ; Lunar Venting −35 %. **[V2]**
 > ⚠ Hotfix du 15/12 : Lunar Mark touche maintenant 4 cibles (et non 5), dégâts de Lunar Mark −10 %, dégâts de Lunar Bombardment −15 %.
+> ⚠ Hotfix du 16/12 : mêlée −15 %, PV −10 % ; Lunar Mark 3 cibles ; Lunar Fire −13 % ; Lunar Venting −25 % ; Lunar et Umbral Expulsion −20 %, rayon réduit (« by 10 yards (was 20 yards) », ambigu) ; Starfall −30 % ; Lunar Bombardment −25 % ; Umbral Mark −30 % ; Singularity toutes les 1 s (0,5 avant).
 - Butin : **Prism of Duality** (bijou), **Ring of Last Light**, Oath of Elune, Eventide Blade… **[1S]**
 
 #### Elder Minderel (FR : Ancien Minderel) : Southern Peaks
@@ -385,6 +402,7 @@ Noms FR : journal ForeverDungeonJournal **[1S]** sauf mention.
 - Phase 2 : Ala'ro passe de votre côté (étourdit) ; boss : **Faerie Fire** (armure du tank → échange), **Moonfire** (DoT arcane de raid), **Prismatic Affliction** (DoT dissipables variés), **Cyclone** (tornade devant lui). **[1S]**
 - Au moins 2 tanks, 5 soigneurs, dissipations variées. Combat long : gérer le mana. **[1S]**
 - Hotfix 10/12 : Ala'ro et Minderel −10 % PV, Moonfire −10 % (direct et DoT). **[V2]**
+> ⚠ Hotfix du 16/12 : Ala'ro et Minderel PV −20 %, mêlée de Minderel −12 % ; créatures bloquées téléportées sur le joueur ; Prismatic Afflictions recharge +15 s ; Moonfire DoT −35 %, direct −20 % ; Enfeeble −35 % ; Wither et Bloom 4 cibles (5 avant) ; Cyclones recharge +20 s ; Huntress Glaives moins fortes, 2 cibles (4 avant) ; Sylandris et Aelandra mêlée et PV −20 % ; Lucent Beam DoT −40 %, direct +15 %, recharge +15 s ; Blackthorne Sentinel dégâts −40 % ; Druid of the Claw PV −40 %.
 
 #### Tracker Stillwind (FR : Pisteur Mortebrise) : Southern Peaks
 - ID 250074. Plateau avec un étang gelé. Alterne moitié **feu** / moitié **givre** toutes les 46 s ; **enrage à 15 %**, berserk vers 4:30. **[1S]** (talentsforever, logs)
@@ -392,18 +410,21 @@ Noms FR : journal ForeverDungeonJournal **[1S]** sauf mention.
 - 3e boss le plus dur sur 13 ; ~86 % de pulls ratés (11-14/12). **[1S]**
 - **Jeton T1 bottes** (Corrupted Boots). **Tome of Tranquilizing Shot** (chasseur). **[V2]**
 - Butin aussi : **Yjn'raathma, Sword of the Still Wind**, Cloak of the Unerring, Crown of Vigilance… **[1S]**
+> ⚠ Hotfix du 16/12 : mêlée −15 %, PV −30 % ; plus de Thrash ni de Biting Chill ; Serrated Barb recharge +15 s, « initial cast » +5 s, initial −25 %, périodique −30 %, 5 cibles (6 avant) ; Multi-Shot −30 %.
 
 #### Council of Thorns (FR : Conseil des Épines) : Rootspire
 - 4 druides, PV partagés (~2,5 M) : **Elder Sendariel** (Hurricane), **Lady Starsong** (Starsurge, Moonfire), **Baelin Ashleaf** (boucle chat/ours, Maul ~10 k), **Mave Whisperwind** (**Tranquility** : à interrompre). **[V2]** pour les noms (journal + talentsforever) ; **[1S]** pour le reste.
 - **Mass Insect Swarm** (poison sur 10, à guérir), **Barkskin** (−75 % : changer de cible), cri de Baelin (+10 % dégâts cumulable). Tréants gelés sur la plate-forme ouest, jamais tués. Aura de Sendariel : −15 % soins à 20 m. Mécaniques Emerald / Astral / Arcane Weakness (DBM, non détaillées). **[1S]**
 - **4 tanks** (un par druide), interrupteurs sur Mave. Ex aequo boss le plus dur (~91 % de pulls ratés). **[1S]**
 - Qui porte le Maul : Baelin (talentsforever) / Sendariel (umbralmarket). **[≠]**
+> ⚠ Hotfix du 16/12 : boss PV −15 %, Tréants PV −50 % ; Force of Nature recharge +10 s ; Hurricane recharge +15 s, dégâts −40 %, toutes les 3 s, ralentissement −50 % ; Dire Cat Form : dégâts infligés −50 % ; Rake toutes les 3 s ; Maul −25 % ; Starsurge −25 % ; sorts de Lady Starsong (Astral Influence, Starsurge, Arcane Wrath) non évitables par la ligne de vue ; Mass Insect Swarm −20 %, 5 cibles (10 avant) ; cri Empowering Roar +5 % (10 avant).
 
 #### Nythus the Dreambound (FR : Nythus le Ligerêve) : Rootspire
 - Dragon. ID 250078. Immobile. **[V2]**
 - **Rootbound Agony** (Nature continu, 59 % des dégâts), **Crushing Brambles** (5 joueurs piégés, ronce ~25 k PV ; **Crushing Embrace** 20 s = mort si la ronce n'est pas cassée/étourdie), **Breath of Decay** (tank, +60 % dégâts Nature subis → échange), **Emerald Lightning** (sur le plus éloigné, rebondit à 12 m). **[V2]** (DBM + talentsforever)
 - **Unstable Dream** (~0:51) : +1000 % régén mana, +15 % hâte, +15 % dégâts subis, 30 s. **Dreamless Waking** (~1:26) : étourdi 10 s, **dégâts subis ×2** : tous les CD là. **[V2]**
 - Fin : il se rend vers **10 %**, il ne meurt pas. **[V2]**
+> ⚠ Hotfix du 16/12 : PV −20 %, mêlée −25 % ; Rootbound Agony −40 % ; Emerald Lightning −40 % ; Crushing Brambles PV −30 %, dégâts −10 %, plus étourdissables (l'étourdissement ne marche plus) ; Crushing Embrace 25 s (20 avant).
 - Butin : **Twisted Bough of the World Tree** (bâton, début de la chaîne légendaire, voir 5.6) **[1S]**, Secare'alas, Edge of Shattering Skies (dague), Despair's End, Band of the Bound Wyrm… **[1S]**
 
 #### The Wild King (FR : Le roi sauvage) : dernier boss
@@ -413,6 +434,7 @@ Noms FR : journal ForeverDungeonJournal **[1S]** sauf mention.
 - Résistance Nature, Grounding Totem, Tremor Totem. **[1S]**
 - Hotfix 10/12 : Dreamfall −10 % ; correction (Dreamfall ou Convoke parfois non lancés). **[V2]**
 > ⚠ Hotfix du 15/12 : santé des Wild Spirits −25 % ; Dreamfall : dégâts périodiques encore −15 %.
+> ⚠ Hotfix du 16/12 : PV −60 %, mêlée −30 % ; Dreamfall −60 % ; Dire Laceration initial −35 %, périodique −40 % ; Silken Tombs PV −30 % ; Malignancy −20 % ; Wild Spirits PV −25 %, Detonate −50 %.
 - **Jeton T1 torse** (Corrupted Chestguard). Butin : **Sorlandris, Branch of a Thousand Shapes** (bâton), **Thaloruun, Crown of the Wild King** (tête cuir), Worldspine Maul, Wild God's Favor (bijou), Darkened Apotheosis Signet… **[V2]** pour jeton et Sorlandris.
 
 ### 5.6 Légendaire Taldramir, the Whispering Wood
@@ -431,6 +453,7 @@ Noms FR : journal ForeverDungeonJournal **[1S]** sauf mention.
 - 10/12 : tous les ennemis −25 % de dégâts de mêlée. Snow Giant : Frostbolt Volley 10 cibles (au lieu de 15), +20 % dégâts, moins souvent ; Frost Nova −50 %.
 - 14/12 : puissance de mêlée des **Underdusk Frenzies** fortement réduite.
 > ⚠ Hotfix du 15/12 : tous les ennemis hors boss ont −15 % de PV. Correction : Jereman disparaissait parfois après la mort d'un boss de fin d'aile.
+> ⚠ Hotfix du 16/12 : ennemis hors boss PV −15 %, mêlée −10 %.
 - Butin du trash : Overgrowth Leggings, Howling Peak Helm, Dream's Divide, Springtide Sash, Frost Giant Belt, Nordrassil's Ward + recettes. **[1S]**
 
 ## 6. Onyxia's Lair (Repaire d'Onyxia) : raid à 40
@@ -471,6 +494,7 @@ Noms FR : journal ForeverDungeonJournal **[1S]** sauf mention.
 - **Phase 2 (65-40 %)** : en vol. Œufs → **Onyxian Whelps** à regrouper et AoE. Fireball (efface la menace de la cible). **Deep Breath** : traversée de la salle, mortelle. **[V2]**
 - **Phase 3 (40-0 %)** : au sol. **Bellowing Roar** (peur de raid) : Tremor Totem par chaque chaman, Fear Ward en rotation sur le tank ; **Eruption** : se placer entre les fissures. Menace très risquée au retour (DPS attendent). **[V2]**
 - DBM sur Forever : seule une alerte « Deep Breath » via l'emote reste fiable (le reste est bridé). **[V2]** (code DBM)
+> ⚠ Hotfix du 16/12 : Onyxia PV −33 % ; Onyxian Lair Guards et Onyxian Whelps PV −30 %.
 
 ### 6.4 Composition, résistance, consommables
 - **2-3 tanks** (1 principal + 1-2 dragonnets), **8-12 soigneurs**, **25-30 DPS** surtout distance avec AoE. **[1S]** (WT)
@@ -523,6 +547,7 @@ Noms FR : journal ForeverDungeonJournal **[1S]** sauf mention.
 | 15/12 (maintenance) | Paladins Sacré, prêtres Discipline, chamans Restauration et guerriers renforcés | **[1S]** (vi.ki) |
 
 > ⚠ Hotfix du 15/12 : confirmé par le post officiel (voir `knowledge\hotfixes.md`). Même jour : ennemis hors boss −15 % PV (Barrow Deeps et Hyjal), nerfs de boss (Chillhowl, Khalith, Tangleclaw, Well of Sorrow, Bandalar, Kathris, Ancient of Decay, Gharalis, Anara, Wild King), corrections Del'lynar et Jereman.
+> ⚠ Hotfix du 16/12 : gros nerfs des 3 raids (voir `knowledge\hotfixes.md`). Onyxia est désormais touchée aussi.
 
 - Aucun hotfix sur Onyxia elle-même. **[V2]**
 

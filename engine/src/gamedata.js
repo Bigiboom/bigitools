@@ -197,7 +197,11 @@ export function buildGameDB(log = console.log) {
     }
     log?.("[gamedata] quêtes", quests.size);
 
-    const npcs = merge(questieTable(path.join(qDir, "npc.lua"), "QuestieDB.npcData", "QuestieDB.npcKeys"), "Npc");
+    // apparitions { [zone] = { {x, y}… } } : une table dont les seules clés sont 1, 2… (Dun Morogh = zone 1) est lue comme une liste ;
+    // on la remet en objet { "1": … } pour que toute l'app lise la zone (sinon les PNJ de Dun Morogh n'avaient plus de zone)
+    const zoneKeyed = (sp) => (Array.isArray(sp) ? Object.fromEntries(sp.map((v, i) => [String(i + 1), v]).filter(([, v]) => v != null)) : sp);
+    const fixSpawns = (t) => { for (const v of t.values()) { if (v && v.spawns) v.spawns = zoneKeyed(v.spawns); if (v && v.waypoints) v.waypoints = zoneKeyed(v.waypoints); } return t; };
+    const npcs = fixSpawns(merge(questieTable(path.join(qDir, "npc.lua"), "QuestieDB.npcData", "QuestieDB.npcKeys"), "Npc"));
     const npcFr = questieLookup(path.join(qDir, "npcFr.lua"));
     const ni = db.prepare("INSERT INTO npc VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
     for (const [id, n] of npcs) {
@@ -210,7 +214,7 @@ export function buildGameDB(log = console.log) {
     }
     log?.("[gamedata] PNJ", npcs.size);
 
-    const objects = merge(questieTable(path.join(qDir, "object.lua"), "QuestieDB.objectData", "QuestieDB.objectKeys"), "Object");
+    const objects = fixSpawns(merge(questieTable(path.join(qDir, "object.lua"), "QuestieDB.objectData", "QuestieDB.objectKeys"), "Object"));
     const objFr = questieLookup(path.join(qDir, "objectFr.lua"));
     const oi = db.prepare("INSERT INTO object VALUES (?, ?, ?, ?, ?)");
     for (const [id, o] of objects) {

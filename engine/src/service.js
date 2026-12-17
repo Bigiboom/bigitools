@@ -15,6 +15,7 @@ import * as MAP from "./maps.js";
 import * as DMAP from "./dungeonmaps.js";
 import * as DMM from "./dungeonminimap.js";
 import * as CAVES from "./caves.js";
+import * as GUIDES from "./guides.js";
 import * as POI from "./pois.js";
 import * as DG from "./dungeons.js";
 import * as AC from "./acces.js";
@@ -183,7 +184,19 @@ const METHODS = {
   dungeonMapImage: ({ key, floor }) => DMAP.dungeonMapImage(key, floor),
   dungeonMinimap: ({ inst }) => DMM.dungeonMinimap(inst),
   caves: () => CAVES.caves(),
+  // suiveur de quêtes (guides RestedXP corrigés, état réel du perso, itinéraire qui suit les routes)
+  guideList: (p) => GUIDES.guideList(p || {}),
+  guideSuggest: (p) => GUIDES.guideSuggest(p),
+  guideStart: (p) => GUIDES.guideStart(p),
+  guideSkip: (p) => GUIDES.guideSkip(p),
+  guideBack: (p) => GUIDES.guideBack(p),
+  guideSettings: (p) => GUIDES.guideSettings(p),
+  guideState: (p) => GUIDES.guideState(p),
+  guideMark: (p) => GUIDES.guideMark(p),
+  guideReset: (p) => GUIDES.guideReset(p),
   caveImage: ({ id }) => CAVES.caveImage(id),
+  // trajet à pied entre deux points (blocs du continent) : surface jusqu'à l'entrée d'une grotte, par exemple
+  walkPath: async ({ cont, from, to }) => { const P = await import("./pathing.js"); return P.walkPath(cont, from, to); },
   caveFiles: () => CAVES.caveFiles(),
   cavesPrebuild: () => CAVES.cavesPrebuild(),
   dungeonMapForInstance: ({ map }) => { const d = DM.dungeonForInstance(map); return d ? DMAP.dungeonMapFor(d.name_en || d.name) : null; },

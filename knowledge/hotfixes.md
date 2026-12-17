@@ -5,6 +5,86 @@
 ## 0. En-tête
 - Journal démarré le 15/12/2026 ; les hotfixes antérieurs sont déjà intégrés dans les fiches (rédigées le 15/12/2026).
 
+## 16 décembre 2026 : hotfixes
+
+### Classes : Guerrier
+- **Fureur** : correction du talent **Enrage** (Enrager), qui ne donnait pas le bon bonus de dégâts quand le guerrier subissait un coup critique.
+
+### Donjons et raids : Profondeurs des Saisons (Barrow Deeps)
+- **Ennemis hors boss** : santé **−15 %**, mêlée **−10 %**.
+- **Crystal Revenants** : insensibles au contrôle ; impacts de leurs sorts affichés bien plus petits.
+- **Blackmaw Totemics** : Fire Nova **−45 %**.
+- **Legashi Satyrs** : moins de dégâts quand ils sont asservis.
+- **Hungering Felhounds** : ne peuvent plus être asservis (Subjugate) ni apeurés.
+- **Chillhowl** (Froidhurle) : santé **−14 %** ; mêlée **−10 %** ; Stalagmite Upheaval monocible **−10 %** et zone **−10 %** ; Blizzard **−20 %**.
+- **Khalith the Dreadspinner** (Khalith la Tisseffroi) : santé **−10 %**, déplacement ralenti. **Broodweaver Arrax** : santé **−10 %**, mêlée **−30 %**. Ruinous Blight initial **−15 %**, périodique **−25 %** ; Dreadful Pierce **−30 %**.
+- **Amethrax** (Améthrax) : santé **−20 %** ; mêlée **−20 %** ; Jagged Wounds **15 s** (20 avant) ; Unstable Amethyst périodique **−25 %** ; Crystal Breaker **−20 %** ; Geode Pulse **−25 %**.
+- **Elder Tangleclaw** (Ancien Griffe-nouée) : totems santé **−20 %** ; Crushing Waters santé **−20 %**, dégâts **−25 %** ; boss santé **−10 %**, mêlée **−20 %** ; Chain Lightning **−20 %** ; mêlée des Raging Rumblers **−20 %**.
+- **Well of Sorrow** (Puits du chagrin) : enrage **+60 s** ; santé des Corrupted Tears **−10 %** ; Merciless Flood **−25 %** ; Power Overwhelming **−25 %**.
+- **Ravus et Darlissa** : santé **−40 %** ; mêlée **−40 %** ; Ravish **−35 %** ; Passion Nova **−20 %** ; Out With a Bang **−30 %** ; bonus de santé des joueurs charmés **−25 %**.
+- **Del'lynar Songwood** (Del'lynar Chantebois) : Runic Tempest **−33 %** et attend **1,5 s** de plus avant de pulser ; impact d'Arcane Orb **−33 %** ; délai plus long avant Inexorable Advance après le choix du mur de téléportation ; santé **−20 %** ; mêlée **−20 %**.
+- **Sonya Darkhallow** (Sonya Sanctombre) : santé **−20 %**, mêlée **−15 %**. **Avatar of Vengeance** : santé **−20 %**, mêlée **−25 %**. Fan of Knives : recharge **+5 s**, initial **−20 %**, périodique **−25 %**, rayon réduit. Deepening Shadows **−50 %**.
+
+### Donjons et raids : Sommet d'Hyjal (Hyjal Summit)
+- **Ennemis hors boss** : santé **−15 %**, mêlée **−10 %**.
+- **Bandalar** : mêlée **−30 %** ; Thorns Aura **−40 %** ; Heaven's Wrath **−25 %** ; Wild Slash **−25 %** ; mêlée des Treants invoqués **−20 %**.
+- **Bataillon perdu dans le temps** (Time-Lost Battalion) :
+  - Vaelorian, Basaltus, Astraea : santé **−40 %**, mêlée **−20 %** chacun.
+  - Prismatic Aegis : absorption **−40 %**, dégâts **−15 %**.
+  - Chaotic Attack **−25 %**, rayon d'éclaboussure **−20 %**.
+  - Fel Kindling **5 cibles** (6 avant) ; Phasic Rend **−25 %** ; Boulder Toss **−60 %**.
+  - Druid of the Claw : mêlée **−50 %**, santé **−20 %**.
+- **Old Gloomlurker** (Vieux Sombrerôdeur) : mêlée **−30 %** ; Gruesome Wail **−25 %** ; Mournful Blow **−40 %** ; santé des Mist-Forgotten Horrors **−30 %** ; Writhing Agony toutes les **3 s** (2 avant).
+- **Kathris** (Kathris la Hantée) : santé **−20 %** ; Haunt recharge **+15 s** ; Tortured Mind **−30 %**, **5 cibles** (7 avant) ; Shriek recharge **+5 s** ; Shrouding Bolt recharge **+5 s**, durée **15 s** (25 avant) ; santé des Fragmented Soul **−80 %**.
+- **Elder Minderel** (Ancien Minderel) :
+  - Les créatures de la rencontre se téléportent sur le joueur quand elles sont bloquées.
+  - Santé d'Ala'ro **−20 %** ; Minderel santé **−20 %**, mêlée **−12 %**.
+  - Prismatic Afflictions recharge **+15 s** ; Moonfire périodique **−35 %**, initial **−20 %** ; Enfeeble **−35 %**.
+  - Wither **4 cibles** (5 avant) ; Bloom **4 cibles** (5 avant) ; Cyclones recharge **+20 s**.
+  - Huntress Glaives : moins de dégâts par rebond, **2 cibles** (4 avant).
+  - Huntress Sylandris et Aelandra : mêlée et santé **−20 %**.
+  - Lucent Beam : périodique **−40 %**, initial **+15 %**, recharge **+15 s**.
+  - Blackthorne Sentinel dégâts **−40 %** ; Druid of the Claw santé **−40 %**.
+- **Conseil des Épines** (Council of Thorns) :
+  - Santé des boss **−15 %** ; santé des Treants **−50 %**.
+  - Force of Nature recharge **+10 s**.
+  - Hurricane : recharge **+15 s**, périodique **−40 %**, toutes les **3 s**, ralentissement **−50 %**.
+  - Dire Cat Form réduit les dégâts infligés de **50 %** ; Rake toutes les **3 s** ; Maul **−25 %** ; Starsurge **−25 %**.
+  - Lady Starsong : Astral Influence, Starsurge et Arcane Wrath ne s'évitent plus en coupant la ligne de vue.
+  - Mass Insect Swarm **−20 %**, **5 cibles** (10 avant).
+  - Empowering Roar réduit de moitié : **+5 %** de dégâts (10 % avant).
+- **Ancient of Decay** (Ancien de la putréfaction) : santé **−35 %** ; mêlée **−30 %** ; Mycosis **−40 %** ; champignons explosifs invoqués **2 fois moins vite** ; Spore Explosion **−60 %**, **3 s** de recharge sur ses dégâts (plus de cumul).
+- **Sylvestris Dusksong** (Sylvestris Chandelaube) : santé de Sylvestris et de Stormwraith **−30 %** chacun ; Ricochet **−40 %** ; Shoot **−40 %** ; Storm Leap **−30 %** ; Ruination dure **15 s** (10 avant), **5 cibles** (8 avant), relancée toutes les **30-35 s**.
+- **Gharalis** (Gharalis l'Abyssal) : mêlée **−30 %** ; Boiling Scream périodique **−30 %**, initial **−30 %** ; Reeking Miasma toutes les **2 s** (1,5 avant) ; Vicious Bite initial **−40 %**, périodique **−50 %** ; dégâts de Kathris dans ce combat **−25 %**.
+- **Anara Chillwind** (Anara Noroît) :
+  - Mêlée **−15 %** ; santé **−10 %**.
+  - Lunar Mark **3 cibles** (6 avant, selon le texte officiel) ; Lunar Fire **−13 %** ; Lunar Venting **−25 %**.
+  - Lunar Expulsion **−20 %** et Umbral Expulsion **−20 %** ; rayon de chacun « réduit de 10 yards (was 20 yards) » : formulation ambiguë.
+  - Starfall **−30 %** ; Lunar Bombardment **−25 %** ; Umbral Mark **−30 %**.
+  - Singularity toutes les **1 s** (0,5 avant).
+- **Tracker Stillwind** (Pisteur Mortebrise) : mêlée **−15 %** ; santé **−30 %** ; plus de Thrash ; ne lance plus Biting Chill ; Serrated Barb recharge **+15 s**, « initial cast » **+5 s**, initial **−25 %**, périodique **−30 %**, **5 cibles** (6 avant) ; Multi-Shot **−30 %**.
+- **Nythus** (Nythus le Ligerêve) : santé **−20 %** ; mêlée **−25 %** ; Rootbound Agony **−40 %** ; Emerald Lightning **−40 %** ; Crushing Brambles santé **−30 %**, dégâts **−10 %**, ne peuvent plus être étourdies ; Crushing Embrace : incantation **25 s** (20 avant ; le texte officiel dit pourtant « réduite »).
+- **The Wild King** (Le roi sauvage) : santé **−60 %** ; mêlée **−30 %** ; Dreamfall **−60 %** ; Dire Laceration initial **−35 %**, périodique **−40 %** ; santé des Silken Tombs **−30 %** ; Malignancy **−20 %** ; santé des Wild Spirits **−25 %** ; leur Detonate **−50 %**.
+
+### Donjons et raids : Repaire d'Onyxia (Onyxia's Lair)
+- **Onyxia** : santé **−33 %**.
+- Santé des **Onyxian Lair Guards** **−30 %** et des **Onyxian Whelps** **−30 %**.
+
+### Objets
+- Les **Snowballs** (boules de neige) ne déclenchent plus d'autres effets, sauf holiday cheer.
+- Les **Hyjal Berries** peuvent maintenant tomber des **Hyjal Bears** et des furbolgs **Deadwood** du coin.
+
+### Quêtes : « In Dreams » (Maleterres de l'Ouest)
+- Divers problèmes corrigés.
+- Taelan disparaît dès la fin, pour être disponible plus vite pour les autres.
+- Tirion disparaît environ **1 minute** après la fin (limite la perturbation la plus courante).
+- La quête peut aussi être rendue à Tirion dans les **Maleterres de l'Est** s'il est indisponible à l'ouest.
+- Le marqueur de Tirion sur la carte apparaît bien là où il termine l'événement.
+- Notes des développeurs : événement, histoire et difficulté inchangés ; seule la fiabilité est visée.
+
+### JcJ / métiers / monde
+- Aucun changement propre à ces thèmes.
+
 ## 15 décembre 2026 : hotfixes
 
 ### Classes : Paladin

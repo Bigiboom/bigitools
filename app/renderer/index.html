@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy"
-    content="default-src 'self'; img-src 'self' btasset: wowicon: screen: terrain: data: blob: https://wow.zamimg.com https://media.forgecdn.net; style-src 'self' 'unsafe-inline'; font-src 'self' btasset:; script-src 'self'; connect-src 'self' wowicon:; media-src 'self' wowsound:" />
+    content="default-src 'self'; img-src 'self' btasset: wowicon: wowmodel: screen: terrain: data: blob: https://wow.zamimg.com https://media.forgecdn.net; style-src 'self' 'unsafe-inline'; font-src 'self' btasset:; script-src 'self'; connect-src 'self' wowicon:; media-src 'self' wowsound:" />
   <title>BigiTools</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -29,6 +29,7 @@
       <section class="frame alts" id="alts" hidden></section>
       <nav class="frame tabs" id="tabs">
         <button data-view="chat" class="active"><img src="wowicon://large/inv_misc_book_09" alt="" />Conseiller</button>
+        <button data-view="guide"><img src="wowicon://large/inv_misc_book_11" alt="" />Guide</button>
         <button data-view="character"><img src="wowicon://large/inv_chest_cloth_17" alt="" />Personnage</button>
         <button data-view="quests"><img src="wowicon://large/inv_misc_note_01" alt="" />Journal de quêtes</button>
         <button data-view="access"><img src="wowicon://large/inv_misc_key_03" alt="" />Accès</button>
@@ -76,6 +77,27 @@
         </div>
       </section>
 
+      <!-- Guide : gros boutons (PEX, métiers, farm…), puis guide pas à pas : étape à gauche, carte au centre, assistant IA à droite -->
+      <section class="view" data-view="guide">
+        <div class="view-head"><h2>Guide</h2><span class="muted" id="gd-sub"></span><span class="grow"></span>
+          <button class="btn small ghost" id="gd-back-home" hidden>← Tous les guides</button>
+          <button class="btn small" id="gd-full" hidden title="Carte en plein écran avec le guide : objectif en haut, assistant à droite (Échap pour revenir)">⛶ Plein écran</button>
+          <button class="btn small ghost" id="gd-stop" hidden title="Arrêter de suivre ce guide (ta progression est gardée)">Arrêter le guide</button></div>
+        <div class="gd-home scroll" id="gd-home"></div>
+        <div class="gd-pick scroll" id="gd-pick" hidden></div>
+        <div class="gd-run" id="gd-run" hidden>
+          <aside class="frame gd-step scroll" id="gd-step"></aside>
+          <div class="frame gd-map" id="gd-map"></div>
+          <aside class="frame gd-ia" id="gd-ia">
+            <div class="gd-ia-head"><img src="wowicon://large/inv_misc_book_09" alt=""><b>Assistant du guide</b><span class="grow"></span>
+              <button class="btn small ghost" id="gd-ia-new" title="Nouvelle discussion">↺</button></div>
+            <div class="gd-msgs scroll" id="gd-msgs"></div>
+            <div class="gd-ia-in"><textarea class="input" id="gd-prompt" rows="2" placeholder="Pas compris l'étape ? Déjà fait ? Demande-moi…"></textarea>
+              <button class="btn small" id="gd-send">Envoyer</button><button class="btn small ghost" id="gd-ia-stop" hidden>Arrêter</button></div>
+          </aside>
+        </div>
+      </section>
+
       <!-- Personnage -->
       <section class="view" data-view="character">
         <div class="view-head"><h2>Personnage</h2>
@@ -114,6 +136,7 @@
           <select class="input map-zone" id="map-dungeon" title="Carte d'un donjon (d'après l'addon Dungeon Journal)"><option value="">Donjons…</option></select>
           <button class="btn small ghost" id="map-here" title="Revenir à la zone où est le perso">Ma position</button>
           <button class="btn small ghost" id="map-follow" title="La carte suit ton perso en direct. Fais-la glisser pour la libérer.">Suivre mon perso</button>
+          <button class="btn small ghost" id="map-guide-btn" title="Suiveur de quêtes : l'étape, le pourquoi et le chemin à suivre">Guide</button>
           <button class="btn small ghost" id="map-full" title="Carte en plein écran (Échap pour revenir)">Plein écran</button>
           <button class="btn small ghost" id="map-side-btn" title="Afficher ou masquer le panneau de droite">Panneau</button>
           <span class="grow"></span>
@@ -138,6 +161,7 @@
             </div>
             <div class="map-drawn" id="map-drawn" hidden></div>
             <div class="map-progress" id="map-progress" hidden></div>
+            <div class="map-guide" id="map-guide" hidden></div>
             <div class="map-help">Molette : zoom · glisser : déplacer · double-clic : zoomer</div>
           </div></div>
           <aside class="frame map-side scroll" id="map-side"></aside>

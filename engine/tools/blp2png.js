@@ -1,6 +1,7 @@
 // Convertit une texture BLP2 de WoW (palette, DXT1/3/5, ARGB) en PNG. Usage : node blp2png.js in.blp out.png
 import fs from "node:fs";
 import zlib from "node:zlib";
+import { pathToFileURL } from "node:url";
 
 export function decodeBLP(buf) {
   if (buf.toString("ascii", 0, 4) !== "BLP2") throw new Error("Pas un BLP2");
@@ -83,7 +84,8 @@ export function encodePNG(w, h, rgba) {
     chunk("IDAT", zlib.deflateSync(raw, { level: 9 })), chunk("IEND", Buffer.alloc(0))]);
 }
 
-if (process.argv[2] && process.argv[3]) {
+// ligne de commande seulement quand ce fichier est lancé lui-même (pas quand un autre module l'importe avec ses propres arguments)
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href && process.argv[2] && process.argv[3]) {
   const { w, h, rgba } = decodeBLP(fs.readFileSync(process.argv[2]));
   fs.writeFileSync(process.argv[3], encodePNG(w, h, rgba));
   console.log(`${process.argv[3]} ${w}x${h}`);

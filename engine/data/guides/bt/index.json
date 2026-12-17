@@ -1,0 +1,32 @@
+[
+ {
+  "id": "bt-farm-mage",
+  "name": "Farm AoE mage (spots extérieurs)",
+  "faction": null,
+  "cond": "Mage",
+  "group": [],
+  "subgroup": [],
+  "range": [
+   28,
+   60
+  ],
+  "next": [],
+  "steps": 20,
+  "category": "aoe"
+ },
+ {
+  "id": "bt-farm-paladin",
+  "name": "Farm AoE paladin (spots extérieurs)",
+  "faction": null,
+  "cond": "Paladin",
+  "group": [],
+  "subgroup": [],
+  "range": [
+   28,
+   60
+  ],
+  "next": [],
+  "steps": 11,
+  "category": "aoe"
+ }
+]

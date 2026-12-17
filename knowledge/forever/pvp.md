@@ -151,6 +151,7 @@ Résumé de ce que disent les fiches de classe ; les détails (talents, sorts) r
 | Chaman | Élémentaire A (ConquestCapped, vendeur) | Warcraft Tavern 0/10/41 (bêta, Restauration) | Soutien, totems | Aucun contrôle dur ; Earthbind, Frost Shock ; Purge. Orc conseillé (Hardiness, Shatter Curse) |
 
 > ⚠ Hotfix du 15/12 : la retouche du guerrier est confirmée en ligne (Mortal Strike 150 % des dégâts de l'arme ; Spearing Strike génère 15 rage, recharge 15 s, plus fort contre les absorptions Physiques ; Enrage 30 % de 2-10 % après un coup subi et 100 % de 5-25 % après un critique subi ; Iron Will 3 points, 5/10/15 %). Mêmes jours : Paladin, Prêtre et Chaman soigneurs renforcés (voir `knowledge\hotfixes.md`).
+> ⚠ Hotfix du 16/12 : Enrage (Fureur) corrigé : le bonus après un coup critique subi n'était pas le bon.
 - **Matchups** : trop peu de données chiffrées trouvées, aucune table de matchups. Repères tirés des fiches : mage Givre vs prêtre (dissiper Frost Nova) ; démo/affli vs voleur (Soul Link) ; orc vs démoniste (Shatter Curse) ; mort-vivant vs peur/charme/sommeil. [1S chacun]
 - **Drapeau en WSG** (Warcraft Tavern) : druides, paladins, voleurs ; races à mobilité (Windshaper Skyborne, Tauren). Les classes furtives perdent l'invisibilité en portant le drapeau. [1S]
 - Races JcJ souvent citées : Mort-vivant (WotF), Humain (Will to Survive, retire les étourdissements), Orc, Tauren. [V2 fiches de classe]

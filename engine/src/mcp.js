@@ -23,6 +23,7 @@ import * as ACCT from "./account.js";
 import * as PATCH from "./patchradar.js";
 import * as GOAL from "./goal.js";
 import * as SAV from "./savoir.js";
+import * as GUIDES from "./guides.js";
 
 const server = new McpServer({ name: "bigitools", version: "0.1.0" });
 
@@ -98,6 +99,57 @@ tool("carte",
 });
 
 // ---------------------------------------------------------------- quêtes de donjon et leurs chaînes préalables
+// ---------------------------------------------------------------- guides (onglet Guide : PEX, métiers, réputations, quêtes de classe…)
+const guidePos = (key) => { const w = TR.playerWorld(key); return w ? { cont: w.cont, bx: 32 - w.wy / 533.33333, by: 32 - w.wx / 533.33333 } : null; };
+tool("guide_etat",
+  "Guide suivi par le joueur (onglet Guide de l'app) : guide en cours, étape affichée, ce qu'il doit faire, pourquoi, notes du guide, " +
+  "progression, cible sur la carte. À appeler AVANT d'expliquer une étape ou de réajuster le guide. Sans guide en cours : liste conseillée (« où j'en suis »).", {
+  perso: charArg,
+}, async ({ perso }) => {
+  fresh();
+  const key = K.resolveChar(perso);
+  const st = await GUIDES.guideState({ key, pos: guidePos(key), noRoute: true });
+  if (st.none) return { aucun_guide: true, conseil: GUIDES.guideSuggest({ key }) };
+  return { guide: st.guide, id_guide: st.guideId, source: st.src === "polestar" ? "Polestar (GPL-3)" : "RestedXP (CC BY-NC-SA)", etape: st.step, total: st.total, faites: st.doneCount,
+    a_faire: st.lines, en_chemin: st.also, pourquoi: st.why, notes_du_guide: st.notes, sans_controle_auto: st.manual, cible: st.target ? { continent: st.target.cont, carte: st.target.uimap } : null,
+    guide_termine: st.finished || false, passe_au_guide_suivant: st.switched || null,
+    derniere_validation: st.lastWhy ? `${st.lastWhy.text ? `« ${st.lastWhy.text} » : ` : ""}${st.lastWhy.why}` : null, // si le joueur dit que c'est faux : guide_ajuster revenir
+    quetes_absentes: st.missing || null, donnees_anciennes: st.stale || null, itineraire: st.travel || null };
+});
+tool("guide_ajuster",
+  "Réajuste le guide du joueur (il voit le changement tout de suite dans l'app). action : etape_faite (l'étape affichée est faite), passer_etape (la sauter), " +
+  "passer_quete (ne plus jamais proposer cette quête : prise, objectifs et rendu), revenir (refaire à partir de l'étape N), changer_guide (id d'un guide de guides_liste), " +
+  "reglages (quêtes de groupe, donjons, raccourcis par la mort). Explique toujours au joueur ce que tu as changé.", {
+  perso: charArg,
+  action: z.enum(["etape_faite", "passer_etape", "passer_quete", "revenir", "changer_guide", "reglages"]),
+  etape: z.number().int().optional().describe("Numéro d'étape (par défaut : celle affichée)"),
+  quete: z.number().int().optional().describe("ID de quête pour passer_quete"),
+  guide: z.string().optional().describe("ID de guide pour changer_guide"),
+  groupe: z.boolean().optional().describe("reglages : proposer les quêtes de groupe"),
+  donjons: z.array(z.string()).optional().describe("reglages : donjons à inclure (étiquettes RestedXP : RFC, WC, SFK, BFD, RFK, SM, RFD, ULDA, ZF, MARA, ST, BRD…)"),
+  sans_mort: z.boolean().optional().describe("reglages : ne jamais proposer de mourir exprès pour gagner du temps"),
+}, async ({ perso, action, etape, quete, guide, groupe, donjons, sans_mort }) => {
+  const key = K.resolveChar(perso);
+  const cur = etape ?? (await GUIDES.guideState({ key, pos: guidePos(key), noRoute: true })).step;
+  if (action === "etape_faite") GUIDES.guideMark({ key, step: cur });
+  else if (action === "passer_etape") GUIDES.guideSkip({ key, step: cur });
+  else if (action === "passer_quete") { if (!quete) return { erreur: "quete manquante" }; GUIDES.guideSkip({ key, quest: quete }); }
+  else if (action === "revenir") GUIDES.guideReset({ key, from: etape ?? 0 });
+  else if (action === "changer_guide") { if (!guide) return { erreur: "guide manquant" }; GUIDES.guideStart({ key, guide }); }
+  else if (action === "reglages") GUIDES.guideSettings({ key, settings: { ...(groupe != null ? { groupQuests: groupe } : {}), ...(donjons ? { dungeons: donjons } : {}), ...(sans_mort != null ? { noDeathSkip: sans_mort } : {}) } });
+  const st = await GUIDES.guideState({ key, pos: guidePos(key), noRoute: true });
+  return { fait: action, maintenant: st.none ? "aucun guide" : { guide: st.guide, etape: st.step, a_faire: st.lines.map((l) => l.text) } };
+});
+tool("guides_liste",
+  "Guides disponibles pour ce perso par catégorie (pex, metier, classe, reputation, donjon, aoe, collection, exploration, evenement, divers), " +
+  "et pour pex le classement « où j'en suis » (quêtes du guide déjà rendues, tranche de niveau).", {
+  perso: charArg,
+  categorie: z.string().optional(),
+}, ({ perso, categorie }) => {
+  const key = K.resolveChar(perso);
+  return { guides: GUIDES.guideList({ key, category: categorie }).slice(0, 120), ...(categorie === "pex" || !categorie ? { ou_j_en_suis: GUIDES.guideSuggest({ key }) } : {}) };
+});
+
 tool("quetes_donjon",
   "Toutes les quêtes d'un DONJON pour ce perso (faction, race, classe), chacune avec la CHAÎNE COMPLÈTE des quêtes à faire avant " +
   "(dans l'ordre), l'état de chaque quête (faite, en cours, à rendre, à prendre, niveau trop bas), qui la donne et où (zone, x, y), " +

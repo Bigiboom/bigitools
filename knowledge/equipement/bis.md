@@ -34,6 +34,8 @@
 | **Donjons** | Pic Rochenoire (UBRS/LBRS), Stratholme, Scholomance, Dire Maul, Profondeurs de Rochenoire, Blackmaw Hold, Shaper's Terrace (voir `knowledge\donjons\donjons-45-60.md`). | [V2] |
 | **Quêtes** | « In Dreams » (Mark of Fordring, Fordring's Seal), « Work Well Done » (Horn of Ve'han / Nacreous Shell Necklace, Mont Hyjal), « The Princess Saved » (Thrall's Resolve / Eye of Orgrimmar, Horde), « For The Horde! » (Blackhand's Breadth, Eye of the Beast). | [1S] Method |
 
+> ⚠ Hotfix du 16/12 : « In Dreams » (Maleterres de l'Ouest) fiabilisée : Taelan disparaît dès la fin, Tirion environ 1 min après ; la quête peut aussi se rendre à Tirion dans les Maleterres de l'Est s'il est absent ; son marqueur s'affiche bien là où il termine l'événement. Histoire et difficulté inchangées.
+
 ## 3. Tier 1 Forever : jetons « Corrupted » (raids)
 
 - **Format [V2]** (Tier1Quests.lua + tooltips) : chaque raid donne un **jeton « Corrupted … of the Warden / Sentinel / Harbinger »** selon la classe. Il faut ensuite parler à **Loren Ravenlock** (Mont Hyjal, carte 2482, coordonnées 0,686 / 0,476) pour lancer la quête qui transforme le jeton en pièce de classe.

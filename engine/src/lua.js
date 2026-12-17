@@ -7,10 +7,11 @@ const WS = new Set([32, 9, 10, 13, 11, 12]);
 export class LuaReader {
   // bytes = true : le texte a été lu en latin1 (1 caractère = 1 octet) ; les \ddd
   // deviennent des octets bruts (utile pour les blobs binaires d'Auctionator)
-  constructor(src, { bytes = false } = {}) {
+  constructor(src, { bytes = false, env = null } = {}) {
     this.s = src;
     this.i = 0;
     this.bytes = bytes;
+    this.env = env; // variables locales déjà lues (« NOM » ou « NOM[n] » dans une table), sinon null
   }
 
   error(msg) {
@@ -152,6 +153,19 @@ export class LuaReader {
       if (s[this.i] === ")") this.i++;
       const sub = new LuaReader(String(inner).replace(/^\s*return\s+/, ""));
       return sub.readValue();
+    }
+    if (this.env && Object.hasOwn(this.env, name)) {
+      let v = this.env[name];
+      for (;;) { // NOM[1][2]…
+        this.skip();
+        if (s[this.i] !== "[") break;
+        this.i++;
+        const k = this.readValue();
+        this.skip();
+        if (s[this.i] === "]") this.i++;
+        v = Array.isArray(v) && typeof k === "number" ? v[k - 1] : v?.[k];
+      }
+      return v;
     }
     this.error(`valeur inattendue « ${name} »`);
   }
