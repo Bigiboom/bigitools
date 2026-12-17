@@ -54,6 +54,8 @@ function spawnsSummary(spawns, max = 3) {
   }));
 }
 
+// objectifs d'une quête (base Questie) : liste [mobs, objets du décor, objets, réputation] si complète, sinon table aux index du Lua
+const qObjList = (o) => (Array.isArray(o) ? o : o && typeof o === "object" ? [o["1"], o["2"], o["3"], o["4"]] : []);
 const jparse = (s) => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
 // id : un nombre ; certaines données de quêtes donnent une liste d'identifiants (plusieurs objets possibles) : le premier
 const nameOf = (table, id) => { if (Array.isArray(id)) id = id.find((x) => Number.isFinite(Number(x))); id = Number(id); return id ? dbs().G.prepare(`SELECT name FROM ${table} WHERE id = ?`).get(id)?.name ?? null : null; };
@@ -226,7 +228,7 @@ export function questInfo(id) {
   const r = dbs().G.prepare("SELECT * FROM quest WHERE id = ?").get(id);
   if (!r) return null;
   const d = jparse(r.data) || {};
-  const obj = d.objectives || [];
+  const obj = qObjList(d.objectives);
   return {
     id, name: r.name, name_en: r.name_en, level: r.level, requiredLevel: r.req_level, zone: areaName(d.zoneOrSort > 0 ? d.zoneOrSort : null),
     objectivesText: jparse(r.objectives_fr) || d.objectivesText,
@@ -487,7 +489,7 @@ export function screenFacts(f, charKey) {
       }
     } else {
       lines.push(`Quête suivie : [${q.name}](wow:quest/${q.id}), en cours.`);
-      const obj = q.raw.objectives || [];
+      const obj = qObjList(q.raw.objectives);
       for (const o of (obj[0] || []).slice(0, 3)) {
         targets.push({ kind: "tuer", label: `[${nameOf("npc", o[0])}](wow:npc/${o[0]})`, w: nearestSpawn(spawnsOf("npc", o[0]), zone, pos, f.facing) });
       }
