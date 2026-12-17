@@ -369,6 +369,16 @@ function charState(key, live) {
   } catch { /* base du jeu absente */ }
   const s = sess(key);
   const doneSet = new Set((d.completedQuests || []).map(Number));
+  // la suite d'une quête est dans ton journal : la quête d'avant est forcément rendue (base du jeu : quêtes préalables), même si le
+  // journal reçu en direct la montre encore (addon < 0.13.12 : sous un titre replié, une quête rendue n'est jamais signalée disparue)
+  try {
+    const pre = dbs().G.prepare("SELECT data FROM quest WHERE id = ?");
+    for (const id of [...log.keys()]) {
+      const qd = jparse(pre.get(id)?.data);
+      const req = [...((qd?.preQuestSingle || []).length === 1 ? qd.preQuestSingle : []), ...(qd?.preQuestGroup || [])].map(Number).filter((x) => x > 0 && x !== id);
+      for (const x of req) { doneSet.add(x); log.delete(x); }
+    }
+  } catch { /* base du jeu absente */ }
   let goneNew = false;
   // disparue du journal : rendue si on l'a vue terminée (sinon abandonnée, ou journal pas encore à jour)
   for (const id of s.seen) if (!log.has(id) && !doneSet.has(id) && !s.gone.has(id) && s.wasDone.has(id)) { s.gone.add(id); goneNew = true; }
@@ -389,7 +399,7 @@ function charState(key, live) {
     d, me: { CLASS: d.classFile || "", race: d.raceFile || "", faction: d.faction || "", level, sex: d.sex },
     level, xpFrac: live?.xpFrac ?? (d.xp && d.xp.max ? d.xp.cur / d.xp.max : 0),
     money: live?.money ?? d.money ?? 0, free, junk,
-    log, done: new Set((d.completedQuests || []).map(Number)), bagCount, equip, skills, recipes, reps,
+    log, done: doneSet, bagCount, equip, skills, recipes, reps,
     spells: new Set((d.spells || []).map((x) => Number(x.id))),
     spellNames: new Set((d.spells || []).map((x) => `${x.name}|${x.rank || ""}`)),
     spellMax: (d.spells || []).reduce((m, x) => { const id = Number(x.id); if (x.name && id > (m.get(x.name) || 0)) m.set(x.name, id); return m; }, new Map()), // plus haut rang connu par sort // « Frappe héroïque|Rang 3 » : pour la liste du maître de classe
@@ -610,7 +620,12 @@ function action(a, C, who, G) {
       const done = turnedIn(C, a.id) || !!lq?.complete || !!o?.done;
       let objs = jparse(q?.objectives_fr) || [];
       if (!objs.length) objs = wowheadObjs(a.id);
-      const base = o?.text ? (o.kill && !/^tue\b/i.test(o.text) ? `Tue : ${objText(o.text, o.need)}` : objText(o.text, o.need)) : objs[(a.obj || 1) - 1] || objs[0] || (a.pst === "kill" && a.target ? `Tue ${a.count || ""} ${npcFr(a.target)}`.replace(/\s+/g, " ") : a.itemName ? `Récupère ${a.count || 1} × ${a.item ? itemFr(a.item) : a.itemName}` : "Objectif");
+      // texte venu du direct (« 3/10 » seul, sans nom) : pas un vrai texte, on prend celui de la base
+      const realText = o?.text && !/^\s*\d+\s*\/\s*\d+\s*$/.test(o.text) && objText(o.text, o.need)?.trim() ? o.text : null;
+      // sinon, l'objectif d'après la base du jeu (mob à tuer, objet à récupérer) : plus court que le texte de la quête
+      const qo = q?.d?.objectives || [], ql = [...(qo[0] || []).map((x) => ({ npc: [x[0]].flat()[0] })), ...(qo[1] || []).map(() => null), ...(qo[2] || []).map((x) => ({ item: [x[0]].flat()[0] }))];
+      const fromDb = (() => { const e = ql[(a.obj || 1) - 1]; if (!e) return null; if (e.npc) { const n = npcById(Number(e.npc)); return n ? `Tue : ${n}` : null; } if (e.item) { const n = itemFr(e.item); return n ? `Récupère : ${n}` : null; } return null; })();
+      const base = realText ? (o.kill && !/^tue\b/i.test(realText) ? `Tue : ${objText(realText, o.need)}` : objText(realText, o.need)) : fromDb || objs[(a.obj || 1) - 1] || objs[0] || (a.pst === "kill" && a.target ? `Tue ${a.count || ""} ${npcFr(a.target)}`.replace(/\s+/g, " ") : a.itemName ? `Récupère ${a.count || 1} × ${a.item ? itemFr(a.item) : a.itemName}` : "Objectif");
       // objectif qui redit le nom de la quête (« Médaillon de la Lame ardente » / « Le médaillon de la Lame ardente ») : une seule fois
       const nrm = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/^(tue\s*:\s*)?(le|la|les|l'|un|une|des)\s+/, "").replace(/[^a-z0-9]+/g, " ").trim();
       const same = q?.name && nrm(base) && (nrm(q.name).includes(nrm(base)) || nrm(base).includes(nrm(q.name)));

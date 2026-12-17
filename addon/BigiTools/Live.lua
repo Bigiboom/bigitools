@@ -334,10 +334,14 @@ local function ScanQuests(full)
             end
         end
     end
-    -- quêtes disparues du journal (rendues ou abandonnées), sauf si un titre est replié : on ne voit pas tout
-    if not hidden then
-        for qid in pairs(lastQuest) do
-            if not seen[qid] then lastQuest[qid] = nil Push({ { 4, 3 }, { qid, 20 } }) end
+    -- quêtes disparues du journal (rendues ou abandonnées). Un titre replié cache ses quêtes : on demande alors au jeu, quête par
+    -- quête, si elle y est encore (C_QuestLog.IsOnQuest) ; sans réponse sûre, on ne dit rien
+    local onQuest = QL and QL.IsOnQuest
+    for qid in pairs(lastQuest) do
+        if not seen[qid] then
+            local gone = not hidden
+            if hidden and onQuest then local r = R(onQuest, qid) if r == false then gone = true end end
+            if gone then lastQuest[qid] = nil Push({ { 4, 3 }, { qid, 20 } }) end
         end
     end
     if full then Push({ { 6, 3 }, { 1, 1 }, { gen, 4 }, { hidden and 0 or 1, 1 } }) end
