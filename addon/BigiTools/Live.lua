@@ -420,9 +420,17 @@ local function SlotOf(name)
         if R(UnitIsUnit, name, u) or Short(R(UnitName, u)) == Short(name) then return k - 1, R(UnitGUID, u) end
     end
 end
+-- chaque champ tenu dans sa largeur (un membre pourrait envoyer n'importe quoi : un débordement décalerait toute la page)
 local function ForwardQuest(slot, qid, q)
-    local rec = { { 7, 3 }, { 2, 2 }, { slot, 2 }, { qid, 20 }, { q.st, 2 }, { #q.obj, 3 } }
-    for _, o in ipairs(q.obj) do rec[#rec + 1] = { o[1], 8 } rec[#rec + 1] = { o[2], 8 } end
+    qid, slot = tonumber(qid), tonumber(slot)
+    if not qid or qid < 1 or qid >= 1048576 or not slot or slot < 0 or slot > 3 then return end
+    local st, n = math.max(0, math.min(tonumber(q.st) or 0, 3)), math.min(#q.obj, 7)
+    local rec = { { 7, 3 }, { 2, 2 }, { slot, 2 }, { math.floor(qid), 20 }, { st, 2 }, { n, 3 } }
+    for k = 1, n do
+        local o = q.obj[k]
+        rec[#rec + 1] = { math.max(0, math.min(math.floor(tonumber(o[1]) or 0), 255)), 8 }
+        rec[#rec + 1] = { math.max(0, math.min(math.floor(tonumber(o[2]) or 0), 255)), 8 }
+    end
     Push(rec)
 end
 -- tout ce qu'on sait du groupe, renvoyé à l'app (envoi complet, et quand le groupe change : les places bougent)
@@ -441,6 +449,9 @@ local function OnPartyMessage(text, sender)
     if not slot or not guid then return end
     local P = peers[guid] or {}
     peers[guid] = P
+    local count = 0
+    for _ in pairs(P) do count = count + 1 end
+    if count > 200 then for k in pairs(P) do P[k] = nil end end -- au plus 25 quêtes au journal : au-delà, données anormales
     local kind, body = text:match("^1(%a)|?(.*)$")
     if kind == "H" then
         if GetTime() - snapAt > 5 then snapAt = GetTime() ShareMine(true) end
@@ -451,13 +462,16 @@ local function OnPartyMessage(text, sender)
         for part in body:gmatch("[^;]+") do
             local qid, rest = part:match("^(%d+):(.*)$")
             qid = tonumber(qid)
-            if qid then
+            if qid and qid >= 1 and qid < 1048576 then
                 local q
                 if rest == "-" then q = { st = (P[qid] and P[qid].st == 3) and 3 or 2, obj = {} }
                 else
                     local done = rest:sub(1, 1) == "1"
                     q = { st = done and 1 or 0, obj = {} }
-                    for h, n in rest:gmatch(":(%d+)/(%d+)") do q.obj[#q.obj + 1] = { math.min(tonumber(h), 255), math.min(tonumber(n), 255) } end
+                    for h, n in rest:gmatch(":(%d+)/(%d+)") do
+                        if #q.obj >= 7 then break end
+                        q.obj[#q.obj + 1] = { math.min(tonumber(h) or 0, 255), math.min(tonumber(n) or 0, 255) }
+                    end
                 end
                 P[qid] = q
                 ForwardQuest(slot, qid, q)
@@ -465,7 +479,7 @@ local function OnPartyMessage(text, sender)
         end
     elseif kind == "T" then
         local qid = tonumber(body)
-        if qid then P[qid] = { st = 3, obj = {} } ForwardQuest(slot, qid, P[qid]) end
+        if qid and qid >= 1 and qid < 1048576 then P[qid] = { st = 3, obj = {} } ForwardQuest(slot, qid, P[qid]) end
     end
 end
 local pf = CreateFrame("Frame")
