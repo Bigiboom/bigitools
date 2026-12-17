@@ -1,5 +1,17 @@
 # Journal des changements
 
+## 0.13.3 (17 décembre 2026)
+
+- Points de vol : l'addon les relève maintenant quand tu ouvres la carte d'un maître de vol. L'ancien relevé les donnait tous comme connus, même à un perso de niveau 1, et l'itinéraire te faisait prendre des vols que tu n'avais pas. Ouvre une fois la carte d'un maître de vol sur chaque continent, puis /reload. En attendant, l'itinéraire suppose tous les vols connus et le signale.
+- Guide : si tu as sauté une quête à prendre et que tu es déjà plus loin, dans une autre zone, le guide ne te renvoie plus la chercher. Il la signale « laissée en route » et te la reproposera si tu repasses devant le donneur.
+- Métiers et sorts appris passent en direct par la bande de pixels, sans /reload : « Monte Couture à 60 » ou « Apprends … » se valident dès que c'est fait. La bande garde la même taille.
+- Maître de classe : l'étape « Apprends tes sorts » s'appuie sur la liste que l'addon relève chez ton maître. Elle disparaît quand tu n'as plus rien à apprendre, et un sort compte comme appris si tu en connais un rang supérieur.
+- Voyages : tous les bateaux, zeppelins, dirigeables, le tram et les portails de Forever, avec leurs quais exacts (avant, seulement 4 liaisons écrites à la main). Teldrassil est traitée comme une île.
+- Les quêtes d'une même chaîne qui portent le même nom sont numérotées : « (1re partie) », « (2e partie) ».
+- L'assistant vérifie l'état de ton perso avant de répondre quand tu lui dis qu'il se trompe, et il renvoie vers « Signaler un bug » au lieu de proposer de modifier le code.
+- Bandeau du plein écran : portrait de repli si l'image du péon ne se charge pas.
+- Addon 0.13.9.
+
 ## 0.13.2 (17 décembre 2026)
 
 - Métiers : avant de lancer un guide d'artisanat, tu choisis jusqu'à quel niveau monter, et BigiTools affiche le plan. Il donne le coût total (HV, marchands, formations, recettes), ton argent et ce qu'il te manque. Les achats sont rangés arrêt par arrêt, dans l'ordre du trajet : la ville avec un HV la plus proche, puis les marchands et le maître près de cet HV. Il signale aussi les formations avec le niveau requis et les changements de maître en route. Tu valides ou tu annules.
