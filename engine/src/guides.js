@@ -9,7 +9,7 @@
 //  - guide en cours mémorisé PAR PERSO, et « où j'en suis » déduit du journal et des quêtes déjà rendues.
 import fs from "node:fs";
 import path from "node:path";
-import { dbs } from "./knowledge.js";
+import { dbs, knownTaxi } from "./knowledge.js";
 import { DATA_DIR, WOW_DIR } from "./paths.js";
 import { walkPath, worldToBlock } from "./pathing.js";
 import { itemPrice } from "./prices.js";
@@ -380,7 +380,7 @@ function charState(key, live) {
     spells: new Set((d.spells || []).map((x) => Number(x.id))),
     spellNames: new Set((d.spells || []).map((x) => `${x.name}|${x.rank || ""}`)),
     spellMax: (d.spells || []).reduce((m, x) => { const id = Number(x.id); if (x.name && id > (m.get(x.name) || 0)) m.set(x.name, id); return m; }, new Map()), // plus haut rang connu par sort // « Frappe héroïque|Rang 3 » : pour la liste du maître de classe
-    taxi: new Set((d.taxi || []).map(Number)),
+    taxi: knownTaxi(d) || new Set(),
     bind: d.bind || null, mapID: live?.mapID ?? pos.mapID ?? null, subzone: live?.subzone ?? pos.subzone ?? null, zone: pos.zone || null, s,
     // âge des données (secondes) : journal et sacs (direct ou /reload), sorts / vols / métiers (/reload seulement)
     age: (() => { const now = Date.now() / 1000, t = d.ts || {}; const a = (x) => (x ? Math.max(0, Math.round(now - x)) : null);
@@ -690,7 +690,8 @@ function action(a, C, who, G) {
       return { check: true, done: ok, text: a.text && tr(a.text) !== a.text ? `${nm} : ${fill(a.text, G)}` : `Monte ${nm} à ${a.value}`, progress: { have: v, need: a.value }, note };
     }
     case "rep": { const r = C.reps.get(a.faction); return { check: true, done: !!r && r.reaction >= a.standing, text: `Atteins « ${STANDING[a.standing] || a.standing} » avec ${factionFr(a.faction) || a.factionName}`, progress: r ? { have: STANDING[r.reaction], need: STANDING[a.standing] } : null, note }; }
-    case "fp": return { check: a.node != null && C.taxi.has(a.node), done: a.node != null && C.taxi.has(a.node), text: `Découvre le point de vol${npc ? ` (${npc})` : ""}`, why: "Tu pourras revenir ici en vol." };
+    case "fp": { const has = a.node != null && C.taxi.has(a.node); return { check: has, done: has, // pas encore dans le relevé : validée en passant sur place
+ text: `Découvre le point de vol${npc ? ` (${npc})` : ""}`, why: "Tu pourras revenir ici en vol." }; }
     case "fly": return { check: false, done: false, text: `Prends le vol pour ${taxiFr(a.dest) || "la destination"}${npc ? ` auprès de ${npc}` : ""}`, why: "Plus rapide qu'à pied." };
     case "home": { const loc = a.area ? areaFr(a.area) : a.location || a.place; return { check: !!loc && C.bind === loc, done: !!loc && C.bind === loc, text: `Lie ta pierre de foyer${loc ? ` à ${loc}` : ""}${npc ? ` (${npc})` : ""}`, why: "Ton retour rapide pour la suite." }; }
     case "hs": return { check: false, done: false, text: "Utilise ta pierre de foyer", hs: true };

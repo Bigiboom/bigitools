@@ -3,7 +3,7 @@
 //   connaît si l'addon les a relevés), zeppelins et bateaux, pierre de foyer, téléportations de mage.
 // - Le plus rapide est trouvé par un plus court chemin (Dijkstra) en secondes estimées.
 // - Positions en coordonnées du monde du jeu (x vers le nord, y vers l'ouest), par continent (0 Royaumes de l'Est, 1 Kalimdor).
-import { dbs } from "./knowledge.js";
+import { dbs, knownTaxi } from "./knowledge.js";
 import { questObjectives } from "./lua.js";
 import { gatherPoints } from "./gather.js";
 import fs from "node:fs";
@@ -72,8 +72,8 @@ export function route(charKey, from, to) {
   const start = add({ ...from, name: "Ta position", kind: "start" });
   const end = add({ ...to, name: to.name || "Destination", kind: "end" });
   // Points de vol de sa faction (connus d'après l'addon si relevés)
-  const known = Array.isArray(d.taxi) ? new Set(d.taxi) : null;
-  if (!known) warnings.push("Points de vol connus pas encore relevés (parle à un maître de vol en jeu puis /reload) : l'itinéraire suppose que tu les as tous.");
+  const known = knownTaxi(d);
+  if (!known) warnings.push("Points de vol connus pas encore relevés (ouvre la carte d'un maître de vol en jeu, sur chaque continent, puis /reload) : l'itinéraire suppose que tu les as tous.");
   const taxi = new Map();
   for (const t of G.prepare("SELECT * FROM taxi_node WHERE continent_id IN (0, 1) AND (flags & 1024) != 0").all()) {
     if (!(t.flags & (horde ? 2 : 1)) || /^(zz|Quest Path|Chemin de quête|Transport)/i.test(t.name)) continue; // points de vol réels de sa faction

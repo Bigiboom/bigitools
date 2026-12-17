@@ -7,7 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { DATA_DIR, RAW_DIR } from "./paths.js";
 import { decodeBLP, encodePNG } from "../tools/blp2png.js";
-import { dbs } from "./knowledge.js";
+import { dbs, knownTaxi } from "./knowledge.js";
 import { questObjectives } from "./lua.js";
 // startedBy / finishedBy : tableau [pnj, objets, objets du sac], ou table Lua clairsemée ({"3": [...]})
 // Points de vol : zone d'après le nom du point. Les noms du client sont courts, parfois en anglais (« Tarides », « Hillsbrad »).
@@ -248,7 +248,7 @@ export function mapMarkers(uimapID, charKey) {
   // Marqueur de faction : 1 Alliance, 2 Horde. Sans lui : transports, trajets de quête, points de test.
   const rect = G.prepare("SELECT * FROM uimap_area WHERE uimap_id = ?").get(uimapID);
   if (rect && rect.max_x > rect.min_x && rect.max_y > rect.min_y) {
-    const known = Array.isArray(d.taxi) ? new Set(d.taxi) : null;
+    const known = knownTaxi(d);
     const nodes = G.prepare("SELECT * FROM taxi_node WHERE continent_id = ? AND x BETWEEN ? AND ? AND y BETWEEN ? AND ?")
       .all(rect.map_id, rect.min_x, rect.max_x, rect.min_y, rect.max_y);
     // Zone d'un point : écrite dans son nom (« La Croisée, Tarides »), car les rectangles des zones voisines se chevauchent.

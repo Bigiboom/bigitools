@@ -590,3 +590,18 @@ export function currentProfessions(d) {
   if (!skills.size) return all;
   return Object.fromEntries(Object.entries(all).filter(([name]) => skills.has(name)));
 }
+
+// Points de vol connus du perso : relevés par l'addon (0.13.9+) quand la carte d'un maître de vol est ouverte (taxiMaps : par carte,
+// taxiNames : noms, ancienne fenêtre de vol). L'ancien champ « taxi » est ignoré : relevé hors de la carte de vol, il contenait tous
+// les points (même pour un perso de niveau 1). null = pas encore relevé.
+export function knownTaxi(d) {
+  const ids = [];
+  if (d?.taxiMaps && typeof d.taxiMaps === "object") for (const v of Object.values(d.taxiMaps)) if (Array.isArray(v)) ids.push(...v.map(Number));
+  if (Array.isArray(d?.taxiNames) && d.taxiNames.length) {
+    const { G } = dbs();
+    const horde = d.faction === "Horde";
+    for (const n of d.taxiNames) for (const t of G.prepare("SELECT id, flags FROM taxi_node WHERE name = ? OR name LIKE ?").all(String(n), `${String(n)},%`))
+      if (t.flags & (horde ? 2 : 1)) ids.push(t.id);
+  }
+  return ids.length ? new Set(ids) : null;
+}

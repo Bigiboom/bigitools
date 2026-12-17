@@ -503,26 +503,47 @@ function S.talents()
     Stamp("talents")
 end
 
--- Points de vol découverts (pour les itinéraires de l'app) : lisibles partout, sans maître de vol.
--- C_TaxiMap.GetTaxiNodesForMap sur les cartes de Kalimdor (1414) et des Royaumes de l'Est (1415) ;
--- nodeID = TaxiNodes.ID du client.
+-- Points de vol découverts (pour les itinéraires de l'app). Relevés SEULEMENT quand la carte d'un maître de vol est ouverte :
+-- hors de là, le client donne tous les points de vol de la carte comme « découverts » (même à un perso de niveau 1).
+-- C_TaxiMap.GetAllTaxiNodes(carte du vol) : état 0 = ici, 1 = accessible (connu), 2 = inaccessible (pas connu).
+-- La carte ouverte liste tous les vols connus de ce continent : elle remplace la liste de ce continent (me.taxiMaps[carte]).
+-- Ancienne fenêtre de vol (sans C_TaxiMap) : noms des points connus (me.taxiNames), retrouvés par l'app.
+local taxiOpen = false
 function S.taxi()
+    me.taxi = nil -- ancien relevé, faux (tous les points de la carte) : l'app l'ignore, on le retire
+    if not taxiOpen then return end
+    local got = false
     local TM = NS("C_TaxiMap")
-    if not TM or not TM.GetTaxiNodesForMap then return end
-    local known = {}
-    for _, mapID in ipairs({ 1414, 1415 }) do
-        local nodes = R(TM.GetTaxiNodesForMap, mapID)
-        if type(nodes) == "table" then
-            for _, n in ipairs(nodes) do
-                local id, undiscovered = F(n, "nodeID"), F(n, "isUndiscovered")
-                if id and undiscovered == false then known[#known + 1] = id end
+    local mapID = R(GetTaxiMapID)
+    if TM and TM.GetAllTaxiNodes and mapID then
+        local list = R(TM.GetAllTaxiNodes, mapID)
+        if type(list) == "table" then
+            local E = Enum and Enum.FlightPathState
+            local cur, reach = E and E.Current or 0, E and E.Reachable or 1
+            local ids = {}
+            for _, n in ipairs(list) do
+                local id, st = F(n, "nodeID"), F(n, "state")
+                if id and (st == cur or st == reach) then ids[#ids + 1] = id end
+            end
+            if #ids > 0 then
+                table.sort(ids)
+                me.taxiMaps = type(me.taxiMaps) == "table" and me.taxiMaps or {}
+                me.taxiMaps[tostring(mapID)] = ids
+                got = true
             end
         end
     end
-    if #known == 0 then return end -- rien de lisible : on garde le relevé précédent
-    table.sort(known)
-    me.taxi = known
-    Stamp("taxi")
+    if not got and type(NumTaxiNodes) == "function" and type(TaxiNodeGetType) == "function" then
+        local names = type(me.taxiNames) == "table" and me.taxiNames or {}
+        local have = {}
+        for _, n in ipairs(names) do have[n] = true end
+        for i = 1, (R(NumTaxiNodes) or 0) do
+            local t, n = R(TaxiNodeGetType, i), R(TaxiNodeName, i)
+            if n and (t == "CURRENT" or t == "REACHABLE") and not have[n] then names[#names + 1] = n have[n] = true got = true end
+        end
+        me.taxiNames = names
+    end
+    if got then Stamp("taxi") end
 end
 
 function S.spells()
@@ -807,7 +828,7 @@ local ON = {
     PLAYER_GUILD_UPDATE = function() Mark("identity") end,
     ZONE_CHANGED_NEW_AREA = function() Mark("position") end,
     ZONE_CHANGED = function() Mark("position") end,
-    TAXIMAP_OPENED = function() Mark("taxi") end,
+    TAXIMAP_OPENED = function() taxiOpen = true pcall(S.taxi) taxiOpen = false Mark("identity") end, -- relevé tout de suite, carte ouverte
     PLAYER_EQUIPMENT_CHANGED = function() Mark("equipment", "stats") end,
     UNIT_STATS = function(u) if u == "player" then Mark("stats") end end,
     UNIT_RESISTANCES = function(u) if u == "player" then Mark("stats") end end,
