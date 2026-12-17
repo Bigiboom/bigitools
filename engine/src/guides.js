@@ -815,6 +815,7 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
   const done = [], view = [];
   let side = [], jumpTo = null;
   const missingQ = []; // [étape, quête] : étapes cachées parce que la quête n'est pas dans ton journal
+  const leftBehind = []; // quêtes à prendre laissées en route (tu es déjà plus loin) : dites, pas enregistrées
   const here = posWorld(pos);
   for (let i = 0; i < G.steps.length; i++) {
     const st = G.steps[i];
@@ -858,9 +859,9 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
         const extra = c.poly ? { loop: { map: c.map, cont: cand.at.cont, pts: c.poly.split(";").map((xy) => { const [x, y] = xy.split(",").map(Number); const w = atOf({ map: c.map, x, y }); return w ? worldToBlock(w.X, w.Y) : null; }).filter(Boolean) },
           loopInfo: [c.area && `zone : ${(c.areaId && areaFr(c.areaId)) || signFr(c.area) || c.area}`, c.count && `${c.count} nœuds`, c.lap && `boucle ≈ ${Math.round(c.lap / 60)} min`, c.gain && `≈ ${c.gain} points/boucle`].filter(Boolean).join(", ") } : {};
         const name = c.npc ? npcById(c.npc) || c.npcName : null;
-        return { ...r, at: { ...cand.at, r: 10 }, ...extra, text: name && !r.text.includes(name) && /^(Achète|Apprends|Va voir)/.test(r.text) ? `${r.text} (${name})` : r.text };
+        return { ...r, act: a.t, at: { ...cand.at, r: 10 }, ...extra, text: name && !r.text.includes(name) && /^(Achète|Apprends|Va voir)/.test(r.text) ? `${r.text} (${name})` : r.text };
       }
-      return a.at ? { ...r, at: a.at } : r;
+      return a.at ? { ...r, at: a.at, act: a.t } : { ...r, act: a.t };
     }).filter(Boolean);
     // quête pas dans ton journal (pas prise, ou journal pas encore à jour) : étape cachée, PAS enregistrée faite (elle revient si la quête
     // apparaît) ; seul le guide peut dire « passe si absente » pour de bon (identifiant négatif de RestedXP)
@@ -927,6 +928,36 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
     // « en même temps que la suivante » (#completewith) et étapes facultatives (#optional) : ne bloquent pas, montrées « en chemin »
     const cw = tag(st, "completewith", C.me);
     if (cw || tag(st, "optional", C.me) != null) { side.push({ i, acts, tg, until: cw || "next" }); continue; }
+    // tu es déjà plus loin (une quête d'une des étapes suivantes est dans ton journal ou rendue) : les quêtes à PRENDRE ici, loin de toi,
+    // que tu as laissées en route, ne te ramènent pas en arrière. Pas validée : l'étape revient si tu repasses près de là.
+    { const pend = acts.filter((a) => !a.info && !a.done && !a.optional);
+      if (here && pend.length && pend.every((a) => a.act === "accept")) {
+        const takenHere = new Set(raw.filter((a) => a.t === "accept").map((a) => a.id));
+        // il faut : une étape suivante dont une quête est déjà prise ou rendue, LOIN de la quête laissée (autre continent ou plus de
+        // 1 500 m : tu as changé de zone, pas fait un détour), et toi sur place près de cette étape-là
+        const far = (loc) => !loc || loc.cont !== here.cont || Math.hypot(loc.X - here.X, loc.Y - here.Y) > 600;
+        const pendLoc = pend[0].at || tg;
+        const apart = (loc) => !pendLoc || loc.cont !== pendLoc.cont || Math.hypot(loc.X - pendLoc.X, loc.Y - pendLoc.Y) > 1500;
+        // une fois constaté, retenu (sinon l'étape revient dès que tu t'éloignes de l'étape suivante) ; elle revient si tu repasses près d'elle
+        const bk = `${key2}>`; // « ~ » est pris par visit()
+        let ahead = false, there = false;
+        for (let j = i + 1; j < Math.min(G.steps.length, i + 16) && !ahead; j++) {
+          const sj = G.steps[j];
+          if (!condAll(sj.cond, C.me)) continue;
+          const locs = [...sj.actions.filter((a) => a.at && applies(a.cond, C.me)).map((a) => a.at), ...(sj.gotos || []).filter((g) => !g.pass && g.X != null).map((g) => ({ cont: g.cont, X: g.X, Y: g.Y }))];
+          if (!locs.some(apart)) continue;
+          ahead = sj.actions.some((a) => a.id && !takenHere.has(a.id) && applies(a.cond, C.me) && ((a.t === "accept" && (C.log.has(a.id) || turnedIn(C, a.id))) || (a.t === "turnin" && turnedIn(C, a.id))));
+          if (ahead) there = locs.some((l) => apart(l) && !far(l));
+        }
+        if (ahead && there) C.s.visited.set(bk, 1);
+        ahead = ahead && (there || C.s.visited.has(bk));
+        // laissée : elle ne revient que si tu passes vraiment devant le donneur (moins de 200 m), pas à la limite des 600 m
+        const gone = (loc) => !loc || loc.cont !== here.cont || Math.hypot(loc.X - here.X, loc.Y - here.Y) > (C.s.visited.has(bk) ? 200 : 600);
+        if (ahead && pend.every((a) => gone(a.at || tg))) {
+          for (const a of pend) { const loc = a.at || tg; leftBehind.push({ text: a.text.replace(/^Prends /, ""), where: loc && placeOf({ ...loc, uimap: loc.uimap || loc.map })?.zone }); }
+          continue;
+        }
+      } }
     view.push({ i, st, tg, acts, side });
     break;
   }
@@ -988,6 +1019,7 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
   main = main.filter((a) => !(a.buyItem && (C.bagCount.get(a.buyItem) || 0) > 0 && a.done));
   const st = cur.st;
   const notes = [st.title && fill(st.title, G), st.note && fill(st.note, G)].filter(Boolean);
+  if (leftBehind.length) notes.unshift(`Laissée${leftBehind.length > 1 ? "s" : ""} en route (tu es déjà plus loin) : ${leftBehind.slice(0, 3).map((x) => `${x.text}${x.where ? ` (${x.where})` : ""}`).join(", ")}. Tu pourras ${leftBehind.length > 1 ? "les" : "la"} prendre en repassant par là.`);
   // étapes « de passage » juste avant (Polestar) : dites en chemin
   // on remonte au-delà des étapes cachées (pas pour toi) jusqu'à la dernière étape réelle ; au plus 3 indications
   for (let k = cur.i - 1, n = 0, back = 0; k >= 0 && n < 3 && back < 12; k--, back++) {
