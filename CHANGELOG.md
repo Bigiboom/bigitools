@@ -1,5 +1,11 @@
 # Journal des changements
 
+## 0.13.1 (17 décembre 2026)
+
+- Bouton « Signaler un bug » (le petit insecte en haut à droite) : décris le problème, BigiTools ouvre un rapport déjà rempli sur GitHub (version, système, onglet, étape du guide, dernières erreurs). Une capture de l'appli est dans ton presse-papiers : Ctrl+V pour la joindre. Le texte ne contient ni le nom de tes persos ni les chemins de ton PC. Un bouton copie aussi le rapport pour l'envoyer autrement.
+- Guides de métier : pour les composants, tu choisis entre farmer et acheter à l'HV (prix estimé affiché). Sans choix, l'HV quand son prix est connu. Ton choix est gardé pour la suite et se change dans les réglages du guide.
+- Guide en plein écran : la carte ne fait plus d'aller-retour quand tu te déplaces (le suivi et le cadrage du guide se disputaient la vue).
+
 ## 0.13.0 (17 décembre 2026)
 
 - Nouvel onglet Guide : tous les guides de RestedXP (282) et de Polestar (294), Horde et Alliance, en français. Le suivi avance d'après l'état réel de ton perso (journal, sacs, argent, métiers, réputations). Gros boutons pour monter en niveau, les métiers, le farm AoE, les quêtes de classe, les réputations, les quêtes de donjon, les montures, l'exploration et les événements.
