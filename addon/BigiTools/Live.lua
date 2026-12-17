@@ -25,7 +25,8 @@
 --       6 fin d'envoi complet : quoi 1, génération 4, nettoyage permis 1 (0 si des quêtes sont cachées sous un titre replié)
 --       7 étendu : sous-type 2, puis 0 = rang de métier : métier 12, rang 9, plafond 9 ; 1 = sort appris : ID 21 ;
 --         2 = quête d'un membre du groupe : place 2 (0 = party1), quête 20, état 2 (0 en cours, 1 terminée, 2 plus dans son journal,
---           3 rendue), nombre d'objectifs 3, puis fait 8 / requis 8 ; 3 = oubli d'une place : place 2, puis 2 bits à 0
+--           3 rendue), nombre d'objectifs 3, puis fait 8 / requis 8 ; 3 = place 2, quoi 2 : 0 = oubli de cette place du groupe,
+--           1 = TU viens de rendre une quête (place ignorée) : quête 20 (QUEST_TURNED_IN : le guide la valide sans attendre le /reload)
 --   compteur | somme de contrôle (somme de tous les champs, modulo 2^bits)
 -- Valeurs illisibles (« secrètes ») : 127, 1023… = inconnu.
 
@@ -372,6 +373,7 @@ local PREFIX, CC = "BigiTools", NS("C_ChatInfo")
 local peers = {}       -- [GUID du membre] = { [quête] = { st = état, obj = { { fait, requis }, … } } }
 local mineSent = {}    -- ce que le groupe sait de mes quêtes : [quête] = signature
 local partyDirty, helloAt, snapAt = false, -100, -100
+local myTurned = {} -- mes quêtes rendues récemment (renvoyées dans chaque envoi complet : une image perdue ne les perd pas)
 local function Short(n) n = n and tostring(n) or "" return (n:gsub("%-.*$", "")) end
 local function InParty() return (R(GetNumSubgroupMembers) or 0) > 0 and not R(IsInRaid) end
 local function SendParty(m)
@@ -436,6 +438,7 @@ end
 -- tout ce qu'on sait du groupe, renvoyé à l'app (envoi complet, et quand le groupe change : les places bougent)
 local function ForwardAll(full)
     inFull = full and true or false
+    if full then for _, qid in ipairs(myTurned) do Push({ { 7, 3 }, { 3, 2 }, { 0, 2 }, { 1, 2 }, { qid, 20 } }) end end
     for k, u in ipairs(GroupUnits()) do
         Push({ { 7, 3 }, { 3, 2 }, { k - 1, 2 }, { 0, 2 } })
         for qid, q in pairs(peers[R(UnitGUID, u) or ""] or {}) do ForwardQuest(k - 1, qid, q) end
@@ -490,7 +493,15 @@ pf:SetScript("OnEvent", function(_, event, a1, a2, a3, a4)
     if event == "CHAT_MSG_ADDON" then
         if a1 == PREFIX and a3 == "PARTY" and type(a2) == "string" then pcall(OnPartyMessage, a2, a4) end
     elseif event == "QUEST_LOG_UPDATE" then partyDirty = true
-    elseif event == "QUEST_TURNED_IN" then if tonumber(a1) then SendParty("1T|" .. a1) end partyDirty = true
+    elseif event == "QUEST_TURNED_IN" then
+        local qid = tonumber(a1)
+        if qid and qid >= 1 and qid < 1048576 then
+            SendParty("1T|" .. qid)
+            Push({ { 7, 3 }, { 3, 2 }, { 0, 2 }, { 1, 2 }, { qid, 20 } })
+            myTurned[#myTurned + 1] = qid
+            if #myTurned > 30 then table.remove(myTurned, 1) end
+        end
+        partyDirty = true
     else -- groupe rejoint, changé ou /reload : bonjour, et les places de l'app remises à jour
         local list = {}
         for _, u in ipairs(GroupUnits()) do list[#list + 1] = R(UnitGUID, u) or "?" end

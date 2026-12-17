@@ -99,6 +99,14 @@ export function liveOverlay(p = {}) {
       changed = true;
     }
   }
+  // quêtes que tu viens de rendre (QUEST_TURNED_IN, en direct) : rendues tout de suite, sans attendre le /reload
+  if (Array.isArray(p.turned) && p.turned.length) {
+    const done = new Set((d.completedQuests || []).map(Number));
+    const add = p.turned.map(Number).filter((id) => id > 0 && !done.has(id));
+    if (add.length) { d.completedQuests = [...(d.completedQuests || []), ...add]; changed = true; }
+    if (Array.isArray(d.quests)) { const t = new Set(p.turned.map(Number)); const kept = d.quests.filter((q) => !t.has(Number(q.id))); if (kept.length !== d.quests.length) { d.quests = kept; changed = true; } }
+    d.ts.liveTurned = now;
+  }
   if (!changed) return { ok: true, changed: false };
   P.prepare("UPDATE character SET data = ? WHERE key = ?").run(JSON.stringify(d), key);
   invalidateHoldings();

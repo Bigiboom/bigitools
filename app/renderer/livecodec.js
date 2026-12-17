@@ -75,7 +75,10 @@ export function liveParse(bits, v = 3) {
           sum += rec.slot + rec.quest + rec.st + rec.n;
           rec.obj = [];
           for (let k = 0; k < rec.n; k++) { const have = read(8), need = read(8); sum += have + need; rec.obj.push([have, need]); }
-        } else { rec.slot = read(2); rec.pad = read(2); sum += rec.slot + rec.pad; } // 3 : place du groupe remise à zéro
+        } else { // 3 : quoi 0 = place du groupe remise à zéro ; 1 = tu viens de rendre une quête
+          rec.slot = read(2); rec.pad = read(2); sum += rec.slot + rec.pad;
+          if (rec.pad === 1) { rec.quest = read(20); sum += rec.quest; } else if (rec.pad !== 0) return null;
+        }
       } else if (LIVE_RECORDS[type]) {
         for (const [name, n] of LIVE_RECORDS[type]) { rec[name] = read(n); sum += rec[name]; }
       } else return null; // type inconnu : image mal lue
