@@ -26,11 +26,12 @@ export function toWorld({ uimap, area, x, y }) {
   return { cont: r.map_id, wx: r.max_x - (y / 100) * (r.max_x - r.min_x), wy: r.max_y - (x / 100) * (r.max_y - r.min_y), uimap: r.uimap_id, zone, x: +Number(x).toFixed(1), y: +Number(y).toFixed(1) };
 }
 // Monde -> % de la zone qui contient le point (la plus petite), pour dire « Gangrebois 51.2, 82.4 »
-export function toZone(cont, wx, wy) {
+export function toZone(cont, wx, wy, prefer) {
   const { G } = dbs();
   const rows = G.prepare("SELECT a.*, u.name FROM uimap_area a JOIN uimap u ON u.id = a.uimap_id WHERE a.map_id = ? AND u.type = 3 AND ? BETWEEN a.min_x AND a.max_x AND ? BETWEEN a.min_y AND a.max_y").all(cont, wx, wy);
   rows.sort((a, b) => (a.max_x - a.min_x) * (a.max_y - a.min_y) - (b.max_x - b.min_x) * (b.max_y - b.min_y));
-  const r = rows[0];
+  // zone donnée (la carte du guide) d'abord : les rectangles se chevauchent (Cabestan tombe aussi dans celui de Durotar)
+  const r = (prefer && rows.find((x) => x.uimap_id === Number(prefer))) || rows[0];
   if (!r) return null;
   return { uimap: r.uimap_id, zone: r.name, x: +(((r.max_y - wy) / (r.max_y - r.min_y)) * 100).toFixed(1), y: +(((r.max_x - wx) / (r.max_x - r.min_x)) * 100).toFixed(1) };
 }
@@ -44,14 +45,10 @@ const objPoints = (id) => {
   return Object.entries(d?.spawns || {}).flatMap(([z, pts]) => (pts || []).filter((p) => p[0] >= 0).map((p) => toWorld({ area: Number(z), x: p[0], y: p[1] }))).filter(Boolean);
 };
 
-// ---------------------------------------------------------------- transports (zeppelins : maîtres des zeppelins de la base Forever)
-// Bateau Ratchet <-> Baie-du-Butin : quai de Ratchet = repère « Transport » du client ; Baie-du-Butin d'après Classic (à vérifier).
-const ZEPPELINS = [
-  { name: "Zeppelin Orgrimmar ↔ Fossoyeuse", a: { npc: 9564 }, b: { npc: 9566 } },
-  { name: "Zeppelin Orgrimmar ↔ Grom'gol", a: { npc: 12136 }, b: { npc: 3149 } },
-  { name: "Zeppelin Fossoyeuse ↔ Grom'gol", a: { npc: 3150 }, b: { npc: 12137 } },
-  { name: "Bateau Ratchet ↔ Baie-du-Butin", a: { taxi: 34 }, b: { uimap: 1434, x: 25.9, y: 73.1 }, boat: true },
-];
+// ---------------------------------------------------------------- transports et portails de Forever
+// Table de Polestar (GPL-3) convertie par engine/tools/transports-build.mjs : quais exacts, durées, faction, portails (objet, race, PNJ).
+const TRANSPORTS = (() => { try { return JSON.parse(fs.readFileSync(new URL("../data/transports.json", import.meta.url), "utf8")); } catch { return { transports: [], portals: [] }; } })();
+const T_KIND = { boat: ["Bateau", "Quai", "bateau"], zeppelin: ["Zeppelin", "Tour des zeppelins", "zeppelin"], airship: ["Dirigeable", "Quai des dirigeables", "dirigeable"], tram: ["Tram", "Tram", "tram"] };
 // Points d'arrivée des téléportations de mage (sorts du perso), approximés au centre de la capitale
 const TELEPORTS = [
   { spell: "Téléportation : Orgrimmar", uimap: 1454 }, { spell: "Téléportation : Fossoyeuse", uimap: 1458 },
@@ -64,7 +61,7 @@ const TELEPORTS = [
 export function route(charKey, from, to) {
   const { G, P } = dbs();
   const d = jparse(P.prepare("SELECT data FROM character WHERE key = ?").get(charKey)?.data) || {};
-  const horde = HORDE_RACES.has(d.raceFile);
+  const horde = d.faction ? d.faction === "Horde" : HORDE_RACES.has(d.raceFile); // Skyborne : la faction, pas la race
   const warnings = [];
   const level = d.level || 1;
   // vitesses en mètres (yards) par seconde : course 7 ; monture 60 % dès 40, 100 % au 60 si elle est connue (on suppose 60 %)
@@ -91,18 +88,29 @@ export function route(charKey, from, to) {
     if (a == null || b == null) continue;
     link(a, b, (dist(nodes[a], nodes[b]) * 1.15) / FLY + 8, "vol");
   }
-  // zeppelins et bateaux
-  for (const z of ZEPPELINS) {
-    const at = (s) => s.npc ? npcPoints(s.npc)[0] : s.taxi ? (() => { const t = G.prepare("SELECT * FROM taxi_node WHERE id = ?").get(s.taxi); return t && { cont: t.continent_id, wx: t.x, wy: t.y }; })() : toWorld({ uimap: s.uimap, x: s.x, y: s.y });
-    const pa = at(z.a), pb = at(z.b);
-    if (!pa || !pb) continue;
-    const zone = (p) => p.zone || toZone(p.cont, p.wx, p.wy)?.zone || "";
-    const a = add({ ...pa, name: `${z.boat ? "Quai" : "Tour des zeppelins"} (${zone(pa)})`, kind: "dock" });
-    const b = add({ ...pb, name: `${z.boat ? "Quai" : "Tour des zeppelins"} (${zone(pb)})`, kind: "dock" });
+  // bateaux, zeppelins, dirigeables, tram (ceux de ta faction) ; portails (à sens unique : objet, race ou PNJ si demandé)
+  const areaName = (id) => (id ? G.prepare("SELECT name FROM area WHERE id = ?").get(id)?.name : null);
+  const endName = (e) => areaName(e.area) || toZone(e.cont, e.wx, e.wy, e.uimap)?.zone || e.name;
+  for (const t of TRANSPORTS.transports) {
+    if ((t.faction === 1 && horde) || (t.faction === 2 && !horde)) continue;
+    const [kindFr, dockFr, mode] = T_KIND[t.kind] || ["Transport", "Quai", "bateau"];
+    const na = endName(t.a), nb = endName(t.b);
+    const a = add({ cont: t.a.cont, wx: t.a.wx, wy: t.a.wy, uimap: t.a.uimap, name: `${dockFr} (${na})`, kind: "dock" });
+    const b = add({ cont: t.b.cont, wx: t.b.wx, wy: t.b.wy, uimap: t.b.uimap, name: `${dockFr} (${nb})`, kind: "dock" });
     edges.push([], []);
-    // trajet ≈ 1 min 30 + attente moyenne ≈ 1 min 30
-    link(a, b, 180, z.boat ? "bateau" : "zeppelin", { line: z.name });
-    link(b, a, 180, z.boat ? "bateau" : "zeppelin", { line: z.name });
+    const wait = (t.ab + t.ba + (t.waitA || 0) + (t.waitB || 0)) / 2; // attente moyenne : la moitié d'un tour
+    link(a, b, t.ab + wait, mode, { line: `${kindFr} ${na} ↔ ${nb}` });
+    link(b, a, t.ba + wait, mode, { line: `${kindFr} ${na} ↔ ${nb}` });
+  }
+  const hasItem = (id) => Object.values(d.bags || {}).some((bg) => (bg?.items || []).some((it) => Number(it?.id) === Number(id)));
+  for (const p of TRANSPORTS.portals) {
+    if ((p.faction === 1 && horde) || (p.faction === 2 && !horde)) continue;
+    if (p.race && p.race !== d.raceFile && !(p.race === "Skyborne" && /Skyborne/.test(d.raceFile || ""))) continue;
+    if (p.item && !hasItem(p.item)) continue;
+    const a = add({ cont: p.a.cont, wx: p.a.wx, wy: p.a.wy, uimap: p.a.uimap, name: p.npc ? p.npc : `Portail (${endName(p.a)})`, kind: "dock" });
+    const b = add({ cont: p.b.cont, wx: p.b.wx, wy: p.b.wy, uimap: p.b.uimap, name: endName(p.b), kind: "dock" });
+    edges.push([], []);
+    link(a, b, (p.seconds || 5) + 5, "portail", { line: p.npc ? `Demande à ${p.npc} de te téléporter` : `Portail vers ${endName(p.b)}` });
   }
   while (edges.length < nodes.length) edges.push([]);
   // pierre de foyer : vers l'auberge du lieu de rappel (recharge d'une heure : on ne sait pas si elle est prête)
@@ -123,8 +131,12 @@ export function route(charKey, from, to) {
     link(start, i, 15, "téléportation", { spell: t.spell });
   }
   // à pied ou à monture entre deux points du même continent (détours compris : × 1,3)
+  // îles sans pont : Teldrassil (avec Darnassus et Rut'theran) ne se rejoint pas à pied depuis le reste de Kalimdor
+  const ISLANDS = new Set([1438, 1457]);
+  const isle = nodes.map((n) => { const u = n.uimap || toZone(n.cont, n.wx, n.wy)?.uimap; return ISLANDS.has(Number(u)) ? Number(u === 1457 ? 1438 : u) : 0; });
   for (let a = 0; a < nodes.length; a++) for (let b = 0; b < nodes.length; b++) {
     if (a === b || nodes[a].cont !== nodes[b].cont || b === start || a === end) continue;
+    if (isle[a] !== isle[b]) continue; // la mer entre les deux
     link(a, b, (dist(nodes[a], nodes[b]) * 1.3) / ground, "sol");
   }
   // plus court chemin
@@ -155,13 +167,14 @@ export function route(charKey, from, to) {
   while (merged.length > 1 && merged[merged.length - 1].mode === "sol" && merged[merged.length - 1].secs < 12) merged.pop();
   if (merged.some((l) => l.mode === "foyer")) warnings.push("Pierre de foyer : vérifie qu'elle est rechargée (1 h).");
   if (merged.some((l) => l.mode === "sol" && l.secs > 600)) warnings.push("Long trajet au sol : vérifie le relief (montagnes, falaises) sur la carte.");
-  const fmtPlace = (n) => { if (n.zone && n.x != null) return `${n.zone} ${n.x}, ${n.y}`; const z = toZone(n.cont, n.wx, n.wy); return z ? `${z.zone} ${z.x}, ${z.y}` : ""; };
+  const fmtPlace = (n) => { if (n.zone && n.x != null) return `${n.zone} ${n.x}, ${n.y}`; const z = toZone(n.cont, n.wx, n.wy, n.uimap); return z ? `${z.zone} ${z.x}, ${z.y}` : ""; };
   const steps = merged.map((l) => ({
     mode: l.mode, secs: Math.round(l.secs),
     from: { name: l.a.name, cont: l.a.cont, wx: l.a.wx, wy: l.a.wy, place: fmtPlace(l.a) },
     to: { name: l.b.name, cont: l.b.cont, wx: l.b.wx, wy: l.b.wy, place: fmtPlace(l.b) },
     text: l.mode === "vol" ? `Vol de ${l.a.name} à ${l.b.name}${l.via.length ? ` (correspondance${l.via.length > 1 ? "s" : ""} : ${l.via.join(", ")})` : ""}`
-      : l.mode === "zeppelin" || l.mode === "bateau" ? `${l.line} : de ${l.a.name} à ${l.b.name}`
+      : ["zeppelin", "bateau", "dirigeable", "tram"].includes(l.mode) ? `${l.line} : de ${l.a.name} à ${l.b.name}`
+      : l.mode === "portail" ? `${l.line}`
       : l.mode === "foyer" ? `Pierre de foyer vers ${l.b.name}`
       : l.mode === "téléportation" ? `${l.spell}`
       : `${level >= 40 ? "À monture" : "À pied"} jusqu'à ${l.b.kind === "end" ? l.b.name : l.b.name} (${fmtPlace(l.b)})`,

@@ -568,8 +568,21 @@ function objText(t, need) {
   s = s.replace(/\s*:?\s*\d+\s*\/\s*\d+\s*/g, " ").replace(/\|c[0-9a-f]{8}|\|r/gi, "").replace(/\s+/g, " ").replace(/\s*:\s*$/, "").trim();
   return kill && !/^tue\b/i.test(s) ? `Tue : ${s}` : s;
 }
+// quêtes d'une même chaîne qui portent le même nom (« Mécénat gobelin » ×3) : « (2e partie) » pour savoir laquelle
+let QBASE = null, QPREV = null;
+function questPart(id) {
+  if (!QBASE) { try { QBASE = JSON.parse(fs.readFileSync(new URL("../data/quests/quests.json", import.meta.url), "utf8")); } catch { QBASE = {}; }
+    QPREV = new Map(); for (const [k, v] of Object.entries(QBASE)) if (v?.suite) QPREV.set(Number(v.suite), Number(k)); }
+  const q = QBASE[id];
+  if (!q?.nom) return null;
+  let n = 1, cur = Number(id), guard = 0;
+  while (QPREV.has(cur) && guard++ < 20) { const p = QPREV.get(cur); if (QBASE[p]?.nom !== q.nom) break; n++; cur = p; }
+  const nextSame = q.suite && QBASE[q.suite]?.nom === q.nom;
+  return n > 1 || nextSame ? `${n === 1 ? "1re" : `${n}e`} partie` : null;
+}
 function action(a, C, who, G) {
-  const q = a.id ? qInfo(a.id) : null, qn = q ? `« ${q.name} »` : a.title ? `« ${a.title} »` : `la quête ${a.id}`;
+  const q = a.id ? qInfo(a.id) : null, part = a.id ? questPart(a.id) : null;
+  const qn = q ? `« ${q.name} »${part ? ` (${part})` : ""}` : a.title ? `« ${a.title} »` : `la quête ${a.id}`;
   const npc = (a.npc && npcById(a.npc)) || (who && npcFr(who)) || (a.npcName ? npcFr(a.npcName) : null)
     || (a.t === "accept" ? qWho(q, "startedBy") : a.t === "turnin" ? qWho(q, "finishedBy") : null);
   const note = a.note ? fill(a.note, G) : null;
@@ -1095,7 +1108,7 @@ function travelPlan(key, here, tg) {
   const c = TRAVEL.get(k);
   if (c && Date.now() - c.at < 20000) return c.v;
   let v = null;
-  try { v = travelRoute(key, { cont: here.cont, wx: here.X, wy: here.Y }, { cont: tg.cont ?? contOf(tg.uimap), wx: tg.X, wy: tg.Y, name: "l'étape du guide" }); } catch { /* base incomplète */ }
+  try { v = travelRoute(key, { cont: here.cont, wx: here.X, wy: here.Y }, { cont: tg.cont ?? contOf(tg.uimap), wx: tg.X, wy: tg.Y, uimap: tg.uimap, name: "l'étape du guide" }); } catch { /* base incomplète */ }
   if (TRAVEL.size > 50) TRAVEL.clear();
   TRAVEL.set(k, { at: Date.now(), v });
   return v;

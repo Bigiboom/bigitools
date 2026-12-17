@@ -14,4 +14,6 @@ Modifications par rapport aux guides d'origine : format JSON, textes traduits en
 (qui tient compte de l'état réel du perso : journal, sacs, argent, métiers, réputations, équipement).
 
 Outils : `engine/tools/guides-build.mjs` (RestedXP), `guides-build-polestar.mjs`, `farm-build.mjs`, `guides-i18n.mjs` (traduction), `guides-stats.mjs`.
+`../transports.json` : bateaux, zeppelins, dirigeables, tram et portails de Forever (quais, durées, faction), repris de Polestar (Nav/TravelData.lua), GPL-3 comme les guides Polestar ; outil `engine/tools/transports-build.mjs`.
+
 ForeverGuides (tous droits réservés) n'est PAS repris ici. Les cartes de marche Polestar_Nav et la table des sous-zones de ForeverFishing sont lues sur le PC du joueur, jamais copiées ici.
