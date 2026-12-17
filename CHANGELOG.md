@@ -1,5 +1,9 @@
 # Journal des changements
 
+## 0.12.10 (17 décembre 2026)
+
+- Carte fluide : ton point et ceux de ton groupe glissent en douceur entre deux positions reçues (60 images par seconde), au lieu de sauter. En mode suivi, la carte glisse avec toi. Un saut (pierre de foyer, autre zone) reste immédiat.
+
 ## 0.12.9 (17 décembre 2026)
 
 - Grottes : 288 au lieu de 38. Les 250 nouvelles sont rebâties comme ta minicarte les montre à l'intérieur : images de minicarte du jeu posées à leur place et tournées comme la grotte (méthode et emplacements d'OpenMap, licence MIT). Exemple : la grotte des harpies de Mille pointes.

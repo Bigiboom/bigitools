@@ -1459,7 +1459,7 @@ function mapResize() {
 }
 // ---- suivi : la carte reste centrée sur le perso (position en direct, sinon celle du dernier /reload) ; glisser la libère
 MAPV.follow = localStorage.getItem("bt.mapFollow") === "1";
-function mapFollowCenter(animate) {
+function mapFollowCenter(animate, zoneOnly) {
   if (DMAP.key) return false;
   const lv = livePos(), pos = lv || state.raw?.position, z = zoneById(pos?.mapID);
   if (!z?.g || pos?.x == null) return false;
@@ -1470,7 +1470,7 @@ function mapFollowCenter(animate) {
   if (animate) {
     const fit = Math.min(MAPV.W / (z.g[2] - z.g[0]), MAPV.H / (z.g[3] - z.g[1])) * 0.98;
     flyTo({ cx: nearX(ax), cy: ay, s: Math.max(MAPV.s, fit * 1.6) });
-  } else { MAPV.cx = nearX(ax); MAPV.cy = ay; }
+  } else if (!zoneOnly) { MAPV.cx = nearX(ax); MAPV.cy = ay; }
   return true;
 }
 function setMapFollow(on) {
@@ -1824,25 +1824,10 @@ function drawMapPins(inView) {
     if (!MAPV.search.byZone.has(z.id)) continue;
     html += searchHTML(z, (x, y) => { const [ax, ay] = zonePt(z, x, y); return `--x:${ax + sh}px;--y:${ay}px`; });
   }
-  // ton groupe (position donnée par le jeu, hors instance) : pastille à la couleur de la classe, avec le nom
-  for (const g of liveGroup()) {
-    const gz = zoneById(g.map);
-    if (!gz?.g || g.x == null) continue;
-    const [gx, gy] = zonePt(gz, g.x, g.y);
-    html += `<span class="mgrp${g.dead ? " dead" : ""}" style="--x:${nearX(gx)}px;--y:${gy}px;--cc:${classColor(g.classFile)}" title="${esc(g.name || "Membre du groupe")} · niveau ${g.level}${g.hp != null ? ` · ${g.hp} % de vie` : ""}${g.dead ? " · mort" : ""}"><b>${esc(g.name || "?")}</b></span>`;
-  }
-  // ta position : visible à tous les zooms
-  // en direct si la liaison voit le jeu (avec l'orientation), sinon au dernier /reload
-  const lv = livePos();
-  const pos = lv ? { mapID: lv.mapID, x: lv.x, y: lv.y } : state.raw?.position;
-  const meZone = zoneById(pos?.mapID);
-  if (meZone?.g && pos?.x != null) {
-    const [ax, ay] = zonePt(meZone, pos.x, pos.y);
-    const rot = lv?.facing != null ? `;--rot:${-lv.facing}rad` : "";
-    html += `<span class="mme${lv && lv.facing != null ? " live" : ""}" style="--x:${nearX(ax)}px;--y:${ay}px${rot}" title="${lv ? "Ta position en direct" : "Ta position au dernier /reload"}"></span>`;
-  }
+  // (toi et ton groupe : calque à part, #map-live, qui glisse en douceur : voir LIVEDOT)
   html += drawPlan([0]); // plan de la carte du chat (étapes de quête, trajet)
   if (html !== MAPV.pinsHTML) { MAPV.pinsHTML = html; $("#map-pins").innerHTML = html; } // réécrit seulement si ça change (glisser = 60 images/s)
+  if (!LIVEDOT.me && !LIVEDOT.grp.size) liveTargets(); else liveDotsRender();
 }
 
 // ---- carte à côté du chat : ouverte par l'agent (outil « carte ») ou par un lieu cliqué dans une réponse
@@ -3013,8 +2998,9 @@ function liveApply(st) {
     (LIVE.groupNames ||= {})[v.nSlot] = new TextDecoder("utf-8").decode(new Uint8Array(bytes));
   }
   else if (st.pageVals && Object.keys(st.pageVals).length) LIVE.pages[st.page] = { ...st.pageVals, at: LIVE.at };
-  if (st.page === 6 && (state.view === "map" || chatMapOpen)) mapRedraw();
-  if (moved && state.view === "map" && MAPV.follow && !MAPV.anim) mapFollowCenter(false);
+
+  if (moved && state.view === "map" && MAPV.follow && !MAPV.anim) mapFollowCenter(false, true);
+  if (moved || st.page === 6) liveTargets();
   if (moved || st.page === 1) caveAuto();
   if (moved && state.view === "map" || moved && chatMapOpen) mapRedraw();
   if (Date.now() - liveSent > 2000) { liveSent = Date.now(); G.live.state({ ...LIVE.state, pageVals: undefined, pages: LIVE.pages, at: LIVE.at }).catch(() => {}); }
@@ -3084,6 +3070,87 @@ function liveMessage(v) {
   if (text) { screenQueue.push({ kind: "question", text, at: Date.now() }); nextScreen(); }
 }
 
+// ---- points vivants (toi, ton groupe) : les positions arrivent par à-coups (5 par seconde pour toi, 1 ou 2 pour le groupe) ;
+// chaque point glisse vers sa dernière position, 60 fois par seconde, au rythme où elles arrivent. La carte suit en douceur.
+const LIVEDOT = { me: null, grp: new Map(), raf: 0, last: 0 };
+function liveTargets() {
+  if (!MAPV.zones) return;
+  const now = performance.now();
+  const upd = (cur, wx, wy, rot, extra) => {
+    if (!cur) return { x: wx, y: wy, rot, tx: wx, ty: wy, trot: rot, at: now, dt: 200, ...extra };
+    if (cur.tx !== wx || cur.ty !== wy) { cur.dt = Math.min(1500, Math.max(60, now - cur.at)); cur.at = now; }
+    if (Math.hypot(wx - cur.x, wy - cur.y) > 0.25) { cur.x = wx; cur.y = wy; } // saut (pierre de foyer, autre zone) : pas de glissade
+    Object.assign(cur, { tx: wx, ty: wy, trot: rot }, extra);
+    return cur;
+  };
+  const lv = livePos();
+  const pos = lv ? { mapID: lv.mapID, x: lv.x, y: lv.y } : state.raw?.position;
+  const z = zoneById(pos?.mapID);
+  if (z?.g && pos?.x != null) { const [ax, ay] = zonePt(z, pos.x, pos.y); LIVEDOT.me = upd(LIVEDOT.me, ax, ay, lv?.facing ?? null, { live: !!lv }); }
+  else LIVEDOT.me = null;
+  const seen = new Set();
+  for (const g of liveGroup()) {
+    const gz = zoneById(g.map);
+    if (!gz?.g || g.x == null) continue;
+    const [gx, gy] = zonePt(gz, g.x, g.y), key = g.name || "place" + g.slot;
+    seen.add(key);
+    LIVEDOT.grp.set(key, upd(LIVEDOT.grp.get(key), gx, gy, null, { g }));
+  }
+  for (const k of [...LIVEDOT.grp.keys()]) if (!seen.has(k)) LIVEDOT.grp.delete(k);
+  liveDotsStart();
+}
+function liveDotsStart() { if (!LIVEDOT.raf) { LIVEDOT.last = performance.now(); LIVEDOT.raf = requestAnimationFrame(liveDotsFrame); } }
+function liveDotsFrame(now) {
+  LIVEDOT.raf = 0;
+  if (!(state.view === "map" || chatMapOpen) || !MAPV.world) { liveDotsRender(); return; }
+  const dt = Math.min(0.1, Math.max(0, (now - LIVEDOT.last) / 1000));
+  LIVEDOT.last = now;
+  let moving = false;
+  const step = (d) => {
+    const tau = Math.min(0.5, Math.max(0.06, (d.dt / 1000) * 0.7)); // au rythme des positions reçues
+    const k = 1 - Math.exp(-dt / tau), ex = d.tx - d.x, ey = d.ty - d.y;
+    if (Math.abs(ex) + Math.abs(ey) > 1e-7) { d.x += ex * k; d.y += ey * k; moving = true; }
+    if (d.trot != null) {
+      if (d.rot == null) d.rot = d.trot;
+      const a = ((((d.trot - d.rot + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI; // plus court chemin
+      if (Math.abs(a) > 1e-3) { d.rot += a * (1 - Math.exp(-dt / 0.08)); moving = true; }
+    }
+  };
+  if (LIVEDOT.me) step(LIVEDOT.me);
+  for (const d of LIVEDOT.grp.values()) step(d);
+  // suivi : la carte glisse avec toi
+  if (MAPV.follow && LIVEDOT.me && !MAPV.anim && !DMAP.key && !MAPV.drawnZone) {
+    const nx = nearX(LIVEDOT.me.x);
+    if (Math.abs(nx - MAPV.cx) + Math.abs(LIVEDOT.me.y - MAPV.cy) > 1e-7) { MAPV.cx = nx; MAPV.cy = LIVEDOT.me.y; drawMap(); }
+  }
+  liveDotsRender();
+  if (moving) LIVEDOT.raf = requestAnimationFrame(liveDotsFrame);
+}
+// éléments gardés d'une image à l'autre : seules leurs coordonnées changent (pas de réécriture de la carte)
+function liveDotsRender() {
+  const box = $("#map-live");
+  if (!box || !MAPV.world) return;
+  let me = box.querySelector(".mme");
+  const m = LIVEDOT.me;
+  if (m) {
+    if (!me) { me = document.createElement("span"); box.appendChild(me); }
+    const cls = "mme" + (m.live && m.rot != null ? " live" : "");
+    if (me.className !== cls) { me.className = cls; me.title = m.live ? "Ta position en direct" : "Ta position au dernier /reload"; }
+    me.style.setProperty("--x", nearX(m.x) + "px"); me.style.setProperty("--y", m.y + "px");
+    if (m.rot != null) me.style.setProperty("--rot", -m.rot + "rad");
+  } else me?.remove();
+  const els = new Map([...box.querySelectorAll(".mgrp")].map((e) => [e.dataset.k, e]));
+  for (const [k, d] of LIVEDOT.grp) {
+    let e = els.get(k);
+    els.delete(k);
+    if (!e) { e = document.createElement("span"); e.dataset.k = k; e.appendChild(document.createElement("b")); box.appendChild(e); }
+    const g = d.g, cls = "mgrp" + (g.dead ? " dead" : ""), tip = `${g.name || "Membre du groupe"} · niveau ${g.level}${g.hp != null ? ` · ${g.hp} % de vie` : ""}${g.dead ? " · mort" : ""}`;
+    if (e.className !== cls) e.className = cls;
+    if (e.title !== tip) { e.title = tip; e.firstChild.textContent = g.name || "?"; e.style.setProperty("--cc", classColor(g.classFile)); }
+    e.style.setProperty("--x", nearX(d.x) + "px"); e.style.setProperty("--y", d.y + "px");
+  }
+  for (const e of els.values()) e.remove();
+}
 // Membres du groupe vus par le jeu (page 6, moins de 10 s), hors instance ; seulement si la liaison voit le perso affiché
 function liveGroup() {
   const p = LIVE.pages?.[6];

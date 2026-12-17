@@ -1108,3 +1108,7 @@ body.touch .mcave { width: 32px; height: 32px; line-height: 32px; font-size: 16p
 .map-cave-label .spinner { display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: -1px; border: 2px solid var(--line2); border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; }
 /* grotte d'après la minicarte : image transparente autour du tracé, fond sombre sous elle */
 .mcave-img.mini { background: rgba(0, 0, 0, .62); }
+
+/* ---- toi et ton groupe : calque à part, au-dessus des repères (positions qui glissent en douceur) */
+#map-live { position: absolute; left: 0; top: 0; z-index: 5; }
+#map-live .mme, #map-live .mgrp { will-change: transform; }
