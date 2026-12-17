@@ -6,7 +6,7 @@
 export const LIVE_HEAD = [["version", 4], ["page", 4], ["mapID", 16], ["x", 10], ["y", 10], ["facing", 6], ["level", 7], ["classID", 4], ["hp", 7], ["mp", 7],
   ["combat", 1], ["dead", 1], ["mounted", 1], ["taxi", 1], ["quest", 20], ["questDone", 1]];
 export const LIVE_PAGES = {
-  1: [["money", 32], ["xp", 10], ["rested", 8], ["bagFree", 8], ["bagTotal", 8], ["durability", 7]],
+  1: [["money", 32], ["xp", 10], ["rested", 8], ["bagFree", 8], ["bagTotal", 8], ["durability", 7], ["indoors", 1]],
   2: [["oQuest", 20], ["oCount", 3], ["o1have", 8], ["o1need", 8], ["o2have", 8], ["o2need", 8], ["o3have", 8], ["o3need", 8], ["o4have", 8], ["o4need", 8]],
   3: [["tNpc", 24], ["tLevel", 7], ["tClass", 3], ["tHp", 7], ["tReaction", 2], ["tPlayer", 1]],
   // 4 : question tapée en jeu avec /bt, envoyée par morceaux de 9 octets (chaque morceau deux fois)

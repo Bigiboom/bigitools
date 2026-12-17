@@ -1,5 +1,10 @@
 # Journal des changements
 
+## 0.12.7 (17 décembre 2026)
+
+- Carte : 38 grottes et mines (Mine de Fargodeep, Caverne des Terrevent, Grottes des Tisse-nuit, Mont Rochenoire…). Un repère ⛏ en vue rapprochée ouvre la carte de la grotte, posée à sa place. Quand tu entres dans une grotte, la carte zoome toute seule dessus, et se referme quand tu en sors. Images : fichiers du jeu ; emplacements : OpenMap (licence MIT).
+- Addon en jeu 0.13.5 : dit à l'app si tu es à l'intérieur (grotte, mine).
+
 ## 0.12.6 (17 décembre 2026)
 
 - Ta position dans les donjons : le jeu la cache aux addons, mais il dessine ta minicarte. BigiTools la retrouve sur la minicarte du donjon tirée des fichiers du jeu (comparaison d'images, sur ton PC, sans IA) et l'affiche dans l'onglet « Ta position » de la carte du donjon, ouvert tout seul en entrant. Marche dans les donjons à terrain ouvert (Cité de Dalaran, Sommet d'Hyjal, Profondeurs des Saisons, Zul'Farrak, Stratholme…) ; pas encore dans ceux faits d'un seul bâtiment (Gnomeregan, Rochenoire, Maraudon…). Plus fiable avec une minicarte fixe, nord en haut.

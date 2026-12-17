@@ -14,6 +14,7 @@ import * as A from "./addons.js";
 import * as MAP from "./maps.js";
 import * as DMAP from "./dungeonmaps.js";
 import * as DMM from "./dungeonminimap.js";
+import * as CAVES from "./caves.js";
 import * as POI from "./pois.js";
 import * as DG from "./dungeons.js";
 import * as AC from "./acces.js";
@@ -181,6 +182,8 @@ const METHODS = {
   dungeonMap: ({ key }) => DMAP.dungeonMap(key),
   dungeonMapImage: ({ key, floor }) => DMAP.dungeonMapImage(key, floor),
   dungeonMinimap: ({ inst }) => DMM.dungeonMinimap(inst),
+  caves: () => CAVES.caves(),
+  caveImage: ({ id }) => CAVES.caveImage(id),
   dungeonMapForInstance: ({ map }) => { const d = DM.dungeonForInstance(map); return d ? DMAP.dungeonMapFor(d.name_en || d.name) : null; },
   mapMarkers: ({ id, key }) => MAP.mapMarkers(id, K.resolveChar(key)),
   mapPois: ({ id, key }) => POI.mapPois(id, K.resolveChar(key)),

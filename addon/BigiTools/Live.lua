@@ -155,6 +155,7 @@ local function PagePerso(put)
         if cur and max and max > 0 then worst = math.min(worst, math.floor(cur / max * 100)) end
     end
     put(worst, 7)
+    put(R(IsIndoors) and 1 or 0, 1) -- à l'intérieur (grotte, mine) : l'app ouvre la carte de la grotte où tu es
 end
 
 local function PageQuete(put)

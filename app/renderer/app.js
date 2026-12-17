@@ -1428,6 +1428,9 @@ async function mapEnsure() {
       z.g = z.rect && c ? [c.ox + c.k * z.rect[0], c.oy + c.k * z.rect[1], c.ox + c.k * z.rect[2], c.oy + c.k * z.rect[3]] : null;
     }
     MAPV.zones = zones;
+    const caves = await call("caves").catch(() => []);
+    for (const c of caves) { const t = MAPV.world.conts[c.cont]; c.g = t ? [t.ox + t.k * c.rect[0], t.oy + t.k * c.rect[1], t.ox + t.k * c.rect[2], t.oy + t.k * c.rect[3]] : null; }
+    MAPV.caves = caves.filter((c) => c.g);
     // centre de chaque continent (pour son nom en vue large)
     MAPV.contCenter = {};
     for (const c of Object.keys(MAPV.world.conts)) {
@@ -1478,6 +1481,52 @@ function setMapFollow(on) {
   b.textContent = MAPV.follow ? "Suivi en direct" : "Suivre mon perso";
   if (MAPV.follow) mapFollowCenter(true);
 }
+// ---- grottes : carte du jeu posée à sa place (auto = ouverte parce que tu y es entré)
+const CAVE_IMG = new Map();
+async function showCave(id, auto = false) {
+  const c = (MAPV.caves || []).find((x) => x.id === id);
+  if (!c) return;
+  MAPV.cave = { id, auto };
+  const box = $("#map-caves");
+  const fit = Math.min(MAPV.W / (c.g[2] - c.g[0]), MAPV.H / (c.g[3] - c.g[1])) * 0.92;
+  flyTo({ cx: nearX((c.g[0] + c.g[2]) / 2), cy: (c.g[1] + c.g[3]) / 2, s: fit });
+  if (!CAVE_IMG.has(id)) CAVE_IMG.set(id, await call("caveImage", { id }).catch(() => null));
+  if (MAPV.cave?.id !== id) return;
+  const src = CAVE_IMG.get(id);
+  if (!src) { MAPV.cave = null; return; }
+  const x = nearX(c.g[0]), w = c.g[2] - c.g[0], h = c.g[3] - c.g[1];
+  // image à sa taille (1002 × 668) puis réduite par la transformation : une image de moins d'un pixel ne serait pas dessinée
+  box.innerHTML = `<img class="mcave-img" src="${src}" style="transform:translate(${x}px,${c.g[1]}px) scale(${w / 1002},${h / 668});width:1002px;height:668px" draggable="false">`;
+  const lab = $("#map-cave-label") || Object.assign(document.createElement("div"), { id: "map-cave-label", className: "map-cave-label" });
+  lab.innerHTML = `⛏ ${esc(c.name)} <button class="btn small ghost" id="map-cave-x" title="Fermer la carte de la grotte">✕</button>`;
+  $("#map-stage").appendChild(lab);
+  $("#map-cave-x").addEventListener("click", (e) => { e.stopPropagation(); hideCave(); });
+  mapRedraw();
+}
+function hideCave() {
+  MAPV.cave = null;
+  $("#map-caves").innerHTML = "";
+  $("#map-cave-label")?.remove();
+  mapRedraw();
+}
+// grotte où tu es : position en direct dans son rectangle, et le jeu dit que tu es à l'intérieur
+function caveHere() {
+  const lv = livePos(), p1 = LIVE.pages?.[1];
+  if (!lv || !p1 || Date.now() - p1.at > 15000 || !p1.indoors) return null;
+  const z = zoneById(lv.mapID);
+  if (!z?.g || lv.x == null) return null;
+  const [ax, ay] = zonePt(z, lv.x, lv.y);
+  const inside = (MAPV.caves || []).filter((c) => c.cont === z.cont && ax >= c.g[0] && ax <= c.g[2] && ay >= c.g[1] && ay <= c.g[3]);
+  inside.sort((a, b) => (a.g[2] - a.g[0]) * (a.g[3] - a.g[1]) - (b.g[2] - b.g[0]) * (b.g[3] - b.g[1])); // la plus petite (plusieurs niveaux)
+  return inside[0] || null;
+}
+function caveAuto() {
+  if (state.view !== "map" || !MAPV.caves || DMAP.key) return;
+  const c = caveHere();
+  if (c && MAPV.cave?.id !== c.id) showCave(c.id, true);
+  else if (!c && MAPV.cave?.auto) hideCave();
+}
+window.__showCave = showCave; window.__caveHere = caveHere; // diagnostic (tests)
 function flyToZone(z, instant) {
   MAPV.zone = z.id;
   $("#map-zone").value = String(z.id);
@@ -1512,7 +1561,7 @@ const mapRedraw = () => { if (!mapRaf) mapRaf = requestAnimationFrame(() => { ma
 function drawMap() {
   if (!MAPV.world || MAPV.drawnZone) return;
   const { W, H } = MAPV, P = MAPV.world.period;
-  const minS = W / (P * 1.15), maxS = TILE * 1.25; // tout le monde visible / au-delà de la résolution du jeu, c'est flou
+  const minS = W / (P * 1.15), maxS = MAPV.cave ? TILE * 8 : TILE * 1.25; // tout le monde visible / au-delà de la résolution du jeu, c'est flou (sauf une grotte ouverte : son image est fine)
   MAPV.s = Math.max(minS, Math.min(maxS, MAPV.s));
   const s = MAPV.s, ox = W / 2 - MAPV.cx * s, oy = H / 2 - MAPV.cy * s;
   $("#map-world").style.transform = `translate(${ox}px, ${oy}px) scale(${s})`;
@@ -1727,6 +1776,14 @@ function drawMapPins(inView) {
   // carte du chat avec un plan : seulement le plan et les maîtres de vol (le reste encombre)
   const L = MAPV.plan && MAPV.where === "chat" ? { log: false, available: false, flight: true } : MAPV.layers;
   let html = "";
+  // grottes et mines : un repère au centre quand la grotte fait au moins 30 px à l'écran ; clic = sa carte
+  const vw = MAPV.W / MAPV.s / 2, vh = MAPV.H / MAPV.s / 2;
+  for (const c of MAPV.caves || []) {
+    if ((c.g[2] - c.g[0]) * MAPV.s < 30 || MAPV.cave?.id === c.id) continue;
+    const mx = nearX((c.g[0] + c.g[2]) / 2), my = (c.g[1] + c.g[3]) / 2;
+    if (Math.abs(mx - MAPV.cx) > vw || Math.abs(my - MAPV.cy) > vh) continue; // hors de l'écran
+    html += `<span class="mcave" style="--x:${nearX((c.g[0] + c.g[2]) / 2)}px;--y:${(c.g[1] + c.g[3]) / 2}px" data-cave="${c.id}" title="${esc(c.name)} : voir la carte de la grotte">⛏</span>`;
+  }
   if (MAPV.s >= 20) for (const { z, sh } of inView) {
     const d = zoneMarkers(z.id);
     if (!d) continue;
@@ -2049,7 +2106,7 @@ function renderMapSideBase() {
     if (MAPV.follow) { const r = stage.getBoundingClientRect(); e = { clientX: r.left + MAPV.W / 2, clientY: r.top + MAPV.H / 2 }; }
     const [wx, wy, sx, sy] = toWorld(e);
     MAPV.s *= k;
-    MAPV.s = Math.max(MAPV.W / (MAPV.world.period * 1.15), Math.min(TILE * 1.25, MAPV.s));
+    MAPV.s = Math.max(MAPV.W / (MAPV.world.period * 1.15), Math.min(MAPV.cave ? TILE * 8 : TILE * 1.25, MAPV.s));
     MAPV.cx = wx - (sx - MAPV.W / 2) / MAPV.s; MAPV.cy = wy - (sy - MAPV.H / 2) / MAPV.s;
     cancelAnimationFrame(MAPV.anim); MAPV.anim = null;
     mapRedraw();
@@ -2133,6 +2190,8 @@ function renderMapSideBase() {
   stage.addEventListener("mouseleave", () => { tip.hidden = true; });
   stage.addEventListener("click", (e) => {
     if (moved) return;
+    const cave = e.target.closest(".mcave");
+    if (cave) { showCave(Number(cave.dataset.cave)); return; }
     const poi = e.target.closest(".mpoi, .mpoi-n"), hit = e.target.closest(".mhit");
     if (poi) { MAPV.poiSel = { z: Number(poi.dataset.z), i: Number(poi.dataset.p) }; MAPV.pin = null; mapRedraw(); renderMapSide(); return; }
     if (hit) { searchPick(Number(hit.dataset.r), Number(hit.dataset.z)); return; }
@@ -2937,6 +2996,7 @@ function liveApply(st) {
   else if (st.pageVals && Object.keys(st.pageVals).length) LIVE.pages[st.page] = { ...st.pageVals, at: LIVE.at };
   if (st.page === 6 && (state.view === "map" || chatMapOpen)) mapRedraw();
   if (moved && state.view === "map" && MAPV.follow && !MAPV.anim) mapFollowCenter(false);
+  if (moved || st.page === 1) caveAuto();
   if (moved && state.view === "map" || moved && chatMapOpen) mapRedraw();
   if (Date.now() - liveSent > 2000) { liveSent = Date.now(); G.live.state({ ...LIVE.state, pageVals: undefined, pages: LIVE.pages, at: LIVE.at }).catch(() => {}); }
   liveStatus();
