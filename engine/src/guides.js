@@ -613,7 +613,19 @@ function action(a, C, who, G) {
     case "accept": return { check: true, done: C.log.has(a.id) || turnedIn(C, a.id) || C.s.skipped.has(`q:${a.id}`), quest: a.id,
       text: `Prends ${qn}${npc ? (npc.startsWith("l'objet « ") && npc.endsWith(" de ton sac") ? ` : clic droit sur ${npc.slice(8, -11)} dans ton sac` : npc.startsWith("l'objet ") ? ` sur ${npc}` : ` auprès de ${npc}`) : a.item ? ` : clic droit sur « ${itemFr(a.item)} » dans ton sac` : ""}`,
       why: q?.level ? `Quête de niveau ${q.level}${q.d.nextQuestInChain ? `, qui ouvre « ${qInfo(q.d.nextQuestInChain)?.name || "la suite"} »` : ""}.` : null, note };
-    case "turnin": return { check: true, done: turnedIn(C, a.id) || C.s.skipped.has(`q:${a.id}`), quest: a.id, text: `Rends ${qn}${npc ? (npc.startsWith("l'objet ") ? ` sur ${npc}` : ` à ${npc}`) : ""}`, why: "L'XP et la récompense de la quête.", note };
+    case "turnin": {
+      // pas encore terminée dans ton journal (un objectif « en chemin » a été fermé avant d'être fini) : on la finit d'abord, là où
+      // le guide la faisait faire, au lieu de t'envoyer la rendre pour rien
+      const lq = C.log.get(a.id), objs = Array.isArray(lq?.objectives) ? lq.objectives : [];
+      const k = objs.findIndex((o) => o && o.need > 0 && o.have < o.need);
+      if (lq && !lq.complete && k >= 0 && !turnedIn(C, a.id) && !C.s.skipped.has(`q:${a.id}`)) {
+        const src = (G?.steps || []).flatMap((st) => st.actions).find((x) => x.t === "complete" && (x.id === a.id || x.quest === a.id) && (!x.oi || x.oi === k + 1 || x.obj === k + 1) && x.map != null && x.x != null);
+        const sub = action({ ...(src || {}), t: "complete", id: a.id, obj: k + 1 }, C, who, G);
+        const at = src ? atOf({ map: src.map, x: src.x, y: src.y }) : null;
+        return { ...sub, check: true, done: false, finish: true, quest: a.id, obj: k + 1, text: `Finis d'abord : ${sub?.text || qn}`,
+          why: `Tu ne peux pas rendre ${qn} tant qu'elle n'est pas terminée.`, ...(at ? { at: { ...at, r: 30 } } : {}) };
+      }
+      return { check: true, done: turnedIn(C, a.id) || C.s.skipped.has(`q:${a.id}`), quest: a.id, text: `Rends ${qn}${npc ? (npc.startsWith("l'objet ") ? ` sur ${npc}` : ` à ${npc}`) : ""}`, why: "L'XP et la récompense de la quête.", note }; }
     case "complete": {
       if (C.s.skipped.has(`q:${a.id}`)) return { check: true, done: true, text: "" };
       const lq = C.log.get(a.id), o = lq?.objectives?.[(a.obj || 1) - 1];
@@ -623,7 +635,7 @@ function action(a, C, who, G) {
       // texte venu du direct (« 3/10 » seul, sans nom) : pas un vrai texte, on prend celui de la base
       const realText = o?.text && !/^\s*\d+\s*\/\s*\d+\s*$/.test(o.text) && objText(o.text, o.need)?.trim() ? o.text : null;
       // sinon, l'objectif d'après la base du jeu (mob à tuer, objet à récupérer) : plus court que le texte de la quête
-      const qo = q?.d?.objectives || [], ql = [...(qo[0] || []).map((x) => ({ npc: [x[0]].flat()[0] })), ...(qo[1] || []).map(() => null), ...(qo[2] || []).map((x) => ({ item: [x[0]].flat()[0] }))];
+      const qo = qObjs(q?.d?.objectives), ql = [...(qo[0] || []).map((x) => ({ npc: [x[0]].flat()[0] })), ...(qo[1] || []).map(() => null), ...(qo[2] || []).map((x) => ({ item: [x[0]].flat()[0] }))];
       const fromDb = (() => { const e = ql[(a.obj || 1) - 1]; if (!e) return null; if (e.npc) { const n = npcById(Number(e.npc)); return n ? `Tue : ${n}` : null; } if (e.item) { const n = itemFr(e.item); return n ? `Récupère : ${n}` : null; } return null; })();
       const base = realText ? (o.kill && !/^tue\b/i.test(realText) ? `Tue : ${objText(realText, o.need)}` : objText(realText, o.need)) : fromDb || objs[(a.obj || 1) - 1] || objs[0] || (a.pst === "kill" && a.target ? `Tue ${a.count || ""} ${npcFr(a.target)}`.replace(/\s+/g, " ") : a.itemName ? `Récupère ${a.count || 1} × ${a.item ? itemFr(a.item) : a.itemName}` : "Objectif");
       // objectif qui redit le nom de la quête (« Médaillon de la Lame ardente » / « Le médaillon de la Lame ardente ») : une seule fois
@@ -882,7 +894,7 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
       if (a.t === "craft" && pt && sc && !a.untilSkill && a.skillLine) a = { ...a, untilSkill: Math.min(sc.to, pt) };
       const r = action(a, C, who, G);
       if (!r) return r;
-      const cand = a.candidates?.length ? pickCandidate(a, C, here, `${id}:${i}#${ai}=c`) : null;
+      const cand = a.candidates?.length && !r.finish ? pickCandidate(a, C, here, `${id}:${i}#${ai}=c`) : null;
       if (cand) {
         const c = cand.c;
         const extra = c.poly ? { loop: { map: c.map, cont: cand.at.cont, pts: c.poly.split(";").map((xy) => { const [x, y] = xy.split(",").map(Number); const w = atOf({ map: c.map, x, y }); return w ? worldToBlock(w.X, w.Y) : null; }).filter(Boolean) },
@@ -890,6 +902,7 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
         const name = c.npc ? npcById(c.npc) || c.npcName : null;
         return { ...r, act: a.t, at: { ...cand.at, r: 10 }, ...extra, text: name && !r.text.includes(name) && /^(Achète|Apprends|Va voir)/.test(r.text) ? `${r.text} (${name})` : r.text };
       }
+      if (r.finish) return { ...r, act: "complete" }; // objectif à finir avant le rendu : traité comme un objectif (cible, zone de chasse)
       return a.at ? { ...r, at: a.at, act: a.t } : { ...r, act: a.t };
     }).filter(Boolean);
     // quête pas dans ton journal (pas prise, ou journal pas encore à jour) : étape cachée, PAS enregistrée faite (elle revient si la quête
@@ -1110,9 +1123,12 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
     const rc = one("SELECT * FROM uimap_area WHERE uimap_id = ?", cur.tg.uimap);
     if (rc) { out.target.x = Math.round(((rc.max_y - cur.tg.Y) / (rc.max_y - rc.min_y)) * 1000) / 10; out.target.y = Math.round(((rc.max_x - cur.tg.X) / (rc.max_x - rc.min_x)) * 1000) / 10; }
     const whoEn = cur.st?.actions?.find((a) => a.t === "target" && applies(a.cond, C.me))?.name;
-    const npcId = cur.st?.actions?.find((a) => a.npc)?.npc || (whoEn ? one("SELECT id FROM npc WHERE name_en = ? LIMIT 1", whoEn)?.id : null);
+    // la cible est un objectif (tuer, récupérer) et pas un PNJ : pas le nom du donneur de l'étape
+    const tAct = cur.acts.find((a) => a.at && !a.done && Math.abs(a.at.X - cur.tg.X) < 1 && Math.abs(a.at.Y - cur.tg.Y) < 1);
+    const objTarget = tAct?.act === "complete";
+    const npcId = objTarget ? null : cur.st?.actions?.find((a) => a.npc)?.npc || (whoEn ? one("SELECT id FROM npc WHERE name_en = ? LIMIT 1", whoEn)?.id : null);
     if (npcId) out.target.npc = npcId;
-    out.target.label = (npcId && npcById(npcId)) || out.lines[0]?.text?.slice(0, 60) || "Étape du guide";
+    out.target.label = (npcId && npcById(npcId)) || (objTarget && (tAct.text || "").replace(/^Finis d'abord : /, "").replace(/\s*\(«.*$/, "").slice(0, 60)) || out.lines[0]?.text?.slice(0, 60) || "Étape du guide";
     if (pos && !noRoute) {
       // loin ou sur l'autre continent : itinéraire complet (vols connus, zeppelin, bateau, pierre de foyer, téléportation) ;
       // le tracé à pied mène alors à la première étape (maître de vol, quai…)
@@ -1139,6 +1155,8 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
 // notes de RestedXP qui redisent ce que nos lignes disent déjà (en français, avec le nom du PNJ) : pas affichées
 const REDUNDANT = /^(Talk to|Speak (to|with)|Accept|Turn in|Fly to|Travel to|Go to|Enter|Head to|Run to)\b/i;
 // lieu d'une cible (zone, x, y) et consigne de déplacement explicite : la note du guide si elle est courte, sinon zone + coordonnées
+// objectifs d'une quête (base Questie) : liste [mobs, objets du décor, objets] si complète, sinon table aux index du Lua (« 1 », « 2 », « 3 »)
+const qObjs = (o) => (Array.isArray(o) ? [o[0], o[1], o[2]] : o && typeof o === "object" ? [o["1"], o["2"], o["3"]] : []).map((x) => (Array.isArray(x) ? x : []));
 const areaRect = new Map();
 function mobZones(cur, here) {
   const ref = here || (cur.tg ? { cont: cur.tg.cont ?? contOf(cur.tg.uimap), X: cur.tg.X, Y: cur.tg.Y } : null);
@@ -1146,7 +1164,7 @@ function mobZones(cur, here) {
   const out = [], seen = new Set();
   for (const a of cur.acts) {
     if (a.done || a.act !== "complete" || !a.quest) continue;
-    const obj = jparse(one("SELECT data FROM quest WHERE id = ?", a.quest)?.data)?.objectives || [];
+    const obj = qObjs(jparse(one("SELECT data FROM quest WHERE id = ?", a.quest)?.data)?.objectives);
     // ordre du jeu : mobs, objets du décor, objets ; « obj » = rang de l'objectif dans cette liste (sinon tous)
     const list = [...(obj[0] || []).map((o) => ({ npc: o[0] })), ...(obj[1] || []).map(() => null), ...(obj[2] || []).map((o) => ({ item: o[0] }))];
     const pick = a.obj && list[a.obj - 1] !== undefined ? [list[a.obj - 1]] : list;
