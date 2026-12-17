@@ -15,6 +15,7 @@ export const TEXTURES = {
   "slot-ranged": 136520, "slot-back": 136521, "slot-relic": 136522, "slot-rfinger": 136523, "slot-offhand": 136524,
   "slot-shirt": 136525, "slot-shoulder": 136526, "slot-tabard": 136527, "slot-trinket": 136528, "slot-waist": 136529,
   "slot-wrists": 136530, "slot-background": 136531,
+  "bug-help": 605711, "bug-micro-up": 130788, "bug-micro-down": 130787, // bouton « Signaler un bug » (icônes d'aide de Blizzard)
 };
 
 const fontPath = (dir, f) => path.join(dir, "fonts", f);

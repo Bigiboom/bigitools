@@ -16,11 +16,25 @@
     <span class="brand">BigiTools</span>
     <span class="tag">Compagnon de World of Warcraft: Forever</span>
     <span class="spacer"></span>
+    <button class="wbtn bugbtn" id="w-bug" title="Signaler un bug"><img src="btasset://a/ui/bug-help.png" alt="" id="w-bug-img"></button>
     <button class="wbtn" id="w-top" title="Toujours au premier plan (par-dessus le jeu)"><svg viewBox="0 0 24 24"><path d="M16 3l5 5-3 1-4 4 1 5-2 2-4-4-5 5-1-1 5-5-4-4 2-2 5 1 4-4z"/></svg></button>
     <button class="wbtn" data-w="min" title="Réduire">—</button>
     <button class="wbtn" data-w="max" title="Agrandir">▢</button>
     <button class="wbtn close" data-w="close" title="Fermer">✕</button>
   </header>
+
+  <div class="bug-dlg" id="bug-dlg" hidden>
+    <div class="frame bug-box">
+      <div class="bug-head"><img src="btasset://a/ui/bug-help.png" alt="" class="bug-ic"><b>Signaler un bug</b><span class="grow"></span><button class="btn small ghost" id="bug-x" title="Fermer">✕</button></div>
+      <label class="bug-l" for="bug-txt">Que s'est-il passé ? Qu'attendais-tu à la place ?</label>
+      <textarea class="input" id="bug-txt" rows="5" placeholder="Ex. : dans le guide Durotar, l'étape « Rends la quête » ne se valide pas alors que je l'ai rendue."></textarea>
+      <label class="bug-c"><input type="checkbox" id="bug-shot" checked> Joindre la capture de l'appli (prise au moment du clic)</label>
+      <label class="bug-c"><input type="checkbox" id="bug-tech" checked> Joindre les infos techniques (version, système, onglet, étape du guide, dernières erreurs)</label>
+      <details class="bug-prev"><summary>Voir ce qui sera envoyé</summary><pre id="bug-prev"></pre></details>
+      <div class="bug-note muted small">Le rapport s'ouvre sur GitHub, déjà rempli : relis, puis « Submit new issue » (compte GitHub gratuit). La capture est dans ton presse-papiers : fais Ctrl+V dans le texte pour la joindre. Rien n'est envoyé sans toi. Le texte ne contient ni le nom de tes persos ni les chemins de ton PC ; la capture, elle, montre ton écran tel quel (noms de persos compris) : décoche-la si tu préfères.</div>
+      <div class="bug-btns"><button class="btn small ghost" id="bug-copy" title="Pour l'envoyer autrement (message privé, Discord)">Copier le rapport</button><span class="grow"></span><button class="btn" id="bug-send">Ouvrir sur GitHub</button></div>
+    </div>
+  </div>
 
   <div id="layout">
     <aside id="sidebar">

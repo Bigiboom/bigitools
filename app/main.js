@@ -611,6 +611,9 @@ function createWindow() {
   win.loadFile(path.join(APP_DIR, "renderer", "index.html"));
   // Vérification visuelle : BIGITOOLS_SNAPSHOT=fichier.png [BIGITOOLS_VIEW=quests] capture la fenêtre puis quitte
   if (process.env.BIGITOOLS_SNAPSHOT) {
+    win.webContents.once("did-finish-load", () => setTimeout(async () => { // images du jeu ajoutées par une mise à jour : extraites sans rien demander
+      try { if (settings.setupDone && terrain?.gameFiles) { const A = await loadAssetsMod(); if (A.missingAssets(ASSET_DIR).length) { const r = await A.extractAssets(ASSET_DIR, terrain.gameFiles); if (r.written) win?.webContents.send("assets:updated", r); } } } catch { /* plus tard */ }
+    }, 45000));
     win.webContents.once("did-finish-load", () => setTimeout(async () => {
       // Plusieurs questions à la suite : séparées par « || »
       for (const q of (process.env.BIGITOOLS_PROMPT || "").split("||").filter(Boolean)) {
@@ -767,5 +770,23 @@ ipcMain.handle("setup:assets", async () => {
 ipcMain.handle("setup:buildDb", async () => {
   try { await call("rebuildGame", {}); return { ok: true }; } catch (e) { return { ok: false, error: String(e.message || e) }; }
 });
+// ---------------------------------------------------------------- signaler un bug (issue GitHub préremplie ; rien n'est envoyé par l'app)
+const BUG_URL = "https://github.com/Bigiboom/bigitools/issues/new";
+let bugShot = null;
+ipcMain.handle("bug:capture", async () => {
+  try {
+    const img = await win.webContents.capturePage();
+    const dir = path.join(USER, "bugs"); fs.mkdirSync(dir, { recursive: true });
+    const file = path.join(dir, `bug-${new Date().toISOString().replace(/[:.]/g, "-")}.png`);
+    fs.writeFileSync(file, img.toPNG());
+    bugShot = { img, file };
+    return { ok: true };
+  } catch (e) { return { ok: false, error: String(e.message || e) }; }
+});
+ipcMain.handle("bug:info", () => ({ version: currentVersion(), installed: INSTALLED, platform: process.platform, os: require("node:os").release(), arch: process.arch, electron: process.versions.electron }));
+ipcMain.handle("bug:shotToClipboard", () => { if (bugShot) clipboard.writeImage(bugShot.img); return !!bugShot; });
+ipcMain.handle("bug:open", (_, query, withShot) => { if (withShot && bugShot) clipboard.writeImage(bugShot.img); shell.openExternal(`${BUG_URL}?${String(query || "")}`); return true; });
+ipcMain.handle("bug:copy", (_, text) => { clipboard.writeText(String(text || "")); return true; });
+ipcMain.handle("bug:showShot", () => { if (bugShot) shell.showItemInFolder(bugShot.file); return !!bugShot; });
 ipcMain.handle("setup:done", () => { settings.setupDone = true; writeJSON(SETTINGS_FILE, settings); return true; });
 ipcMain.handle("setup:open", (_, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return true; });
