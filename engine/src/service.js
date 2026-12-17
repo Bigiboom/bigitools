@@ -271,6 +271,7 @@ rl.on("line", async (line) => {
   try {
     send({ id: msg.id, result: await fn(msg.params || {}) });
   } catch (e) {
+    process.stderr.write(`${msg.method} : ${String(e.stack || e.message || e).split("\n").slice(0, 4).join(" | ")}\n`); // journal de l'app : quelle méthode a échoué
     send({ id: msg.id, error: String(e.message || e) });
   }
 });

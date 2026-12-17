@@ -2898,7 +2898,8 @@ document.addEventListener("click", (e) => {
 // noir/blanc. On capture la fenêtre du jeu (4 images/s au plus), on lit cette bande, on obtient position, orientation,
 // vie, mana, combat, quête suivie. Tout reste sur le PC : aucune IA, aucun token, aucune action envoyée au jeu.
 // Décodage (formats petit v3 et grand v4) : ./livecodec.js
-const LIVE = { state: null, at: 0, video: null, canvas: null, timer: null, retry: 0, enabled: true };
+const LIVE = { state: null, at: 0, video: null, canvas: null, timer: null, retry: 0, enabled: true, party: [], partyAt: 0 };
+window.__LIVE = LIVE; // diagnostic (tests)
 window.__LIVE = LIVE; // diagnostic (tests)
 window.__LIVE = LIVE; // diagnostic (tests)
 window.__liveDebug = async () => { const f = await LIVE.cap.grabFrame(); const c = document.createElement("canvas"); c.width = f.width; c.height = f.height; c.getContext("2d").drawImage(f, 0, 0); const r = { w: f.width, h: f.height, src: await G.live.source() }; const g = c.getContext("2d"); const cw = Math.min(f.width, 96), ch = Math.min(f.height, 1100); r.v = !!liveDecodeV(g.getImageData(f.width - cw, 0, cw, ch).data, cw, ch); r.hz = !!liveDecode(g.getImageData(0, 0, Math.min(f.width, 1800), 60).data, Math.min(f.width, 1800), 60); r.png = c.toDataURL("image/png"); return r; };
@@ -3063,6 +3064,8 @@ function liveRecords(st) {
     else if (r.type === 4) { I.quests.delete(r.quest); I.removed.add(r.quest); }
     else if (r.type === 7 && r.sub === 0) I.skills.set(r.skill, { id: r.skill, rank: r.rank, max: r.max });
     else if (r.type === 7 && r.sub === 1) I.spells.add(r.spell);
+    else if (r.type === 7 && r.sub === 2) { (LIVE.party[r.slot] ||= new Map()).set(r.quest, { st: r.st, obj: r.obj }); LIVE.partyAt = Date.now(); }
+    else if (r.type === 7 && r.sub === 3) { LIVE.party[r.slot] = new Map(); LIVE.partyAt = Date.now(); }
     else if (r.type === 5) I.pass[r.what] = { gen: r.gen, seen: new Set(), clean: true };
     else if (r.type === 6) {
       const p = I.pass[r.what];
@@ -3111,6 +3114,7 @@ function liveMessage(v) {
 const GUIDE = { on: localStorage.getItem("bt.guideOn") === "1" || !!localStorage.getItem("bt.guide"), data: null, busy: false, at: 0, page: "home", pick: null };
 localStorage.removeItem("bt.guide"); // ancien réglage (un seul guide pour tous les persos) : le guide en cours est maintenant gardé PAR PERSO par le moteur
 window.__GUIDE = GUIDE; // diagnostic (tests)
+window.__qgRender = () => qgRender(); // diagnostic (tests)
 // ta position en blocs du continent (repère du moteur)
 function qgBlockPos() {
   const lv = livePos(), pos = lv ? { mapID: lv.mapID, x: lv.x, y: lv.y } : state.raw?.position;
@@ -3143,6 +3147,28 @@ async function qgRefresh(force) {
   if (GUIDE.pending) { GUIDE.pending = false; qgRefresh(true); }
 }
 const qgProg = (p) => (p ? ` <b>${esc(String(p.have))}/${esc(String(p.need))}${p.unit || ""}</b>` : "");
+// progression des membres du groupe qui ont BigiTools (messages d'addon au groupe, relayés par la bande) sur la quête de la ligne
+function qgParty(l) {
+  if (!l?.quest || !LIVE.party?.some(Boolean) || Date.now() - LIVE.partyAt > 10 * 60000) return "";
+  const g = LIVE.pages?.[6], n = g && Date.now() - g.at < 60000 ? g.gN : 0; // seulement les membres encore dans le groupe
+  if (!n) return "";
+  const out = [];
+  LIVE.party.forEach((m, slot) => {
+    const name = LIVE.groupNames?.[slot];
+    if (!m || !name || slot >= n) return;
+    const q = m.get(l.quest);
+    let t, ok = false;
+    if (!q) t = "pas prise";
+    else if (q.st === 3) { t = "rendue"; ok = true; }
+    else if (q.st === 2) t = "plus dans son journal";
+    else if (l.act === "accept") { t = "prise"; ok = true; }
+    else if (q.st === 1) { t = l.act === "turnin" ? "prête à rendre" : "finie"; ok = true; }
+    else if (l.act === "turnin") t = "en cours";
+    else { const o = q.obj[(l.obj || 1) - 1]; t = o ? `${o[0]}/${o[1]}` : "en cours"; ok = !!o && o[1] > 0 && o[0] >= o[1]; }
+    out.push(`<span class="qg-pal${ok ? " ok" : ""}">${esc(name.split(" ")[0])} : ${esc(t)}</span>`);
+  });
+  return out.length ? `<span class="qg-party">${out.join("")}</span>` : "";
+}
 // étape : compacte sur la carte, complète dans l'onglet Guide
 // farmer ou acheter à l'HV (étapes de composants des guides de métier)
 function qgChoiceHTML(d) {
@@ -3167,7 +3193,7 @@ function qgStepHTML(d, full) {
     ${full ? `<div class="gd-bar"><i style="width:${pct}%"></i></div>` : ""}
     ${d.switched ? `<div class="gd-switch">Guide suivant : ${esc(d.switched.to)} (après ${esc(d.switched.from)})</div>` : ""}
     ${qgChoiceHTML(d)}
-    ${d.lines.map((l) => `<div class="mg-line">▸ ${esc(l.text)}${qgProg(l.progress)}${full && l.note ? `<div class="gd-note">${esc(l.note)}</div>` : ""}</div>`).join("")}
+    ${d.lines.map((l) => `<div class="mg-line">▸ ${esc(l.text)}${qgProg(l.progress)}${qgParty(l)}${full && l.note ? `<div class="gd-note">${esc(l.note)}</div>` : ""}</div>`).join("")}
     ${d.also?.length ? `<div class="mg-also">En chemin : ${d.also.map((l) => esc(l.text) + qgProg(l.progress)).join(" · ")}</div>` : ""}
     ${d.why ? `<div class="mg-why">Pourquoi : ${esc(d.why)}</div>` : ""}
     ${full && d.notes?.length ? `<div class="gd-notes">${d.notes.map((n) => `<div>${esc(n)}</div>`).join("")}</div>` : ""}
@@ -3299,7 +3325,7 @@ function qgBannerHTML(d) {
     <div class="gb-face${fresh ? " talk" : ""}" style="${face}" title="${esc(F.name)}"></div>
     <div class="gb-body">
       <div class="gb-kicker"><b>${F.name}</b> « ${esc(GUIDE.quote || F.lines[0])} » <span>· ${esc(d.guide)}</span></div>
-      <div class="gb-lines">${(d.lines || []).map((l) => `<div class="gb-line"><i></i><span>${esc(l.text)}</span>${prog(l.progress)}</div>`).join("")}</div>
+      <div class="gb-lines">${(d.lines || []).map((l) => `<div class="gb-line"><i></i><span>${esc(l.text)}</span>${prog(l.progress)}${qgParty(l)}</div>`).join("")}</div>
       ${qgChoiceHTML(d)}
       ${sub.length ? `<div class="gb-sub">${sub.map(esc).join(" · ")}</div>` : ""}
       ${extra.length ? `<div class="gb-extra">${extra.map((x) => `<div>${esc(x)}</div>`).join("")}</div>` : ""}

@@ -55,7 +55,8 @@ function spawnsSummary(spawns, max = 3) {
 }
 
 const jparse = (s) => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
-const nameOf = (table, id) => (id ? dbs().G.prepare(`SELECT name FROM ${table} WHERE id = ?`).get(id)?.name ?? null : null);
+// id : un nombre ; certaines données de quêtes donnent une liste d'identifiants (plusieurs objets possibles) : le premier
+const nameOf = (table, id) => { if (Array.isArray(id)) id = id.find((x) => Number.isFinite(Number(x))); id = Number(id); return id ? dbs().G.prepare(`SELECT name FROM ${table} WHERE id = ?`).get(id)?.name ?? null : null; };
 const listNames = (table, ids, max = 25) => (Array.isArray(ids) ? ids : []).slice(0, max)
   .map((id) => ({ id, name: nameOf(table, id) }));
 
@@ -164,6 +165,7 @@ function questLogEnriched(d) {
 }
 
 function npcBrief(id) {
+  if (Array.isArray(id)) id = id.find((x) => Number.isFinite(Number(x))); // liste d'identifiants : le premier
   const r = dbs().G.prepare("SELECT id, name, subname, data FROM npc WHERE id = ?").get(id);
   if (!r) return { id };
   const d = jparse(r.data);
@@ -245,6 +247,7 @@ export function questInfo(id) {
 }
 
 function itemBrief(id) {
+  if (Array.isArray(id)) id = id.find((x) => Number.isFinite(Number(x))); // liste d'identifiants : le premier
   const r = dbs().G.prepare("SELECT id, name, data FROM item WHERE id = ?").get(id);
   if (!r) return { id };
   const d = jparse(r.data) || {};

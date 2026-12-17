@@ -23,7 +23,9 @@
 --       3 quête : ID 20, terminée 1, nb d'objectifs 3, puis (fait 8, requis 8) par objectif
 --       4 quête retirée : ID 20      5 début d'envoi complet : quoi 1 (0 sacs, 1 quêtes), génération 4
 --       6 fin d'envoi complet : quoi 1, génération 4, nettoyage permis 1 (0 si des quêtes sont cachées sous un titre replié)
---       7 étendu : sous-type 2, puis 0 = rang de métier : métier 12, rang 9, plafond 9 ; 1 = sort appris : ID 21
+--       7 étendu : sous-type 2, puis 0 = rang de métier : métier 12, rang 9, plafond 9 ; 1 = sort appris : ID 21 ;
+--         2 = quête d'un membre du groupe : place 2 (0 = party1), quête 20, état 2 (0 en cours, 1 terminée, 2 plus dans son journal,
+--           3 rendue), nombre d'objectifs 3, puis fait 8 / requis 8 ; 3 = oubli d'une place : place 2, puis 2 bits à 0
 --   compteur | somme de contrôle (somme de tous les champs, modulo 2^bits)
 -- Valeurs illisibles (« secrètes ») : 127, 1023… = inconnu.
 
@@ -362,6 +364,135 @@ local function ScanSkills(full)
 end
 local function SpellLearned(id) id = tonumber(id) if id and id > 0 and id < 2097152 then Push({ { 7, 3 }, { 1, 2 }, { id, 21 } }) end end
 
+-- Progression partagée avec le groupe ----------------------------------------
+-- Messages d'addon cachés, au groupe seulement (jamais de chat, jamais de raid), comme Polestar : numéros de quêtes et compteurs,
+-- jamais de texte. « 1H » : bonjour (qui a BigiTools ?) ; « 1C » : ma liste repart de zéro ; « 1Q|id:état:f/r:f/r;id:- » : mes quêtes
+-- (« - » : plus dans le journal) ; « 1T|id » : je viens de la rendre. Reçu d'un membre : relayé à l'app (type 7, sous-type 2).
+local PREFIX, CC = "BigiTools", NS("C_ChatInfo")
+local peers = {}       -- [GUID du membre] = { [quête] = { st = état, obj = { { fait, requis }, … } } }
+local mineSent = {}    -- ce que le groupe sait de mes quêtes : [quête] = signature
+local partyDirty, helloAt, snapAt = false, -100, -100
+local function Short(n) n = n and tostring(n) or "" return (n:gsub("%-.*$", "")) end
+local function InParty() return (R(GetNumSubgroupMembers) or 0) > 0 and not R(IsInRaid) end
+local function SendParty(m)
+    if not (CC and CC.SendAddonMessage and InParty()) then return end
+    pcall(CC.SendAddonMessage, PREFIX, m, "PARTY")
+end
+local function SendChunks(head, parts) -- découpe en messages de moins de 250 octets, quêtes entières
+    local cur = ""
+    for _, p in ipairs(parts) do
+        if #cur + #p + 1 > 240 then SendParty(head .. cur) cur = "" end
+        cur = cur == "" and p or (cur .. ";" .. p)
+    end
+    if cur ~= "" then SendParty(head .. cur) end
+end
+local function MyQuests()
+    local QL, out = NS("C_QuestLog"), {}
+    local n = QL and R(QL.GetNumQuestLogEntries)
+    for i = 1, n or 0 do
+        local info = R(QL.GetInfo, i)
+        local qid = info and not F(info, "isHeader") and tonumber(F(info, "questID"))
+        if qid and qid > 0 then
+            local sig = R(QL.IsComplete, qid) and "1" or "0"
+            local objs = R(QL.GetQuestObjectives, qid)
+            for k, o in ipairs(type(objs) == "table" and objs or {}) do
+                if k > 7 then break end
+                local have, need = tonumber(F(o, "numFulfilled")) or 0, tonumber(F(o, "numRequired")) or 0
+                if F(o, "finished") and need == 0 then have, need = 1, 1 end
+                sig = sig .. ":" .. math.min(have, 255) .. "/" .. math.min(need, 255)
+            end
+            out[qid] = sig
+        end
+    end
+    return out
+end
+local function ShareMine(full)
+    if not InParty() then return end
+    local now, parts = MyQuests(), {}
+    if full then SendParty("1C") mineSent = {} end
+    for qid, sig in pairs(now) do if mineSent[qid] ~= sig then parts[#parts + 1] = qid .. ":" .. sig mineSent[qid] = sig end end
+    for qid in pairs(mineSent) do if not now[qid] then parts[#parts + 1] = qid .. ":-" mineSent[qid] = nil end end
+    SendChunks("1Q|", parts)
+end
+-- expéditeur -> place dans le groupe (0 = party1) et GUID ; Forever : les noms portent un nom de famille, le client sait dire qui est qui
+local function SlotOf(name)
+    for k, u in ipairs(GroupUnits()) do
+        if R(UnitIsUnit, name, u) or Short(R(UnitName, u)) == Short(name) then return k - 1, R(UnitGUID, u) end
+    end
+end
+local function ForwardQuest(slot, qid, q)
+    local rec = { { 7, 3 }, { 2, 2 }, { slot, 2 }, { qid, 20 }, { q.st, 2 }, { #q.obj, 3 } }
+    for _, o in ipairs(q.obj) do rec[#rec + 1] = { o[1], 8 } rec[#rec + 1] = { o[2], 8 } end
+    Push(rec)
+end
+-- tout ce qu'on sait du groupe, renvoyé à l'app (envoi complet, et quand le groupe change : les places bougent)
+local function ForwardAll(full)
+    inFull = full and true or false
+    for k, u in ipairs(GroupUnits()) do
+        Push({ { 7, 3 }, { 3, 2 }, { k - 1, 2 }, { 0, 2 } })
+        for qid, q in pairs(peers[R(UnitGUID, u) or ""] or {}) do ForwardQuest(k - 1, qid, q) end
+    end
+    inFull = false
+end
+local function OnPartyMessage(text, sender)
+    local who = (Ambiguate and R(Ambiguate, sender, "none")) or sender
+    if type(who) ~= "string" or who == "" or R(UnitIsUnit, who, "player") or Short(who) == Short(R(UnitName, "player")) then return end
+    local slot, guid = SlotOf(who)
+    if not slot or not guid then return end
+    local P = peers[guid] or {}
+    peers[guid] = P
+    local kind, body = text:match("^1(%a)|?(.*)$")
+    if kind == "H" then
+        if GetTime() - snapAt > 5 then snapAt = GetTime() ShareMine(true) end
+    elseif kind == "C" then
+        for qid in pairs(P) do P[qid] = nil end
+        Push({ { 7, 3 }, { 3, 2 }, { slot, 2 }, { 0, 2 } }) -- pas de réponse ici (sinon chacun relance l'autre) : on répond à « 1H »
+    elseif kind == "Q" then
+        for part in body:gmatch("[^;]+") do
+            local qid, rest = part:match("^(%d+):(.*)$")
+            qid = tonumber(qid)
+            if qid then
+                local q
+                if rest == "-" then q = { st = (P[qid] and P[qid].st == 3) and 3 or 2, obj = {} }
+                else
+                    local done = rest:sub(1, 1) == "1"
+                    q = { st = done and 1 or 0, obj = {} }
+                    for h, n in rest:gmatch(":(%d+)/(%d+)") do q.obj[#q.obj + 1] = { math.min(tonumber(h), 255), math.min(tonumber(n), 255) } end
+                end
+                P[qid] = q
+                ForwardQuest(slot, qid, q)
+            end
+        end
+    elseif kind == "T" then
+        local qid = tonumber(body)
+        if qid then P[qid] = { st = 3, obj = {} } ForwardQuest(slot, qid, P[qid]) end
+    end
+end
+local pf = CreateFrame("Frame")
+if CC and CC.RegisterAddonMessagePrefix then pcall(CC.RegisterAddonMessagePrefix, PREFIX) end
+for _, e in ipairs({ "CHAT_MSG_ADDON", "GROUP_ROSTER_UPDATE", "PLAYER_ENTERING_WORLD", "QUEST_LOG_UPDATE", "QUEST_TURNED_IN" }) do pcall(pf.RegisterEvent, pf, e) end
+local roster = ""
+pf:SetScript("OnEvent", function(_, event, a1, a2, a3, a4)
+    if event == "CHAT_MSG_ADDON" then
+        if a1 == PREFIX and a3 == "PARTY" and type(a2) == "string" then pcall(OnPartyMessage, a2, a4) end
+    elseif event == "QUEST_LOG_UPDATE" then partyDirty = true
+    elseif event == "QUEST_TURNED_IN" then if tonumber(a1) then SendParty("1T|" .. a1) end partyDirty = true
+    else -- groupe rejoint, changé ou /reload : bonjour, et les places de l'app remises à jour
+        local list = {}
+        for _, u in ipairs(GroupUnits()) do list[#list + 1] = R(UnitGUID, u) or "?" end
+        local sig = table.concat(list, ",")
+        if sig ~= roster then
+            local before = roster
+            roster = sig
+            for g in pairs(peers) do if not sig:find(g, 1, true) then peers[g] = nil end end
+            pcall(ForwardAll, false)
+            if InParty() and (before == "" or GetTime() - helloAt > 10) then helloAt = GetTime() SendParty("1H") ShareMine(true) end
+            if not InParty() then mineSent = {} end
+        end
+    end
+end)
+C_Timer.NewTicker(2, function() if partyDirty then partyDirty = false pcall(ShareMine, false) end end)
+
 -- page en cours : remplie depuis la file, envoyée deux fois si elle contient un changement en direct
 local cur, curLeft = nil, 0
 local function PageRecords(put)
@@ -476,7 +607,7 @@ strip:SetScript("OnUpdate", function(_, dt)
         local now = GetTime()
         if now - lastFull > 30 then -- envoi complet : toutes les 30 secondes (rattrape une image perdue)
             lastFull, gen = now, (gen + 1) % 16
-            pcall(ScanBags, true) pcall(ScanQuests, true) pcall(ScanSkills, true)
+            pcall(ScanBags, true) pcall(ScanQuests, true) pcall(ScanSkills, true) pcall(ForwardAll, true)
             bagsDirty, questsDirty = false, false
         elseif now - scanAt > 0.5 then
             scanAt = now

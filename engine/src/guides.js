@@ -601,7 +601,7 @@ function action(a, C, who, G) {
       // objectif qui redit le nom de la quête (« Médaillon de la Lame ardente » / « Le médaillon de la Lame ardente ») : une seule fois
       const nrm = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/^(tue\s*:\s*)?(le|la|les|l'|un|une|des)\s+/, "").replace(/[^a-z0-9]+/g, " ").trim();
       const same = q?.name && nrm(base) && (nrm(q.name).includes(nrm(base)) || nrm(base).includes(nrm(q.name)));
-      return { check: true, done, quest: a.id, text: same ? base : `${base} (${qn})`, progress: o && o.need ? { have: o.have, need: o.need } : null, why: `Objectif de ${qn}.`, note, kill: a.pst === "kill" || !!a.mobs };
+      return { check: true, done, quest: a.id, obj: a.obj || null, text: same ? base : `${base} (${qn})`, progress: o && o.need ? { have: o.have, need: o.need } : null, why: `Objectif de ${qn}.`, note, kill: a.pst === "kill" || !!a.mobs };
     }
     case "xp": {
       if (a.skipstep || a.below) return null; // condition d'affichage (voir shown)
@@ -955,7 +955,7 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
         // laissée : elle ne revient que si tu passes vraiment devant le donneur (moins de 200 m), pas à la limite des 600 m
         const gone = (loc) => !loc || loc.cont !== here.cont || Math.hypot(loc.X - here.X, loc.Y - here.Y) > (C.s.visited.has(bk) ? 200 : 600);
         if (ahead && pend.every((a) => gone(a.at || tg))) {
-          for (const a of pend) { const loc = a.at || tg; leftBehind.push({ text: a.text.replace(/^Prends /, ""), where: loc && placeOf({ ...loc, uimap: loc.uimap || loc.map })?.zone }); }
+          for (const a of pend) { const loc = a.at || tg; leftBehind.push({ text: a.text.replace(/^Prends /, ""), where: (() => { try { const m = Number(loc?.uimap ?? loc?.map); return loc ? placeOf({ ...loc, uimap: Number.isInteger(m) && m > 0 ? m : undefined })?.zone : null; } catch { return null; } })() }); }
           continue;
         }
       } }
@@ -1032,7 +1032,7 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
   }
   const out = {
     guideId: id, guide: titleOf(G), src: G.src, step: cur.i, total: G.steps.length, doneCount: done.length,
-    lines: (main.length ? main : cur.acts.filter((a) => !a.done).length ? cur.acts.filter((a) => !a.done) : [{ text: gotoText(cur, C, G) }]).map((a) => ({ text: a.text, progress: a.progress || null, note: a.note || null, quest: a.quest || null }))
+    lines: (main.length ? main : cur.acts.filter((a) => !a.done).length ? cur.acts.filter((a) => !a.done) : [{ text: gotoText(cur, C, G) }]).map((a) => ({ text: a.text, progress: a.progress || null, note: a.note || null, quest: a.quest || null, act: a.act || null, obj: a.obj || null }))
       .filter((a, k, arr) => arr.findIndex((x) => x.text === a.text) === k)
       // monstres à tuer sans quête (réputation, butin) : indiqués sous les consignes
       .concat(cur.acts.filter((a) => a.free && a.text && !main.some((m) => m.text === a.text)).slice(0, 4).map((a) => ({ text: a.text, progress: null, note: a.note || null, quest: null }))),
@@ -1100,7 +1100,7 @@ const REDUNDANT = /^(Talk to|Speak (to|with)|Accept|Turn in|Fly to|Travel to|Go 
 // lieu d'une cible (zone, x, y) et consigne de déplacement explicite : la note du guide si elle est courte, sinon zone + coordonnées
 function placeOf(tg) {
   // la carte donnée par le guide d'abord (les rectangles des zones se chevauchent : la Croisée tombe dans celui de Durotar)
-  const r = tg.uimap && one("SELECT * FROM uimap_area WHERE uimap_id = ?", tg.uimap);
+  const r = Number.isInteger(Number(tg.uimap)) && Number(tg.uimap) > 0 && one("SELECT * FROM uimap_area WHERE uimap_id = ?", Number(tg.uimap)); // jamais un tableau (paramètre nommé « 0 »)
   if (r) { const x = ((r.max_y - tg.Y) / (r.max_y - r.min_y)) * 100, y = ((r.max_x - tg.X) / (r.max_x - r.min_x)) * 100;
     if (x >= 0 && x <= 100 && y >= 0 && y <= 100) return { zone: uimapFr(tg.uimap), x: +x.toFixed(1), y: +y.toFixed(1) }; }
   try { const z = toZone(tg.cont ?? contOf(tg.uimap), tg.X, tg.Y); return z?.zone ? z : null; } catch { return null; }

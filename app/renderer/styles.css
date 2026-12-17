@@ -1343,3 +1343,9 @@ body.guide-full .map-help { display: none; }
 .pp-stop-h { font-size: 13px; margin-bottom: 4px; }
 .pp-row { display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px; padding: 2px 0; }
 .pp-note { color: #c3cad3; }
+
+/* progression des membres du groupe sous une ligne d'étape */
+.qg-party { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-left: 8px; vertical-align: middle; }
+.qg-pal { font-size: 11px; line-height: 1; padding: 3px 7px; border-radius: 999px; background: rgba(120, 160, 255, 0.14); color: #b9c9ff; border: 1px solid rgba(120, 160, 255, 0.3); white-space: nowrap; }
+.qg-pal.ok { background: rgba(90, 200, 120, 0.14); color: #9fe0b0; border-color: rgba(90, 200, 120, 0.35); }
+.gb-line .qg-party { margin-left: 10px; }

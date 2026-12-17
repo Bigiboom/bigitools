@@ -70,7 +70,12 @@ export function liveParse(bits, v = 3) {
         rec.sub = read(2); sum += rec.sub;
         if (rec.sub === 0) { rec.skill = read(12); rec.rank = read(9); rec.max = read(9); sum += rec.skill + rec.rank + rec.max; }
         else if (rec.sub === 1) { rec.spell = read(21); sum += rec.spell; }
-        else return null;
+        else if (rec.sub === 2) { // quête d'un membre du groupe
+          rec.slot = read(2); rec.quest = read(20); rec.st = read(2); rec.n = read(3);
+          sum += rec.slot + rec.quest + rec.st + rec.n;
+          rec.obj = [];
+          for (let k = 0; k < rec.n; k++) { const have = read(8), need = read(8); sum += have + need; rec.obj.push([have, need]); }
+        } else { rec.slot = read(2); rec.pad = read(2); sum += rec.slot + rec.pad; } // 3 : place du groupe remise à zéro
       } else if (LIVE_RECORDS[type]) {
         for (const [name, n] of LIVE_RECORDS[type]) { rec[name] = read(n); sum += rec[name]; }
       } else return null; // type inconnu : image mal lue
