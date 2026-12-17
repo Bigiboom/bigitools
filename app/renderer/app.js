@@ -3223,7 +3223,7 @@ function qgRender() {
   const full = guideFullSync();
   box.classList.toggle("gb-on", full);
   if (!GUIDE.on || !d || d.none) box.hidden = true;
-  else if (full) { if (d.target && MAPV.world) { const gp = guidePathPts(d); GUIDE.caveEntry = !!gp.entry; GUIDE.pathMeters = gp.meters || null; } box.hidden = false; box.innerHTML = qgBannerHTML(d); qgBind(box); }
+  else if (full) { if (d.target && MAPV.world) { const gp = guidePathPts(d); GUIDE.caveEntry = !!gp.entry; GUIDE.pathMeters = gp.meters || null; } box.hidden = false; box.innerHTML = qgBannerHTML(d); qgBind(box); gbFaceCheck(box); }
   else { box.hidden = false; box.innerHTML = qgStepHTML(d, false); qgBind(box); }
   const step = $("#gd-step");
   if (step) {
@@ -3265,6 +3265,19 @@ function guideFullSync() {
   if (!on && ia && back && ia.parentElement !== back) back.appendChild(ia);
   if (on !== !!MAPV.autoFrame) { MAPV.autoFrame = on; GUIDE.frameKey = null; }
   return on;
+}
+// portrait introuvable (hors ligne, ancienne version) : une icône de tête du jeu à la place, jamais un carré vide
+function gbFaceCheck(box) {
+  const f = box.querySelector(".gb-face");
+  if (!f) return;
+  const url = /url\(([^)]+)\)/.exec(f.style.backgroundImage)?.[1]?.replace(/["']/g, "");
+  if (!url) return;
+  const apply = (ok) => { if (!ok) { const al = /11354/.test(url); f.style.backgroundImage = `url(wowicon://large/${al ? "achievement_character_human_male" : "achievement_character_orc_male"})`; f.style.backgroundSize = "cover"; f.style.backgroundPosition = "center"; } };
+  if (GUIDE.faceOk != null && GUIDE.faceUrl === url) return apply(GUIDE.faceOk);
+  const im = new Image();
+  im.onload = () => { GUIDE.faceOk = true; GUIDE.faceUrl = url; };
+  im.onerror = () => { GUIDE.faceOk = false; GUIDE.faceUrl = url; apply(false); };
+  im.src = url;
 }
 function qgBannerHTML(d) {
   if (d.error) return `<div class="gb"><div class="gb-body"><div class="gb-line">${esc(d.error)}</div></div></div>`;

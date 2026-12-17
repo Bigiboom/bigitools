@@ -27,7 +27,27 @@ local function Capture()
     end
 end
 
+-- maître de classe : la liste de ses sorts (rang, niveau requis, déjà appris ou non) dans la fiche du perso. Le guide sait alors
+-- s'il te reste des sorts à apprendre à ton niveau, au lieu de t'envoyer au maître pour rien.
+local function CaptureClass()
+    if not BigiToolsDB or not BigiToolsDB.chars then return end
+    if IsTradeskillTrainer and IsTradeskillTrainer() then return end
+    local name, realm = UnitFullName("player")
+    realm = realm or GetRealmName() or "?"
+    local me = BigiToolsDB.chars[(name or "?") .. "-" .. realm]
+    if not me then return end
+    local list = {}
+    for i = 1, (GetNumTrainerServices() or 0) do
+        local ok, sname, sub, category = pcall(GetTrainerServiceInfo, i)
+        if ok and sname and category ~= "header" then
+            local lvl = GetTrainerServiceLevelReq and select(2, pcall(GetTrainerServiceLevelReq, i)) or nil
+            list[#list + 1] = { name = sname, sub = sub, cat = category, level = type(lvl) == "number" and lvl or nil }
+        end
+    end
+    if #list > 0 then me.classTrainer = { level = UnitLevel("player"), at = time(), services = list } end
+end
+
 local ev = CreateFrame("Frame")
 ev:RegisterEvent("TRAINER_SHOW")
 ev:RegisterEvent("TRAINER_UPDATE")
-ev:SetScript("OnEvent", function() pcall(Capture) end)
+ev:SetScript("OnEvent", function() pcall(Capture); pcall(CaptureClass) end)

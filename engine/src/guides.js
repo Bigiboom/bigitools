@@ -81,6 +81,14 @@ export function applies(text, me) {
   };
   return parse(String(text));
 }
+// sort appris : ce rang, ou un rang supérieur du même sort (le grimoire ne garde pas toujours les rangs inférieurs ; les rangs d'un sort
+// ont des identifiants croissants : Frappe héroïque 78, 284, 285, 1608…)
+function knowsSpell(C, id) {
+  id = Number(id);
+  if (C.spells.has(id)) return true;
+  const n = one("SELECT name FROM spell WHERE id = ?", id)?.name;
+  return !!n && (C.spellMax.get(n) || 0) > id;
+}
 const condAll = (arr, me) => (arr || []).every((c) => applies(c, me));
 // directive d'étape (« #completewith next << Warrior ») : valeur si sa condition vaut pour toi
 const tag = (st, name, me) => (st.tags?.[name] || []).find((t) => applies(t.cond, me))?.v;
@@ -369,7 +377,10 @@ function charState(key, live) {
     level, xpFrac: live?.xpFrac ?? (d.xp && d.xp.max ? d.xp.cur / d.xp.max : 0),
     money: live?.money ?? d.money ?? 0, free, junk,
     log, done: new Set((d.completedQuests || []).map(Number)), bagCount, equip, skills, recipes, reps,
-    spells: new Set((d.spells || []).map((x) => Number(x.id))), taxi: new Set((d.taxi || []).map(Number)),
+    spells: new Set((d.spells || []).map((x) => Number(x.id))),
+    spellNames: new Set((d.spells || []).map((x) => `${x.name}|${x.rank || ""}`)),
+    spellMax: (d.spells || []).reduce((m, x) => { const id = Number(x.id); if (x.name && id > (m.get(x.name) || 0)) m.set(x.name, id); return m; }, new Map()), // plus haut rang connu par sort // « Frappe héroïque|Rang 3 » : pour la liste du maître de classe
+    taxi: new Set((d.taxi || []).map(Number)),
     bind: d.bind || null, mapID: live?.mapID ?? pos.mapID ?? null, subzone: live?.subzone ?? pos.subzone ?? null, zone: pos.zone || null, s,
     // âge des données (secondes) : journal et sacs (direct ou /reload), sorts / vols / métiers (/reload seulement)
     age: (() => { const now = Date.now() / 1000, t = d.ts || {}; const a = (x) => (x ? Math.max(0, Math.round(now - x)) : null);
@@ -422,7 +433,7 @@ function shown(st, C, G) {
       case "isQuestNotTurnedIn": if ((a.ids || []).some((id) => turnedIn(C, id))) return false; break;
       case "isQuestNotComplete": if ((a.ids || []).some((id) => C.log.get(id)?.complete)) return false; break;
       case "itemcount": { const n = C.bagCount.get(a.item) || 0; if (a.op === "<" ? !(n < a.count) : a.op === ">" ? !(n > a.count) : !(n >= a.count)) return false; break; }
-      case "spellmissing": if (!C.spells.has(a.spell)) return false; break;
+      case "spellmissing": if (!knowsSpell(C, a.spell)) return false; break;
       // « passe l'étape si » : tu es déjà dans la zone, ta pierre est déjà liée là, ta pierre est en recharge, ton arme fait déjà assez de dégâts…
       case "zoneskip": if (C.mapID != null && (a.zones || []).includes(C.mapID) === !(a.flags & 1)) return "skip"; break;
       case "subzoneskip": { const nm = areaFr(a.area); if (nm && C.subzone != null && (nm === C.subzone) === !(a.flags & 1)) return "skip"; break; }
@@ -462,7 +473,7 @@ function psWhen(w, C, G) {
     case "skill": return skillOf(C, { skillLine: w.skillLine, skill: w.name }) >= (w.n || 1);
     case "taxi": return C.taxi.has(w.node);
     case "rep": { const r = C.reps.get(w.faction); return !!r && r.reaction >= w.standing; }
-    case "knows": case "spec": return C.spells.has(w.spell) || C.recipes.has(w.spell);
+    case "knows": case "spec": return knowsSpell(C, w.spell) || C.recipes.has(w.spell);
     case "equipped": return [...C.equip.values()].includes(w.item);
     case "bound": return !!C.bind && areaFr(w.area) === C.bind;
     case "cooldown": return w.item === 6948 ? Date.now() - C.s.hsAt < 3600e3 : null;
@@ -605,7 +616,7 @@ function action(a, C, who, G) {
       return { check: true, done: have >= need || (a.quest && turnedIn(C, a.quest)), text: `Récupère ${need} × ${itemFr(a.item)}${gatherTxt(a.gather)}`,
         progress: { have, need }, note, gather: !!a.gather, collectItem: have < need ? a.item : null };
     }
-    case "train": return { check: C.spells.has(a.spell), done: C.spells.has(a.spell), text: `Apprends ${spellFr(a.spell)}${npc ? ` chez ${npc}` : ""}`, why: "Un nouveau sort de ta classe." };
+    case "train": { const k = knowsSpell(C, a.spell); return { check: k, done: k, text: `Apprends ${spellFr(a.spell)}${npc ? ` chez ${npc}` : ""}`, why: "Un nouveau sort de ta classe." }; }
     case "trainer": {
       if (a.skillLine) {
         const v = skillOf(C, a), max = C.d.skills?.find((x) => Number(x.id) === Number(a.skillLine))?.max, nm = skillFr(a.skillLine) || a.skill;
@@ -621,6 +632,16 @@ function action(a, C, who, G) {
         return { check: false, done: false, text: `Apprends à manier : ${wpn ? weaponFr(wpn) : "une nouvelle arme"}${npc ? ` chez ${npc}` : ""} (maître d'armes)`, why: "Pour pouvoir utiliser les armes que tu vas trouver.", note };
       if (/quitation|monte|riding/i.test(sub)) return { check: false, done: false, text: `Apprends la monte${npc ? ` chez ${npc}` : ""}`, why: "Ta monture : bien plus rapide pour la suite.", note };
       if (sub && !/maître des |entraîneu|trainer/i.test(sub) && !a.class) return { check: false, done: false, text: `Va voir ${npc || "le maître"} (${sub})`, note };
+      // liste du maître relevée par l'addon (à ta dernière visite) : on sait s'il te reste des sorts à ton niveau, et lesquels
+      const ct = C.d.classTrainer;
+      if (ct?.services?.length && !(C.level > (ct.level || 0) && !ct.services.some((x) => x.cat === "unavailable"))) {
+        const known = (x) => x.cat === "used" || C.spellNames.has(`${x.name}|${x.sub || ""}`);
+        const now = (x) => (x.level != null ? x.level <= C.level : x.cat === "available");
+        const pending = ct.services.filter((x) => now(x) && !known(x));
+        if (!pending.length) return { check: true, done: true, text: `Va voir ton maître de classe${npc ? ` (${npc})` : ""}`, why: "Rien de nouveau à ton niveau : tu as déjà tous tes sorts." };
+        return { check: false, done: false, text: `Apprends chez ton maître de classe${npc ? ` (${npc})` : ""} : ${pending.slice(0, 4).map((x) => `${x.name}${x.sub ? ` (${x.sub})` : ""}`).join(", ")}${pending.length > 4 ? ` et ${pending.length - 4} autre${pending.length > 5 ? "s" : ""}` : ""}`,
+          why: `${pending.length} sort${pending.length > 1 ? "s" : ""} de ton niveau pas encore appris${pending.length > 1 ? "s" : ""}.`, note };
+      }
       return { check: false, done: false, text: `Va voir ton maître de classe${npc ? ` (${npc})` : ""} et apprends tes nouveaux sorts`, why: "Tes sorts du niveau.", note };
     }
     case "vendor": return { check: false, done: false, text: `Vends tes objets gris${npc ? ` à ${npc}` : ""}`, why: C.free <= 4 ? `Tes sacs n'ont plus que ${C.free} places.` : "Pour payer tes sorts au maître de classe.", vendor: true };
