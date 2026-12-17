@@ -1,5 +1,11 @@
 # Journal des changements
 
+## 0.13.2 (17 décembre 2026)
+
+- Métiers : avant de lancer un guide d'artisanat, tu choisis jusqu'à quel niveau monter, et BigiTools affiche le plan. Il donne le coût total (HV, marchands, formations, recettes), ton argent et ce qu'il te manque. Les achats sont rangés arrêt par arrêt, dans l'ordre du trajet : la ville avec un HV la plus proche, puis les marchands et le maître près de cet HV. Il signale aussi les formations avec le niveau requis et les changements de maître en route. Tu valides ou tu annules.
+- La première étape du guide est l'achat de tous les composants jusqu'à ton objectif ; ensuite viennent les crafts, puis le guide s'arrête à ton objectif. Le bouton « Plan » sur l'étape change l'objectif en route.
+- Addon 0.13.6 : quand tu ouvres un maître, l'addon relève le prix de ses formations et recettes (tarifs exacts de Forever), pour compléter le coût du plan.
+
 ## 0.13.1 (17 décembre 2026)
 
 - Bouton « Signaler un bug » (le petit insecte en haut à droite) : décris le problème, BigiTools ouvre un rapport déjà rempli sur GitHub (version, système, onglet, étape du guide, dernières erreurs). Une capture de l'appli est dans ton presse-papiers : Ctrl+V pour la joindre. Le texte ne contient ni le nom de tes persos ni les chemins de ton PC. Un bouton copie aussi le rapport pour l'envoyer autrement.
