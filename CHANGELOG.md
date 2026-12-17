@@ -1,5 +1,16 @@
 # Journal des changements
 
+## 0.13.5 (17 décembre 2026)
+
+- Zones de chasse : quand une étape demande de tuer des mobs ou de récupérer un objet sur eux, la carte montre tous leurs points d'apparition, une couleur par mob, avec la légende sous l'étape. Le plein écran cadre toute la zone.
+- Quête rendue : l'addon signale au guide chaque quête que tu rends, au moment où le jeu le dit. Le rendu se valide en quelques secondes, sans /reload, même pour une quête sans objectif.
+- Carte du plein écran : déplacée ou zoomée à la main, elle reste où tu l'as mise jusqu'à l'étape suivante. Le bouton « Recadrer sur le guide » rend la main au cadrage.
+- La carte vise d'abord les quêtes de l'étape : le maître de vol ou l'aubergiste d'à côté passent après.
+- Une quête « laissée en route » le reste après un redémarrage de l'appli. Une étape suivante passée avec « Passer » compte comme preuve que tu es plus loin.
+- Bouton « Recommencer » dans l'onglet Guide : les étapes passées et celles que le jeu peut revérifier sont revues d'après ton perso. Maître, marchand et pierre de foyer déjà faits restent faits.
+- Version Mac : construite sur les Mac Intel de GitHub (les Mac Apple Silicon manquaient et les constructions étaient annulées). Les deux versions sont toujours fournies.
+- Addon 0.13.11.
+
 ## 0.13.4 (17 décembre 2026)
 
 - Groupe : la progression des quêtes est partagée entre les membres qui ont BigiTools. Sous chaque ligne d'étape du guide, une pastille par coéquipier : « Ana : 3/8 », « Grokk : rendue », « Ana : pas prise ». Vert : c'est fait. Aucun serveur : l'addon passe par les messages d'addon cachés du groupe (numéros de quêtes et compteurs, jamais de texte, jamais en raid).
