@@ -1,7 +1,7 @@
 {
   "name": "bigitools",
   "productName": "BigiTools",
-  "version": "0.13.3",
+  "version": "0.13.4",
   "description": "Compagnon WoW Forever propulsé par Claude",
   "main": "main.js",
   "private": true,

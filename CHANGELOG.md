@@ -1,5 +1,12 @@
 # Journal des changements
 
+## 0.13.4 (17 décembre 2026)
+
+- Groupe : la progression des quêtes est partagée entre les membres qui ont BigiTools. Sous chaque ligne d'étape du guide, une pastille par coéquipier : « Ana : 3/8 », « Grokk : rendue », « Ana : pas prise ». Vert : c'est fait. Aucun serveur : l'addon passe par les messages d'addon cachés du groupe (numéros de quêtes et compteurs, jamais de texte, jamais en raid).
+- Fiche de quête : elle échouait sur 2 156 quêtes. Pour l'assistant, la fiche restait vide. Pour le direct, une de ces quêtes nouvelle dans ton journal bloquait la mise à jour des sacs et des quêtes jusqu'au /reload. C'est corrigé.
+- Le journal de l'appli nomme la fonction qui échoue, pour les rapports de bug.
+- Addon 0.13.10 : il faut l'avoir des deux côtés pour voir la progression de l'autre.
+
 ## 0.13.3 (17 décembre 2026)
 
 - Points de vol : l'addon les relève maintenant quand tu ouvres la carte d'un maître de vol. L'ancien relevé les donnait tous comme connus, même à un perso de niveau 1, et l'itinéraire te faisait prendre des vols que tu n'avais pas. Ouvre une fois la carte d'un maître de vol sur chaque continent, puis /reload. En attendant, l'itinéraire suppose tous les vols connus et le signale.
