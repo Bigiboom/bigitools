@@ -3142,6 +3142,14 @@ async function qgRefresh(force) {
 }
 const qgProg = (p) => (p ? ` <b>${esc(String(p.have))}/${esc(String(p.need))}${p.unit || ""}</b>` : "");
 // étape : compacte sur la carte, complète dans l'onglet Guide
+// farmer ou acheter à l'HV (étapes de composants des guides de métier)
+function qgChoiceHTML(d) {
+  const c = d.reagentChoice;
+  if (!c) return "";
+  return `<div class="gd-choice"><span>${esc(c.item)} ${c.have}/${c.need} :</span>${c.auto ? `<span class="muted small" title="Choix par défaut : clique pour décider, il sera gardé">(par défaut)</span>` : ""}
+    <button class="btn small ${c.current === "farm" ? "on" : "ghost"}" data-rc="farm" title="Le guide te mène aux spots de farm">⚔ Je farme</button>
+    <button class="btn small ${c.current === "hv" ? "on" : "ghost"}" data-rc="hv" title="Le guide te mène à l'hôtel des ventes">💰 J'achète à l'HV${c.hv ? ` (${esc(c.hv)})` : ""}</button></div>`;
+}
 function qgStepHTML(d, full) {
   if (d.error) return `<div class="mg-head"><span class="grow">Guide</span><button class="btn small ghost" data-g="close">✕</button></div><div class="muted small">${esc(d.error)}</div>`;
   if (d.finished) return `<div class="mg-head"><span class="grow">${esc(d.guide)}</span>${full ? "" : '<button class="btn small ghost" data-g="close">✕</button>'}</div>
@@ -3155,6 +3163,7 @@ function qgStepHTML(d, full) {
       ${full ? "" : '<button class="btn small ghost" data-g="close" title="Fermer le guide">✕</button>'}</div>
     ${full ? `<div class="gd-bar"><i style="width:${pct}%"></i></div>` : ""}
     ${d.switched ? `<div class="gd-switch">Guide suivant : ${esc(d.switched.to)} (après ${esc(d.switched.from)})</div>` : ""}
+    ${qgChoiceHTML(d)}
     ${d.lines.map((l) => `<div class="mg-line">▸ ${esc(l.text)}${qgProg(l.progress)}${full && l.note ? `<div class="gd-note">${esc(l.note)}</div>` : ""}</div>`).join("")}
     ${d.also?.length ? `<div class="mg-also">En chemin : ${d.also.map((l) => esc(l.text) + qgProg(l.progress)).join(" · ")}</div>` : ""}
     ${d.why ? `<div class="mg-why">Pourquoi : ${esc(d.why)}</div>` : ""}
@@ -3173,9 +3182,11 @@ async function qgSettingsHTML() {
     <label><input type="checkbox" data-gs="groupQuests" ${st.groupQuests ? "checked" : ""}> Proposer les quêtes de groupe</label>
     <label><input type="checkbox" data-gs="noDeathSkip" ${st.noDeathSkip ? "checked" : ""}> Jamais de raccourci en mourant exprès</label>
     <label><input type="checkbox" data-gs="dungeons" ${(st.dungeons || []).length ? "checked" : ""}> Inclure les quêtes de donjon du guide</label>
+    <label>Composants des métiers : <select data-gsel="reagents"><option value="">me demander</option><option value="farm" ${st.reagents === "farm" ? "selected" : ""}>je farme</option><option value="hv" ${st.reagents === "hv" ? "selected" : ""}>j'achète à l'HV</option></select></label>
     <label><input type="checkbox" data-gsl="bt.guideGps" ${localStorage.getItem("bt.guideGps") === "1" ? "checked" : ""}> Copier le GPS pour le jeu à chaque nouvelle étape</label></details>`;
 }
 function qgBindSettings(box) {
+  $$("[data-gsel]", box).forEach((c) => c.addEventListener("change", async () => { await call("guideSettings", { key: state.key, settings: { [c.dataset.gsel]: c.value || null } }).catch(() => {}); qgRefresh(true); }));
   $$("[data-gsl]", box).forEach((c) => c.addEventListener("change", () => localStorage.setItem(c.dataset.gsl, c.checked ? "1" : "0")));
   $$("[data-gs]", box).forEach((c) => c.addEventListener("change", async () => {
     const k = c.dataset.gs;
@@ -3186,6 +3197,11 @@ function qgBindSettings(box) {
 }
 function qgBind(box) {
   const d = GUIDE.data;
+  $$("[data-rc]", box).forEach((b) => b.addEventListener("click", async (e) => {
+    e.stopPropagation();
+    await call("guideSettings", { key: state.key, settings: { reagents: b.dataset.rc } }).catch(() => {});
+    GUIDE.frameKey = null; qgRefresh(true);
+  }));
   $$("[data-g]", box).forEach((b) => b.addEventListener("click", async (e) => {
     e.stopPropagation();
     const g = b.dataset.g;
@@ -3267,6 +3283,7 @@ function qgBannerHTML(d) {
     <div class="gb-body">
       <div class="gb-kicker"><b>${F.name}</b> « ${esc(GUIDE.quote || F.lines[0])} » <span>· ${esc(d.guide)}</span></div>
       <div class="gb-lines">${(d.lines || []).map((l) => `<div class="gb-line"><i></i><span>${esc(l.text)}</span>${prog(l.progress)}</div>`).join("")}</div>
+      ${qgChoiceHTML(d)}
       ${sub.length ? `<div class="gb-sub">${sub.map(esc).join(" · ")}</div>` : ""}
       ${extra.length ? `<div class="gb-extra">${extra.map((x) => `<div>${esc(x)}</div>`).join("")}</div>` : ""}
       ${GUIDE.caveEntry ? `<div class="gb-sub">⛏ La cible est dans la grotte : entre par l'ouverture indiquée, puis suis les couloirs.</div>` : ""}
@@ -3718,7 +3735,8 @@ function liveDotsFrame(now) {
   if (LIVEDOT.me) step(LIVEDOT.me);
   for (const d of LIVEDOT.grp.values()) step(d);
   // suivi : la carte glisse avec toi
-  if (MAPV.follow && LIVEDOT.me && !MAPV.anim && !DMAP.key && !MAPV.drawnZone) {
+  // (pas quand le guide cadre lui-même la carte : les deux se renverraient la vue en boucle, effet « vomito »)
+  if (MAPV.follow && !MAPV.autoFrame && LIVEDOT.me && !MAPV.anim && !DMAP.key && !MAPV.drawnZone) {
     const nx = nearX(LIVEDOT.me.x);
     if (Math.abs(nx - MAPV.cx) + Math.abs(LIVEDOT.me.y - MAPV.cy) > 1e-7) { MAPV.cx = nx; MAPV.cy = LIVEDOT.me.y; drawMap(); }
   }

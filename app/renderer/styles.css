@@ -1323,3 +1323,8 @@ body.guide-full .map-help { display: none; }
 .bug-btns { display: flex; align-items: center; gap: 10px; }
 #bug-send { color: #1b1406; background: linear-gradient(180deg, #f3cd6a, #d9a53a); border: 0; font-weight: 600; }
 .bug-head .grow, .bug-btns .grow { flex: 1; }
+
+/* farmer ou acheter à l'HV */
+.gd-choice { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0 4px; font-size: 12.5px; color: #c3cad3; }
+.gd-choice .btn.on { color: #1b1406; background: linear-gradient(180deg, #f3cd6a, #d9a53a); border: 0; font-weight: 600; }
+.gb .gd-choice { font-size: 13px; }

@@ -165,7 +165,7 @@ export function guideStart({ key, guide: id }) {
 }
 export function guideSettings({ key, settings }) {
   const s = sess(key);
-  if (settings && typeof settings === "object") { for (const k of ["groupQuests", "dungeons", "noDeathSkip"]) if (k in settings) s.settings[k] = settings[k]; save(key, s); }
+  if (settings && typeof settings === "object") { for (const k of ["groupQuests", "dungeons", "noDeathSkip", "reagents"]) if (k in settings) s.settings[k] = settings[k]; save(key, s); }
   return { settings: s.settings };
 }
 
@@ -623,7 +623,7 @@ function action(a, C, who, G) {
     case "buy": case "auction": {
       const have = C.bagCount.get(a.item) || 0, need = a.count || 1;
       const pr = have < need ? priceTxt(a.item, need - have) : null;
-      return { check: true, done: have >= need, text: `${a.t === "auction" ? "Achète à l'hôtel des ventes" : `Achète${npc ? ` à ${npc}` : ""}`} ${need} × ${itemFr(a.item)}${pr ? ` (${pr})` : ""}`, progress: { have, need }, note, optional: !!a.optional, buyItem: a.item,
+      return { check: true, done: have >= need, text: `${a.t === "auction" ? "Achète à l'hôtel des ventes" : `Achète${npc ? ` à ${npc}` : ""}`} ${need} × ${itemFr(a.item)}${pr ? ` (${a.t === "auction" ? pr.replace(/ à l'HV$/, "") : pr})` : ""}`, progress: { have, need }, note, optional: !!a.optional, buyItem: a.item,
         auctionItem: a.t === "auction" ? a.item : null, priceTxt: pr };
     }
     case "craft": {
@@ -791,7 +791,13 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
     if (jumpTo) continue;
     if (!st.actions.length && !st.gotos.length) continue;
     const who = st.actions.find((a) => (a.t === "target") && applies(a.cond, C.me))?.name;
-    const raw = st.actions.filter((a) => applies(a.cond, C.me));
+    let raw = st.actions.filter((a) => applies(a.cond, C.me));
+    // farmer ou acheter : l'étape propose les deux pour le même objet (Polestar : « collect » + « auction ») -> ton choix (réglage du guide)
+    // sans choix : l'HV si son prix est connu (rapide), sinon le farm. Toujours UNE seule option active : sinon la cible (et la carte)
+    // basculerait entre le spot de farm et le commissaire-priseur à chaque pas.
+    { const both = new Set(raw.filter((a) => a.t === "auction" && raw.some((b) => b.t === "collect" && b.item === a.item)).map((a) => a.item));
+      if (both.size) { const ch = C.s.settings.reagents || ([...both].some((it) => itemPrice(it)?.ah?.value) ? "hv" : "farm");
+        raw = raw.filter((a) => !(both.has(a.item) && (ch === "hv" ? a.t === "collect" : a.t === "auction"))); } }
     const accepts = new Set(raw.filter((a) => a.t === "accept").map((a) => a.id));
     const acts = raw.map((a, ai) => {
       // quête ni dans ton journal ni rendue (pas prise : objet de départ absent, prérequis manquant, sautée) : son objectif et son rendu ne te concernent pas
@@ -957,6 +963,14 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
     side: cur.side.map((x) => x.i),
     age: C.age,
     lastWhy: C.s.lastWhy && C.s.lastWhy.step < cur.i ? C.s.lastWhy : null,
+    reagentChoice: (() => { // l'étape se fait en farmant OU en achetant à l'HV : on propose le choix (gardé pour les étapes suivantes)
+      const acts0 = cur.st.actions.filter((a) => applies(a.cond, C.me));
+      const a = acts0.find((x) => x.t === "auction" && acts0.some((b) => b.t === "collect" && b.item === x.item));
+      if (!a) return null;
+      const have = C.bagCount.get(a.item) || 0, need = a.count || 1;
+      const auto = !C.s.settings.reagents, hvOk = !!itemPrice(a.item)?.ah?.value;
+      return { current: C.s.settings.reagents || (hvOk ? "hv" : "farm"), auto, item: itemFr(a.item), need, have, hv: have < need ? priceTxt(a.item, need - have) : null };
+    })(),
   };
   // dernières étapes cachées faute de quête dans ton journal (pas prise, ou journal pas encore relu)
   const lastDone = Math.max(-1, ...done.filter((d) => d < cur.i)); // seulement depuis la dernière étape validée
