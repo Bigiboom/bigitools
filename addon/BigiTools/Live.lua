@@ -75,7 +75,14 @@ local function SaveGeo()
     if not BigiToolsDB or not FMT then return end
     local sw, sh = GetPhysicalScreenSize()
     BigiToolsDB.liveGeo = { left = strip:GetLeft(), top = strip:GetTop(), w = strip:GetWidth(), h = strip:GetHeight(),
-        screenW = sw, screenH = sh, cols = COLS, rows = ROWS, version = FMT.version, t = time() } -- format affiché (pas celui demandé pour le prochain /reload)
+        screenW = sw, screenH = sh, cols = COLS, rows = ROWS, version = FMT.version, t = time() }
+    -- minicarte (en donjon, l'app y retrouve ta position : le jeu ne la donne pas aux addons) : en pixels de l'écran
+    local mm = _G.Minimap
+    if mm and mm.GetLeft and R(mm.GetLeft, mm) then
+        local k = (R(mm.GetEffectiveScale, mm) or 1) * (sh or 768) / 768
+        BigiToolsDB.liveGeo.mm = { left = R(mm.GetLeft, mm) * k, top = R(mm.GetTop, mm) * k, w = R(mm.GetWidth, mm) * k, h = R(mm.GetHeight, mm) * k,
+            rot = (GetCVar and R(GetCVar, "rotateMinimap")) == "1" }
+    end -- format affiché (pas celui demandé pour le prochain /reload)
 end
 
 -- Range les cases selon la forme (COLS colonnes) ; appelé à la construction et quand la forme change dans le menu

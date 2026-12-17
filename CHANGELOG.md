@@ -1,5 +1,10 @@
 # Journal des changements
 
+## 0.12.6 (17 décembre 2026)
+
+- Ta position dans les donjons : le jeu la cache aux addons, mais il dessine ta minicarte. BigiTools la retrouve sur la minicarte du donjon tirée des fichiers du jeu (comparaison d'images, sur ton PC, sans IA) et l'affiche dans l'onglet « Ta position » de la carte du donjon, ouvert tout seul en entrant. Marche dans les donjons à terrain ouvert (Cité de Dalaran, Sommet d'Hyjal, Profondeurs des Saisons, Zul'Farrak, Stratholme…) ; pas encore dans ceux faits d'un seul bâtiment (Gnomeregan, Rochenoire, Maraudon…). Plus fiable avec une minicarte fixe, nord en haut.
+- Addon en jeu 0.13.4 : donne à l'app l'emplacement de ta minicarte.
+
 ## 0.12.5 (17 décembre 2026)
 
 - Cartes de donjon : la carte s'ouvre bien toute seule en entrant dans un donjon ou un raid. Dans certaines instances, le jeu donne la carte de la zone dehors (sans position) ; l'addon envoie maintenant toujours l'instance.

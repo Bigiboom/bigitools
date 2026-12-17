@@ -1264,6 +1264,77 @@ window.__MAPV = MAPV; // diagnostic (tests)
 // carte de donjon affichée à la place du monde (clé Dungeon Journal, étage, détail : étages, boss, passages)
 const DMAP = { list: null, key: null, floor: 1, data: null, sel: null };
 window.__DMAP = DMAP; // diagnostic (tests)
+// ---- ta position en donjon : ta minicarte (capture d'écran) retrouvée dans la minicarte du donjon (fichiers du jeu), en arrière-plan
+const DMM = { inst: null, img: null, w: 0, h: 0, ready: false, busy: false, pos: null, score: 0, at: 0, worker: null, lastTry: 0 };
+window.__DMM = DMM; // diagnostic (tests)
+async function dmmLoad(inst) {
+  DMM.inst = inst; DMM.ready = false; DMM.pos = null; DMM.img = null;
+  const m = await call("dungeonMinimap", { inst }).catch(() => null);
+  if (DMM.inst !== inst || !m) return;
+  const im = new Image();
+  im.src = m.src;
+  await im.decode().catch(() => {});
+  const c = document.createElement("canvas"); c.width = m.w; c.height = m.h;
+  const g = c.getContext("2d"); g.drawImage(im, 0, 0);
+  const d = g.getImageData(0, 0, m.w, m.h);
+  if (!DMM.worker) {
+    DMM.worker = new Worker(new URL("./mmworker.js", import.meta.url), { type: "module" });
+    DMM.worker.onmessage = (e) => {
+      const r = e.data;
+      if (r.inst !== DMM.inst) return;
+      if (r.type === "ready") { DMM.ready = true; if (DMAP.key && LIVE.instDungeon === DMAP.key) showDungeon(DMAP.key, DMAP.floor); }
+      if (r.type === "pos") { DMM.busy = false; DMM.score = r.score; if (r.r) { DMM.pos = r.r; DMM.at = Date.now(); } else DMM.pos = null; dmmDraw(); }
+    };
+  }
+  Object.assign(DMM, { img: m.src, w: m.w, h: m.h });
+  DMM.worker.postMessage({ type: "init", inst, data: d.data, w: m.w, h: m.h }, [d.data.buffer]);
+}
+// à chaque image du jeu (2 par seconde au plus) : la minicarte découpée est envoyée à la recherche
+function dmmTick(src, fw, fh) {
+  if (DMM.busy && Date.now() - DMM.lastTry > 15000) DMM.busy = false; // recherche bloquée : on repart
+  const mm = LIVE.geo?.mm, geo = LIVE.geo;
+  if (!DMM.ready || DMM.busy || !LIVE.lastInst || LIVE.lastInst !== DMM.inst || Date.now() - DMM.lastTry < 500) return;
+  DMM.lastTry = Date.now();
+  let x0, y0, w, h;
+  if (mm && geo?.screenW) { // emplacement donné par l'addon (après /reload)
+    const kx = fw / geo.screenW, ky = fh / geo.screenH;
+    x0 = Math.max(0, Math.floor(mm.left * kx)); y0 = Math.max(0, Math.floor((geo.screenH - mm.top) * ky));
+    w = Math.min(fw - x0, Math.ceil(mm.w * kx)); h = Math.min(fh - y0, Math.ceil(mm.h * ky));
+  } else { // pas encore connu : minicarte du jeu à sa place d'origine (en haut à droite, interface à l'échelle normale)
+    const k = fh / 1080;
+    w = h = Math.round(194 * k); x0 = Math.round(fw - 225 * k); y0 = Math.round(57 * k);
+  }
+  if (w < 40 || h < 40) return;
+  const c = DMM.canvas ||= document.createElement("canvas");
+  c.width = w; c.height = h;
+  const g = c.getContext("2d", { willReadFrequently: true });
+  g.drawImage(src, x0, y0, w, h, 0, 0, w, h);
+  const d = g.getImageData(0, 0, w, h);
+  DMM.busy = true;
+  DMM.worker.postMessage({ type: "locate", inst: DMM.inst, data: d.data, w, h, cx: w / 2, cy: h / 2, r: Math.min(w, h) / 2 }, [d.data.buffer]);
+}
+window.__dmmLoad = dmmLoad; window.__dmmTick = dmmTick; // diagnostic (tests)
+// vue « Ta position » : la minicarte du donjon, centrée sur toi
+function dmmDraw() {
+  const v = $("#dmm-view");
+  if (!v) return;
+  const img = v.querySelector("img"), info = v.querySelector(".dmm-info");
+  const vw = v.clientWidth, vh = v.clientHeight;
+  if (!DMM.pos || Date.now() - DMM.at > 8000) {
+    const z = Math.min(vw / DMM.w, vh / DMM.h);
+    img.style.width = DMM.w * z + "px"; img.style.left = (vw - DMM.w * z) / 2 + "px"; img.style.top = (vh - DMM.h * z) / 2 + "px";
+    v.classList.remove("found");
+    info.textContent = DMM.score > 0 && DMM.score < 0.5 && !LIVE.geo?.mm
+      ? "Ta minicarte n'est pas trouvée à sa place d'origine : fais /reload en jeu pour que l'addon donne son emplacement."
+      : "Recherche de ta position sur ta minicarte…";
+    return;
+  }
+  const z = vw / Math.max(500, DMM.pos.k * 260); // environ deux minicartes de large
+  img.style.width = DMM.w * z + "px";
+  img.style.left = vw / 2 - DMM.pos.x * z + "px"; img.style.top = vh / 2 - DMM.pos.y * z + "px";
+  v.classList.add("found");
+  info.textContent = `Ta position, retrouvée sur ta minicarte (fiabilité ${Math.round(DMM.pos.score * 100)} %)`;
+}
 const TILE = 512, LEVELS = 6;
 const OBJ_COLORS = ["#ff5a5a", "#4fc3ff", "#ffd84a", "#b07cff", "#52e07a", "#ff9a3c", "#ff6fd2", "#7ef0e0"];
 const questTint = (id) => OBJ_COLORS[Math.abs(id * 2654435761 | 0) % OBJ_COLORS.length];
@@ -1288,7 +1359,7 @@ async function renderMap(opts = {}) {
   else drawMap();
   mapFocusTerrain();
   loadDungeonList();
-  if (LIVE.lastInst && LIVE.instDungeon && !DMAP.key) showDungeon(LIVE.instDungeon);
+  if (LIVE.lastInst && LIVE.instDungeon && !DMAP.key) showDungeon(LIVE.instDungeon, DMM.img && DMM.inst === LIVE.lastInst ? 0 : 1);
 }
 // ---- cartes de donjon (lues dans l'addon Dungeon Journal : le jeu n'en a pas) : étage par étage, boss numérotés
 async function loadDungeonList() {
@@ -1313,12 +1384,20 @@ async function showDungeon(key, floor = 1) {
   DMAP.data = data;
   renderMapSide();
   if (data.error) { box.innerHTML = `<div class="empty-note">${esc(data.error)}</div>`; return; }
+  if (floor === 0) { // ta position : minicarte du donjon (fichiers du jeu), centrée sur toi
+    box.innerHTML = `<div class="dmap">${data.floors.length ? `<div class="dmap-floors"><button class="btn small on" data-dfloor="0">Ta position</button>${data.floors.map((f) => `<button class="btn small ghost" data-dfloor="${f.floor}">${esc(f.label)}</button>`).join("")}</div>` : ""}
+      <div class="dmm-view" id="dmm-view"><img src="${DMM.img}"><span class="dmm-me"></span><div class="dmm-info"></div></div></div>`;
+    $$("[data-dfloor]", box).forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); showDungeon(key, Number(b.dataset.dfloor)); }));
+    requestAnimationFrame(dmmDraw);
+    return;
+  }
   const img = await call("dungeonMapImage", { key, floor }).catch((e) => ({ error: e.message }));
   if (DMAP.key !== key || DMAP.floor !== floor) return;
   if (img.error) { box.innerHTML = `<div class="empty-note">Carte indisponible : ${esc(img.error)}</div>`; return; }
+  const here = DMM.img && LIVE.instDungeon === key && LIVE.lastInst === DMM.inst;
   const bosses = data.bosses.filter((b) => b.floor === floor), links = data.links.filter((l) => l.floor === floor);
   box.innerHTML = `<div class="dmap">
-    ${data.floors.length > 1 ? `<div class="dmap-floors">${data.floors.map((f) => `<button class="btn small ${f.floor === floor ? "on" : "ghost"}" data-dfloor="${f.floor}">${esc(f.label)}</button>`).join("")}</div>` : ""}
+    ${data.floors.length > 1 || here ? `<div class="dmap-floors">${here ? `<button class="btn small ${floor === 0 ? "on" : "ghost"}" data-dfloor="0">Ta position</button>` : ""}${data.floors.map((f) => `<button class="btn small ${f.floor === floor ? "on" : "ghost"}" data-dfloor="${f.floor}">${esc(f.label)}</button>`).join("")}</div>` : ""}
     <div class="drawn-stage dmap-stage" style="aspect-ratio:${img.w}/${img.h};width:min(100%, calc((100vh - 260px) * ${(img.w / img.h).toFixed(3)}))"><img src="${img.src}">
       ${bosses.map((b) => `<b class="dboss${DMAP.sel === b.n ? " sel" : ""}" style="left:${b.x}%;top:${b.y}%" data-boss="${b.n}" ${b.id ? `data-tt="npc:${b.id}"` : `title="${esc(b.name)}"`}>${b.n}</b>`).join("")}
       ${links.map((l) => `<b class="dlink" style="left:${l.x}%;top:${l.y}%" data-dfloor="${l.to}" title="Vers ${esc(data.floors[l.to - 1]?.label || "l'étage " + l.to)}">➜</b>`).join("")}
@@ -1847,7 +1926,7 @@ function renderMapSide() {
         return bs.length ? (d.floors.length > 1 ? `<div class="muted small" style="margin:8px 0 2px">${esc(f.label)}</div>` : "")
           + bs.map((b) => `<div class="ms-res${DMAP.sel === b.n ? " on" : ""}" data-bsel="${b.n}"><b class="dboss-n">${b.n}</b> ${b.id ? `<span class="wowlink" data-tt="npc:${b.id}">${esc(b.name)}</span>` : esc(b.name)}</div>`).join("") : "";
       }).join("")}
-      <div class="muted small" style="margin-top:12px">Carte et repères : addon Dungeon Journal. Le jeu ne donne pas ta position dans un donjon.</div>`;
+      <div class="muted small" style="margin-top:12px">Plans et repères des boss : addon Dungeon Journal. ${DMM.img && LIVE.instDungeon === d.key ? "Ta position : onglet « Ta position », retrouvée sur ta minicarte." : "Ta position s'affiche dans les donjons à terrain ouvert (onglet « Ta position »), retrouvée sur ta minicarte."}</div>`;
     $$("[data-bsel]", side).forEach((el) => el.addEventListener("click", (e) => {
       if (e.target.closest(".wowlink")) return;
       const b = d.bosses.find((x) => x.n === Number(el.dataset.bsel));
@@ -2823,6 +2902,7 @@ async function liveTick() {
       g.drawImage(src, 0, 0, cw, ch, 0, 0, cw, ch);
       st = liveDecode(g.getImageData(0, 0, cw, ch).data, cw, ch);
     }
+    if (LIVE.lastInst) dmmTick(src, fw, fh);
     if (!st) { liveStatus(); return; }
     liveApply(st);
   } finally { frame?.close?.(); liveBusy = false; }
@@ -2832,7 +2912,8 @@ function liveApply(st) {
   const instMap = st.mapID >= 60000 ? st.mapID - 60000 : null;
   if (instMap && instMap !== LIVE.lastInst) {
     LIVE.lastInst = instMap;
-    call("dungeonMapForInstance", { map: instMap }).then((k) => { LIVE.instDungeon = k; if (k && state.view === "map" && DMAP.key !== k) showDungeon(k); }).catch(() => {});
+    dmmLoad(instMap);
+    call("dungeonMapForInstance", { map: instMap }).then((k) => { LIVE.instDungeon = k; if (k && state.view === "map" && DMAP.key !== k) showDungeon(k, DMM.img && DMM.inst === instMap ? 0 : 1); }).catch(() => {});
   } else if (!instMap) LIVE.lastInst = null;
   if (instMap) st = { ...st, mapID: 0, x: 1023, y: 1023 };
   if (typeof dungeonLive === "function") dungeonLive(instMap);
