@@ -606,13 +606,35 @@ function questPart(id) {
 function action(a, C, who, G) {
   const q = a.id ? qInfo(a.id) : null, part = a.id ? questPart(a.id) : null;
   const qn = q ? `« ${q.name} »${part ? ` (${part})` : ""}` : a.title ? `« ${a.title} »` : `la quête ${a.id}`;
-  const npc = (a.npc && npcById(a.npc)) || (who && npcFr(who)) || (a.npcName ? npcFr(a.npcName) : null)
-    || (a.t === "accept" ? qWho(q, "startedBy") : a.t === "turnin" ? qWho(q, "finishedBy") : null);
+  // donneur / receveur : celui du guide seulement si la base du jeu le confirme (RestedXP met souvent le PNJ de l'étape pour toutes
+  // ses quêtes : « auprès de Kebok » pour une quête de Krazek) ; sinon celui de la base
+  const field = a.t === "accept" ? "startedBy" : a.t === "turnin" ? "finishedBy" : null;
+  let guideOk = true;
+  if (field && q) {
+    const dbN = qPart(q, field, 0).map(Number), dbAny = dbN.length + qPart(q, field, 1).length + qPart(q, field, 2).length;
+    const gid = a.npc ? Number(a.npc) : who ? one("SELECT id FROM npc WHERE name_en = ? OR name = ? LIMIT 1", who, who)?.id : a.npcName ? one("SELECT id FROM npc WHERE name_en = ? OR name = ? LIMIT 1", a.npcName, a.npcName)?.id : null;
+    if (dbAny && (a.npc || who || a.npcName)) guideOk = !!gid && dbN.includes(Number(gid));
+  }
+  const npc = (guideOk && ((a.npc && npcById(a.npc)) || (who && npcFr(who)) || (a.npcName ? npcFr(a.npcName) : null)))
+    || (field ? qWho(q, field) : null);
   const note = a.note ? fill(a.note, G) : null;
   switch (a.t) {
-    case "accept": return { check: true, done: C.log.has(a.id) || turnedIn(C, a.id) || C.s.skipped.has(`q:${a.id}`), quest: a.id,
+    case "accept": {
+      // quête pas encore disponible (base du jeu) : niveau requis, ou quête préalable ni rendue ni dans le journal. L'étape n'est pas
+      // validée : cachée et signalée, elle revient d'elle-même quand la quête devient disponible
+      const doneA = C.log.has(a.id) || turnedIn(C, a.id) || C.s.skipped.has(`q:${a.id}`);
+      if (!doneA && q) {
+        const req = Number(q.d?.requiredLevel || 0);
+        if (req && C.level < req) return { check: true, done: true, missing: a.id, notYet: `« ${q.name} » (niveau ${req})`, text: "" };
+        if (C.done.size >= 5) { // liste des quêtes rendues connue (addon) : sinon on ne peut pas juger
+          const pre = [...((q.d?.preQuestSingle || []).length === 1 ? q.d.preQuestSingle : []), ...(q.d?.preQuestGroup || [])].map(Number).filter((x) => x > 0 && x !== a.id);
+          const miss = pre.find((p) => !turnedIn(C, p) && !C.log.has(p));
+          if (miss) return { check: true, done: true, missing: a.id, notYet: `« ${q.name} » (fais d'abord « ${qInfo(miss)?.name || miss} »)`, text: "" };
+        }
+      }
+      return { check: true, done: doneA, quest: a.id,
       text: `Prends ${qn}${npc ? (npc.startsWith("l'objet « ") && npc.endsWith(" de ton sac") ? ` : clic droit sur ${npc.slice(8, -11)} dans ton sac` : npc.startsWith("l'objet ") ? ` sur ${npc}` : ` auprès de ${npc}`) : a.item ? ` : clic droit sur « ${itemFr(a.item)} » dans ton sac` : ""}`,
-      why: q?.level ? `Quête de niveau ${q.level}${q.d.nextQuestInChain ? `, qui ouvre « ${qInfo(q.d.nextQuestInChain)?.name || "la suite"} »` : ""}.` : null, note };
+      why: q?.level ? `Quête de niveau ${q.level}${q.d.nextQuestInChain ? `, qui ouvre « ${qInfo(q.d.nextQuestInChain)?.name || "la suite"} »` : ""}.` : null, note }; }
     case "turnin": {
       // pas encore terminée dans ton journal (un objectif « en chemin » a été fermé avant d'être fini) : on la finit d'abord, là où
       // le guide la faisait faire, au lieu de t'envoyer la rendre pour rien
@@ -857,6 +879,7 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
   let side = [], jumpTo = null;
   const missingQ = []; // [étape, quête] : étapes cachées parce que la quête n'est pas dans ton journal
   const leftBehind = []; // quêtes à prendre laissées en route (tu es déjà plus loin) : dites, pas enregistrées
+  const notYetQ = new Set(); // quêtes à prendre pas encore disponibles (niveau, quête préalable) : dites, pas enregistrées
   const here = posWorld(pos);
   for (let i = 0; i < G.steps.length; i++) {
     const st = G.steps[i];
@@ -912,9 +935,10 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
       if (useIt) for (const a of acts) if (a.quest && /^Prends « [^»]+»$/.test(a.text || "")) a.text += ` : clic droit sur « ${itemFr(useIt.item)} » dans ton sac`; }
     if (acts.length && acts.every((a) => a.missing || a.info) && acts.some((a) => a.missing)) {
       if (acts.every((a) => !a.missing || a.explicit)) { done.push(i); complete(key, C.s, `${id}:${i}`); }
-      else for (const a of acts) if (a.missing && !a.explicit) missingQ.push([i, a.missing]); // dit au joueur, sous l'étape
+      else for (const a of acts) if (a.notYet) notYetQ.add(a.notYet); else if (a.missing && !a.explicit) missingQ.push([i, a.missing]); // dit au joueur, sous l'étape
       continue;
     }
+    for (const a of acts) if (a.notYet) notYetQ.add(a.notYet);
     for (let k = acts.length - 1; k >= 0; k--) if (acts[k].text === "") acts.splice(k, 1);
     const checkable = acts.filter((a) => !a.info && a.check);
     // vendeur : inutile si les sacs ont de la place et que l'argent demandé est déjà là
@@ -1071,6 +1095,7 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
   main = main.filter((a) => !(a.buyItem && (C.bagCount.get(a.buyItem) || 0) > 0 && a.done));
   const st = cur.st;
   const notes = [st.title && fill(st.title, G), st.note && fill(st.note, G)].filter(Boolean);
+  if (notYetQ.size) notes.unshift(`Pas encore disponible${notYetQ.size > 1 ? "s" : ""}, le guide y reviendra : ${[...notYetQ].slice(0, 3).join(", ")}.`);
   if (leftBehind.length) notes.unshift(`Laissée${leftBehind.length > 1 ? "s" : ""} en route (tu es déjà plus loin) : ${leftBehind.slice(0, 3).map((x) => `${x.text}${x.where ? ` (${x.where})` : ""}`).join(", ")}. Tu pourras ${leftBehind.length > 1 ? "les" : "la"} prendre en repassant par là.`);
   // étapes « de passage » juste avant (Polestar) : dites en chemin
   // on remonte au-delà des étapes cachées (pas pour toi) jusqu'à la dernière étape réelle ; au plus 3 indications
