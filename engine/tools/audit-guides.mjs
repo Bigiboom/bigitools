@@ -1,6 +1,6 @@
 // Audit de tous les guides contre la base du jeu (Questie Forever) : donneur et receveur de chaque quête, niveau requis,
 // quête préalable rendue plus loin dans le guide, quêtes absentes de la base. À lancer avant chaque version :
-//   node engine/tools/audit-guides.mjs   (BIGITOOLS_DATA = dossier de game.db, sinon data du projet)
+//   node engine/tools/audit-guides.mjs [--brut]   (guides corrigés par défaut ; --brut : d'origine ; BIGITOOLS_DATA = dossier de game.db)
 // Le moteur corrige déjà ces erreurs en jeu (donneur d'après la base, quête pas encore disponible cachée) ; l'audit les compte.
 import fs from "node:fs";
 import path from "node:path";
@@ -14,12 +14,16 @@ const npcEn = G.prepare("SELECT id FROM npc WHERE name_en = ?");
 const qc = new Map();
 const Q = (id) => { if (!qc.has(id)) { const r = qrow.get(id); qc.set(id, r ? { req: r.req_level, lvl: r.level, d: JSON.parse(r.data || "{}") } : null); } return qc.get(id); };
 const npcsOf = (x) => (Array.isArray(x) ? (x[0] || []) : x?.["1"] || []).flat().map(Number);
+const RAW = process.argv.includes("--brut"); // --brut : les guides d'origine, sans le correcteur
+process.env.BIGITOOLS_DATA ||= DATA;
+const { fixGuide } = await import(new URL("../src/guidefix.js", import.meta.url));
 const stats = {}; const ex = {};
 const bump = (src, k, s) => { (stats[src] ||= {})[k] = (stats[src][k] || 0) + 1; ((ex[src] ||= {})[k] ||= []).length < 4 && ex[src][k].push(s); };
 for (const dir of ["rxp", "polestar"]) {
   for (const f of fs.readdirSync(`${ROOT}/engine/data/guides/${dir}`)) {
     if (!f.endsWith(".json")) continue;
-    const g = JSON.parse(fs.readFileSync(`${ROOT}/engine/data/guides/${dir}/${f}`, "utf8"));
+    const raw = JSON.parse(fs.readFileSync(`${ROOT}/engine/data/guides/${dir}/${f}`, "utf8"));
+    const g = RAW || !Array.isArray(raw.steps) ? raw : fixGuide(raw); // par défaut : le guide tel que le moteur le joue (corrigé)
     if (!Array.isArray(g.steps) || (g.category && g.category !== "Leveling" && dir === "polestar")) continue;
     const src = dir;
     let lvl = g.minLevel || Number((f.match(/--(\d+)-/) || [])[1]) || 1;
@@ -27,6 +31,7 @@ for (const dir of ["rxp", "polestar"]) {
     const laterTurn = new Map();
     g.steps.forEach((st, i) => st.actions.forEach((a) => { if (a.t === "turnin" && a.id) laterTurn.set(a.id, Math.max(laterTurn.get(a.id) || -1, i)); }));
     g.steps.forEach((st, i) => {
+      if (st.emptied) return;
       const target = st.actions.find((a) => a.t === "target")?.name;
       const tid = target ? npcEn.get(target)?.id : null;
       for (const a of st.actions) {

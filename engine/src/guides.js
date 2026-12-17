@@ -10,6 +10,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { dbs, knownTaxi } from "./knowledge.js";
+import { fixGuide } from "./guidefix.js";
 import { DATA_DIR, WOW_DIR } from "./paths.js";
 import { walkPath, worldToBlock } from "./pathing.js";
 import { itemPrice } from "./prices.js";
@@ -47,7 +48,11 @@ function guide(id) {
   if (typeof id !== "string" || !/^[\w-]+$/.test(id)) throw new Error("Guide inconnu"); // nom simple : pas de chemin vers un autre fichier
   if (!GUIDES.has(id)) {
     if (GUIDES.size > 40) GUIDES.delete(GUIDES.keys().next().value); // garde les derniers ouverts
-    GUIDES.set(id, JSON.parse(fs.readFileSync(new URL(`${folderOf(id)}/${id}.json`, BASE), "utf8")));
+    // corrigé contre la base du jeu au chargement (guidefix.js) : bons PNJ, quêtes préalables dans l'ordre ; l'original ne change pas
+    const raw = JSON.parse(fs.readFileSync(new URL(`${folderOf(id)}/${id}.json`, BASE), "utf8"));
+    let fixed = raw;
+    try { fixed = fixGuide(raw); } catch { /* base du jeu absente : le guide tel quel */ }
+    GUIDES.set(id, fixed);
   }
   return GUIDES.get(id);
 }
@@ -109,7 +114,8 @@ const sess = (key) => {
   if (!s || m > s.mtime) {
     const saved = readProg(f) || {};
     s = { seen: s?.seen || new Set(), visited: s?.visited || new Map(), completed: new Set(saved.completed || []), skipped: new Set(saved.skipped || []),
-      behind: new Set(saved.behind || []), // étapes « laissées en route » (tu étais déjà plus loin) : cachées tant que tu ne repasses pas devant
+      behind: new Set(saved.behind || []),
+      deferred: new Set(saved.deferred || []), // quêtes à prendre pas encore disponibles quand leur étape s'est validée : reproposées ensuite // étapes « laissées en route » (tu étais déjà plus loin) : cachées tant que tu ne repasses pas devant
       gone: new Set(saved.gone || []), // quêtes terminées vues dans le journal puis disparues (rendues) depuis le dernier /reload
       wasDone: new Set([...(saved.wasDone || []), ...(s?.wasDone || [])]), // quêtes vues « terminées » dans le journal (une quête qui disparaît sans l'être a été abandonnée)
       removed: new Set(), // suppressions faites ici depuis la dernière écriture (revenir, recommencer)
@@ -128,10 +134,11 @@ const save = (key, s) => {
       for (const k of disk.skipped || []) if (!s.removed.has(k)) s.skipped.add(k);
       for (const k of disk.gone || []) s.gone.add(k);
       for (const k of disk.behind || []) if (!s.removed.has(k)) s.behind.add(k);
+      for (const k of disk.deferred || []) s.deferred.add(k);
       for (const k of disk.wasDone || []) s.wasDone.add(k);
     }
     const tmp = `${f}.${process.pid}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify({ completed: [...s.completed], skipped: [...s.skipped], current: s.current, hsAt: s.hsAt, settings: s.settings, gone: [...s.gone].slice(-400), behind: [...s.behind].slice(-200), wasDone: [...s.wasDone].slice(-400), hist: s.hist.slice(-300) }));
+    fs.writeFileSync(tmp, JSON.stringify({ completed: [...s.completed], skipped: [...s.skipped], current: s.current, hsAt: s.hsAt, settings: s.settings, gone: [...s.gone].slice(-400), behind: [...s.behind].slice(-200), deferred: [...s.deferred].slice(-100), wasDone: [...s.wasDone].slice(-400), hist: s.hist.slice(-300) }));
     for (let i = 0; ; i++) { try { fs.renameSync(tmp, f); break; } catch (e) { if (i > 4) { fs.writeFileSync(f, fs.readFileSync(tmp)); fs.rmSync(tmp, { force: true }); break; } } }
     s.mtime = mtime(f); s.removed.clear();
   } catch { /* disque plein : la session garde la progression */ }
@@ -626,8 +633,8 @@ function action(a, C, who, G) {
       if (!doneA && q) {
         const req = Number(q.d?.requiredLevel || 0);
         if (req && C.level < req) return { check: true, done: true, missing: a.id, notYet: `« ${q.name} » (niveau ${req})`, text: "" };
-        if (C.done.size >= 5) { // liste des quêtes rendues connue (addon) : sinon on ne peut pas juger
-          const pre = [...((q.d?.preQuestSingle || []).length === 1 ? q.d.preQuestSingle : []), ...(q.d?.preQuestGroup || [])].map(Number).filter((x) => x > 0 && x !== a.id);
+        if (C.done.size >= 5 && a.preInGuide?.length) { // quêtes rendues connues (addon), et quête préalable que le guide fait rendre avant
+          const pre = a.preInGuide;
           const miss = pre.find((p) => !turnedIn(C, p) && !C.log.has(p));
           if (miss) return { check: true, done: true, missing: a.id, notYet: `« ${q.name} » (fais d'abord « ${qInfo(miss)?.name || miss} »)`, text: "" };
         }
@@ -643,7 +650,7 @@ function action(a, C, who, G) {
       if (lq && !lq.complete && k >= 0 && !turnedIn(C, a.id) && !C.s.skipped.has(`q:${a.id}`)) {
         const src = (G?.steps || []).flatMap((st) => st.actions).find((x) => x.t === "complete" && (x.id === a.id || x.quest === a.id) && (!x.oi || x.oi === k + 1 || x.obj === k + 1) && x.map != null && x.x != null);
         const sub = action({ ...(src || {}), t: "complete", id: a.id, obj: k + 1 }, C, who, G);
-        const at = src ? atOf({ map: src.map, x: src.x, y: src.y }) : null;
+        const at = src ? atOf({ map: src.map, x: src.x, y: src.y }) : objectiveAt(a.id, k);
         return { ...sub, check: true, done: false, finish: true, quest: a.id, obj: k + 1, text: `Finis d'abord : ${sub?.text || qn}`,
           why: `Tu ne peux pas rendre ${qn} tant qu'elle n'est pas terminée.`, ...(at ? { at: { ...at, r: 30 } } : {}) };
       }
@@ -888,6 +895,7 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
     if (jumpTo) { if (st.label !== jumpTo) continue; jumpTo = null; }
     const hasSkip = !!st.ps?.skipto?.length;
     if (!st.actions.length && !st.gotos.length && !hasSkip) continue; // étape vide (simple repère du guide)
+    if (st.emptied) continue; // vidée par le correcteur (ses quêtes ont été déplacées plus loin) : rien à y faire
     if (C.s.completed.has(`${id}:${i}`)) { if (condAll(st.cond, C.me)) done.push(i); continue; }
     const sh = shown(st, C, G);
     if (sh === "skip") { done.push(i); complete(key, C.s, `${id}:${i}`); C.s.lastWhy = { step: i, why: "condition du guide remplie (ex. tu es déjà dans la zone, ou ton niveau / ton argent la rend inutile)" }; continue; }
@@ -928,6 +936,9 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
       if (r.finish) return { ...r, act: "complete" }; // objectif à finir avant le rendu : traité comme un objectif (cible, zone de chasse)
       return a.at ? { ...r, at: a.at, act: a.t } : { ...r, act: a.t };
     }).filter(Boolean);
+    // quête de cette étape pas encore disponible : ses objectifs et son rendu, dans la même étape, ne te sont pas demandés non plus
+    { const ny = new Set(acts.filter((a) => a.notYet).map((a) => a.missing));
+      if (ny.size) for (const a of acts) if (!a.notYet && ny.has(a.quest) && (a.act === "complete" || a.act === "turnin")) { a.done = true; a.check = true; a.text = ""; a.missing = a.quest; a.nyDep = true; } }
     // quête pas dans ton journal (pas prise, ou journal pas encore à jour) : étape cachée, PAS enregistrée faite (elle revient si la quête
     // apparaît) ; seul le guide peut dire « passe si absente » pour de bon (identifiant négatif de RestedXP)
     // quête sans donneur connu mais l'étape fait utiliser un objet : c'est l'objet qui la donne
@@ -935,10 +946,11 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
       if (useIt) for (const a of acts) if (a.quest && /^Prends « [^»]+»$/.test(a.text || "")) a.text += ` : clic droit sur « ${itemFr(useIt.item)} » dans ton sac`; }
     if (acts.length && acts.every((a) => a.missing || a.info) && acts.some((a) => a.missing)) {
       if (acts.every((a) => !a.missing || a.explicit)) { done.push(i); complete(key, C.s, `${id}:${i}`); }
-      else for (const a of acts) if (a.notYet) notYetQ.add(a.notYet); else if (a.missing && !a.explicit) missingQ.push([i, a.missing]); // dit au joueur, sous l'étape
+      else for (const a of acts) if (a.notYet) notYetQ.add(a.notYet); else if (a.missing && !a.explicit && !a.nyDep) missingQ.push([i, a.missing]); // dit au joueur, sous l'étape
       continue;
     }
     for (const a of acts) if (a.notYet) notYetQ.add(a.notYet);
+    const stepLater = acts.filter((a) => a.notYet && a.missing).map((a) => a.missing); // si l'étape se valide : à reprendre plus tard
     for (let k = acts.length - 1; k >= 0; k--) if (acts[k].text === "") acts.splice(k, 1);
     const checkable = acts.filter((a) => !a.info && a.check);
     // vendeur : inutile si les sacs ont de la place et que l'argent demandé est déjà là
@@ -988,6 +1000,7 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
         : nonCheck.length ? "le jeu a confirmé les objectifs, et tu es reparti"
         : "le jeu l'a confirmé (journal, sacs, niveau…)" };
       for (const a of raw) if (a.t === "abandon" && a.id) { C.s.wasDone.delete(a.id); C.s.gone.delete(a.id); } // abandonnée, pas rendue
+      for (const qid of stepLater) C.s.deferred.add(qid);
       done.push(i); complete(key, C.s, key2);
       if (acts.some((a) => a.hs) && left) { C.s.hsAt = Date.now(); save(key, C.s); }
       // « en même temps que » : fini avec la suivante (next) ou avec l'étape du repère nommé ; les autres continuent
@@ -1095,6 +1108,18 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
   main = main.filter((a) => !(a.buyItem && (C.bagCount.get(a.buyItem) || 0) > 0 && a.done));
   const st = cur.st;
   const notes = [st.title && fill(st.title, G), st.note && fill(st.note, G)].filter(Boolean);
+  // quêtes laissées parce qu'indisponibles : disponibles maintenant ? (niveau atteint, quête préalable rendue)
+  { const now2 = [];
+    for (const qid of [...C.s.deferred]) {
+      if (C.log.has(qid) || turnedIn(C, qid)) { C.s.deferred.delete(qid); continue; }
+      const q = qInfo(qid);
+      if (!q) { C.s.deferred.delete(qid); continue; }
+      const req = Number(q.d?.requiredLevel || 0);
+      const pre = [...((q.d?.preQuestSingle || []).length === 1 ? q.d.preQuestSingle : []), ...(q.d?.preQuestGroup || [])].map(Number).filter((x) => x && x !== qid);
+      if ((!req || C.level >= req) && pre.every((p) => turnedIn(C, p))) now2.push(`« ${q.name} »${qWho(q, "startedBy") ? ` auprès de ${qWho(q, "startedBy")}` : ""}`);
+    }
+    if (now2.length) notes.unshift(`Disponible${now2.length > 1 ? "s" : ""} maintenant (laissée${now2.length > 1 ? "s" : ""} plus tôt, faute de niveau ou de quête préalable) : ${now2.slice(0, 3).join(", ")}.`);
+  }
   if (notYetQ.size) notes.unshift(`Pas encore disponible${notYetQ.size > 1 ? "s" : ""}, le guide y reviendra : ${[...notYetQ].slice(0, 3).join(", ")}.`);
   if (leftBehind.length) notes.unshift(`Laissée${leftBehind.length > 1 ? "s" : ""} en route (tu es déjà plus loin) : ${leftBehind.slice(0, 3).map((x) => `${x.text}${x.where ? ` (${x.where})` : ""}`).join(", ")}. Tu pourras ${leftBehind.length > 1 ? "les" : "la"} prendre en repassant par là.`);
   // étapes « de passage » juste avant (Polestar) : dites en chemin
@@ -1180,6 +1205,28 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
 // notes de RestedXP qui redisent ce que nos lignes disent déjà (en français, avec le nom du PNJ) : pas affichées
 const REDUNDANT = /^(Talk to|Speak (to|with)|Accept|Turn in|Fly to|Travel to|Go to|Enter|Head to|Run to)\b/i;
 // lieu d'une cible (zone, x, y) et consigne de déplacement explicite : la note du guide si elle est courte, sinon zone + coordonnées
+// lieu d'un objectif d'après la base (guide sans coordonnées, comme RestedXP) : le cœur de la zone où apparaissent les mobs à tuer
+// ou ceux qui lâchent l'objet, dans la zone de la quête si possible (point d'apparition le plus central)
+function objectiveAt(qid, k) {
+  try {
+    const d = jparse(one("SELECT data FROM quest WHERE id = ?", qid)?.data), o = qObjs(d?.objectives);
+    const list = [...o[0].map((x) => ({ npc: [x[0]].flat()[0] })), ...o[1].map(() => null), ...o[2].map((x) => ({ item: [x[0]].flat()[0] }))];
+    const e = list[k] || list.find(Boolean);
+    const npcs = e?.npc ? [Number(e.npc)] : e?.item ? (jparse(one("SELECT data FROM item WHERE id = ?", Number(e.item))?.data)?.npcDrops || []).slice(0, 4).map(Number) : [];
+    for (const npc of npcs) {
+      const sp = jparse(one("SELECT data FROM npc WHERE id = ?", npc)?.data)?.spawns || {};
+      const zone = String(d?.zoneOrSort > 0 ? d.zoneOrSort : "");
+      const [area, pts] = Object.entries(sp).sort((x, y) => (y[0] === zone) - (x[0] === zone) || (y[1]?.length || 0) - (x[1]?.length || 0))[0] || [];
+      const good = (pts || []).filter((p) => p?.[0] >= 0);
+      if (!good.length) continue;
+      const mx = good.reduce((t, p) => t + p[0], 0) / good.length, my = good.reduce((t, p) => t + p[1], 0) / good.length;
+      const c = good.sort((p, q) => Math.hypot(p[0] - mx, p[1] - my) - Math.hypot(q[0] - mx, q[1] - my))[0];
+      const r = one("SELECT * FROM uimap_area WHERE area_id = ?", Number(area));
+      if (r) return { map: r.uimap_id, cont: r.map_id, X: r.max_x - (c[1] / 100) * (r.max_x - r.min_x), Y: r.max_y - (c[0] / 100) * (r.max_y - r.min_y) };
+    }
+  } catch { /* base absente */ }
+  return null;
+}
 // objectifs d'une quête (base Questie) : liste [mobs, objets du décor, objets] si complète, sinon table aux index du Lua (« 1 », « 2 », « 3 »)
 const qObjs = (o) => (Array.isArray(o) ? [o[0], o[1], o[2]] : o && typeof o === "object" ? [o["1"], o["2"], o["3"]] : []).map((x) => (Array.isArray(x) ? x : []));
 const areaRect = new Map();
