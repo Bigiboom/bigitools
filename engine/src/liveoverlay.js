@@ -78,6 +78,27 @@ export function liveOverlay(p = {}) {
     d.ts.quests = now; d.ts.liveQuests = now;
   }
 
+  // rangs de métier et sorts appris (direct) : le guide valide « Monte Couture à 60 » ou « Apprends … » sans /reload
+  if (Array.isArray(p.skills) && p.skills.length) {
+    const list = Array.isArray(d.skills) ? d.skills.map((x) => ({ ...x })) : [];
+    const before = JSON.stringify(list);
+    for (const k of p.skills) {
+      const e = list.find((x) => Number(x.id) === Number(k.id));
+      if (e) { e.rank = k.rank; e.max = k.max; }
+      else { const nm = dbs().G.prepare("SELECT name FROM skill_line WHERE id = ?").get(k.id)?.name; list.push({ id: Number(k.id), name: nm || `Métier ${k.id}`, rank: k.rank, max: k.max, live: true }); }
+    }
+    if (JSON.stringify(list) !== before) { d.skills = list; changed = true; }
+    d.ts.liveSkills = now;
+  }
+  if (Array.isArray(p.spells) && p.spells.length) {
+    const have = new Set((d.spells || []).map((x) => Number(x.id)));
+    const add = p.spells.map(Number).filter((id) => id > 0 && !have.has(id));
+    if (add.length) {
+      const nm = (id) => dbs().G.prepare("SELECT name FROM spell WHERE id = ?").get(id)?.name || null;
+      d.spells = [...(d.spells || []), ...add.map((id) => ({ id, name: nm(id), live: true }))];
+      changed = true;
+    }
+  }
   if (!changed) return { ok: true, changed: false };
   P.prepare("UPDATE character SET data = ? WHERE key = ?").run(JSON.stringify(d), key);
   invalidateHoldings();

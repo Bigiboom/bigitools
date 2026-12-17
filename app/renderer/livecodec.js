@@ -66,6 +66,11 @@ export function liveParse(bits, v = 3) {
         sum += rec.quest + rec.done + rec.n;
         rec.obj = [];
         for (let k = 0; k < rec.n; k++) { const have = read(8), need = read(8); sum += have + need; rec.obj.push([have, need]); }
+      } else if (type === 7) { // étendu : 0 = rang de métier, 1 = sort appris
+        rec.sub = read(2); sum += rec.sub;
+        if (rec.sub === 0) { rec.skill = read(12); rec.rank = read(9); rec.max = read(9); sum += rec.skill + rec.rank + rec.max; }
+        else if (rec.sub === 1) { rec.spell = read(21); sum += rec.spell; }
+        else return null;
       } else if (LIVE_RECORDS[type]) {
         for (const [name, n] of LIVE_RECORDS[type]) { rec[name] = read(n); sum += rec[name]; }
       } else return null; // type inconnu : image mal lue

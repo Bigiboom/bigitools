@@ -3045,7 +3045,7 @@ function liveApply(st) {
 // Les sacs ne partent qu'après un premier envoi complet ; les quêtes disparues ne sont retirées qu'après un envoi complet sans image perdue.
 // Sacs : chaque case reçue est envoyée telle quelle (fusion case par case : une case n'est vidée que si l'addon la dit vide).
 // Après un envoi complet sans image perdue, les sacs entiers partent en « complets » (remplacent ce que l'app avait).
-LIVE.inv = { bags: {}, delta: {}, fullBags: false, quests: new Map(), removed: new Set(), pass: {}, questsAll: false, lastSeq: null, dirty: false, timer: null };
+LIVE.inv = { bags: {}, delta: {}, fullBags: false, quests: new Map(), removed: new Set(), pass: {}, questsAll: false, lastSeq: null, dirty: false, timer: null, skills: new Map(), spells: new Set() };
 function liveRecords(st) {
   const I = LIVE.inv;
   if (I.lastSeq !== null && st.seq === I.lastSeq) return; // même image lue deux fois
@@ -3061,6 +3061,8 @@ function liveRecords(st) {
     else if (r.type === 2) { const b = (I.bags[r.bag] ||= { size: null, slots: {} }); b.size = r.size; d(r.bag).size = r.size; for (const k of Object.keys(b.slots)) if (Number(k) > r.size) delete b.slots[k]; }
     else if (r.type === 3) { I.quests.set(r.quest, { id: r.quest, done: r.done, obj: r.obj }); I.removed.delete(r.quest); I.pass[1]?.seen.add(r.quest); }
     else if (r.type === 4) { I.quests.delete(r.quest); I.removed.add(r.quest); }
+    else if (r.type === 7 && r.sub === 0) I.skills.set(r.skill, { id: r.skill, rank: r.rank, max: r.max });
+    else if (r.type === 7 && r.sub === 1) I.spells.add(r.spell);
     else if (r.type === 5) I.pass[r.what] = { gen: r.gen, seen: new Set(), clean: true };
     else if (r.type === 6) {
       const p = I.pass[r.what];
@@ -3083,8 +3085,8 @@ async function liveOverlaySend() {
   const bags = I.fullBags ? Object.fromEntries(Object.entries(I.bags).map(([b, x]) => [b, { size: x.size, slots: { ...x.slots }, full: true }]))
     : Object.keys(I.delta).length ? I.delta : null;
   const r = await call("liveOverlay", { key: state.key, level: L.level, classFile: L.classFile,
-    bags, quests: [...I.quests.values()], questsAll: I.questsAll, removed: [...I.removed] }).catch(() => null);
-  I.removed.clear(); I.delta = {}; I.fullBags = false;
+    bags, quests: [...I.quests.values()], questsAll: I.questsAll, removed: [...I.removed], skills: [...I.skills.values()], spells: [...I.spells] }).catch(() => null);
+  I.removed.clear(); I.delta = {}; I.fullBags = false; I.spells.clear();
   if (r?.changed) { await loadChar?.(); }
 }
 window.__liveRecords = liveRecords; // diagnostic (tests)

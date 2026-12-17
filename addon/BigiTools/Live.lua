@@ -23,6 +23,7 @@
 --       3 quête : ID 20, terminée 1, nb d'objectifs 3, puis (fait 8, requis 8) par objectif
 --       4 quête retirée : ID 20      5 début d'envoi complet : quoi 1 (0 sacs, 1 quêtes), génération 4
 --       6 fin d'envoi complet : quoi 1, génération 4, nettoyage permis 1 (0 si des quêtes sont cachées sous un titre replié)
+--       7 étendu : sous-type 2, puis 0 = rang de métier : métier 12, rang 9, plafond 9 ; 1 = sort appris : ID 21
 --   compteur | somme de contrôle (somme de tous les champs, modulo 2^bits)
 -- Valeurs illisibles (« secrètes ») : 127, 1023… = inconnu.
 
@@ -340,6 +341,27 @@ local function ScanQuests(full)
     inFull = false
 end
 
+-- Métiers (rang, plafond) et sorts appris : sans attendre le /reload (le guide valide « Monte Couture à 60 » ou « Apprends … »)
+local PROF = { [164]=1, [165]=1, [171]=1, [182]=1, [185]=1, [186]=1, [197]=1, [202]=1, [333]=1, [356]=1, [393]=1, [129]=1, [633]=1 }
+local lastSkill = {}
+local function ScanSkills(full)
+    local SK = NS("C_SkillInfo")
+    local n = SK and R(SK.GetNumSkillLines)
+    if not n then return end
+    inFull = full and true or false
+    for i = 1, n do
+        local d = R(SK.GetSkillLineInfo, i)
+        local id = d and not F(d, "isHeader") and tonumber(F(d, "skillID"))
+        if id and PROF[id] then
+            local rank, max = math.min(tonumber(F(d, "rank")) or 0, 511), math.min(tonumber(F(d, "maxRank")) or 0, 511)
+            local sig = rank * 1000 + max
+            if full or lastSkill[id] ~= sig then lastSkill[id] = sig Push({ { 7, 3 }, { 0, 2 }, { id, 12 }, { rank, 9 }, { max, 9 } }) end
+        end
+    end
+    inFull = false
+end
+local function SpellLearned(id) id = tonumber(id) if id and id > 0 and id < 2097152 then Push({ { 7, 3 }, { 1, 2 }, { id, 21 } }) end end
+
 -- page en cours : remplie depuis la file, envoyée deux fois si elle contient un changement en direct
 local cur, curLeft = nil, 0
 local function PageRecords(put)
@@ -444,7 +466,7 @@ local function Encode()
 end
 
 -- 5 images par seconde (l'app lit 10 fois par seconde : chaque image est vue au moins une fois)
-local elapsed, scanAt, bagsDirty, questsDirty = 0, 0, true, true
+local elapsed, scanAt, bagsDirty, questsDirty, skillsDirty = 0, 0, true, true, true
 strip:SetScript("OnUpdate", function(_, dt)
     if not FMT then return end -- pas encore construite (avant la connexion du perso)
     elapsed = elapsed + dt
@@ -454,12 +476,13 @@ strip:SetScript("OnUpdate", function(_, dt)
         local now = GetTime()
         if now - lastFull > 30 then -- envoi complet : toutes les 30 secondes (rattrape une image perdue)
             lastFull, gen = now, (gen + 1) % 16
-            pcall(ScanBags, true) pcall(ScanQuests, true)
+            pcall(ScanBags, true) pcall(ScanQuests, true) pcall(ScanSkills, true)
             bagsDirty, questsDirty = false, false
         elseif now - scanAt > 0.5 then
             scanAt = now
             if bagsDirty then bagsDirty = false pcall(ScanBags, false) end
             if questsDirty then questsDirty = false pcall(ScanQuests, false) end
+            if skillsDirty then skillsDirty = false pcall(ScanSkills, false) end
         end
     end
     Encode()
@@ -472,9 +495,12 @@ ev:RegisterEvent("DISPLAY_SIZE_CHANGED")
 ev:RegisterEvent("BAG_UPDATE_DELAYED")
 ev:RegisterEvent("QUEST_LOG_UPDATE")
 ev:RegisterEvent("UNIT_QUEST_LOG_CHANGED")
-ev:SetScript("OnEvent", function(_, event)
+for _, e in ipairs({ "SKILL_LINES_CHANGED", "CHAT_MSG_SKILL", "LEARNED_SPELL_IN_TAB", "NEW_RECIPE_LEARNED" }) do pcall(ev.RegisterEvent, ev, e) end -- selon le client, certains n'existent pas
+ev:SetScript("OnEvent", function(_, event, arg1)
     if event == "BAG_UPDATE_DELAYED" then bagsDirty = true return end
     if event == "QUEST_LOG_UPDATE" or event == "UNIT_QUEST_LOG_CHANGED" then questsDirty = true return end
+    if event == "SKILL_LINES_CHANGED" or event == "CHAT_MSG_SKILL" then skillsDirty = true return end
+    if event == "LEARNED_SPELL_IN_TAB" or event == "NEW_RECIPE_LEARNED" then SpellLearned(arg1) return end
     if event == "PLAYER_LOGIN" then Build() end
     if not FMT then return end
     Rescale()
