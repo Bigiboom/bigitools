@@ -491,6 +491,23 @@ function ensureSounds() {
   })().catch((e) => console.error("[sons]", e)).finally(() => { soundJob = null; });
   return soundJob;
 }
+// ---------------------------------------------------------------- grottes : images lues dans le jeu installé (une fois), puis
+// le moteur prépare toutes les cartes de grottes en arrière-plan : un clic sur une grotte s'affiche tout de suite
+async function ensureCaveFiles() {
+  try {
+    const { dir, ids } = await call("caveFiles");
+    fs.mkdirSync(dir, { recursive: true });
+    const missing = ids.filter((id) => !fs.existsSync(path.join(dir, `${id}.blp`)));
+    if (missing.length && terrain?.gameFiles) {
+      for (let i = 0; i < missing.length; i += 400) { // par lots : une fenêtre cachée de lecture par lot
+        const part = missing.slice(i, i + 400);
+        const bufs = await terrain.gameFiles(part);
+        bufs.forEach((b, k) => { if (b?.length) fs.writeFileSync(path.join(dir, `${part[k]}.blp`), b); });
+      }
+    }
+    await call("cavesPrebuild");
+  } catch (e) { console.error("[grottes]", e); }
+}
 function registerSoundProtocol() {
   protocol.handle("wowsound", async (req) => {
     const id = Number(new URL(req.url).pathname.replace(/\D/g, ""));
@@ -622,6 +639,8 @@ app.whenReady().then(() => {
   createWindow();
   startShotWatch();
   startAppUpdates();
+  // grottes : une minute après le démarrage (le jeu et la fenêtre d'abord) ; pas pendant les tests, sauf demande
+  if (!process.env.BIGITOOLS_USERDATA || process.env.BIGITOOLS_CAVES_TEST) setTimeout(ensureCaveFiles, process.env.BIGITOOLS_CAVES_TEST ? 3000 : 60000);
 });
 
 // ---------------------------------------------------------------- mises à jour de BigiTools

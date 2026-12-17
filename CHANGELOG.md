@@ -1,5 +1,10 @@
 # Journal des changements
 
+## 0.12.9 (17 décembre 2026)
+
+- Grottes : 288 au lieu de 38. Les 250 nouvelles sont rebâties comme ta minicarte les montre à l'intérieur : images de minicarte du jeu posées à leur place et tournées comme la grotte (méthode et emplacements d'OpenMap, licence MIT). Exemple : la grotte des harpies de Mille pointes.
+- Grottes instantanées : une minute après le lancement, BigiTools lit une fois les 1 460 images des grottes dans ton jeu installé (environ 1 min 30), puis prépare toutes les grottes. Un clic s'affiche ensuite en une fraction de seconde.
+
 ## 0.12.8 (17 décembre 2026)
 
 - Grottes : le bandeau s'affiche tout de suite au clic, avec « chargement » pendant le premier téléchargement de l'image (environ 10 s, une seule fois par grotte). Avant, rien n'indiquait l'attente.

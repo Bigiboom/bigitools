@@ -1,6 +1,6 @@
 {
   "name": "bigitools-engine",
-  "version": "0.12.8",
+  "version": "0.12.9",
   "private": true,
   "type": "module",
   "description": "Moteur local de BigiTools : lecture des données WoW, base locale, serveur MCP",

@@ -164,7 +164,7 @@ Toutes les 6 heures, BigiTools regarde :
 - Quêtes, PNJ et objets : [Questie / QuestieDB](https://github.com/Questie/QuestieDB), lus depuis l'addon installé.
 - Tables du client : [wago.tools](https://wago.tools/).
 - Lecture des fichiers du jeu et vue 3D : [wow.export](https://github.com/Kruithne/wow.export), licence MIT.
-- Liste des tuiles de minicarte, et emplacement des cartes de grottes et de mines (`engine/data/caves.json`) : reprises du projet [OpenMap](https://www.curseforge.com/wow/addons/openmap), licence MIT, © 2026 OpenMap contributors (texte de la licence dans `engine/data/caves.LICENSE`). Les images viennent des fichiers du jeu.
+- Liste des tuiles de minicarte, emplacement des cartes de grottes et de mines, et assemblage des grottes d'après les images de minicarte du jeu (`engine/data/caves.json`) : reprises du projet [OpenMap](https://www.curseforge.com/wow/addons/openmap), licence MIT, © 2026 OpenMap contributors (texte de la licence dans `engine/data/caves.LICENSE`). Les images viennent des fichiers du jeu.
 - Cartes de donjon : lues dans l'addon Dungeon Journal installé chez le joueur, au moment de l'affichage (rien n'est copié). Ta position en donjon : retrouvée sur ta minicarte, d'après la minicarte du donjon dans les fichiers du jeu.
 - La base de savoir résume des sources publiques (Blizzard, Warcraft Tavern, Method, warcraft.wiki.gg, Wowhead) et les données d'addons installés chez l'auteur (ForeverGuides, RestedXP, Polestar, DBM). Chaque fait porte son niveau de fiabilité et ses sources.
 - World of Warcraft est une marque de Blizzard Entertainment. BigiTools est un projet de fan, sans lien avec Blizzard.

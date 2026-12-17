@@ -184,6 +184,8 @@ const METHODS = {
   dungeonMinimap: ({ inst }) => DMM.dungeonMinimap(inst),
   caves: () => CAVES.caves(),
   caveImage: ({ id }) => CAVES.caveImage(id),
+  caveFiles: () => CAVES.caveFiles(),
+  cavesPrebuild: () => CAVES.cavesPrebuild(),
   dungeonMapForInstance: ({ map }) => { const d = DM.dungeonForInstance(map); return d ? DMAP.dungeonMapFor(d.name_en || d.name) : null; },
   mapMarkers: ({ id, key }) => MAP.mapMarkers(id, K.resolveChar(key)),
   mapPois: ({ id, key }) => POI.mapPois(id, K.resolveChar(key)),
