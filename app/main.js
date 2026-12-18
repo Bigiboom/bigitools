@@ -675,6 +675,7 @@ const INSTALLED = app.isPackaged && !!process.resourcesPath && ROOT === path.joi
 const currentVersion = () => { if (INSTALLED) return app.getVersion(); try { return JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")).version; } catch { return app.getVersion(); } };
 const newer = (a, b) => { const p = (v) => String(v).replace(/^v/, "").split(".").map(Number); const [x, y] = [p(a), p(b)]; for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 let appUpdate = null; // dernier état envoyé à l'interface
+let appUpdateCheck = null; // vérification à la demande (panneau « État de BigiTools »)
 function sendUpdate(u) { appUpdate = u; send("app:update", u); }
 function startAppUpdates() {
   if (process.env.BIGITOOLS_USERDATA && !process.env.BIGITOOLS_UPDATE_TEST) return; // tests : pas de réseau ni d'installation, sauf test de mise à jour explicite
@@ -687,9 +688,17 @@ function startAppUpdates() {
     au.on("update-downloaded", (i) => sendUpdate({ state: "ready", version: i.version, notes: typeof i.releaseNotes === "string" ? i.releaseNotes : null }));
     au.on("error", (e) => { if (appUpdate?.state === "downloading") sendUpdate({ state: "error", version: appUpdate.version, error: String(e?.message || e).slice(0, 200) }); });
     const check = () => au.checkForUpdates().catch(() => {});
+    appUpdateCheck = async () => {
+      const r = await au.checkForUpdates().catch((e) => ({ error: e }));
+      if (r?.error) return { state: "error", error: String(r.error?.message || r.error).slice(0, 200) };
+      const v = r?.updateInfo?.version;
+      if (!v || !newer(v, currentVersion())) { if (!appUpdate || appUpdate.state === "uptodate") sendUpdate({ state: "uptodate", version: currentVersion() }); }
+      return appUpdate || { state: "uptodate", version: currentVersion() };
+    };
     setTimeout(check, 30000); setInterval(check, 6 * 3600 * 1000);
     return;
   }
+  appUpdateCheck = async () => { await check(); return appUpdate || { state: "uptodate", version: currentVersion() }; };
   const check = async () => {
     try {
       const r = await fetch(`https://api.github.com/repos/${RELEASES.owner}/${RELEASES.repo}/releases/latest`, { headers: { "User-Agent": "bigitools-app", Accept: "application/vnd.github+json" } });
@@ -701,6 +710,8 @@ function startAppUpdates() {
   setTimeout(check, 30000); setInterval(check, 6 * 3600 * 1000);
 }
 ipcMain.handle("app:update:get", () => appUpdate);
+ipcMain.handle("app:update:check", async () => (appUpdateCheck ? appUpdateCheck() : { state: "dev", version: currentVersion() })); // exe de développement : pas de mise à jour
+ipcMain.handle("app:version", () => ({ version: currentVersion(), installed: INSTALLED }));
 ipcMain.handle("app:update:install", () => {
   if (!INSTALLED || process.platform !== "win32" || appUpdate?.state !== "ready") return false;
   app.isQuitting = true;

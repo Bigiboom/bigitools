@@ -1357,3 +1357,21 @@ body.guide-full .map-help { display: none; }
 
 /* bouton « Recadrer sur le guide » (carte déplacée à la main en plein écran) */
 #map-stage .mg-recenter { position: absolute; right: 16px; bottom: 16px; z-index: 30; pointer-events: auto; box-shadow: 0 4px 16px rgba(0,0,0,.45); }
+
+/* État de BigiTools (barre du bas + panneau) */
+.st-ver { background: none; border: 1px solid rgba(255,255,255,.14); color: var(--muted, #9aa3b2); border-radius: 999px; padding: 1px 10px; font: inherit; font-size: 12px; cursor: pointer; margin-right: 10px; }
+.st-ver:hover { color: var(--text); border-color: rgba(255,255,255,.3); }
+.st-ver.ok { color: #9fe0b0; border-color: rgba(90,200,120,.35); }
+.st-ver.warn { color: #f3cd6a; border-color: rgba(243,205,106,.45); }
+.st-ver.busy { color: #8ec5ff; border-color: rgba(120,170,255,.45); }
+.ver-box { width: min(620px, 94vw); }
+.ver-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.06); margin-bottom: 8px; }
+.ver-row i { width: 10px; height: 10px; border-radius: 50%; flex: none; background: #9fe0b0; box-shadow: 0 0 8px rgba(90,200,120,.5); }
+.ver-row.warn i { background: #f3cd6a; box-shadow: 0 0 8px rgba(243,205,106,.5); }
+.ver-row.busy i { background: #8ec5ff; box-shadow: 0 0 8px rgba(120,170,255,.6); animation: verpulse 1.2s ease-in-out infinite; }
+@keyframes verpulse { 50% { opacity: .35; } }
+.ver-row .ver-t { flex: 1; min-width: 0; }
+.ver-row .ver-t b { display: block; font-size: 14px; }
+.ver-row .ver-t span { font-size: 12px; color: var(--muted, #9aa3b2); }
+.ver-bar { height: 4px; border-radius: 4px; background: rgba(255,255,255,.08); margin-top: 6px; overflow: hidden; }
+.ver-bar > div { height: 100%; background: linear-gradient(90deg, #6fb6ff, #8ec5ff); transition: width .3s; }

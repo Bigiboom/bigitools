@@ -27,6 +27,13 @@
     <div class="frame pp-box scroll" id="pp-box"></div>
   </div>
 
+  <div class="bug-dlg" id="ver-dlg" hidden>
+    <div class="frame bug-box ver-box">
+      <div class="bug-head"><b>État de BigiTools</b><span class="grow"></span><button class="btn small" id="ver-check" title="Revérifie tout : version de l'appli en ligne, addon, base du jeu">Tout vérifier</button><button class="btn small ghost" id="ver-x" title="Fermer">✕</button></div>
+      <div id="ver-rows"></div>
+      <div class="muted small">Chaque ligne verte est à jour. Une ligne orange a un bouton pour la remettre à jour.</div>
+    </div>
+  </div>
   <div class="bug-dlg" id="bug-dlg" hidden>
     <div class="frame bug-box">
       <div class="bug-head"><img src="btasset://a/ui/bug-help.png" alt="" class="bug-ic"><b>Signaler un bug</b><span class="grow"></span><button class="btn small ghost" id="bug-x" title="Fermer">✕</button></div>
@@ -289,7 +296,7 @@
     </main>
   </div>
 
-  <footer id="statusbar"><span id="st-data"><span class="dot warn"></span>Démarrage…</span><span id="st-ah"></span><span id="st-game"></span><span style="flex:1"></span><span id="st-live"></span><span id="st-claude"></span></footer>
+  <footer id="statusbar"><span id="st-data"><span class="dot warn"></span>Démarrage…</span><span id="st-ah"></span><span id="st-game"></span><span style="flex:1"></span><button class="st-ver" id="st-ver" title="État de BigiTools : versions de l'appli, de l'addon et de la base du jeu">État…</button><span id="st-live"></span><span id="st-claude"></span></footer>
   <aside class="obtain dmode frame" id="dmode" hidden><button class="btn small ghost obtain-x" id="dmode-x" title="Fermer">✕</button><div id="dmode-body"></div></aside>
   <aside class="obtain frame" id="obtain" hidden><button class="btn small ghost obtain-x" id="obtain-x" title="Fermer (Échap)">✕</button><div id="obtain-body"></div></aside>
   <div id="tooltip"></div>

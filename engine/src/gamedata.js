@@ -40,6 +40,8 @@ const WAGO_TABLES = ["Item", "ItemSparse", "TaxiNodes", "TaxiPath", "AreaTable",
   ...SPELL_TABLES];
 // tables du client téléchargées aussi en anglais (fichier <table>.enUS.csv)
 const WAGO_EN = ["ItemSparse"];
+// nombre de fichiers téléchargés par downloadSources (pour afficher la progression : « téléchargement 12/48 »)
+export const SOURCE_COUNT = Object.keys(QUESTIE_FILES).length + WAGO_TABLES.length + WAGO_EN.length;
 
 const qDir = path.join(RAW_DIR, "questie");
 const wDir = path.join(RAW_DIR, "wago");

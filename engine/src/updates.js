@@ -55,17 +55,24 @@ export function swapPendingGameDB() {
   } catch { return false; }
 }
 
-export async function checkGameData({ force = false, log } = {}) {
+// état de la base du jeu pour l'app : schéma construit et attendu, date, sources
+export function gameDataState() {
+  const st = load();
+  return { schema: st.sources?.schema ?? null, expected: GAMEDATA_SCHEMA, at: st.gameDataAt || null, client: st.sources?.client || null, questiedb: st.sources?.questiedb || null };
+}
+export async function checkGameData({ force = false, log, progress } = {}) {
   const st = load(), sig = sourcesSignature();
   const prev = st.sources || null;
   if (!prev) { st.sources = sig; save(st); return { changed: false, first: true, sig }; } // première fois : la base actuelle sert de référence
   if (!force && prev.client === sig.client && prev.questiedb === sig.questiedb && prev.schema === sig.schema) return { changed: false, sig };
   log?.(`[maj] données du jeu : client ${prev.client} -> ${sig.client}, QuestieDB ${prev.questiedb} -> ${sig.questiedb}, schéma ${prev.schema ?? 1} -> ${sig.schema}`);
   let downloaded = true;
-  try { await downloadSources(null); } catch (e) { downloaded = false; log?.(`[maj] téléchargement des tables impossible (${e.message}) : on reconstruit avec les fichiers déjà là, nouvel essai au prochain contrôle`); }
+  try { await downloadSources((m) => progress?.({ stage: "download", msg: m })); } catch (e) { downloaded = false; log?.(`[maj] téléchargement des tables impossible (${e.message}) : on reconstruit avec les fichiers déjà là, nouvel essai au prochain contrôle`); }
   closeGameDB();
   let installed = true;
-  try { buildGameDB(null); } catch (e) {
+  progress?.({ stage: "build" });
+  await new Promise((r) => setTimeout(r, 100)); // la construction bloque le service ~20 s : « construction en cours » part avant
+  try { buildGameDB((m) => progress?.({ stage: "build", msg: m })); } catch (e) {
     if (e.code !== "EBUSY" && e.code !== "EPERM") throw e;
     installed = false; // base occupée (un chat est ouvert) : la nouvelle attend en .tmp, installée au prochain démarrage du service
   }

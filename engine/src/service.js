@@ -9,7 +9,7 @@ import * as K from "./knowledge.js";
 import { tooltip } from "./wowhead.js";
 import { ingestAll } from "./ingest.js";
 import { savedVariablesDirs, GAME_DB, ROOT, DATA_DIR } from "./paths.js";
-import { downloadSources, buildGameDB } from "./gamedata.js";
+import { downloadSources, buildGameDB, SOURCE_COUNT } from "./gamedata.js";
 import * as A from "./addons.js";
 import * as MAP from "./maps.js";
 import * as DMAP from "./dungeonmaps.js";
@@ -119,7 +119,13 @@ function status() {
     }
   }
   return { files, lastIngestAt: lastIngestAt && new Date(lastIngestAt).toISOString(),
-    gameDbBuilt: fs.existsSync(GAME_DB) ? fs.statSync(GAME_DB).mtime.toISOString() : null, markets: K.ahList() };
+    gameDbBuilt: fs.existsSync(GAME_DB) ? fs.statSync(GAME_DB).mtime.toISOString() : null, markets: K.ahList(),
+    game: { ...UP.gameDataState(), job: gameJob, ...gameCounts() } };
+}
+// contenu de la base : quêtes et sorts détaillés (0 sorts = base d'avant la 0.13.8)
+function gameCounts() {
+  try { const { G } = K.dbs(); return { quests: G.prepare("SELECT count(*) n FROM quest").get().n, spells: G.prepare("SELECT 1 FROM sqlite_master WHERE name = 'spell_info'").get() ? G.prepare("SELECT count(*) n FROM spell_info").get().n : 0 }; }
+  catch { return {}; }
 }
 
 const METHODS = {
@@ -127,7 +133,8 @@ const METHODS = {
   ingest: ({ force } = {}) => runIngest(!!force),
   characters: () => K.listCharacters(),
   continent: ({ mapID }) => K.continentOf(mapID),
-  rebuildGame: async () => { await downloadSources(null); K.closeGameDB(); buildGameDB(null); return status(); },
+  rebuildGame: async () => { await runUpdates(true); return status(); }, // même chemin que la mise à jour automatique (progression, état enregistré)
+  gameCheck: async () => { const r = await runUpdates(false); return { ...r, status: status() }; }, // « Vérifier maintenant »
   character: ({ key, sections } = {}) => K.getCharacter(key, sections),
   rawCharacter: ({ key } = {}) => {
     const k = K.resolveChar(key);
@@ -290,7 +297,10 @@ function bisStatus() {
   }
   return { specs: specs.size, newest: newest ? new Date(newest).toISOString() : null };
 }
-function runUpdates() {
+// reconstruction de la base du jeu : état suivi pour l'app (barre d'état, panneau « État de BigiTools »)
+let gameJob = { state: "idle" };
+const jobSet = (j) => { gameJob = { ...j, at: Date.now() }; send({ event: "gamedata-progress", data: gameJob }); };
+function runUpdates(force = false) {
   if (updating) return updating;
   const log = (m) => process.stderr.write(m + "\n");
   updating = (async () => {
@@ -300,17 +310,23 @@ function runUpdates() {
       if (out.hotfixes.fresh?.length) send({ event: "patch", data: out.hotfixes });
     } catch (e) { out.hotfixesError = String(e.message || e); }
     try {
-      out.gameData = await UP.checkGameData({ log });
+      let got = 0;
+      out.gameData = await UP.checkGameData({ log, force, progress: (p) => {
+        if (p.stage === "download") jobSet({ state: "download", i: ++got, n: SOURCE_COUNT });
+        else if (gameJob.state !== "build") jobSet({ state: "build" });
+      } });
+      if (out.gameData.changed) jobSet({ state: "done", changed: true, installed: out.gameData.installed });
+      else if (gameJob.state !== "idle") jobSet({ state: "idle" });
       if (out.gameData.changed) {
         send({ event: "gamedata", data: out.gameData });
         // nouvelle base installée : on repart à neuf (l'app relance le service), pour vider les caches
         if (out.gameData.installed) setTimeout(() => process.exit(0), 1500);
       }
-    } catch (e) { out.gameDataError = String(e.message || e); }
+    } catch (e) { out.gameDataError = String(e.message || e); jobSet({ state: "error", error: out.gameDataError }); }
     return out;
   })().finally(() => { updating = null; });
   return updating;
 }
-setTimeout(runUpdates, 90 * 1000);
+setTimeout(runUpdates, 15 * 1000); // tôt : une base à mettre à jour (nouvelle version) se voit dès le lancement
 setInterval(runUpdates, 6 * 3600 * 1000);
 // La vérification des addons est lancée par l'app (méthode addonsCycle) : au démarrage puis toutes les 6 h

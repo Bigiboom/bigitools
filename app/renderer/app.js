@@ -4194,6 +4194,7 @@ G.onService((m) => {
       ? `<b>Patch intégré</b> : hotfixes du ${esc(dates)}<div class="muted small">${esc(String(d.summary || "").slice(0, 220))}</div>`
       : `<b>Nouveaux hotfixes</b> : ${esc(dates)}<div class="muted small">Intégration aux fiches impossible pour l'instant${d.error ? ` (${esc(String(d.error).slice(0, 120))})` : ""} : nouvel essai dans 6 h.</div>`);
   }
+  if (m.event === "gamedata-progress") { if (state.status) (state.status.game ||= {}).job = m.data; verPaint(); if (m.data?.state === "done" || m.data?.state === "idle") refreshStatus().then(() => verRefresh(true)); }
   if (m.event === "gamedata") {
     const d = m.data || {};
     toast(`<b>Base du jeu mise à jour</b>${d.sig?.client ? ` : client ${esc(d.sig.client)}` : ""}<div class="muted small">${d.installed ? "Quêtes, PNJ et objets relus." : "Installée au prochain démarrage (fichier occupé)."}</div>`);
@@ -4912,3 +4913,78 @@ async function profPlanOpen(guideId, startTarget) {
   return result;
 }
 const fmtMoney = (c) => { c = Math.max(0, Math.round(c || 0)); const g = Math.floor(c / 10000), s = Math.floor((c % 10000) / 100), cu = c % 100; return [g && `${g} po`, s && `${s} pa`, (cu || (!g && !s)) && `${cu} pc`].filter(Boolean).join(" "); };
+
+// ================================================================= État de BigiTools : appli, addon, base du jeu, direct
+// Une pastille dans la barre du bas (verte : tout est à jour ; orange : un point à voir ; bleue : base du jeu en reconstruction),
+// et un panneau qui dit pour chaque élément ce qui tourne, ce qui est attendu, avec un bouton pour le remettre à jour.
+const VER = { app: null, appv: null, setup: null };
+const verAgo = (iso) => { if (!iso) return "jamais"; const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000); return m < 2 ? "à l'instant" : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.round(m / 60)} h` : new Date(iso).toLocaleDateString("fr-FR"); };
+function verRows() {
+  const s = state.status || {}, g = s.game || {}, j = g.job || {}, su = VER.setup, a = VER.app, av = VER.appv;
+  const rows = [];
+  // 1. l'appli
+  const appTxt = !a || a.state === "uptodate" ? "à jour" : a.state === "dev" ? "version de développement (pas de mise à jour automatique)"
+    : a.state === "available" ? `version ${a.version} disponible` : a.state === "downloading" ? `version ${a.version} en téléchargement${a.percent != null ? ` (${a.percent} %)` : ""}`
+    : a.state === "ready" ? `version ${a.version} prête : redémarre pour l'installer` : a.state === "error" ? `vérification impossible (${a.error || "réseau"})` : "à jour";
+  rows.push({ key: "app", ok: !a || ["uptodate", "dev", "error"].includes(a.state), busy: a?.state === "downloading", title: `Appli BigiTools ${av?.version || ""}`, text: appTxt,
+    action: a?.state === "available" ? ["Télécharger", () => G.openExternal(a.url)] : a?.state === "ready" ? ["Installer et redémarrer", () => G.appUpdate.install()] : null });
+  // 2. l'addon en jeu
+  if (su?.wowOk) {
+    const ad = su.addon || {};
+    rows.push({ key: "addon", ok: !!ad.ok, title: `Addon en jeu ${ad.have || "absent"}`, text: ad.ok ? "à jour" : `version ${ad.want} livrée avec l'appli : installe-la, puis /reload en jeu`,
+      action: ad.ok ? null : ["Installer l'addon", async () => { const r = await G.setup.installAddon(); toast(r?.ok ? `<b>Addon ${esc(r.version)} installé</b><div class="muted small">En jeu : /reload</div>` : `<b>Échec</b> : ${esc(r?.error || "?")}`); verRefresh(true); }] });
+  }
+  // 3. la base du jeu
+  if (j.state === "download" || j.state === "build") rows.push({ key: "db", busy: true, title: "Base du jeu : mise à jour en cours", pct: j.state === "download" && j.n ? Math.round((j.i / j.n) * 80) : 90,
+    text: j.state === "download" ? `téléchargement des données du jeu ${j.i}/${j.n}` : "construction de la base (quêtes, PNJ, objets, sorts)…" });
+  else {
+    const stale = g.expected && (g.schema ?? 0) < g.expected, noSpells = g.quests && !g.spells;
+    const ok = !stale && !noSpells && j.state !== "error";
+    rows.push({ key: "db", ok, title: "Base du jeu", text: j.state === "error" ? `échec de la mise à jour : ${j.error}` : ok
+      ? `à jour : ${g.quests ? `${g.quests.toLocaleString("fr-FR")} quêtes, ${(g.spells || 0).toLocaleString("fr-FR")} sorts détaillés, ` : ""}construite ${verAgo(s.gameDbBuilt)}`
+      : `ancienne (version ${g.schema ?? "?"}, attendue ${g.expected}) : à reconstruire`,
+      action: ["Mettre à jour", async () => { verBusy(true); try { await call("rebuildGame"); } catch (e) { toast(`<b>Échec</b> : ${esc(e.message)}`); } verBusy(false); await refreshStatus(); verRefresh(true); }], actionAlways: ok });
+  }
+  // 4. le direct (bande de pixels lue sur l'écran du jeu)
+  const liveOk = LIVE.state && Date.now() - LIVE.at < 15000;
+  rows.push({ key: "live", ok: !!liveOk, title: "Direct (position, quêtes, sacs)", text: liveOk ? "actif : le guide suit ce qui se passe en jeu" : "inactif : jeu fermé, ou bande de l'addon masquée (/bt)" });
+  // 5. les données du dernier /reload
+  const sv = (s.files || []).find((f) => f.file === "BigiTools.lua");
+  rows.push({ key: "sv", ok: true, title: "Relevé complet du perso", text: sv ? `dernier /reload ${verAgo(sv.modified)}` : "aucun : fais /reload en jeu" });
+  return rows;
+}
+function verPaint() {
+  const rows = verRows(), b = $("#st-ver");
+  const busy = rows.find((r) => r.busy && r.key === "db"), warn = rows.filter((r) => !r.ok && !r.busy && r.key !== "live");
+  if (b) {
+    b.className = `st-ver ${busy ? "busy" : warn.length ? "warn" : "ok"}`;
+    b.textContent = busy ? `Base du jeu : ${busy.text.replace(/^téléchargement des données du jeu/, "téléchargement")}` : warn.length ? `État : ${warn.length} point${warn.length > 1 ? "s" : ""} à voir` : "État : à jour ✓";
+  }
+  if ($("#ver-dlg").hidden) return;
+  $("#ver-rows").innerHTML = rows.map((r, k) => `<div class="ver-row ${r.busy ? "busy" : r.ok ? "" : "warn"}"><i></i><div class="ver-t"><b>${esc(r.title)}</b><span>${esc(r.text)}</span>${r.busy && r.pct != null ? `<div class="ver-bar"><div style="width:${r.pct}%"></div></div>` : ""}</div>${r.action && (!r.ok || r.actionAlways) && !r.busy ? `<button class="btn small" data-ver="${k}">${esc(r.action[0])}</button>` : ""}</div>`).join("");
+  $$("[data-ver]", $("#ver-rows")).forEach((btn) => btn.addEventListener("click", async () => { btn.disabled = true; await rows[Number(btn.dataset.ver)].action[1](); }));
+}
+let verBusyFlag = false;
+const verBusy = (on) => { verBusyFlag = on; if (on && state.status) (state.status.game ||= {}).job = { state: "download", i: 0, n: 48 }; verPaint(); };
+async function verRefresh(full) {
+  if (full) {
+    [VER.setup, VER.appv, VER.app] = await Promise.all([G.setup.status().catch(() => null), G.appUpdate.version?.().catch(() => null), G.appUpdate.get().catch(() => null)]);
+  }
+  verPaint();
+}
+$("#st-ver").addEventListener("click", async () => { $("#ver-dlg").hidden = false; await verRefresh(true); });
+$("#ver-x").addEventListener("click", () => ($("#ver-dlg").hidden = true));
+$("#ver-dlg").addEventListener("click", (e) => { if (e.target.id === "ver-dlg") $("#ver-dlg").hidden = true; });
+$("#ver-check").addEventListener("click", async (e) => {
+  e.currentTarget.disabled = true;
+  try {
+    VER.app = await G.appUpdate.check?.().catch(() => VER.app);
+    const r = await call("gameCheck").catch(() => null);
+    if (r?.status) state.status = r.status;
+    await verRefresh(true);
+    toast(r?.gameData?.changed ? "<b>Base du jeu mise à jour</b>" : "Vérification faite.");
+  } finally { e.currentTarget.disabled = false; }
+});
+G.appUpdate?.on(() => G.appUpdate.get().then((u) => { VER.app = u; verPaint(); }).catch(() => {}));
+setTimeout(() => verRefresh(true), 3000);
+setInterval(() => verPaint(), 5000);
