@@ -1,5 +1,11 @@
 # Journal des changements
 
+## 0.13.11 (18 décembre 2026)
+
+- « Signaler un bug » en un clic : écris ce qui ne va pas, clique sur « Envoyer », c'est fini. Plus besoin de compte GitHub ni de coller une capture. Sans connexion, le rapport est gardé et part tout seul plus tard.
+- Le rapport contient ce qu'il faut pour corriger : guide et étape, quêtes en cours avec leurs objectifs, 60 dernières actions (étapes affichées, quêtes prises et rendues, position), classe, niveau, version et dernières erreurs. Jamais le nom de tes persos, ton royaume ni tes messages. « Voir ce qui sera envoyé » montre le texte exact. La capture de l'app est au choix, décochée au départ.
+- Icône du bouton « Signaler un bug » : elle s'affichait comme une image cassée, surtout sur Mac. Les images du jeu ajoutées par une mise à jour sont maintenant extraites toutes seules, une minute après le lancement.
+
 ## 0.13.10 (18 décembre 2026)
 
 - Guide repris en cours de route : il repart de là où tu en es vraiment. Avant, un guide de zone déjà bien entamé (42 quêtes du Mont Hyjal rendues) repartait sur son intro « Vole vers Long-Guet, lie ta pierre de foyer ». Quelques quêtes faites en avance ou venues d'un autre guide ne font rien sauter.

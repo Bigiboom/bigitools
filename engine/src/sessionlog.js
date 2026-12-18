@@ -1,4 +1,4 @@
-// Journal de tes vraies parties pour l'onglet Guide (local, jamais envoyé) : ce que le guide t'affichait, et ce que tu as
+// Journal de tes vraies parties pour l'onglet Guide (local ; les dernières lignes ne partent que si tu envoies un rapport de bug) : ce que le guide t'affichait, et ce que tu as
 // réellement fait (quêtes prises, rendues, retirées : reçues en direct par la bande de pixels). Relu par tests/rejouer-sessions.mjs,
 // qui repère chaque écart (tu rends une quête que le guide ne montrait pas, il te montre une quête déjà rendue…).
 // Un fichier par jour : data\sessions\guide-AAAA-MM-JJ.jsonl, une ligne par événement. Gardé 30 jours.

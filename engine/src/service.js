@@ -202,6 +202,7 @@ const METHODS = {
   guideSettings: (p) => GUIDES.guideSettings(p),
   guideState: (p) => GUIDES.guideState(p),
   guideJournal: async (p) => (await import("./sessionlog.js")).logShown(p), // journal local de tes parties (tests/rejouer-sessions.mjs)
+  bugContext: async (p) => (await import("./bugcontext.js")).bugContext(p), // joint à « Signaler un bug »
   guideMark: (p) => GUIDES.guideMark(p),
   guideReset: (p) => GUIDES.guideReset(p),
   caveImage: ({ id }) => CAVES.caveImage(id),

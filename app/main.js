@@ -614,11 +614,10 @@ function createWindow() {
     Object.assign(prefs, { nodeIntegration: true, contextIsolation: false, sandbox: false, webSecurity: false });
   });
   win.loadFile(path.join(APP_DIR, "renderer", "index.html"));
+  // Images du jeu ajoutées par une mise à jour : extraites sans rien demander
+  win.webContents.once("did-finish-load", () => setTimeout(extractNewAssets, Number(process.env.BIGITOOLS_ASSETS_DELAY || 45000)));
   // Vérification visuelle : BIGITOOLS_SNAPSHOT=fichier.png [BIGITOOLS_VIEW=quests] capture la fenêtre puis quitte
   if (process.env.BIGITOOLS_SNAPSHOT) {
-    win.webContents.once("did-finish-load", () => setTimeout(async () => { // images du jeu ajoutées par une mise à jour : extraites sans rien demander
-      try { if (settings.setupDone && terrain?.gameFiles) { const A = await loadAssetsMod(); if (A.missingAssets(ASSET_DIR).length) { const r = await A.extractAssets(ASSET_DIR, terrain.gameFiles); if (r.written) win?.webContents.send("assets:updated", r); } } } catch { /* plus tard */ }
-    }, 45000));
     win.webContents.once("did-finish-load", () => setTimeout(async () => {
       // Plusieurs questions à la suite : séparées par « || »
       for (const q of (process.env.BIGITOOLS_PROMPT || "").split("||").filter(Boolean)) {
@@ -668,6 +667,8 @@ app.whenReady().then(() => {
   createWindow();
   startShotWatch();
   startAppUpdates();
+  const bugRetry = () => bugFlush().catch((e) => console.error("[rapport de bug] en attente :", e.message || e));
+  setTimeout(bugRetry, 20000); setInterval(bugRetry, 30 * 60e3); // rapports écrits sans connexion
   // grottes : une minute après le démarrage (le jeu et la fenêtre d'abord) ; pas pendant les tests, sauf demande
   if (!process.env.BIGITOOLS_USERDATA || process.env.BIGITOOLS_CAVES_TEST) setTimeout(ensureCaveFiles, process.env.BIGITOOLS_CAVES_TEST ? 3000 : 60000);
 });
@@ -743,6 +744,16 @@ function registerAssetProtocol() {
 // Chaque étape est vérifiable et rejouable : dossier du jeu, Node.js, Claude Code, addon, polices/textures, base du jeu.
 let assetsMod = null;
 const loadAssetsMod = async () => (assetsMod ||= await import(require("node:url").pathToFileURL(path.join(ROOT, "engine", "assets.mjs")).href));
+async function extractNewAssets() {
+  if (!settings.setupDone || !terrain?.gameFiles) return; // premier lancement : c'est l'assistant qui s'en charge
+  try {
+    const A = await loadAssetsMod();
+    if (!A.missingAssets(ASSET_DIR).length) return;
+    const r = await A.extractAssets(ASSET_DIR, terrain.gameFiles);
+    if (r.failed.length) console.error("[images du jeu] non extraites :", r.failed.join(", "));
+    if (r.written) win?.webContents.send("assets:updated", r);
+  } catch (e) { console.error("[images du jeu]", e); }
+}
 const versionOf = (exe) => { try { return require("node:child_process").execFileSync(exe, ["--version"], { timeout: 15000, windowsHide: true, shell: /\.cmd$/i.test(exe) }).toString().trim(); } catch { return null; } };
 const tocVersion = (f) => { try { return /## Version:\s*(\S+)/.exec(fs.readFileSync(f, "utf8"))?.[1] || null; } catch { return null; } };
 ipcMain.handle("setup:status", async () => {
@@ -786,8 +797,40 @@ ipcMain.handle("setup:assets", async () => {
 ipcMain.handle("setup:buildDb", async () => {
   try { await call("rebuildGame", {}); return { ok: true }; } catch (e) { return { ok: false, error: String(e.message || e) }; }
 });
-// ---------------------------------------------------------------- signaler un bug (issue GitHub préremplie ; rien n'est envoyé par l'app)
-const BUG_URL = "https://github.com/Bigiboom/bigitools/issues/new";
+// ---------------------------------------------------------------- signaler un bug
+// Le rapport part vers un petit relais (relais\worker.js) qui le range dans un dépôt GitHub privé : aucun compte pour le joueur.
+// Il est d'abord écrit dans <userData>\bugs\attente : sans connexion, il repart tout seul (au lancement, puis toutes les 30 min).
+const BUG_RELAY = process.env.BIGITOOLS_RELAY || (process.env.BIGITOOLS_USERDATA ? null : "https://rapports.bigitools.workers.dev/rapport"); // tests : jamais le vrai relais
+const BUG_QUEUE = path.join(USER, "bugs", "attente");
+let bugFlushing = Promise.resolve();
+async function bugFlushNow() {
+  let files = [];
+  try { files = fs.readdirSync(BUG_QUEUE).filter((f) => f.endsWith(".json")); } catch { return; } // rien en attente
+  for (const f of files) {
+    const file = path.join(BUG_QUEUE, f), r = readJSON(file, null);
+    if (!r) { fs.renameSync(file, file + ".illisible"); continue; }
+    if (!BUG_RELAY) throw new Error("relais non configuré");
+    if (!r.retry) writeJSON(file, { ...r, retry: true }); // si la réponse se perd, le relais vérifiera qu'il n'a pas déjà le rapport
+    const res = await net.fetch(BUG_RELAY, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(r), signal: AbortSignal.timeout(25000) });
+    if (res.ok) { fs.rmSync(file, { force: true }); continue; }
+    const msg = `relais : ${res.status} ${(await res.text()).slice(0, 200)}`;
+    if (res.status === 400 || res.status === 413) { console.error("[rapport de bug] refusé,", msg); fs.renameSync(file, file + ".refuse"); continue; } // ne passera jamais : gardé, plus renvoyé
+    throw new Error(msg);
+  }
+}
+const bugFlush = () => (bugFlushing = bugFlushing.catch(() => {}).then(bugFlushNow)); // un seul envoi à la fois
+ipcMain.handle("bug:send", async (_, { title, body, withShot } = {}) => {
+  const id = require("node:crypto").randomUUID(), file = path.join(BUG_QUEUE, `${id}.json`);
+  try {
+    let shot = null;
+    if (withShot && bugShot) { const { width } = bugShot.img.getSize(); shot = (width > 1600 ? bugShot.img.resize({ width: 1600 }) : bugShot.img).toJPEG(75).toString("base64"); }
+    fs.mkdirSync(BUG_QUEUE, { recursive: true });
+    writeJSON(file, { id, title: String(title).slice(0, 200), body: String(body).slice(0, 60000), shot });
+  } catch (e) { return { ok: false, error: String(e.message || e) }; }
+  try { await bugFlush(); } catch (e) { console.error("[rapport de bug] en attente :", e.message || e); }
+  if (fs.existsSync(file + ".refuse")) return { ok: false, error: "rapport refusé par le relais" };
+  return { ok: true, queued: fs.existsSync(file) };
+});
 let bugShot = null;
 ipcMain.handle("bug:capture", async () => {
   try {
@@ -800,8 +843,6 @@ ipcMain.handle("bug:capture", async () => {
   } catch (e) { return { ok: false, error: String(e.message || e) }; }
 });
 ipcMain.handle("bug:info", () => ({ version: currentVersion(), installed: INSTALLED, platform: process.platform, os: require("node:os").release(), arch: process.arch, electron: process.versions.electron }));
-ipcMain.handle("bug:shotToClipboard", () => { if (bugShot) clipboard.writeImage(bugShot.img); return !!bugShot; });
-ipcMain.handle("bug:open", (_, query, withShot) => { if (withShot && bugShot) clipboard.writeImage(bugShot.img); shell.openExternal(`${BUG_URL}?${String(query || "")}`); return true; });
 ipcMain.handle("bug:copy", (_, text) => { clipboard.writeText(String(text || "")); return true; });
 ipcMain.handle("bug:showShot", () => { if (bugShot) shell.showItemInFolder(bugShot.file); return !!bugShot; });
 ipcMain.handle("setup:done", () => { settings.setupDone = true; writeJSON(SETTINGS_FILE, settings); return true; });

@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const REAL = path.resolve(here, "..", "..", "data");
 // données du joueur ou de la session en direct : jamais reprises
-const SKIP = new Set(["bigitools.db", "bigitools.db-shm", "bigitools.db-wal", "guides-progress", "live.json", "live-geo.json", "updates.json", "screens", "shown-char.json"]);
+const SKIP = new Set(["bigitools.db", "bigitools.db-shm", "bigitools.db-wal", "guides-progress", "live.json", "live-geo.json", "updates.json", "screens", "shown-char.json", "sessions"]);
 
 // Ménage sûr d'un dossier de test : les jonctions (vers les vraies données) sont retirées sans être suivies, puis le reste est
 // supprimé seulement s'il n'en reste aucune. (18/12/2026 : des dossiers abandonnés par des tests plantés ont rempli le disque.)

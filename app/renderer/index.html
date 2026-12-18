@@ -39,11 +39,10 @@
       <div class="bug-head"><img src="btasset://a/ui/bug-help.png" alt="" class="bug-ic"><b>Signaler un bug</b><span class="grow"></span><button class="btn small ghost" id="bug-x" title="Fermer">✕</button></div>
       <label class="bug-l" for="bug-txt">Que s'est-il passé ? Qu'attendais-tu à la place ?</label>
       <textarea class="input" id="bug-txt" rows="5" placeholder="Ex. : dans le guide Durotar, l'étape « Rends la quête » ne se valide pas alors que je l'ai rendue."></textarea>
-      <label class="bug-c"><input type="checkbox" id="bug-shot" checked> Joindre la capture de l'appli (prise au moment du clic)</label>
-      <label class="bug-c"><input type="checkbox" id="bug-tech" checked> Joindre les infos techniques (version, système, onglet, étape du guide, dernières erreurs)</label>
+      <label class="bug-c"><input type="checkbox" id="bug-shot"> Joindre une capture de BigiTools (elle peut montrer le nom de tes persos)</label>
       <details class="bug-prev"><summary>Voir ce qui sera envoyé</summary><pre id="bug-prev"></pre></details>
-      <div class="bug-note muted small">Le rapport s'ouvre sur GitHub, déjà rempli : relis, puis « Submit new issue » (compte GitHub gratuit). La capture est dans ton presse-papiers : fais Ctrl+V dans le texte pour la joindre. Rien n'est envoyé sans toi. Le texte ne contient ni le nom de tes persos ni les chemins de ton PC ; la capture, elle, montre ton écran tel quel (noms de persos compris) : décoche-la si tu préfères.</div>
-      <div class="bug-btns"><button class="btn small ghost" id="bug-copy" title="Pour l'envoyer autrement (message privé, Discord)">Copier le rapport</button><span class="grow"></span><button class="btn" id="bug-send">Ouvrir sur GitHub</button></div>
+      <div class="bug-note muted small">Le contexte est ajouté tout seul : guide, étape, quêtes en cours, dernières actions, version. Jamais le nom de tes persos, ton royaume ni tes messages. Aucun compte à créer.</div>
+      <div class="bug-btns"><button class="btn small ghost" id="bug-copy" title="Pour l'envoyer autrement (message privé)">Copier le rapport</button><span class="grow"></span><button class="btn" id="bug-send">Envoyer</button></div>
     </div>
   </div>
 

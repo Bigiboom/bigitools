@@ -4815,7 +4815,7 @@ async function openBackups() {
 
 
 // ================================================================= Signaler un bug
-// Rapport préparé ici, ouvert sur GitHub (issue préremplie) : rien ne part sans le joueur. Capture de l'appli au moment du clic.
+// Rapport préparé ici et envoyé en un clic par main.js (bug:send), sans compte. « Voir ce qui sera envoyé » montre le texte exact.
 function bugClean(t) {
   let s = String(t || "").replace(/[A-Z]:[\\/]+Users[\\/]+[^\\/\s"']+/gi, "%USERPROFILE%").replace(/\/(Users|home)\/[^/\s"']+/g, "~");
   // noms des persos : seulement en mot entier (« Bigi » oui, « BigiTools » non)
@@ -4825,6 +4825,7 @@ function bugClean(t) {
 }
 async function bugReport(text) {
   const info = await G.bug.info().catch(() => ({}));
+  const ctx = await call("bugContext", { key: state.key }).catch((e) => ({ quests: [], events: [], error: e?.message || String(e) }));
   const r = state.raw, d = GUIDE.data;
   const VIEW_FR = { chat: "Conseiller", guide: "Guide", character: "Personnage", quests: "Journal de quêtes", access: "Accès", map: "Carte", inventory: "Sacs et banque", ah: "Hôtel des ventes", whispers: "Messages privés", addons: "Addons", settings: "Réglages" };
   const where = [`Onglet : ${VIEW_FR[state.view] || state.view}${document.body.classList.contains("map-full") ? " (plein écran)" : ""}`,
@@ -4834,8 +4835,9 @@ async function bugReport(text) {
     state.status?.dataAge ? `Données du jeu : ${state.status.dataAge}` : null].filter(Boolean);
   const errs = BUG_ERRS.slice(-12);
   const body = [`### Ce qui s'est passé`, text || "(à compléter)", "", `### Où`, ...where.map((x) => `- ${x}`),
-    ...($("#bug-tech").checked ? ["", `### Infos techniques`, ...tech.map((x) => `- ${x}`), ...(errs.length ? ["", "Dernières erreurs :", "```", ...errs, "```"] : [])] : []),
-    ...($("#bug-shot").checked ? ["", "### Capture", "(colle-la ici avec Ctrl+V)"] : [])].join("\n");
+    "", "### Quêtes en cours", ...(ctx.quests.length ? ctx.quests.map((x) => `- ${x}`) : [ctx.error ? `(illisibles : ${ctx.error})` : "(aucune)"]),
+    "", "### Infos techniques", ...tech.map((x) => `- ${x}`), ...(errs.length ? ["", "Dernières erreurs :", "```", ...errs, "```"] : []),
+    "", "### Dernières actions", "```", ...(ctx.events.length ? ctx.events : ["(aucune)"]), "```"].join("\n");
   return bugClean(body);
 }
 async function bugOpen() {
@@ -4849,18 +4851,16 @@ async function bugOpen() {
 $("#w-bug").addEventListener("click", bugOpen);
 $("#bug-x").addEventListener("click", () => ($("#bug-dlg").hidden = true));
 $("#bug-dlg").addEventListener("click", (e) => { if (e.target.id === "bug-dlg") $("#bug-dlg").hidden = true; });
-for (const id of ["#bug-txt", "#bug-tech", "#bug-shot"]) $(id).addEventListener("input", async () => { $("#bug-prev").textContent = await bugReport($("#bug-txt").value.trim()); });
+$("#bug-txt").addEventListener("change", async () => { $("#bug-prev").textContent = await bugReport($("#bug-txt").value.trim()); });
 $("#bug-send").addEventListener("click", async () => {
   const text = $("#bug-txt").value.trim();
   if (text.length < 5) { $("#bug-txt").focus(); return toast("Dis en quelques mots ce qui ne va pas."); }
-  let body = await bugReport(text);
-  const title = bugClean(`[Bug] ${text.replace(/\s+/g, " ").slice(0, 70)}`);
-  // une adresse trop longue est refusée par GitHub : on raccourcit le texte au besoin
-  const q = (b) => new URLSearchParams({ title, body: b, labels: "bug" }).toString();
-  while (q(body).length > 7000 && body.length > 500) body = body.slice(0, Math.floor(body.length * 0.85)) + "\n…";
-  await G.bug.open(q(body), $("#bug-shot").checked); // la capture va dans le presse-papiers seulement si la case est cochée
-  $("#bug-dlg").hidden = true; $("#bug-txt").value = "";
-  toast($("#bug-shot").checked ? "Page GitHub ouverte. La capture est dans ton presse-papiers : Ctrl+V dans le texte pour la joindre, puis « Submit new issue »." : "Page GitHub ouverte : relis, puis « Submit new issue ».");
+  const btn = $("#bug-send"); btn.disabled = true; btn.textContent = "Envoi…";
+  const r = await G.bug.send({ title: bugClean(`[Bug] ${text.replace(/\s+/g, " ").slice(0, 70)}`), body: await bugReport(text), withShot: $("#bug-shot").checked }).catch((e) => ({ ok: false, error: e?.message || String(e) }));
+  btn.disabled = false; btn.textContent = "Envoyer";
+  if (!r.ok) return toast(`Envoi impossible (${esc(r.error)}). Utilise « Copier le rapport ».`); // le texte reste dans la fenêtre
+  $("#bug-dlg").hidden = true; $("#bug-txt").value = ""; $("#bug-shot").checked = false;
+  toast(r.queued ? "Pas de connexion au service : rapport gardé, il partira tout seul plus tard." : "Rapport envoyé. Merci !");
 });
 $("#bug-copy").addEventListener("click", async () => {
   const text = $("#bug-txt").value.trim();
@@ -4869,9 +4869,14 @@ $("#bug-copy").addEventListener("click", async () => {
 });
 // icône : celle de l'aide de Blizzard, extraite de ton jeu ; en attendant, un insecte dessiné
 {
-  const img = $("#w-bug-img"), svg = `<svg viewBox="0 0 24 24" width="17" height="17"><path fill="#6fb6ff" d="M12 5a3 3 0 0 1 3 3v.3A5 5 0 0 1 17 12v1h3v2h-3v1c0 .3 0 .7-.1 1H20v2h-3.7A5 5 0 0 1 12 22a5 5 0 0 1-4.3-3H4v-2h3.1L7 16v-1H4v-2h3v-1a5 5 0 0 1 2-3.7V8a3 3 0 0 1 3-3zM9 3l1.5 1.5M15 3l-1.5 1.5" stroke="#6fb6ff" stroke-width="1.5"/></svg>`;
-  img.addEventListener("error", () => { if (!img.dataset.fallback) { img.dataset.fallback = "1"; img.hidden = true; img.insertAdjacentHTML("afterend", `<span class="bug-svg">${svg}</span>`); } });
-  G.onAssets?.(() => { img.hidden = false; img.dataset.fallback = ""; $(".bugbtn .bug-svg")?.remove(); img.src = `btasset://a/ui/bug-help.png?${Date.now()}`; });
+  const svg = `<svg viewBox="0 0 24 24" width="17" height="17"><path fill="#6fb6ff" d="M12 5a3 3 0 0 1 3 3v.3A5 5 0 0 1 17 12v1h3v2h-3v1c0 .3 0 .7-.1 1H20v2h-3.7A5 5 0 0 1 12 22a5 5 0 0 1-4.3-3H4v-2h3.1L7 16v-1H4v-2h3v-1a5 5 0 0 1 2-3.7V8a3 3 0 0 1 3-3zM9 3l1.5 1.5M15 3l-1.5 1.5" stroke="#6fb6ff" stroke-width="1.5"/></svg>`;
+  const imgs = [$("#w-bug-img"), $(".bug-ic")];
+  const fallback = (img) => { if (img.hidden) return; img.hidden = true; img.insertAdjacentHTML("afterend", `<span class="bug-svg">${svg}</span>`); };
+  for (const img of imgs) {
+    img.addEventListener("error", () => fallback(img));
+    if (img.complete && !img.naturalWidth) fallback(img); // image en échec avant ce script : l’événement « error » est déjà passé
+  }
+  G.onAssets?.(() => { for (const img of imgs) { if (img.nextElementSibling?.matches(".bug-svg")) img.nextElementSibling.remove(); img.hidden = false; img.src = `btasset://a/ui/bug-help.png?${Date.now()}`; } });
 }
 
 

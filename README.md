@@ -128,7 +128,7 @@ Ce qui change par rapport à Windows :
 
 - Pas d'installation automatique des mises à jour : BigiTools te prévient quand une nouvelle version sort, tu remplaces l'app par la nouvelle.
 - Dossier du jeu cherché dans `/Applications/World of Warcraft/_forever_`, sinon l'assistant te le demande.
-- La version Mac est construite et lancée sur un Mac de GitHub à chaque version, mais pas encore testée avec le jeu sur un vrai Mac. Si quelque chose casse, ouvre une issue avec la capture du message.
+- La version Mac est construite et lancée sur un Mac de GitHub à chaque version, mais pas encore testée avec le jeu sur un vrai Mac. Si quelque chose casse, utilise le bouton « Signaler un bug » (insecte, en haut de l'app).
 - Un iPad en second écran (Sidecar) marche avec le mode tactile : Réglages, « Mode tactile », Activé.
 
 ## Liaison en direct
