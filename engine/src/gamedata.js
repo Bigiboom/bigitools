@@ -12,6 +12,7 @@ import { bakedAvailable, loadBaked } from "./questiedb-baked.js";
 // QuestieDB installée dans le jeu (plus récente que GitHub, avec le contenu neuf de Forever) : prioritaire si présente
 const QDB_DIR = path.join(WOW_DIR, "Interface", "AddOns", "QuestieDB");
 import { tx } from "./db.js";
+import { SPELL_TABLES, buildSpellInfo } from "./spelldata.js";
 
 const QUESTIE_BASE = "https://raw.githubusercontent.com/Questie/QuestieDB/HEAD/";
 const QUESTIE_FILES = {
@@ -27,12 +28,15 @@ const QUESTIE_FILES = {
 // Version du schéma de game.db : l'augmenter force une reconstruction chez tout le monde (updates.js la compare).
 // 2 : catégorie et sous-catégorie de chaque objet tirées de la table Item du client (consommables compris).
 // 3 : quêtes absentes du client retirées (QuestV2 = liste des quêtes qui existent dans Forever) ; nom anglais des objets tiré du client.
-export const GAMEDATA_SCHEMA = 4; // 4 : tables de la carte et des métiers téléchargées (avant, absentes d'une installation neuve)
+// 4 : tables de la carte et des métiers téléchargées (avant, absentes d'une installation neuve).
+export const GAMEDATA_SCHEMA = 5; // 5 : sorts et talents complets (descriptions chiffrées, niveaux, coûts, classes) : spelldata.js
 const WAGO_TABLES = ["Item", "ItemSparse", "TaxiNodes", "TaxiPath", "AreaTable", "Faction", "SpellName", "Map",
   "UiMap", "UiMapAssignment", "SkillLine", "ChrClasses", "ChrRaces", "ItemSet", "QuestV2",
   // lues directement par la carte (maps.js : image du monde) et les métiers (professions.js : recettes et composants)
   "UiMapArt", "UiMapArtStyleLayer", "UiMapArtTile", "UiMapXMapArt",
-  "SkillLineAbility", "SpellReagents", "SpellEffect", "ItemEffect", "ItemXItemEffect"];
+  "SkillLineAbility", "SpellReagents", "SpellEffect", "ItemEffect", "ItemXItemEffect",
+  // sorts et talents (spelldata.js)
+  ...SPELL_TABLES];
 // tables du client téléchargées aussi en anglais (fichier <table>.enUS.csv)
 const WAGO_EN = ["ItemSparse"];
 
@@ -63,7 +67,7 @@ export async function downloadSources(log = console.log) {
 }
 
 // --------------------------------------------------------------- lecture
-function readCSV(file) {
+export function readCSV(file) {
   const s = fs.readFileSync(file, "utf8");
   const rows = [];
   let row = [], field = "", q = false;
@@ -291,6 +295,7 @@ export function buildGameDB(log = console.log) {
     for (const r of readCSV(path.join(wDir, "SkillLine.csv"))) sl.run(num(r.ID), r.DisplayName_lang, num(r.CategoryID));
     const cl = db.prepare("INSERT INTO class VALUES (?, ?, ?)");
     readCSV(path.join(wDir, "ChrClasses.csv")).forEach((r, i) => cl.run(num(r.ID) ?? i + 1, r.Name_lang, r.Filename));
+    try { log?.(`[gamedata] sorts détaillés : ${buildSpellInfo(db, wDir, readCSV)}`); } catch (e) { log?.(`[gamedata] sorts détaillés impossibles : ${e.message}`); }
     const ra = db.prepare("INSERT OR IGNORE INTO race VALUES (?, ?, ?)");
     for (const r of readCSV(path.join(wDir, "ChrRaces.csv"))) ra.run(num(r.ID), r.Name_lang, r.ClientFileString);
     const is = db.prepare("INSERT INTO item_set VALUES (?, ?, ?)");

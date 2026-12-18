@@ -4,6 +4,7 @@ import { McpServer } from "@modelcontextprotocol/server";
 import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 import * as z from "zod/v4";
 import * as K from "./knowledge.js";
+import * as SP from "./spells.js";
 import { tooltip } from "./wowhead.js";
 import { ingestAll } from "./ingest.js";
 import * as A from "./addons.js";
@@ -356,6 +357,21 @@ tool("chercher",
   { texte: z.string(), type: z.enum(["quest", "npc", "item", "object", "area", "taxi", "faction", "instance", "item_set"]).optional(),
     limite: z.number().int().max(50).optional() },
   ({ texte, type, limite }) => K.search(texte, type, limite ?? 15));
+
+// ---------------------------------------------------------------- sorts et talents (client du jeu Forever : texte officiel chiffré)
+tool("sort", "Fiche OFFICIELLE d'un sort ou d'un talent de Forever, tirée du client du jeu : description avec les vrais chiffres, classe, arbre, " +
+  "place dans les talents, niveau d'apprentissage, coût, recharge, incantation, portée, durée, et tous ses rangs. À utiliser AVANT de répondre " +
+  "sur un sort, un talent, un buff, une posture, un totem : c'est la source de vérité (pas ta mémoire de Classic). Par nom (« Bouclier de foudre ») ou identifiant.",
+  { nom: z.string().optional(), id: z.number().int().optional() }, (a) => SP.spellCard(a));
+tool("chercher_sorts", "Cherche dans les descriptions OFFICIELLES de tous les sorts et talents de Forever (client du jeu) : « vitesse d'attaque », " +
+  "« réduit les dégâts subis », « étourdit », « augmente la puissance d'attaque du groupe »… Filtre par classe, talents seulement. Pour répondre à " +
+  "« quel sort / buff / talent fait X ». Les chiffres d'un talent peuvent être sur le sort qu'il déclenche : ouvre aussi ce sort avec « sort ».",
+  { texte: z.string(), classe: z.string().optional(), talents: z.boolean().optional(), joueur: z.boolean().optional().describe("false : inclure les effets d'objets et de monstres"), max: z.number().int().optional() },
+  (a) => SP.spellSearch(a));
+tool("sorts_classe", "Sorts d'une classe appris chez le maître (par niveau, avec leurs rangs) et ses talents (par arbre, rangée, colonne, avec la description " +
+  "du rang max), tirés du client du jeu Forever. Filtres : niveau max, arbre (« Amélioration »), talents seulement.",
+  { classe: z.string(), niveau_max: z.number().int().optional(), arbre: z.string().optional(), talents_seulement: z.boolean().optional() },
+  (a) => SP.classSpells(a));
 
 tool("fiche_quete", "Fiche détaillée d'une quête : niveau, donneur et rendu (PNJ + coordonnées), objectifs (monstres, objets et où les trouver), chaîne, prérequis, réputation.",
   { id: z.number().int() }, ({ id }) => K.questInfo(id));
