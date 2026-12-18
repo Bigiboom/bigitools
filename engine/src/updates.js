@@ -131,6 +131,16 @@ async function hotfixSections(topicIds) {
   return out;
 }
 
+// dates déjà présentes dans le journal des fiches (« ## 17 décembre 2026 : hotfixes ») : c'est le contenu des fiches qui fait foi,
+// pas la mémoire du poste (fiches livrées déjà à jour par une nouvelle version : pas de doublon ; installation neuve : pas d'oubli)
+const MOIS_FR = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+export function journalDates() {
+  try {
+    const t = fs.readFileSync(path.join(KNOW, "hotfixes.md"), "utf8");
+    return new Set([...t.matchAll(/^## (\d{1,2})(?:er)? (\S+) (20\d\d)\b/gm)].map((m) => { const k = MOIS_FR.indexOf(m[2].toLowerCase()); return k < 0 ? null : `${m[3]}-${String(k + 1).padStart(2, "0")}-${String(m[1]).padStart(2, "0")}`; }).filter(Boolean));
+  } catch { return new Set(); }
+}
+const FICHES_FROM = "2026-12-15"; // fiches rédigées le 15/12/2026 : les hotfixes d'avant y sont déjà
 export async function checkHotfixes({ log, integrate = true } = {}) {
   const st = load();
   const topics = await officialTopics();
@@ -138,16 +148,19 @@ export async function checkHotfixes({ log, integrate = true } = {}) {
   st.topics = [...topics.keys()];
   const sections = await hotfixSections(st.topics);
   const dates = Object.keys(sections).sort();
-  if (!st.seenHotfixes) { // première fois : tout ce qui existe est déjà dans les fiches (rédigées le 15/12/2026)
-    st.seenHotfixes = dates;
+  const inJournal = journalDates();
+  if (!st.seenHotfixes) { // première fois : déjà dans les fiches = antérieur à leur rédaction, ou présent dans leur journal
+    st.seenHotfixes = dates.filter((d) => d < FICHES_FROM || inJournal.has(d));
     st.hotfixLen = Object.fromEntries(dates.map((d) => [d, sections[d].length]));
     save(st);
-    return { fresh: [], baseline: dates.length };
+    if (st.seenHotfixes.length === dates.length) return { fresh: [], baseline: dates.length };
   }
   const seen = new Set(st.seenHotfixes);
   // une date déjà vue peut s'allonger (Blizzard complète son message) : on la retraite si le texte a nettement grandi
   st.hotfixLen ||= {};
-  const fresh = dates.filter((d) => !seen.has(d) || (sections[d].length > (st.hotfixLen[d] || 0) * 1.3 && st.hotfixLen[d]));
+  // déjà dans le journal des fiches (livrées à jour par une version récente) : rien à refaire, on le note comme vu
+  for (const d of dates) if (inJournal.has(d) && !seen.has(d)) { seen.add(d); st.seenHotfixes.push(d); }
+  const fresh = dates.filter((d) => !seen.has(d) || (sections[d].length > (st.hotfixLen[d] || 0) * 1.3 && st.hotfixLen[d] && !inJournal.has(d)));
   for (const d of dates) if (!st.hotfixLen[d]) st.hotfixLen[d] = sections[d].length;
   save(st);
   if (!fresh.length) return { fresh: [] };
