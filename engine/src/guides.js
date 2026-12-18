@@ -1131,7 +1131,7 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
     const v = G.steps[k];
     if (!v?.ps?.via) { if (shown({ ...v, i: k }, C, G) === true) break; continue; }
     if (!condAll(v.cond, C.me) || (v.ps.when || []).some((w) => { const r = psWhen(w, C, G); return r != null && (w.neg ? r : !r); })) continue;
-    const t = fill(v.title, G);
+    const t = simpleFr(v.title, G) || fill(v.title, G); // « Fly to {area:…} » -> « Vole vers … »
     if (t) { notes.unshift(`En chemin : ${t}`); n++; }
   }
   const out = {
@@ -1283,7 +1283,9 @@ function placeOf(tg) {
 }
 // tournures courtes laissées hors traduction (le moteur dit déjà la même chose) : traduites ici si elles servent de consigne
 const SIMPLE = [[/^(Talk to|Speak (to|with))\s+(an?\s+|the\s+)?/i, "Parle à "], [/^Accept\s+/i, "Prends "], [/^Turn in\s+/i, "Rends "], [/^Fly to\s+/i, "Vole vers "],
-  [/^(Travel|Go|Head|Run) to\s+(the\s+)?/i, "Va à "], [/^Enter\s+(the\s+)?/i, "Entre dans "]];
+  [/^(Travel|Go|Head|Run) to\s+(the\s+)?/i, "Va à "], [/^Enter\s+(the\s+)?/i, "Entre dans "], [/^(Back|Return) to\s+(the\s+)?/i, "Retourne à "],
+  [/^Hearth(stone)? to\s+/i, "Pierre de foyer vers "], [/^(Take the )?boat to\s+/i, "Bateau vers "], [/^(Take the )?zeppelin to\s+/i, "Zeppelin vers "], [/^(Take the )?tram to\s+/i, "Tram vers "]];
+const PLACE_VERBS = new Set(["Va à ", "Entre dans ", "Vole vers ", "Retourne à ", "Pierre de foyer vers ", "Bateau vers ", "Zeppelin vers ", "Tram vers "]);
 function simpleFr(t, G) {
   const tt = tr(t);
   if (tt !== t) return fill(t, G);
@@ -1296,7 +1298,7 @@ function simpleFr(t, G) {
     if (id) rest = npcById(Number(id.slice(4))) || rest;
     else if (/^[A-Z][\w'-]*( [A-Z][\w'-]*){0,3}$/.test(rest)) rest = npcFr(rest) || rest; // « Jorn Skyseer » : nom de la base
     rest = fill(rest, G);
-    if (fr === "Va à " || fr === "Entre dans " || fr === "Vole vers ") rest = signFr(rest) || taxiFr(rest) || rest; // lieu anglais -> nom du jeu
+    if (PLACE_VERBS.has(fr)) rest = signFr(rest) || taxiFr(rest) || rest; // lieu anglais -> nom du jeu
     return /\b(the|your|you|and|with|until|of|to|north|south|east|west)\b/i.test(rest) ? null
       : `${fr}${rest}${inside ? " (à l'intérieur)" : ""}`.replace(/(^|\s)à Les /, "$1aux ").replace(/(^|\s)à Le /, "$1au ").replace(/(^|\s)(à|dans|vers) (La|Les|Le|L') ?/, (m, a, b, c) => `${a}${b} ${c.toLowerCase()}${c === "L'" ? "" : " "}`);
   }
