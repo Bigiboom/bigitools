@@ -1,5 +1,15 @@
 # Journal des changements
 
+## 0.13.7 (18 décembre 2026)
+
+- Correcteur de guides : chaque guide est relu contre la base du jeu au moment où il s'ouvre. Les 576 guides sont concernés.
+  - Le bon PNJ pour chaque quête : 834 donneurs et receveurs étaient faux dans les guides RestedXP (« auprès de Kebok » pour une quête de Krazek), 15 chez Polestar. Si ce PNJ n'est pas là où l'étape t'emmène, le guide t'emmène vers lui.
+  - Une quête prise avant sa quête préalable est déplacée juste après le rendu de cette dernière.
+- Quête pas encore disponible (niveau requis, quête préalable pas faite) : le guide ne te la demande plus. Il la garde de côté et te la repropose dès qu'elle devient disponible.
+- « Rends X » sur une quête pas terminée devient « Finis d'abord : … », avec le lieu de l'objectif et sa zone de chasse, même pour les guides qui n'ont pas de coordonnées.
+- Fiche de quête : les quêtes qui ne demandent que des objets affichent enfin leurs objectifs.
+- Outil `engine/tools/audit-guides.mjs` : compte les erreurs restantes dans tous les guides, à lancer avant chaque version.
+
 ## 0.13.6 (17 décembre 2026)
 
 - Suivi des rendus de quête : le guide restait parfois bloqué sur « Rends … » alors que la quête était rendue. C'était le cas quand ton journal avait des titres repliés : l'addon ne voyait pas les quêtes rangées dessous et ne signalait jamais leur disparition. L'addon demande maintenant au jeu, quête par quête, si elle est encore dans ton journal.
