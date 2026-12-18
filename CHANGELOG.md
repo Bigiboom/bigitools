@@ -1,5 +1,12 @@
 # Journal des changements
 
+## 0.13.8 (18 décembre 2026)
+
+- Assistant : il connaît enfin les sorts et les talents de Forever. Ils sont tirés du client du jeu : 32 000 sorts avec leur description officielle et leurs vrais chiffres, leur niveau d'apprentissage, leur coût, leur recharge, leur durée, leur classe, leur arbre et leur place dans les talents.
+- Trois nouveaux outils pour l'assistant : la fiche d'un sort avec tous ses rangs, la recherche « quel sort fait X » sur toutes les classes (vitesse d'attaque, réduction de dégâts…), et les sorts et talents d'une spé niveau par niveau.
+- L'assistant doit les consulter avant de répondre sur un sort, un buff ou un talent. Il ne répond plus « non vérifié pour Forever ».
+- La base du jeu se reconstruit toute seule au premier lancement de cette version, en une minute environ.
+
 ## 0.13.7 (18 décembre 2026)
 
 - Correcteur de guides : chaque guide est relu contre la base du jeu au moment où il s'ouvre. Les 576 guides sont concernés.
