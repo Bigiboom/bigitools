@@ -631,6 +631,9 @@ function action(a, C, who, G) {
       // validée : cachée et signalée, elle revient d'elle-même quand la quête devient disponible
       const doneA = C.log.has(a.id) || turnedIn(C, a.id) || C.s.skipped.has(`q:${a.id}`);
       if (!doneA && q) {
+        // exclusive avec une quête que tu as déjà prise ou rendue, ou introduction vers une quête déjà prise : plus disponible, pour de bon
+        const closedBy = [...(q.d?.exclusiveTo || []), ...(q.d?.breadcrumbForQuestId ? [q.d.breadcrumbForQuestId] : [])].map(Number).find((x) => x && (C.log.has(x) || turnedIn(C, x)));
+        if (closedBy) return { check: true, done: true, missing: a.id, explicit: true, text: "" };
         const req = Number(q.d?.requiredLevel || 0);
         if (req && C.level < req) return { check: true, done: true, missing: a.id, notYet: `« ${q.name} » (niveau ${req})`, text: "" };
         if (C.done.size >= 5 && a.preInGuide?.length) { // quêtes rendues connues (addon), et quête préalable que le guide fait rendre avant

@@ -7,9 +7,17 @@
 // 2. Quête prise avant sa quête préalable (rendue plus loin dans le même guide) : la prise est déplacée juste après ce rendu,
 //    si aucune étape de la quête ne vient entre les deux.
 // 3. Étape vidée par ces déplacements (plus rien à y faire) : marquée « vidée », le guide ne t'y envoie plus.
+// 4. Quête qui n'existe pas dans le client Forever (retirée depuis Classic) : ses actions sont retirées du guide.
+// 5. Classe et race requises : chaque action de la quête n'est montrée qu'aux persos qui peuvent la prendre.
+// 6. Quêtes exclusives (prendre l'une ferme l'autre) et quêtes d'introduction : jugées en jeu sur ton perso (guides.js), pas ici :
+//    dans un guide, ce sont souvent des variantes par faction ou par race (une seule vaut pour toi), à ne pas retirer.
+// 7. Niveau requis : la prise est déplacée à un retour plus loin chez le même PNJ, quand le niveau estimé (XP des quêtes) l'atteint.
 // Le reste (niveau requis pas atteint, quête préalable faite dans un autre guide, objectif « en chemin » pas fini au moment du rendu)
 // se juge pendant le jeu, d'après ton perso : voir guides.js (notYet, « Finis d'abord »).
+import fs from "node:fs";
+import path from "node:path";
 import { dbs } from "./knowledge.js";
+import { RAW_DIR } from "./paths.js";
 
 const jparse = (s) => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
 const QC = new Map();
@@ -41,14 +49,89 @@ function spawns(npc) {
   }
   return out;
 }
+// quêtes du client (QuestV2) : une quête absente de la base ET du client n'existe pas dans Forever
+let CLIENTQ = null, FOREVERQ = null; // quêtes du client (QuestV2) et de Forever (Polestar) : une quête absente des deux n'existe pas
+function inClient(id) {
+  if (!CLIENTQ) {
+    CLIENTQ = new Set();
+    try {
+      const f = path.join(RAW_DIR, "wago", "QuestV2.csv");
+      if (f && fs.existsSync(f)) for (const l of fs.readFileSync(f, "utf8").split("\n")) { const n = Number(l.split(",")[0]); if (n) CLIENTQ.add(n); }
+    } catch { /* liste absente : on ne retire rien */ }
+  }
+  if (!FOREVERQ) { try { FOREVERQ = new Set(JSON.parse(fs.readFileSync(new URL("../data/quests/forever-ids.json", import.meta.url), "utf8")).ids); } catch { FOREVERQ = new Set(); } }
+  if (!CLIENTQ.size || !FOREVERQ.size) return true; // une des listes manque : on ne retire rien
+  return CLIENTQ.has(id) || FOREVERQ.has(id);
+}
+// masques Questie : races (bits 0-7 = Humain… Troll ; 32 / 33 = Skyborne de l'Alliance / de la Horde), classes (bit = id - 1)
+const RACE_BITS = ["Human", "Orc", "Dwarf", "NightElf", "Scourge", "Tauren", "Gnome", "Troll"];
+const ALLI = [0, 2, 3, 6], HORDE = [1, 4, 5, 7];
+function raceCond(mask) {
+  if (!mask || mask < 0) return null;
+  const lo = mask % 4294967296, hi = Math.floor(mask / 4294967296);
+  const bit = (b) => (b < 32 ? Math.floor(lo / 2 ** b) % 2 === 1 : Math.floor(hi / 2 ** (b - 32)) % 2 === 1);
+  const allA = ALLI.every(bit), allH = HORDE.every(bit), anyA = ALLI.some(bit), anyH = HORDE.some(bit);
+  if (allA && allH) return null; // tout le monde
+  if (allA && !anyH) return "Alliance";
+  if (allH && !anyA) return "Horde";
+  const alts = RACE_BITS.filter((_, b) => bit(b));
+  if (bit(32)) alts.push("Skyborne Alliance");
+  if (bit(33)) alts.push("Skyborne Horde");
+  return alts.length ? alts.join("/") : null;
+}
+const CLASS_FILE = { 0: "WARRIOR", 1: "PALADIN", 2: "HUNTER", 3: "ROGUE", 4: "PRIEST", 6: "SHAMAN", 7: "MAGE", 8: "WARLOCK", 10: "DRUID" };
+function classCond(mask) {
+  if (!mask || mask < 0) return null;
+  const alts = Object.entries(CLASS_FILE).filter(([b]) => Math.floor(mask / 2 ** Number(b)) % 2 === 1).map(([, c]) => c);
+  return alts.length && alts.length < 9 ? alts.join("/") : null;
+}
+// condition « et » : (existante) (nouvelle) — applies() évalue chaque parenthèse puis les jetons ensemble
+const andCond = (a, b) => (!a ? b : !b ? a : `(${a}) (${b})`);
+// XP des quêtes (Efficient Games) et XP par niveau : pour estimer le niveau du perso au fil d'un guide
+let XPQ = null;
+const xpOf = (id) => { if (!XPQ) { try { XPQ = JSON.parse(fs.readFileSync(new URL("../data/quests/xp.json", import.meta.url), "utf8")).xp || {}; } catch { XPQ = {}; } } return Number(XPQ[id] || 0); };
+const NEXT = [0,400,900,1400,2100,2800,3600,4500,5400,6500,7600,8800,10100,11400,12900,14400,16000,17700,19400,21300,23200,25200,27300,29400,31700,34000,36400,38900,41400,44300,47400,50800,54500,58600,62800,67100,71600,76100,80800,85700,90700,95800,101000,106300,111800,117500,123200,129100,135100,141200,147500,153900,160400,167100,173900,180800,187900,195000,202300,209800];
 const dist = (a, b) => (a && b && a.cont === b.cont ? Math.hypot(a.X - b.X, a.Y - b.Y) : Infinity);
 // lieu de l'étape : son premier point de passage (pas un simple « passer par »), sinon le lieu d'une de ses actions
 const stepLoc = (st) => st.gotos?.find((g) => !g.pass && g.X != null) || st.actions.find((a) => a.at)?.at || null;
 
+// niveau estimé du perso au début de chaque étape : niveau de départ du guide, puis XP des quêtes rendues (× 1,35 pour les
+// monstres tués en route, comme le simulateur) et paliers « monte au niveau X » du guide
+export function estimateLevels(g) {
+  let lv = Number(g.minLevel) || Number((/--(\d+)-/.exec(g.id || g.file || "") || [])[1]) || 1, frac = 0;
+  const est = [];
+  (g.steps || []).forEach((st, i) => {
+    est[i] = lv;
+    for (const a of st.actions) {
+      if (a.t === "xp" && a.level && !a.reverse) lv = Math.max(lv, Math.floor(a.level));
+      if (a.t === "turnin" && a.id && lv < 60) { let x = frac * NEXT[lv] + xpOf(a.id) * 1.35; while (lv < 60 && x >= NEXT[lv]) { x -= NEXT[lv]; lv++; } frac = lv < 60 ? x / NEXT[lv] : 0; }
+    }
+  });
+  return est;
+}
 export function fixGuide(src) {
   const g = structuredClone(src);
   const fixes = [];
   const steps = g.steps || [];
+  const QA = ["accept", "turnin", "complete"];
+  // 4. quêtes qui n'existent pas dans Forever (ni dans la base ni dans le client)
+  steps.forEach((st, i) => {
+    for (let k = st.actions.length - 1; k >= 0; k--) {
+      const a = st.actions[k];
+      if (!QA.includes(a.t) || !a.id || quest(a.id) || inClient(a.id)) continue;
+      st.actions.splice(k, 1); fixes.push({ kind: "inexistante", step: i, quest: a.id, removed: true });
+    }
+  });
+  // 5. classe et race requises
+  steps.forEach((st) => {
+    for (const a of st.actions) {
+      if (!QA.includes(a.t) || !a.id) continue;
+      const q = quest(a.id);
+      if (!q) continue;
+      const c = andCond(raceCond(Number(q.requiredRaces || 0)), classCond(Number(q.requiredClasses || 0)));
+      if (c && !a.restricted) { a.cond = andCond(a.cond || null, c); a.restricted = c; }
+    }
+  });
   // 2. prise avant la quête préalable rendue plus loin
   const turnAt = new Map(); // quête -> premières étapes où elle est rendue
   steps.forEach((st, i) => st.actions.forEach((a) => { if (a.t === "turnin" && a.id && !turnAt.has(a.id)) turnAt.set(a.id, i); }));
@@ -121,9 +204,31 @@ export function fixGuide(src) {
       if (agreed.length) a.preInGuide = agreed;
     }
   });
-  // 3. étapes vidées par les déplacements
+  // 7. niveau requis : niveau estimé au fil du guide (niveau de départ + XP des quêtes rendues, × 1,35 pour les monstres tués en
+  // route, comme le simulateur), prise déplacée au prochain passage chez le même PNJ où ce niveau est atteint
+  {
+    const est = estimateLevels(g);
+    const npcAt = (st) => new Set(st.actions.filter((a) => (a.t === "accept" || a.t === "turnin") && a.npc).map((a) => Number(a.npc)));
+    for (let i = 0; i < steps.length; i++) {
+      const st = steps[i];
+      for (let k = st.actions.length - 1; k >= 0; k--) {
+        const a = st.actions[k];
+        if (a.t !== "accept" || !a.id || a.moved) continue;
+        const req = Number(quest(a.id)?.requiredLevel || 0);
+        if (!req || req <= est[i]) continue;
+        const giver = Number(a.npc) || null;
+        let j = -1;
+        for (let n = i + 1; n < steps.length; n++) if (est[n] >= req && giver && npcAt(steps[n]).has(giver)) { j = n; break; }
+        if (j < 0 || usedAt(a.id, i, j)) { fixes.push({ kind: "niveau-en-jeu", step: i, quest: a.id, why: `niveau ${req}, estimé ${est[i]}` }); continue; }
+        st.actions.splice(k, 1);
+        steps[j].actions.push({ ...a, moved: { from: i, why: "niveau" } });
+        fixes.push({ kind: "niveau", step: i, quest: a.id, to: j });
+      }
+    }
+  }
+  // 3. étapes vidées par les déplacements et les retraits
   steps.forEach((st, i) => {
-    const moved = fixes.some((f) => f.kind === "ordre" && f.step === i && f.to !== i);
+    const moved = fixes.some((f) => f.step === i && ((f.to != null && f.to !== i) || f.removed));
     if (moved && !st.actions.some((a) => !["target", "goto", "note"].includes(a.t))) { st.emptied = true; fixes.push({ kind: "vidée", step: i }); }
   });
   g.fixes = fixes;

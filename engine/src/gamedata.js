@@ -29,7 +29,8 @@ const QUESTIE_FILES = {
 // 2 : catégorie et sous-catégorie de chaque objet tirées de la table Item du client (consommables compris).
 // 3 : quêtes absentes du client retirées (QuestV2 = liste des quêtes qui existent dans Forever) ; nom anglais des objets tiré du client.
 // 4 : tables de la carte et des métiers téléchargées (avant, absentes d'une installation neuve).
-export const GAMEDATA_SCHEMA = 5; // 5 : sorts et talents complets (descriptions chiffrées, niveaux, coûts, classes) : spelldata.js
+// 5 : sorts et talents complets (descriptions chiffrées, niveaux, coûts, classes) : spelldata.js.
+export const GAMEDATA_SCHEMA = 6; // 6 : plus de 700 vraies quêtes rétablies (filtre du client complété par la liste des quêtes de Forever)
 const WAGO_TABLES = ["Item", "ItemSparse", "TaxiNodes", "TaxiPath", "AreaTable", "Faction", "SpellName", "Map",
   "UiMap", "UiMapAssignment", "SkillLine", "ChrClasses", "ChrRaces", "ItemSet", "QuestV2",
   // lues directement par la carte (maps.js : image du monde) et les métiers (professions.js : recettes et composants)
@@ -181,12 +182,15 @@ export function buildGameDB(log = console.log) {
   tx(db, () => {
     // ---------- Questie
     const quests = merge(questieTable(path.join(qDir, "quest.lua"), "QuestieDB.questData", "QuestieDB.questKeys"), "Quest");
-    // Le client liste toutes les quêtes de Forever (QuestV2) : celles que Questie connaît en plus n'existent pas dans le jeu.
-    // Sécurité : on ne filtre que si la liste du client est complète (plus de 5 000 quêtes).
+    // Quêtes de Classic que Questie garde mais que Forever a retirées : absentes à la fois de la table QuestV2 du client ET de la
+    // liste des quêtes de Forever (Polestar, forever-ids.json). La table du client seule est incomplète : elle omettait plus de
+    // 700 vraies quêtes (schéma 3 à 5). Sécurité : on ne filtre que si les deux listes sont là et complètes.
     const clientQuests = fs.existsSync(path.join(wDir, "QuestV2.csv")) ? new Set(readCSV(path.join(wDir, "QuestV2.csv")).map((r) => num(r.ID)).filter(Boolean)) : null;
-    if (clientQuests && clientQuests.size > 5000) {
+    let foreverIds = null;
+    try { foreverIds = new Set(JSON.parse(fs.readFileSync(new URL("../data/quests/forever-ids.json", import.meta.url), "utf8")).ids); } catch { /* liste absente */ }
+    if (clientQuests && clientQuests.size > 5000 && foreverIds && foreverIds.size > 5000) {
       let gone = 0;
-      for (const id of [...quests.keys()]) if (!clientQuests.has(id)) { quests.delete(id); gone++; }
+      for (const id of [...quests.keys()]) if (!clientQuests.has(id) && !foreverIds.has(id)) { quests.delete(id); gone++; }
       log?.("[gamedata] quêtes absentes du client retirées", gone);
     }
     const questFr = questieLookup(path.join(qDir, "questFr.lua"));

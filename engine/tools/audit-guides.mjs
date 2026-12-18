@@ -16,7 +16,7 @@ const Q = (id) => { if (!qc.has(id)) { const r = qrow.get(id); qc.set(id, r ? { 
 const npcsOf = (x) => (Array.isArray(x) ? (x[0] || []) : x?.["1"] || []).flat().map(Number);
 const RAW = process.argv.includes("--brut"); // --brut : les guides d'origine, sans le correcteur
 process.env.BIGITOOLS_DATA ||= DATA;
-const { fixGuide } = await import(new URL("../src/guidefix.js", import.meta.url));
+const { fixGuide, estimateLevels } = await import(new URL("../src/guidefix.js", import.meta.url));
 const stats = {}; const ex = {};
 const bump = (src, k, s) => { (stats[src] ||= {})[k] = (stats[src][k] || 0) + 1; ((ex[src] ||= {})[k] ||= []).length < 4 && ex[src][k].push(s); };
 for (const dir of ["rxp", "polestar"]) {
@@ -30,6 +30,7 @@ for (const dir of ["rxp", "polestar"]) {
     const accepted = new Set(), turned = new Set();
     const laterTurn = new Map();
     g.steps.forEach((st, i) => st.actions.forEach((a) => { if (a.t === "turnin" && a.id) laterTurn.set(a.id, Math.max(laterTurn.get(a.id) || -1, i)); }));
+    const est = estimateLevels(g);
     g.steps.forEach((st, i) => {
       if (st.emptied) return;
       const target = st.actions.find((a) => a.t === "target")?.name;
@@ -45,8 +46,9 @@ for (const dir of ["rxp", "polestar"]) {
           const starters = npcsOf(q.d.startedBy);
           const gnpc = a.npc || tid;
           if (gnpc && starters.length && !starters.includes(Number(gnpc))) bump(src, "accept : mauvais donneur", `${tag} guide=${gnpc} base=${starters.slice(0, 3)}`);
-          const lv = a.minLevel || lvl;
-          if (q.req && q.req > lv + 0) bump(src, "accept : niveau requis > niveau prévu", `${tag} requis ${q.req} prévu ${lv}`);
+          const lv = Math.max(a.minLevel || 0, est[i] || 0);
+          if (q.req && q.req > lv) bump(src, "accept : niveau requis > niveau estimé (géré en jeu : cachée jusqu'au niveau)", `${tag} requis ${q.req} estimé ${lv}`);
+          if ((q.d.requiredRaces || q.d.requiredClasses) && !a.restricted && !RAW) bump(src, "accept : classe/race requise non appliquée", tag);
           const pre = [...((q.d.preQuestSingle || []).length === 1 ? q.d.preQuestSingle : []), ...(q.d.preQuestGroup || [])].map(Number);
           for (const p of pre) if (!turned.has(p) && (laterTurn.get(p) ?? -1) > i) bump(src, "accept : préalable rendu PLUS TARD dans le guide", `${tag} préalable q${p}`);
           accepted.add(a.id);
