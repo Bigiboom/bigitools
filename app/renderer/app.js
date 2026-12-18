@@ -1,5 +1,6 @@
 // BigiTools : interface
 import { Marked } from "./vendor/marked.esm.js";
+import { nameMask, maskPage } from "./masque.js";
 import { liveDecodeV, liveDecode, liveFind, liveReadAt, LIVE_CLASS } from "./livecodec.js";
 
 const G = window.bigitools;
@@ -4816,12 +4817,26 @@ async function openBackups() {
 
 // ================================================================= Signaler un bug
 // Rapport préparé ici et envoyé en un clic par main.js (bug:send), sans compte. « Voir ce qui sera envoyé » montre le texte exact.
-function bugClean(t) {
-  let s = String(t || "").replace(/[A-Z]:[\\/]+Users[\\/]+[^\\/\s"']+/gi, "%USERPROFILE%").replace(/\/(Users|home)\/[^/\s"']+/g, "~");
-  // noms des persos : seulement en mot entier (« Bigi » oui, « BigiTools » non)
-  const names = [...new Set((state.chars || []).flatMap((c) => [c.key, c.name, String(c.key || "").split("-").pop()]).filter((x) => x && x.length > 2))].sort((a, b) => b.length - a.length);
-  for (const n of names) s = s.replace(new RegExp(`(?<![\\p{L}\\d_-])${n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\d_])`, "gu"), "<perso>");
-  return s;
+// Pseudos cachés partout, dans le texte et dans la capture : tes persos, leur royaume et leur guilde, tes contacts de MP, les expéditeurs de courrier.
+let bugMask = nameMask([]);
+async function bugNames() {
+  const r = await call("contacts", {}); // en échec : pas de capture (bugOpen), plutôt qu'une capture avec des pseudos
+  const raw = state.raw || {}, parts = (n) => [n, String(n || "").split("-")[0]]; // « Joueur-Royaume »
+  bugMask = nameMask([...(state.chars || []).flatMap((c) => [c.key, c.name, c.realm, String(c.key || "").split("-").pop()]), raw.name, raw.realm, raw.guild?.name,
+    ...(r.contacts || []).flatMap((c) => parts(c.contact)), ...(Array.isArray(raw.mail) ? raw.mail : []).flatMap((m) => parts(m.sender))]);
+}
+const bugClean = (t) => bugMask(String(t || "").replace(/[A-Z]:[\\/]+Users[\\/]+[^\\/\s"']+/gi, "%USERPROFILE%").replace(/\/(Users|home)\/[^/\s"']+/g, "~"), "<pseudo>");
+// capture de l'app au moment du clic : pseudos masqués ; messages privés et screens du jeu collés, floutés en entier
+let bugShot = null; // { ok, thumb } ou { ok: false, error }
+async function bugCapture() {
+  let undo = null;
+  try {
+    await bugNames();
+    undo = maskPage(document.body, bugMask, '#mp-contacts .contact, .wline .txt, .wline .who, img[src^="screen:"], .attach img');
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); // le masque est à l'écran
+    const r = await G.bug.capture();
+    return r.ok && !r.masked ? { ok: false, error: "exe plus ancien que l'interface : masque non vérifié" } : r;
+  } catch (e) { return { ok: false, error: e?.message || String(e) }; } finally { undo?.(); }
 }
 async function bugReport(text) {
   const info = await G.bug.info().catch(() => ({}));
@@ -4835,6 +4850,7 @@ async function bugReport(text) {
     state.status?.dataAge ? `Données du jeu : ${state.status.dataAge}` : null].filter(Boolean);
   const errs = BUG_ERRS.slice(-12);
   const body = [`### Ce qui s'est passé`, text || "(à compléter)", "", `### Où`, ...where.map((x) => `- ${x}`),
+    ...(bugShot?.ok ? [] : ["", `(capture impossible : ${bugShot?.error || "?"})`]),
     "", "### Quêtes en cours", ...(ctx.quests.length ? ctx.quests.map((x) => `- ${x}`) : [ctx.error ? `(illisibles : ${ctx.error})` : "(aucune)"]),
     "", "### Infos techniques", ...tech.map((x) => `- ${x}`), ...(errs.length ? ["", "Dernières erreurs :", "```", ...errs, "```"] : []),
     "", "### Dernières actions", "```", ...(ctx.events.length ? ctx.events : ["(aucune)"]), "```"].join("\n");
@@ -4842,7 +4858,8 @@ async function bugReport(text) {
 }
 async function bugOpen() {
   $("#w-bug").disabled = true;
-  await G.bug.capture().catch(() => null); // l'écran tel qu'il était au moment du clic, avant le formulaire
+  bugShot = await bugCapture(); // l'écran tel qu'il était au moment du clic, avant le formulaire
+  $("#bug-thumb").hidden = !bugShot.thumb; $("#bug-thumb").src = bugShot.thumb || "";
   $("#w-bug").disabled = false;
   $("#bug-dlg").hidden = false;
   $("#bug-txt").focus();
@@ -4856,10 +4873,10 @@ $("#bug-send").addEventListener("click", async () => {
   const text = $("#bug-txt").value.trim();
   if (text.length < 5) { $("#bug-txt").focus(); return toast("Dis en quelques mots ce qui ne va pas."); }
   const btn = $("#bug-send"); btn.disabled = true; btn.textContent = "Envoi…";
-  const r = await G.bug.send({ title: bugClean(`[Bug] ${text.replace(/\s+/g, " ").slice(0, 70)}`), body: await bugReport(text), withShot: $("#bug-shot").checked }).catch((e) => ({ ok: false, error: e?.message || String(e) }));
+  const r = await G.bug.send({ title: bugClean(`[Bug] ${text.replace(/\s+/g, " ").slice(0, 70)}`), body: await bugReport(text), withShot: !!bugShot?.ok }).catch((e) => ({ ok: false, error: e?.message || String(e) }));
   btn.disabled = false; btn.textContent = "Envoyer";
   if (!r.ok) return toast(`Envoi impossible (${esc(r.error)}). Utilise « Copier le rapport ».`); // le texte reste dans la fenêtre
-  $("#bug-dlg").hidden = true; $("#bug-txt").value = ""; $("#bug-shot").checked = false;
+  $("#bug-dlg").hidden = true; $("#bug-txt").value = "";
   toast(r.queued ? "Pas de connexion au service : rapport gardé, il partira tout seul plus tard." : "Rapport envoyé. Merci !");
 });
 $("#bug-copy").addEventListener("click", async () => {

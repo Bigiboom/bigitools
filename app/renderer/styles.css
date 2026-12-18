@@ -1320,6 +1320,8 @@ body.guide-full .map-help { display: none; }
 .bug-c { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; color: #c3cad3; }
 .bug-prev summary { cursor: pointer; font-size: 12.5px; color: var(--muted); }
 .bug-prev pre { max-height: 200px; overflow: auto; white-space: pre-wrap; font-size: 11.5px; background: var(--s0); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; color: #c3cad3; }
+#bug-thumb { display: block; width: 100%; margin: 8px 0; border: 1px solid var(--line); border-radius: 8px; }
+#bug-thumb[hidden] { display: none; }
 .bug-btns { display: flex; align-items: center; gap: 10px; }
 #bug-send { color: #1b1406; background: linear-gradient(180deg, #f3cd6a, #d9a53a); border: 0; font-weight: 600; }
 .bug-head .grow, .bug-btns .grow { flex: 1; }

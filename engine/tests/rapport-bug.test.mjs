@@ -57,3 +57,13 @@ test("Relais : refus sans jamais appeler GitHub (illisible, invalide, trop gros,
   }
 });
 test("Relais : GitHub en panne -> erreur 502, l'app garde le rapport", async () => assert.equal((await relais({ id: ID, title: "t", body: "b" }, { ghStatus: 401 })).status, 502));
+
+test("Masque des pseudos : mots entiers seulement, noms courts seulement seuls, noms composés d'abord", async () => {
+  const { nameMask } = await import("../../app/renderer/masque.js");
+  const m = nameMask(["Bigi-Cham", "Bigi", "Cham", "Os", "Éloïse", "a.b+c", "", null]);
+  assert.equal(m("MP de Bigi-Cham", "X"), "MP de X");
+  assert.equal(m("BigiTools, Bigi et Chamane", "X"), "BigiTools, X et Chamane");
+  assert.equal(m(" Os ", "X"), " X "); assert.equal(m("Os brisés", "X"), "Os brisés");
+  assert.equal(m("Toi → Éloïse : salut", "X"), "Toi → X : salut"); assert.equal(m("a.b+c aXb+c", "X"), "X aXb+c");
+  assert.equal(nameMask([])("rien à cacher"), "rien à cacher");
+});
