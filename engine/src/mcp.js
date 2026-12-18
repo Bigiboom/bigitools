@@ -47,7 +47,7 @@ const tool = (name, description, shape, fn) =>
     }
   });
 
-const charArg = z.string().optional().describe("Perso : clé « Nom-Royaume » ou morceau (ex. « Wizz »). Vide = dernier perso joué.");
+const charArg = z.string().optional().describe("Perso : clé « Nom-Royaume » ou morceau (ex. « Wizz »). Vide = le perso affiché dans l'app.");
 
 // ---------------------------------------------------------------- savoir vérifié sur Forever (dossier knowledge)
 // Fiches rédigées à partir des guides et notes de patch Forever, chaque fait étiqueté [V2] / [1S] / [D].
@@ -119,10 +119,11 @@ tool("guide_etat",
 });
 tool("guide_ajuster",
   "Réajuste le guide du joueur (il voit le changement tout de suite dans l'app). action : etape_faite (l'étape affichée est faite), passer_etape (la sauter), " +
-  "passer_quete (ne plus jamais proposer cette quête : prise, objectifs et rendu), revenir (refaire à partir de l'étape N), changer_guide (id d'un guide de guides_liste), " +
+  "passer_quete (ne plus jamais proposer cette quête : prise, objectifs et rendu), aller_a (placer le guide à l'étape N : les étapes d'avant sont passées ; " +
+  "marche aussi en arrière), revenir (EFFACE la progression à partir de l'étape N, ne déplace pas), changer_guide (id d'un guide de guides_liste), " +
   "reglages (quêtes de groupe, donjons, raccourcis par la mort). Explique toujours au joueur ce que tu as changé.", {
   perso: charArg,
-  action: z.enum(["etape_faite", "passer_etape", "passer_quete", "revenir", "changer_guide", "reglages"]),
+  action: z.enum(["etape_faite", "passer_etape", "passer_quete", "aller_a", "revenir", "changer_guide", "reglages"]),
   etape: z.number().int().optional().describe("Numéro d'étape (par défaut : celle affichée)"),
   quete: z.number().int().optional().describe("ID de quête pour passer_quete"),
   guide: z.string().optional().describe("ID de guide pour changer_guide"),
@@ -135,6 +136,7 @@ tool("guide_ajuster",
   if (action === "etape_faite") GUIDES.guideMark({ key, step: cur });
   else if (action === "passer_etape") GUIDES.guideSkip({ key, step: cur });
   else if (action === "passer_quete") { if (!quete) return { erreur: "quete manquante" }; GUIDES.guideSkip({ key, quest: quete }); }
+  else if (action === "aller_a") { if (etape == null) return { erreur: "etape manquante" }; const r = GUIDES.guideGoto({ key, step: etape }); if (!r.ok) return { erreur: r.erreur }; }
   else if (action === "revenir") GUIDES.guideReset({ key, from: etape ?? 0 });
   else if (action === "changer_guide") { if (!guide) return { erreur: "guide manquant" }; GUIDES.guideStart({ key, guide }); }
   else if (action === "reglages") GUIDES.guideSettings({ key, settings: { ...(groupe != null ? { groupQuests: groupe } : {}), ...(donjons ? { dungeons: donjons } : {}), ...(sans_mort != null ? { noDeathSkip: sans_mort } : {}) } });

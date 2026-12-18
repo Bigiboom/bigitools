@@ -1,5 +1,6 @@
 // Couche de requêtes partagée : serveur MCP (pour Claude) et panneaux de l'app.
 import { openPlayerDB, openGameDB, openPlayerDBReadOnly } from "./db.js";
+import fs from "node:fs";
 
 let P, G;
 export function closeGameDB() { try { G?.close(); } catch {} G = null; }
@@ -81,7 +82,16 @@ export function resolveChar(key) {
     const like = P.prepare("SELECT key FROM character WHERE key LIKE ? OR realm LIKE ? ORDER BY updated DESC").get(`%${key}%`, `%${key}%`);
     if (like) return like.key;
   }
+  // sans perso nommé : celui affiché dans l'app (fichier écrit par l'app à chaque message, BIGITOOLS_SHOWN). Le dernier perso mis à
+  // jour n'est qu'un dernier recours hors de l'app (18/12/2026 : l'assistant tombait sur Magoy niveau 1 au lieu de Wizz affiché).
+  const shown = shownChar();
+  if (shown) { const r = P.prepare("SELECT key FROM character WHERE key = ?").get(shown); if (r) return r.key; }
   return P.prepare("SELECT key FROM character ORDER BY updated DESC LIMIT 1").get()?.key ?? null;
+}
+export function shownChar() {
+  const f = process.env.BIGITOOLS_SHOWN;
+  if (!f) return null;
+  try { return JSON.parse(fs.readFileSync(f, "utf8")).key || null; } catch { return null; }
 }
 
 const SLOT_NAMES = { 0: "Munitions", 1: "Tête", 2: "Cou", 3: "Épaules", 4: "Chemise", 5: "Torse", 6: "Taille", 7: "Jambes",

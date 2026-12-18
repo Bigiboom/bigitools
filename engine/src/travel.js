@@ -4,6 +4,7 @@
 // - Le plus rapide est trouvé par un plus court chemin (Dijkstra) en secondes estimées.
 // - Positions en coordonnées du monde du jeu (x vers le nord, y vers l'ouest), par continent (0 Royaumes de l'Est, 1 Kalimdor).
 import { dbs, knownTaxi } from "./knowledge.js";
+import { groundDists, hasSlopes } from "./pathing.js";
 import { questObjectives } from "./lua.js";
 import { gatherPoints } from "./gather.js";
 import fs from "node:fs";
@@ -134,10 +135,35 @@ export function route(charKey, from, to) {
   // îles sans pont : Teldrassil (avec Darnassus et Rut'theran) ne se rejoint pas à pied depuis le reste de Kalimdor
   const ISLANDS = new Set([1438, 1457]);
   const isle = nodes.map((n) => { const u = n.uimap || toZone(n.cont, n.wx, n.wy)?.uimap; return ISLANDS.has(Number(u)) ? Number(u === 1457 ? 1438 : u) : 0; });
+  // départ et arrivée : distance PAR LES CHEMINS (cartes de marche : tunnels, cols, sans traverser les montagnes) vers les points
+  // les plus proches (maîtres de vol, quais, auberge) ; sans cartes de marche, le vol d'oiseau × 1,3 comme avant.
+  const blk = (n) => [32 - n.wy / 533.33333, 32 - n.wx / 533.33333];
+  // liens calculés par les chemins : « a>b » ; ceux qui restent (trop loin pour la région, pas de cartes) gardent le vol d'oiseau
+  const real = new Set();
+  const viaPaths = (origin, cands, dir) => {
+    cands = cands.filter((i) => i !== origin && nodes[i].cont === nodes[origin].cont && isle[i] === isle[origin]);
+    if (!cands.length) return;
+    let r = null;
+    // sans carte des pentes pour ce continent, les cartes de marche laissent passer à travers les montagnes : vol d'oiseau, signalé
+    try { r = hasSlopes(nodes[origin].cont) ? groundDists(nodes[origin].cont, blk(nodes[origin]), cands.map((i) => blk(nodes[i]))) : null; } catch { r = null; }
+    if (!r) return; // région trop grande ou pas de cartes de marche : estimation à vol d'oiseau
+    cands.forEach((i, k) => {
+      const [a, b] = dir === "from" ? [origin, i] : [i, origin];
+      real.add(`${a}>${b}`);
+      if (!(r[k].yards < Infinity)) return; // injoignable par les chemins (autre côté d'une chaîne de montagnes, île…)
+      link(a, b, r[k].yards / ground, "sol", { pts: dir === "from" ? r[k].pts : r[k].pts.slice().reverse() });
+    });
+  };
+  const nearest = (origin, pool) => pool.filter((i) => nodes[i].cont === nodes[origin].cont).sort((x, y) => dist(nodes[x], nodes[origin]) - dist(nodes[y], nodes[origin])).slice(0, 10);
+  const idx = nodes.map((_, i) => i);
+  viaPaths(start, nearest(start, idx.filter((i) => i !== start && i !== end)), "from");
+  viaPaths(start, [end], "from"); // tout à monture, sans vol
+  viaPaths(end, nearest(end, idx.filter((i) => i !== start && i !== end)), "to");
   for (let a = 0; a < nodes.length; a++) for (let b = 0; b < nodes.length; b++) {
     if (a === b || nodes[a].cont !== nodes[b].cont || b === start || a === end) continue;
     if (isle[a] !== isle[b]) continue; // la mer entre les deux
-    link(a, b, (dist(nodes[a], nodes[b]) * 1.3) / ground, "sol");
+    if (real.has(`${a}>${b}`)) continue; // déjà calculé par les chemins (ou injoignable par eux)
+    link(a, b, (dist(nodes[a], nodes[b]) * 1.3) / ground, "sol", { estimated: true });
   }
   // plus court chemin
   const best = nodes.map(() => Infinity), prev = nodes.map(() => null);
@@ -166,13 +192,14 @@ export function route(charKey, from, to) {
   // dernier bout à pied de quelques mètres (arrivée pile au point de vol) : inutile
   while (merged.length > 1 && merged[merged.length - 1].mode === "sol" && merged[merged.length - 1].secs < 12) merged.pop();
   if (merged.some((l) => l.mode === "foyer")) warnings.push("Pierre de foyer : vérifie qu'elle est rechargée (1 h).");
-  if (merged.some((l) => l.mode === "sol" && l.secs > 600)) warnings.push("Long trajet au sol : vérifie le relief (montagnes, falaises) sur la carte.");
+  if (merged.some((l) => l.mode === "sol" && l.estimated && l.secs > 600)) warnings.push("Long trajet au sol estimé à vol d'oiseau : vérifie le relief (montagnes, falaises) sur la carte.");
   const fmtPlace = (n) => { if (n.zone && n.x != null) return `${n.zone} ${n.x}, ${n.y}`; const z = toZone(n.cont, n.wx, n.wy, n.uimap); return z ? `${z.zone} ${z.x}, ${z.y}` : ""; };
   const steps = merged.map((l) => ({
     mode: l.mode, secs: Math.round(l.secs),
     from: { name: l.a.name, cont: l.a.cont, wx: l.a.wx, wy: l.a.wy, place: fmtPlace(l.a) },
     to: { name: l.b.name, cont: l.b.cont, wx: l.b.wx, wy: l.b.wy, place: fmtPlace(l.b) },
-    text: l.mode === "vol" ? `Vol de ${l.a.name} à ${l.b.name}${l.via.length ? ` (correspondance${l.via.length > 1 ? "s" : ""} : ${l.via.join(", ")})` : ""}`
+    pts: l.pts || null, // tracé par les chemins (blocs du continent), pour la carte
+    text: l.mode === "vol" ? `Prends le vol à ${l.a.name} pour ${l.b.name}${l.via.length ? ` (correspondance${l.via.length > 1 ? "s" : ""} : ${l.via.join(", ")})` : ""}`
       : ["zeppelin", "bateau", "dirigeable", "tram"].includes(l.mode) ? `${l.line} : de ${l.a.name} à ${l.b.name}`
       : l.mode === "portail" ? `${l.line}`
       : l.mode === "foyer" ? `Pierre de foyer vers ${l.b.name}`

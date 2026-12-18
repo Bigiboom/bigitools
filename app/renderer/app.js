@@ -581,7 +581,7 @@ async function sendPrompt(text, chKey = "main", { screen, label, instant, mode }
     const dossier = await call("brief", { key: state.key }).catch(() => "");
     if (dossier) text = `[Dossier BigiTools : données de l'addon au dernier /reload]\n${dossier}\n[Fin du dossier]\n\n${text}`;
   }
-  const res = await G.chat.send({ ch: chKey, prompt: text, sessionId: c.sessionId, context, screen, screens, mode: mode || chatMode, question });
+  const res = await G.chat.send({ ch: chKey, prompt: text, sessionId: c.sessionId, context, screen, screens, mode: mode || chatMode, question, charKey: state.key });
   if (res?.error) { bot.streaming = false; bot.error = res.error; streaming = null; setBusy(false); renderMessages(chKey); }
 }
 
@@ -3138,6 +3138,7 @@ async function qgRefresh(force) {
     const d = await call("guideState", { key: k0, pos: qgBlockPos(), live });
     if (state.key !== k0) { GUIDE.busy = false; return qgRefresh(true); } // perso changé pendant le calcul : réponse périmée
     GUIDE.data = d;
+    call("guideJournal", { key: k0, d, pos: qgBlockPos(), mapID: lv?.mapID ?? state.raw?.position?.mapID ?? null }).catch(() => {}); // journal local de tes parties
     // autre perso ou autre guide : sa propre conversation (pas pendant une réponse en cours, qui reste dans la sienne)
     const ck = `${k0}|${d?.guideId || ""}`;
     if (ck !== GUIDE.convKey && streaming?.ch !== "guide") { GUIDE.convKey = ck; renderMessages("guide"); }
@@ -3551,6 +3552,17 @@ function qgDraw() {
   const last = pts[pts.length - 1];
   inn.setAttribute("points", last && (gp.dash || (d.route?.indoor && !gp.cave)) ? str([last, T]) : "");
   GUIDE.caveEntry = !!gp.entry; inn.style.strokeWidth = 4 * k; inn.style.strokeDasharray = `${1 * k} ${9 * k}`;
+  // trajet complet (vols, bateaux, monture par les chemins) au-delà de la première marche : jaune = monture, pointillés bleus = vol
+  let trip = svg.querySelector(".mg-trip");
+  if (!trip) { trip = document.createElementNS("http://www.w3.org/2000/svg", "g"); trip.setAttribute("class", "mg-trip"); svg.insertBefore(trip, svg.firstChild); }
+  const legs = d.travel?.legs || [];
+  trip.innerHTML = legs.map((l, i) => {
+    if ((i === 0 && l.mode === "sol" && pts.length > 1) || l.mode === "foyer" || l.mode === "téléportation") return ""; // 1re marche : déjà tracée ; pierre, sort : pas de trait
+    const w = (l.pts?.length > 1 ? l.pts : [l.a, l.b]).map(([bx, by]) => blockToWorld(l.cont, bx, by)).filter(Boolean);
+    if (w.length < 2) return "";
+    const ground = l.mode === "sol";
+    return `<polyline points="${str(w)}" fill="none" stroke="${ground ? "#fbbf24" : "#7dd3fc"}" stroke-width="${(ground ? 4 : 3) * k}" stroke-linecap="round" stroke-linejoin="round"${ground ? "" : ` stroke-dasharray="${8 * k} ${6 * k}"`} opacity="0.9"><title>${esc((d.travel.steps[i] || "").replace(/ \(.*$/, ""))}</title></polyline>`;
+  }).join("");
   // boucle de récolte (guides de métier) : la zone à parcourir en rond
   const lp = svg.querySelector(".mg-loop"), lpts = (d.loop?.pts || []).map(([bx, by]) => blockToWorld(d.loop.cont, bx, by)).filter(Boolean);
   lp.setAttribute("points", lpts.length > 2 ? str(lpts) : ""); lp.style.strokeWidth = 3 * k; lp.style.strokeDasharray = `${6 * k} ${5 * k}`;

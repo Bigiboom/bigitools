@@ -1,0 +1,133 @@
+[
+ {
+  "step": 6,
+  "lignes": [
+   "Rends « Prière du désespoir » à Grande prêtresse Laurena"
+  ],
+  "carte": 1455,
+  "en_chemin": [],
+  "notes": [
+   "Prière du désespoir: la lettre de Maxan Anvol",
+   "Suis la route depuis Kharanos jusqu'à Forgefer, puis vers l'ouest jusqu'au Mystic Ward : Grandprêtre Rohan dans le Hall des Mystères prend la lettre et enseigne"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 7,
+  "lignes": [
+   "Rends « Prière du désespoir » à Grande prêtresse Laurena"
+  ],
+  "carte": 1455,
+  "en_chemin": [],
+  "notes": [
+   "Prière du désespoir: la lettre de Josetta",
+   "Remets la lettre à Grandprêtre Rohan dans le Hall des Mystères, dans le Mystic Ward de Forgefer : le Tram des profondeurs depuis le Quartier des Nains de Hurlev"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 8,
+  "lignes": [
+   "Rends « Prière du désespoir » à Grande prêtresse Laurena"
+  ],
+  "carte": 1455,
+  "en_chemin": [],
+  "notes": [
+   "Prière du désespoir: la lettre de Nara",
+   "Remets la lettre à Grandprêtre Rohan dans le Hall des Mystères, dans le Mystic Ward de Forgefer : le Tram des profondeurs depuis le Quartier des Nains de Hurlev"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 9,
+  "lignes": [
+   "Rends « Prière du désespoir » à Grande prêtresse Laurena"
+  ],
+  "carte": 1455,
+  "en_chemin": [],
+  "notes": [
+   "Prière du désespoir: la lettre de Laurna Morninglight",
+   "Remets la lettre à Grandprêtre Rohan dans le Hall des Mystères, dans le Mystic Ward de Forgefer : depuis Teldrassil, le bateau de Rut'theran vers Auberdine, le "
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 10,
+  "lignes": [
+   "Rends « Prière du désespoir » à Grande prêtresse Laurena"
+  ],
+  "carte": 1455,
+  "en_chemin": [],
+  "notes": [
+   "Prière du désespoir: la lettre d'Alathea",
+   "Remets la lettre à Grandprêtre Rohan dans le Hall des Mystères, dans le Mystic Ward de Forgefer : son texte dit Hurlevent, mais Rohan est dans Forgefer. Depuis "
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 11,
+  "lignes": [
+   "Rends « Prière du désespoir » à Grande prêtresse Laurena"
+  ],
+  "carte": 1455,
+  "en_chemin": [],
+  "notes": [
+   "Prière du désespoir: une vieille lettre",
+   "Cette lettre va aussi à Grandprêtre Rohan dans le Hall des Mystères, dans le Mystic Ward de Forgefer."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 5,
+  "lignes": [
+   "Rends « Prière du désespoir » à Grande prêtresse Laurena"
+  ],
+  "carte": 1455,
+  "en_chemin": [],
+  "notes": [
+   "Prière du désespoir: Grandprêtre Rohan",
+   "Au niveau 10, va voir Grandprêtre Rohan dans le Hall des Mystères, dans le Mystic Ward de Forgefer (au nord-ouest de la ville) : il te donne Prière du désespoir"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 15,
+  "lignes": [
+   "Rends « Châtiment » à Grandprêtre Rohan"
+  ],
+  "carte": 1455,
+  "en_chemin": [],
+  "notes": [
+   "Châtiment: lettre de Laurena",
+   "Remets la lettre de Laurena à Grandprêtre Rohan dans le Hall des Mystères, dans le Mystic Ward de Forgefer : il t'enseigne Châtiment."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 16,
+  "lignes": [
+   "Rends « Châtiment » à Grandprêtre Rohan"
+  ],
+  "carte": 1455,
+  "en_chemin": [],
+  "notes": [
+   "Châtiment: lettre d'Alathea",
+   "Remets la lettre d'Alathea à Grandprêtre Rohan dans le Hall des Mystères, dans le Mystic Ward de Forgefer : depuis Darnassus, les bateaux via Rut'theran et Aube"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 14,
+  "lignes": [
+   "Monte au niveau 20 11/20",
+   "Rends « Châtiment » à Grandprêtre Rohan"
+  ],
+  "carte": 1455,
+  "en_chemin": [],
+  "notes": [
+   "Châtiment: Grandprêtre Rohan",
+   "Au niveau 20, Grandprêtre Rohan dans le Hall des Mystères enseigne Châtiment avec une quête qu'il donne et reprend aussitôt. Forever l'a renommé depuis A Lack o"
+  ],
+  "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard. L'XP et la récompense de la quête."
+ }
+]

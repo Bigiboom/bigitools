@@ -1,5 +1,15 @@
 # Journal des changements
 
+## 0.13.10 (18 décembre 2026)
+
+- Guide repris en cours de route : il repart de là où tu en es vraiment. Avant, un guide de zone déjà bien entamé (42 quêtes du Mont Hyjal rendues) repartait sur son intro « Vole vers Long-Guet, lie ta pierre de foyer ». Quelques quêtes faites en avance ou venues d'un autre guide ne font rien sauter.
+- Itinéraires sur plusieurs zones : la partie à monture suit enfin les vrais chemins (tunnels, cols) au lieu de passer à vol d'oiseau à travers les montagnes. Le relief du jeu est livré avec l'app pour Kalimdor et les Royaumes de l'Est. Le guide dit quel vol prendre (« Prends le vol à X pour Y »), et la carte trace tout le trajet : monture en jaune, vols en pointillés bleus. Exemple : du Mont Hyjal à Reflet-de-Lune, vol pour Long-Guet puis tunnel des Grumegueules (avant : 5 min à monture à travers la montagne).
+- Une étape sans quête déjà derrière toi (vol, pierre de foyer, point de vol, maître) ne revient plus. Avant, l'intro d'Hyjal réapparaissait dès que le guide t'envoyait à Reflet-de-Lune.
+- « Utilise … » ou « Clique sur … » pour une quête que tu n'as pas ne s'affiche plus seul. Un objet qui lance une quête déjà prise n'est plus demandé.
+- Assistant : il travaille toujours sur le perso affiché dans l'app (avant : le dernier perso mis à jour, parfois un niveau 1). Il peut placer le guide à l'étape de ton choix (« aller à l'étape N »).
+- Journal de tes parties, gardé sur ton PC (30 jours) : ce que le guide affichait et ce que tu as fait en jeu. Il sert à repérer chaque écart entre le guide et ton jeu réel.
+- Contrôle automatique des 578 guides avant chaque version : un joueur simulé suit chaque guide et le reprend à 25, 50 et 75 %. Aucune version ne sort si un contrôle échoue. Rapport : docs/CONTROLE-GUIDES.md.
+
 ## 0.13.9 (18 décembre 2026)
 
 - Base du jeu : 758 vraies quêtes de Forever étaient absentes, à cause d'une table du client incomplète. Elles sont rétablies (6 124 quêtes) en croisant avec la liste des quêtes de Forever de Polestar (GPL-3). Les guides retrouvent leurs noms, leurs PNJ et leurs lieux, et l'assistant les connaît.

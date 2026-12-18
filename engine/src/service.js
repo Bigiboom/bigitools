@@ -201,6 +201,7 @@ const METHODS = {
   guideBack: (p) => GUIDES.guideBack(p),
   guideSettings: (p) => GUIDES.guideSettings(p),
   guideState: (p) => GUIDES.guideState(p),
+  guideJournal: async (p) => (await import("./sessionlog.js")).logShown(p), // journal local de tes parties (tests/rejouer-sessions.mjs)
   guideMark: (p) => GUIDES.guideMark(p),
   guideReset: (p) => GUIDES.guideReset(p),
   caveImage: ({ id }) => CAVES.caveImage(id),

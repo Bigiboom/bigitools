@@ -1,0 +1,56 @@
+[
+ {
+  "step": 1,
+  "lignes": [
+   "Récupère 1 × Tenue d'ogre gordok 0/1",
+   "Récupère 4 × Rouleau d'étoffe runique 0/4",
+   "Récupère 8 × Cuir robuste 0/8",
+   "Récupère 2 × Fil runique 0/2",
+   "Récupère 1 × Rouage en thorium 0/1",
+   "Récupère 1 × Huile glaciale 0/1"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Les matériaux suivants sont nécessaires si tu veux faire un run Tribute",
+   "Il te faudra aussi un voleur avec 300 en Crochetage OU Puissante charge d'hydroglycérine OU Passe-partout en vrai-argent",
+   "Saute l'achat de Rouleau d'étoffe runique, Cuir robuste et Fil runique si tu décides simplement d'acheter Tenue d'ogre gordok",
+   "Saute cette étape si tu veux finir le donjon normalement"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 3,
+  "lignes": [
+   "Prends « Légendes elfiques » auprès de Sage Korolusk"
+  ],
+  "carte": 1444,
+  "en_chemin": [],
+  "notes": [
+   "Sage Korolusk patrouille légèrement dans Camp Mojache"
+  ],
+  "pourquoi": "Quête de niveau 60."
+ },
+ {
+  "step": 4,
+  "lignes": [
+   "Va à Kalimdor 43.5, 66.5"
+  ],
+  "carte": 1414,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": ""
+ },
+ {
+  "step": 9,
+  "lignes": [
+   "Parle à Erudite Runethorn"
+  ],
+  "carte": 1444,
+  "en_chemin": [],
+  "notes": [
+   "Erudite Runethorn patrouille un peu dans Bastion de Pennelune"
+  ],
+  "pourquoi": ""
+ }
+]

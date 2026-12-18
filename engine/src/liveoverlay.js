@@ -4,6 +4,7 @@
 // tout par le relevé complet. La colonne « updated » n'est pas touchée : le relevé suivant de l'addon passe toujours.
 import { dbs, questInfo, resolveChar } from "./knowledge.js";
 import { invalidateHoldings } from "./inventory.js";
+import { logDone } from "./sessionlog.js";
 
 const jparse = (s) => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
 
@@ -46,6 +47,7 @@ export function liveOverlay(p = {}) {
     d.ts.bags = now; d.ts.liveBags = now;
   }
 
+  const journal = { taken: [], turned: [], removed: [] }; // pour le journal de session (onglet Guide)
   if (Array.isArray(p.quests)) {
     const list = Array.isArray(d.quests) ? d.quests.map((q) => ({ ...q })) : [];
     const byId = new Map(list.map((q) => [Number(q.id), q]));
@@ -69,11 +71,13 @@ export function liveOverlay(p = {}) {
           objectives: obj.map(([have, need]) => ({ have, need, done: need > 0 ? have >= need : !!q.done, text: `${have}/${need}` })) };
         list.push(nq);
         byId.set(nq.id, nq);
+        journal.taken.push(nq.id);
       }
     }
     let kept = list;
     if (p.questsAll) { const ids = new Set(p.quests.map((q) => Number(q.id))); kept = list.filter((q) => ids.has(Number(q.id))); }
     else if (Array.isArray(p.removed) && p.removed.length) { const gone = new Set(p.removed.map(Number)); kept = list.filter((q) => !gone.has(Number(q.id))); }
+    for (const q of list) if (!kept.includes(q)) journal.removed.push(Number(q.id));
     if (JSON.stringify(kept) !== before) { d.quests = kept; changed = true; }
     d.ts.quests = now; d.ts.liveQuests = now;
   }
@@ -103,9 +107,13 @@ export function liveOverlay(p = {}) {
   if (Array.isArray(p.turned) && p.turned.length) {
     const done = new Set((d.completedQuests || []).map(Number));
     const add = p.turned.map(Number).filter((id) => id > 0 && !done.has(id));
-    if (add.length) { d.completedQuests = [...(d.completedQuests || []), ...add]; changed = true; }
+    if (add.length) { d.completedQuests = [...(d.completedQuests || []), ...add]; changed = true; journal.turned.push(...add); }
     if (Array.isArray(d.quests)) { const t = new Set(p.turned.map(Number)); const kept = d.quests.filter((q) => !t.has(Number(q.id))); if (kept.length !== d.quests.length) { d.quests = kept; changed = true; } }
     d.ts.liveTurned = now;
+  }
+  if (journal.taken.length || journal.turned.length || journal.removed.length) {
+    const t = new Set(journal.turned); // rendue : pas aussi « retirée »
+    logDone({ key, taken: journal.taken, turned: journal.turned, removed: journal.removed.filter((x) => !t.has(x)) });
   }
   if (!changed) return { ok: true, changed: false };
   P.prepare("UPDATE character SET data = ? WHERE key = ?").run(JSON.stringify(d), key);

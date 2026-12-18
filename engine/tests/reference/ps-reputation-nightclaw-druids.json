@@ -1,0 +1,176 @@
+[
+ {
+  "step": 1,
+  "lignes": [
+   "Bateau volant vers Île de Zéphras"
+  ],
+  "carte": 1412,
+  "en_chemin": [],
+  "notes": [
+   "Bateau volant depuis Thunder Bluff",
+   "Île de Zéphras est l'île de départ de Skyborne, ouverte à tous. Un bateau volant part des falaises au sud de Plateau de Guette-ciel, au nord de Thunder Bluff, e",
+   "Bateau volant vers Île de Zéphras"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 3,
+  "lignes": [
+   "Prends « Les larmes de la Dame » auprès de Elegael Piquepatte",
+   "Prends « Des plumes pour le bandage » auprès de Elegael Piquepatte",
+   "Prends « Indignes même dans la mort » auprès de Elegael Piquepatte"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [
+   "Elegael Piquepatte",
+   "Dirige-toi vers le nord, dans la Forêt de Trombenoire. Elegael Piquepatte tient le camp des druides dans son nord-est."
+  ],
+  "pourquoi": "Quête de niveau 12. Quête de niveau 11."
+ },
+ {
+  "step": 5,
+  "lignes": [
+   "Récupère : Héritage ensanglanté (« Indignes même dans la mort ») 0/1",
+   "Récupère : Plume de criailleuse en parfait état (« Des plumes pour le bandage ») 0/1",
+   "Récupère : Mousse des larmes de la Dame 0/1"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [
+   "Forêt de Trombenoire",
+   "Fantassin al'aketh et le camp des Stormchasers juste au nord d'Elegael Piquepatte lâchent le Héritage ensanglanté (et des oreilles, environ une fois sur quatre)"
+  ],
+  "pourquoi": "Objectif de « Indignes même dans la mort ». Objectif de « Des plumes pour le bandage ». Objectif de « Les larmes de la Dame »."
+ },
+ {
+  "step": 6,
+  "lignes": [
+   "Rends « Les larmes de la Dame » à Elegael Piquepatte",
+   "Rends « Des plumes pour le bandage » à Elegael Piquepatte",
+   "Rends « Indignes même dans la mort » à Elegael Piquepatte",
+   "Prends « Ces liens qui nous entravent » auprès de Elegael Piquepatte",
+   "Prends « La douleur de la trahison » auprès de Elegael Piquepatte"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [
+   "Prochaines tâches d'Elegael Piquepatte"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 11. Quête de niveau 12."
+ },
+ {
+  "step": 7,
+  "lignes": [
+   "Tue : Jorel Chantelevent (« La douleur de la trahison ») 0/1",
+   "Parle à Jorel Chantelevent (« La douleur de la trahison »)",
+   "Récupère : Tête coupée du commandant Haalien (« Ces liens qui nous entravent ») 0/1",
+   "Prends « Missive déchirée » : clic droit sur « Missive déchirée » dans ton sac"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [
+   "La Nightfang Den et Commandant Haalien",
+   "La Nightfang Den est la grotte au nord, de l'autre côté de la clairière depuis Elegael Piquepatte. Soigne les sept druides blessés à l'intérieur (Naaléos Murmef"
+  ],
+  "pourquoi": "Objectif de « La douleur de la trahison ». Objectif de « Ces liens qui nous entravent ». Quête de niveau 12, qui ouvre « Le sort des druides »."
+ },
+ {
+  "step": 7,
+  "lignes": [
+   "Parle à Jorel Chantelevent (« La douleur de la trahison »)"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [
+   "La Nightfang Den et Commandant Haalien",
+   "La Nightfang Den est la grotte au nord, de l'autre côté de la clairière depuis Elegael Piquepatte. Soigne les sept druides blessés à l'intérieur (Naaléos Murmef"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 8,
+  "lignes": [
+   "Rends « Ces liens qui nous entravent » à Elegael Piquepatte",
+   "Rends « La douleur de la trahison » à Elegael Piquepatte",
+   "Finis d'abord : Apportez la missive déchirée à Elegael Piquepatte dans la forêt de Trombenoire. 0/1",
+   "Prends « Le sort des druides » auprès de Elegael Piquepatte"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [
+   "Elegael Piquepatte, le sort de la tanière"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Tu ne peux pas rendre « Missive déchirée » tant qu'elle n'est pas terminée. Quête de niveau 12."
+ },
+ {
+  "step": 11,
+  "lignes": [
+   "Finis d'abord : Apportez la missive à Lotheluum, à Valanaar, et informez-le de la situation. (« Le sort des druides ») 0/1"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Retour à Valanaar",
+   "Lotheluum Brise-Stellaire attend à Valanaar. Rends-la en chemin vers un bateau volant ou vers la Plaines Aérelles."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Le sort des druides » tant qu'elle n'est pas terminée."
+ },
+ {
+  "step": 12,
+  "lignes": [
+   "Atteins « Honoré » avec Druides et druidesses de la Noctegriffe",
+   "Récupère 5 × Oreille de sectateur al’aketh 0/5",
+   "Rends « Plus d’oreilles d’Al’Aketh » à Vayn Mirelune",
+   "Vends tes objets gris à Vayn Mirelune"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [
+   "D'Amical à Honoré",
+   "L'intrigue et la première quête de Vayn Mirelune te laissent à Amical avec 2100 de réputation en plus. Honoré demande 3900 de plus : 20 rendus de cinq oreilles "
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Pour payer tes sorts au maître de classe."
+ },
+ {
+  "step": 13,
+  "lignes": [
+   "Atteins « Révéré » avec Druides et druidesses de la Noctegriffe Honoré/Révéré",
+   "Vends tes objets gris à Vayn Mirelune"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [
+   "Honoré à Révéré",
+   "Honoré débloque les patrons de torse et de jambes (compétence 60, 12 pa 50 pc) : Skyforged chainmail and legguards, Gustwoven harness and trousers, Windraveled "
+  ],
+  "pourquoi": "Pour payer tes sorts au maître de classe."
+ },
+ {
+  "step": 14,
+  "lignes": [
+   "Atteins « Exalté » avec Druides et druidesses de la Noctegriffe Révéré/Exalté",
+   "Achète à Vayn Mirelune 1 × Écureuil trombenoire (… chez le marchand) 0/1"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [
+   "Révéré à Exalté",
+   "Révéré débloque le Écureuil trombenoire, une mascotte de compagnie, pour 50 pa. Exalté demande 21000 de plus : 105 rendus (525 oreilles, environ 1400 kills) à 2"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 15,
+  "lignes": [
+   "Achète à Vayn Mirelune 1 × Nightclaw Mantle 0/1"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [
+   "Le Nightclaw Mantle",
+   "Exalté débloque le Nightclaw Mantle, des épaulières en tissu vertes pour le niveau 15, pour 8 pa 16 pc."
+  ],
+  "pourquoi": ""
+ }
+]

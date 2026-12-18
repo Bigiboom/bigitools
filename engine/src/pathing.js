@@ -247,6 +247,115 @@ function rdp(pts, eps) {
   if (best <= eps) return [pts[0], pts[pts.length - 1]];
   return [...rdp(pts.slice(0, idx + 1), eps).slice(0, -1), ...rdp(pts.slice(idx), eps)];
 }
+// ---------------------------------------------------------------- longs trajets (plusieurs zones)
+// walkPath s'arrête à 16 blocs (au-delà, l'itinéraire estimait la monture à vol d'oiseau, à travers les montagnes : « 5 min du
+// Sommet d'Éternité à Reflet-de-Lune », alors qu'on n'y entre que par le tunnel des Grumegueules). Ici : les cartes de marche de
+// Polestar seules (pas de terrain à télécharger), en cases de 8 m (64 par bloc : une case est praticable si une de ses 4 cases fines
+// l'est ; assez fin pour ne pas sauter par-dessus une crête, assez pour garder les tunnels), sur la région du trajet seulement.
+// Recherche du plus court chemin depuis un point jusqu'aux points demandés (elle s'arrête quand ils sont tous atteints).
+const RN = 64, RYD = 533.33333 / RN; // cases par bloc, yards par case
+const STEEP = 200; // coût d’une case trop raide (normale : 1) : presque interdite, franchie seulement sans autre voie (tunnel)
+const NAV_TILES = new Map(); // continent -> blocs qui ont une carte de marche
+function navTiles(cont) {
+  if (!NAV_TILES.has(cont)) {
+    navMask(cont, 0, 0); // construit les masques depuis Polestar au premier appel, s'il le faut
+    let files = [];
+    try { files = fs.readdirSync(OUT).filter((f) => f.startsWith(`nav-${cont}-`)); } catch { /* pas de dossier */ }
+    NAV_TILES.set(cont, new Set(files.map((f) => f.slice(`nav-${cont}-`.length, -4))));
+  }
+  return NAV_TILES.get(cont);
+}
+// pentes infranchissables (engine/data/slope-<continent>.bin, outil tools/slope-build.mjs) : 1 bit par case de 8 m
+const SLOPES = new Map();
+function slopeBits(cont) {
+  if (!SLOPES.has(cont)) {
+    let v = null;
+    try { const b = fs.readFileSync(new URL(`../data/slope-${cont}.bin`, import.meta.url)); if (b.toString("ascii", 0, 4) === "SLP1") v = { W: b.readUInt16LE(4), bits: b.subarray(8) }; } catch { /* pas livré : relief ignoré */ }
+    SLOPES.set(cont, v);
+  }
+  return SLOPES.get(cont);
+}
+export const hasSlopes = (cont) => !!slopeBits(cont);
+const REGIONS = new Map();
+function navRegion(cont, tx0, ty0, tx1, ty1) {
+  const key = `${cont}:${tx0}:${ty0}:${tx1}:${ty1}`;
+  if (REGIONS.has(key)) return REGIONS.get(key);
+  const have = navTiles(cont), W = (tx1 - tx0 + 1) * RN, H = (ty1 - ty0 + 1) * RN, cost = new Float32Array(W * H).fill(Infinity), k = N / RN, SL = slopeBits(cont);
+  for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) {
+    if (!have.has(`${tx}_${ty}`)) continue; // pas de carte de marche : infranchissable (mer, hors du monde)
+    const m = navMask(cont, tx, ty);
+    if (!m) continue;
+    for (let cy = 0; cy < RN; cy++) for (let cx = 0; cx < RN; cx++) {
+      let land = false, floor = false, water = false;
+      for (let y = cy * k; y < (cy + 1) * k; y++) for (let x = cx * k; x < (cx + 1) * k; x++) { const v = m[y * N + x]; if (v === 1) land = true; else if (v === 3) floor = true; else if (v === 2) water = true; }
+      // trop raide pour la monture (relief du terrain) : très cher plutôt qu'interdit. Le trajet contourne la montagne dès qu'un chemin
+      // existe ; il ne passe « dessous » que s'il n'y a pas d'autre voie : c'est un tunnel (la surface au-dessus est raide, pas le sol
+      // du tunnel ; ex. le tunnel ouest de la Gorge du Sombre murmure vers le Mont Hyjal).
+      const steep = SL && (SL.bits[((ty * RN + cy) * SL.W + tx * RN + cx) >> 3] >> (((ty * RN + cy) * SL.W + tx * RN + cx) & 7)) & 1;
+      cost[((ty - ty0) * RN + cy) * W + (tx - tx0) * RN + cx] = floor ? 1.2 : land ? (steep ? STEEP : 1) : water ? SWIM : Infinity;
+    }
+  }
+  const G = { W, H, cost, tx0, ty0 };
+  if (REGIONS.size > 6) REGIONS.clear();
+  REGIONS.set(key, G);
+  return G;
+}
+// distances par les chemins depuis `from` ([bx, by]) jusqu'à chacun des `points` : [{ yards, pts }] (yards Infinity si injoignable ;
+// null si le continent n'a pas de cartes de marche ou si la région est trop grande). pts : le tracé simplifié, de `from` vers le point.
+export function groundDists(cont, from, points) {
+  const have = navTiles(cont);
+  if (have.size < 20) return null;
+  const all = [from, ...points];
+  const tx0 = Math.max(0, Math.floor(Math.min(...all.map((p) => p[0]))) - 2), ty0 = Math.max(0, Math.floor(Math.min(...all.map((p) => p[1]))) - 2);
+  const tx1 = Math.min(63, Math.floor(Math.max(...all.map((p) => p[0]))) + 2), ty1 = Math.min(63, Math.floor(Math.max(...all.map((p) => p[1]))) + 2);
+  if ((tx1 - tx0 + 1) * (ty1 - ty0 + 1) > 576) return null; // plus de 24 × 24 blocs : trop loin pour la monture (vol, bateau…)
+  const G = navRegion(cont, tx0, ty0, tx1, ty1);
+  const { W, H, cost } = G, size = W * H;
+  const cellOf = (p) => { const x = Math.floor((p[0] - G.tx0) * RN), y = Math.floor((p[1] - G.ty0) * RN); return x < 0 || y < 0 || x >= W || y >= H ? -1 : y * W + x; };
+  const open = (c) => { // case praticable la plus proche (point posé sur un rocher, dans un bâtiment)
+    if (c < 0) return -1;
+    if (cost[c] < Infinity) return c;
+    const x0 = c % W, y0 = (c - x0) / W;
+    for (let r = 1; r <= 12; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+      const x = x0 + dx, y = y0 + dy;
+      if (x >= 0 && y >= 0 && x < W && y < H && cost[y * W + x] < Infinity) return y * W + x;
+    }
+    return -1;
+  };
+  const s = open(cellOf(from));
+  const goals = points.map((p) => open(cellOf(p)));
+  if (s < 0) return points.map(() => ({ yards: Infinity, pts: null }));
+  const dist = new Float32Array(size).fill(Infinity), prev = new Int32Array(size).fill(-1), heap = new Heap();
+  const want = new Set(goals.filter((g) => g >= 0));
+  dist[s] = 0; heap.push(0, s);
+  const D = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, Math.SQRT2], [1, -1, Math.SQRT2], [-1, 1, Math.SQRT2], [-1, -1, Math.SQRT2]];
+  while (heap.size && want.size) {
+    const cur = heap.pop(), dc = dist[cur];
+    if (want.has(cur)) want.delete(cur);
+    const cx = cur % W, cy = (cur - cx) / W;
+    for (const [dx, dy, len] of D) {
+      const nx = cx + dx, ny = cy + dy;
+      if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+      const n = ny * W + nx, c = cost[n];
+      if (c === Infinity || (dx && dy && (cost[cy * W + nx] === Infinity || cost[ny * W + cx] === Infinity))) continue;
+      const nd = dc + len * (c + cost[cur]) / 2;
+      if (nd < dist[n] - 1e-4) { dist[n] = nd; prev[n] = cur; heap.push(nd, n); }
+    }
+  }
+  const toBlock = (x, y) => [G.tx0 + (x + 0.5) / RN, G.ty0 + (y + 0.5) / RN];
+  return goals.map((g) => {
+    if (g < 0 || dist[g] === Infinity) return { yards: Infinity, pts: null };
+    const raw = [];
+    for (let c = g; c !== -1; c = prev[c]) raw.push([c % W, Math.floor(c / W)]);
+    raw.reverse();
+    // longueur réelle du trajet (pas son coût : une case raide ou à la nage coûte plus cher sans être plus longue)
+    let len = 0;
+    for (let i = 1; i < raw.length; i++) len += Math.hypot(raw[i][0] - raw[i - 1][0], raw[i][1] - raw[i - 1][1]);
+    return { yards: len * RYD, pts: rdp(raw, 3).map(([x, y]) => toBlock(x, y)) };
+  });
+}
+
 // point du monde du jeu (X vers le nord, Y vers l'ouest, en mètres) -> blocs du continent
 export const worldToBlock = (X, Y) => [32 - Y / 533.33333, 32 - X / 533.33333];
 // diagnostic (outils) : hauteurs et trous d'un bloc

@@ -27,3 +27,7 @@ docs/NUIT-*.md
 app/dist-installer/
 engine/data/guides/fr-work.json
 app/dist-next/
+
+# contrôles des guides : résultats régénérés à chaque lancement (rapport : docs/CONTROLE-GUIDES.md)
+engine/tests/out/
+app/dist-test/

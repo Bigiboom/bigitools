@@ -1,0 +1,124 @@
+[
+ {
+  "step": 1,
+  "lignes": [
+   "Prends « L’appel du feu » (1re partie) auprès de Bruegs Flammené"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Laissée en route (tu es déjà plus loin) : « L’appel du feu » (Dun Morogh). Tu pourras la prendre en repassant par là.",
+   "Bruegs Flammené",
+   "Suis la route vers l'est jusqu'au tunnel en direction d'Avant-poste de la porte Sud. En sortant du premier tunnel, garde la gauche en passant Montagnard Barleyb"
+  ],
+  "pourquoi": "Quête de niveau 11, qui ouvre « L’appel du feu »."
+ },
+ {
+  "step": 2,
+  "lignes": [
+   "Monte au niveau 13 10/13",
+   "Finis d'abord : Apportez la torche de la flamme dormante à Braldir Houppecendre au Loch Modan. (« L’appel du feu » (1re partie)) 0/1"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [
+   "Braldir Houppecendre",
+   "Depuis le rebord de Bruegs Flammené, tu peux redescendre prudemment la montagne vers Loch Modan, ou repasser par le tunnel. Braldir Houppecendre garde le sanctu"
+  ],
+  "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard. Tu ne peux pas rendre « L’appel du feu » (1re partie) tant qu'elle n'est pas terminée."
+ },
+ {
+  "step": 3,
+  "lignes": [
+   "Monte au niveau 14 13/14"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [
+   "Bourse de réactifs",
+   "Les Prophète Brisepierre (niveau 13-14) se tiennent parmi les troggs de Vallée des Brisepierre, au sud du loch, et dans les camps de troggs au nord-est de Thels"
+  ],
+  "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard."
+ },
+ {
+  "step": 5,
+  "lignes": [
+   "Prends « L’appel du feu » (3e partie) auprès de Braldir Houppecendre"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [
+   "Braldir Houppecendre",
+   "Remonte le sentier jusqu'à Braldir Houppecendre. Il fabrique Sapta de feu avec le goudron et la bourse : garde-le avec la torche."
+  ],
+  "pourquoi": "Quête de niveau 14, qui ouvre « L’appel du feu »."
+ },
+ {
+  "step": 6,
+  "lignes": [
+   "Rends « Le sapta de feu » à Braldir Houppecendre"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [
+   "Tu as perdu Le sapta de feu ?",
+   "Seulement si Le sapta de feu n'est plus dans tes sacs : Braldir Houppecendre t'en donne une autre."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 7,
+  "lignes": [
+   "Utilise Sapta de feu (« L’appel du feu » (3e partie)) 0/1",
+   "Récupère : Braise rougeoyante (« L’appel du feu » (3e partie)) 0/1"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [
+   "Le sanctuaire de Flamme éternelle",
+   "Continue au-delà de Braldir Houppecendre jusqu'au pic. Bois Sapta de feu à côté de la statue de pierre pour faire venir Manifestation de feu mineure (niveau 12)"
+  ],
+  "pourquoi": "Objectif de « L’appel du feu » (3e partie)."
+ },
+ {
+  "step": 8,
+  "lignes": [
+   "Rends « L’appel du feu » (3e partie) sur l'objet « Brasero de la Flamme Dormante »",
+   "Prends « L’appel du feu » (4e partie) sur l'objet « Brasero de la Flamme Dormante »"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [
+   "L'Brasero de la Flamme Dormante",
+   "L'Brasero de la Flamme Dormante se trouve au sommet du sanctuaire et prend la braise avec la torche dans tes sacs ; un second clic donne la quête suivante : Tor"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 14."
+ },
+ {
+  "step": 9,
+  "lignes": [
+   "Finis d'abord : Apportez la torche de la flamme éternelle à Bruegs Flammené en Dun Morogh. (« L’appel du feu » (4e partie)) 0/1",
+   "Va voir ton maître de classe et apprends tes nouveaux sorts (Eldrun Brise-tempête)"
+  ],
+  "carte": 1455,
+  "en_chemin": [],
+  "notes": [
+   "Bruegs Flammené",
+   "Repasse par le tunnel de South Gate et remonte le sentier jusqu'à la grotte de Bruegs Flammené. Garde Totem de feu dans tes sacs pour de bon : chaque totem de f"
+  ],
+  "pourquoi": "Tu ne peux pas rendre « L’appel du feu » (4e partie) tant qu'elle n'est pas terminée. Tes sorts du niveau."
+ },
+ {
+  "step": 9,
+  "lignes": [
+   "Va voir ton maître de classe et apprends tes nouveaux sorts (Eldrun Brise-tempête)"
+  ],
+  "carte": 1455,
+  "en_chemin": [],
+  "notes": [
+   "Bruegs Flammené",
+   "Repasse par le tunnel de South Gate et remonte le sentier jusqu'à la grotte de Bruegs Flammené. Garde Totem de feu dans tes sacs pour de bon : chaque totem de f"
+  ],
+  "pourquoi": "Tes sorts du niveau."
+ }
+]

@@ -1,10 +1,17 @@
 {
   "name": "bigitools-engine",
-  "version": "0.13.9",
+  "version": "0.13.10",
   "private": true,
   "type": "module",
   "description": "Moteur local de BigiTools : lecture des données WoW, base locale, serveur MCP",
-  "scripts": {},
+  "scripts": {
+    "test": "node --no-warnings --test \"tests/*.test.mjs\"",
+    "controle": "node --no-warnings tests/controle-guides.mjs",
+    "verifier": "npm test && npm run controle && npm run reference",
+    "mutants": "node --no-warnings tests/mutants.mjs",
+    "sessions": "node --no-warnings tests/rejouer-sessions.mjs",
+    "reference": "node --no-warnings tests/reference.mjs"
+  },
   "dependencies": {
     "@modelcontextprotocol/server": "^2.5.0",
     "zod": "^4.6.7"

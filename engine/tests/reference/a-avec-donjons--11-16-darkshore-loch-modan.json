@@ -1,0 +1,1208 @@
+[
+ {
+  "step": 4,
+  "lignes": [
+   "Prends « Un amour éternel » auprès de Cerellean Whiteclaw"
+  ],
+  "carte": 1439,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 16."
+ },
+ {
+  "step": 6,
+  "lignes": [
+   "Prends « Bigobox 827 » auprès de Wizbang Cranktoggle"
+  ],
+  "carte": 1439,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 10, qui ouvre « Bigobox 411 »."
+ },
+ {
+  "step": 7,
+  "lignes": [
+   "Lie ta pierre de foyer à Sombrivage (Shaussiy l'aubergiste)"
+  ],
+  "carte": 1439,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Ton retour rapide pour la suite."
+ },
+ {
+  "step": 10,
+  "lignes": [
+   "Prends « Terres malades » auprès de Tharnariun Treetender"
+  ],
+  "carte": 1439,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 14, qui ouvre « Nettoyage de l'infection »."
+ },
+ {
+  "step": 11,
+  "lignes": [
+   "Prends « Quelle est l'ampleur de la menace ? » (1re partie) auprès de Terenthis"
+  ],
+  "carte": 1439,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 14, qui ouvre « Quelle est l'ampleur de la menace ? »."
+ },
+ {
+  "step": 12,
+  "lignes": [
+   "Prends « ON RECHERCHE : Jai’vhanel » sur l'objet « On recherche : Fondeboue ! »"
+  ],
+  "carte": 1439,
+  "en_chemin": [],
+  "notes": [
+   "Clique sur l'Avis de recherche"
+  ],
+  "pourquoi": "Quête de niveau 13."
+ },
+ {
+  "step": 16,
+  "lignes": [
+   "Prends « Echouage » auprès de Gwennyth Bly'Leggonde"
+  ],
+  "carte": 1439,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 13, qui ouvre « Échouage »."
+ },
+ {
+  "step": 17,
+  "lignes": [
+   "Découvre le point de vol (Caylais Moonfeather)"
+  ],
+  "carte": 1439,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu pourras revenir ici en vol."
+ },
+ {
+  "step": 20,
+  "lignes": [
+   "Récupère : Patte de clampant (« Bigobox 827 ») 0/1"
+  ],
+  "carte": 1439,
+  "en_chemin": [
+   "Récupère 5 × Viande de trotteur",
+   "Tue : Jeune trotteur des forêts"
+  ],
+  "notes": [
+   "Tue Clampant des marées pygmée et Jeune clampant des récifs. Ramasse leur butin pour obtenir leur Patte de clampant",
+   "Tu devras peut-être aller dans l'eau pour les atteindre",
+   "Même si certains sont gris, fais quand même la quête car elle fait partie d'une chaîne"
+  ],
+  "pourquoi": "Objectif de « Bigobox 827 »."
+ },
+ {
+  "step": 21,
+  "lignes": [
+   "Récupère : Os de créature marine (« Echouage ») 0/1"
+  ],
+  "carte": 1439,
+  "en_chemin": [],
+  "notes": [
+   "Ouvre le Créature marine échouée. Ramasse son butin pour obtenir le Os de créature marine"
+  ],
+  "pourquoi": "Objectif de « Echouage »."
+ },
+ {
+  "step": 26,
+  "lignes": [
+   "Trouver un camp de furbolgs corrompus à Sombrivage et retourner voir Terenthis dans Auberdine. (« Quelle est l'ampleur de la menace ? » (1re partie)) 0/1"
+  ],
+  "carte": 1439,
+  "en_chemin": [
+   "Tue : Ours des chardons enragé (« Terres malades »)",
+   "Utilise Espoir de Tharnariun"
+  ],
+  "notes": [
+   "Cours vers le bord du camp Furbolg"
+  ],
+  "pourquoi": "Objectif de « Quelle est l'ampleur de la menace ? » (1re partie)."
+ },
+ {
+  "step": 30,
+  "lignes": [
+   "Rends « Bigobox 827 » sur l'objet « Bigobox 827 »",
+   "Prends « Bigobox 411 » sur l'objet « Bigobox 827 »"
+  ],
+  "carte": 1439,
+  "en_chemin": [],
+  "notes": [
+   "Clique sur le Bigobox 827 au sol"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 12, qui ouvre « Bigobox 323 »."
+ },
+ {
+  "step": 31,
+  "lignes": [
+   "Rends « Echouage » à Gwennyth Bly'Leggonde",
+   "Prends « Échouage » auprès de Gwennyth Bly'Leggonde"
+  ],
+  "carte": 1439,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 14."
+ },
+ {
+  "step": 36,
+  "lignes": [
+   "Récupère : Restes de tortue de mer (« Échouage ») 0/1"
+  ],
+  "carte": 1439,
+  "en_chemin": [
+   "Récupère : Oeil de batteur (« Bigobox 411 »)",
+   "Tue : Batteur de Sombrivage"
+  ],
+  "notes": [
+   "Ouvre la Tortue de mer squelettique. Ramasse son butin pour obtenir le Restes de tortue de mer"
+  ],
+  "pourquoi": "Objectif de « Échouage »."
+ },
+ {
+  "step": 38,
+  "lignes": [
+   "Rends « Échouage » à Gwennyth Bly'Leggonde"
+  ],
+  "carte": 1439,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 57,
+  "lignes": [
+   "Rends « Terres malades » à Tharnariun Treetender",
+   "Prends « Nettoyage de l'infection » auprès de Tharnariun Treetender"
+  ],
+  "carte": 1439,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponibles, le guide y reviendra : « La caverne aux champignons » (niveau 12), « Le cristal rouge » (niveau 12)."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 16, qui ouvre « Espoir de Tharnariun »."
+ },
+ {
+  "step": 58,
+  "lignes": [
+   "Rends « Quelle est l'ampleur de la menace ? » (1re partie) à Terenthis",
+   "Prends « Quelle est l'ampleur de la menace ? » (2e partie) auprès de Terenthis",
+   "Prends « Thundris Windweaver » auprès de Terenthis"
+  ],
+  "carte": 1439,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponibles, le guide y reviendra : « La caverne aux champignons » (niveau 12), « Le cristal rouge » (niveau 12)."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 14, qui ouvre « Un maître perdu ». Quête de niveau 15, qui ouvre « La Bondissante »."
+ },
+ {
+  "step": 67,
+  "lignes": [
+   "Finis d'abord : Parler à Thundris Windweaver, à Auberdine. 0/1",
+   "Prends « La Bondissante » auprès de Thundris Windweaver",
+   "Prends « Bashal'Aran » (1re partie) auprès de Thundris Windweaver",
+   "Prends « Les outils des Bien-nés » auprès de Thundris Windweaver"
+  ],
+  "carte": 1439,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponibles, le guide y reviendra : « La caverne aux champignons » (niveau 12), « Le cristal rouge » (niveau 12)."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Thundris Windweaver » tant qu'elle n'est pas terminée. Quête de niveau 15, qui ouvre « La corruption des Noirbois ». Quête de niveau 12, qui ouvre « Bashal'Aran ». Quête de niveau 12."
+ },
+ {
+  "step": 77,
+  "lignes": [
+   "Rends « Bigobox 411 » sur l'objet « Bigobox 411 »",
+   "Prends « Bigobox 323 » sur l'objet « Bigobox 411 »"
+  ],
+  "carte": 1439,
+  "en_chemin": [
+   "Prends « La créature marine échouée » sur l'objet « Créature marine échouée »"
+  ],
+  "notes": [
+   "Pas encore disponibles, le guide y reviendra : « La caverne aux champignons » (niveau 12), « Le cristal rouge » (niveau 12).",
+   "Clique sur le Bigobox 411 au sol"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 14, qui ouvre « Bigobox 525 »."
+ },
+ {
+  "step": 82,
+  "lignes": [
+   "Finis d'abord : Trouver la source de l’aura bleue dans les Ruines de Bashal'Aran. 0/1",
+   "Prends « Bashal'Aran » (2e partie) auprès de Asterion"
+  ],
+  "carte": 1439,
+  "en_chemin": [
+   "Récupère : Croc de traquelune (« Bigobox 323 »)",
+   "Tue : Traquelune chétif"
+  ],
+  "notes": [
+   "Pas encore disponibles, le guide y reviendra : « La caverne aux champignons » (niveau 12), « Le cristal rouge » (niveau 12).",
+   "Évite de tuer Grell sauvage et Fée vile en chemin"
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Bashal'Aran » (1re partie) tant qu'elle n'est pas terminée. Quête de niveau 12, qui ouvre « Bashal'Aran »."
+ },
+ {
+  "step": 84,
+  "lignes": [
+   "Récupère : Boucle d'oreille de grell (« Bashal'Aran » (2e partie)) 0/1"
+  ],
+  "carte": 1439,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponibles, le guide y reviendra : « La caverne aux champignons » (niveau 12), « Le cristal rouge » (niveau 12).",
+   "Tue Grell sauvage et Fée vile. Ramasse leur butin pour obtenir leur Boucle d'oreille de grell",
+   "Évite de tuer Satyre Deth'ryll pour le moment"
+  ],
+  "pourquoi": "Objectif de « Bashal'Aran » (2e partie)."
+ },
+ {
+  "step": 85,
+  "lignes": [
+   "Rends « Bashal'Aran » (2e partie) à Asterion",
+   "Prends « Bashal'Aran » (3e partie) auprès de Asterion"
+  ],
+  "carte": 1439,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponibles, le guide y reviendra : « La caverne aux champignons » (niveau 12), « Le cristal rouge » (niveau 12)."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 13, qui ouvre « Bashal'Aran »."
+ },
+ {
+  "step": 55,
+  "lignes": [
+   "Prends « La caverne aux champignons » auprès de Barithras Moonshade"
+  ],
+  "carte": 1439,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 17, qui ouvre « Onu »."
+ },
+ {
+  "step": 56,
+  "lignes": [
+   "Prends « Le cristal rouge » auprès de Sentinelle Glynda Nal'Shea"
+  ],
+  "carte": 1439,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 14, qui ouvre « Comme l'eau tombe en cascade »."
+ },
+ {
+  "step": 88,
+  "lignes": [
+   "Récupère : Ancien sceau de pierre de lune (« Bashal'Aran » (3e partie)) 0/1"
+  ],
+  "carte": 1439,
+  "en_chemin": [],
+  "notes": [
+   "Tue Satyre Deth'ryll. Ramasse son butin pour obtenir Ancien sceau de pierre de lune",
+   "Sache qu'ils n'ont pas de réapparition dynamique"
+  ],
+  "pourquoi": "Objectif de « Bashal'Aran » (3e partie)."
+ },
+ {
+  "step": 89,
+  "lignes": [
+   "Rends « Bashal'Aran » (3e partie) à Asterion",
+   "Prends « Bashal'Aran » (4e partie) auprès de Asterion"
+  ],
+  "carte": 1439,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 13."
+ },
+ {
+  "step": 96,
+  "lignes": [
+   "Voyager en direction de l’est en partant d'Auberdine et chercher un gros cristal rouge le long de la chaîne de montagne est de Sombrivage. Aller faire un rapport de ce que vous avez trouvé à la Sentinelle Glynda Nal'Shea à Auberdine. 0/1"
+  ],
+  "carte": 1439,
+  "en_chemin": [],
+  "notes": [
+   "Va jusqu'à Mystérieux Cristal rouge",
+   "Fais attention aux deux groupes de 2 Sélénien enragé à l'ouest de Mystérieux Cristal rouge, car les duos les plus proches les uns des autres sont reliés entre e"
+  ],
+  "pourquoi": "Objectif de « Le cristal rouge »."
+ },
+ {
+  "step": 100,
+  "lignes": [
+   "Rends « Le cristal rouge » à Sentinelle Glynda Nal'Shea",
+   "Prends « Comme l'eau tombe en cascade » auprès de Sentinelle Glynda Nal'Shea"
+  ],
+  "carte": 1439,
+  "en_chemin": [
+   "Utilise ta pierre de foyer"
+  ],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 14, qui ouvre « Les fragments à l'intérieur »."
+ },
+ {
+  "step": 107,
+  "lignes": [
+   "Finis d'abord : Récupère : Tube d'eau du Puits de lune (« Comme l'eau tombe en cascade ») 0/1",
+   "Prends « Les fragments à l'intérieur » sur l'objet « Mystérieux Cristal rouge »"
+  ],
+  "carte": 1439,
+  "en_chemin": [],
+  "notes": [
+   "Clique sur Mystérieux Cristal rouge",
+   "Fais attention aux deux groupes de 2 Sélénien enragé à l'ouest de Mystérieux Cristal rouge, car les duos les plus proches les uns des autres sont reliés entre e"
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Comme l'eau tombe en cascade » tant qu'elle n'est pas terminée. Quête de niveau 14."
+ },
+ {
+  "step": 111,
+  "lignes": [
+   "Finis d'abord : Aller faire un rapport de ce que vous avez trouvé à la Sentinelle Glynda Nal'Shea à Auberdine. (« Les fragments à l'intérieur ») 0/1"
+  ],
+  "carte": 1439,
+  "en_chemin": [
+   "Utilise ta pierre de foyer"
+  ],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Les fragments à l'intérieur » tant qu'elle n'est pas terminée."
+ },
+ {
+  "step": 123,
+  "lignes": [
+   "Récupère : Pendentif d'Anaya (« Un amour éternel ») 0/1"
+  ],
+  "carte": 1439,
+  "en_chemin": [
+   "Tue : Guide Noirbois (« Quelle est l'ampleur de la menace ? » (2e partie))",
+   "Tue : Guide Noirbois",
+   "Tue : Messager du Vent Noirbois (« Quelle est l'ampleur de la menace ? » (2e partie))",
+   "Tue : Messager du Vent Noirbois",
+   "Tue : Ours des chardons enragé (« Nettoyage de l'infection »)",
+   "Tue : Ours des chardons enragé",
+   "Prends « La tortue de mer échouée » sur l'objet « Tortue de mer échouée »",
+   "Prends « La chute d'Ameth'Aran » auprès de Sentinelle Tysha Moonblade"
+  ],
+  "notes": [
+   "Tue Anaya Dawnrunner. Ramasse son butin pour obtenir son Pendentif"
+  ],
+  "pourquoi": "Objectif de « Un amour éternel »."
+ },
+ {
+  "step": 124,
+  "lignes": [
+   "Récupère : Relique de bien-Né (« Les outils des Bien-nés ») 0/1"
+  ],
+  "carte": 1439,
+  "en_chemin": [],
+  "notes": [
+   "Tue Bien-née maudite, Bien-né frémissant et Bien-née gémissante. Ramasse leur butin pour obtenir leurs Reliques"
+  ],
+  "pourquoi": "Objectif de « Les outils des Bien-nés »."
+ },
+ {
+  "step": 126,
+  "lignes": [
+   "Étudier les tablettes qui parlent d'Ameth'Aran et de sa chute, puis retourner voir la Sentinelle Tysha Moonblade à Sombrivage. (« La chute d'Ameth'Aran »)"
+  ],
+  "carte": 1439,
+  "en_chemin": [],
+  "notes": [
+   "Clique sur le La Chute d'Ameth'Aran"
+  ],
+  "pourquoi": "Objectif de « La chute d'Ameth'Aran »."
+ },
+ {
+  "step": 127,
+  "lignes": [
+   "Détruire l'Ancien sceau de pierre de lune à la flamme antique qui se trouve dans Ameth'Aran, puis retourner voir Asterion à Bashal'Aran. 0/1"
+  ],
+  "carte": 1439,
+  "en_chemin": [],
+  "notes": [
+   "Clique sur le Flamme antique"
+  ],
+  "pourquoi": "Objectif de « Bashal'Aran » (4e partie)."
+ },
+ {
+  "step": 128,
+  "lignes": [
+   "Étudier les tablettes qui parlent d'Ameth'Aran et de sa chute, puis retourner voir la Sentinelle Tysha Moonblade à Sombrivage. (« La chute d'Ameth'Aran ») 0/1"
+  ],
+  "carte": 1439,
+  "en_chemin": [],
+  "notes": [
+   "Clique sur le Le Lai d'Ameth'Aran"
+  ],
+  "pourquoi": "Objectif de « La chute d'Ameth'Aran »."
+ },
+ {
+  "step": 129,
+  "lignes": [
+   "Récupère : Plume de Jai’vhanel (« ON RECHERCHE : Jai’vhanel ») 0/1"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Tue Jai'vhanel. Ramasse son butin pour obtenir Plume de Jai’vhanel"
+  ],
+  "pourquoi": "Objectif de « ON RECHERCHE : Jai’vhanel »."
+ },
+ {
+  "step": 132,
+  "lignes": [
+   "Rends « La chute d'Ameth'Aran » à Sentinelle Tysha Moonblade"
+  ],
+  "carte": 1439,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 141,
+  "lignes": [
+   "Finis d'abord : Apporter les Restes de tortue de mer à Gwennyth Bly'Leggonde à Auberdine. (« La tortue de mer échouée ») 0/1",
+   "Finis d'abord : Apporter les Os de créature marine à Gwennyth Bly'Leggonde à Auberdine. (« La créature marine échouée ») 0/1"
+  ],
+  "carte": 1439,
+  "en_chemin": [
+   "Va à Auberdine"
+  ],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « La tortue de mer échouée » tant qu'elle n'est pas terminée. Tu ne peux pas rendre « La créature marine échouée » tant qu'elle n'est pas terminée."
+ },
+ {
+  "step": 146,
+  "lignes": [
+   "Rends « ON RECHERCHE : Jai’vhanel » à Sentinelle Glynda Nal'Shea"
+  ],
+  "carte": 1439,
+  "en_chemin": [
+   "Rends « Un amour éternel » à Cerellean Whiteclaw"
+  ],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 154,
+  "lignes": [
+   "Rends « Quelle est l'ampleur de la menace ? » (2e partie) à Terenthis",
+   "Prends « Un maître perdu » (1re partie) auprès de Terenthis"
+  ],
+  "carte": 1439,
+  "en_chemin": [
+   "Rends « Nettoyage de l'infection » à Tharnariun Treetender",
+   "Prends « Espoir de Tharnariun » auprès de Tharnariun Treetender"
+  ],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 20, qui ouvre « Un maître perdu »."
+ },
+ {
+  "step": 156,
+  "lignes": [
+   "Prends « La Tour d'Althalaxx » (1re partie) auprès de Sentinelle Elissa Starbreeze"
+  ],
+  "carte": 1439,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 18, qui ouvre « La Tour d'Althalaxx »."
+ },
+ {
+  "step": 159,
+  "lignes": [
+   "Prends « Océan profond, mer immense » auprès de Gorbold Steelhand"
+  ],
+  "carte": 1439,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 17."
+ },
+ {
+  "step": 72,
+  "lignes": [
+   "Récupère : Coffret de l'Aube argentée (« Océan profond, mer immense ») 0/1"
+  ],
+  "carte": 1439,
+  "en_chemin": [],
+  "notes": [
+   "==FAIS ATTENTION À TA JAUGE DE SOUFFLE==",
+   "Nage sous l'eau jusqu'à l'extérieur de l'arrière du bateau",
+   "À l'emplacement de la flèche, appuie sur ta touche « Interagir avec la cible » pour ramasser Coffret de l'Aube argentée depuis l'extérieur du bateau",
+   "Si tu ne veux pas faire ça, nage sous l'eau jusqu'au pont inférieur du bateau, puis ramasse Coffret de l'Aube argentée à l'intérieur"
+  ],
+  "pourquoi": "Objectif de « Océan profond, mer immense »."
+ },
+ {
+  "step": 163,
+  "lignes": [
+   "Rends « Les outils des Bien-nés » à Thundris Windweaver"
+  ],
+  "carte": 1439,
+  "en_chemin": [
+   "Rends « Océan profond, mer immense » à Gorbold Steelhand"
+  ],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 166,
+  "lignes": [
+   "Va en Hurlevent"
+  ],
+  "carte": 1439,
+  "en_chemin": [],
+  "notes": [
+   "Monte ta [Premiers secours] en attendant le bateau"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 167,
+  "lignes": [
+   "Prends « L’heure de la pêche » auprès de Gilbert Gray",
+   "Rends « L’heure de la pêche » à Gilbert Gray"
+  ],
+  "carte": 1453,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 12. L'XP et la récompense de la quête."
+ },
+ {
+  "step": 168,
+  "lignes": [
+   "Prends « La faveur de Philmor » auprès de Responsable des manifestes Philmor"
+  ],
+  "carte": 1453,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 15, qui ouvre « Livraison au corps de garde »."
+ },
+ {
+  "step": 173,
+  "lignes": [
+   "Apprends Epées à deux mains chez Woo Ping"
+  ],
+  "carte": 1453,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »)."
+  ],
+  "pourquoi": "Un nouveau sort de ta classe."
+ },
+ {
+  "step": 174,
+  "lignes": [
+   "Finis d'abord : Apportez la cargaison de la Conciergerie à l’entrée de la réserve des Fromages de Trias, dans le quartier commerçant. (« La faveur de Philmor ») 0/1",
+   "Prends « Livraison au corps de garde » auprès de Elaine Trias"
+  ],
+  "carte": 1453,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »)."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « La faveur de Philmor » tant qu'elle n'est pas terminée. Quête de niveau 15."
+ },
+ {
+  "step": 175,
+  "lignes": [
+   "Utilise Cargaison de la Conciergerie",
+   "Montez la livraison destinée au corps de garde à l’étage de la boutique de Trias et déposez-la devant la porte. (« Livraison au corps de garde ») 0/1"
+  ],
+  "carte": 1453,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »).",
+   "Monte à l'ÉTAGE et utilise [Shipment] devant Gatehouse Door"
+  ],
+  "pourquoi": "Objectif de « Livraison au corps de garde »."
+ },
+ {
+  "step": 176,
+  "lignes": [
+   "Rends « Livraison au corps de garde » à Elaine Trias"
+  ],
+  "carte": 1453,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »)."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 182,
+  "lignes": [
+   "Prends « Chasse au rat dans les profondeurs » auprès de Monty"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »)."
+  ],
+  "pourquoi": "Quête de niveau 12, qui ouvre « Mon frère, Nipsy »."
+ },
+ {
+  "step": 183,
+  "lignes": [
+   "Tue : Rat des profondeurs (« Chasse au rat dans les profondeurs ») 0/1"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »).",
+   "Utilise Pipeau du dératiseur sur Rat des profondeurs dans Tram des profondeurs"
+  ],
+  "pourquoi": "Objectif de « Chasse au rat dans les profondeurs »."
+ },
+ {
+  "step": 184,
+  "lignes": [
+   "Rends « Chasse au rat dans les profondeurs » à Monty"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »)."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 186,
+  "lignes": [
+   "Prends « Trouvez Bingles » auprès de Gnoarn"
+  ],
+  "carte": 1455,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »)."
+  ],
+  "pourquoi": "Quête de niveau 15, qui ouvre « Les fournitures perdues de Bingles »."
+ },
+ {
+  "step": 187,
+  "lignes": [
+   "Découvre le point de vol (Gryth Thurden)"
+  ],
+  "carte": 1455,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »)."
+  ],
+  "pourquoi": "Tu pourras revenir ici en vol."
+ },
+ {
+  "step": 188,
+  "lignes": [
+   "Va voir ton maître de classe (Bilban Tosslespanner) et apprends tes nouveaux sorts"
+  ],
+  "carte": 1455,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »)."
+  ],
+  "pourquoi": "Tes sorts du niveau."
+ },
+ {
+  "step": 189,
+  "lignes": [
+   "Apprends Armes de jet chez Bixi Wobblebonk",
+   "Apprends Masses à deux mains chez Bixi Wobblebonk"
+  ],
+  "carte": 1455,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »).",
+   "Apprends Armes de jet et Masses à deux mains si tu ne l'as pas déjà fait"
+  ],
+  "pourquoi": "Un nouveau sort de ta classe."
+ },
+ {
+  "step": 190,
+  "lignes": [
+   "Récupère 1 × Couteau de lancer perçant 0/1"
+  ],
+  "carte": 1455,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »).",
+   "Achète le Couteau de lancer perçant auprès d'elle"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 192,
+  "lignes": [
+   "Lie ta pierre de foyer à Forgefer (Firebrew l'aubergiste)"
+  ],
+  "carte": 1455,
+  "en_chemin": [
+   "Utilise Couteau de lancer perçant"
+  ],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »)."
+  ],
+  "pourquoi": "Ton retour rapide pour la suite."
+ },
+ {
+  "step": 194,
+  "lignes": [
+   "Va à Dun Morogh 62.1, 47.3"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »)."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 196,
+  "lignes": [
+   "Prends « Protection du troupeau » auprès de Rudra Amberstill"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »)."
+  ],
+  "pourquoi": "Quête de niveau 12."
+ },
+ {
+  "step": 197,
+  "lignes": [
+   "Récupère : Croc de Vagash (« Protection du troupeau ») 0/1"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »).",
+   "Kite Vagash jusqu'au Montagnard de Dun Morogh",
+   "Assure-toi de lui infliger au moins 50 % de dégâts"
+  ],
+  "pourquoi": "Objectif de « Protection du troupeau »."
+ },
+ {
+  "step": 198,
+  "lignes": [
+   "Rends « Protection du troupeau » à Rudra Amberstill"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »)."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 204,
+  "lignes": [
+   "Utilise Carte sombrefer",
+   "Récupère 1 × Carte sombrefer 0/1",
+   "Prends « La carte souterraine » : clic droit sur « Carte sombrefer » dans ton sac"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »).",
+   "Tue Espion Sombrefer. Ramasse son butin pour obtenir Carte sombrefer"
+  ],
+  "pourquoi": "Quête de niveau 15, qui ouvre « Incursion dans le Vieux Forgefer »."
+ },
+ {
+  "step": 205,
+  "lignes": [
+   "Finis d'abord : Remettez la carte sombrefer au terre-voyant Farsen, à Dun Morogh. (« La carte souterraine ») 0/1",
+   "Prends « Incursion dans le Vieux Forgefer » auprès de Terre-voyant Farsen"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »)."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « La carte souterraine » tant qu'elle n'est pas terminée. Quête de niveau 16."
+ },
+ {
+  "step": 207,
+  "lignes": [
+   "Va à Vallée des rois"
+  ],
+  "carte": 1432,
+  "en_chemin": [
+   "Rends « Étouffer le mal dans l’œuf » à Terre-voyant Farsen"
+  ],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »)."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 208,
+  "lignes": [
+   "Prends « À la défense des terres du roi » auprès de Montagnard Cobbleflint"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »)."
+  ],
+  "pourquoi": "Quête de niveau 12, qui ouvre « À la défense des terres du roi »."
+ },
+ {
+  "step": 210,
+  "lignes": [
+   "Prends « La menace trogg » auprès de Capitaine Rugelfuss"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »)."
+  ],
+  "pourquoi": "Quête de niveau 12."
+ },
+ {
+  "step": 211,
+  "lignes": [
+   "Tue : Trogg Brisepierre (« À la défense des terres du roi ») 0/1",
+   "Tue : Eclaireur Brisepierre (« À la défense des terres du roi »)",
+   "Récupère : Dent de pierre de trogg (« La menace trogg ») 0/1"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »).",
+   "Tue Trogg Brisepierre et Eclaireur Brisepierre. Ramasse leur butin pour obtenir leurs Trogg Stone Teeth",
+   "Attention, Eclaireur Brisepierre lance [Tir] (incantation à distance : inflige 14-20 dégâts).",
+   "C'est une zone à hyperspawn. Tu n'auras pas besoin de bouger d'ici."
+  ],
+  "pourquoi": "Objectif de « À la défense des terres du roi ». Objectif de « La menace trogg »."
+ },
+ {
+  "step": 216,
+  "lignes": [
+   "Prends « Chasse au rat » auprès de Montagnard Kadrell",
+   "Prends « La mission du Montagnard Foudrepique » auprès de Montagnard Kadrell"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »).",
+   "Montagnard Kadrell patrouille sur la route à travers Thelsamar."
+  ],
+  "pourquoi": "Quête de niveau 11. Quête de niveau 15, qui ouvre « La mission de Foudrepique »."
+ },
+ {
+  "step": 217,
+  "lignes": [
+   "Découvre le point de vol (Thorgrum Borrelson)"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »)."
+  ],
+  "pourquoi": "Tu pourras revenir ici en vol."
+ },
+ {
+  "step": 220,
+  "lignes": [
+   "Rends « La menace trogg » à Capitaine Rugelfuss"
+  ],
+  "carte": 1432,
+  "en_chemin": [
+   "Récupère 3 × Tripes de sanglier",
+   "Tue : Sanglier des montagnes",
+   "Récupère 3 × Viande d'ours",
+   "Tue : Ancien ours noir",
+   "Récupère 3 × Ichor d'araignée",
+   "Tue : Rôdeuse des forêts"
+  ],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »)."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 221,
+  "lignes": [
+   "Rends « À la défense des terres du roi » à Montagnard Cobbleflint"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »)."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 225,
+  "lignes": [
+   "Finis d'abord : Parler au Montagnard Foudrepique. (« La mission du Montagnard Foudrepique ») 0/1",
+   "Prends « Bas les pattes ! » auprès de Montagnard Foudrepique"
+  ],
+  "carte": 1432,
+  "en_chemin": [
+   "Va à Poste d'Algaz"
+  ],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »)."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « La mission du Montagnard Foudrepique » tant qu'elle n'est pas terminée. Quête de niveau 15."
+ },
+ {
+  "step": 228,
+  "lignes": [
+   "Récupère : Equipement de mineur (« Bas les pattes ! ») 0/1"
+  ],
+  "carte": 1432,
+  "en_chemin": [
+   "Récupère : Oreille de Rat des tunnels (« Chasse au rat »)",
+   "Tue : Eclaireur Rat des tunnels",
+   "Tue : Vermine Rat des tunnels",
+   "Tue : Fourrageur Rat des tunnels",
+   "Tue : Géomancien Rat des tunnels",
+   "Tue : Terrassier Rat des tunnels",
+   "Tue : Géomètre Rat des tunnels"
+  ],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »).",
+   "Ouvre le Caisses de la Ligue des mineurs dans la mine. Ramasse le butin pour obtenir le Equipement de mineur"
+  ],
+  "pourquoi": "Objectif de « Bas les pattes ! »."
+ },
+ {
+  "step": 230,
+  "lignes": [
+   "Récupère 1 × Lourde masse à pointes 0/1",
+   "Récupère 1 × Maillet en bois de fer 0/1"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »).",
+   "Achète Lourde masse à pointes OU Maillet en bois de fer auprès de lui (s'ils sont disponibles).",
+   "Si tu n'as pas les moyens, tue des rats des tunnels à proximité pour gagner de l'argent jusqu'à en avoir assez.",
+   "Fais-le vite, un autre joueur pourrait l'acheter avant toi."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 238,
+  "lignes": [
+   "Finis d'abord : Aller à la Mine du Ru d'argent pour prendre 4 lots d'Equipement de mineur. (« Bas les pattes ! ») 0/1",
+   "Prends « La mission de Foudrepique » auprès de Montagnard Foudrepique"
+  ],
+  "carte": 1432,
+  "en_chemin": [
+   "Utilise Lourde masse à pointes",
+   "Utilise Maillet en bois de fer"
+  ],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »)."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Bas les pattes ! » tant qu'elle n'est pas terminée. Quête de niveau 14."
+ },
+ {
+  "step": 242,
+  "lignes": [
+   "Prends « Les boudins de Thelsamar » auprès de Vidra Hearthstove",
+   "Rends « Les boudins de Thelsamar » à Vidra Hearthstove"
+  ],
+  "carte": 1432,
+  "en_chemin": [
+   "Rends « Chasse au rat » à Montagnard Kadrell"
+  ],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »)."
+  ],
+  "pourquoi": "Quête de niveau 11. L'XP et la récompense de la quête."
+ },
+ {
+  "step": 243,
+  "lignes": [
+   "Prends « Les fouilles d'Ironband » auprès de Jern Hornhelm"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »)."
+  ],
+  "pourquoi": "Quête de niveau 18, qui ouvre « Réunir les idoles »."
+ },
+ {
+  "step": 245,
+  "lignes": [
+   "Prends « L’argent des vagues » sur l'objet « Boîte de pêche abandonnée »"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »).",
+   "Clique sur Boîte de pêche abandonnée au fond du lac.",
+   "NOTE : Ça peut apparaître à plusieurs endroits. Nage jusqu'à voir le point d'exclamation sur ta mini-carte.",
+   "Attention aux Jeune Battrodon de haut niveau."
+  ],
+  "pourquoi": "Quête de niveau 20."
+ },
+ {
+  "step": 246,
+  "lignes": [
+   "Finis d'abord : Parler à l'Explorateur Fellhew. (« Les fouilles d'Ironband ») 0/1"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »)."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Les fouilles d'Ironband » tant qu'elle n'est pas terminée."
+ },
+ {
+  "step": 247,
+  "lignes": [
+   "Prends « Compte rendu d'avancement des fouilles » auprès de Prospecteur Ironband"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »)."
+  ],
+  "pourquoi": "Quête de niveau 15, qui ouvre « Rapport à Forgefer »."
+ },
+ {
+  "step": 248,
+  "lignes": [
+   "Prends « La fanfaronnade d'un chasseur » auprès de Daryl le Jeune"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »)."
+  ],
+  "pourquoi": "Quête de niveau 16, qui ouvre « Le défi d'un chasseur »."
+ },
+ {
+  "step": 250,
+  "lignes": [
+   "Tue : Busard des montagnes (« La fanfaronnade d'un chasseur ») 0/1"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »).",
+   "Tue Busard des montagnes.",
+   "Tu dois terminer cette quête et revenir voir Daryl le Jeune dans les 15 minutes. Si tu échoues, abandonne la quête et reprends-la."
+  ],
+  "pourquoi": "Objectif de « La fanfaronnade d'un chasseur »."
+ },
+ {
+  "step": 252,
+  "lignes": [
+   "Rends « La fanfaronnade d'un chasseur » à Daryl le Jeune"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »)."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 253,
+  "lignes": [
+   "Prends « Chasse aux crocilisques » auprès de Marek Ironheart",
+   "Prends « Remuer le couteau dans la plaie » auprès de Marek Ironheart"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »)."
+  ],
+  "pourquoi": "Quête de niveau 15. Quête de niveau 16."
+ },
+ {
+  "step": 255,
+  "lignes": [
+   "Récupère : Couteau de chasse-croc de Marek (« Remuer le couteau dans la plaie ») 0/1"
+  ],
+  "carte": 1432,
+  "en_chemin": [
+   "Récupère : Viande de crocilisque (« Chasse aux crocilisques »)",
+   "Récupère : Peau de crocilisque (« Chasse aux crocilisques »)",
+   "Tue : Crocilisque du loch"
+  ],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »).",
+   "Tue Daguecroc, il patrouille peut-être le long de la rive. Ramasse son butin pour Couteau de chasse-croc de Marek"
+  ],
+  "pourquoi": "Objectif de « Remuer le couteau dans la plaie »."
+ },
+ {
+  "step": 256,
+  "lignes": [
+   "Finis d'abord : Trouver Bingles Blastenheimer, au Loch Modan. (« Trouvez Bingles ») 0/1"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »)."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Trouvez Bingles » tant qu'elle n'est pas terminée."
+ },
+ {
+  "step": 259,
+  "lignes": [
+   "Rends « Chasse aux crocilisques » à Marek Ironheart",
+   "Rends « Remuer le couteau dans la plaie » à Marek Ironheart"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »)."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 265,
+  "lignes": [
+   "Raccourci : laisse-toi mourir et ressuscite à l'esprit gardien"
+  ],
+  "carte": null,
+  "en_chemin": [
+   "Prends « Le défi d'un chasseur » auprès de Daryl le Jeune",
+   "Monte jusqu'à 2360 XP du niveau 16"
+  ],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »).",
+   "Saute du pavillon et meurs sous les coups des monstres en bas"
+  ],
+  "pourquoi": "Plus rapide que de marcher jusque-là (pas de perte d'objet, juste un peu de durabilité)."
+ },
+ {
+  "step": 266,
+  "lignes": [
+   "Finis d'abord : Apporter le Compte rendu d'avancement d'Ironband à Jern Hornhelm à Thelsamar. (« Compte rendu d'avancement des fouilles ») 0/1",
+   "Prends « Rapport à Forgefer » auprès de Jern Hornhelm"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »)."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Compte rendu d'avancement des fouilles » tant qu'elle n'est pas terminée. Quête de niveau 15, qui ouvre « De l'explosif pour Ironband »."
+ },
+ {
+  "step": 267,
+  "lignes": [
+   "Finis d'abord : Rapportez la barrette en argent au monogramme à sa propriétaire. (« L’argent des vagues ») 0/1"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (fais d'abord « Vers de nouveaux horizons »)."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « L’argent des vagues » tant qu'elle n'est pas terminée."
+ }
+]

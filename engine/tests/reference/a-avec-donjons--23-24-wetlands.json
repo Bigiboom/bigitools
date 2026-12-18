@@ -1,0 +1,243 @@
+[
+ {
+  "step": 1,
+  "lignes": [
+   "Prends « Les peaux de jeune crocilisque » auprès de James Halloran"
+  ],
+  "carte": 1437,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 22, qui ouvre « Les devoirs de l'apprenti »."
+ },
+ {
+  "step": 3,
+  "lignes": [
+   "Prends « Griffes des profondeurs » auprès de Karl Boran"
+  ],
+  "carte": 1437,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 22, qui ouvre « Récupération de marchandises »."
+ },
+ {
+  "step": 12,
+  "lignes": [
+   "Prends « La IIIe flotte » auprès de Premier officier Fitzsimmons",
+   "Prends « Le Gouverneur vert » auprès de Premier officier Fitzsimmons"
+  ],
+  "carte": 1437,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 27, qui ouvre « L'équipage maudit ». Quête de niveau 21, qui ouvre « Piétinements de pattes »."
+ },
+ {
+  "step": 14,
+  "lignes": [
+   "Récupère : Cruche d’hydromiel nain (« La IIIe flotte ») 0/1"
+  ],
+  "carte": 1437,
+  "en_chemin": [
+   "Lie ta pierre de foyer à Les Paluns (Helbrek l'aubergiste)"
+  ],
+  "notes": [
+   "Achète un Cruche d’hydromiel nain"
+  ],
+  "pourquoi": "Objectif de « La IIIe flotte »."
+ },
+ {
+  "step": 16,
+  "lignes": [
+   "Rends « Les absences du Prospecteur » (4e partie) à Archéologue Flagongut",
+   "Prends « Les absences du Prospecteur » (5e partie) auprès de Archéologue Flagongut"
+  ],
+  "carte": 1437,
+  "en_chemin": [
+   "Lie ta pierre de foyer à Les Paluns (Helbrek l'aubergiste)"
+  ],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 24."
+ },
+ {
+  "step": 19,
+  "lignes": [
+   "Rends « La IIIe flotte » à Premier officier Fitzsimmons"
+  ],
+  "carte": 1437,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 21,
+  "lignes": [
+   "Prends « Dangers alchimiques » auprès de Caitlin Grassman"
+  ],
+  "carte": 1437,
+  "en_chemin": [
+   "Rends « À la recherche de Caitlin » à Caitlin Grassman"
+  ],
+  "notes": [],
+  "pourquoi": "Quête de niveau 22."
+ },
+ {
+  "step": 23,
+  "lignes": [
+   "Prends « En creusant dans la vase » auprès de Sidonie"
+  ],
+  "carte": 1437,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 24."
+ },
+ {
+  "step": 33,
+  "lignes": [
+   "Tue : Murloc Branchie-bleue (« Griffes des profondeurs ») 0/1",
+   "Récupère : Tête d'Enfourneur (« Griffes des profondeurs ») 0/1"
+  ],
+  "carte": 1437,
+  "en_chemin": [
+   "Récupère : Peau de jeune crocilisque (« Les peaux de jeune crocilisque »)",
+   "Tue : Jeune crocilisque des Paluns"
+  ],
+  "notes": [
+   "Tue Murloc Branchie-bleue",
+   "Tue Enfourneur. Ramasse sa tête",
+   "Enfourneur patrouille légèrement dans the Marshlands"
+  ],
+  "pourquoi": "Objectif de « Griffes des profondeurs »."
+ },
+ {
+  "step": 51,
+  "lignes": [
+   "Prends « Travail d’aiguille tranchegueule » auprès de Howin Genteplume",
+   "Prends « Période de disette » auprès de Howin Genteplume"
+  ],
+  "carte": 1437,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 29."
+ },
+ {
+  "step": 53,
+  "lignes": [
+   "Finis d'abord : Trouver le Gouverneur vert. 0/1",
+   "Prends « Piétinements de pattes » auprès de Rethiel le Gouverneur vert"
+  ],
+  "carte": 1437,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Le Gouverneur vert » tant qu'elle n'est pas terminée. Quête de niveau 21, qui ouvre « Feu interdit »."
+ },
+ {
+  "step": 56,
+  "lignes": [
+   "Récupère : Glande de traqueur intacte (« Dangers alchimiques ») 0/1"
+  ],
+  "carte": 1437,
+  "en_chemin": [],
+  "notes": [
+   "Tue Traqueuse sanguine et Traqueuse des grottes. Ramasse leur Glande de traqueur intacte"
+  ],
+  "pourquoi": "Objectif de « Dangers alchimiques »."
+ },
+ {
+  "step": 57,
+  "lignes": [
+   "Tue : Gnoll Poil-moussu (« Piétinements de pattes ») 0/1",
+   "Tue : Bâtard Poil-moussu (« Piétinements de pattes »)"
+  ],
+  "carte": 1437,
+  "en_chemin": [],
+  "notes": [
+   "Tue Gnoll Poil-moussu et Bâtard Poil-moussu",
+   "C'est un excellent endroit pour récolter Etoffe de laine afin de monter ton [Premiers secours] ou tout autre métier qui en aurait besoin"
+  ],
+  "pourquoi": "Objectif de « Piétinements de pattes »."
+ },
+ {
+  "step": 58,
+  "lignes": [
+   "Rends « Piétinements de pattes » à Rethiel le Gouverneur vert",
+   "Prends « Feu interdit » auprès de Rethiel le Gouverneur vert"
+  ],
+  "carte": 1437,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 23, qui ouvre « Fièvre sur le pays »."
+ },
+ {
+  "step": 72,
+  "lignes": [
+   "Rends « Dangers alchimiques » à Caitlin Grassman"
+  ],
+  "carte": 1437,
+  "en_chemin": [
+   "Utilise ta pierre de foyer"
+  ],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Perdu dans les fourrés » (niveau 24)."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 75,
+  "lignes": [
+   "Finis d'abord : Tuer Enfourneur et prendre sa tête. (« Griffes des profondeurs ») 0/1"
+  ],
+  "carte": 1437,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Griffes des profondeurs » tant qu'elle n'est pas terminée."
+ },
+ {
+  "step": 76,
+  "lignes": [
+   "Rends « Les peaux de jeune crocilisque » à James Halloran"
+  ],
+  "carte": 1437,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 77,
+  "lignes": [
+   "Prends le vol pour Ironforge auprès de Shellei Brondir"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Plus rapide qu'à pied."
+ },
+ {
+  "step": 86,
+  "lignes": [
+   "Va voir ton maître de classe (Bilban Tosslespanner) et apprends tes nouveaux sorts"
+  ],
+  "carte": 1455,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tes sorts du niveau."
+ },
+ {
+  "step": 87,
+  "lignes": [
+   "Apprends Haches à deux mains chez Buliwyf Stonehand"
+  ],
+  "carte": 1455,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Un nouveau sort de ta classe."
+ },
+ {
+  "step": 88,
+  "lignes": [
+   "Va en Hurlevent"
+  ],
+  "carte": 1455,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": ""
+ }
+]

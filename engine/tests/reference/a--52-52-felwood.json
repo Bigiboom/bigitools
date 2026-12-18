@@ -1,0 +1,560 @@
+[
+ {
+  "step": 5,
+  "lignes": [
+   "Va en Sombrivage"
+  ],
+  "carte": 1437,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": ""
+ },
+ {
+  "step": 6,
+  "lignes": [
+   "Lie ta pierre de foyer à Sombrivage (Shaussiy l'aubergiste)"
+  ],
+  "carte": 1439,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Ton retour rapide pour la suite."
+ },
+ {
+  "step": 7,
+  "lignes": [
+   "Prends le vol pour Rut'theran, Teldrassil auprès de Caylais Moonfeather"
+  ],
+  "carte": 1439,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Plus rapide qu'à pied."
+ },
+ {
+  "step": 8,
+  "lignes": [
+   "Rends « Dans les faveurs d'Elune ? » à Erelas Ambersky"
+  ],
+  "carte": 1438,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 9,
+  "lignes": [
+   "Prends « Les Indomptables lunaires » auprès de Erelas Ambersky"
+  ],
+  "carte": 1438,
+  "en_chemin": [],
+  "notes": [
+   "Saute cette étape si tu n'es pas au-dessus du niveau 52. Tu le feras plus tard"
+  ],
+  "pourquoi": "Quête de niveau 55, qui ouvre « Trouver Ranshalla »."
+ },
+ {
+  "step": 10,
+  "lignes": [
+   "Rends « Le Preneur d'images FX » à Daryn Lightwind"
+  ],
+  "carte": 1438,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 11,
+  "lignes": [
+   "Prends « Troyas » auprès de Daryn Lightwind"
+  ],
+  "carte": 1438,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 48, qui ouvre « Le Bâton d'Equinex »."
+ },
+ {
+  "step": 14,
+  "lignes": [
+   "Dépose à la banque : Colis de Janice, Lance-fusée standard, Trousse de dessin"
+  ],
+  "carte": 1457,
+  "en_chemin": [
+   "Va en Darnassus"
+  ],
+  "notes": [
+   "Colis de Janice",
+   "Lance-fusée standard",
+   "Trousse de dessin"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 15,
+  "lignes": [
+   "Retire de la banque : Chevalière de Jer'kai, Rapport de Raschal, Rapport d'analyse d'insecte, Epée d'entraînement de Linken, Caisse de pots de Limon vides, Humus d'Un'Goro"
+  ],
+  "carte": 1457,
+  "en_chemin": [],
+  "notes": [
+   "Chevalière de Jer'kai",
+   "Rapport de Raschal",
+   "Rapport d'analyse d'insecte",
+   "Epée d'entraînement de Linken"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 18,
+  "lignes": [
+   "Va voir ton maître de classe (Arias'ta Bladesinger) et apprends tes nouveaux sorts"
+  ],
+  "carte": 1457,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tes sorts du niveau."
+ },
+ {
+  "step": 22,
+  "lignes": [
+   "Rends « L'ascension des silithides » à Gracina Spiritmight",
+   "Prends « La marche des silithides » auprès de Gracina Spiritmight"
+  ],
+  "carte": 1457,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 53, qui ouvre « Fiasco dans la jungle »."
+ },
+ {
+  "step": 24,
+  "lignes": [
+   "Rends « Justice de châtiment » (2e partie) à Tyrande Whisperwind"
+  ],
+  "carte": 1457,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 31,
+  "lignes": [
+   "Va en Teldrassil"
+  ],
+  "carte": 1457,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": ""
+ },
+ {
+  "step": 41,
+  "lignes": [
+   "Prends le vol pour Valormok, Azshara auprès de Vesprystus"
+  ],
+  "carte": 1438,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Plus rapide qu'à pied."
+ },
+ {
+  "step": 42,
+  "lignes": [
+   "Prends « Agitation spirituelle » auprès de Loh'atu",
+   "Prends « Un pays plein de haine » auprès de Loh'atu"
+  ],
+  "carte": 1447,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 47."
+ },
+ {
+  "step": 44,
+  "lignes": [
+   "Tue : Satyre Haldarr (« Un pays plein de haine ») 0/1",
+   "Tue : Entourloupeur Haldarr (« Un pays plein de haine »)",
+   "Tue : Lige de la corruption Haldarr (« Un pays plein de haine »)"
+  ],
+  "carte": 1447,
+  "en_chemin": [
+   "Tue : Apparition bien-née (« Agitation spirituelle »)",
+   "Tue : Apparition bien-née",
+   "Tue : Jeune liche bien-née (« Agitation spirituelle »)",
+   "Tue : Jeune liche bien-née"
+  ],
+  "notes": [
+   "Tue Satyre Haldarr, Entourloupeur Haldarr et Lige de la corruption Haldarr"
+  ],
+  "pourquoi": "Objectif de « Un pays plein de haine »."
+ },
+ {
+  "step": 47,
+  "lignes": [
+   "Rends « Agitation spirituelle » à Loh'atu",
+   "Rends « Un pays plein de haine » à Loh'atu"
+  ],
+  "carte": 1447,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 49,
+  "lignes": [
+   "Prends « Purifie Gangrebois » auprès de Arathandris Silversky"
+  ],
+  "carte": 1448,
+  "en_chemin": [
+   "Va en Gangrebois"
+  ],
+  "notes": [],
+  "pourquoi": "Quête de niveau 55, qui ouvre « Du baume en chassant »."
+ },
+ {
+  "step": 50,
+  "lignes": [
+   "Prends « Allié des Grumegueules » auprès de Grifleur"
+  ],
+  "carte": 1448,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 48, qui ouvre « Parler à Nafien »."
+ },
+ {
+  "step": 51,
+  "lignes": [
+   "Tue : Guerrier Mort-bois (« Allié des Grumegueules ») 0/1",
+   "Tue : Guide Mort-bois (« Allié des Grumegueules »)",
+   "Tue : Jardinier Mort-bois (« Allié des Grumegueules »)"
+  ],
+  "carte": 1448,
+  "en_chemin": [],
+  "notes": [
+   "Tue Guerrier Mort-bois, Guide Mort-bois et Jardinier Mort-bois"
+  ],
+  "pourquoi": "Objectif de « Allié des Grumegueules »."
+ },
+ {
+  "step": 52,
+  "lignes": [
+   "Rends « Allié des Grumegueules » à Grifleur",
+   "Prends « Parler à Nafien » auprès de Grifleur"
+  ],
+  "carte": 1448,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 55."
+ },
+ {
+  "step": 54,
+  "lignes": [
+   "Prends « Les forces de Jaedenar » auprès de Greta Mosshoof"
+  ],
+  "carte": 1448,
+  "en_chemin": [
+   "Tue : Guerrier Mort-bois",
+   "Tue : Guide Mort-bois",
+   "Tue : Jardinier Mort-bois"
+  ],
+  "notes": [],
+  "pourquoi": "Quête de niveau 51, qui ouvre « Recueillir de l'eau souillée »."
+ },
+ {
+  "step": 55,
+  "lignes": [
+   "Prends « Enquête sur la corruption » auprès de Taronn Redfeather"
+  ],
+  "carte": 1448,
+  "en_chemin": [
+   "Tue : Guerrier Mort-bois",
+   "Tue : Guide Mort-bois",
+   "Tue : Jardinier Mort-bois"
+  ],
+  "notes": [],
+  "pourquoi": "Quête de niveau 54."
+ },
+ {
+  "step": 56,
+  "lignes": [
+   "Prends « La corruption des Jadefeu » auprès de Eridan Bluewind"
+  ],
+  "carte": 1448,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 54, qui ouvre « Plus de corruption »."
+ },
+ {
+  "step": 57,
+  "lignes": [
+   "Tue : Lige de la corruption Jadefeu (« La corruption des Jadefeu ») 0/1",
+   "Tue : Traqueur des ombres Jadefeu (« La corruption des Jadefeu »)",
+   "Tue : Voleur Jadefeu (« La corruption des Jadefeu »)",
+   "Tue : Xavathras (« La corruption des Jadefeu »)"
+  ],
+  "carte": 1448,
+  "en_chemin": [],
+  "notes": [
+   "Tue Lige de la corruption Jadefeu, Traqueur des ombres Jadefeu, Voleur Jadefeu et Xavathras"
+  ],
+  "pourquoi": "Objectif de « La corruption des Jadefeu »."
+ },
+ {
+  "step": 65,
+  "lignes": [
+   "Tue : Molosse de Jaedenar (« Les forces de Jaedenar ») 0/1",
+   "Tue : Gardien de Jaedenar (« Les forces de Jaedenar »)",
+   "Tue : Adepte de Jaedenar (« Les forces de Jaedenar »)",
+   "Tue : Sectatrice de Jaedenar (« Les forces de Jaedenar »)"
+  ],
+  "carte": 1448,
+  "en_chemin": [
+   "Utilise Caisse de pots de Limon vides",
+   "Récupère 6 × Pot de Limon maudit vide",
+   "Récupère 6 × Pot de Limon corrompu vide"
+  ],
+  "notes": [
+   "Tue Molosse de Jaedenar, Gardien de Jaedenar, Adepte de Jaedenar et Sectatrice de Jaedenar"
+  ],
+  "pourquoi": "Objectif de « Les forces de Jaedenar »."
+ },
+ {
+  "step": 68,
+  "lignes": [
+   "Rends « Les forces de Jaedenar » à Greta Mosshoof",
+   "Prends « Recueillir de l'eau souillée » auprès de Greta Mosshoof"
+  ],
+  "carte": 1448,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 52, qui ouvre « À la recherche de soutien spirituel »."
+ },
+ {
+  "step": 69,
+  "lignes": [
+   "Rends « La corruption des Jadefeu » à Eridan Bluewind",
+   "Prends « Plus de corruption » auprès de Eridan Bluewind"
+  ],
+  "carte": 1448,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 54."
+ },
+ {
+  "step": 71,
+  "lignes": [
+   "Utilise Gourde vide",
+   "Récupère : Eau de Puits de lune corrompue (« Recueillir de l'eau souillée ») 0/1"
+  ],
+  "carte": 1448,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Objectif de « Recueillir de l'eau souillée »."
+ },
+ {
+  "step": 72,
+  "lignes": [
+   "Tue : Bête d'entropie (« Enquête sur la corruption ») 0/1",
+   "Tue : Horreur d'entropie (« Enquête sur la corruption »)",
+   "Trouver et détruire 2 Bêtes d'entropie et 2 Horreurs d'entropie tout en explorant le Val Grêlé. Après avoir vérifié que les cratères à cet endroit sont toujours remplis d’eau corrompue, retourner auprès de Taronn Redfeather dans Gangrebois. (« Enquête sur la corruption »)"
+  ],
+  "carte": 1448,
+  "en_chemin": [],
+  "notes": [
+   "Tue Bête d'entropie et Horreur d'entropie"
+  ],
+  "pourquoi": "Objectif de « Enquête sur la corruption »."
+ },
+ {
+  "step": 73,
+  "lignes": [
+   "Tue : Xavaric (« Plus de corruption »)",
+   "Récupère 1 × Flûte de Xavaric 0/1",
+   "Prends « Flûte de Xavaric » : clic droit sur « Flûte de Xavaric » dans ton sac",
+   "Utilise Flûte de Xavaric"
+  ],
+  "carte": 1448,
+  "en_chemin": [],
+  "notes": [
+   "Tue Xavaric. Ramasse-le pour obtenir la Flûte de Xavaric",
+   "Utilise la Flûte de Xavaric pour démarrer la quête"
+  ],
+  "pourquoi": "Objectif de « Plus de corruption ». Quête de niveau 54, qui ouvre « Anciens corrompus »."
+ },
+ {
+  "step": 74,
+  "lignes": [
+   "Tue : Implorateur de l'enfer Jadefeu (« Plus de corruption ») 0/1",
+   "Tue : Traître Jadefeu (« Plus de corruption »)",
+   "Tue : Entourloupeur Jadefeu (« Plus de corruption »)",
+   "Récupère : Lien maudit Jadefeu (« Flûte de Xavaric ») 0/1"
+  ],
+  "carte": 1448,
+  "en_chemin": [],
+  "notes": [
+   "Tue Implorateur de l'enfer Jadefeu, Traître Jadefeu et Entourloupeur Jadefeu. Ramasse-les pour leur Lien maudit Jadefeu"
+  ],
+  "pourquoi": "Objectif de « Plus de corruption ». Objectif de « Flûte de Xavaric »."
+ },
+ {
+  "step": 76,
+  "lignes": [
+   "Récupère : Ambre de sang (« Purifie Gangrebois ») 0/1"
+  ],
+  "carte": 1448,
+  "en_chemin": [],
+  "notes": [
+   "Tue Ecorcheur Crochebois et Déchireur Crochebois. Ramasse-les pour leur Ambre de sang"
+  ],
+  "pourquoi": "Objectif de « Purifie Gangrebois »."
+ },
+ {
+  "step": 77,
+  "lignes": [
+   "Découvre le point de vol (Mishellena)"
+  ],
+  "carte": 1448,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu pourras revenir ici en vol."
+ },
+ {
+  "step": 78,
+  "lignes": [
+   "Finis d'abord : Suivre la route principale de Gangrebois vers le nord et parler à Nafien le furbolg. Il monte la garde à côté de l’entrée du repaire des Grumegueules. 0/1"
+  ],
+  "carte": 1448,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Parler à Nafien » tant qu'elle n'est pas terminée."
+ },
+ {
+  "step": 80,
+  "lignes": [
+   "Rends « C'est un Secret pour tout le monde » à Donova Snowden"
+  ],
+  "carte": 1452,
+  "en_chemin": [
+   "Va en Berceau-de-l’Hiver"
+  ],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 83,
+  "lignes": [
+   "Prends « L'élixir de Videre » auprès de Donova Snowden"
+  ],
+  "carte": 1452,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 52, qui ouvre « Rendez-vous à la tombe »."
+ },
+ {
+  "step": 84,
+  "lignes": [
+   "Récupère : Plume de Chouettard lunaire (« Les Indomptables lunaires ») 0/1"
+  ],
+  "carte": 1452,
+  "en_chemin": [],
+  "notes": [
+   "Ramasse Plume de Chouettard lunaire au sol"
+  ],
+  "pourquoi": "Objectif de « Les Indomptables lunaires »."
+ },
+ {
+  "step": 85,
+  "lignes": [
+   "Raccourci : laisse-toi mourir et ressuscite à l'esprit gardien"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Plus rapide que de marcher jusque-là (pas de perte d'objet, juste un peu de durabilité)."
+ },
+ {
+  "step": 87,
+  "lignes": [
+   "Découvre le point de vol (Maethrya)",
+   "Prends le vol pour Felwood auprès de Maethrya"
+  ],
+  "carte": 1452,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu pourras revenir ici en vol. Plus rapide qu'à pied."
+ },
+ {
+  "step": 94,
+  "lignes": [
+   "Rends « Purifie Gangrebois » à Arathandris Silversky"
+  ],
+  "carte": 1448,
+  "en_chemin": [
+   "Raccourci : laisse-toi mourir et ressuscite à l'esprit gardien"
+  ],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 95,
+  "lignes": [
+   "Récupère 1 × Balise cénarienne 0/1"
+  ],
+  "carte": 1448,
+  "en_chemin": [],
+  "notes": [
+   "Sélectionne l'option : « J'ai besoin d'une balise cénarienne. »"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 96,
+  "lignes": [
+   "Rends « Recueillir de l'eau souillée » à Greta Mosshoof",
+   "Prends « À la recherche de soutien spirituel » auprès de Greta Mosshoof"
+  ],
+  "carte": 1448,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 52, qui ouvre « L'eau purifiée retourne à Gangrebois »."
+ },
+ {
+  "step": 97,
+  "lignes": [
+   "Rends « Plus de corruption » à Eridan Bluewind",
+   "Rends « Flûte de Xavaric » à Eridan Bluewind",
+   "Prends « Anciens corrompus » auprès de Eridan Bluewind"
+  ],
+  "carte": 1448,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 54, qui ouvre « Purifié ! »."
+ },
+ {
+  "step": 98,
+  "lignes": [
+   "Rends « Enquête sur la corruption » à Taronn Redfeather"
+  ],
+  "carte": 1448,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 101,
+  "lignes": [
+   "Utilise ta pierre de foyer"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Achète de la nourriture si besoin."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 102,
+  "lignes": [
+   "Prends le vol pour Feathermoon, Feralas auprès de Caylais Moonfeather"
+  ],
+  "carte": 1439,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Plus rapide qu'à pied."
+ }
+]

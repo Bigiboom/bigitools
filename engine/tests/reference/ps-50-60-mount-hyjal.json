@@ -1,0 +1,1861 @@
+[
+ {
+  "step": 0,
+  "lignes": [
+   "Prends le vol pour Everlook",
+   "Lie ta pierre de foyer à Long-Guet (Aubergiste Vizzie)"
+  ],
+  "carte": 1452,
+  "en_chemin": [],
+  "notes": [
+   "Long-Guet",
+   "Nouveauté dans Forever : ce guide suit ce que les joueurs ont fait à Mont Hyjal. Si une étape est fausse, dis-le-nous sur le Discord ou le GitHub de Polestar en"
+  ],
+  "pourquoi": "Plus rapide qu'à pied. Ton retour rapide pour la suite.",
+  "trajet": [
+   "À monture jusqu'à Orgrimmar (Orgrimmar 45.3, 63.7) (8 s)",
+   "Prends le vol à Orgrimmar pour Long-guet (3 min)",
+   "À monture jusqu'à l'étape du guide (Berceau-de-l’Hiver 61.3, 38.9) (13 s)"
+  ]
+ },
+ {
+  "step": 7,
+  "lignes": [
+   "Prends « Don de long-voyance » auprès de Thark Gorax"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "La route d'accès",
+   "Quintus Wainworth (Alliance) et Thark Gorax (Horde) attendent ensemble au bord de la route, un peu à l'intérieur de la zone."
+  ],
+  "pourquoi": "Quête de niveau 57.",
+  "trajet": null
+ },
+ {
+  "step": 8,
+  "lignes": [
+   "Prends « Ça peut toujours servir » sur l'objet « Rouage détaché »"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Ramasse l'engrenage isolé",
+   "L'engrenage se trouve sur le sentier au sud-ouest du camp, en chemin vers Ketharas."
+  ],
+  "pourquoi": "Quête de niveau 56, qui ouvre « Atelier dans les bois ».",
+  "trajet": null
+ },
+ {
+  "step": 9,
+  "lignes": [
+   "Finis d'abord : Arpentez les contreforts Souillés à la recherche d’une personne intéressée par la pièce métallique que vous avez trouvée. (« Ça peut toujours servir ») 0/1",
+   "Prends « Les graines d’une nouvelle saison » auprès de Ketharas",
+   "Prends « Une lueur d’espoir pour les oisillons » auprès de Ketharas",
+   "Prends « Atelier dans les bois » auprès de Ketharas"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Ketharas",
+   "Ketharas, l'ermite, vit à l'Ermitage, un peu plus au sud-ouest. Il prend aussi l'engrenage."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Ça peut toujours servir » tant qu'elle n'est pas terminée. Quête de niveau 56.",
+  "trajet": null
+ },
+ {
+  "step": 10,
+  "lignes": [
+   "Récupère : Graine non corrompue (« Les graines d’une nouvelle saison ») 0/1",
+   "Récupère : Œuf de chouette d’Hyjal (« Une lueur d’espoir pour les oisillons ») 0/1"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Graines et œufs de hibou",
+   "Les graines et les œufs de hibou se trouvent sur les pentes entre l'Ermitage et la route par laquelle tu es arrivé : cherche vers le nord-est, en direction de Q"
+  ],
+  "pourquoi": "Objectif de « Les graines d’une nouvelle saison ». Objectif de « Une lueur d’espoir pour les oisillons ».",
+  "trajet": null
+ },
+ {
+  "step": 11,
+  "lignes": [
+   "Rends « Les graines d’une nouvelle saison » à Ketharas",
+   "Rends « Une lueur d’espoir pour les oisillons » à Ketharas",
+   "Prends « Que la violence s’efface dans la verdure » auprès de Ketharas",
+   "Prends « Les trésors de la nature » auprès de Ketharas"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Ketharas"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 56.",
+  "trajet": null
+ },
+ {
+  "step": 12,
+  "lignes": [
+   "Finis d'abord : Apportez la pièce détachée à la bricoleuse du nom de Kaylaena dans la partie basse d’Hyjal. (« Atelier dans les bois ») 0/1",
+   "Prends « Bois d’allumage » auprès de Kaylaena Murmeprintemps",
+   "Prends « Pièces de premier choix » auprès de Kaylaena Murmeprintemps"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "L'atelier de Kaylaena Murmeprintemps",
+   "Au nord-ouest, traverse le champ d'arbustes jusqu'à l'atelier de Kaylaena Murmeprintemps, sur la pente au-dessus. Celastrus l’Amer, une élite (niveau 57), patro"
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Atelier dans les bois » tant qu'elle n'est pas terminée. Quête de niveau 56. Quête de niveau 56, qui ouvre « Cargaison délicate ».",
+  "trajet": null
+ },
+ {
+  "step": 13,
+  "lignes": [
+   "Découvre le point de vol (Jacinth)",
+   "Prends « Pour une poignée de terre » auprès de Hyacinthe",
+   "Prends « Massifs élagués » auprès de Hyacinthe"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "L'avant-poste des anciens",
+   "Descends vers le sud, côté ouest du champ d'arbustes, jusqu'à l'avant-poste des anciens. Laisse Massif corrompu pour l'instant : leur Feuilles verdoyantes ne to"
+  ],
+  "pourquoi": "Tu pourras revenir ici en vol. Quête de niveau 56.",
+  "trajet": null
+ },
+ {
+  "step": 15,
+  "lignes": [
+   "Récupère : Sol non corrompu (« Pour une poignée de terre ») 0/1",
+   "Récupère : Tranche de venaison d’Hyjal (« Les trésors de la nature ») 0/1"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Terre et venaison",
+   "La terre pure se trouve dans les champs au sud et à l'est de l'avant-poste ; les Cerf d'Hyjal y broutent aussi, et leur venaison sert au ragoût de Ketharas.\nAtt"
+  ],
+  "pourquoi": "Objectif de « Pour une poignée de terre ». Objectif de « Les trésors de la nature ».",
+  "trajet": null
+ },
+ {
+  "step": 16,
+  "lignes": [
+   "Utilise Sac de graines enchantées (« Que la violence s’efface dans la verdure »)"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Les trois épaves",
+   "Les trois épaves que Ketharas a nommées se trouvent à l'extrémité est des champs : utilise le Sac de graines enchantées à côté de chacune, d'abord la catapulte "
+  ],
+  "pourquoi": "",
+  "trajet": null
+ },
+ {
+  "step": 17,
+  "lignes": [
+   "Tue : Massif corrompu (« Bois d’allumage ») 0/1",
+   "Récupère : Feuilles verdoyantes (« Massifs élagués ») 0/1"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Le champ d'arbustes",
+   "Vers le nord, dans le champ d'arbustes : les Massif corrompu lâchent les feuilles, et les Tubercule-flèche écarlate poussent en terrain découvert, surtout dans "
+  ],
+  "pourquoi": "Objectif de « Bois d’allumage ». Objectif de « Massifs élagués ».",
+  "trajet": null
+ },
+ {
+  "step": 19,
+  "lignes": [
+   "Rends « Que la violence s’efface dans la verdure » à Ketharas",
+   "Rends « Les trésors de la nature » à Ketharas",
+   "Prends « Les rites du respect » auprès de Ketharas"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Ketharas",
+   "Retourne au sud-est, vers le Hermit's Abode."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 56.",
+  "trajet": null
+ },
+ {
+  "step": 20,
+  "lignes": [
+   "Utilise Paquet de cerf sacré",
+   "Enterrez les restes au sanctuaire de Ketharas. (« Les rites du respect ») 0/1"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Le sanctuaire de Ketharas",
+   "Le sanctuaire est formé de deux pierres dressées, à l'ouest du Hermit's Abode."
+  ],
+  "pourquoi": "Objectif de « Les rites du respect ».",
+  "trajet": null
+ },
+ {
+  "step": 21,
+  "lignes": [
+   "Rends « Les rites du respect » à Ketharas",
+   "Prends « Alliés anciens » auprès de Ketharas"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Ketharas"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 56.",
+  "trajet": null
+ },
+ {
+  "step": 22,
+  "lignes": [
+   "Finis d'abord : Dirigez-vous vers l’ouest en quittant la grotte de l’ermite. Vous trouverez un avant-poste des anciens et des dryades sur les premières pentes du mont Hyjal. (« Alliés anciens ») 0/1",
+   "Rends « Pour une poignée de terre » à Hyacinthe",
+   "Rends « Massifs élagués » à Hyacinthe",
+   "Prends « Érosion d’écorce » auprès de Hyacinthe",
+   "Utilise Cataplasme à base d’herbes (« Érosion d’écorce »)",
+   "Tue : Fraxinus (« Érosion d’écorce »)",
+   "Rends « Érosion d’écorce » à Fraxinus"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "L'avant-poste des anciens"
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Alliés anciens » tant qu'elle n'est pas terminée. L'XP et la récompense de la quête. Quête de niveau 56. Objectif de « Érosion d’écorce ».",
+  "trajet": null
+ },
+ {
+  "step": 28,
+  "lignes": [
+   "Prends « Prise de notes » auprès de Corbeau curieux",
+   "Prends « Une curieuse question » auprès de Corbeau curieux"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Le Corbeau curieux",
+   "À l'ouest de l'avant-poste, vers Balafre gangresang : le Corbeau curieux se tient perché à son extrémité sud."
+  ],
+  "pourquoi": "Quête de niveau 57.",
+  "trajet": null
+ },
+ {
+  "step": 29,
+  "lignes": [
+   "Finis d'abord : Trouvez le démon emprisonné. (« Une curieuse question ») 0/1",
+   "Prends « Un goût de cendre » auprès de Gangrechique"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Gangrechique",
+   "Va au nord jusqu'à Gangrechique, un démon enfermé au centre de la cicatrice. Il se tenait à l'endroit indiqué ici à chaque fois qu'on l'a rencontré dans l'enreg"
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Une curieuse question » tant qu'elle n'est pas terminée. Quête de niveau 57, qui ouvre « Collection cristalline ».",
+  "trajet": null
+ },
+ {
+  "step": 30,
+  "lignes": [
+   "Tue : Acolyte des cendres (« Un goût de cendre ») 0/1",
+   "Récupère : Notes d’expérience sur les cendres gangrenées (« Prise de notes ») 0/1"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Le camp Cendré",
+   "Les Acolyte des cendres tiennent le camp au nord de la cicatrice. Tous les acolytes n'ont pas de notes : continue de les tuer après les douze premiers jusqu'à o"
+  ],
+  "pourquoi": "Objectif de « Un goût de cendre ». Objectif de « Prise de notes ».",
+  "trajet": null
+ },
+ {
+  "step": 31,
+  "lignes": [
+   "Rends « Un goût de cendre » à Gangrechique",
+   "Prends « Collection cristalline » auprès de Gangrechique"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Gangrechique"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 57.",
+  "trajet": null
+ },
+ {
+  "step": 32,
+  "lignes": [
+   "Récupère : Cristal de gelée gangrenée (« Collection cristalline ») 0/1",
+   "Récupère : Cristal de gelée gangrenée immaculé (« Collection cristalline »)"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Cristaux de vase gangrenée",
+   "Les cristaux poussent dans la cicatrice, à l'ouest et au sud de Gangrechique. Le cristal immaculé est apparu à l'extrémité sud de la cicatrice, près du Corbeau "
+  ],
+  "pourquoi": "Objectif de « Collection cristalline ».",
+  "trajet": null
+ },
+ {
+  "step": 33,
+  "lignes": [
+   "Rends « Prise de notes » à Corbeau curieux",
+   "Prends « Une source prolifique » auprès de Corbeau curieux",
+   "Prends « Pommes de pin piquantes » auprès de Corbeau curieux"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Le Corbeau curieux",
+   "Le Crow se trouve juste au sud du cristal immaculé."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 57.",
+  "trajet": null
+ },
+ {
+  "step": 34,
+  "lignes": [
+   "Récupère : Limon de gelée gangrenée (« Une source prolifique ») 0/1"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Limon de gelée en chemin",
+   "Les Gelée nocive rampent partout dans la moitié sud de la cicatrice, et tous ne laissent pas de limon : tue ceux que tu croises à partir d'ici.\nAttention : Gelé"
+  ],
+  "pourquoi": "Objectif de « Une source prolifique ».",
+  "trajet": null
+ },
+ {
+  "step": 35,
+  "lignes": [
+   "Récupère : Pomme de pin piquante (« Pommes de pin piquantes ») 0/1"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Pommes de pin épineuses",
+   "Les pommes de pin se trouvent sous les arbres sains, sur le bord sud-ouest de la cicatrice, à l'ouest du Corbeau curieux."
+  ],
+  "pourquoi": "Objectif de « Pommes de pin piquantes ».",
+  "trajet": null
+ },
+ {
+  "step": 36,
+  "lignes": [
+   "Prends « Le dieu mourant » auprès de Vélician"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Vélician",
+   "À l'ouest de la pente, en face des pommes de pin : Vélician attend seul."
+  ],
+  "pourquoi": "Quête de niveau 58, qui ouvre « Vieux débris et vieil ami ».",
+  "trajet": null
+ },
+ {
+  "step": 38,
+  "lignes": [
+   "Rends « Une source prolifique » à Corbeau curieux",
+   "Rends « Pommes de pin piquantes » à Corbeau curieux",
+   "Prends « La méthode expérimentale » auprès de Corbeau curieux",
+   "Finis d'abord : Trouvez quelqu’un sur le mont Hyjal qui pourrait être intéressé par le bâton diffusant une faible lueur. (« Le dieu mourant ») 0/1",
+   "Prends « Vieux débris et vieil ami » auprès de Corbeau curieux"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Le Corbeau curieux"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 57. Tu ne peux pas rendre « Le dieu mourant » tant qu'elle n'est pas terminée. Quête de niveau 58, qui ouvre « De l’aide de Reflet-de-Lune ».",
+  "trajet": null
+ },
+ {
+  "step": 39,
+  "lignes": [
+   "Rends « Collection cristalline » à Gangrechique",
+   "Prends « Les têtes de l’hydre » auprès de Gangrechique",
+   "Prends « Une si douce vengeance » auprès de Gangrechique"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Gangrechique"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 58.",
+  "trajet": null
+ },
+ {
+  "step": 40,
+  "lignes": [
+   "Récupère : Ossements de Tyaeha Noirserment (« Les têtes de l’hydre ») 0/1",
+   "Récupère : Ossements de Dazka Noirsommeil (« Les têtes de l’hydre »)",
+   "Récupère : Ossements de Frezzlie Popsiffle (« Les têtes de l’hydre »)",
+   "Tue : Brashann Mornesombre (« Une si douce vengeance ») 0/1"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Les démonistes",
+   "Les trois démonistes et Brashann Mornesombre se trouvent dans et autour du camp Cendré, au nord de la cicatrice.\nAttention : Gelée gangrecendre éveillée (niveau"
+  ],
+  "pourquoi": "Objectif de « Les têtes de l’hydre ». Objectif de « Une si douce vengeance ».",
+  "trajet": null
+ },
+ {
+  "step": 41,
+  "lignes": [
+   "Utilise Pomme de pin visqueuse",
+   "Utilisez les pommes de pin pour détruire les postes de travail du Règne des cendres. (« La méthode expérimentale ») 0/1"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Les postes de travail cendrés",
+   "Pendant que tu es dans le camp Cendré, détruis les quatre postes de travail avant de redescendre vers le sud jusqu'à Gangrechique.",
+   "Poste de travail gluant",
+   "Poste de travail d'alchimie"
+  ],
+  "pourquoi": "Objectif de « La méthode expérimentale ».",
+  "trajet": null
+ },
+ {
+  "step": 42,
+  "lignes": [
+   "Rends « Les têtes de l’hydre » à Gangrechique",
+   "Rends « Une si douce vengeance » à Gangrechique",
+   "Prends « Une fin de circonstance » auprès de Gangrechique"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Gangrechique"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 58, qui ouvre « Amalgame de moelle ».",
+  "trajet": null
+ },
+ {
+  "step": 43,
+  "lignes": [
+   "Utilise Sac d’ossements blanchis de démoniste",
+   "Jetez les ossements des démonistes dans le tas d’os près des flaques de gelée. (« Une fin de circonstance ») 0/1",
+   "Finis d'abord : Jetez les ossements des démonistes dans le tas d’os près des flaques de gelée. (« Une fin de circonstance ») 0/1"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Le tas d'os",
+   "Rendre la quête au tas d'os réveille Gelée gangrecendre éveillée, un élite de niveau 58 qui frappe fort."
+  ],
+  "pourquoi": "Objectif de « Une fin de circonstance ». Tu ne peux pas rendre « Une fin de circonstance » tant qu'elle n'est pas terminée.",
+  "trajet": null
+ },
+ {
+  "step": 46,
+  "lignes": [
+   "Rends « La méthode expérimentale » à Corbeau curieux",
+   "Prends « Le poste ouest » auprès de Corbeau curieux"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Le Corbeau curieux"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 57.",
+  "trajet": null
+ },
+ {
+  "step": 48,
+  "lignes": [
+   "Finis d'abord : Apportez la branche diffusant une faible lueur à Ketharas. (« Vieux débris et vieil ami ») 0/1",
+   "Prends « De l’aide de Reflet-de-Lune » auprès de Ketharas"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Ketharas",
+   "Vers l'est à travers les contreforts jusqu'à la Retraite de l'Ermite."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Vieux débris et vieil ami » tant qu'elle n'est pas terminée. Quête de niveau 58, qui ouvre « Orokai l’ancien ».",
+  "trajet": null
+ },
+ {
+  "step": 51,
+  "lignes": [
+   "Finis d'abord : Rendez-vous à Havrenuit à Reflet-de-Lune et demandez l’aide de Dendrite Brasétoile de la part de Ketharas. (« De l’aide de Reflet-de-Lune ») 0/1",
+   "Prends « Orokai l’ancien » auprès de Dendrite Starblaze"
+  ],
+  "carte": 1450,
+  "en_chemin": [],
+  "notes": [
+   "En chemin : Vole vers Reflet-de-Lune",
+   "Dendrite Starblaze",
+   "Au nord, dans Havrenuit : Dendrite Starblaze se tient au nord-est du village, à l'étage de son bâtiment : monte à l'intérieur, la flèche ne distingue pas les ét"
+  ],
+  "pourquoi": "Tu ne peux pas rendre « De l’aide de Reflet-de-Lune » tant qu'elle n'est pas terminée. Quête de niveau 58, qui ouvre « Puissance dérobée ».",
+  "trajet": [
+   "Pierre de foyer vers Auberge (Long-Guet) (30 s)",
+   "À monture jusqu'à l'étape du guide (Reflet-de-Lune 56.1, 30.7) (5 min)"
+  ]
+ },
+ {
+  "step": 1,
+  "lignes": [
+   "Prends « Le voile des étendues sauvages hivernales » auprès de Evie Whirlbrew"
+  ],
+  "carte": 1452,
+  "en_chemin": [],
+  "notes": [
+   "Le voile des étendues sauvages hivernales",
+   "Gorge du Sombre murmure est bordée de démons élites de niveau 57-61. Prends Le voile des étendues sauvages hivernales auprès d'Evie Whirlbrew à Long-Guet — elle"
+  ],
+  "pourquoi": "Quête de niveau 60, qui ouvre « Le voile des étendues sauvages hivernales ».",
+  "trajet": [
+   "Pierre de foyer vers Auberge (Long-Guet) (30 s)"
+  ]
+ },
+ {
+  "step": 2,
+  "lignes": [
+   "Récupère : Fourrure de chimère noroît (« Le voile des étendues sauvages hivernales ») 0/1",
+   "Récupère : Plume de chouette du Berceau-de-l’Hiver (« Le voile des étendues sauvages hivernales »)"
+  ],
+  "carte": 1452,
+  "en_chemin": [],
+  "notes": [
+   "Fourrure de chimère et plumes de hibou",
+   "Ramasse cinq Fourrure de chimère noroît auprès de Chimère Noroît autour de Long-Guet, et cinq Plume de chouette du Berceau-de-l’Hiver auprès de Chouette du Berc"
+  ],
+  "pourquoi": "Objectif de « Le voile des étendues sauvages hivernales ».",
+  "trajet": null
+ },
+ {
+  "step": 3,
+  "lignes": [
+   "Rends « Le voile des étendues sauvages hivernales » à Evie Whirlbrew"
+  ],
+  "carte": 1452,
+  "en_chemin": [],
+  "notes": [
+   "Evie Whirlbrew : Le voile des étendues sauvages hivernales",
+   "Rends la fourrure et les plumes à Evie Whirlbrew à Long-Guet contre trois Potions de Voile d'hiver printanier. Garde-les pour l'entrée de Gorge du Sombre murmur"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête.",
+  "trajet": null
+ },
+ {
+  "step": 52,
+  "lignes": [
+   "Finis d'abord : Allez voir Orokai à Reflet-de-Lune. (« Orokai l’ancien ») 0/1",
+   "Prends « Puissance dérobée » auprès de Orokai",
+   "Quand vous le souhaiterez, parlez à Orokai afin de découvrir ce qu’il a appris grâce à la branche diffusant une faible lueur. (« Puissance dérobée »)"
+  ],
+  "carte": 1450,
+  "en_chemin": [],
+  "notes": [
+   "Orokai",
+   "Au sud-ouest jusqu'à Orokai, l'ancien. Reparle-lui quand tu es prêt et regarde ce qu'il te montre."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Orokai l’ancien » tant qu'elle n'est pas terminée. Quête de niveau 58, qui ouvre « Le Pacte ». Objectif de « Puissance dérobée ».",
+  "trajet": null
+ },
+ {
+  "step": 53,
+  "lignes": [
+   "Rends « Puissance dérobée » à Dendrite Starblaze",
+   "Prends « Le Pacte » auprès de Dendrite Starblaze"
+  ],
+  "carte": 1450,
+  "en_chemin": [],
+  "notes": [
+   "Dendrite Starblaze",
+   "Dendrite Starblaze se tient à l'étage de son bâtiment : monte à l'intérieur, la flèche ne distingue pas les étages."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 58, qui ouvre « La corneille capricieuse ».",
+  "trajet": null
+ },
+ {
+  "step": 56,
+  "lignes": [
+   "Rends « Rabine Saturna » à Rabine Saturna",
+   "Prends « La dévastation » auprès de Rabine Saturna"
+  ],
+  "carte": 1450,
+  "en_chemin": [],
+  "notes": [
+   "Rabine Saturna",
+   "La maison de Rabine Saturna se trouve dans Havrenuit, à courte distance de Dendrite Starblaze : remets-lui la lettre d'Arch Druid Hamuul de Thunder Bluff en che"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 55, qui ouvre « Les esprits de Sudevent ».",
+  "trajet": null
+ },
+ {
+  "step": 58,
+  "lignes": [
+   "Prends « Un reliquaire de pureté » auprès de Rabine Saturna"
+  ],
+  "carte": 1450,
+  "en_chemin": [],
+  "notes": [
+   "Rabine Saturna : Un reliquaire de pureté",
+   "Rabine Saturna propose Un reliquaire de pureté à partir du niveau 56, seulement après être entré une fois dans Hache-tripes : si elle ne la propose pas, continu"
+  ],
+  "pourquoi": "Quête de niveau 60, qui ouvre « Fragment de la Gangrevigne ».",
+  "trajet": null
+ },
+ {
+  "step": 59,
+  "lignes": [
+   "Découvre le point de vol (Faustron)",
+   "Prends le vol pour Everlook"
+  ],
+  "carte": 1450,
+  "en_chemin": [],
+  "notes": [
+   "Fly to Long-Guet",
+   "Vers le sud jusqu'au maître de vol de Reflet-de-Lune (celui de l'Alliance au bout sud de la vallée, celui de la Horde à son bout sud-ouest) et vole jusqu'à Long"
+  ],
+  "pourquoi": "Tu pourras revenir ici en vol. Plus rapide qu'à pied.",
+  "trajet": null
+ },
+ {
+  "step": 60,
+  "lignes": [
+   "Finis d'abord : Récupérez la commande de pièces détachées de Kaylaena Murmeprintemps auprès de Numi, à Long-Guet. (« Pièces de premier choix ») 0/1",
+   "Prends « Cargaison délicate » auprès de Nami"
+  ],
+  "carte": 1452,
+  "en_chemin": [],
+  "notes": [
+   "Nami",
+   "Nami se tient entre les deux maîtres de vol de Long-Guet. Sa caisse contient des cellules fragiles qui s'éteignent avec le temps et quand on la secoue : retourn"
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Pièces de premier choix » tant qu'elle n'est pas terminée. Quête de niveau 56, qui ouvre « Fouille de débris ».",
+  "trajet": null
+ },
+ {
+  "step": 62,
+  "lignes": [
+   "Parle à Kaylaena Murmeprintemps (« Cargaison délicate »)",
+   "Finis d'abord : Transportez délicatement la caisse de pièces et de babioles jusqu’à Kaylaena Murmeprintemps au mont Hyjal. (« Cargaison délicate ») 0/1",
+   "Rends « Bois d’allumage » à Kaylaena Murmeprintemps",
+   "Prends « Fouille de débris » auprès de Kaylaena Murmeprintemps"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "En chemin : Fly to the Contreforts Souillés",
+   "L'atelier de Kaylaena Murmeprintemps",
+   "Au nord depuis Jacinth jusqu'à l'atelier, caisse d'abord. Surveille Ghansurok, la chimère élite (niveau 61) qui rôde autour de l'atelier."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Cargaison délicate » tant qu'elle n'est pas terminée. L'XP et la récompense de la quête. Quête de niveau 58, qui ouvre « Ingénierie de siège ».",
+  "trajet": null
+ },
+ {
+  "step": 62,
+  "lignes": [
+   "Parle à Kaylaena Murmeprintemps (« Cargaison délicate »)"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "En chemin : Fly to the Contreforts Souillés",
+   "L'atelier de Kaylaena Murmeprintemps",
+   "Au nord depuis Jacinth jusqu'à l'atelier, caisse d'abord. Surveille Ghansurok, la chimère élite (niveau 61) qui rôde autour de l'atelier."
+  ],
+  "pourquoi": "",
+  "trajet": null
+ },
+ {
+  "step": 63,
+  "lignes": [
+   "Finis d'abord : Faites votre rapport à Ketharas, au mont Hyjal. (« Le Pacte ») 0/1",
+   "Prends « La corneille capricieuse » auprès de Ketharas",
+   "Prends « Prendre de la hauteur » auprès de Ketharas"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Ketharas",
+   "Vers le sud-est jusqu'à la Retraite de l'Ermite."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Le Pacte » tant qu'elle n'est pas terminée. Quête de niveau 58, qui ouvre « En haut de la montagne ». Quête de niveau 58, qui ouvre « Un morceau de ciel ».",
+  "trajet": null
+ },
+ {
+  "step": 64,
+  "lignes": [
+   "Finis d'abord : Retournez voir le corbeau curieux. (« La corneille capricieuse ») 0/1",
+   "Prends « En haut de la montagne » auprès de Corbeau curieux"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Le Corbeau curieux",
+   "Vers l'ouest à travers les contreforts, en passant par l'avant-poste des anciens, jusqu'à Corbeau curieux à l'extrémité sud de Balafre gangresang."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « La corneille capricieuse » tant qu'elle n'est pas terminée. Quête de niveau 58.",
+  "trajet": null
+ },
+ {
+  "step": 65,
+  "lignes": [
+   "Prends « L’équilibre par la force » auprès de Brerufa"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Brerufa",
+   "Au nord-ouest, direction Barkskin Burrow, le repaire des furbolgs dans le flanc de la colline : Brerufa attend juste au nord de son entrée. Les furbolgs de Bark"
+  ],
+  "pourquoi": "Quête de niveau 57.",
+  "trajet": null
+ },
+ {
+  "step": 66,
+  "lignes": [
+   "Tue : Garde-tanière mort-bois (« L’équilibre par la force ») 0/1"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Garde-tanière mort-bois",
+   "Les furbolgs de Deadwood campent sur les pentes au nord et à l'est de Brerufa : tue leurs Gardiens de tanière."
+  ],
+  "pourquoi": "Objectif de « L’équilibre par la force ».",
+  "trajet": null
+ },
+ {
+  "step": 67,
+  "lignes": [
+   "Rends « L’équilibre par la force » à Brerufa",
+   "Prends « Des amis et des fourrures » auprès de Brerufa"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Brerufa"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 57, qui ouvre « Confiture patte-douce ».",
+  "trajet": null
+ },
+ {
+  "step": 68,
+  "lignes": [
+   "Finis d'abord : Entrez dans le terrier des Peau-d’écorce et trouvez la Furbolg qu’ils nomment Osi. (« Des amis et des fourrures ») 0/1",
+   "Prends « Confiture patte-douce » auprès de Osi Patte-de-brume"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Osi Patte-de-brume",
+   "À l'intérieur du terrier : Osi Patte-de-brume, au fond."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Des amis et des fourrures » tant qu'elle n'est pas terminée. Quête de niveau 57.",
+  "trajet": null
+ },
+ {
+  "step": 69,
+  "lignes": [
+   "Récupère : Baies des ours (« Confiture patte-douce ») 0/1"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Baies d'ours",
+   "Les baies d'ours poussent sur les pentes autour du terrier : quelques-unes sur la colline au nord de Brerufa, la plupart à l'est du terrier.\nAttention : Grimroo"
+  ],
+  "pourquoi": "Objectif de « Confiture patte-douce ».",
+  "trajet": null
+ },
+ {
+  "step": 70,
+  "lignes": [
+   "Rends « Confiture patte-douce » à Osi Patte-de-brume",
+   "Prends « Rencontre avec les anciens » auprès de Osi Patte-de-brume",
+   "Parle à Ancien Parlepin (« Rencontre avec les anciens »)",
+   "Parle à Ancienne Patte-de-brume (« Rencontre avec les anciens »)",
+   "Rends « Rencontre avec les anciens » à Ancienne Patte-de-brume"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponibles, le guide y reviendra : « Semer la mort au bois » (fais d'abord « Rencontre avec les anciens »), « Bénédictions liées par l’écorce » (fai",
+   "Barkskin Burrow",
+   "Retourne voir Osi, puis les deux anciens au fond du terrier. Suma Crin-de-mousse se tient à côté d'Osi, Thobon Griffesève un peu au nord-ouest d'eux, là où l'en"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 57.",
+  "trajet": null
+ },
+ {
+  "step": 70,
+  "lignes": [
+   "Parle à Ancien Parlepin (« Rencontre avec les anciens »)",
+   "Parle à Ancienne Patte-de-brume (« Rencontre avec les anciens »)"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Barkskin Burrow",
+   "Retourne voir Osi, puis les deux anciens au fond du terrier. Suma Crin-de-mousse se tient à côté d'Osi, Thobon Griffesève un peu au nord-ouest d'eux, là où l'en"
+  ],
+  "pourquoi": "",
+  "trajet": null
+ },
+ {
+  "step": 72,
+  "lignes": [
+   "Finis d'abord : Allez voir Zet’gan à l’avant-poste. (« Le poste ouest ») 0/1"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Le poste ouest",
+   "Remonte la vallée vers Sylvancienne, où l'avant-poste de la Horde (Zet'gan, Ortak Lomgok, Kal'tinzan) et celui de l'Alliance se trouvent côte à côte."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Le poste ouest » tant qu'elle n'est pas terminée.",
+  "trajet": null
+ },
+ {
+  "step": 73,
+  "lignes": [
+   "Finis d'abord : Cherchez des signes de la présence de la Horde au nord-ouest du mont Hyjal. (« Don de long-voyance ») 0/1"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Ortak Lomgok"
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Don de long-voyance » tant qu'elle n'est pas terminée.",
+  "trajet": null
+ },
+ {
+  "step": 74,
+  "lignes": [
+   "Prends « Le Fléau, c’est fini » auprès de Zet'gan",
+   "Prends « Vol de plumes » auprès de Zet'gan",
+   "Prends « Des herbes pour traiter la douleur » auprès de Ortak Lomgok"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Sylvancienne",
+   "Les deux avant-postes de Sylvancienne."
+  ],
+  "pourquoi": "Quête de niveau 58. Quête de niveau 57.",
+  "trajet": null
+ },
+ {
+  "step": 76,
+  "lignes": [
+   "Prends « Mort de chez mort » auprès de Zet'gan"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Mort de chez mort",
+   "Le Réanimateur du Fléau de Mort de chez mort est de niveau 59-60 : ce guide brûle son tas d'os une fois que tu es niveau 58, lors d'un de ses deux passages dans"
+  ],
+  "pourquoi": "Quête de niveau 59.",
+  "trajet": null
+ },
+ {
+  "step": 79,
+  "lignes": [
+   "Récupère : Mousse voile-de-lune (« Bénédictions liées par l’écorce ») 0/1"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Mousse voile-de-lune",
+   "La mousse pour Suma Crin-de-mousse pousse autour de Sylvancienne : près des avant-postes et sur les pentes au nord de ceux-ci."
+  ],
+  "pourquoi": "Objectif de « Bénédictions liées par l’écorce ».",
+  "trajet": null
+ },
+ {
+  "step": 80,
+  "lignes": [
+   "Prends « Les ruines ont des yeux » auprès de Eluneth"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Eluneth",
+   "Direction sud-est vers Eluneth, sur la pente au-dessus de Repos du deuil."
+  ],
+  "pourquoi": "Quête de niveau 58.",
+  "trajet": null
+ },
+ {
+  "step": 81,
+  "lignes": [
+   "Récupère : Plume de chouette d’Hyjal (« Vol de plumes ») 0/1"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Plumes de hibou",
+   "Les Chouette d'Hyjal perchent sur les pentes entre Eluneth et Barkskin Burrow : leurs plumes servent à Sylvancienne. Les nids des hiboux sont petits et posés ba"
+  ],
+  "pourquoi": "Objectif de « Vol de plumes ».",
+  "trajet": null
+ },
+ {
+  "step": 83,
+  "lignes": [
+   "Tue : Vorace écorcheur (« Le Fléau, c’est fini »)"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Repos du deuil : Vorace écorcheur",
+   "Le Fléau tient les ruines de Repos du deuil, à l'est de Sylvancienne. Pull les Vorace écorcheur le long du bord ouest des ruines, en restant bien loin des Réani"
+  ],
+  "pourquoi": "Objectif de « Le Fléau, c’est fini ».",
+  "trajet": null
+ },
+ {
+  "step": 84,
+  "lignes": [
+   "Tue : Soldat oublié (« Le Fléau, c’est fini ») 0/1",
+   "Récupère : Œil guetteur (« Les ruines ont des yeux ») 0/1"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Repos du deuil : Soldats et Gardiens",
+   "Soldat oublié et Factionnaire éternel tiennent les ruines du nord et de l'ouest : pull-les un par un le long du bord ouest.\nAttention : Pleureuse de la mort (ni"
+  ],
+  "pourquoi": "Objectif de « Le Fléau, c’est fini ». Objectif de « Les ruines ont des yeux ».",
+  "trajet": null
+ },
+ {
+  "step": 87,
+  "lignes": [
+   "Rends « Les ruines ont des yeux » à Eluneth",
+   "Prends « Ne restons pas ici » auprès de Vétéran de la Troisième guerre"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Eluneth et le vétéran",
+   "Retourne voir Eluneth, puis le Vétéran de la Troisième guerre fantomatique en route vers l'ouest. Il ne reste pas à un seul endroit : des joueurs l'ont rencontr"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 58.",
+  "trajet": null
+ },
+ {
+  "step": 88,
+  "lignes": [
+   "Récupère : Silphium d’Hyjal (« Des herbes pour traiter la douleur ») 0/1"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Silphium d’Hyjal",
+   "Remonte la pente au nord-est du vétéran, au nord de Repos du deuil : le silphium d'Ortak Lomgok pousse dans les prairies là-bas, où les joueurs de la Horde de n"
+  ],
+  "pourquoi": "Objectif de « Des herbes pour traiter la douleur ».",
+  "trajet": null
+ },
+ {
+  "step": 93,
+  "lignes": [
+   "Rends « Le Fléau, c’est fini » à Zet'gan",
+   "Rends « Vol de plumes » à Zet'gan",
+   "Prends « Mémoires de nos patriarches » auprès de Kal'tinzan",
+   "Rends « Des herbes pour traiter la douleur » à Ortak Lomgok",
+   "Prends « Un repos sans douleur » auprès de Ortak Lomgok"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Sylvancienne",
+   "À l'ouest, vers l'avant-poste de la Horde : Zet'gan, puis Ortak Lomgok et Kal'tinzan à ses côtés."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 59. Quête de niveau 57.",
+  "trajet": null
+ },
+ {
+  "step": 94,
+  "lignes": [
+   "Parle à Maruke (« Un repos sans douleur »)",
+   "Parle à Enho Rune-sabot (« Un repos sans douleur »)",
+   "Finis d'abord : Tue : Enho Rune-sabot (« Un repos sans douleur ») 0/1"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Maruke et Enho Rune-sabot",
+   "Le cataplasme d'Ortak Lomgok est destiné à deux blessés de l'avant-poste : Maruke se trouve à l'extrémité nord de Sylvancienne, Enho Rune-sabot juste au sud d'O"
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Un repos sans douleur » tant qu'elle n'est pas terminée.",
+  "trajet": null
+ },
+ {
+  "step": 96,
+  "lignes": [
+   "Finis d'abord : Trouvez le fourreau du vétéran de la Troisième guerre près de Sylvancienne. (« Ne restons pas ici ») 0/1",
+   "Prends « Rappel du combat » sur l'objet « Fourreau brodé »",
+   "Utilise Fourreau brodé",
+   "Parle à Vétéran de la Troisième guerre",
+   "Rends « Rappel du combat » à Vétéran de la Troisième guerre"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Le belvédère",
+   "L'esprit du vétéran n'apparaît qu'une fois le fourreau utilisé."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Ne restons pas ici » tant qu'elle n'est pas terminée. Quête de niveau 58. L'XP et la récompense de la quête.",
+  "trajet": null
+ },
+ {
+  "step": 96,
+  "lignes": [
+   "Parle à Vétéran de la Troisième guerre"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Le belvédère",
+   "L'esprit du vétéran n'apparaît qu'une fois le fourreau utilisé."
+  ],
+  "pourquoi": "",
+  "trajet": null
+ },
+ {
+  "step": 97,
+  "lignes": [
+   "Prends « Chatons filous et félins chafouins » auprès de Shalla'kal",
+   "Prends « Sacré rafraîchissement » auprès de Galvinquam Feuilsyre"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Shalla'kal et Galvinquam Feuilsyre",
+   "À l'est, après Repos du deuil, dans Berceau de la tranquillité : Shalla'kal, le grand félin, attend au bord du chemin, et Galvinquam Feuilsyre se repose dans le"
+  ],
+  "pourquoi": "Quête de niveau 57. Quête de niveau 57, qui ouvre « Assistance d’expédition ».",
+  "trajet": null
+ },
+ {
+  "step": 98,
+  "lignes": [
+   "Prends « Par-delà ailes et griffes » auprès de Lisbael Hauteplume"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Lisbael Hauteplume",
+   "À l'est, à travers the Cradle, jusqu'à Lisbael Hauteplume."
+  ],
+  "pourquoi": "Quête de niveau 58.",
+  "trajet": null
+ },
+ {
+  "step": 99,
+  "lignes": [
+   "Finis d'abord : Touchez l’effigie de la corneille située sur le pont surplombant le Berceau de la tranquillité pour invoquer la déesse sauvage, Jereman. (« En haut de la montagne ») 0/1",
+   "Prends « L’équilibre entre la vie et la mort » auprès de Jereman",
+   "Prends « Venaison violente » auprès de Jereman"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Jereman",
+   "Au nord, jusqu'au vieux pont sur the Cradle : touche l'effigie de corbeau dessus et Jereman, le dieu sauvage corbeau, apparaît."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « En haut de la montagne » tant qu'elle n'est pas terminée. Quête de niveau 58, qui ouvre « Vie volée ». Quête de niveau 57.",
+  "trajet": null
+ },
+ {
+  "step": 100,
+  "lignes": [
+   "Utilise Gourde de Galvinquam",
+   "Remplissez la goudre de Galvinquam Feuilsyre à la cascade un peu plus loin. (« Sacré rafraîchissement ») 0/1",
+   "Parle à Solstice (« Chatons filous et félins chafouins »)"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Les chutes et le premier chaton"
+  ],
+  "pourquoi": "Objectif de « Sacré rafraîchissement ».",
+  "trajet": null
+ },
+ {
+  "step": 100,
+  "lignes": [
+   "Parle à Solstice (« Chatons filous et félins chafouins »)"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Les chutes et le premier chaton"
+  ],
+  "pourquoi": "",
+  "trajet": null
+ },
+ {
+  "step": 102,
+  "lignes": [
+   "Parle à Brie (« Chatons filous et félins chafouins »)"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Brie",
+   "Brie, le deuxième chaton, joue juste à l'ouest du camp de Johun « Uppercut » Dillas."
+  ],
+  "pourquoi": "",
+  "trajet": null
+ },
+ {
+  "step": 105,
+  "lignes": [
+   "Finis d'abord : Parlez au dieu sauvage Kala’th. (« Venaison violente ») 0/1",
+   "Prends « Proies et prédateurs » auprès de Kala'th"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Kala'th",
+   "À l'ouest, à travers the Cradle, jusqu'à Kala'th, un autre dieu sauvage."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Venaison violente » tant qu'elle n'est pas terminée. Quête de niveau 57.",
+  "trajet": null
+ },
+ {
+  "step": 107,
+  "lignes": [
+   "Tue : Cerf d'Hyjal prédateur (« Proies et prédateurs ») 0/1"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Cerfs prédateurs",
+   "Les Cerf d'Hyjal prédateur rôdent dans les mêmes prairies, à l'est de Kala'th.\nAttention : Wyrm de givre spectral (niveau 61, élites) tourne au-dessus des prair"
+  ],
+  "pourquoi": "Objectif de « Proies et prédateurs ».",
+  "trajet": null
+ },
+ {
+  "step": 108,
+  "lignes": [
+   "Rends « Proies et prédateurs » à Kala'th"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Kala'th"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête.",
+  "trajet": null
+ },
+ {
+  "step": 109,
+  "lignes": [
+   "Finis d'abord : Parlez au dieu sauvage Marrosis. (« L’équilibre entre la vie et la mort ») 0/1",
+   "Prends « Vie volée » auprès de Marrosis",
+   "Prends « Reposer ses vieux os » auprès de Marrosis"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Marrosis",
+   "Au sud, jusqu'à Marrosis, un autre dieu sauvage, à la lisière est de Repos du deuil."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « L’équilibre entre la vie et la mort » tant qu'elle n'est pas terminée. Quête de niveau 58.",
+  "trajet": null
+ },
+ {
+  "step": 110,
+  "lignes": [
+   "Récupère : Os blanchi par le soleil (« Reposer ses vieux os ») 0/1",
+   "Récupère : Goutte de vie volée 0/1"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Os et vie volée",
+   "Les os blanchis par le soleil gisent le long des ruines ouest de Repos du deuil ; les Vorace écorcheur à côté d'eux portent le butin de vie volée. Longe le bord"
+  ],
+  "pourquoi": "Objectif de « Reposer ses vieux os ». Objectif de « Vie volée ».",
+  "trajet": null
+ },
+ {
+  "step": 111,
+  "lignes": [
+   "Récupère : Amulette de réanimation (« Mort de chez mort ») 0/1"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Mort de chez mort",
+   "Brûle le tas d'os à l'extrémité sud-est de Repos du deuil avec Torche de survivant : le Réanimateur du Fléau qui répond porte l'amulette. Le rendu de la quête a"
+  ],
+  "pourquoi": "Objectif de « Mort de chez mort ».",
+  "trajet": null
+ },
+ {
+  "step": 114,
+  "lignes": [
+   "Rends « Reposer ses vieux os » à Marrosis"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Marrosis"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête.",
+  "trajet": null
+ },
+ {
+  "step": 115,
+  "lignes": [
+   "Parle à Murmepoil (« Chatons filous et félins chafouins »)"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Murmepoil",
+   "Le dernier chaton, Murmepoil, joue à l'extrémité sud de Repos du deuil."
+  ],
+  "pourquoi": "",
+  "trajet": null
+ },
+ {
+  "step": 116,
+  "lignes": [
+   "Finis d'abord : Tue : Solstice (« Chatons filous et félins chafouins ») 0/1",
+   "Rends « Sacré rafraîchissement » à Galvinquam Feuilsyre"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Shalla'kal et Galvinquam Feuilsyre",
+   "Au nord, jusqu'à Shalla'kal, puis Galvinquam Feuilsyre dans les ruines au sud d'elle."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Chatons filous et félins chafouins » tant qu'elle n'est pas terminée. L'XP et la récompense de la quête.",
+  "trajet": null
+ },
+ {
+  "step": 117,
+  "lignes": [
+   "Prends « Corruption fétide » sur l'objet « Excroissance corrompue »",
+   "Trouvez et enlevez 6 nœuds corrompus des arbres avoisinants. (« Corruption fétide »)"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Examine l'excroissance corrompue",
+   "À l'est depuis the Cradle, en direction de Sanctuaire d’Aviana, où nichent les harpies Wormwing : une excroissance corrompue sur le versant ouest du sanctuaire "
+  ],
+  "pourquoi": "Quête de niveau 58. Objectif de « Corruption fétide ».",
+  "trajet": null
+ },
+ {
+  "step": 118,
+  "lignes": [
+   "Finis d'abord : Rendez-vous au sanctuaire d’Aviana au mont Hyjal et cherchez le seigneur du ciel Omnuron pour lui demander de l’aide. (« Prendre de la hauteur ») 0/1",
+   "Prends « Un morceau de ciel » auprès de Seigneur du ciel Omnuron"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Seigneur du ciel Omnuron",
+   "Seigneur du ciel Omnuron et Phoebe Hauteplume se tiennent ensemble à Sanctuaire d’Aviana."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Prendre de la hauteur » tant qu'elle n'est pas terminée. Quête de niveau 58.",
+  "trajet": null
+ },
+ {
+  "step": 119,
+  "lignes": [
+   "Finis d'abord : Retrouvez Phoebe Hauteplume au sanctuaire d’Aviana. (« Par-delà ailes et griffes ») 0/1"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Phoebe Hauteplume"
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Par-delà ailes et griffes » tant qu'elle n'est pas terminée.",
+  "trajet": null
+ },
+ {
+  "step": 120,
+  "lignes": [
+   "Rends « Corruption fétide » à Phoebe Hauteplume",
+   "Prends « La lance du seigneur du ciel » auprès de Seigneur du ciel Omnuron",
+   "Prends « Requête hauteplume » auprès de Phoebe Hauteplume",
+   "Prends « Trésors ternis » auprès de Phoebe Hauteplume"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Sanctuaire d’Aviana"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 59. Quête de niveau 58.",
+  "trajet": null
+ },
+ {
+  "step": 121,
+  "lignes": [
+   "Récupère : Plumule aile-de-ver (« Requête hauteplume ») 0/1",
+   "Récupère : Amulette enchantée de harpie (« Protections balayées par le vent ») 0/1",
+   "Récupère : Bracelet hauteplume terni (« Trésors ternis ») 0/1",
+   "Récupère : Le Joyau de l’horizon (« Un morceau de ciel ») 0/1",
+   "Récupère : Lance d’Omnuron (« La lance du seigneur du ciel ») 0/1"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Les terres des harpies",
+   "Les harpies Wormwing nichent sur les pentes au nord-ouest du sanctuaire. Elles lâchent les pinfeathers et les amulettes de Thobon Griffesève ; les bangles gisen"
+  ],
+  "pourquoi": "Objectif de « Requête hauteplume ». Objectif de « Protections balayées par le vent ». Objectif de « Trésors ternis ». Objectif de « Un morceau de ciel ». Objectif de « La lance du seigneur du ciel ».",
+  "trajet": null
+ },
+ {
+  "step": 122,
+  "lignes": [
+   "Rends « La lance du seigneur du ciel » à Seigneur du ciel Omnuron",
+   "Rends « Requête hauteplume » à Phoebe Hauteplume",
+   "Rends « Trésors ternis » à Phoebe Hauteplume"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Sanctuaire d’Aviana"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête.",
+  "trajet": null
+ },
+ {
+  "step": 124,
+  "lignes": [
+   "Tue : Totémique mort-bois (« Semer la mort au bois ») 0/1",
+   "Tue : Soigne-gangrène mort-bois (« Semer la mort au bois »)"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "En chemin : Le chemin vers les camps de Deadwood",
+   "Les camps de Deadwood",
+   "Vers le sud-ouest, en direction de Barkskin Burrow : les camps de Deadwood sur les pentes à l'est du terrier abritent les Totemics et les Fel-Tenders. Un monstr"
+  ],
+  "pourquoi": "Objectif de « Semer la mort au bois ».",
+  "trajet": null
+ },
+ {
+  "step": 126,
+  "lignes": [
+   "Prends « L’évasion des Peau-d’écorce » auprès de Matriarche peau-d'écorce",
+   "Récupère : Clé mort-bois (« L’évasion des Peau-d’écorce »)",
+   "Rends « L’évasion des Peau-d’écorce » à Matriarche peau-d'écorce"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « La saison est ouverte » (fais d'abord « L’évasion des Peau-d’écorce »).",
+   "Antre de Deadwood",
+   "Vers le nord-ouest, dans l'Antre de Deadwood, jusqu'au Matriarche peau-d'écorce en cage : prends L’évasion des Peau-d’écorce, tue un Gardien mort-bois (niveau 5"
+  ],
+  "pourquoi": "Quête de niveau 58, qui ouvre « La saison est ouverte ». Objectif de « L’évasion des Peau-d’écorce ». L'XP et la récompense de la quête.",
+  "trajet": null
+ },
+ {
+  "step": 127,
+  "lignes": [
+   "Rends « La saison est ouverte » à Brerufa",
+   "Rends « Semer la mort au bois » à Ancien Parlepin",
+   "Rends « Bénédictions liées par l’écorce » à Suma Crin-de-mousse",
+   "Rends « Protections balayées par le vent » à Thobon Griffesève"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Barkskin Burrow",
+   "Retourne auprès de Brerufa devant l'entrée du terrier pour La saison est ouverte, puis à l'intérieur auprès des anciens, Suma Crin-de-mousse et Thobon Griffesèv"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête.",
+  "trajet": null
+ },
+ {
+  "step": 130,
+  "lignes": [
+   "Prends « Assistance d’expédition » auprès de Galvinquam Feuilsyre"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Galvinquam Feuilsyre",
+   "Au nord-est, dans le Berceau de la tranquillité : Galvinquam Feuilsyre repose dans les ruines au sud de Shalla'kal, sur ton chemin."
+  ],
+  "pourquoi": "Quête de niveau 59.",
+  "trajet": null
+ },
+ {
+  "step": 131,
+  "lignes": [
+   "Prends « Une créature intelligente » auprès de Jereman"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Jereman",
+   "Direction le vieux pont au-dessus du Cradle : touche l'effigie de corbeau dessus et Jereman réapparaît."
+  ],
+  "pourquoi": "Quête de niveau 59, qui ouvre « Les cendres de l’ascension de la Légion ».",
+  "trajet": null
+ },
+ {
+  "step": 133,
+  "lignes": [
+   "Prends « Essence éphémère siphonnée » auprès de Elaena Murmelune",
+   "Prends « Juguler la vague de démons » auprès de Barbe-Flétrie",
+   "Prends « Les feux de joie des maîtres-lames » auprès de Yashiro"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Elaena Murmelune, Barbe-Flétrie et Yashiro",
+   "Dans Dae’gun, au nord du Cradle : les ruines d'une base Horde, aujourd'hui tenue par les démons. Elaena Murmelune et Barbe-Flétrie campent à sa lisière ouest ; "
+  ],
+  "pourquoi": "Quête de niveau 59, qui ouvre « À bas la malveillance ». Quête de niveau 59. Quête de niveau 59, qui ouvre « La marche du vent de Yashiro ».",
+  "trajet": null
+ },
+ {
+  "step": 134,
+  "lignes": [
+   "Prends « La détresse de Maerion » auprès de Maerion Thaelemaches"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Maerion Thaelemaches",
+   "Au nord-est, jusqu'à Maerion Thaelemaches aux ruines nord de Dae’gun : prends La détresse de Maerion pour que les Molosse profanateur lâchent leurs pointes pend"
+  ],
+  "pourquoi": "Quête de niveau 59, qui ouvre « Vengeance aveugle ».",
+  "trajet": null
+ },
+ {
+  "step": 135,
+  "lignes": [
+   "Finis d'abord : Parlez au dieu sauvage Renalard. (« Une créature intelligente ») 0/1",
+   "Prends « Les cendres de l’ascension de la Légion » auprès de Renalard",
+   "Prends « Plus rusé qu’un démon » auprès de Renalard"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Renalard",
+   "Au sud-est à travers Dae’gun, jusqu'à Renalard, le dieu sauvage, à l'intérieur, à sa lisière sud-est."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Une créature intelligente » tant qu'elle n'est pas terminée. Quête de niveau 59.",
+  "trajet": null
+ },
+ {
+  "step": 136,
+  "lignes": [
+   "Tue : Gangregarde sentinelle (« Juguler la vague de démons ») 0/1",
+   "Récupère : Essence éphémère (« Essence éphémère siphonnée ») 0/1",
+   "Récupère : Pointe de gangrechien (« La détresse de Maerion ») 0/1",
+   "Récupère : Fil endommagé (« Fouille de débris ») 0/1",
+   "Récupère : Excrément calcifié (« Fouille de débris »)",
+   "Récupère : Morceau de métal déformé (« Fouille de débris »)",
+   "Clique sur Feu de joie sud-est (« Les feux de joie des maîtres-lames »)",
+   "Clique sur Feu de joie sud (« Les feux de joie des maîtres-lames ») 0/1",
+   "Récupère : Fournitures abandonnées (« Plus rusé qu’un démon ») 0/1",
+   "Récupère : Cendres d’Azgalor (« Les cendres de l’ascension de la Légion ») 0/1",
+   "Récupère : Morceaux de blason de la Horde (« Mémoires de nos patriarches »)",
+   "Récupère : Drapeau de la Horde (« Mémoires de nos patriarches ») 0/1",
+   "Prends « Couleurs tribales » sur l'objet « Cadavre de Troll »"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Dae’gun",
+   "Reviens vers l'ouest à travers Dae’gun : les Gangregarde sentinelle et Molosse profanateur sont partout, les chiens portent l'essence, et les gravats de la base"
+  ],
+  "pourquoi": "Objectif de « Juguler la vague de démons ». Objectif de « Essence éphémère siphonnée ». Objectif de « La détresse de Maerion ». Objectif de « Fouille de débris ». Objectif de « Plus rusé qu’un démon ». Objectif de « Les cendres de l’ascension de la Légion ». Objectif de « Mémoires de nos patriarches ». Quête de niveau 58, qui ouvre « Étui, es-tu là ? ».",
+  "trajet": null
+ },
+ {
+  "step": 137,
+  "lignes": [
+   "Rends « Essence éphémère siphonnée » à Elaena Murmelune",
+   "Rends « Juguler la vague de démons » à Barbe-Flétrie",
+   "Rends « Les feux de joie des maîtres-lames » à Yashiro"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Elaena Murmelune, Barbe-Flétrie et Yashiro"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête.",
+  "trajet": null
+ },
+ {
+  "step": 138,
+  "lignes": [
+   "Prends « À bas la malveillance » auprès de Elaena Murmelune"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "À bas la malveillance",
+   "Bethra'zel l'Affaibli et Mazzotripe sont des élites de niveau 60 tant que l'œil d'Elaena Murmelune ne les a pas drainés : draine-les un par un d'abord, puis com"
+  ],
+  "pourquoi": "Quête de niveau 60, qui ouvre « À vol d’oiseau ».",
+  "trajet": null
+ },
+ {
+  "step": 140,
+  "lignes": [
+   "Utilise Œil d’influence infinie (« À bas la malveillance ») 0/1",
+   "Tue : Bethra'zel l'Affaibli (« À bas la malveillance ») 0/1"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Bethra'zel l'Affaibli",
+   "Bethra'zel l'Affaibli et Mazzotripe sont des élites de niveau 60 tant que Bethra'zel l'Affaibli n'est pas drainé. Garde funeste Xarkul, un élite de niveau 61, p"
+  ],
+  "pourquoi": "Objectif de « À bas la malveillance ».",
+  "trajet": null
+ },
+ {
+  "step": 141,
+  "lignes": [
+   "Rends « La détresse de Maerion » à Maerion Thaelemaches",
+   "Prends « Vengeance aveugle » auprès de Maerion Thaelemaches"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Maerion Thaelemaches",
+   "Au nord-est, retour vers Maerion Thaelemaches, dans le coin de Dae’gun où se tient Bethra'zel l'Affaibli : les Molosse profanateur autour de lui lâchent les poi"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 59.",
+  "trajet": null
+ },
+ {
+  "step": 142,
+  "lignes": [
+   "Utilise Éclat de rune explosive (« Vengeance aveugle ») 0/1"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Vengeance aveugle",
+   "Au sud-ouest, direction la tour Horde Mage, en route vers Mazzotripe : monte au dernier étage pour signaler l'attaque.\nAttention : Garde funeste (élites, 58-59)"
+  ],
+  "pourquoi": "",
+  "trajet": null
+ },
+ {
+  "step": 144,
+  "lignes": [
+   "Rends « À bas la malveillance » à Elaena Murmelune",
+   "Prends « À vol d’oiseau » auprès de Elaena Murmelune"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Elaena Murmelune"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 59.",
+  "trajet": null
+ },
+ {
+  "step": 145,
+  "lignes": [
+   "Rends « Vengeance aveugle » à Maerion Thaelemaches"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Maerion Thaelemaches",
+   "Repars vers l'est à travers Dae’gun jusqu'à Maerion Thaelemaches, avant de filer au sud vers Renalard."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête.",
+  "trajet": null
+ },
+ {
+  "step": 146,
+  "lignes": [
+   "Rends « Plus rusé qu’un démon » à Renalard"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Renalard",
+   "Au sud-est, vers Renalard."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête.",
+  "trajet": null
+ },
+ {
+  "step": 147,
+  "lignes": [
+   "Découvre le point de vol (Fayran Elthas)",
+   "Finis d'abord : Apportez les affaires de Galvinquam à Marn Eucorne au sommet. (« Assistance d’expédition ») 0/1",
+   "Prends « Vents purificateurs » auprès de Marn Eucorne",
+   "Prends « Rétablissement des communications » auprès de Sebelia"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Le Sommet d’Éternité",
+   "Vers l'est jusqu'au Sommet d’Éternité, le camp des druides. Fayran Elthas, le maître de vol, se tient à son extrémité nord ; Marn Eucorne, Toron Sabot-de-roche "
+  ],
+  "pourquoi": "Tu pourras revenir ici en vol. Tu ne peux pas rendre « Assistance d’expédition » tant qu'elle n'est pas terminée. Quête de niveau 59. Quête de niveau 58, qui ouvre « Livraison décongelée ».",
+  "trajet": null
+ },
+ {
+  "step": 149,
+  "lignes": [
+   "Finis d'abord : Retrouvez l’amie d’Elaena au sommet d’Hyjal. (« À vol d’oiseau ») 0/1"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "À vol d’oiseau",
+   "Thisalee Corbeau, au Sommet, pour le message d'Elaena Murmelune."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « À vol d’oiseau » tant qu'elle n'est pas terminée.",
+  "trajet": null
+ },
+ {
+  "step": 152,
+  "lignes": [
+   "Rends « Fouille de débris » à Kaylaena Murmeprintemps",
+   "Prends « Ingénierie de siège » auprès de Kaylaena Murmeprintemps",
+   "Tournez les deux engrenages et connectez les deux terminaux de batterie de chaque côté du lanceur de glaives de Kaylaena. (« Ingénierie de siège »)",
+   "Rends « Ingénierie de siège » à Kaylaena Murmeprintemps"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "En chemin : Fly to the Contreforts Souillés",
+   "L'atelier de Kaylaena Murmeprintemps",
+   "Au nord, vers l'atelier. Tourne les deux engrenages et connecte les deux bornes de batterie de chaque côté de son lance-glaive. Ghansurok, la chimère élite (niv"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 56, qui ouvre « Tambour de guerre ». Objectif de « Ingénierie de siège ».",
+  "trajet": null
+ },
+ {
+  "step": 153,
+  "lignes": [
+   "Rends « Vie volée » à Ketharas"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Ketharas",
+   "Au sud-est, vers la Demeure de l'Ermite, avec ce que les dieux sauvages et Omnuron t'ont donné."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête.",
+  "trajet": null
+ },
+ {
+  "step": 154,
+  "lignes": [
+   "Rends « Les cendres de l’ascension de la Légion » à Ketharas"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Ketharas"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête.",
+  "trajet": null
+ },
+ {
+  "step": 155,
+  "lignes": [
+   "Rends « Un morceau de ciel » à Ketharas"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Ketharas"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête.",
+  "trajet": null
+ },
+ {
+  "step": 156,
+  "lignes": [
+   "Prends « Le bâton de la montagne » auprès de Ketharas"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Le bâton de la montagne"
+  ],
+  "pourquoi": "Quête de niveau 57, qui ouvre « L’heure est à la vengeance ».",
+  "trajet": null
+ },
+ {
+  "step": 159,
+  "lignes": [
+   "Rends « Mémoires de nos patriarches » à Kal'tinzan",
+   "Finis d'abord : Apportez l’étui de peintures de guerre à quelqu’un qui pourrait le reconnaître. (« Couleurs tribales ») 0/1",
+   "Prends « Étui, es-tu là ? » auprès de Zet'gan"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Retour à Sylvancienne",
+   "Horde : file vers l'ouest à travers les contreforts, puis remonte la vallée vers le nord jusqu'à Sylvancienne, environ quatre minutes, pour les bannières de Kal"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Tu ne peux pas rendre « Couleurs tribales » tant qu'elle n'est pas terminée. Quête de niveau 58.",
+  "trajet": null
+ },
+ {
+  "step": 161,
+  "lignes": [
+   "Rends « Mort de chez mort » à Zet'gan"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Zet'gan"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête.",
+  "trajet": null
+ },
+ {
+  "step": 163,
+  "lignes": [
+   "Prends « Au sommet d’Éternité » auprès de Zet'gan"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Au sommet d’Éternité"
+  ],
+  "pourquoi": "Quête de niveau 59.",
+  "trajet": null
+ },
+ {
+  "step": 165,
+  "lignes": [
+   "Finis d'abord : Apportez le bâton de la montagne à Tiala Blanchetête, au sommet d’Éternité. 0/1"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Tiala Blanchetête",
+   "Retour vers Sommet d’Éternité : Tiala Blanchetête attend à l'intérieur, à côté de Thisalee Corbeau."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Le bâton de la montagne » tant qu'elle n'est pas terminée.",
+  "trajet": null
+ },
+ {
+  "step": 166,
+  "lignes": [
+   "Finis d'abord : Rendez-vous au sommet d’Éternité et parlez du village de survivants aux druides. 0/1"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Thisalee Corbeau",
+   "Thisalee Corbeau, à côté de Tiala Blanchetête au Sommet."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Au sommet d’Éternité » tant qu'elle n'est pas terminée.",
+  "trajet": null
+ },
+ {
+  "step": 167,
+  "lignes": [
+   "Récupère : Grande plume d’hippogriffe (« Vents purificateurs ») 0/1",
+   "Récupère : Poil de chimère huileux (« Vents purificateurs »)"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Vents purificateurs",
+   "Chasse Saute-vents des montagnes (niveau 58) sur les pentes à l'est du camp du Sommet et Chimaerok soufflevif (niveau 58) à l'ouest et au sud-ouest des camps Bl"
+  ],
+  "pourquoi": "Objectif de « Vents purificateurs ».",
+  "trajet": [
+   "À monture jusqu'à Contreforts Souillés (Mont Hyjal 55.1, 82.5) (3 min)",
+   "Prends le vol à Contreforts Souillés pour Sommet d’Éternité (47 s)",
+   "À monture jusqu'à l'étape du guide (Mont Hyjal 76.6, 46.6) (28 s)"
+  ]
+ },
+ {
+  "step": 168,
+  "lignes": [
+   "Rends « Vents purificateurs » à Marn Eucorne",
+   "Prends « Absolution totale » auprès de Marn Eucorne"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Marn Eucorne"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 60.",
+  "trajet": null
+ },
+ {
+  "step": 169,
+  "lignes": [
+   "Prenez l’encens de Marn et laissez la fumée purifier l’air à proximité de la dépouille d’Archimonde. (« Absolution totale ») 0/1"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Absolution totale",
+   "File au nord-est vers les restes d'Archimonde et laisse l'encens de Marn Eucorne purifier l'air autour d'eux, en restant à l'ouest des élites Blackthorne."
+  ],
+  "pourquoi": "Objectif de « Absolution totale ».",
+  "trajet": null
+ },
+ {
+  "step": 170,
+  "lignes": [
+   "Rends « Absolution totale » à Marn Eucorne"
+  ],
+  "carte": 2482,
+  "en_chemin": [],
+  "notes": [
+   "Marn Eucorne"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête.",
+  "trajet": null
+ },
+ {
+  "step": 177,
+  "lignes": [
+   "Finis d'abord : Remettez les paquets de lettres de Sebelia du camp du sommet du mont Hyjal à l’aubergiste Vizzie à Long-Guet. (« Rétablissement des communications ») 0/1"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "En chemin : Vole vers Long-guet, Berceau-de-l'Hiver",
+   "Aubergiste Vizzie",
+   "Aubergiste Vizzie est à l'auberge de Long-Guet. Elle a d'autres courriers pour toi dans Berceau-de-l’Hiver, hors de ce guide."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Rétablissement des communications » tant qu'elle n'est pas terminée.",
+  "trajet": null
+ }
+]

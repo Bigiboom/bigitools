@@ -1,0 +1,43 @@
+[
+ {
+  "step": 0,
+  "lignes": [
+   "Monte au niveau 3 1/3",
+   "Prends « Le Tome dérobé » auprès de Drusilla La Salle"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [
+   "Drusilla La Salle (Humains)",
+   "Ta première lettre (Lettre contaminée, donnée par Maréchal McBride après Kobold Camp Cleanup) t'envoie voir Drusilla La Salle, la maîtresse de classe démoniste "
+  ],
+  "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard. Quête de niveau 4."
+ },
+ {
+  "step": 1,
+  "lignes": [
+   "Monte au niveau 4 3/4",
+   "Récupère : Puissance du Vide (« Le Tome dérobé ») 0/1"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [
+   "Le Livres dérobés",
+   "La tente des Defias se dresse dans la vigne à l'est de l'Abbaye. Le livre est petit : il est posé sur le sol juste à droite de l'entrée de la tente, à côté d'un"
+  ],
+  "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard. Objectif de « Le Tome dérobé »."
+ },
+ {
+  "step": 2,
+  "lignes": [
+   "Rends « Le Tome dérobé » à Drusilla La Salle"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [
+   "Invocation d'un diablotin",
+   "Drusilla La Salle t'apprend Invocation d'un diablotin lors du rendu de la quête : invoque-le tout de suite, ça ne coûte rien et il combat à tes côtés."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ }
+]
