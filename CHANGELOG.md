@@ -1,5 +1,15 @@
 # Journal des changements
 
+## 0.13.9 (18 décembre 2026)
+
+- Base du jeu : 758 vraies quêtes de Forever étaient absentes, à cause d'une table du client incomplète. Elles sont rétablies (6 124 quêtes) en croisant avec la liste des quêtes de Forever de Polestar (GPL-3). Les guides retrouvent leurs noms, leurs PNJ et leurs lieux, et l'assistant les connaît.
+- Correcteur de guides complet : chaque quête n'est montrée qu'aux classes et aux races qui peuvent la prendre. Une quête prise trop tôt est déplacée au prochain passage chez le même PNJ, quand ton niveau l'atteint. Les quêtes exclusives et les quêtes d'introduction sont jugées sur ton journal. Les quêtes retirées de Forever disparaissent des guides.
+- État de BigiTools : une pastille dans la barre du bas indique si tout est à jour. Un clic ouvre le panneau, avec l'appli, l'addon, la base du jeu, le direct et ton dernier /reload, chacun avec son bouton pour le remettre à jour. La reconstruction de la base s'y suit en direct.
+- Hotfixes : une date déjà présente dans les fiches n'est plus intégrée une seconde fois. Une installation neuve reçoit ceux qui manquent. Les hotfixes officiels du 17 décembre sont dans les fiches.
+- Assistant : les questions sur les sorts, les buffs, les talents et la façon de jouer une classe passent en mode Approfondi.
+- Guide : « En chemin : Fly to Cabestan » devient « Vole vers Cabestan » (et les bateaux, zeppelins et trams).
+- La base du jeu se reconstruit seule au premier lancement, en une minute environ.
+
 ## 0.13.8 (18 décembre 2026)
 
 - Assistant : il connaît enfin les sorts et les talents de Forever. Ils sont tirés du client du jeu : 32 000 sorts avec leur description officielle et leurs vrais chiffres, leur niveau d'apprentissage, leur coût, leur recharge, leur durée, leur classe, leur arbre et leur place dans les talents.
