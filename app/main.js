@@ -130,10 +130,11 @@ const MODES = {
 // Mode Auto : Jev (TypeSafe) trie chaque question en ~150 ms. Question factuelle -> Rapide, demande de conseil -> Approfondi.
 // Dans le doute (Rapide à moins de 80 %), Approfondi. Sans clé, sans réseau ou au-delà de 1,5 s : tri par mots-clés.
 const ROUTE_CRITERIA = {
-  rapide: "Demande factuelle à réponse directe : un prix, un lieu, un PNJ, une quête, un vol, un objet, une info de son perso (or, sacs, pierre de foyer), installer ou trouver un addon, une salutation ou un remerciement.",
-  approfondi: "Demande de conseil ou de jugement qui exige de peser sa situation : quoi faire ensuite, où monter de niveau ou farmer, quel build ou quels talents, quelle spé, quel équipement viser, est-ce rentable, est-ce que son plan est bon, comparer des options, ou remettre en cause une réponse précédente de l’assistant (« tu sors ça d’où », « c’est faux », « pourquoi tu ne me conseilles pas… »).",
+  rapide: "Demande d'une info précise à trouver dans ses données ou celles du jeu : un prix, un lieu, un PNJ, une quête, un vol, un objet, une info de son perso (or, sacs, pierre de foyer), installer ou trouver un addon, une salutation ou un remerciement. Ce n'est PAS une question sur les sorts, les talents, les buffs ou la façon de jouer une classe.",
+  approfondi: "Demande de conseil ou de jugement qui exige de peser sa situation : quoi faire ensuite, où monter de niveau ou farmer, quel build ou quels talents, quelle spé, quel équipement viser, est-ce rentable, est-ce que son plan est bon, comparer des options, ou remettre en cause une réponse précédente de l’assistant (« tu sors ça d’où », « c’est faux », « pourquoi tu ne me conseilles pas… »). Aussi toute question sur le fonctionnement du jeu ou d'une classe : sorts, talents, buffs et débuffs, totems, postures, rotation, comment jouer une spé, ce que fait un sort, si un effet existe dans Forever (« y a-t-il un buff de vitesse d'attaque ? »).",
 };
-const ROUTE_WORDS = /conseil|je fais quoi|je fait quoi|que faire|quoi faire|meilleur|build|talent|sp[ée]\b|stuff|upgrade|rentable|farm|leveling|lvling|monter|vaut le coup|j'ai raison|pourquoi|tu sors|faux|compar|plut[ôo]t|optimi|strat/i;
+// sans clé Jev : mots-clés (conseil, jugement, et depuis la 0.13.9 les questions sur les sorts, buffs et la façon de jouer une classe)
+const ROUTE_WORDS = /conseil|je fais quoi|je fait quoi|que faire|quoi faire|meilleur|build|talent|sp[ée]\b|stuff|upgrade|rentable|farm|leveling|lvling|monter|vaut le coup|j'ai raison|pourquoi|tu sors|faux|compar|plut[ôo]t|optimi|strat|\bsorts?\b|spell|buff|debuff|rotation|\bcycle\b|totem|posture|aura\b|comment (on |je )?jou|\bjouer\b|vitesse d.attaque|attack ?speed|h[âa]te|haste|bouclier|\bproc\b|cumul|stack|m[ée]canique|classe/i;
 async function routeMode(question) {
   const fallback = (why) => ({ mode: ROUTE_WORDS.test(question) ? "approfondi" : "rapide", by: `mots-clés (${why})` });
   const key = process.env.TYPESAFE_API_KEY;
