@@ -179,6 +179,7 @@ Sources : tableau Wowhead (02/12), WT, wiki (05/11). **[V2]** sauf mention contr
 - **Métiers** : en montant, Dépeçage + Travail du cuir (équipement), ou deux métiers de récolte pour l'or (sorts, sacs, monture au 40). Au 60 : Ingénierie + Travail du cuir. **Secourisme indispensable** (bandages sous Blind ou Gouge). Cuisine utile. **[V2]** (Wowhead, Icy, WT)
 - **Consommables en leveling** : Elixir of Minor Agility, Coyote Steak, **Thistle Tea**, Poison instantané et Coarse Sharpening Stone **en même temps** (ils se cumulent). **[1S]** (Wowhead)
 - **Camps** (Camping) : Camp Chair (+2 % de critique), Sharpening Wheel (force), Lodestone (PA). Camp Tent pour le repos. **[1S]** (Wowhead)
+> ⚠ Hotfix du 17/12 : le buff de la Camp Chair (+2 % crit) ne se cumulait pas correctement avec Leader of the Pack (Chef de la meute) et Moonkin Aura (Aura de sélénien) ; corrigé.
 - **Touch of Zanzil** (pendant la quête des poisons) : se soigne par la fin de la chaîne, une dissipation de poison, un Anti-Venom (Secourisme) ou en le laissant expirer. Le laisser expirer tue le personnage : **ne jamais le faire en Hardcore**. **[V2]**
 - Gallywix (élite 23) : y aller avec Evasion, tous les consommables et Disparition prête. Visez le niveau 22. **[V2]**
 - Les guides de **bêta** (deep dive Blizzard du 07/10, kami-labs, wow.gg FR de septembre) décrivent Venom en finisher et Mutilate à 21 points : **faux aujourd'hui**.

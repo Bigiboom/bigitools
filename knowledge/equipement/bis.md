@@ -753,6 +753,7 @@
 | Mains | Mirewoven Mitts / FR non trouvé (#278413) | Vieux Sombrerôdeur (Old Gloomlurker), Hyjal Summit | **Tier 1 – Raiments of Conviction** : Gloves of Conviction (#280920) |
 | Taille | Cincture of Possession / FR non trouvé (#278428) | Gharalis l’Abyssal (Gharalis the Abyssal), Hyjal Summit | Webwoven Sash / FR non trouvé (#278659) |
 | Jambes | Leggings of Overwhelming Power / FR non trouvé (#279495) | Puits du chagrin (Well of Sorrow), Barrow Deeps | **Tier 1 – Raiments of Conviction** : Pants of Conviction (#280922) |
+> ⚠ Hotfix du 17/12 : le Pattern: Pants of Conviction acheté avec un Seal of Armorsmithing demande d'avoir fini la quête « Friendly Advice » (avant : la spécialisation Gants débloquée plus tard).
 | Pieds | Shriekstep Slippers / FR non trouvé (#278463) | Kathris la Hantée (Kathris the Haunted), Hyjal Summit | **Tier 1 – Raiments of Conviction** : Treads of Conviction (#280921) |
 | Anneau 1 | Band of the Bound Wyrm / FR non trouvé (#278395) | Nythus le Ligerêve (Nythus the Dreambound), Hyjal Summit | Ring of Violet Diamonds / FR non trouvé (#278921) |
 | Anneau 2 | Don Mauricio's Band of Domination / Anneau de domination de Don Mauricio (#22433) *(pré-raid conservé)* | voir tableau pré-raid | Ring of Violet Diamonds / FR non trouvé (#278921) |

@@ -199,6 +199,7 @@ Valeurs « niveau 1 – niveau 60 » de l'article Blizzard. Noms FR : article Bl
 | Herboristerie | Incense Candle (Bougie d'encens) | +2–25 Intelligence | Intelligence des arcanes | 1 Peacebloom, 1 Silverleaf |
 | Minage | Lodestone (FR : Magnétite [client]) | +90 PA mêlée au 60 [1S rankedboost] | Bénédiction de puissance | 1 Rough Stone, 1 Copper Bar |
 | Dépeçage | Camp Chair (Chaise du camp) | +2 % critique | Aura de sélénien | 3 Light Leather, 2 Simple Wood |
+> ⚠ Hotfix du 17/12 : Leader of the Pack (Chef de la meute) et Moonkin Aura (Aura de sélénien) ne se cumulaient pas correctement avec le buff de la Camp Chair ; corrigé.
 | Couture | Faction Banner (Bannière de faction) | +14–32 Esprit, pour sa faction | Esprit divin | 1 Bolt of Linen Cloth, 1 Coarse Thread |
 | Travail du cuir | **Camp Tent (Tente du camp)** | Repos : +5 % d'un niveau | — | 5 Light Leather |
 | Ingénierie | Reagent Bot (Robot vendeur de composants) | Vendeur de composants (et rachat d'objets selon Warcraft Tavern) | — | 1 Handful of Copper Bolts, 1 Copper Tube |

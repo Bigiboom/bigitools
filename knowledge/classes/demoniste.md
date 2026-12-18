@@ -301,6 +301,7 @@ Niveaux du maître : addon (client 14/11), Warcraft Tavern, wiki, Conquestcapped
 | 16 | Unending Breath (Respiration interminable) | |
 | 18 | Searing Pain (Douleur brûlante), Create Soulstone | |
 | 20 | Demon Armor (Armure démoniaque), Rain of Fire (Pluie de feu), Ritual of Summoning (Rituel d'invocation), Curse of the Elements r1, Sayaad (quête) ; talent Shadowburn | Palier clé |
+> ⚠ Hotfix du 17/12 : la canalisation de Rain of Fire ne profite plus de la Hâte (correction d'un bug).
 | 22 | Eye of Kilrogg | |
 | 24 | Drain Mana, Sense Demons | |
 | 25 | Talents Conflagrate, Demonic Brand, Decimation, Curse of Exhaustion | |

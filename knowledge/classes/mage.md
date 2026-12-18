@@ -43,6 +43,7 @@
   - Chaque cumul ajoute **12 % de l'Intelligence en puissance des sorts** et **+100 % au coût en mana**. Durée 18 s (notes de dev d'avant le lancement et Metabot).
   - Les guides de bêta donnaient 15 %, 175 % et 8 s : c'est périmé.
 - **Arcane Wrath** (pas de traduction française trouvée) **[V2]** : nouveau talent Arcanes de rang 4. Nuke dont les dégâts montent avec le **mana maximum** (+5 % du mana max en puissance des sorts). Incantation de 3,5 s, recharge de 6 s [1S Metabot].
+> ⚠ Hotfix du 17/12 : Arcane Wrath profite maintenant du racial gnome Eureka! et du talent Arcane Subtlety (Subtilité des arcanes). Counterspell profite aussi d'Arcane Subtlety.
 - **Missile Barrage** (Barrage de projectiles) **[V2]** : talent Arcanes de **rang 2** (et non 16 points comme l'écrivent les guides de bêta).
   - Les sorts Arcane Blast (40 %), Fireball, Frostbolt, Frostfire Bolt et Arcane Wrath (20 %) peuvent le déclencher.
   - Effet : le prochain Arcane Missiles est gratuit et deux fois plus rapide.

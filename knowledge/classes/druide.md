@@ -303,6 +303,7 @@ Les deux quêtes se prennent ensemble chez le maître. Côté Horde (Turak Runet
 - Zones par niveau : voir la fiche `knowledge\leveling-zones.md`.
 - Maîtres druides Horde : Pitons-du-Tonnerre, Mulgore, Féralas, Reflet-de-Lune, Zephras Isle. **Aucun maître Horde dans les Royaumes de l'Est** [1S WT] : Teleport: Moonglade règle ce problème.
 - Camp : Camp Tent (Travail du cuir, jusqu'à +5 % d'XP reposée), Lodestone (Minage, PA de mêlée en ours et félin), Fish Bowl (Pêche) [1S Method]. Certains buffs de camp ne se cumulent pas avec Leader of the Pack ou Moonkin Form [1S WT].
+> ⚠ Hotfix du 17/12 : Leader of the Pack (Chef de la meute) et Moonkin Aura (Aura de sélénien) ne se cumulaient plus correctement avec le buff de la Camp Chair ; corrigé (vérifier en jeu pour les autres buffs de camp).
 - Monstres extérieurs +20 % de dégâts depuis le 1/12 : tirer un par un, Barkskin et Frenzied Regeneration sans hésiter en solo.
 
 ## 7. Sorts clés par niveau

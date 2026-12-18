@@ -23,6 +23,7 @@
   - Conséquence : la demande en herbes de raid baisse ; le Lotus noir devient la plus grosse part du coût d'un flacon.
   - Caisse « Damaged Undermine Supply Crate » : peut donner Death Lotus et Dark Rune (plus d'anguilles ni de cuir de diablosaure).
   - Aggrend annonce d'autres ajustements sur la « disponibilité des matériaux » : **ne pas stocker d'herbes en masse**.
+> ⚠ Hotfix du 17/12 : herbes par filon +100 % ; herbes de haut niveau : 1 à 3 % de chance de 1 Lotus noir en bonus ; les ennemis lâchent 2 fois plus de potions de mana et un peu moins de nourriture. Attendre une baisse des prix des herbes et du Lotus noir : ne pas stocker.
 - **Patch caché du 7/12** : 6 composants de donjon 60 passent de ~2,50 po à ~50 pa chez le marchand, prix HV −80 % (Cœur de golem/Golem Heart, Maker's Spark, Essence of Anarchy, Bottled Screams, Undeath Engine, Lich's Index Finger) [1S].
 - **Quêtes 48+** : rapportent de l'or brut depuis le 10/11, même celles qui n'en donnaient pas [V2]. **Au 60, l'XP des quêtes ne se convertit plus en or** (supprimé le 10/11, « intended ») [V2].
 - **Montures** : apprenti 100 po au 40 (90 à Honoré, monture incluse). Au 60 : Journeyman Riding 1 000 po + monture épique ~200 po, soit **~1 200 po** (1 300 selon un site ≠) [V2].

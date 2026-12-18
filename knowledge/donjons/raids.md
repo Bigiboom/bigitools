@@ -119,6 +119,7 @@
 - Ancienne prison d'Illidan, gardée par les Guetteurs (geôliers elfes de la nuit), sous le mont Hyjal. **[V2]**
 - 10 joueurs, niveau 60, **8 boss** (officiel), verrou hebdo. **[V2]**
 - Haut fait Legacy : **Conqueror of the Deeps** = 1 point Legacy pour les 8 boss. **[1S]** (Warcraft Tavern)
+> ⚠ Hotfix du 17/12 : le crédit n'était pas accordé en tuant Del'lynar Songwood et Sonya Darkhallow ; corrigé. Les joueurs touchés ont maintenant le crédit de leur victoire précédente, mais ne reçoivent le point Legacy qu'à leur prochaine victoire sur Barrow Deeps.
 - Pas d'harmonisation pour entrer. Les 3 derniers boss demandent la **Broche des Gardiennes**. **[V2]**
 
 ### 4.2 Accès : 3 entrées
@@ -126,6 +127,7 @@
 |---|---|---|
 | Mont Hyjal | collines de l'est-centre (Tainted Foothills, sud-est du mont) | **70, 62** **[V2]** |
 | Berceau-de-l'Hiver (Winterspring) | Ruines de Kel'Theril, au sud du lac Kel'Theril | **~50-51, 47** **[V2]** |
+> ⚠ Hotfix du 17/12 : un joueur mort dans Barrow Deeps peut, en forme de fantôme, parler à un Fallen Warden spectral près de l'entrée de Berceau-de-l'Hiver pour téléporter son esprit à l'entrée du Mont Hyjal.
 | Blackmaw Hold (donjon, Azshara) | portail juste derrière le dernier boss Varrox Bleakhoof | dans le donjon **[V2]** ; tunnel furbolg en Azshara 38.7, 33.4 **[1S]** |
 
 - Chaque entrée mène à une partie différente ; toutes les parties sont accessibles depuis n'importe quelle entrée (dev). **[V2]**
@@ -258,6 +260,7 @@ Aucun kill mondial au 14/12. Infos tirées des fichiers du jeu, **non vérifiée
 > ⚠ Hotfix du 16/12 : PV des deux −40 %, mêlée −40 % ; Ravish −35 % ; Passion Nova −20 % ; Out With a Bang −30 % ; bonus de PV des joueurs charmés −25 %.
 - **Sonya Darkhallow** (FR : Sonya Sanctombre) : probablement le dernier boss (« The Fallen Warden »). Sorts : Fan of Knives, Enveloping Shadows, Shadowstep, Shadow Pool, Shadow Wave, Shadow Barrage.
 > ⚠ Hotfix du 16/12 : Sonya PV −20 %, mêlée −15 % ; Avatar of Vengeance PV −20 %, mêlée −25 % ; Fan of Knives recharge +5 s, initial −20 %, périodique −25 %, rayon réduit ; Deepening Shadows −50 %.
+> ⚠ Hotfix du 17/12 : tuer Del'lynar Songwood et Sonya Darkhallow accorde maintenant le crédit de Conqueror of the Deeps (voir §4.1).
 - **Umbrinoth** : 9e rencontre dans les fichiers (créature 259913), liée à la quête « The Darkened Glaive ». Non comptée par Blizzard. **[1S]**
 
 ### 4.6 Butin du trash et objets notables
@@ -394,6 +397,7 @@ Noms FR : journal ForeverDungeonJournal **[1S]** sauf mention.
 - Hotfix 10/12 : PV −20 %, Lunar Cascade −20 %, Starfall impact +0,5 s et marqueur au sol, Singularity DoT −20 %. Hotfix 11/12 : Singularity et Starfall −35 % et **résistibles** ; Starfall 1er CD +2 s ; Lunar Mark CD +7 s, 5 cibles, −4 % ; Lunar Fire CD −2 s ; Lunar Venting −35 %. **[V2]**
 > ⚠ Hotfix du 15/12 : Lunar Mark touche maintenant 4 cibles (et non 5), dégâts de Lunar Mark −10 %, dégâts de Lunar Bombardment −15 %.
 > ⚠ Hotfix du 16/12 : mêlée −15 %, PV −10 % ; Lunar Mark 3 cibles ; Lunar Fire −13 % ; Lunar Venting −25 % ; Lunar et Umbral Expulsion −20 %, rayon réduit (« by 10 yards (was 20 yards) », ambigu) ; Starfall −30 % ; Lunar Bombardment −25 % ; Umbral Mark −30 % ; Singularity toutes les 1 s (0,5 avant).
+> ⚠ Hotfix du 17/12 : Anara se réinitialise maintenant quand on quitte son espace de combat.
 - Butin : **Prism of Duality** (bijou), **Ring of Last Light**, Oath of Elune, Eventide Blade… **[1S]**
 
 #### Elder Minderel (FR : Ancien Minderel) : Southern Peaks
@@ -403,6 +407,7 @@ Noms FR : journal ForeverDungeonJournal **[1S]** sauf mention.
 - Au moins 2 tanks, 5 soigneurs, dissipations variées. Combat long : gérer le mana. **[1S]**
 - Hotfix 10/12 : Ala'ro et Minderel −10 % PV, Moonfire −10 % (direct et DoT). **[V2]**
 > ⚠ Hotfix du 16/12 : Ala'ro et Minderel PV −20 %, mêlée de Minderel −12 % ; créatures bloquées téléportées sur le joueur ; Prismatic Afflictions recharge +15 s ; Moonfire DoT −35 %, direct −20 % ; Enfeeble −35 % ; Wither et Bloom 4 cibles (5 avant) ; Cyclones recharge +20 s ; Huntress Glaives moins fortes, 2 cibles (4 avant) ; Sylandris et Aelandra mêlée et PV −20 % ; Lucent Beam DoT −40 %, direct +15 %, recharge +15 s ; Blackthorne Sentinel dégâts −40 % ; Druid of the Claw PV −40 %.
+> ⚠ Hotfix du 17/12 : soigner Ala'ro lance maintenant le combat.
 
 #### Tracker Stillwind (FR : Pisteur Mortebrise) : Southern Peaks
 - ID 250074. Plateau avec un étang gelé. Alterne moitié **feu** / moitié **givre** toutes les 46 s ; **enrage à 15 %**, berserk vers 4:30. **[1S]** (talentsforever, logs)
@@ -418,6 +423,7 @@ Noms FR : journal ForeverDungeonJournal **[1S]** sauf mention.
 - **4 tanks** (un par druide), interrupteurs sur Mave. Ex aequo boss le plus dur (~91 % de pulls ratés). **[1S]**
 - Qui porte le Maul : Baelin (talentsforever) / Sendariel (umbralmarket). **[≠]**
 > ⚠ Hotfix du 16/12 : boss PV −15 %, Tréants PV −50 % ; Force of Nature recharge +10 s ; Hurricane recharge +15 s, dégâts −40 %, toutes les 3 s, ralentissement −50 % ; Dire Cat Form : dégâts infligés −50 % ; Rake toutes les 3 s ; Maul −25 % ; Starsurge −25 % ; sorts de Lady Starsong (Astral Influence, Starsurge, Arcane Wrath) non évitables par la ligne de vue ; Mass Insect Swarm −20 %, 5 cibles (10 avant) ; cri Empowering Roar +5 % (10 avant).
+> ⚠ Hotfix du 17/12 : le Conseil se réinitialise maintenant quand on quitte l'Emerald Antechamber.
 
 #### Nythus the Dreambound (FR : Nythus le Ligerêve) : Rootspire
 - Dragon. ID 250078. Immobile. **[V2]**
@@ -425,6 +431,7 @@ Noms FR : journal ForeverDungeonJournal **[1S]** sauf mention.
 - **Unstable Dream** (~0:51) : +1000 % régén mana, +15 % hâte, +15 % dégâts subis, 30 s. **Dreamless Waking** (~1:26) : étourdi 10 s, **dégâts subis ×2** : tous les CD là. **[V2]**
 - Fin : il se rend vers **10 %**, il ne meurt pas. **[V2]**
 > ⚠ Hotfix du 16/12 : PV −20 %, mêlée −25 % ; Rootbound Agony −40 % ; Emerald Lightning −40 % ; Crushing Brambles PV −30 %, dégâts −10 %, plus étourdissables (l'étourdissement ne marche plus) ; Crushing Embrace 25 s (20 avant).
+> ⚠ Hotfix du 17/12 : le changement de la veille sur les dégâts de Crushing Brambles est annulé (retiré entièrement : il ne marchait pas comme prévu). Les dégâts de Crushing Brambles ne sont donc plus −10 % ; les autres changements du 16/12 ne sont pas cités comme annulés.
 - Butin : **Twisted Bough of the World Tree** (bâton, début de la chaîne légendaire, voir 5.6) **[1S]**, Secare'alas, Edge of Shattering Skies (dague), Despair's End, Band of the Bound Wyrm… **[1S]**
 
 #### The Wild King (FR : Le roi sauvage) : dernier boss
@@ -435,6 +442,7 @@ Noms FR : journal ForeverDungeonJournal **[1S]** sauf mention.
 - Hotfix 10/12 : Dreamfall −10 % ; correction (Dreamfall ou Convoke parfois non lancés). **[V2]**
 > ⚠ Hotfix du 15/12 : santé des Wild Spirits −25 % ; Dreamfall : dégâts périodiques encore −15 %.
 > ⚠ Hotfix du 16/12 : PV −60 %, mêlée −30 % ; Dreamfall −60 % ; Dire Laceration initial −35 %, périodique −40 % ; Silken Tombs PV −30 % ; Malignancy −20 % ; Wild Spirits PV −25 %, Detonate −50 %.
+> ⚠ Hotfix du 17/12 : correction d'une coquille : la baisse de PV du 16/12 est de −40 % (et non −60 %).
 - **Jeton T1 torse** (Corrupted Chestguard). Butin : **Sorlandris, Branch of a Thousand Shapes** (bâton), **Thaloruun, Crown of the Wild King** (tête cuir), Worldspine Maul, Wild God's Favor (bijou), Darkened Apotheosis Signet… **[V2]** pour jeton et Sorlandris.
 
 ### 5.6 Légendaire Taldramir, the Whispering Wood

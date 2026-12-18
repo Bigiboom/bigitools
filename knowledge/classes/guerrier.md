@@ -336,6 +336,7 @@ Les armes font **95 à 100 % des dégâts** du guerrier en leveling.
 
 ### Repos, camp, limites
 - Camps (compétence 20 requise) : Blacksmithing → Sharpening Wheel (Force) ; Mining → Lodestone (PA) ; Skinning → Camp Chair (+2 % crit) ; Leatherworking → tente (+5 % d'XP reposée) [1S Method].
+> ⚠ Hotfix du 17/12 : le buff de la Camp Chair (+2 % crit) ne se cumulait pas correctement avec Leader of the Pack (Chef de la meute) et Moonkin Aura (Aura de sélénien) ; corrigé.
 - Cozy Sleeping Bag : +1 % d'XP par sac pendant 2 h, cumulable 3 fois, survit à la mort [1S Method].
 - Nourriture de Cuisine : buff d'XP (WT).
 - Donjons : 5 instances par heure (Blizzard 20/11).

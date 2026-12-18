@@ -152,6 +152,7 @@ Source : `LegacyTrees.lua` [L] pour les rangs. « Seuil » = points à dépenser
   - Formule : réputation **Barkskin Burrow** (furbolgs de Hyjal) à **Honoré** [L]. Vendue par **Dala Fairmaw** (Mont Hyjal) pour **10 Deadwood Tribal Beads**, lâchées par les furbolgs Deadwood de Hyjal [1S, extrait epiccarry].
   - Il faut porter les gants enchantés au moment de cueillir.
 - **Lotus noir** aussi présent sur les sommets de Hyjal [1S gamewave].
+> ⚠ Hotfix du 17/12 : nombre moyen d'herbes par filon +100 % (hors ressources rares et ressources spéciales de zone ou de quête). Les herbes de haut niveau (Gromsang, Sansam doré, Feuillerêve, Sauge-argent des montagnes, Fleur de peste, Calot de glace, Lotus noir, Sauge démoniaque, Marefoil) ont 1 à 3 % de chance de contenir 1 Lotus noir en bonus.
 - **Matériaux Scarce de l'herboristerie** [V2] :
 
 | Scarce EN / FR | Rang | Sur quelles herbes (AtlasLoot [L] + wiki) | Utilité |
@@ -627,6 +628,7 @@ Comp. = seuil orange. Composants : [L]. Effets : rankedboost (⚠️ site vendeu
 | Grand Lobster Banquet / Specklefin Feast | 280 | — | festins | ? |
 | Darkclaw Bisque / Smoked Redgill | 300 | — | — | marchand |
 | Cleansing Stew | — | Viande de cerf + Œuf géant | — | ? |
+> ⚠ Hotfix du 17/12 : Soaring Pamplona, Bat Hachee, Savory Turtle Stew, Flank au Poivre, Bear Bruscitti, Swiftstrike Steak, Prehistoric Pulled Raptor et Clam Linguine (recettes) se vendent 5 argent et ne sont plus Liées quand ramassées (colonne « Source » à revoir).
 
 > ⚠ Hotfix du 16/12 : les Hyjal Berries (Sweetpaw Jam) peuvent maintenant tomber des Hyjal Bears et des furbolgs Deadwood du coin.
 

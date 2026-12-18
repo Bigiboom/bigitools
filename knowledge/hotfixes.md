@@ -5,6 +5,61 @@
 ## 0. En-tête
 - Journal démarré le 15/12/2026 ; les hotfixes antérieurs sont déjà intégrés dans les fiches (rédigées le 15/12/2026).
 
+## 17 décembre 2026 : hotfixes
+
+### Camping
+- **Camp Chair** (Chaise du camp) : **Chef de la meute** (Leader of the Pack) et **Aura de sélénien** (Moonkin Aura) ne se cumulaient pas correctement avec le buff de la Camp Chair ; corrigé.
+
+### Classes : Mage (Arcanes)
+- **Arcane Wrath** profite maintenant du racial gnome **Eureka!** et du talent **Subtilité des arcanes** (Arcane Subtlety).
+- **Contresort** (Counterspell) profite maintenant du talent **Subtilité des arcanes** (Arcane Subtlety).
+
+### Classes : Démoniste
+- **Pluie de feu** (Rain of Fire) : la canalisation profitait de la Hâte ; corrigé.
+
+### Donjons et raids : Profondeurs des Saisons (Barrow Deeps)
+- Les joueurs morts dans le raid peuvent, en forme de fantôme, parler à un **Fallen Warden** spectral près de l'entrée de **Berceau-de-l'Hiver** (Winterspring) pour téléporter leur esprit à l'entrée du **Mont Hyjal**.
+- Le haut fait **Conqueror of the Deeps** n'était pas accordé en tuant **Del'lynar Songwood** et **Sonya Darkhallow** ; corrigé.
+  - Notes des développeurs : les joueurs touchés ont maintenant le crédit de la victoire précédente, mais ne recevront le **point Legacy** attendu qu'à leur **prochaine** victoire sur Barrow Deeps.
+
+### Donjons et raids : Sommet d'Hyjal (Hyjal Summit)
+- **Elder Minderel** : soigner **Ala'ro** déclenche maintenant le combat.
+- **Council of Thorns** : le boss se réinitialise quand on quitte l'**Emerald Antechamber**.
+- **Anara Chillwind** : se réinitialise quand on quitte son espace de combat.
+- **Nythus** : le changement d'hier sur les dégâts de **Crushing Brambles** est **annulé**.
+  - Notes des développeurs : ce hotfix ne marchait pas comme prévu, il est retiré entièrement.
+- **The Wild King** (Le roi sauvage) : correction d'une coquille d'hier. La baisse de santé voulue était de **−40 %**, pas −60 %.
+
+### Fêtes : Voile d'hiver (Feast of Winter's Veil)
+- **Red Winter Hat** et **Green Winter Hat** deviennent **Cosmétique** (Tissu avant) : toutes les classes peuvent les porter.
+- Les **Winter Revelers** ne se transforment plus en humains non festifs à leur mort.
+- Les Winter Revelers morts ne répandent plus la joie sous le gui.
+
+### Objets
+- **Darkmoon Card: Heroism** : son bonus de chance de se déclencher s'appliquait en permanence dans les villes et forteresses ; corrigé.
+
+### Montures
+- **Venomhide Ravasaur** : ne demande plus **Raptor Riding** (comme le Winterspring Frostsaber).
+- **Venomhide Ravasaur** : temps d'incantation de **3 s** (comme les autres montures).
+
+### Métiers : composants
+- Notes des développeurs : baisse des prix et meilleure disponibilité des consommables de haut niveau (méthodes déjà utilisées en Classic Anniversary pour le Lotus noir et en Season of Discovery pour les herbes par filon).
+- **Herbes par filon** : nombre moyen **+100 %**. Ne s'applique pas aux ressources rares (scarce) ni aux ressources spéciales liées à une zone ou une quête.
+- **Herbes de haut niveau** (Gromsang, Sansam doré, Feuillerêve, Sauge-argent des montagnes, Fleur de peste, Calot de glace, Lotus noir, Sauge démoniaque, Marefoil) : **1 à 3 %** de chance de contenir **1 Lotus noir** en bonus.
+- **Ennemis qui lâchent nourriture, potions de mana et potions de soin** : lâchent des potions de mana **2 fois plus souvent** et de la nourriture **un peu moins souvent**.
+
+### Métiers : Cuisine
+- **Soaring Pamplona, Bat Hachee, Savory Turtle Stew, Flank au Poivre, Bear Bruscitti, Swiftstrike Steak, Prehistoric Pulled Raptor, Clam Linguine** : se vendent **5 argent** et ne sont **plus Lié quand ramassé**.
+
+### Métiers : Enchantement
+- **Formule : Enchant Bracer - Agility** n'est plus Lié quand ramassé.
+
+### Métiers : Couture
+- **Pattern: Pants of Conviction** : en échange d'un **Seal of Armorsmithing**, il faut maintenant avoir fini la quête **« Friendly Advice »** pour l'acheter (avant : avoir débloqué la spécialisation Gants, déverrouillée plus tard).
+
+### Quêtes
+- **Archmage Xylem** ne propose plus la quête **« Craftsman's Writ: Potion of Demonslaying »** : elle doit venir du Writ lui-même.
+
 ## 16 décembre 2026 : hotfixes
 
 ### Classes : Guerrier
@@ -65,6 +120,7 @@
 - **Tracker Stillwind** (Pisteur Mortebrise) : mêlée **−15 %** ; santé **−30 %** ; plus de Thrash ; ne lance plus Biting Chill ; Serrated Barb recharge **+15 s**, « initial cast » **+5 s**, initial **−25 %**, périodique **−30 %**, **5 cibles** (6 avant) ; Multi-Shot **−30 %**.
 - **Nythus** (Nythus le Ligerêve) : santé **−20 %** ; mêlée **−25 %** ; Rootbound Agony **−40 %** ; Emerald Lightning **−40 %** ; Crushing Brambles santé **−30 %**, dégâts **−10 %**, ne peuvent plus être étourdies ; Crushing Embrace : incantation **25 s** (20 avant ; le texte officiel dit pourtant « réduite »).
 - **The Wild King** (Le roi sauvage) : santé **−60 %** ; mêlée **−30 %** ; Dreamfall **−60 %** ; Dire Laceration initial **−35 %**, périodique **−40 %** ; santé des Silken Tombs **−30 %** ; Malignancy **−20 %** ; santé des Wild Spirits **−25 %** ; leur Detonate **−50 %**.
+  - > ⚠ Corrigé le 17/12 : la baisse de santé était de **−40 %**, pas −60 %.
 
 ### Donjons et raids : Repaire d'Onyxia (Onyxia's Lair)
 - **Onyxia** : santé **−33 %**.
