@@ -1,5 +1,10 @@
 # Journal des changements
 
+## 0.13.12 (18 décembre 2026)
+
+- « Signaler un bug » : une capture de BigiTools part maintenant avec chaque rapport, pour corriger plus vite. Les pseudos sont masqués (tes persos, leur royaume, leur guilde, les joueurs qui t'ont écrit) et tes messages privés sont floutés. Si le masque n'est pas visible dans l'image, la capture n'est pas prise et le rapport part sans elle.
+- « Voir ce qui sera envoyé » montre aussi la capture, telle qu'elle partira.
+
 ## 0.13.11 (18 décembre 2026)
 
 - « Signaler un bug » en un clic : écris ce qui ne va pas, clique sur « Envoyer », c'est fini. Plus besoin de compte GitHub ni de coller une capture. Sans connexion, le rapport est gardé et part tout seul plus tard.
