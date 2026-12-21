@@ -1,4 +1,4 @@
-// Scénarios réels de l'onglet Guide. Chaque bug signalé par le joueur devient un scénario ici.
+// Scénarios de l'onglet Guide : un par défaut corrigé.
 // Lancer : npm test (dossier engine)
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
@@ -17,8 +17,6 @@ const state = (key) => GUIDES.guideState({ key, pos: guidePos(key), noRoute: tru
 const texts = (st) => (st.lines || []).map((l) => l.text).join(" | ");
 after(cleanup);
 
-// 18/12/2026 : Le mage 57 (42 quêtes d'Hyjal rendues, 13 en cours, pierre de foyer au Sommet d'Éternité) lance Mont Hyjal depuis
-// Orgrimmar. Le guide affichait « Vole vers Long-Guet, lie ta pierre de foyer » (intro pour qui n'a jamais mis les pieds à Hyjal).
 test("Guide de zone déjà bien entamé, lancé hors de la zone : pas d'intro, une étape d'Hyjal", async () => {
   GUIDES.guideStart({ key: "Testeur-Alpha", guide: HYJAL });
   const st = await state("Testeur-Alpha");
@@ -45,8 +43,6 @@ test("Guide de zone jamais commencé, lancé hors de la zone : l'intro reste", a
   assert.match(texts(st), INTRO, `étape ${st.step} : ${texts(st)}`);
 });
 
-// 18/12/2026 : l'assistant appelait ses outils sans préciser le perso ; l'outil prenait le dernier perso mis à jour (un perso niveau 1)
-// au lieu du perso affiché dans l'app (le mage 57).
 test("Sans perso précisé : le perso affiché dans l'app, pas le dernier joué", () => {
   showChar("Testeur-Alpha");
   assert.equal(K.resolveChar(), "Testeur-Alpha");

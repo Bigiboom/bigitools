@@ -2931,9 +2931,7 @@ async function liveStart() {
     stream.getVideoTracks()[0].addEventListener("ended", () => liveStop(true)); // jeu fermé
     LIVE.geo = await call("liveGeo").catch(() => null); // position et forme choisies dans le menu de l'addon
     if (LIVE.geo?.cols) LIVE.hintGeo = LIVE.hintRight = { cols: LIVE.geo.cols }; // la forme connue est essayée en premier
-    // une lecture dès que la précédente est finie : grabFrame attend lui-même l'image suivante du flux (10 par seconde au plus).
-    // (21/12/2026 : avec une lecture toutes les 100 ms, une sur deux tombait pendant l'attente de la précédente et sautait :
-    // 5 à 6 images/s au lieu de 10.) Sans image tirée du flux, ou si elle revient tout de suite, on garde 100 ms entre deux.
+    // lecture suivante dès la fin de la précédente (grabFrame attend l'image suivante) ; 100 ms mini sans image tirée du flux
     const loop = async () => {
       if (LIVE.video !== v) return;
       const t0 = performance.now();

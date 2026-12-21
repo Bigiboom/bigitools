@@ -2,7 +2,6 @@
 // cartes de Leffe ; format décrit en tête de Polestar_Nav/Nav/Nav0.lua). Lues SUR PLACE, jamais publiées avec BigiTools.
 // Elles savent ce que le terrain seul ne dit pas : pas interdits (murs, falaises), étages (villes sous terre, tunnels, ponts, grottes)
 // avec leur hauteur, routes, villes ennemies, et un réseau de points de passage pour les longues distances.
-// (20/12/2026 : l'ancien import n'en gardait que « marchable ou non » : muraille de Fossoyeuse et montagnes traversées.)
 //
 // Repère du jeu : X vers le nord, Y vers l'ouest, en yards. Une grappe = un bloc de terrain (533,33), 128 × 128 cases.
 // Un nœud = une case du sol (0 à 16383) ou un étage (16384 et plus) ; numéro global = grappe × NODE + nœud.

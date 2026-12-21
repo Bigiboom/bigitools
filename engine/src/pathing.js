@@ -204,8 +204,7 @@ function nearestOpen(G, x, y) {
 }
 
 // Itinéraire entre deux points (blocs du continent) : { points: [[bx, by]...], meters, roadShare } ou null
-// maps : cartes du jeu du départ et de l'arrivée ({ from, to }) ; ville sous terre -> on passe par l'ascenseur et le portail, au lieu de
-// partir à travers la muraille comme si on était dehors (20/12/2026, Fossoyeuse)
+// maps : cartes du jeu du départ et de l'arrivée ({ from, to }) ; ville sous terre -> ascenseur et portail, jamais la muraille
 // Avec Polestar installé : cartes de navigation à étages (navgrid.js : murs, falaises, villes sous terre, tunnels, villes ennemies).
 // horde : true / false (villes ennemies évitées), null = on ne sait pas ; z : hauteur connue de l'arrivée.
 // Sans Polestar, ou point hors de ses cartes : l'ancien calcul sur le terrain (surface seulement).

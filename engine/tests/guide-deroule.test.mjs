@@ -1,4 +1,4 @@
-// Scénarios réels de l'onglet Guide (suite) : déroulés précis, chacun issu d'un défaut trouvé le 18/12/2026.
+// Scénarios de l'onglet Guide (suite) : un déroulé par défaut corrigé.
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { loadChars, cleanup } from "./env.mjs";

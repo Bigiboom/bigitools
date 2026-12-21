@@ -82,8 +82,7 @@ export function resolveChar(key) {
     const like = P.prepare("SELECT key FROM character WHERE key LIKE ? OR realm LIKE ? ORDER BY updated DESC").get(`%${key}%`, `%${key}%`);
     if (like) return like.key;
   }
-  // sans perso nommé : celui affiché dans l'app (fichier écrit par l'app à chaque message, BIGITOOLS_SHOWN). Le dernier perso mis à
-  // jour n'est qu'un dernier recours hors de l'app (18/12/2026 : l'assistant tombait sur un perso niveau 1 au lieu du perso affiché).
+  // sans perso nommé : celui affiché dans l'app (BIGITOOLS_SHOWN) ; le dernier mis à jour seulement hors de l'app
   const shown = shownChar();
   if (shown) { const r = P.prepare("SELECT key FROM character WHERE key = ?").get(shown); if (r) return r.key; }
   return P.prepare("SELECT key FROM character ORDER BY updated DESC LIMIT 1").get()?.key ?? null;

@@ -140,7 +140,7 @@ export function journalDates() {
     return new Set([...t.matchAll(/^## (\d{1,2})(?:er)? (\S+) (20\d\d)\b/gm)].map((m) => { const k = MOIS_FR.indexOf(m[2].toLowerCase()); return k < 0 ? null : `${m[3]}-${String(k + 1).padStart(2, "0")}-${String(m[1]).padStart(2, "0")}`; }).filter(Boolean));
   } catch { return new Set(); }
 }
-const FICHES_FROM = "2026-12-15"; // fiches rédigées le 15/12/2026 : les hotfixes d'avant y sont déjà
+const FICHES_FROM = "2026-12-15"; // hotfixes antérieurs déjà dans les fiches
 export async function checkHotfixes({ log, integrate = true } = {}) {
   const st = load();
   const topics = await officialTopics();

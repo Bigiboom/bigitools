@@ -2,8 +2,8 @@
 // Pour chaque guide, un joueur simulé (tests/sim/joueur.mjs) :
 //   1. SUIVI : le suit de bout en bout. Fautes : étape validée alors que le jeu dit qu'elle n'est pas faite (« trop tôt »),
 //      étape sur laquelle le guide reste bloqué alors que tout est fait (« bloquée »), guide qui s'arrête avant la fin (« abandon »).
-//   2. REPRISE : reprend le guide à 25 %, 50 % et 75 % depuis sa capitale, sans progression enregistrée (cas réel du 18/12 :
-//      un mage 57 à Hyjal). Faute : le guide revient en arrière sur une étape déjà derrière lui (trajet, point de vol, quête rendue).
+//   2. REPRISE : reprend le guide à 25 %, 50 % et 75 % depuis sa capitale, sans progression enregistrée.
+//      Faute : le guide revient en arrière sur une étape déjà derrière lui (trajet, point de vol, quête rendue).
 // Usage :
 //   node tests/controle-guides.mjs                 tous les guides, en parallèle, rapport dans docs/CONTROLE-GUIDES.md
 //   node tests/controle-guides.mjs <id> [<id>…]    seulement ces guides (détail à l'écran)

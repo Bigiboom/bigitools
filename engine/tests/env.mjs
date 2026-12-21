@@ -14,7 +14,7 @@ const REAL = path.resolve(here, "..", "..", "data");
 const SKIP = new Set(["bigitools.db", "bigitools.db-shm", "bigitools.db-wal", "guides-progress", "live.json", "live-geo.json", "updates.json", "screens", "shown-char.json", "sessions"]);
 
 // Ménage sûr d'un dossier de test : les jonctions (vers les vraies données) sont retirées sans être suivies, puis le reste est
-// supprimé seulement s'il n'en reste aucune. (18/12/2026 : des dossiers abandonnés par des tests plantés ont rempli le disque.)
+// supprimé seulement s'il n'en reste aucune.
 export function purge(T) {
   const walk = (dir) => { for (const e of fs.readdirSync(dir)) { const p = path.join(dir, e); let st; try { st = fs.lstatSync(p); } catch { continue; } if (st.isSymbolicLink()) fs.unlinkSync(p); else if (st.isDirectory()) walk(p); } };
   const hasLink = (dir) => fs.readdirSync(dir).some((e) => { const p = path.join(dir, e); const st = fs.lstatSync(p); return st.isSymbolicLink() || (st.isDirectory() && hasLink(p)); });

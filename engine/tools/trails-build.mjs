@@ -1,5 +1,4 @@
-// Chemins de terre d'un continent : pathing.js ne connaissait que les textures nommées « road » (pavés, routes), pas les sentiers,
-// peints avec la terre battue de la zone (20/12/2026 : le chemin des Maleterres de l'Ouest vers l'Âtre, ignoré par l'itinéraire).
+// Chemins de terre d'un continent (textures de terre battue), en plus des textures « road ».
 // Une texture de terre sert aussi à de grandes plaques de sol : on ne garde que les RUBANS, étroits (moins de 30 m) et longs (190 m).
 // Entrée : fichiers de textures du terrain lus dans le jeu installé (tools/trails-extract.cjs), listfile « tileset » (id;nom).
 // Résultat : engine/data/trails-<continent>.bin (gzip) : « TRL1 », puis pour chaque bloc qui en a : x, y, 128 × 128 bits.

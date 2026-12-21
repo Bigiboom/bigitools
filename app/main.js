@@ -70,8 +70,7 @@ const NODE_ENV = { ELECTRON_RUN_AS_NODE: "1" };
 const CLAUDE = findExe("claude", [path.join(os.homedir(), ".local", "bin"), ...MAC_BINS]);
 // Configuration MCP du Conseiller, écrite au lancement avec les vrais chemins de cette installation
 const MCP_FILE = path.join(USER, "mcp.json");
-// perso affiché dans l'app : écrit à chaque message, lu par les outils de l'assistant quand il ne précise pas le perso
-// (18/12/2026 : sans ça, l'outil prenait le dernier perso mis à jour, un niveau 1, au lieu du perso affiché)
+// perso affiché dans l'app : lu par les outils de l'assistant quand il ne précise pas le perso
 const SHOWN_FILE = path.join(USER, "shown-char.json");
 writeJSON(MCP_FILE, { mcpServers: { bigitools: { command: NODE, args: ["--no-warnings", path.join(ENGINE, "mcp.js")],
   env: { ...NODE_ENV, BIGITOOLS_DATA: DATA, BIGITOOLS_SHOWN: SHOWN_FILE, ...(WOW_DIR ? { BIGITOOLS_WOW_DIR: WOW_DIR } : {}) } } } });

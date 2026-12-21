@@ -1,5 +1,4 @@
-// Conditions des guides, une par une, dans les deux sens (vraie / fausse). Ajouté le 18/12/2026 après le test de solidité :
-// la moitié des bugs glissés dans ces conditions passaient sans qu'aucun test ne les voie (docs/MUTANTS.md).
+// Conditions des guides, une par une, dans les deux sens (vraie / fausse) ; voir docs/MUTANTS.md.
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { loadChars, cleanup } from "./env.mjs";

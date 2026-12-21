@@ -274,7 +274,7 @@ const npcNoms = () => { if (!NPCN) { try { NPCN = JSON.parse(fs.readFileSync(new
 const WDBS = new Map();
 const wdbNames = (file = "creaturecache.wdb") => {
   if (!WDBS.has(file)) {
-    // le jeu vide ce cache de temps en temps (20/12/2026 : « Autel d'Elune » repassé en anglais) : les noms déjà vus sont gardés
+    // le jeu vide ce cache de temps en temps : les noms déjà vus sont gardés
     const now = readWdb(file), keep = path.join(DATA_DIR, `noms-vus-${file.replace(/\.wdb$/, "")}.json`);
     let old = {}; try { old = JSON.parse(fs.readFileSync(keep, "utf8")); } catch { /* première fois */ }
     const all = new Map([...Object.entries(old).map(([k, v]) => [Number(k), v]), ...now]);
@@ -946,7 +946,6 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
   // - avant la DERNIÈRE : une étape sans quête (trajet, pierre de foyer, point de vol…), ou dont les quêtes sont déjà faites, est derrière
   //   toi. Le jeu ne peut pas confirmer un point de vol découvert ou un trajet : sans cette règle, le guide bloque dessus.
   // Les quêtes pas encore faites entre les deux restent proposées (un relais que tu as sauté reste à faire). Rien d'enregistré.
-  // (18/12/2026 : un mage 57, 42 quêtes d'Hyjal rendues, recevait « Vole vers Long-Guet » puis « Découvre le point de vol de Jacinth ».)
   const [engagedFrom, engagedTo] = (() => {
     // point de reprise : la quête faite (prise ou rendue) la plus loin dans le guide qui a au moins une autre quête faite parmi les
     // 20 quêtes du guide qui la précèdent. Les joueurs sautent des quêtes : on ne demande pas d'avoir tout fait, seulement une
@@ -986,8 +985,7 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
     return doneMax < first ? [first, last] : [-1, -1];
   })();
   // progression enregistrée la plus loin dans ce guide : une étape sans quête à faire (vol, pierre de foyer, point de vol, maître…)
-  // derrière elle ne revient jamais. (18/12/2026 : « Prends le vol pour Everlook », intro d'Hyjal cachée par sa condition « pas dans
-  // Hyjal », revenait dès que le guide t'envoyait à Reflet-de-Lune.) Les quêtes oubliées derrière toi restent proposées.
+  // derrière elle ne revient jamais. Les quêtes oubliées derrière toi restent proposées.
   let progressMax = -1;
   for (const k of [...C.s.completed, ...C.s.skipped]) { const [g, x] = k.split(":"); if (g === id && Number(x) > progressMax) progressMax = Number(x); }
   const behindTo = Math.max(engagedTo, progressMax); if (trace) trace.behindTo = behindTo;
@@ -1060,7 +1058,6 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
         || ((a.t === "use" || a.t === "interact") && a.obj)
         || (["use", "interact", "collect"].includes(a.t) && (firstAccept(G).get(a.id) ?? Infinity) < i));
     // « utilise / clique » sans quête précisée, dans une étape dont toutes les quêtes te manquent : il sert à ces quêtes-là
-    // (18/12/2026 : « Utilise Bocal en céramique » restait seul affiché pour une quête que le joueur n'avait pas)
     const stepQ = raw.filter((a) => a.id && ["accept", "complete", "turnin", "use", "interact", "collect"].includes(a.t));
     const orphan = stepQ.length && stepQ.every(absent) ? stepQ[0].id : null;
     const objDone = (x) => { const q = C.log.get(x.id); return turnedIn(C, x.id) || !!q?.complete || (x.obj ? !!q?.objectives?.[x.obj - 1]?.done : false); };

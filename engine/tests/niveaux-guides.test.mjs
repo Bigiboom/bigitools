@@ -1,4 +1,4 @@
-// Niveaux annoncés des guides (20/12/2026 : « Marais des Chagrins, niv. 41-400 » dans l'onglet Guide, et conseillé jusqu'au niveau 60).
+// Niveaux annoncés des guides : plage plausible (jamais « 41-400 »).
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { loadChars, cleanup } from "./env.mjs";

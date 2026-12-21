@@ -1,6 +1,4 @@
 // Chemins calculés EN JEU par la flèche (addon\BigiTools\Nav.lua, port de navgrid.js) : mêmes chemins que l'app.
-// 21/12/2026 : la flèche ne suivait que des chemins préparés d'avance par l'app, depuis l'étape d'avant (« à travers la map »
-// depuis La Barricade). Elle calcule maintenant depuis ta position, avec les mêmes cartes.
 // Cartes de navigation de Polestar lues sur ce PC (navgrid.js) ; tests sautés s'il n'y en a pas.
 import { test, after } from "node:test";
 import assert from "node:assert/strict";

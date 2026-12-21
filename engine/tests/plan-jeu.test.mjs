@@ -103,12 +103,11 @@ test("la flèche suit les virages de la route, puis la cible", () => {
   A.run("RT = nil"); assert.equal(aim(-400, 300).split(";").slice(0, 2).join(";"), "100;100", "loin de la route : tout droit");
 });
 
-// bugs du 21/12/2026 : flèche « comme si elle n'avait pas reçu le chemin » alors que la carte de l'app était propre
 test("la flèche garde le chemin : 1er tronçon, mur à contourner, chemin à rejoindre", () => {
   const A = new Addon();
   const at = (pts, t) => (X, Y) => A.run(`RT = RT or BigiToolsSteps.Route({ ${pts.map(([x, y]) => `{ ${x}, ${y} }`).join(",")} }) local x, y, d = BigiToolsSteps.Aim({ X = ${X}, Y = ${Y} }, { X = ${t[0]}, Y = ${t[1]} }, RT) return math.floor(x + 0.5) .. ";" .. math.floor(y + 0.5) .. ";" .. math.floor(d + 0.5)`);
   const xy = (s) => s.split(";").slice(0, 2).join(";");
-  // cible à 40 m derrière un mur, chemin de 260 m par la porte : la flèche reste sur le chemin (avant : droit dans le mur)
+  // cible à 40 m derrière un mur, chemin de 260 m par la porte : la flèche reste sur le chemin
   let aim = at([[0, 0], [0, 120], [40, 120]], [40, 0]);
   assert.equal(xy(aim(0, 20)), "0;120", "détour par la porte gardé");
   assert.equal(aim(0, 20).split(";")[2], "260", "distance par la porte");

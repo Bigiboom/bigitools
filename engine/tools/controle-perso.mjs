@@ -8,8 +8,6 @@
 //  - chemins du PC : dossier de l'utilisateur, dossier du projet ;
 //  - adresse e-mail de git (sauf l'adresse anonyme de GitHub) ;
 //  - data\prive.txt : un mot ou une expression par ligne, ajoutés à la main (prénom, nom, pseudos d'amis…).
-// 21/12/2026 : des noms de persos et un numéro de compte étaient partis sur GitHub (tests écrits avec de vrais instantanés,
-// commentaires, fiche de savoir). La vérification était faite à la main, sans liste : plus jamais.
 //
 // Usage : node engine/tools/controle-perso.mjs            fichiers suivis par git + nouveaux fichiers non ignorés
 //         node engine/tools/controle-perso.mjs --ref <sha> contenu d'un commit (crochet pre-push)

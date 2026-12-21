@@ -1,5 +1,4 @@
-// Itinéraire à pied : cas signalés par des joueurs. Cartes de navigation de Polestar (navgrid.js) lues sur ce PC ; sautés s'il n'y en a pas.
-// 20/12/2026 : de Fossoyeuse à l'Âtre, le tracé sortait à travers la muraille, ignorait le chemin de terre et montait en escalier.
+// Itinéraires à pied (cartes de Polestar lues sur ce PC ; sautés sans elles) : muraille, sentiers, escaliers, ascenseurs.
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -46,7 +45,7 @@ test("Forgefer (sous la montagne) -> Kharanos : par la grande porte", { skip }, 
   const r = await P.walkPath(0, B(-4840, -1030), B(-5600, -480), { from: 1455, to: 1426, horde: false });
   assert.ok(near(r.points, B(-5035, -825)) < 60, `porte à ${near(r.points, B(-5035, -825)).toFixed(0)} m`);
 });
-// longs voyages : le 20/12/2026 ils coupaient encore à travers les montagnes (Fossoyeuse -> Âtre annoncé 2 km au lieu de 3,4)
+// longs voyages : jamais à travers les montagnes
 const long = (c, a, b, from, to) => P.groundDists(c, a, [b], { horde: true, maps: { from, to: [to] } })[0];
 test("longs trajets : contournent les montagnes", { skip }, () => {
   assert.ok(long(0, QUARTIER, MAGE, 1458, 1422).settle() > 3000, "Fossoyeuse -> Âtre");
@@ -75,8 +74,7 @@ test("sentiers et murailles livrés avec l'app", () => {
   for (const c of [0, 1]) assert.ok(fs.statSync(new URL(`../data/trails-${c}.bin`, import.meta.url)).size > 5000);
 });
 
-// 21/12/2026 : flèche en jeu « à travers la map » depuis La Barricade. Le plan n'avait qu'un chemin depuis le spot de farm
-// d'avant (à 751 m de lui) : la flèche filait tout droit. Arbre de tous les chemins vers la cible (navgrid.funnel).
+// arbre de tous les chemins vers une cible (navgrid.funnel) : le joueur trouve une branche d'où qu'il vienne
 test("arbre de chemins vers une cible : depuis La Barricade, une branche qui suit le chemin de l'app", { skip }, async () => {
   const f = P.funnelPath(0, MAGE, { horde: true, radius: 1200, spacing: 160, extra: [B(1873.1, -1552.7)] });
   assert.ok(f && f.length > 100, "arbre calculé");

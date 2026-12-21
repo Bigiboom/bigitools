@@ -28,7 +28,7 @@ const QUESTIE_FILES = {
 // Version du schéma de game.db : l'augmenter force une reconstruction chez tout le monde (updates.js la compare).
 // 2 : catégorie et sous-catégorie de chaque objet tirées de la table Item du client (consommables compris).
 // 3 : quêtes absentes du client retirées (QuestV2 = liste des quêtes qui existent dans Forever) ; nom anglais des objets tiré du client.
-// 4 : tables de la carte et des métiers téléchargées (avant, absentes d'une installation neuve).
+// 4 : tables de la carte et des métiers téléchargées.
 // 5 : sorts et talents complets (descriptions chiffrées, niveaux, coûts, classes) : spelldata.js.
 export const GAMEDATA_SCHEMA = 6; // 6 : plus de 700 vraies quêtes rétablies (filtre du client complété par la liste des quêtes de Forever)
 const WAGO_TABLES = ["Item", "ItemSparse", "TaxiNodes", "TaxiPath", "AreaTable", "Faction", "SpellName", "Map",

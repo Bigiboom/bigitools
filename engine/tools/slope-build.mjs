@@ -1,6 +1,5 @@
 // Carte des pentes infranchissables d'un continent, pour les longs trajets (pathing.js, groundDists).
-// Les cartes de marche de Polestar ne connaissent que les bâtiments, l'eau et les obstacles : elles laissent passer à travers les
-// montagnes (18/12/2026 : tracé de Long-Guet à Reflet-de-Lune par-dessus la chaîne de Berceau-de-l'Hiver). Le relief vient du
+// Les cartes de marche de Polestar laissent passer à travers les montagnes. Le relief vient du
 // terrain du jeu (blocs téléchargés une fois et gardés dans data\pathing par pathing.js).
 // Résultat : engine/data/slope-<continent>.bin, livré avec l'app (les joueurs n'ont rien à télécharger) :
 //   en-tête 8 octets (« SLP1 », largeur et hauteur en cases sur 2 octets), puis 1 bit par case de 8 m (64 par bloc) : 1 = trop raide.
