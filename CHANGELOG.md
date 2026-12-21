@@ -9,7 +9,7 @@
 
 ## 0.14.0 (21 décembre 2026)
 - Guide suivi en jeu : flèche et consignes, chargés au /reload.
-- Chemin à pied calculé en jeu depuis ta position (Polestar requis pour ses cartes de marche).
+- Chemin à pied calculé en jeu depuis la position du joueur (cartes de marche de Polestar requises).
 - Chemin tracé sur la minicarte et la grande carte (`/bigitools minicarte`, `/bigitools carte`).
 - Flèche « Anneau », rotation adoucie ; `/bigitools chemin`.
 - Onglet Guide : rappel « /reload » tant que le jeu suit un autre guide.
@@ -118,7 +118,7 @@
 - Installation de Questie et QuestieDB en un clic.
 
 ## 0.9.6 (15 décembre 2026)
-- Sécurité : hotfixes traités comme des données ; installation d'addon seulement après ton clic.
+- Sécurité : hotfixes traités comme des données ; installation d'addon soumise à confirmation.
 
 ## 0.9.5 (15 décembre 2026)
 - Première version publique.

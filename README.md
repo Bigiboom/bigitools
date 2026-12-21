@@ -1,52 +1,52 @@
 # BigiTools
 
-Compagnon pour **World of Warcraft: Forever** (Windows, Mac) : app de bureau, addon en jeu, Conseiller IA via ton Claude Code.
+Compagnon pour **World of Warcraft: Forever** (Windows, Mac) : application de bureau, addon en jeu et conseiller IA reposant sur Claude Code.
 
 ## Installation
 
-**Windows** : `BigiTools-Setup-<version>.exe` dans la [dernière version](https://github.com/Bigiboom/bigitools/releases/latest). Installeur non signé : « Informations complémentaires », puis « Exécuter quand même ». Mises à jour automatiques.
+**Windows** : installeur `BigiTools-Setup-<version>.exe` de la [dernière version](https://github.com/Bigiboom/bigitools/releases/latest). Installeur non signé : « Informations complémentaires », puis « Exécuter quand même ». Mises à jour automatiques.
 
-**Mac** : `BigiTools-<version>-mac-arm64.zip` (puce M) ou `-mac-x64.zip` (Intel). Glisse `BigiTools.app` dans Applications, puis une fois dans le Terminal :
+**Mac** : `BigiTools-<version>-mac-arm64.zip` (Apple Silicon) ou `-mac-x64.zip` (Intel). Copier `BigiTools.app` dans Applications, puis exécuter une fois :
 ```
 xattr -cr /Applications/BigiTools.app
 ```
 
-**Depuis le code** : `npm install` puis `npm start` (Node.js 22.13+).
+**Depuis les sources** : `npm install`, puis `npm start` (Node.js 22.13 ou plus).
 
-Au premier lancement, l'assistant règle le dossier du jeu, l'addon et la base du jeu.
+Le premier lancement configure le dossier du jeu, l'addon et la base de données du jeu.
 
-## Il te faut
+## Prérequis
 
 - World of Warcraft: Forever.
-- [Claude Code](https://claude.com/claude-code) connecté à ton compte Claude (pour le Conseiller).
-- Conseillés : Questie + QuestieDB, Dungeon Journal, TomTom, Auctionator ou [TSM](https://tradeskillmaster.com/download). Polestar pour le chemin calculé en jeu.
+- [Claude Code](https://claude.com/claude-code), connecté à un compte Claude, pour le conseiller.
+- Recommandés : Questie et QuestieDB, Dungeon Journal, TomTom, Auctionator ou [TSM](https://tradeskillmaster.com/download). Polestar pour le calcul des chemins en jeu.
 
-## Fonctions
+## Fonctionnalités
 
-- Conseiller : connaît tes persos, le jeu et ses patchs ; trajets, prix, BiS, donjons, métiers.
-- 578 guides pas à pas, dans l'app et en jeu : flèche, consignes, chemin sur la minicarte et la carte.
-- Fiches perso et compte, sacs et banque avec prix, hôtel des ventes, accès aux donjons et raids, messages privés.
-- Carte en relief tirée de tes fichiers du jeu.
+- Conseiller IA informé des personnages, du jeu et des correctifs : trajets, prix, BiS, donjons, métiers.
+- 578 guides pas à pas, dans l'application et en jeu : flèche, consignes, chemin sur la minicarte et la carte.
+- Fiches personnage et compte, sacs et banque avec prix, hôtel des ventes, accès aux donjons et raids, messages privés.
+- Carte en relief générée à partir des fichiers du jeu.
 - Gestionnaire d'addons : mises à jour CurseForge et GitHub, sauvegarde avant remplacement.
 - Radar de groupes et mode donjon en jeu.
 
 ## Liaison en direct
 
-L'addon affiche une colonne de carrés au bord de l'écran ; l'app la lit par capture, sans rien envoyer au jeu. Zone grise vis-à-vis des conditions de Blizzard. `/bigitools direct` la coupe.
+L'addon affiche une colonne de carrés au bord de l'écran, lue par l'application par capture d'écran. Aucune donnée n'est envoyée au jeu. Usage en zone grise au regard des conditions d'utilisation de Blizzard. Désactivation : `/bigitools direct`.
 
-## Vie privée
+## Confidentialité
 
-Tout reste sur ton PC (`%APPDATA%\BigiTools` sous Windows). Le Conseiller envoie tes questions à Claude par ton Claude Code. Les fichiers de Blizzard sont extraits de ton jeu, jamais distribués.
+Toutes les données restent sur la machine (`%APPDATA%\BigiTools` sous Windows). Les questions au conseiller passent par Claude Code. Les fichiers de Blizzard sont extraits de l'installation du jeu et jamais distribués.
 
 ## Crédits et licences
 
-Code : MIT ([LICENSE](LICENSE)), sauf :
+Code sous licence MIT ([LICENSE](LICENSE)), sauf :
 - `vendor/wow.export` : [wow.export](https://github.com/Kruithne/wow.export), MIT.
-- `engine/data/guides/rxp/` et leurs traductions : [RestedXP](https://github.com/RestedXP/RXPGuides), CC BY-NC-SA 4.0, pas d'usage commercial.
+- `engine/data/guides/rxp/` et leurs traductions : [RestedXP](https://github.com/RestedXP/RXPGuides), CC BY-NC-SA 4.0, usage non commercial.
 - `engine/data/guides/polestar/` et leurs traductions : Polestar, GPL-3.
 - `engine/data/caves.json` et liste des tuiles de minicarte : [OpenMap](https://www.curseforge.com/wow/addons/openmap), MIT, © 2026 OpenMap contributors (`engine/data/caves.LICENSE`).
 - XP des quêtes et DPS des armes : EG Link (Efficient Games), CC BY 4.0.
 
-Lus sur le PC du joueur, jamais copiés ici : Questie / QuestieDB, Dungeon Journal, cartes de marche de Polestar (cartes de Leffe). Tables du client : [wago.tools](https://wago.tools/).
+Lus sur la machine de l'utilisateur, jamais copiés dans ce dépôt : Questie et QuestieDB, Dungeon Journal, cartes de navigation de Polestar (cartes de Leffe). Tables du client : [wago.tools](https://wago.tools/).
 
 World of Warcraft est une marque de Blizzard Entertainment. Projet de fan, sans lien avec Blizzard.
