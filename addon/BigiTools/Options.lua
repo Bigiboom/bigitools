@@ -8,7 +8,7 @@ local PURPLE = "|cff9f7fff"
 local pendingReload = false
 
 StaticPopupDialogs["BIGITOOLS_RELOAD"] = {
-    text = "BigiTools : recharger l'interface pour appliquer ?\n\nL'app apprend ainsi la position et la forme du bloc de pixels.",
+    text = "BigiTools : recharger l'interface pour appliquer les changements ?",
     button1 = "Recharger", button2 = "Plus tard",
     OnAccept = function() ReloadUI() end,
     timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
@@ -70,7 +70,7 @@ local function DB() BigiToolsDB = BigiToolsDB or {} return BigiToolsDB end
 
 -- Liaison en direct --------------------------------------------------------
 Heading("Liaison en direct avec l'app", -48)
-local cLive = Check("Activer (position, quête, cible, /bt, sacs et quêtes en direct)", -66, function(on)
+local cLive = Check("Activer", -66, function(on)
     if BigiToolsLive then BigiToolsLive.Toggle(on) end
 end)
 -- forme du bloc : même contenu, rangé autrement (largeur × hauteur en pixels)
@@ -87,7 +87,7 @@ for i, sh in ipairs(SHAPES) do
     cb:SetPoint("TOPLEFT", (i % 2 == 1) and 40 or 220, (i <= 2) and -92 or -114)
     shapeChecks[sh[1]] = cb
 end
-Note("Forme du bloc de pixels : même contenu, seule la place change. Le bloc se redessine tout de suite (cadre doré).", -140, 66)
+Note("Forme du bloc de pixels. Aperçu immédiat (cadre doré).", -140, 66)
 local moving = false
 local bMove
 bMove = Button("Déplacer la colonne", 44, -162, 170, function()
@@ -96,17 +96,17 @@ bMove = Button("Déplacer la colonne", 44, -162, 170, function()
     bMove:SetText(moving and "Valider la position" or "Déplacer la colonne")
     if not moving then pendingReload = true end
 end)
-Button("Remettre à droite", 222, -162, 150, function()
+Button("Position par défaut", 222, -162, 150, function()
     if BigiToolsLive then BigiToolsLive.ResetPosition() end
     pendingReload = true
 end)
-Note("Clique « Déplacer », attrape le bloc et pose-le où il ne te gêne pas, puis « Valider ». Ajuste forme et place : un seul rechargement à la fin.", -192)
+Note("« Déplacer », glisser le bloc, puis « Valider ». Rechargement unique à la fermeture.", -192)
 
 -- En jeu -------------------------------------------------------------------
 Heading("En jeu", -226)
 local cTips = Check("Infobulle d'objet (prix HV, conseil, BiS, possessions)", -244, function(on) DB().noTips = (not on) or nil end)
-local cRadar = Check("Radar de groupes (alerte quand on cherche du monde pour un donjon utile)", -268, function(on) DB().noRadar = (not on) or nil end)
-local cLogs = Check("Journaux de combat et de chat (bilans de session dans l'app)", -292, function(on)
+local cRadar = Check("Radar de groupes (donjons utiles)", -268, function(on) DB().noRadar = (not on) or nil end)
+local cLogs = Check("Journaux de combat et de chat", -292, function(on)
     DB().noLogs = (not on) or nil
     if not on then
         if LoggingCombat then pcall(LoggingCombat, false) end
@@ -122,7 +122,7 @@ local cBtn = Check("Bouton longue-vue sur la minicarte", -316, function(on)
 end)
 
 -- Guide en jeu (Arrow.lua) -------------------------------------------------
-Heading("Guide en jeu (choisi dans l'app, chargé au /reload)", -350)
+Heading("Guide en jeu", -350)
 local cGuide = Check("Flèche et consignes", -368, function(on) if BigiToolsGuide then BigiToolsGuide.Toggle(on) end end)
 local cArrow = Check("Flèche seule", -368, function(on) if BigiToolsGuide then BigiToolsGuide.ArrowOnly(on) end end)
 cArrow:SetPoint("TOPLEFT", 220, -368)

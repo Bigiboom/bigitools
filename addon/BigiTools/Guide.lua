@@ -21,7 +21,7 @@ end
 local function say(msg) print("|cff9f7fffBigiTools|r " .. msg) end
 
 BINDING_HEADER_BIGITOOLS = "BigiTools"
-_G["BINDING_NAME_CLICK BigiToolsMarkButton:LeftButton"] = "Cibler la cible donnée par l'IA"
+_G["BINDING_NAME_CLICK BigiToolsMarkButton:LeftButton"] = "Cibler le PNJ indiqué"
 
 local current -- { map, x, y, npc, name, tt }
 local pending -- macro à poser après le combat ("" = cacher le bouton)
@@ -66,7 +66,7 @@ close:SetPoint("RIGHT", -2, 0)
 btn:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
     GameTooltip:AddLine("BigiTools : " .. (current and current.name or ""))
-    GameTooltip:AddLine("Clic : le cibler et lui mettre le crâne (il doit être à portée de vue).", 1, 1, 1, true)
+    GameTooltip:AddLine("Clic : cibler et marquer d'un crâne (à portée de vue).", 1, 1, 1, true)
     GameTooltip:AddLine("Clic droit maintenu : déplacer. Touche : Raccourcis > Addons > BigiTools.", 0.7, 0.7, 0.7, true)
     GameTooltip:Show()
 end)
@@ -120,7 +120,7 @@ local function go(map, x, y, npc, kind, name)
         end
     end
     local info = C_Map and C_Map.GetMapInfo and R(C_Map.GetMapInfo, map)
-    say(("|cffffd100%s|r — %s %.1f, %.1f%s"):format(name, info and info.name or ("carte " .. map), x, y,
+    say(("|cffffd100%s|r · %s %.1f, %.1f%s"):format(name, info and info.name or ("carte " .. map), x, y,
         how and (" (" .. how .. ")") or " (aucun repère possible sur cette carte)"))
     if npc > 0 and kind ~= "o" then showButton(name) else hideButton() end
 end
@@ -157,7 +157,7 @@ ev:SetScript("OnEvent", function(_, e, unit)
     elseif not seen[unit] and npcOf(unit) == current.npc then
         seen[unit] = true
         glow:Show()
-        say(("|cffffd100%s|r est en vue : clique le bouton pour le cibler."):format(current.name))
+        say(("|cffffd100%s|r en vue : ciblage par le bouton."):format(current.name))
     end
 end)
 
@@ -173,7 +173,7 @@ SlashCmdList.BIGITOOLSGO = function(msg)
     elseif cmd == "dit" then
         say(rest)
     elseif cmd == "attente" then
-        say("réponse pas encore prête : recolle (Ctrl+V) dans quelques secondes.")
+        say("réponse en cours : coller à nouveau (Ctrl+V) dans quelques secondes.")
     elseif cmd == "guide" and rest == "" then
         if BigiToolsGuide then BigiToolsGuide.Toggle() end
     elseif cmd == "stop" then
@@ -185,11 +185,11 @@ SlashCmdList.BIGITOOLSGO = function(msg)
         if BigiToolsLive and BigiToolsLive.Send then ok, parts = BigiToolsLive.Send(msg) end
         if ok then
             local secs = math.max(1, math.ceil((tonumber(parts) or 1) * 2 * 0.25)) -- chaque morceau passe deux fois, 4 images par seconde
-            say(("question envoyée à l'app (environ %d s). Quand elle a répondu : Entrée, Ctrl+V, Entrée."):format(secs))
+            say(("question envoyée (environ %d s). Réponse : Entrée, Ctrl+V, Entrée."):format(secs))
         else
-            say("la liaison en direct est coupée : /bigitools direct pour la remettre (ou utilise le bouton longue-vue).")
+            say("liaison en direct coupée. Réactivation : /bigitools direct.")
         end
     else
-        say("|cffffd100/bt ta question|r : la question part à l'app (sans screen). Puis Entrée, Ctrl+V, Entrée : réponse ou GPS. |cffffd100/bt stop|r : effacer le GPS. Le bouton longue-vue : question + screen.")
+        say("|cffffd100/bt <question>|r : question à l'app, sans capture. Réponse : Entrée, Ctrl+V, Entrée. |cffffd100/bt stop|r : effacer le repère. Bouton longue-vue : question avec capture.")
     end
 end

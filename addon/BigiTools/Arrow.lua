@@ -107,7 +107,7 @@ local function Layout()
     if state and state.finished then
         lines[1]:SetText(("Guide « %s » terminé."):format(state.guide))
         shown[1] = lines[1]
-        nextLine:SetText("Choisis la suite dans BigiTools, puis /reload.")
+        nextLine:SetText("Suite à choisir dans BigiTools, puis /reload.")
         shown[2] = nextLine
     elseif state and not arrowOnly then
         local all = {}
@@ -115,7 +115,7 @@ local function Layout()
         for _, l in ipairs(state.also) do all[#all + 1] = "|cffaaaaaaEn chemin :|r " .. Say(l) end
         local n = min(#all, LINES)
         for i = 1, n do
-            lines[i]:SetText(i == LINES and #all > LINES and ("|cffaaaaaa… et %d autres (souris dessus)|r"):format(#all - LINES + 1) or all[i])
+            lines[i]:SetText(i == LINES and #all > LINES and ("|cffaaaaaa… et %d autres (survol)|r"):format(#all - LINES + 1) or all[i])
             shown[#shown + 1] = lines[i]
         end
         if state.next and state.next ~= state.lines[1].text then nextLine:SetText("Ensuite : " .. state.next) shown[#shown + 1] = nextLine end
@@ -219,7 +219,7 @@ function BigiToolsArrowNav()
     local N = BigiToolsNav
     local out = {}
     local c = select(4, UnitPosition("player"))
-    out[#out + 1] = ("cartes de ce continent : %s"):format(N and c and BigiToolsNavData and BigiToolsNavData[c] and "chargées" or "absentes (l'app doit les écrire : BigiTools_Nav_*)")
+    out[#out + 1] = ("cartes de ce continent : %s"):format(N and c and BigiToolsNavData and BigiToolsNavData[c] and "chargées" or "absentes (BigiTools_Nav_* non écrits par l'app)")
     if live.job then out[#out + 1] = ("calcul en cours : %d cases explorées, %.0f ms de calcul"):format(floor(live.job.t.tree.n), live.cpu or 0) end
     if stats.fail then out[#out + 1] = "dernier calcul : échec (" .. tostring(stats.fail) .. ")"
     elseif stats.at then out[#out + 1] = ("dernier calcul : %d m, %d virages ; %d cases explorées en %.0f ms de calcul, sur %.1f s"):format(floor(stats.yards), stats.turns, stats.nodes, stats.cpu, stats.secs) end
@@ -444,7 +444,7 @@ local function Tip()
     GameTooltip:SetOwner(f, "ANCHOR_LEFT")
     GameTooltip:AddLine(state.guide or "Guide", 1, 0.82, 0, true)
     if state.lines then
-        GameTooltip:AddLine(("Étape %d sur %d%s"):format(state.index, state.total, state.zone and (" — " .. state.zone) or ""), 0.6, 0.6, 0.6)
+        GameTooltip:AddLine(("Étape %d sur %d%s"):format(state.index, state.total, state.zone and (" · " .. state.zone) or ""), 0.6, 0.6, 0.6)
         for _, l in ipairs(state.lines) do GameTooltip:AddLine("• " .. Say(l), 1, 1, 1, true) end
         for _, l in ipairs(state.also) do GameTooltip:AddLine("• En chemin : " .. Say(l), 0.8, 0.8, 0.8, true) end
         for _, n in ipairs(state.notes) do GameTooltip:AddLine(n, 0.6, 0.8, 1, true) end
@@ -461,7 +461,7 @@ f:SetScript("OnEnter", function() Over() Tip() end)
 f:SetScript("OnLeave", function() GameTooltip:Hide() Over() end)
 for _, b in ipairs({ bBack, bDone }) do b:SetScript("OnEnter", Over) b:SetScript("OnLeave", Over) end
 bDone:SetScript("OnClick", function() S.Done() dirty = true end)
-bBack:SetScript("OnClick", function() if not S.Back() then say("rien à annuler : tu es au début du guide.") end dirty = true end)
+bBack:SetScript("OnClick", function() if not S.Back() then say("début du guide : rien à annuler.") end dirty = true end)
 f:SetScript("OnDragStart", f.StartMoving)
 f:SetScript("OnDragStop", function(self)
     self:StopMovingOrSizing()
@@ -484,7 +484,7 @@ ev:SetScript("OnEvent", function(_, e, a)
         local p = DB().guidePos
         if p and p.x and p.top then f:ClearAllPoints() f:SetPoint("TOP", UIParent, "BOTTOMLEFT", p.x, p.top) end
         if S.Load() then
-            if not DB().noGuide then say(("guide chargé : |cffffd100%s|r (/bt guide pour cacher la flèche)."):format(S.Plan().title)) end
+            if not DB().noGuide then say(("guide chargé : |cffffd100%s|r. Masquer la flèche : /bt guide."):format(S.Plan().title)) end
             C_Timer.After(1, Refresh) -- le journal de quêtes arrive juste après la connexion
         end
         return
@@ -497,7 +497,7 @@ BigiToolsGuide = {
     Toggle = function(on)
         if on == nil then on = DB().noGuide and true or false end
         DB().noGuide = (not on) or nil
-        if on and not S.Plan() then say("aucun guide chargé : choisis-en un dans l'app BigiTools, puis /reload.") return end
+        if on and not S.Plan() then say("aucun guide chargé. Guide à choisir dans BigiTools, puis /reload.") return end
         Refresh()
     end,
     ArrowOnly = function(on) DB().guideArrowOnly = on or nil if S.Plan() then Refresh() end end,

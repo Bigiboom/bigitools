@@ -115,7 +115,7 @@ BigiToolsTips = {
     end,
     Info = function()
         local D = BigiToolsItems
-        if type(D) ~= "table" or not D.t then return "pas encore de données (ouvre l'app BigiTools puis /reload)" end
+        if type(D) ~= "table" or not D.t then return "aucune donnée (lancer BigiTools, puis /reload)" end
         local n = 0
         for _, rows in pairs(D.m or {}) do for _ in pairs(rows) do n = n + 1 end end
         return ("%d objets avec un prix, données de l'app du %s"):format(n, date("%d/%m %H:%M", D.t))

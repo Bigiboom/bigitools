@@ -94,7 +94,7 @@ function startService() {
   });
   svc.stderr.on("data", (d) => console.error("[service]", String(d)));
   svc.on("exit", (code) => {
-    for (const { reject } of pending.values()) reject(new Error("service arrêté"));
+    for (const { reject } of pending.values()) reject(new Error("Service arrêté."));
     pending.clear();
     if (!app.isQuitting) setTimeout(startService, 1500);
     console.error("[service] arrêt", code);
@@ -775,7 +775,7 @@ ipcMain.handle("setup:chooseWow", async () => {
   if (r.canceled || !r.filePaths[0]) return { ok: false };
   let d = r.filePaths[0];
   if (!isWowDir(d) && isWowDir(path.join(d, "_forever_"))) d = path.join(d, "_forever_");
-  if (!isWowDir(d)) return { ok: false, error: "Ce dossier ne ressemble pas à WoW Forever (il doit contenir Interface\\AddOns ou .flavor.info, souvent dans …\\World of Warcraft\\_forever_)." };
+  if (!isWowDir(d)) return { ok: false, error: "Dossier non reconnu : Interface\\AddOns ou .flavor.info attendu (en général …\\World of Warcraft\\_forever_)." };
   settings.wowDir = d.replace(/\\/g, "/");
   writeJSON(SETTINGS_FILE, settings);
   setTimeout(() => { app.relaunch(); app.exit(0); }, 300); // tout repart avec le bon dossier
@@ -827,7 +827,7 @@ ipcMain.handle("bug:send", async (_, { title, body, withShot } = {}) => {
     writeJSON(file, { id, title: String(title).slice(0, 200), body: String(body).slice(0, 60000), shot });
   } catch (e) { return { ok: false, error: String(e.message || e) }; }
   try { await bugFlush(); } catch (e) { console.error("[rapport de bug] en attente :", e.message || e); }
-  if (fs.existsSync(file + ".refuse")) return { ok: false, error: "rapport refusé par le relais" };
+  if (fs.existsSync(file + ".refuse")) return { ok: false, error: "Rapport refusé par le serveur." };
   return { ok: true, queued: fs.existsSync(file) };
 });
 let bugShot = null;
@@ -838,7 +838,7 @@ ipcMain.handle("bug:capture", async () => { // l'interface a masqué les pseudos
     const masked = (im) => { const { width, height } = im.getSize(); if (width < 50 || height < 8) return false; const b = im.crop({ x: 43, y: 3, width: 1, height: 1 }).toBitmap(); return b[0] > 180 && b[1] < 110 && b[2] > 180; };
     let img = null;
     for (let i = 0; i < 25 && !img; i++) { const im = await win.webContents.capturePage(); if (masked(im)) img = im; else await new Promise((r) => setTimeout(r, 80)); }
-    if (!img) return { ok: false, error: "pseudos non masqués à temps" };
+    if (!img) return { ok: false, error: "Masquage des pseudos non terminé." };
     const dir = path.join(USER, "bugs"); fs.mkdirSync(dir, { recursive: true });
     const file = path.join(dir, `bug-${new Date().toISOString().replace(/[:.]/g, "-")}.png`);
     fs.writeFileSync(file, img.toPNG());

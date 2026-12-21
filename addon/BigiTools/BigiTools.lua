@@ -924,7 +924,7 @@ reminderShown = false
 ShowReminder = function(force)
     local r = BigiToolsReminder
     if type(r) ~= "table" or type(r.updates) ~= "table" or #r.updates == 0 then
-        if force then print("|cff9f7fffBigiTools|r : tous tes addons sont à jour (dernière vérification par l'app).") end
+        if force then print("|cff9f7fffBigiTools|r : addons à jour.") end
         return
     end
     if not force and r.t and time() - r.t > 7 * 86400 then return end -- vérification trop ancienne
@@ -934,7 +934,7 @@ ShowReminder = function(force)
     end
     local more = #r.updates > 8 and (" et %d autre(s)"):format(#r.updates - 8) or ""
     print(("|cff9f7fffBigiTools|r : |cffffd100%d addon(s) à mettre à jour|r : %s%s."):format(#r.updates, table.concat(names, ", "), more))
-    print("|cff9f7fffBigiTools|r : ouvre l'app |cffffd100BigiTools > Addons|r, puis fais /reload.")
+    print("|cff9f7fffBigiTools|r : mise à jour dans |cffffd100BigiTools > Addons|r, puis /reload.")
     if force then return end
     local ok = pcall(function()
         local f = CreateFrame("Frame", "BigiToolsReminderFrame", UIParent, "BackdropTemplate")
@@ -955,7 +955,7 @@ ShowReminder = function(force)
         txt:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -6)
         txt:SetWidth(290)
         txt:SetJustifyH("LEFT")
-        txt:SetText(table.concat(names, ", ") .. more .. "\nOuvre l'app BigiTools, onglet Addons.")
+        txt:SetText(table.concat(names, ", ") .. more .. "\nMise à jour : BigiTools, onglet Addons.")
         local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
         close:SetPoint("TOPRIGHT", -2, -2)
         f:EnableMouse(true)
@@ -965,14 +965,14 @@ ShowReminder = function(force)
         f:SetScript("OnDragStop", f.StopMovingOrSizing)
         C_Timer.After(25, function() if f:IsShown() then f:Hide() end end)
     end)
-    if not ok then print("|cff9f7fffBigiTools|r : (fenêtre de rappel indisponible, voir le chat)") end
+    if not ok then print("|cff9f7fffBigiTools|r : fenêtre de rappel indisponible.") end
 end
 
 ---------------------------------------------------------------------------
 -- /bigitools : état de la collecte
 ---------------------------------------------------------------------------
 local LABELS = {
-    identity = "Perso, XP, or", position = "Position", equipment = "Équipement", bags = "Sacs",
+    identity = "Personnage, XP, or", position = "Position", equipment = "Équipement", bags = "Sacs",
     bank = "Banque", mail = "Courrier", quests = "Journal de quêtes", completed = "Quêtes terminées",
     reputations = "Réputations", skills = "Compétences", talents = "Talents", spells = "Sorts",
     professions = "Recettes de métier", stats = "Caractéristiques", taxi = "Points de vol",
@@ -998,12 +998,12 @@ SlashCmdList.BIGITOOLS = function(msg)
     if msg and msg:lower():find("addon") then ShowReminder(true) return end
     if msg and msg:lower():find("minicarte") then
         db.guideNoMinimapPath = not db.guideNoMinimapPath or nil
-        print("|cff9f7fffBigiTools|r tracé du chemin sur la minicarte : " .. (db.guideNoMinimapPath and "coupé" or "affiché"))
+        print("|cff9f7fffBigiTools|r tracé du chemin sur la minicarte : " .. (db.guideNoMinimapPath and "masqué" or "affiché"))
         return
     end
     if msg and msg:lower():find("carte") then
         db.guideNoMapPath = not db.guideNoMapPath or nil
-        print("|cff9f7fffBigiTools|r tracé du chemin sur la grande carte : " .. (db.guideNoMapPath and "coupé" or "affiché"))
+        print("|cff9f7fffBigiTools|r tracé du chemin sur la grande carte : " .. (db.guideNoMapPath and "masqué" or "affiché"))
         return
     end
     if msg and msg:lower():find("chemin") then
@@ -1015,7 +1015,7 @@ SlashCmdList.BIGITOOLS = function(msg)
         local m = msg:lower()
         if m:find("test") then if BigiToolsRadar then BigiToolsRadar.Test() end return end
         db.noRadar = m:find("off") and true or nil
-        print(("|cff9f7fffBigiTools|r radar de groupes : %s (%d donjon(s) utiles pour ce perso). /bigitools radar test pour voir une alerte."):format(db.noRadar and "désactivé" or "activé", BigiToolsRadar and BigiToolsRadar.Count() or 0))
+        print(("|cff9f7fffBigiTools|r radar de groupes : %s (%d donjon(s) utiles). Test : /bigitools radar test."):format(db.noRadar and "désactivé" or "activé", BigiToolsRadar and BigiToolsRadar.Count() or 0))
         return
     end
     if msg and msg:lower():find("infobulle") then
@@ -1031,14 +1031,14 @@ SlashCmdList.BIGITOOLS = function(msg)
         if db.noLogs then
             if LoggingCombat then pcall(LoggingCombat, false) end
             if LoggingChat then pcall(LoggingChat, false) end
-            print("|cff9f7fffBigiTools|r journaux de combat et de chat : désactivés (/bigitools journaux on pour les réactiver).")
+            print("|cff9f7fffBigiTools|r journaux de combat et de chat : désactivés. Réactivation : /bigitools journaux on.")
         else
             EnableLogs()
-            print("|cff9f7fffBigiTools|r journaux de combat et de chat : activés à chaque connexion (bilans de session dans l'app).")
+            print("|cff9f7fffBigiTools|r journaux de combat et de chat : activés à chaque connexion.")
         end
         return
     end
-    print("|cff9f7fffBigiTools|r " .. VERSION .. " — " .. key)
+    print("|cff9f7fffBigiTools|r " .. VERSION .. " · " .. key)
     for _, s in ipairs(ORDER) do
         local extra = ""
         if s == "quests" and me.quests then extra = (" (%d)"):format(#me.quests) end
@@ -1056,9 +1056,9 @@ SlashCmdList.BIGITOOLS = function(msg)
         print("  |cffff5555Erreurs :|r")
         for k, e in pairs(db.errors) do print(("    %s : %s"):format(k, e.err)) end
     end
-    print("  Banque, courrier et recettes : ouvre la fenêtre une fois pour les enregistrer. Données écrites sur le disque au /reload ou à la déco.")
-    print("  |cffffd100/bigitools addons|r : addons à mettre à jour (vérifiés par l'app).")
-    print("  |cffffd100/bigitools direct|r : couper ou remettre la liaison en direct avec l'app (colonne de 8 pixels en haut à droite).")
-    print("  |cffffd100/bt ta question|r (sans screen) puis Entrée, Ctrl+V, Entrée : réponse ou GPS (flèche TomTom) copié par l'app. |cffffd100/bt stop|r : effacer le repère.")
-    print("  |cffffd100/bigitools screen|r : envoie un screen à l'app (comme le bouton longue-vue). |cffffd100/bigitools bouton|r : masquer/afficher le bouton.")
+    print("  Banque, courrier, recettes : enregistrés à l'ouverture de la fenêtre. Écriture sur disque au /reload ou à la déconnexion.")
+    print("  |cffffd100/bigitools addons|r : addons à mettre à jour.")
+    print("  |cffffd100/bigitools direct|r : activer ou couper la liaison en direct avec l'app.")
+    print("  |cffffd100/bt <question>|r : question à l'app, sans capture. Réponse : Entrée, Ctrl+V, Entrée. |cffffd100/bt stop|r : effacer le repère.")
+    print("  |cffffd100/bigitools screen|r : capture d'écran envoyée à l'app. |cffffd100/bigitools bouton|r : afficher ou masquer le bouton.")
 end

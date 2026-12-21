@@ -680,7 +680,7 @@ handle:Hide()
 local handleText = handle:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
 handleText:SetPoint("TOPRIGHT", handle, "TOPLEFT", -8, 0)
 handleText:SetJustifyH("RIGHT")
-handleText:SetText("Colonne BigiTools\nglisse-la avec la souris")
+handleText:SetText("Colonne BigiTools\nglisser pour déplacer")
 strip:SetMovable(true)
 strip:SetClampedToScreen(true)
 strip:RegisterForDrag("LeftButton")
@@ -719,7 +719,7 @@ BigiToolsLive = {
         if not FMT then return end
         strip:EnableMouse(on and true or false)
         handle:SetShown((on and true or false) or previewOn)
-        handleText:SetText(on and "Colonne BigiTools\nglisse-la avec la souris" or "Bloc BigiTools")
+        handleText:SetText(on and "Colonne BigiTools\nglisser pour déplacer" or "Bloc BigiTools")
         if on then strip:Show() end
     end,
     ResetPosition = function()

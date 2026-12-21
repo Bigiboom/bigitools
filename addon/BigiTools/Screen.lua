@@ -239,9 +239,9 @@ local function Finish(ok)
     strip:Hide()
     if btn and not (BigiToolsDB and BigiToolsDB.screenBtnHidden) then btn:Show() end
     if ok then
-        print("|cff9f7fffBigiTools|r : screen envoyé" .. (lastQuestion ~= "" and " avec ta question" or "") .. ", la réponse arrive dans l'app.")
+        print("|cff9f7fffBigiTools|r : capture envoyée" .. (lastQuestion ~= "" and " avec la question" or "") .. ". Réponse dans l'app.")
     else
-        print("|cff9f7fffBigiTools|r : le screen a échoué.")
+        print("|cff9f7fffBigiTools|r : échec de la capture.")
     end
 end
 
@@ -288,7 +288,7 @@ ask:SetBackdrop({ bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background-Dark
 ask:Hide()
 local askTitle = ask:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 askTitle:SetPoint("TOPLEFT", 12, -9)
-askTitle:SetText("BigiTools : ta question sur ce que tu vois  |cff999999(Entrée : envoyer, Échap ou X : fermer)|r")
+askTitle:SetText("BigiTools : question sur la capture  |cff999999(Entrée : envoyer, Échap : fermer)|r")
 -- fermer sans envoyer : la croix, ou Échap même quand le curseur n'est plus dans la zone de texte
 local askClose = CreateFrame("Button", nil, ask, "UIPanelCloseButton")
 askClose:SetPoint("TOPRIGHT", 2, 2)
@@ -330,8 +330,8 @@ end
 function BigiTools_ScreenDirect() Capture("") end
 
 BINDING_HEADER_BIGITOOLS = "BigiTools"
-BINDING_NAME_BIGITOOLS_SCREEN = "Screen + question pour l'app"
-BINDING_NAME_BIGITOOLS_SCREEN_DIRECT = "Screen sans question pour l'app"
+BINDING_NAME_BIGITOOLS_SCREEN = "Capture avec question"
+BINDING_NAME_BIGITOOLS_SCREEN_DIRECT = "Capture sans question"
 
 ---------------------------------------------------------------------------
 -- Bouton sur le bord de la minicarte (clic : screen ; glisser : le déplacer autour de la carte)
@@ -411,11 +411,11 @@ btn:SetScript("OnDragStop", function(self) self:SetScript("OnUpdate", nil) icon:
 btn:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
     GameTooltip:AddLine("BigiTools")
-    GameTooltip:AddLine("Clic : poser une question + envoyer le screen à l'app.", 1, 1, 1)
-    GameTooltip:AddLine("Clic droit : screen sans question.", 1, 1, 1)
-    GameTooltip:AddLine("Ctrl+clic : réglages (liaison en direct, infobulle, radar…)", 1, 0.82, 0)
-    GameTooltip:AddLine("Dans le chat : /bt ta question (sans screen)", 1, 1, 1)
-    GameTooltip:AddLine("Glisser : déplacer autour de la minicarte. /bigitools bouton : masquer.", 0.7, 0.7, 0.7)
+    GameTooltip:AddLine("Clic : capture avec question.", 1, 1, 1)
+    GameTooltip:AddLine("Clic droit : capture sans question.", 1, 1, 1)
+    GameTooltip:AddLine("Ctrl+clic : réglages.", 1, 0.82, 0)
+    GameTooltip:AddLine("Chat : /bt <question> (sans capture).", 1, 1, 1)
+    GameTooltip:AddLine("Glisser : déplacer. Masquer : /bigitools bouton.", 0.7, 0.7, 0.7)
     GameTooltip:Show()
 end)
 btn:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -448,7 +448,7 @@ SlashCmdList.BIGITOOLS = function(msg)
         if not BigiToolsDB then return end
         BigiToolsDB.screenBtnHidden = not BigiToolsDB.screenBtnHidden
         btn:SetShown(not BigiToolsDB.screenBtnHidden)
-        print("|cff9f7fffBigiTools|r : bouton screen " .. (BigiToolsDB.screenBtnHidden and "masqué (/bigitools bouton pour le remettre)." or "affiché."))
+        print("|cff9f7fffBigiTools|r : bouton screen " .. (BigiToolsDB.screenBtnHidden and "masqué (réaffichage : /bigitools bouton)." or "affiché."))
         return
     end
     if base then base(msg) end

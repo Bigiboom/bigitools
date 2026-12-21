@@ -81,7 +81,7 @@ alert:SetScript("OnUpdate", function(self) if GetTime() > hideAt then self:Hide(
 local function plain(s, n) return (s:sub(1, n):gsub("|", "||")) end -- coupe puis échappe : jamais une séquence coupée en deux
 local function show(author, need, msg)
     title:SetText(("|cff9f7fffBigiTools|r  Groupe pour |cffffd100%s|r"):format(need.name))
-    body:SetText(("|cffffffff%s|r : « %s »\n|cff9a8d6dToi : %s|r"):format(author, plain(msg, 90), need.why or ""))
+    body:SetText(("|cffffffff%s|r : « %s »\n|cff9a8d6dIntérêt : %s|r"):format(author, plain(msg, 90), need.why or ""))
     tell:SetScript("OnClick", function()
         if ChatFrame_SendTell then ChatFrame_SendTell(author) end -- ouvre le chuchotement ; c'est toi qui écris et envoies
         alert:Hide()
@@ -89,7 +89,7 @@ local function show(author, need, msg)
     hideAt = GetTime() + 25
     alert:Show()
     if PlaySound then pcall(PlaySound, SOUNDKIT and SOUNDKIT.TELL_MESSAGE or 3081) end
-    print(("|cff9f7fffBigiTools|r groupe pour |cffffd100%s|r : %s — « %s » (|cff9a8d6d%s|r)"):format(need.name, author, plain(msg, 120), need.why or ""))
+    print(("|cff9f7fffBigiTools|r groupe pour |cffffd100%s|r : %s · « %s » (|cff9a8d6d%s|r)"):format(need.name, author, plain(msg, 120), need.why or ""))
 end
 
 local function onChat(msg, author)
@@ -125,6 +125,6 @@ end)
 
 BigiToolsRadar = {
     Reload = load,
-    Test = function() load() if needs and needs[1] then show("Testeur", needs[1], "LFM " .. (needs[1].tags[1] or "?") .. " need all") else print("|cff9f7fffBigiTools|r radar : aucun besoin connu pour ce perso (fais /reload une fois l'app lancée).") end end,
+    Test = function() load() if needs and needs[1] then show("Testeur", needs[1], "LFM " .. (needs[1].tags[1] or "?") .. " need all") else print("|cff9f7fffBigiTools|r radar : aucun besoin connu pour ce personnage (/reload après lancement de l'app).") end end,
     Count = function() return needs and #needs or 0 end,
 }

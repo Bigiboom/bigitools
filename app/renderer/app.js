@@ -7,6 +7,26 @@ const G = window.bigitools;
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// Bulle d'aide « ? » : l'explication reste hors de l'interface, visible au survol ou au clic (une bulle flottante, jamais coupée).
+const qtip = (text) => `<span class="qtip" tabindex="0" role="button" aria-label="Aide" data-tip="${esc(text)}">?</span>`;
+{
+  const pop = document.createElement("div");
+  pop.className = "qtip-pop";
+  pop.hidden = true;
+  document.addEventListener("DOMContentLoaded", () => document.body.appendChild(pop));
+  let cur = null;
+  const show = (el) => {
+    cur = el; pop.textContent = el.dataset.tip; pop.hidden = false;
+    const r = el.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+    pop.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2))}px`;
+    pop.style.top = `${r.bottom + h + 12 > innerHeight ? r.top - h - 6 : r.bottom + 6}px`;
+  };
+  const hide = () => { cur = null; pop.hidden = true; };
+  document.addEventListener("mouseover", (e) => { const t = e.target.closest?.(".qtip"); if (t) show(t); else if (cur && !e.target.closest?.(".qtip-pop")) hide(); });
+  document.addEventListener("click", (e) => { const t = e.target.closest?.(".qtip"); if (t) { e.preventDefault(); e.stopPropagation(); cur === t && !pop.hidden ? hide() : show(t); } else hide(); }, true);
+  document.addEventListener("focusin", (e) => { if (e.target.classList?.contains("qtip")) show(e.target); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") hide(); });
+}
 // dernières erreurs (pour « Signaler un bug ») : appels au moteur en échec, erreurs de l'interface
 const BUG_ERRS = [];
 const bugErr = (t) => { BUG_ERRS.push(`${new Date().toLocaleTimeString("fr-FR")} ${String(t).slice(0, 300)}`); if (BUG_ERRS.length > 30) BUG_ERRS.shift(); };
@@ -194,7 +214,7 @@ function marketLines(m) {
   if (m.vendorSell) out.push(`<span class="k">PNJ</span> ${moneyShort(m.vendorSell)}`);
   if (m.held?.length) {
     const tot = m.held.reduce((s, h) => s + h.count, 0);
-    out.push(`<span class="k">Tu en as</span> ${tot} <span class="k">· ${m.held.map((h) => `${esc(charLabel(h.char))} ${h.count} (${esc(h.where)})`).join(", ")}</span>`);
+    out.push(`<span class="k">Inventaire</span> ${tot} <span class="k">· ${m.held.map((h) => `${esc(charLabel(h.char))} ${h.count} (${esc(h.where)})`).join(", ")}</span>`);
   }
   return out.join("<br>");
 }
@@ -282,7 +302,7 @@ async function setBackground() {
 function renderSidebar() {
   const c = state.char, r = state.raw;
   if (!c) {
-    $("#char-card").innerHTML = `<div class="empty-note">Aucun perso enregistré.<br/>Connecte-toi en jeu puis fais <span class="gold">/reload</span>.</div>`;
+    $("#char-card").innerHTML = `<div class="empty-note">Aucun personnage enregistré.<br/>Se connecter en jeu, puis <span class="gold">/reload</span>.</div>`;
     return;
   }
   const xp = r.xp || {};
@@ -313,7 +333,7 @@ function renderSidebar() {
   const alts = state.chars;
   $("#alts").hidden = alts.length < 2;
   // liste défilante (le titre reste en place) : il peut y avoir beaucoup de persos
-  $("#alts").innerHTML = `<div class="label">Tes personnages <span class="muted">${alts.length}</span></div><div class="alt-list">` + alts.map((a) => `
+  $("#alts").innerHTML = `<div class="label">Personnages <span class="muted">${alts.length}</span></div><div class="alt-list">` + alts.map((a) => `
     <div class="alt ${a.key === state.key ? "active" : ""}" data-key="${esc(a.key)}">
       <img src="${classIcon(classFileOf(a.class))}"><span style="color:${classColor(classFileOf(a.class))}">${esc(a.name)}</span>
       <span class="muted small">${esc(a.realm)}</span><span class="lv">${a.level ?? ""}</span></div>`).join("") + `</div>`;
@@ -390,21 +410,21 @@ async function colorItemLinks(root) {
 }
 
 const TOOLS = {
-  guide_etat: ["Lit ton guide", "inv_misc_book_11"], guide_ajuster: ["Réajuste ton guide", "inv_misc_book_11"], guides_liste: ["Compare les guides", "inv_misc_book_11"],
-  persos: ["Liste tes persos", "achievement_character_human_male"], perso: ["Lit ton perso", "spell_holy_mindvision"],
-  historique_perso: ["Remonte l'historique", "inv_misc_pocketwatch_01"], journal_activite: ["Lit ton journal", "inv_misc_pocketwatch_02"],
-  ou_est_objet: ["Fouille tes sacs", "inv_misc_bag_10"], chercher: ["Cherche dans la base", "inv_misc_spyglass_02"],
-  fiche_quete: ["Ouvre la quête", "inv_misc_note_01"], fiche_pnj: ["Consulte le PNJ", "inv_misc_head_human_01"],
-  fiche_objet: ["Examine l'objet", "inv_misc_gem_01"], fiche_objet_au_sol: ["Examine l'objet au sol", "inv_box_01"],
-  vols: ["Consulte les vols", "ability_mount_wyvern_01"], wowhead: ["Consulte Wowhead", "inv_misc_book_11"],
-  hv_marches: ["Ouvre l'HV", "inv_misc_coin_01"], prix: ["Vérifie les prix", "inv_misc_coin_02"],
-  bonnes_affaires: ["Cherche les affaires", "inv_misc_coin_03"], mp: ["Lit tes MP", "inv_letter_15"], mp_contacts: ["Liste tes contacts", "inv_letter_15"],
-  sql: ["Fouille les archives", "inv_misc_gear_01"],
-  addons_installes: ["Liste tes addons", "trade_engineering"], addons_verifier_maj: ["Vérifie les mises à jour", "inv_misc_pocketwatch_01"],
-  addons_top: ["Consulte le top 50", "inv_misc_book_11"], addon_fiche: ["Lit la fiche CurseForge", "inv_misc_note_01"],
-  addon_installer: ["Installe l'addon", "inv_misc_enggizmos_01"], addon_mettre_a_jour: ["Met à jour", "inv_misc_enggizmos_01"],
-  addons_tout_mettre_a_jour: ["Met tout à jour", "inv_misc_enggizmos_01"], carte: ["Ouvre la carte", "inv_misc_map_01"], savoir: ["Consulte les fiches Forever", "inv_misc_book_09"],
-  plan_metier: ["Calcule le plan de métier", "trade_engineering"], recolte: ["Cherche les zones de récolte", "trade_mining"], trouver: ["Cherche le plus proche", "inv_misc_spyglass_02"], addon_desinstaller: ["Retire l'addon", "inv_misc_bag_10"], WebSearch: ["Cherche sur le web", "inv_misc_map_01"], WebFetch: ["Lit une page web", "inv_misc_map02"],
+  guide_etat: ["Lecture du guide", "inv_misc_book_11"], guide_ajuster: ["Réajustement du guide", "inv_misc_book_11"], guides_liste: ["Comparaison des guides", "inv_misc_book_11"],
+  persos: ["Liste des personnages", "achievement_character_human_male"], perso: ["Lecture du personnage", "spell_holy_mindvision"],
+  historique_perso: ["Historique", "inv_misc_pocketwatch_01"], journal_activite: ["Journal d'activité", "inv_misc_pocketwatch_02"],
+  ou_est_objet: ["Recherche dans les sacs", "inv_misc_bag_10"], chercher: ["Recherche dans la base", "inv_misc_spyglass_02"],
+  fiche_quete: ["Fiche de quête", "inv_misc_note_01"], fiche_pnj: ["Fiche PNJ", "inv_misc_head_human_01"],
+  fiche_objet: ["Fiche objet", "inv_misc_gem_01"], fiche_objet_au_sol: ["Fiche objet au sol", "inv_box_01"],
+  vols: ["Trajets aériens", "ability_mount_wyvern_01"], wowhead: ["Wowhead", "inv_misc_book_11"],
+  hv_marches: ["Marchés HV", "inv_misc_coin_01"], prix: ["Vérification des prix", "inv_misc_coin_02"],
+  bonnes_affaires: ["Bonnes affaires", "inv_misc_coin_03"], mp: ["Messages privés", "inv_letter_15"], mp_contacts: ["Contacts", "inv_letter_15"],
+  sql: ["Archives", "inv_misc_gear_01"],
+  addons_installes: ["Addons installés", "trade_engineering"], addons_verifier_maj: ["Vérification des mises à jour", "inv_misc_pocketwatch_01"],
+  addons_top: ["Top 50", "inv_misc_book_11"], addon_fiche: ["Fiche CurseForge", "inv_misc_note_01"],
+  addon_installer: ["Installation de l'addon", "inv_misc_enggizmos_01"], addon_mettre_a_jour: ["Mise à jour", "inv_misc_enggizmos_01"],
+  addons_tout_mettre_a_jour: ["Mise à jour globale", "inv_misc_enggizmos_01"], carte: ["Carte", "inv_misc_map_01"], savoir: ["Fiches Forever", "inv_misc_book_09"],
+  plan_metier: ["Plan de métier", "trade_engineering"], recolte: ["Zones de récolte", "trade_mining"], trouver: ["Recherche du plus proche", "inv_misc_spyglass_02"], addon_desinstaller: ["Désinstallation de l'addon", "inv_misc_bag_10"], WebSearch: ["Recherche web", "inv_misc_map_01"], WebFetch: ["Lecture d'une page web", "inv_misc_map02"],
 };
 const toolInfo = (name) => TOOLS[String(name).replace(/^mcp__bigitools__/, "")] || [String(name), "inv_misc_questionmark"];
 
@@ -454,7 +474,7 @@ function updateLongConv() {
   if (!box) return;
   if (!c?.ctx || c.ctx < LONG_CTX) { box.hidden = true; return; }
   box.hidden = false;
-  box.innerHTML = `<span>Conversation longue (${Math.round(c.ctx / 1000)} k tokens relus à chaque message) : les réponses ralentissent.</span><span class="grow"></span><button class="btn small" id="long-new">Nouvelle conversation</button>`;
+  box.innerHTML = `<span>Conversation longue : réponses ralenties ${qtip(`${Math.round(c.ctx / 1000)} k tokens relus à chaque message. Une nouvelle conversation rétablit la vitesse.`)}</span><span class="grow"></span><button class="btn small" id="long-new">Nouvelle conversation</button>`;
   $("#long-new").addEventListener("click", () => { if (!streaming) newConversation(); });
 }
 const currentConv = () => conv.list.find((c) => c.id === conv.current);
@@ -467,7 +487,7 @@ function msgHTML(m, i) {
     const pic = (n, alt) => `<a class="shot" href="#" data-screen="${esc(n)}"><img src="screen://s/${encodeURIComponent(n)}" alt="${alt}"></a>`;
     const shot = (m.screen ? pic(m.screen, "Screen du jeu") : "") +
       (m.screens?.length ? `<div class="shots">${m.screens.map((n) => pic(n, "Image collée")).join("")}</div>` : "");
-    return `<div class="msg user"><div class="body"><div class="who">Toi<span class="t">${new Date(m.t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</span></div><div class="bubble">${shot}${esc(m.text)}</div></div></div>`;
+    return `<div class="msg user"><div class="body"><div class="who">Joueur<span class="t">${new Date(m.t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</span></div><div class="bubble">${shot}${esc(m.text)}</div></div></div>`;
   }
   const tools = (m.tools || []).map((t, k) => {
     const [label, ic] = toolInfo(t.name);
@@ -485,17 +505,16 @@ function msgHTML(m, i) {
 const EMPTY = {
   main: () => `<div class="empty-chat">
       <img class="big" src="wowicon://large/inv_misc_book_09">
-      <h1>Que veux-tu savoir ?</h1>
-      <p>Je connais ton perso (quêtes, gear, talents, sacs, banque, réputs, métiers), toute la base du jeu Forever, l'historique des prix de l'HV et tes MP.</p>
-      <div class="suggests">${["Qu'est-ce que je fais ensuite ?", "Quelles quêtes je peux rendre tout de suite ?", "Bonnes affaires à l'HV en ce moment ?",
-        "Quels upgrades de stuff je peux acheter à l'HV ?", "Où farmer de l'étoffe de tisse-mage ?", "Combien j'ai d'or sur tous mes persos ?"]
+      <h1>Poser une question ${qtip("Accès au personnage (quêtes, équipement, talents, sacs, banque, réputations, métiers), à la base du jeu Forever, à l'historique des prix de l'HV et aux messages privés.")}</h1>
+      <div class="suggests">${["Prochaine étape ?", "Quêtes à rendre maintenant ?", "Bonnes affaires à l'HV en ce moment ?",
+        "Améliorations d'équipement disponibles à l'HV ?", "Où farmer de l'étoffe de tisse-mage ?", "Or total sur tous les personnages ?"]
         .map((x) => `<button>${esc(x)}</button>`).join("")}</div>
       <div class="resume" id="resume"></div></div>`,
-  guide: () => `<div class="empty-note" style="padding:8px 4px">Je suis le guide avec toi : je sais où tu en es. Une étape pas claire, une quête déjà faite, un détour à éviter : dis-le, je t'explique ou je réajuste le guide.
-      <div class="suggests" style="margin-top:10px">${["Je comprends pas cette étape", "C'est où exactement ?", "J'ai déjà fait cette quête", "Pourquoi ce guide-là ?"].map((x) => `<button>${esc(x)}</button>`).join("")}</div></div>`,
-  addons: () => `<div class="empty-note" style="padding:10px 6px">Dis à BigiTools ce que tu veux : il cherche, installe, met à jour ou retire les addons lui-même, avec sauvegarde avant chaque changement.
-      <div class="suggests" style="margin-top:12px">${["Mets tous mes addons à jour", "Il me faut un addon pour voir les rares", "Quel addon pour monter mes métiers ?",
-        "Est-ce que j'ai des addons en double ?"].map((x) => `<button>${esc(x)}</button>`).join("")}</div></div>`,
+  guide: () => `<div class="empty-note" style="padding:8px 4px">Assistant du guide ${qtip("Connaît l'étape affichée. Explique une étape, prend en compte une quête déjà faite ou réajuste le guide.")}
+      <div class="suggests" style="margin-top:10px">${["Expliquer cette étape", "Emplacement exact ?", "Quête déjà faite", "Pourquoi ce guide ?"].map((x) => `<button>${esc(x)}</button>`).join("")}</div></div>`,
+  addons: () => `<div class="empty-note" style="padding:10px 6px">Gestion des addons ${qtip("Recherche, installation, mise à jour et désinstallation d'addons. Sauvegarde avant chaque changement.")}
+      <div class="suggests" style="margin-top:12px">${["Mettre à jour tous les addons", "Addon pour repérer les rares", "Addon pour monter les métiers",
+        "Addons en double ?"].map((x) => `<button>${esc(x)}</button>`).join("")}</div></div>`,
 };
 
 function renderMessages(chKey = "main") {
@@ -602,7 +621,7 @@ function setBusy(b) {
   $("#gd-send").hidden = b;
   $("#gd-ia-stop").hidden = !b;
   $("#addon-stop").hidden = !b;
-  $("#st-claude").innerHTML = b ? `<span class="dot"></span>BigiTools réfléchit…` : "";
+  $("#st-claude").innerHTML = b ? `<span class="dot"></span>Réponse en cours…` : "";
 }
 
 G.chat.onSession(({ sessionId, model }) => {
@@ -613,7 +632,7 @@ G.chat.onSession(({ sessionId, model }) => {
 G.chat.onRoute(({ mode, by }) => {
   if (!streaming) return;
   streaming.route = `Auto → ${mode === "approfondi" ? "Approfondi" : "Rapide"} (${by})`;
-  $("#st-claude").innerHTML = `<span class="dot"></span>BigiTools réfléchit… <span class="muted small">${esc(streaming.route)}</span>`;
+  $("#st-claude").innerHTML = `<span class="dot"></span>Réponse en cours… <span class="muted small">${esc(streaming.route)}</span>`;
 });
 G.chat.onTurn(() => { if (streaming?.msg.text && !streaming.msg.text.endsWith("\n\n")) streaming.pendingBreak = true; });
 G.chat.onDelta(({ text }) => {
@@ -879,7 +898,7 @@ function renderCharacter() {
         <span>Quêtes terminées</span><span>${(r.completedQuests || []).length.toLocaleString("fr-FR")}</span>
         ${statRows(r.stats)}
       </div>
-      <button class="btn" id="ask-gear">Analyser mon stuff</button>
+      <button class="btn" id="ask-gear">Analyser l'équipement</button>
     </div>
     <div class="cols2" style="margin-top:18px">
       <div class="frame panel">
@@ -925,7 +944,7 @@ async function showSkillPlan(prof) {
   const item = (id, name) => `<span class="wowlink itemlink" data-tt="item:${id}" data-kind="item" data-id="${id}"><img src="${icon()}" data-icon="item:${id}">${esc(name)}</span>`;
   const dot = (c) => `<span class="pc" style="background:${c}"></span>`;
   body.innerHTML = `
-    <div class="plan-sum"><div><div class="big">${p.from} → ${p.to}</div><div class="muted small">niveau actuel → maximum de ton rang</div></div>
+    <div class="plan-sum"><div><div class="big">${p.from} → ${p.to}</div><div class="muted small">niveau actuel → maximum du rang</div></div>
       <div><div class="big">${moneyHTML(p.totalCopper)}</div><div class="muted small">coût estimé des composants${p.ah ? ` · HV ${esc(p.ah)}` : ""}</div></div></div>
     <h3>Étapes</h3>
     <div class="plan-steps">${p.steps.map((s) => s.recipe ? `<div class="ps">
@@ -939,7 +958,7 @@ async function showSkillPlan(prof) {
     <div class="plan-shop">${p.shopping.map((x) => `<div class="sh"><span class="n">${x.n} ×</span>${item(x.id, x.name)}
       <span class="muted small">${x.from}${x.unit ? ` · ${esc(x.unit)} l'unité` : ""}</span><span class="t">${x.total ? esc(x.total) : "?"}</span></div>`).join("")}</div>
     <div class="plan-notes">${p.notes.map((n) => `<div>• ${esc(n)}</div>`).join("")}</div>
-    <div style="margin-top:14px"><button class="btn" data-ask>Demander à BigiTools de commenter ce plan</button></div>`;
+    <div style="margin-top:14px"><button class="btn" data-ask>Analyser ce plan</button></div>`;
   hydrateIcons(body);
   colorItemLinks(body);
   $("[data-ask]", body).addEventListener("click", () => { close(); ask(`Regarde mon plan pour monter ${prof} de ${p.from} à ${p.to} (outil plan_metier) : est-ce le bon chemin, où acheter ou farmer les composants, et où apprendre les recettes ?`); });
@@ -1008,7 +1027,7 @@ async function char3dStart() {
   C3D.phase = "starting";
   C3D.info = await G.char3d.info().catch((e) => ({ error: e.message }));
   if (C3D.info.error) { C3D.phase = "error"; char3dStatus(`Vue 3D indisponible : ${C3D.info.error}`, true); return; }
-  char3dStatus("Ouverture des fichiers du jeu… (≈ 40 s la première fois)");
+  char3dStatus("Ouverture des fichiers du jeu…");
   const wv = document.createElement("webview");
   wv.className = "char3d-view";
   wv.setAttribute("src", C3D.info.src);
@@ -1042,7 +1061,7 @@ async function char3dStart() {
   wv.addEventListener("render-process-gone", () => {
     if (C3D.wv !== wv) return;
     char3dRelease();
-    char3dStatus("La vue 3D s'est arrêtée. Rouvre l'onglet Personnage pour la relancer.", true);
+    char3dStatus("Vue 3D arrêtée. Rouvrir l'onglet Personnage pour la relancer.", true);
   });
 }
 
@@ -1146,7 +1165,7 @@ async function char3dApply() {
     char3dSnap(null);
     char3dCapture(w.key);
   } catch (e) {
-    char3dStatus(`Le perso n'a pas pu être affiché : ${e.message}`, true);
+    char3dStatus(`Affichage du personnage impossible : ${e.message}`, true);
   }
 }
 
@@ -1200,8 +1219,7 @@ function renderQuests() {
   // Zones repliées dans le journal en jeu : l'addon ne voit pas leurs quêtes. Une ligne, la liste en infobulle.
   const folded = r?.questsCollapsedHeaders || [];
   $("#qlist").innerHTML = (folded.length ? `<div class="qfolded" title="${esc(folded.join(", "))}">
-      <b>${folded.length} zone${folded.length > 1 ? "s" : ""} repliée${folded.length > 1 ? "s" : ""} en jeu</b> : leurs quêtes ne sont pas lues.
-      Déplie-les dans ton journal puis fais <span class="gold">/reload</span>.</div>` : "")
+      <b>${folded.length} zone${folded.length > 1 ? "s" : ""} repliée${folded.length > 1 ? "s" : ""} en jeu</b> : quêtes non lues ${qtip("Déplier ces zones dans le journal en jeu, puis /reload.")}</div>` : "")
     + zones.map((z) => {
       const list = quests.filter((q) => (q.header || "Divers") === z);
       return `<div class="qzone"><span>${esc(z)}</span><span class="n">${list.length}</span></div>` + list.map((q) => {
@@ -1246,14 +1264,14 @@ async function renderQuestDetail(q, enriched) {
       </div>
     </div>
     <h4>Objectifs</h4>
-    <ul class="qobj">${(q.objectives || []).map(objective).join("") || `<li class="ok"><span class="box">✔</span><div class="ot">Aller voir le PNJ pour rendre la quête.</div></li>`}</ul>
+    <ul class="qobj">${(q.objectives || []).map(objective).join("") || `<li class="ok"><span class="box">✔</span><div class="ot">Rendre la quête au PNJ.</div></li>`}</ul>
     ${same ? `<h4>Donneur et retour</h4>${givers.map(npc).join("")}`
       : `${givers.length ? `<h4>Donneur</h4>${givers.map(npc).join("")}` : ""}${enders.length ? `<h4>À rendre à</h4>${enders.map(npc).join("")}` : ""}`}
     ${next ? `<h4>Suite</h4><p><span class="wowlink" data-tt="quest:${next.id}" data-kind="quest" data-id="${next.id}">${esc(next.name || `Quête #${next.id}`)}</span>${next.name === q.title ? ` <span class="sub">(partie suivante, #${next.id})</span>` : ""}</p>` : ""}
     <div id="q-rew"></div>
     <div id="q-wh"></div>
     <div class="qactions">
-      <button class="btn" id="q-ask">Demander à BigiTools comment la finir</button>
+      <button class="btn" id="q-ask">Aide du Conseiller</button>
       <button class="btn ghost" id="q-map">Voir sur la carte</button>
       <span class="wowlink qid" data-tt="quest:${q.id}" data-kind="quest" data-id="${q.id}">Voir sur Wowhead (#${q.id})</span>
     </div>`;
@@ -1360,15 +1378,15 @@ function dmmDraw() {
     img.style.width = DMM.w * z + "px"; img.style.left = (vw - DMM.w * z) / 2 + "px"; img.style.top = (vh - DMM.h * z) / 2 + "px";
     v.classList.remove("found");
     info.textContent = DMM.score > 0 && DMM.score < 0.5 && !LIVE.geo?.mm
-      ? "Ta minicarte n'est pas trouvée à sa place d'origine : fais /reload en jeu pour que l'addon donne son emplacement."
-      : "Recherche de ta position sur ta minicarte…";
+      ? "Minicarte introuvable à sa place d'origine. Faire /reload en jeu."
+      : "Recherche de la position sur la minicarte…";
     return;
   }
   const z = vw / Math.max(500, DMM.pos.k * 260); // environ deux minicartes de large
   img.style.width = DMM.w * z + "px";
   img.style.left = vw / 2 - DMM.pos.x * z + "px"; img.style.top = vh / 2 - DMM.pos.y * z + "px";
   v.classList.add("found");
-  info.textContent = `Ta position, retrouvée sur ta minicarte (fiabilité ${Math.round(DMM.pos.score * 100)} %)`;
+  info.textContent = `Position du personnage (fiabilité ${Math.round(DMM.pos.score * 100)} %)`;
 }
 const TILE = 512, LEVELS = 6;
 const OBJ_COLORS = ["#ff5a5a", "#4fc3ff", "#ffd84a", "#b07cff", "#52e07a", "#ff9a3c", "#ff6fd2", "#7ef0e0"];
@@ -1414,14 +1432,14 @@ async function showDungeon(key, floor = 1) {
   const box = $("#map-drawn");
   box.hidden = false;
   if (DMAP.data?.key !== key) { DMAP.data = null; DMAP.sel = null; }
-  box.innerHTML = `<div class="map-status"><span class="spinner"></span>Préparation de la carte du donjon (une seule fois, jusqu'à 30 s)…</div>`;
+  box.innerHTML = `<div class="map-status"><span class="spinner"></span>Préparation de la carte du donjon…</div>`;
   const data = DMAP.data || await call("dungeonMap", { key }).catch((e) => ({ error: e.message }));
   if (DMAP.key !== key) return;
   DMAP.data = data;
   renderMapSide();
   if (data.error) { box.innerHTML = `<div class="empty-note">${esc(data.error)}</div>`; return; }
   if (floor === 0) { // ta position : minicarte du donjon (fichiers du jeu), centrée sur toi
-    box.innerHTML = `<div class="dmap">${data.floors.length ? `<div class="dmap-floors"><button class="btn small on" data-dfloor="0">Ta position</button>${data.floors.map((f) => `<button class="btn small ghost" data-dfloor="${f.floor}">${esc(f.label)}</button>`).join("")}</div>` : ""}
+    box.innerHTML = `<div class="dmap">${data.floors.length ? `<div class="dmap-floors"><button class="btn small on" data-dfloor="0">Position</button>${data.floors.map((f) => `<button class="btn small ghost" data-dfloor="${f.floor}">${esc(f.label)}</button>`).join("")}</div>` : ""}
       <div class="dmm-view" id="dmm-view"><img src="${DMM.img}"><span class="dmm-me"></span><div class="dmm-info"></div></div></div>`;
     $$("[data-dfloor]", box).forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); showDungeon(key, Number(b.dataset.dfloor)); }));
     requestAnimationFrame(dmmDraw);
@@ -1433,7 +1451,7 @@ async function showDungeon(key, floor = 1) {
   const here = DMM.img && LIVE.instDungeon === key && LIVE.lastInst === DMM.inst;
   const bosses = data.bosses.filter((b) => b.floor === floor), links = data.links.filter((l) => l.floor === floor);
   box.innerHTML = `<div class="dmap">
-    ${data.floors.length > 1 || here ? `<div class="dmap-floors">${here ? `<button class="btn small ${floor === 0 ? "on" : "ghost"}" data-dfloor="0">Ta position</button>` : ""}${data.floors.map((f) => `<button class="btn small ${f.floor === floor ? "on" : "ghost"}" data-dfloor="${f.floor}">${esc(f.label)}</button>`).join("")}</div>` : ""}
+    ${data.floors.length > 1 || here ? `<div class="dmap-floors">${here ? `<button class="btn small ${floor === 0 ? "on" : "ghost"}" data-dfloor="0">Position</button>` : ""}${data.floors.map((f) => `<button class="btn small ${f.floor === floor ? "on" : "ghost"}" data-dfloor="${f.floor}">${esc(f.label)}</button>`).join("")}</div>` : ""}
     <div class="drawn-stage dmap-stage" style="aspect-ratio:${img.w}/${img.h};width:min(100%, calc((100vh - 260px) * ${(img.w / img.h).toFixed(3)}))"><img src="${img.src}">
       ${bosses.map((b) => `<b class="dboss${DMAP.sel === b.n ? " sel" : ""}" style="left:${b.x}%;top:${b.y}%" data-boss="${b.n}" ${b.id ? `data-tt="npc:${b.id}"` : `title="${esc(b.name)}"`}>${b.n}</b>`).join("")}
       ${links.map((l) => `<b class="dlink" style="left:${l.x}%;top:${l.y}%" data-dfloor="${l.to}" title="Vers ${esc(data.floors[l.to - 1]?.label || "l'étage " + l.to)}">➜</b>`).join("")}
@@ -1514,7 +1532,7 @@ function setMapFollow(on) {
   localStorage.setItem("bt.mapFollow", on ? "1" : "0");
   const b = $("#map-follow");
   b.classList.toggle("on", MAPV.follow);
-  b.textContent = MAPV.follow ? "Suivi en direct" : "Suivre mon perso";
+  b.textContent = MAPV.follow ? "Suivi en direct" : "Suivre le personnage";
   if (MAPV.follow) mapFollowCenter(true);
 }
 // ---- grottes : carte du jeu posée à sa place (auto = ouverte parce que tu y es entré)
@@ -1537,7 +1555,7 @@ async function showCave(id, auto = false) {
   const label = (loading) => {
     const lab = $("#map-cave-label") || Object.assign(document.createElement("div"), { id: "map-cave-label", className: "map-cave-label" });
     lab.innerHTML = `⛏ ${esc(caveName(c))}${levels.length > 1 ? levels.map((x, i) => ` <button class="btn small ${x.id === id ? "on" : "ghost"}" data-cave-lv="${x.id}">Niveau ${i + 1}</button>`).join("") : ""}`
-      + (loading ? ` <span class="muted small"><span class="spinner"></span> chargement de la carte (une seule fois, environ 10 s)…</span>` : "")
+      + (loading ? ` <span class="muted small"><span class="spinner"></span> chargement de la carte…</span>` : "")
       + ` <button class="btn small ghost" id="map-cave-x" title="Fermer la carte de la grotte">✕</button>`;
     $("#map-stage").appendChild(lab);
     $("#map-cave-x").addEventListener("click", (e) => { e.stopPropagation(); hideCave(); });
@@ -1699,7 +1717,7 @@ const zoneMarkers = (id) => MAPV.markers[`${state.key}:${id}`];
 
 // ---- points d'intérêt (services, maîtres, marchands, objets, récolte, rares) : moteur pois.js, filtres gardés entre sessions
 Object.assign(MAPV, { pois: {}, poiLoading: new Set(), catDefs: [], cats: new Set(), search: null, poiSel: null });
-const QUEST_LAYERS = [["log", "Mes quêtes", "inv_misc_book_09"], ["available", "Quêtes disponibles", "inv_misc_note_01"], ["flight", "Maîtres de vol", "ability_mount_wyvern_01"]];
+const QUEST_LAYERS = [["log", "Quêtes du journal", "inv_misc_book_09"], ["available", "Quêtes disponibles", "inv_misc_note_01"], ["flight", "Maîtres de vol", "ability_mount_wyvern_01"]];
 const catDef = (k) => MAPV.catDefs.find((c) => c.key === k);
 const poiIcon = (p, cat) => cat === "class" ? classIcon(state.raw?.classFile) : icon((cat === "prof" && p.icon) || catDef(cat)?.icon, "medium");
 function mapPrefsSave() { localStorage.setItem("bt.map", JSON.stringify({ cats: [...MAPV.cats], layers: MAPV.layers })); }
@@ -1945,10 +1963,10 @@ function planLegendHTML(p) {
     const ICON = { sol: "🐾", vol: "🦅", zeppelin: "🎈", bateau: "⛵", foyer: "🏠", "téléportation": "✨" };
     html += p.route.steps.map((st) => `<div class="lg-row"><span>${ICON[st.mode] || "•"}</span><div>${esc(st.text)}</div><span class="lg-t">${st.secs < 90 ? st.secs + " s" : Math.round(st.secs / 60) + " min"}</span></div>`).join("");
   } else if (p.route?.error) html += `<div class="lg-warn">${esc(p.route.error)}</div>`;
-  else if (!p.me) html += `<div class="lg-warn">Position inconnue : fais /reload en jeu pour avoir le trajet.</div>`;
+  else if (!p.me) html += `<div class="lg-warn">Position inconnue. Faire /reload en jeu.</div>`;
   // détours utiles sur le chemin (quête à rendre, quête qui rapporte à l'arrivée, courrier qui expire)
-  if (p.detours?.length) html += `<div class="lg-q" style="margin-top:8px">Sur ton chemin</div>` + p.detours.map((d) => `<div class="lg-row"><span>${d.kind === "rendre" ? "?" : d.kind === "prendre" ? "!" : "✉"}</span><div>${esc(d.text)}<div class="muted small">${esc(d.why)}</div></div>${d.place?.uimap ? `<button class="btn small ghost" data-gps-x="${d.place.x}" data-gps-y="${d.place.y}" data-gps-m="${d.place.uimap}" data-gps-n="${esc(d.place.name || "")}" data-gps-npc="${d.place.type === "npc" ? d.place.id : 0}">GPS</button>` : ""}</div>`).join("");
-  if (gameTargetOf(p)) html += `<button class="btn small ghost lg-game" data-gamecmd title="Copie /bt va … : en jeu, Entrée, Ctrl+V, Entrée (repère TomTom + bouton pour le cibler)">📋 Envoyer au jeu</button>`;
+  if (p.detours?.length) html += `<div class="lg-q" style="margin-top:8px">Sur le trajet</div>` + p.detours.map((d) => `<div class="lg-row"><span>${d.kind === "rendre" ? "?" : d.kind === "prendre" ? "!" : "✉"}</span><div>${esc(d.text)}<div class="muted small">${esc(d.why)}</div></div>${d.place?.uimap ? `<button class="btn small ghost" data-gps-x="${d.place.x}" data-gps-y="${d.place.y}" data-gps-m="${d.place.uimap}" data-gps-n="${esc(d.place.name || "")}" data-gps-npc="${d.place.type === "npc" ? d.place.id : 0}">GPS</button>` : ""}</div>`).join("");
+  if (gameTargetOf(p)) html += `<button class="btn small ghost lg-game" data-gamecmd title="Copie /bt va… En jeu : Entrée, Ctrl+V, Entrée.">📋 Envoyer au jeu</button>`;
   html += [...new Set(p.warnings || [])].map((w) => `<div class="lg-warn">⚠ ${esc(w)}</div>`).join("");
   return html;
 }
@@ -2021,13 +2039,12 @@ function renderMapSide() {
   if (DMAP.key && DMAP.data && !DMAP.data.error) {
     const d = DMAP.data;
     side.innerHTML = `<h3>${esc(d.name)}</h3>
-      <div class="ms-sub">Boss <span class="muted">${d.bosses.length}</span></div>
+      <div class="ms-sub">Boss <span class="muted">${d.bosses.length}</span> ${qtip("Plans et repères des boss : addon Dungeon Journal. Dans les donjons à terrain ouvert, la position est retrouvée sur la minicarte (bouton « Position »).")}</div>
       ${d.floors.map((f) => {
         const bs = d.bosses.filter((b) => b.floor === f.floor);
         return bs.length ? (d.floors.length > 1 ? `<div class="muted small" style="margin:8px 0 2px">${esc(f.label)}</div>` : "")
           + bs.map((b) => `<div class="ms-res${DMAP.sel === b.n ? " on" : ""}" data-bsel="${b.n}"><b class="dboss-n">${b.n}</b> ${b.id ? `<span class="wowlink" data-tt="npc:${b.id}">${esc(b.name)}</span>` : esc(b.name)}</div>`).join("") : "";
-      }).join("")}
-      <div class="muted small" style="margin-top:12px">Plans et repères des boss : addon Dungeon Journal. ${DMM.img && LIVE.instDungeon === d.key ? "Ta position : onglet « Ta position », retrouvée sur ta minicarte." : "Ta position s'affiche dans les donjons à terrain ouvert (onglet « Ta position »), retrouvée sur ta minicarte."}</div>`;
+      }).join("")}`;
     $$("[data-bsel]", side).forEach((el) => el.addEventListener("click", (e) => {
       if (e.target.closest(".wowlink")) return;
       const b = d.bosses.find((x) => x.n === Number(el.dataset.bsel));
@@ -2045,7 +2062,7 @@ function renderMapSide() {
       ${sel.label ? `<div>${esc(sel.label)}</div>` : ""}${sel.lvl && sel.cats.includes("rare") ? `<div>Niveau ${esc(sel.lvl)}</div>` : ""}
       <div class="muted small">${esc(z?.name || "")} · ${sel.x.toFixed(1)}, ${sel.y.toFixed(1)}</div>
       <div class="ms-tags">${sel.cats.map((c) => `<span class="pill">${esc(catDef(c)?.label || c)}</span>`).join("")}</div>
-      <button class="btn small" id="map-go">Y aller (trajet le plus rapide)</button>`;
+      <button class="btn small" id="map-go">Y aller</button>`;
     $("#map-back").addEventListener("click", () => { MAPV.poiSel = null; mapRedraw(); renderMapSide(); });
     $("#map-go").addEventListener("click", () => mapRouteTo({ zone: MAPV.poiSel.z, x: sel.x, y: sel.y, nom: sel.name },
       { uimap: MAPV.poiSel.z, x: sel.x, y: sel.y, npc: sel.type === "npc" ? sel.id : 0, kind: sel.type === "object" ? "o" : sel.cats.includes("rare") ? "h" : "a", name: sel.name }));
@@ -2056,8 +2073,8 @@ function renderMapSide() {
       ${S.results.map((x, i) => `<div class="ms-res pick ${S.sel === i ? "on" : ""}" data-r="${i}">
         <div><b>${esc(x.name)}</b>${x.sub ? ` <span class="muted small">&lt;${esc(x.sub)}&gt;</span>` : ""}</div>
         <div class="muted small">${x.lvl ? `Niv. ${esc(x.lvl)}${x.rank ? ` ${x.rank}` : ""} · ` : x.type === "object" ? "Objet · " : ""}${x.zones.slice(0, 4).map((z) => `<span class="ms-zl" data-r="${i}" data-z="${z.uimap}">${esc(z.name)} (${z.pts.length})</span>`).join(", ")}${x.zones.length > 4 ? ` +${x.zones.length - 4}` : ""}</div></div>`).join("")
-      || `<div class="muted small">Rien trouvé. Essaie une partie du nom (« kobold », « Thrall »), en français ou en anglais.</div>`}
-      ${r ? `<div class="ms-sub">Sélection</div><div>${npcLink(r.type, r.id, r.name)}</div><button class="btn small" id="map-go">Y aller (le plus proche)</button>` : ""}`;
+      || `<div class="muted small">Aucun résultat ${qtip("Recherche sur une partie du nom, en français ou en anglais.")}</div>`}
+      ${r ? `<div class="ms-sub">Sélection</div><div>${npcLink(r.type, r.id, r.name)}</div><button class="btn small" id="map-go">Aller au plus proche</button>` : ""}`;
     $("#map-q-clear").addEventListener("click", () => { $("#map-q").value = ""; mapSearch(""); });
     $$(".ms-res", side).forEach((el) => el.addEventListener("click", (e) => { const zl = e.target.closest(".ms-zl"); searchPick(Number(el.dataset.r), zl ? Number(zl.dataset.z) : undefined); }));
     if (r) $("#map-go").addEventListener("click", () => {
@@ -2105,12 +2122,12 @@ function poiListHTML() {
 function renderMapSideBase() {
   const side = $("#map-side"), lvl = state.raw?.level, z = zoneById(MAPV.zone);
   const d = z && zoneMarkers(z.id);
-  if (!d) { side.innerHTML = `<div class="muted small">${z ? "Chargement…" : "Choisis une zone."}</div>`; return; }
+  if (!d) { side.innerHTML = `<div class="muted small">${z ? "Chargement…" : "Aucune zone sélectionnée."}</div>`; return; }
   const qlink = (q) => `<span class="wowlink" data-tt="quest:${q.id}" data-kind="quest" data-id="${q.id}" style="color:${questColor(q.level, lvl)}">[${q.level}] ${esc(q.title)}</span>`;
   const p = MAPV.pin && zoneMarkers(MAPV.pin.z)?.pins[MAPV.pin.i];
   if (p) {
     const pz = zoneById(MAPV.pin.z);
-    const what = { available: "Quêtes disponibles", "turnin-done": "Quête(s) à rendre ici", turnin: "Retour de quête (pas encore terminée)", flight: "Maître de vol" }[p.kind];
+    const what = { available: "Quêtes disponibles", "turnin-done": "Quête(s) à rendre ici", turnin: "Retour de quête, non terminée", flight: "Maître de vol" }[p.kind];
     side.innerHTML = `<button class="btn small ghost" id="map-back">← Toutes les quêtes</button>
       <h3 class="ms-h">${p.who.type === "npc" ? `<span class="wowlink" data-tt="npc:${p.who.id}" data-kind="npc" data-id="${p.who.id}">${esc(p.who.name)}</span>` : esc(p.who.name)}</h3>
       ${p.who.sub ? `<div class="muted small">&lt;${esc(p.who.sub)}&gt;</div>` : ""}
@@ -2124,11 +2141,11 @@ function renderMapSideBase() {
     const avail = new Map();
     for (const pin of d.pins.filter((x) => x.kind === "available")) for (const q of pin.quests) if (!avail.has(q.id)) avail.set(q.id, q);
     side.innerHTML = `<div class="ms-zone">${esc(z.name)}</div>
-      <div class="ms-sub">Mes quêtes ici <span class="muted">${log.length}</span></div>
+      <div class="ms-sub">Quêtes du journal <span class="muted">${log.length}</span></div>
       ${log.map((q) => `<div class="ms-q pick ${MAPV.focus === q.id ? "on" : ""}" data-focus="${q.id}"><i class="sw" style="background:${questTint(q.id)}"></i>
         <span style="color:${questColor(q.level, lvl)}">[${q.level}] ${esc(q.title)}</span>${q.complete ? ' <span class="tag-ok">à rendre</span>' : ""}</div>`).join("") || `<div class="muted small">Aucune.</div>`}
       <div class="ms-sub" style="margin-top:14px">Disponibles ici <span class="muted">${avail.size}</span></div>
-      ${[...avail.values()].sort((a, b) => a.level - b.level).map((q) => `<div class="ms-q">${qlink(q)}</div>`).join("") || `<div class="muted small">Aucune quête à prendre pour ton niveau.</div>`}`;
+      ${[...avail.values()].sort((a, b) => a.level - b.level).map((q) => `<div class="ms-q">${qlink(q)}</div>`).join("") || `<div class="muted small">Aucune quête disponible à ce niveau.</div>`}`;
     $$("[data-focus]", side).forEach((el) => el.addEventListener("click", () => {
       const id = Number(el.dataset.focus);
       MAPV.focus = MAPV.focus === id ? null : id;
@@ -2279,7 +2296,7 @@ function mapTerrainStatus(st) {
   const box = $("#map-progress");
   if (!st || st.done || st.ready >= st.total) { box.hidden = true; return; }
   box.hidden = false;
-  box.innerHTML = `<span class="spinner"></span>Préparation du relief (une seule fois) : ${Math.floor((st.ready / st.total) * 100)} % · autour de toi d'abord`;
+  box.innerHTML = `<span class="spinner"></span>Préparation du relief : ${Math.floor((st.ready / st.total) * 100)} %`;
 }
 G.terrain.onTiles(({ tiles, status }) => {
   mapTerrainStatus(status);
@@ -2340,7 +2357,7 @@ let tsmInfo = null;
 async function priceFreshness() {
   if (!tsmInfo || Date.now() - tsmInfo.t > 60000) tsmInfo = { t: Date.now(), v: await call("tsmStatus").catch(() => null) };
   const r = tsmInfo.v?.realms?.[0];
-  return tsmInfo.v?.installed && r?.at ? `prix TSM ${ago(r.at)}` : "prix : scans Auctionator (installe l'appli TSM pour des prix à jour sans passer à l'HV)";
+  return tsmInfo.v?.installed && r?.at ? `prix TSM ${ago(r.at)}` : `prix : scans Auctionator ${qtip("L'application TSM fournit des prix à jour sans passage à l'HV.")}`;
 }
 async function renderInventory() {
   const r = state.raw, body = $("#inv-body");
@@ -2363,9 +2380,9 @@ async function renderInventory() {
     main = mail.length ? mail.map((m) => `<div class="found"><img src="wowicon://large/inv_letter_15" style="width:32px;height:32px;border-radius:3px">
       <div style="flex:1"><div class="gold">${esc(m.subject)}</div><div class="muted small">De ${esc(m.sender)} · <span class="${(m.daysLeft ?? 99) <= 3 ? "warn" : ""}">expire dans ${m.daysLeft ?? "?"} j</span>${m.money ? ` · ${moneyHTML(m.money)}` : ""}</div></div>
       <div style="display:flex;gap:6px">${(m.items || []).map((it) => slotHTML({ id: it.id, link: it.link, count: it.count })).join("")}</div></div>`).join("") + (v.rows.length ? invTable(rows) : "")
-      : `<div class="empty-note">Courrier pas encore enregistré (ouvre ta boîte aux lettres en jeu).</div>`;
+      : `<div class="empty-note">Courrier non enregistré. Ouvrir la boîte aux lettres en jeu.</div>`;
   } else if (invTab === "bank" && !r.bank) {
-    main = `<div class="empty-note">Banque pas encore enregistrée : ouvre-la une fois en jeu.</div>`;
+    main = `<div class="empty-note">Banque non enregistrée. L'ouvrir une fois en jeu.</div>`;
   } else if (invView === "grille") {
     const src = invTab === "bank" ? r.bank || {} : r.bags || {};
     const title = (k) => (k === "0" ? "Sac à dos" : k === "-2" ? "Trousseau" : k === "-1" ? "Banque" : k === "5" && invTab === "bags" ? "Sac de composants" : invTab === "bank" ? `Sac de banque ${k}` : `Sac ${k}`);
@@ -2396,14 +2413,14 @@ function invSummary(v, fresh) {
     <button class="inv-card v-keep ${on("garder")}" data-invf="garder"><span>À garder</span><b>${n("garder")}</b><i>quêtes, métiers, accès, consommables</i></button>
     ${sp ? `<div class="inv-card static"><span>Place</span><b>${sp.free} libres</b><i>sur ${sp.size}</i></div>` : ""}
   </div>
-  <div class="inv-fresh muted small">${invTab === "bank" ? "Banque enregistrée" : invTab === "mail" ? "Courrier enregistré" : "Sacs enregistrés"} ${ago(rec)} · ${fresh}${invFilter !== "tout" ? ` · filtre : ${VERDICT[invFilter]?.[0] || invFilter} (recliquer pour tout voir)` : ""}</div>`;
+  <div class="inv-fresh muted small">${invTab === "bank" ? "Banque enregistrée" : invTab === "mail" ? "Courrier enregistré" : "Sacs enregistrés"} ${ago(rec)} · ${fresh}${invFilter !== "tout" ? ` · filtre : ${VERDICT[invFilter]?.[0] || invFilter}` : ""}</div>`;
 }
 function invTable(rows) {
   const key = { value: (r) => Math.max(r.ahTotal, r.vendorTotal), name: (r) => r.name, count: (r) => r.count, perday: (r) => r.soldPerDay ?? -1, others: (r) => r.othersTotal };
   const f = key[invSort.k] || key.value;
   const sorted = [...rows].sort((a, b) => { const x = f(a), y = f(b); return (typeof x === "string" ? x.localeCompare(y, "fr") : x - y) * invSort.dir; });
   const th = (k, label, cls = "") => `<th class="${cls} sortable ${invSort.k === k ? "sorted" : ""}" data-invs="${k}">${label}${invSort.k === k ? (invSort.dir < 0 ? " ▾" : " ▴") : ""}</th>`;
-  if (!sorted.length) return `<div class="empty-note">Rien ici.</div>`;
+  if (!sorted.length) return `<div class="empty-note">Aucun objet.</div>`;
   return `<table class="inv-t"><thead><tr>${th("name", "Objet")}${th("count", "Qté", "num")}${th("others", "Ailleurs", "num")}<th class="num" title="Valeur de la pile ; prix unitaire au survol">PNJ</th>${th("value", "HV", "num")}${th("perday", "Ventes/j", "num")}<th>Conseil</th></tr></thead><tbody>
     ${sorted.map((r) => `<tr class="${VERDICT[r.verdict]?.[1] || ""}">
       <td><span class="wowlink itemlink inv-name" data-tt="item:${r.id}" data-kind="item" data-id="${r.id}"><img src="${icon()}" data-icon="item:${r.id}"><span class="q${r.quality ?? 1}">${esc(r.name)}</span></span>${r.bound ? ` <span class="tag">lié</span>` : ""}</td>
@@ -2419,12 +2436,12 @@ async function renderAccountInv() {
   const o = await call("accountOverview").catch((e) => ({ error: e.message }));
   if (o.error) { body.innerHTML = `<div class="empty-note">${esc(o.error)}</div>`; return; }
   body.innerHTML = `<div class="inv-sum"><div class="inv-card static"><span>Fortune du compte</span><b>${moneyShort(o.total)}</b><i>or + sacs + banque, au mieux</i></div>
-      <div class="inv-card static"><span>Or</span><b>${moneyShort(o.money)}</b><i>sur ${o.chars.length} persos</i></div></div>
-    <table class="inv-t"><thead><tr><th>Perso</th><th class="num">Niv.</th><th class="num">Or</th><th class="num">Sacs</th><th class="num">Banque</th><th class="num">Place libre</th><th>Données</th></tr></thead><tbody>
+      <div class="inv-card static"><span>Or</span><b>${moneyShort(o.money)}</b><i>sur ${o.chars.length} personnages</i></div></div>
+    <table class="inv-t"><thead><tr><th>Personnage</th><th class="num">Niv.</th><th class="num">Or</th><th class="num">Sacs</th><th class="num">Banque</th><th class="num">Place libre</th><th>Données</th></tr></thead><tbody>
     ${o.chars.map((c) => `<tr class="acc-row" data-ck="${esc(c.key)}"><td><span style="color:${classColor(classFileOf(c.cls))}">${esc(charLabel(c.key))}</span></td><td class="num">${c.level}</td>
       <td class="num">${moneyShort(c.money)}</td><td class="num">${moneyShort(c.bags)}</td><td class="num">${c.bankSeen ? (c.bank ? moneyShort(c.bank) : `<span class="muted">0</span>`) : `<span class="muted" title="Banque jamais ouverte en jeu">?</span>`}</td>
       <td class="num">${c.space.bags.free}/${c.space.bags.size}${c.space.bank ? ` · ${c.space.bank.free}/${c.space.bank.size}` : ""}</td><td class="muted small">${ago(c.updated)}</td></tr>`).join("")}</tbody></table>
-    <h4 class="acc-h">Chercher un objet sur tous tes persos</h4>
+    <h4 class="acc-h">Recherche sur tous les personnages</h4>
     <input class="input" id="inv-q" placeholder="Nom d'objet…" style="width:100%;margin-bottom:12px"><div id="inv-found"></div>`;
   $$("[data-ck]", body).forEach((el) => el.addEventListener("click", async () => { state.key = el.dataset.ck; await loadChar(); invTab = "bags"; $$("[data-inv]").forEach((x) => x.classList.toggle("on", x.dataset.inv === "bags")); renderInventory(); }));
   const go = async () => {
@@ -2451,7 +2468,7 @@ async function renderAH() {
   $("#ah-fresh").innerHTML = await priceFreshness();
   if (tok !== AHV.tok) return;
   const box = $("#ah-body");
-  if (AHV.mode === "item") { if (AHV.item) showPrice(AHV.item); else box.innerHTML = `<div class="empty-note">Cherche un objet pour voir tous ses prix : TSM (ton serveur et la région), ton historique Auctionator, le PNJ, qui le possède, ce qu'il sert à fabriquer.</div>`; return; }
+  if (AHV.mode === "item") { if (AHV.item) showPrice(AHV.item); else box.innerHTML = `<div class="empty-note">Rechercher un objet ${qtip("Prix TSM (serveur et région), historique Auctionator, prix PNJ, possesseurs, fabrications.")}</div>`; return; }
   const key = `${AHV.mode}:${state.key}`;
   if (!AHV.cache[key] || Date.now() - AHV.cache[key].t > 120000) {
     box.innerHTML = `<div class="loading">Analyse des prix…</div>`;
@@ -2481,10 +2498,10 @@ function oppTable(v) {
   const vendor = v.kind === "vendor";
   const rows = sortRows(v.rows, { name: (r) => r.name, gain: (r) => r.gain, buy: (r) => r.buy, perday: (r) => r.perDay, auctions: (r) => r.auctions });
   const intro = vendor
-    ? `Objets en vente à l'HV <b>moins cher que ce que le PNJ en donne</b> : achète, puis revends au marchand. ${v.count} trouvés sur ton serveur.`
-    : `Objets en vente <b>nettement sous leur valeur habituelle</b> (marché du serveur, historique, prix de vente réel sur la région), <b>et qui se revendent</b> : au moins une vente par jour sur la région. ${v.count} trouvés.`;
+    ? `${v.count} objets moins chers à l'HV que le prix de rachat PNJ ${qtip("Achat à l'HV, revente au marchand. Clic sur une ligne : fiche de l'objet.")}`
+    : `${v.count} objets sous leur valeur habituelle ${qtip("Comparaison avec le marché du serveur, l'historique et le prix de vente réel sur la région. Seuls les objets vendus au moins une fois par jour sur la région sont retenus. Clic sur une ligne : fiche de l'objet.")}`;
   if (!rows.length) return `<p class="muted">${intro}</p><div class="empty-note">Rien pour l'instant.</div>`;
-  return `<p class="ah-intro muted">${intro} Prix TSM de ${esc(v.realm)}, ${esc(ago(v.at))}. Clique une ligne pour la fiche complète.</p>
+  return `<p class="ah-intro muted">${intro} · Prix TSM de ${esc(v.realm)}, ${esc(ago(v.at))}</p>
   <table class="inv-t"><thead><tr>${ahTh("name", "Objet")}${ahTh("buy", "Prix actuel", "num")}<th class="num">${vendor ? "PNJ" : "Valeur"}</th>${ahTh("gain", "Gain / unité", "num")}${ahTh("auctions", "En vente", "num")}${ahTh("perday", "Ventes/j", "num")}<th>Pourquoi</th></tr></thead><tbody>
   ${rows.map((r) => `<tr data-open-item="${r.id}" class="clickable"><td>${itemCell(r.id, r.name, r.quality)}</td><td class="num">${moneyShort(r.buy)}</td><td class="num">${moneyShort(r.value)}</td>
     <td class="num gain">${moneyShort(r.gain)}</td><td class="num">${r.auctions}</td><td class="num">${perDayTxt(r.perDay)}</td>
@@ -2492,11 +2509,10 @@ function oppTable(v) {
 }
 function stockTable(v) {
   const rows = sortRows(v.rows, { name: (r) => r.name, total: (r) => r.total, count: (r) => r.count, perday: (r) => r.perDay, score: (r) => r.total });
-  if (!rows.length) return `<div class="empty-note">Rien à vendre à l'HV sur tes persos.</div>`;
-  return `<div class="inv-sum"><div class="inv-card static"><span>À vendre à l'HV</span><b>${moneyShort(v.total)}</b><i>${rows.length} objets, tous persos, net de la commission</i></div>
+  if (!rows.length) return `<div class="empty-note">Aucun objet à vendre à l'HV.</div>`;
+  return `<div class="inv-sum"><div class="inv-card static"><span>À vendre à l'HV</span><b>${moneyShort(v.total)}</b><i>${rows.length} objets, tous personnages, net de la commission</i></div>
       <div class="inv-card static"><span>Au PNJ en plus</span><b>${moneyShort(v.pnj.total)}</b><i>${v.pnj.count} objets</i></div></div>
-    <p class="ah-intro muted">Prix conseillé : 1 pc sous l'enchère la moins chère quand elle est proche de la valeur habituelle ; si quelqu'un brade, la valeur habituelle (ou attendre). Le total est une estimation, pas une vente garantie : regarde les ventes par jour.</p>
-    <table class="inv-t"><thead><tr>${ahTh("name", "Objet")}<th>Sur</th>${ahTh("count", "Qté", "num")}<th class="num">Prix conseillé</th>${ahTh("total", "Total", "num")}${ahTh("perday", "Ventes/j", "num")}<th class="num">En vente</th><th>Note</th></tr></thead><tbody>
+    <table class="inv-t"><thead><tr>${ahTh("name", "Objet")}<th>Sur</th>${ahTh("count", "Qté", "num")}<th class="num">Prix conseillé ${qtip("1 pc sous l'enchère la moins chère si elle est proche de la valeur habituelle, sinon la valeur habituelle. Total estimé, vente non garantie.")}</th>${ahTh("total", "Total", "num")}${ahTh("perday", "Ventes/j", "num")}<th class="num">En vente</th><th>Note</th></tr></thead><tbody>
     ${rows.map((r) => `<tr data-open-item="${r.id}" class="clickable"><td>${itemCell(r.id, r.name, r.quality)}</td><td class="small">${r.where.map((w) => `${esc(charLabel(w.char))} ${w.count}`).join(", ")}</td>
       <td class="num">${r.count}</td><td class="num">${moneyShort(r.price)}</td><td class="num gain">${moneyShort(r.total)}</td><td class="num">${perDayTxt(r.perDay)}</td><td class="num">${r.auctions ?? "—"}</td><td class="small muted">${esc(r.note)}</td></tr>`).join("")}</tbody></table>`;
 }
@@ -2504,19 +2520,19 @@ function craftTable(v) {
   const learn = v.mode === "learn";
   const rows = sortRows(v.rows, { name: (r) => r.name, margin: (r) => r.margin, pct: (r) => r.marginPct, cost: (r) => r.cost, perday: (r) => r.perDay, stock: (r) => r.fromStock });
   const profs = v.professions.map((p) => `${esc(p.name)} ${p.rank}/${p.max}`).join(" · ");
-  const intro = learn ? `Recettes de tes métiers (${profs}) que tu <b>ne connais pas encore</b>, classées par marge et par facilité de vente.`
-    : `Tes recettes (${profs}) classées par <b>marge</b> : prix de vente du produit (net de la commission) moins le coût des composants (au moins cher entre le PNJ et l'HV).`;
-  if (!v.professions.length) return `<div class="empty-note">Ce perso n'a pas de métier de fabrication enregistré.</div>`;
+  const intro = learn ? `Recettes non apprises (${profs}) ${qtip("Classées par marge et par facilité de vente.")}`
+    : `Recettes connues (${profs}) ${qtip("Classées par marge : prix de vente du produit, net de la commission, moins le coût des composants au moins cher entre PNJ et HV.")}`;
+  if (!v.professions.length) return `<div class="empty-note">Aucun métier de fabrication enregistré.</div>`;
   if (!rows.length) return `<p class="muted">${intro}</p><div class="empty-note">Aucune recette avec des prix connus.</div>`;
   const colorCls = { orange: "c-orange", jaune: "c-yellow", vert: "c-green", gris: "c-grey", rouge: "c-red" };
   return `<p class="ah-intro muted">${intro}</p>
-  <table class="inv-t"><thead><tr>${ahTh("name", "Produit")}${ahTh("cost", "Coût", "num")}<th class="num">Vente</th>${ahTh("margin", "Marge", "num")}${ahTh("pct", "%", "num")}${ahTh("perday", "Ventes/j", "num")}${learn ? "<th>Où apprendre</th>" : ahTh("stock", "Avec ton stock", "num")}<th>Composants</th></tr></thead><tbody>
-  ${rows.map((r) => `<tr data-open-item="${r.item}" class="clickable"><td>${itemCell(r.item, r.name, r.quality)}${r.makes > 1 ? ` <span class="tag">×${r.makes}</span>` : ""}${r.color ? ` <span class="tag ${colorCls[r.color] || ""}" title="Couleur de la recette pour toi : chance de gagner un point">${r.color}</span>` : ""}</td>
+  <table class="inv-t"><thead><tr>${ahTh("name", "Produit")}${ahTh("cost", "Coût", "num")}<th class="num">Vente</th>${ahTh("margin", "Marge", "num")}${ahTh("pct", "%", "num")}${ahTh("perday", "Ventes/j", "num")}${learn ? "<th>Où apprendre</th>" : ahTh("stock", "Avec le stock", "num")}<th>Composants</th></tr></thead><tbody>
+  ${rows.map((r) => `<tr data-open-item="${r.item}" class="clickable"><td>${itemCell(r.item, r.name, r.quality)}${r.makes > 1 ? ` <span class="tag">×${r.makes}</span>` : ""}${r.color ? ` <span class="tag ${colorCls[r.color] || ""}" title="Couleur de la recette : chance de gagner un point">${r.color}</span>` : ""}</td>
     <td class="num">${moneyShort(r.cost)}</td><td class="num">${moneyShort(r.revenue)}</td><td class="num ${r.margin > 0 ? "gain" : "loss"}">${moneyShort(Math.abs(r.margin))}${r.margin < 0 ? " perte" : ""}</td>
     <td class="num">${r.marginPct ?? "—"} %</td><td class="num">${perDayTxt(r.perDay)}</td>
     ${learn ? `<td class="small">${r.learnFrom.map((l) => l.trainer ? "maître de métier" : `${esc(l.name)}${l.vendors ? " · marchand" : ""}${l.drops ? ` · butin (${l.drops} monstres)` : ""}${l.ah ? ` · HV ${moneyShort(l.ah)}` : ""}`).join("<br>")}${r.minSkill ? `<div class="muted">dès ${r.minSkill} environ</div>` : ""}</td>`
       : `<td class="num">${r.fromStock ? `<b>${r.fromStock}</b>` : `<span class="muted">0</span>`}</td>`}
-    <td class="small">${r.reagents.map((x) => `${x.n}× ${esc(x.name)} <span class="muted">(${x.from}${x.have ? `, tu en as ${x.have}` : ""})</span>`).join("<br>")}</td></tr>`).join("")}</tbody></table>`;
+    <td class="small">${r.reagents.map((x) => `${x.n}× ${esc(x.name)} <span class="muted">(${x.from}${x.have ? `, ${x.have} en stock` : ""})</span>`).join("<br>")}</td></tr>`).join("")}</tbody></table>`;
 }
 async function colorNames(root) {
   const els = $$("[data-q-id]", root);
@@ -2558,8 +2574,8 @@ async function showPrice(id) {
   const heldTot = c.held.reduce((s, h) => s + h.count, 0);
   box.innerHTML = `<div class="price-head">${slotHTML({ id, quality: c.quality ?? t?.quality })}<div><div class="nm q${c.quality ?? t?.quality ?? 1}">${esc(c.name || t?.name || "#" + id)}</div>
       <div class="muted small">#${id}${c.bound ? " · lié quand ramassé : invendable à l'HV" : ""}</div></div><span style="flex:1"></span>
-      <button class="btn small" id="ah-ask">Analyser avec BigiTools</button></div>
-    ${c.bound ? "" : `<h4 class="acc-h">Ton serveur ${tsm ? `<span class="muted small">TSM ${esc(tsm.realm)}, ${esc(ago(tsm.at))}</span>` : ""}</h4>
+      <button class="btn small" id="ah-ask">Analyser</button></div>
+    ${c.bound ? "" : `<h4 class="acc-h">Serveur ${tsm ? `<span class="muted small">TSM ${esc(tsm.realm)}, ${esc(ago(tsm.at))}</span>` : ""}</h4>
     <div class="kpis">
       ${kpi("Moins cher en vente", tsm?.min ? moneyShort(tsm.min) : "—", tsm ? `${tsm.auctions} enchère${tsm.auctions > 1 ? "s" : ""}` : "pas de donnée TSM")}
       ${kpi("Valeur récente", tsm?.recent ? moneyShort(tsm.recent) : "—", "marché des derniers scans")}
@@ -2568,18 +2584,18 @@ async function showPrice(id) {
     </div>
     <h4 class="acc-h">Région Europe <span class="muted small">${reg ? `TSM, ${esc(ago(reg.at))}` : ""}</span></h4>
     <div class="kpis">
-      ${kpi("Prix de vente réel", reg?.sale ? moneyShort(reg.sale) : "—", "ce que les joueurs obtiennent vraiment")}
+      ${kpi("Prix de vente réel", reg?.sale ? moneyShort(reg.sale) : "—", "prix effectivement obtenu")}
       ${kpi("Ventes par jour", reg?.soldPerDay != null ? perDayTxt(reg.soldPerDay) : "—", `liquidité ${esc(c.liquidity)}`)}
       ${kpi("Taux de vente", reg?.saleRate != null ? `${Math.round(reg.saleRate * 100)} %` : "—", "des enchères partent")}
       ${kpi("Valeur de marché", reg?.market ? moneyShort(reg.market) : "—")}
     </div>`}
-    <h4 class="acc-h">Pour toi</h4>
+    <h4 class="acc-h">Inventaire</h4>
     <div class="kpis">
       ${kpi("Prix PNJ", c.vendorSell ? moneyShort(c.vendorSell) : "—", c.vendorBuy ? `vendu ${moneyShort(c.vendorBuy)} par les marchands` : "")}
       ${kpi("Conseil", c.verdict === "hv" ? "Vendre à l'HV" : c.verdict === "pnj" ? "Vendre au PNJ" : "—", c.ah ? `${moneyShort(c.net)} net à l'HV` : "")}
-      ${kpi("Tu en as", String(heldTot), c.held.map((h) => `${esc(charLabel(h.char))} ${h.count} (${esc(h.where)})`).join("<br>"))}
+      ${kpi("Possédés", String(heldTot), c.held.map((h) => `${esc(charLabel(h.char))} ${h.count} (${esc(h.where)})`).join("<br>"))}
     </div>
-    ${hist ? `<h4 class="acc-h">Tes scans Auctionator <span class="muted small">dernier : ${esc(hist.latest.date)}</span></h4>${chartSVG(hist.history)}` : ""}
+    ${hist ? `<h4 class="acc-h">Scans Auctionator <span class="muted small">dernier : ${esc(hist.latest.date)}</span></h4>${chartSVG(hist.history)}` : ""}
     ${c.madeBy.length || c.usedIn.length ? `<h4 class="acc-h">Métiers</h4><div class="small">
       ${c.madeBy.length ? `<div>Fabriqué par : ${c.madeBy.map((m) => `${esc(m.line || "?")} (dès ${m.min} environ)`).join(", ")}</div>` : ""}
       ${c.usedIn.length ? `<div>Sert à fabriquer : ${c.usedIn.map((u) => `<span class="wowlink" data-tt="item:${u.item}" data-kind="item" data-id="${u.item}">${esc(u.name || "?")}</span> <span class="muted">(${esc(u.line || "?")})</span>`).join(", ")}</div>` : ""}</div>` : ""}`;
@@ -2616,7 +2632,7 @@ async function renderWhispers() {
   const contacts = res.contacts || res;
   if (mpContact && !contacts.some((c) => c.contact === mpContact)) mpContact = null;
   $("#mp-contacts").innerHTML = (mpScope === "char" ? `<div class="muted small mp-who">MP de <b>${esc(charLabel(state.key))}</b>${res.unassigned ? ` · ${res.unassigned} message(s) non rattaché(s), visibles dans « Tous »` : ""}</div>` : "") + (contacts.length ? contacts.map((c) => `<div class="contact ${c.contact === mpContact ? "active" : ""}" data-c="${esc(c.contact)}"><span class="n">${esc(c.contact)}</span><span class="muted small">${c.messages}</span></div>`).join("")
-    : `<div class="empty-note">Aucun MP archivé pour ce perso.</div>`);
+    : `<div class="empty-note">Aucun MP archivé pour ce personnage.</div>`);
   $$("#mp-contacts .contact").forEach((el) => el.addEventListener("click", () => { mpContact = el.dataset.c; renderWhispers(); loadWhispers(); }));
 }
 async function loadWhispers() {
@@ -2629,7 +2645,7 @@ async function loadWhispers() {
     const sep = ds !== day ? `<div class="wday">${ds}</div>` : "";
     day = ds;
     const ts = d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-    return sep + `<div class="wline ${w.direction === "reçu" ? "in" : "out"}"><span class="ts">${ts}</span>${mpScope === "all" && w.me ? `<span class="tag">${esc(charLabel(w.me))}</span> ` : ""}<span class="who">${w.direction === "reçu" ? esc(w.contact) : `Toi → ${esc(w.contact)}`}</span><span class="txt">${esc(w.msg)}</span></div>`;
+    return sep + `<div class="wline ${w.direction === "reçu" ? "in" : "out"}"><span class="ts">${ts}</span>${mpScope === "all" && w.me ? `<span class="tag">${esc(charLabel(w.me))}</span> ` : ""}<span class="who">${w.direction === "reçu" ? esc(w.contact) : `→ ${esc(w.contact)}`}</span><span class="txt">${esc(w.msg)}</span></div>`;
   }).join("") : `<div class="empty-note">Aucun message.</div>`;
   $("#mp-log").scrollTop = $("#mp-log").scrollHeight;
 }
@@ -2643,9 +2659,9 @@ function showAppUpdate(u) {
   if (!u) return;
   if (!updBox) { updBox = document.createElement("div"); updBox.className = "frame toast confirm app-upd"; $("#toasts").appendChild(updBox); }
   const notes = u.notes ? `<details class="small"><summary>Nouveautés</summary><div class="muted" style="white-space:pre-wrap;max-height:180px;overflow:auto">${esc(u.notes.replace(/<[^>]+>/g, ""))}</div></details>` : "";
-  updBox.innerHTML = u.state === "available" ? `<b>BigiTools ${esc(u.version)} est disponible</b>${notes}<div class="confirm-btns"><button class="btn small" data-ok>Télécharger</button><button class="btn small ghost" data-no>Plus tard</button></div>`
+  updBox.innerHTML = u.state === "available" ? `<b>BigiTools ${esc(u.version)} disponible</b>${notes}<div class="confirm-btns"><button class="btn small" data-ok>Télécharger</button><button class="btn small ghost" data-no>Plus tard</button></div>`
     : u.state === "downloading" ? `<b>Mise à jour ${esc(u.version || "")}</b><div class="muted small">Téléchargement en cours${u.percent != null ? ` : ${u.percent} %` : "…"}</div>`
-    : u.state === "ready" ? `<b>BigiTools ${esc(u.version)} est prêt</b>${notes}<div class="confirm-btns"><button class="btn small" data-ok>Redémarrer et installer</button><button class="btn small ghost" data-no>À la fermeture</button></div>`
+    : u.state === "ready" ? `<b>BigiTools ${esc(u.version)} prêt à installer</b>${notes}<div class="confirm-btns"><button class="btn small" data-ok>Redémarrer et installer</button><button class="btn small ghost" data-no>À la fermeture</button></div>`
     : `<b>Mise à jour ${esc(u.version || "")}</b><div class="muted small">Échec du téléchargement : nouvel essai dans quelques heures.</div><div class="confirm-btns"><button class="btn small ghost" data-no>OK</button></div>`;
   updBox.querySelector("[data-no]")?.addEventListener("click", () => { updBox.remove(); updBox = null; });
   updBox.querySelector("[data-ok]")?.addEventListener("click", async (e) => {
@@ -2661,9 +2677,9 @@ G.appUpdate?.get().then(showAppUpdate).catch(() => {});
 setTimeout(async () => {
   const s = await G.setup.status().catch(() => null);
   if (!s?.wowOk || !s.addon?.have || s.addon.ok) return;
-  toast(`<b>Addon BigiTools ${esc(s.addon.want)}</b> disponible (tu as la ${esc(s.addon.have)}). Clique pour l'installer, puis relance le jeu.`, async () => {
+  toast(`<b>Addon BigiTools ${esc(s.addon.want)} disponible</b><div class="muted small">Version installée : ${esc(s.addon.have)}. Clic pour installer, puis relancer le jeu.</div>`, async () => {
     const r = await G.setup.installAddon();
-    toast(r?.ok ? `<b>Addon ${esc(r.version)} installé</b><div class="muted small">Jeu ouvert ? Ferme-le et relance-le une fois : /reload ne voit pas les nouveaux fichiers.</div>` : `<b>Échec</b> : ${esc(r?.error || "?")}`);
+    toast(r?.ok ? `<b>Addon ${esc(r.version)} installé</b><div class="muted small">Relancer le jeu s'il est ouvert : /reload ne suffit pas.</div>` : `<b>Échec</b> : ${esc(r?.error || "?")}`);
   });
 }, 20000);
 
@@ -2727,7 +2743,7 @@ async function addonAction(btn) {
   btn.textContent = act === "update" ? "Mise à jour…" : "Retrait…";
   try {
     const r = act === "update" ? await call("addonUpdate", { key }) : await call("addonUninstall", { key });
-    toast(act === "update" ? `<b>${esc(r.addon)}</b> mis à jour en ${esc(r.version)}. Fais /reload en jeu.` : `<b>${esc(r.addon)}</b> retiré (dossiers dans la sauvegarde du jour).`);
+    toast(act === "update" ? `<b>${esc(r.addon)}</b> mis à jour en ${esc(r.version)}. Faire /reload en jeu.` : `<b>${esc(r.addon)}</b> retiré (dossiers dans la sauvegarde du jour).`);
   } catch (e) {
     toast(`Échec : ${esc(e.message)}`);
   }
@@ -2751,9 +2767,9 @@ async function renderTop() {
     b.disabled = true; b.textContent = "Installation…";
     try {
       const r = await call("addonInstall", { ref: b.dataset.install });
-      toast(`<b>${esc(r.addon)}</b> ${esc(r.version)} installé${r.camelotTocCreated?.length ? " (correctif Forever appliqué)" : ""}. Fais /reload en jeu.`);
+      toast(`<b>${esc(r.addon)}</b> ${esc(r.version)} installé${r.camelotTocCreated?.length ? " (correctif Forever appliqué)" : ""}. Faire /reload en jeu.`);
     } catch (e) {
-      toast(`Installation impossible : ${esc(e.message)}<br><span class="muted">Demande à BigiTools en bas : il trouvera une autre source.</span>`);
+      toast(`Installation impossible : ${esc(e.message)}<br><span class="muted">La console Addons peut chercher une autre source.</span>`);
     }
     loadAddons();
   }));
@@ -2782,7 +2798,7 @@ $("#addon-update-all").addEventListener("click", async (e) => {
     const r = await call("addonUpdateAll");
     const ok = r.updated.filter((x) => x.ok).map((x) => x.addon);
     const ko = r.updated.filter((x) => !x.ok);
-    toast(`${ok.length ? `<b>${ok.length}</b> addon(s) mis à jour : ${esc(ok.join(", "))}.` : "Rien à mettre à jour."}${ko.length ? `<br>Échecs : ${esc(ko.map((x) => `${x.addon} (${x.error})`).join(" ; "))}` : ""}<br>Fais /reload en jeu.`);
+    toast(`${ok.length ? `<b>${ok.length}</b> addon(s) mis à jour : ${esc(ok.join(", "))}.` : "Rien à mettre à jour."}${ko.length ? `<br>Échecs : ${esc(ko.map((x) => `${x.addon} (${x.error})`).join(" ; "))}` : ""}<br>Faire /reload en jeu.`);
   } catch (err) { toast(`Échec : ${esc(err.message)}`); }
   e.target.disabled = false; e.target.textContent = "Tout mettre à jour";
   loadAddons();
@@ -2794,7 +2810,7 @@ async function addFromLink() {
   btn.disabled = true; btn.textContent = "Installation…";
   try {
     const r = await call("addonInstall", { ref });
-    toast(`<b>${esc(r.addon)}</b> ${esc(r.version)} installé${r.camelotTocCreated?.length ? " (correctif Forever appliqué)" : ""}. Ses mises à jour seront suivies automatiquement. Fais /reload en jeu.`);
+    toast(`<b>${esc(r.addon)}</b> ${esc(r.version)} installé${r.camelotTocCreated?.length ? " (correctif Forever appliqué)" : ""}. Mises à jour suivies. Faire /reload en jeu.`);
     inp.value = "";
   } catch (e) {
     toast(`Installation impossible : ${esc(e.message)}`);
@@ -2814,7 +2830,7 @@ G.onService((m) => {
     const ok = m.data.updated.filter((x) => x.ok).map((x) => x.addon);
     const skip = m.data.updated.filter((x) => x.skipped).map((x) => x.addon);
     const ko = m.data.updated.filter((x) => !x.ok && !x.skipped);
-    if (ok.length || ko.length || skip.length) toast(`${ok.length ? `Mis à jour automatiquement : <b>${esc(ok.join(", "))}</b>. Fais /reload en jeu.` : ""}`
+    if (ok.length || ko.length || skip.length) toast(`${ok.length ? `Mis à jour automatiquement : <b>${esc(ok.join(", "))}</b>. Faire /reload en jeu.` : ""}`
       + `${skip.length ? `<br>À faire à la main : ${esc(skip.join(", "))}.` : ""}${ko.length ? `<br>Échecs : ${esc(ko.map((x) => `${x.addon} (${x.error})`).join(" ; "))}` : ""}`);
   }
   if (m.event === "addons-progress") $("#addon-checked").textContent = `Vérification ${m.data.i}/${m.data.n}…`;
@@ -2823,7 +2839,7 @@ G.onService((m) => {
     addonCheck = m.data;
     setAddonBadge(addonCheck);
     if (state.view === "addons") loadAddons();
-    if (first && addonCheck.updates) toast(`<b>${addonCheck.updates} addon(s)</b> à mettre à jour. Clique pour ouvrir.`, () => show("addons"));
+    if (first && addonCheck.updates) toast(`<b>${addonCheck.updates} addon(s)</b> à mettre à jour. Clic pour ouvrir.`, () => show("addons"));
   }
 });
 
@@ -2836,31 +2852,28 @@ async function renderSettings() {
   const bisSt = await call("bisStatus").catch(() => ({ on: false, specs: 0 }));
   const KIND = { preference: "Préférence", correction: "Correction", fait: "Fait", objectif: "Objectif" };
   $("#settings-body").innerHTML = `
-    <div class="settings-row"><span class="gold">Ta fiche joueur</span><div>
-      <div class="small muted">Ce que BigiTools retient de toi d'une session à l'autre. Il l'enrichit tout seul quand tu le corriges ou donnes une préférence. Supprime ce qui est faux.</div>
+    <div class="settings-row"><span class="gold">Fiche joueur ${qtip("Informations conservées d'une session à l'autre. Complétée automatiquement à chaque correction ou préférence exprimée. Les entrées fausses peuvent être supprimées.")}</span><div>
       <div id="notes-list">${notes.map((n) => `<div class="small" style="display:flex;gap:6px;align-items:flex-start;margin-top:4px">
         <button class="btn small" data-del-note="${n.id}" title="Supprimer">✕</button>
         <div><span class="gold">${esc(KIND[n.kind] || n.kind)}</span>${n.perso !== "tous" ? ` <span class="muted">(${esc(n.perso)})</span>` : ""} : ${esc(n.text)} <span class="muted">· ${esc(n.date)}, ${esc(n.source || "")}</span></div></div>`).join("") || `<div class="small muted">Vide.</div>`}</div>
       <div style="display:flex;gap:6px;margin-top:6px"><select class="input" id="note-kind">${Object.entries(KIND).map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select>
-        <input class="input" id="note-text" placeholder="Ajouter une note (ex. « Je joue toujours en groupe avec mon frère »)" style="flex:1">
+        <input class="input" id="note-text" placeholder="Ajouter une note" style="flex:1">
         <button class="btn small" id="note-add">Ajouter</button></div></div></div>
     <div class="settings-row"><span class="gold">Modèle du mode Approfondi</span><select class="input" id="set-model">
       ${[["", "Par défaut (Opus)"], ["opus", "Opus : le plus fin"], ["sonnet", "Sonnet : plus rapide"], ["haiku", "Haiku : le plus rapide"]]
         .map(([v, l]) => `<option value="${v}" ${s.model === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
-    <div class="settings-row"><span class="gold">Mode tactile</span><div><select class="input" id="set-touch">
-      ${[["auto", "Automatique (écran tactile détecté)"], ["on", "Activé (iPad en second écran, stylet)"], ["off", "Désactivé"]].map(([v, l]) => `<option value="${v}" ${(s.touch || "auto") === v ? "selected" : ""}>${l}</option>`).join("")}</select>
-      <div class="muted small" style="margin-top:4px">Toucher un objet ouvre son infobulle avec ses actions. Appui long = clic droit. Boutons plus grands, carte au doigt.</div></div></div>
-    <div class="settings-row"><span class="gold">Mises à jour d'addons</span><div><label class="small"><input type="checkbox" id="set-auto" ${s.addonsAuto ? "checked" : ""}> Les installer automatiquement</label>
-      <div class="small muted">Vérification sans IA au lancement puis toutes les 6 h. Jamais pour RXPGuides ni Wooty Portals (patch maison). Sauvegarde avant chaque remplacement. Il faut quand même un /reload en jeu.</div></div></div>
-    <div class="settings-row"><span class="gold">Listes BiS</span><div class="small muted">Sources : fiche Method + guides Wowhead, ${bisSt.specs} spé(s)${bisSt.newest ? `, relevés ${ago(bisSt.newest)}` : ""}. Pas de mise à jour automatique : quand un guide change, demande à Claude de relire les listes.</div></div>
-${sndRow(cat, "recv", "Sons quand ta question arrive", "Joués quand BigiTools reçoit une question posée en jeu (/bt ou bouton longue-vue) : tu sais qu'elle est partie.")}
-${sndRow(cat, "done", "Sons quand la réponse est prête", "Joués quand BigiTools a copié le GPS (ou la réponse) : Entrée, Ctrl+V, Entrée en jeu. La toute première écoute prend quelques secondes.")}
-    <div class="settings-row"><span class="gold">Bouton screen en jeu</span><div class="small muted">Clique l'icône longue-vue de la minicarte, tape ta question, Entrée (clic droit : sans question). Ou dans le chat : <span class="gold">/bt ta question</span>, sans screen (la question passe par la liaison en direct). Raccourcis dans Touches > AddOns. Le screen arrive ici et BigiTools répond. Les screens ordinaires (Impr. écran) sont ignorés. Icône longue-vue sur le bord de la minicarte : glisse-la pour la déplacer.</div></div>
+    <div class="settings-row"><span class="gold">Mode tactile ${qtip("Toucher un objet ouvre son infobulle avec ses actions. Appui long : clic droit. Boutons agrandis, carte manipulable au doigt.")}</span><div><select class="input" id="set-touch">
+      ${[["auto", "Automatique (écran tactile détecté)"], ["on", "Activé (iPad en second écran, stylet)"], ["off", "Désactivé"]].map(([v, l]) => `<option value="${v}" ${(s.touch || "auto") === v ? "selected" : ""}>${l}</option>`).join("")}</select></div></div>
+    <div class="settings-row"><span class="gold">Mises à jour d'addons ${qtip("Vérification sans IA au lancement, puis toutes les 6 h. RXPGuides et Wooty Portals exclus (versions modifiées). Sauvegarde avant chaque remplacement. /reload en jeu requis.")}</span><div><label class="small"><input type="checkbox" id="set-auto" ${s.addonsAuto ? "checked" : ""}> Installation automatique</label></div></div>
+    <div class="settings-row"><span class="gold">Listes BiS ${qtip("Sources : Method et guides Wowhead. Pas de mise à jour automatique : après un changement de guide, demander au Conseiller de relire les listes.")}</span><div class="small muted">${bisSt.specs} spé(s)${bisSt.newest ? `, relevés ${ago(bisSt.newest)}` : ""}</div></div>
+${sndRow(cat, "recv", "Son de question reçue", "Joué à la réception d'une question posée en jeu (/bt ou bouton longue-vue).")}
+${sndRow(cat, "done", "Son de réponse prête", "Joué quand le GPS ou la réponse est copié. En jeu : Entrée, Ctrl+V, Entrée.")}
+    <div class="settings-row"><span class="gold">Bouton screen en jeu ${qtip("Icône longue-vue de la minicarte, puis question et Entrée (clic droit : sans question). Dans le chat : /bt suivi de la question, sans screen. Raccourcis dans Touches > AddOns.")}</span><div class="small muted">Longue-vue de la minicarte ou <span class="gold">/bt</span></div></div>
     <div class="settings-row"><span class="gold">Fichiers du jeu surveillés</span><div class="small">${(st.files || []).map((f) => `${esc(f.file)} : modifié ${ago(f.modified)}`).join("<br>") || "—"}</div></div>
-    <div class="settings-row"><span class="gold">Réimporter</span><div><button class="btn small" id="set-ingest">Relire les fichiers du jeu</button> <span class="muted small">Automatique à chaque /reload ou déco.</span></div></div>
-    <div class="settings-row"><span class="gold">Base du jeu</span><div><button class="btn small" id="set-game">Mettre à jour (Questie + tables du client)</button> <span class="muted small" id="set-game-st">Construite le ${st.gameDbBuilt ? new Date(st.gameDbBuilt).toLocaleString("fr-FR") : "?"}</span></div></div>
-    <div class="settings-row"><span class="gold">Installation</span><div><button class="btn small" id="set-setup">Vérifier l'installation</button> <span class="muted small">Dossier du jeu, addon, polices, base du jeu, Claude Code.</span></div></div>
-    <div class="settings-row"><span class="gold">Addon en jeu</span><div class="small muted">Tape <span class="gold">/bigitools</span> en jeu pour voir ce qui est enregistré. Ouvre banque, courrier et métiers au moins une fois par perso.</div></div>`;
+    <div class="settings-row"><span class="gold">Réimporter ${qtip("Automatique à chaque /reload ou déconnexion.")}</span><div><button class="btn small" id="set-ingest">Relire les fichiers du jeu</button></div></div>
+    <div class="settings-row"><span class="gold">Base du jeu ${qtip("Questie et tables du client.")}</span><div><button class="btn small" id="set-game">Mettre à jour</button> <span class="muted small" id="set-game-st">Construite le ${st.gameDbBuilt ? new Date(st.gameDbBuilt).toLocaleString("fr-FR") : "?"}</span></div></div>
+    <div class="settings-row"><span class="gold">Installation ${qtip("Dossier du jeu, addon, polices, base du jeu, Claude Code.")}</span><div><button class="btn small" id="set-setup">Vérifier l'installation</button></div></div>
+    <div class="settings-row"><span class="gold">Addon en jeu ${qtip("Banque, courrier et métiers : à ouvrir au moins une fois par personnage pour être enregistrés.")}</span><div class="small muted"><span class="gold">/bigitools</span> : données enregistrées</div></div>`;
   $$("[data-del-note]").forEach((b) => b.addEventListener("click", async () => { await call("removeNote", { id: Number(b.dataset.delNote) }); renderSettings(); }));
   $("#note-add").addEventListener("click", async () => {
     const text = $("#note-text").value.trim();
@@ -2874,7 +2887,7 @@ ${sndRow(cat, "done", "Sons quand la réponse est prête", "Joués quand BigiToo
   $("#set-touch").addEventListener("change", (e) => { G.settings.set({ touch: e.target.value }); applyTouch(e.target.value); });
   $("#set-ingest").addEventListener("click", async (e) => { e.target.disabled = true; await call("ingest", { force: true }); await loadChars(); await refreshStatus(); e.target.disabled = false; renderSettings(); });
   $("#set-game").addEventListener("click", async (e) => {
-    e.target.disabled = true; $("#set-game-st").textContent = "Téléchargement et construction… (1 min environ)";
+    e.target.disabled = true; $("#set-game-st").textContent = "Téléchargement et construction…";
     try { await call("rebuildGame"); $("#set-game-st").textContent = "À jour."; } catch (err) { $("#set-game-st").textContent = "Échec : " + err.message; }
     e.target.disabled = false; refreshStatus();
   });
@@ -3194,9 +3207,9 @@ function qgParty(l) {
 function qgChoiceHTML(d) {
   const c = d.reagentChoice;
   if (!c) return "";
-  return `<div class="gd-choice"><span>${esc(c.item)} ${c.have}/${c.need} :</span>${c.auto ? `<span class="muted small" title="Choix par défaut : clique pour décider, il sera gardé">(par défaut)</span>` : ""}
-    <button class="btn small ${c.current === "farm" ? "on" : "ghost"}" data-rc="farm" title="Le guide te mène aux spots de farm">⚔ Je farme</button>
-    <button class="btn small ${c.current === "hv" ? "on" : "ghost"}" data-rc="hv" title="Le guide te mène à l'hôtel des ventes">💰 J'achète à l'HV${c.hv ? ` (${esc(c.hv)})` : ""}</button></div>`;
+  return `<div class="gd-choice"><span>${esc(c.item)} ${c.have}/${c.need} :</span>${c.auto ? `<span class="muted small" title="Choix par défaut. Le choix effectué est conservé.">(par défaut)</span>` : ""}
+    <button class="btn small ${c.current === "farm" ? "on" : "ghost"}" data-rc="farm" title="Guide vers les zones de farm">⚔ Farmer</button>
+    <button class="btn small ${c.current === "hv" ? "on" : "ghost"}" data-rc="hv" title="Guide vers l'hôtel des ventes">💰 Acheter à l'HV${c.hv ? ` (${esc(c.hv)})` : ""}</button></div>`;
 }
 function qgStepHTML(d, full) {
   if (d.error) return `<div class="mg-head"><span class="grow">Guide</span><button class="btn small ghost" data-g="close">✕</button></div><div class="muted small">${esc(d.error)}</div>`;
@@ -3204,12 +3217,12 @@ function qgStepHTML(d, full) {
     <div class="mg-line">${esc(d.text)}</div>${full ? '<button class="btn small" data-g="next">Choisir la suite</button>' : ""}`;
   const pct = d.total ? Math.round((d.doneCount / d.total) * 100) : 0;
   return `<div class="mg-head"><span class="grow">${esc(d.guide)}</span><span class="muted small">étape ${d.doneCount + 1}</span>
-      ${d.target?.x != null ? '<button class="btn small ghost" data-g="gps" title="Copie /bt va … : en jeu, Entrée, Ctrl+V, Entrée (flèche TomTom vers l\'étape)">📋 GPS</button>' : ""}
+      ${d.target?.x != null ? '<button class="btn small ghost" data-g="gps" title="Copie /bt va… En jeu : Entrée, Ctrl+V, Entrée.">📋 GPS</button>' : ""}
       ${/^ps-professions-/.test(d.guideId || "") ? '<button class="btn small ghost" data-g="plan" title="Objectif, coût et achats de ce métier">Plan</button>' : ""}
-      <button class="btn small ghost" data-g="back" title="Revenir à l'étape d'avant">↶</button>
-      <button class="btn small ghost" data-g="skip" title="Passer cette étape (tu ne veux pas la faire)">Passer</button>
-      <button class="btn small ghost" data-g="done" title="L'étape est faite (le jeu ne permet pas toujours de le voir)">Fait</button>
-      ${full ? '<button class="btn small ghost" data-g="reset" title="Recommencer ce guide : les étapes passées et celles que le jeu peut revérifier (quêtes, sacs, niveau) sont revues d\'après ton perso ; maître, marchand et pierre de foyer déjà faits restent faits">Recommencer</button>' : '<button class="btn small ghost" data-g="close" title="Fermer le guide">✕</button>'}</div>
+      <button class="btn small ghost" data-g="back" title="Étape précédente">↶</button>
+      <button class="btn small ghost" data-g="skip" title="Passer cette étape">Passer</button>
+      <button class="btn small ghost" data-g="done" title="Marquer l'étape comme faite">Fait</button>
+      ${full ? '<button class="btn small ghost" data-g="reset" title="Recommencer ce guide. Les étapes vérifiables par le jeu sont réévaluées.">Recommencer</button>' : '<button class="btn small ghost" data-g="close" title="Fermer le guide">✕</button>'}</div>
     ${full ? `<div class="gd-bar"><i style="width:${pct}%"></i></div>` : ""}
     ${d.switched ? `<div class="gd-switch">Guide suivant : ${esc(d.switched.to)} (après ${esc(d.switched.from)})</div>` : ""}
     ${qgChoiceHTML(d)}
@@ -3218,21 +3231,21 @@ function qgStepHTML(d, full) {
     ${d.also?.length ? `<div class="mg-also">En chemin : ${d.also.map((l) => esc(l.text) + qgProg(l.progress)).join(" · ")}</div>` : ""}
     ${d.why ? `<div class="mg-why">Pourquoi : ${esc(d.why)}</div>` : ""}
     ${full && d.notes?.length ? `<div class="gd-notes">${d.notes.map((n) => `<div>${esc(n)}</div>`).join("")}</div>` : ""}
-    ${d.route ? `<div class="mg-route muted small">${d.route.meters} m à pied${d.route.roadShare ? `, ${d.route.roadShare} % par la route` : ""}${d.route.cut ? " ; trajet approximatif (calcul interrompu) : fie-toi à la flèche" : ""}${d.route.indoor && !d.route.cut ? " ; le point exact n'est pas joignable par la surface (grotte, bâtiment ou étage) : la ligne s'arrête au plus près, les pointillés montrent la cible" : ""}</div>` : ""}
+    ${d.route ? `<div class="mg-route muted small">${d.route.meters} m à pied${d.route.roadShare ? `, ${d.route.roadShare} % par la route` : ""}${d.route.cut ? " ; trajet approximatif, suivre la flèche" : ""}${d.route.indoor && !d.route.cut ? " ; cible en intérieur : pointillés jusqu'au point exact" : ""}</div>` : ""}
     ${d.travel ? `<div class="gd-travel"><div class="small"><b>Itinéraire</b> ≈ ${esc(d.travel.total)}</div>${d.travel.steps.map((x, k) => `<div class="small">${k + 1}. ${esc(x)}</div>`).join("")}${(d.travel.warnings || []).map((w) => `<div class="muted small">⚠ ${esc(w)}</div>`).join("")}</div>` : ""}
     ${full && d.stale ? `<div class="mg-route small" style="color:#e9b949">⚠ ${esc(d.stale)}</div>` : ""}
     ${full && d.missing ? `<div class="mg-route muted small">ℹ ${esc(d.missing)}</div>` : ""}
-    ${full && d.lastWhy ? `<div class="mg-route muted small" title="Si c'est faux, clique sur ↶">✓ Étape d'avant validée${d.lastWhy.text ? ` (« ${esc(d.lastWhy.text.slice(0, 60))} »)` : ""} : ${esc(d.lastWhy.why)}</div>` : ""}
-    ${d.elsewhere ? `<div class="mg-route muted small">La cible est sur l'autre continent : bateau, zeppelin ou pierre de foyer d'abord (demande l'itinéraire à l'assistant).</div>` : ""}`;
+    ${full && d.lastWhy ? `<div class="mg-route muted small" title="En cas d'erreur : ↶">✓ Étape précédente validée${d.lastWhy.text ? ` (« ${esc(d.lastWhy.text.slice(0, 60))} »)` : ""} : ${esc(d.lastWhy.why)}</div>` : ""}
+    ${d.elsewhere ? `<div class="mg-route muted small">Cible sur l'autre continent : bateau, zeppelin ou pierre de foyer.</div>` : ""}`;
 }
 // réglages du guide (par perso) : quêtes de groupe, donjons, raccourcis par la mort
 async function qgSettingsHTML() {
   const st = (await call("guideSettings", { key: state.key }).catch(() => null))?.settings || {};
   return `<details class="gd-set"><summary>Réglages du guide</summary>
     <label><input type="checkbox" data-gs="groupQuests" ${st.groupQuests ? "checked" : ""}> Proposer les quêtes de groupe</label>
-    <label><input type="checkbox" data-gs="noDeathSkip" ${st.noDeathSkip ? "checked" : ""}> Jamais de raccourci en mourant exprès</label>
+    <label><input type="checkbox" data-gs="noDeathSkip" ${st.noDeathSkip ? "checked" : ""}> Exclure les raccourcis par la mort</label>
     <label><input type="checkbox" data-gs="dungeons" ${(st.dungeons || []).length ? "checked" : ""}> Inclure les quêtes de donjon du guide</label>
-    <label>Composants des métiers : <select data-gsel="reagents"><option value="">me demander</option><option value="farm" ${st.reagents === "farm" ? "selected" : ""}>je farme</option><option value="hv" ${st.reagents === "hv" ? "selected" : ""}>j'achète à l'HV</option></select></label>
+    <label>Composants des métiers : <select data-gsel="reagents"><option value="">demander</option><option value="farm" ${st.reagents === "farm" ? "selected" : ""}>farmer</option><option value="hv" ${st.reagents === "hv" ? "selected" : ""}>acheter à l'HV</option></select></label>
     <label><input type="checkbox" data-gsl="bt.guideGps" ${localStorage.getItem("bt.guideGps") === "1" ? "checked" : ""}> Copier le GPS pour le jeu à chaque nouvelle étape</label></details>`;
 }
 function qgBindSettings(box) {
@@ -3260,7 +3273,7 @@ function qgBind(box) {
     if (g === "plan") return profPlanOpen(d.guideId);
     if (g === "reset") { // deux clics : le premier demande confirmation (pas de fenêtre)
       if (!d?.guideId) return;
-      if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Sûr ? Reclique"; setTimeout(() => { b.dataset.armed = ""; b.textContent = "Recommencer"; }, 4000); return; }
+      if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Confirmer ?"; setTimeout(() => { b.dataset.armed = ""; b.textContent = "Recommencer"; }, 4000); return; }
       await call("guideReset", { key: state.key, guide: d.guideId, keepManual: true }).catch(() => {});
       GUIDE.frameKey = null; return qgRefresh(true);
     }
@@ -3346,7 +3359,7 @@ function qgBannerHTML(d) {
   const pct = d.total ? Math.round((d.doneCount / d.total) * 100) : 0;
   const prog = (p) => (p ? `<span class="gb-prog${p.have >= p.need ? " ok" : ""}">${esc(String(p.have))}/${esc(String(p.need))}${p.unit || ""}</span>` : "");
   const sub = [d.why && `Pourquoi : ${d.why}`, GUIDE.pathMeters ? `${GUIDE.pathMeters} m à pied` : d.route && `${d.route.meters} m à pied${d.route.roadShare ? ` (${d.route.roadShare} % par la route)` : ""}`,
-    d.travel && `Itinéraire ≈ ${d.travel.total} : ${d.travel.steps.join(" → ")}`, d.elsewhere && "La cible est sur l'autre continent : bateau, zeppelin ou pierre de foyer d'abord."].filter(Boolean);
+    d.travel && `Itinéraire ≈ ${d.travel.total} : ${d.travel.steps.join(" → ")}`, d.elsewhere && "Cible sur l'autre continent : bateau, zeppelin ou pierre de foyer."].filter(Boolean);
   const extra = [...(d.also?.length ? [`En chemin : ${d.also.map((l) => l.text + (l.progress ? ` ${l.progress.have}/${l.progress.need}` : "")).join(" · ")}`] : []), ...(d.notes || []).slice(0, 2)];
   return `<div class="gb${fresh ? " fresh" : ""}">
     <div class="gb-face${fresh ? " talk" : ""}" style="${face}" title="${esc(F.name)}"></div>
@@ -3356,14 +3369,14 @@ function qgBannerHTML(d) {
       ${qgChoiceHTML(d)}
       ${sub.length ? `<div class="gb-sub">${sub.map(esc).join(" · ")}</div>` : ""}
       ${extra.length ? `<div class="gb-extra">${extra.map((x) => `<div>${esc(x)}</div>`).join("")}</div>` : ""}
-      ${GUIDE.caveEntry ? `<div class="gb-sub">⛏ La cible est dans la grotte : entre par l'ouverture indiquée, puis suis les couloirs.</div>` : ""}
+      ${GUIDE.caveEntry ? `<div class="gb-sub">⛏ Cible dans la grotte : entrée indiquée sur la carte.</div>` : ""}
       ${d.stale ? `<div class="gb-warn">⚠ ${esc(d.stale)}</div>` : ""}
     </div>
     <div class="gb-side">
       <div class="gb-btns">${d.target?.x != null ? '<button class="btn small ghost" data-g="gps" title="Copie /bt va … pour la flèche en jeu">📋 GPS</button>' : ""}
-        <button class="btn small ghost" data-g="back" title="Revenir à l'étape d'avant">↶</button>
+        <button class="btn small ghost" data-g="back" title="Étape précédente">↶</button>
         <button class="btn small ghost" data-g="skip" title="Passer cette étape">Passer</button>
-        <button class="btn small" data-g="done" title="L'étape est faite">Fait ✓</button></div>
+        <button class="btn small" data-g="done" title="Marquer l'étape comme faite">Fait ✓</button></div>
       <div class="gb-step">étape ${d.doneCount + 1} / ${d.total}</div><div class="gb-bar"><i style="width:${pct}%"></i></div>
     </div></div>`;
 }
@@ -3378,7 +3391,7 @@ function qgRecenterBtn() {
   if (!show) { b?.remove(); return; }
   if (!b) {
     b = document.createElement("button"); b.className = "btn small mg-recenter"; b.textContent = "↺ Recadrer sur le guide";
-    b.title = "Tu as déplacé la carte : elle reste où tu l'as mise jusqu'à l'étape suivante. Clique pour revenir au cadrage du guide.";
+    b.title = "Carte déplacée : position conservée jusqu'à l'étape suivante.";
     b.addEventListener("pointerdown", (e) => e.stopPropagation());
     b.addEventListener("click", (e) => { e.stopPropagation(); MAPV.userAt = 0; MAPV.userStep = null; GUIDE.frameKey = null; qgFrame(true); });
     box.appendChild(b);
@@ -3616,12 +3629,12 @@ setInterval(() => { if (GUIDE.on && (state.view === "map" || state.view === "gui
 // ================================================================= onglet Guide
 // gros boutons -> choix (PEX : « où j'en suis » ; métiers : bulles des métiers du perso) -> guide pas à pas
 const GD_CATS = [
-  { k: "pex", title: "Monter en niveau", ic: "ability_hunter_pathfinding", sub: "Le guide le plus rapide pour ton niveau, repris là où tu en es" },
+  { k: "pex", title: "Monter en niveau", ic: "ability_hunter_pathfinding", sub: "Guide le plus rapide pour le niveau actuel" },
   { k: "metier", title: "Métiers", ic: "trade_blacksmithing", sub: "Artisanat (achats, HV) et récolte (routes de nœuds)" },
   { k: "aoe", title: "Farm AoE", ic: "spell_fire_selfdestruct", sub: "Montée en AoE (mage) et spots de farm" },
   { k: "classe", title: "Quêtes de classe", ic: "inv_sword_27", sub: "Sorts, familiers, armes et objets de classe" },
-  { k: "reputation", title: "Réputations", ic: "inv_shirt_guildtabard_01", sub: "Factions : quoi faire, où, combien" },
-  { k: "donjon", title: "Quêtes de donjon", ic: "inv_misc_key_03", sub: "Les quêtes à prendre avant chaque donjon" },
+  { k: "reputation", title: "Réputations", ic: "inv_shirt_guildtabard_01", sub: "Factions : objectifs, lieux, quantités" },
+  { k: "donjon", title: "Quêtes de donjon", ic: "inv_misc_key_03", sub: "Quêtes à prendre avant chaque donjon" },
   { k: "collection", title: "Montures & collection", ic: "ability_mount_ridinghorse", sub: "Montures, objets rares, jouets" },
   { k: "exploration", title: "Exploration", ic: "inv_misc_spyglass_02", sub: "Découvrir toutes les zones" },
   { k: "evenement", title: "Événements", ic: "inv_holiday_christmas_present_01", sub: "Fêtes saisonnières" },
@@ -3657,7 +3670,7 @@ async function renderGuideHome() {
   call("guideSuggest", { key: state.key }).then((s) => { const e = $("#gd-c-pex"); if (e && s.best) e.textContent = `Conseillé : ${s.best.title} (niv. ${s.best.minLevel}-${s.best.maxLevel})`; }).catch(() => {});
   const profs = Object.keys(r?.professions || {});
   const e2 = $("#gd-c-metier"); if (e2 && profs.length) e2.textContent = profs.map((p) => `${p} ${r.professions[p].rank ?? ""}`.trim()).join(" · ");
-  call("guideList", { key: state.key }).then((list) => { for (const c of GD_CATS) { if (c.k === "pex" || c.k === "metier") continue; const n = list.filter((g) => g.category === c.k).length; const e = $(`#gd-c-${c.k}`); if (e) e.textContent = n ? `${n} guide${n > 1 ? "s" : ""} pour ton perso` : "Rien pour ton perso"; } }).catch(() => {});
+  call("guideList", { key: state.key }).then((list) => { for (const c of GD_CATS) { if (c.k === "pex" || c.k === "metier") continue; const n = list.filter((g) => g.category === c.k).length; const e = $(`#gd-c-${c.k}`); if (e) e.textContent = n ? `${n} guide${n > 1 ? "s" : ""} disponible${n > 1 ? "s" : ""}` : "Aucun guide"; } }).catch(() => {});
 }
 const gdPace = (g) => (g.stats?.xph ? ` · ≈ ${Math.round(g.stats.xph / 100) * 100} XP/h${g.stats.heures ? `, ~${String(g.stats.heures).replace(".", ",")} h` : ""}${g.lph ? ` (${String(g.lph).replace(".", ",")} niv./h)` : ""}` : "");
 const gdRow = (g, extra = "") => `<div class="gd-row"><div class="grow"><b>${esc(g.title)}</b> <span class="muted small">${g.minLevel != null ? `niv. ${g.minLevel}${g.maxLevel && g.maxLevel !== g.minLevel ? `-${g.maxLevel}` : ""}` : ""} · ${g.src === "polestar" ? "Polestar" : g.src === "bigitools" ? "BigiTools" : "RestedXP"}${g.withDungeons ? " · avec donjons" : ""}${gdPace(g)}</span>${extra}</div><button class="btn small" data-start="${esc(g.id)}">Lancer</button></div>`;
@@ -3666,7 +3679,7 @@ const RACE_DE = { Orc: "des orcs", Troll: "des trolls", Tauren: "des taurens", U
   Gnome: "des gnomes", NightElf: "des elfes de la nuit", Skyborne: "des Skyborne" };
 const raceDe = (r) => (r ? String(r).split("/").map((x) => RACE_DE[x] || x).join(" et ") : "");
 const gdSrc = (g) => (g.withDungeons ? ["Avec donjons", "dj", "RestedXP, en passant par les donjons de la tranche"] : g.src === "polestar" ? ["Polestar", "ps", "Plus de quêtes, plus d'explications"]
-  : g.src === "rxp" ? ["RestedXP", "rx", "Le parcours le plus rapide en solo"] : ["BigiTools", "bt", ""]);
+  : g.src === "rxp" ? ["RestedXP", "rx", "Parcours le plus rapide en solo"] : ["BigiTools", "bt", ""]);
 const gdLvl = (g) => (g.minLevel != null ? (g.maxLevel && g.maxLevel !== g.minLevel ? `${g.minLevel}-${g.maxLevel}` : `${g.minLevel}`) : "");
 const gdHrs = (g) => (g.stats?.heures ? `~${String(g.stats.heures).replace(".", ",")} h` : "");
 const gdLph = (g) => (g.lph ? `${String(g.lph).replace(".", ",")} niv./h` : "");
@@ -3686,20 +3699,19 @@ function gdZoneCards(items, bestId) {
     const vs = vs0.filter((v) => v.native !== false || !vs0.some((w) => w.native && w.src === v.src && !!w.withDungeons === !!v.withDungeons));
     vs.sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
     const g0 = vs.find((v) => v.native === false) && !vs.some((v) => v.native) ? vs[0] : null; // zone de départ d'une autre race
-    const tag = g0 ? `Départ ${raceDe(g0.raceFor)}` : vs.some((v) => v.native && v.minLevel <= 1) ? "Ta zone de départ" : "";
+    const tag = g0 ? `Départ ${raceDe(g0.raceFor)}` : vs.some((v) => v.native && v.minLevel <= 1) ? "Zone de départ" : "";
     return `<div class="gz${vs.some((v) => v.id === bestId) ? " has-best" : ""}" data-q="${esc(`${t} ${vs.map(gdLvl).join(" ")} ${vs.map((v) => gdSrc(v)[0]).join(" ")}`.toLowerCase())}">
       <div class="gz-head"><b>${esc(t)}</b>${tag ? `<span class="gz-tag${g0 ? " far" : ""}">${esc(tag)}</span>` : ""}</div>${vs.map((v) => gdVariant(v, bestId)).join("")}</div>`;
   }).join("");
 }
 function gdHero(b, s) {
   const [src, k] = gdSrc(b), pct = b.total ? Math.round((b.done / b.total) * 100) : 0;
-  const why = [b.native && b.minLevel <= 1 ? "Ta race démarre ici." : "", b.src === "rxp" && !b.withDungeons ? "Le parcours le plus rapide en solo." : b.src === "polestar" ? "Plus de quêtes et d'explications." : "",
-    b.onLog ? `Tu as déjà ${b.onLog} de ses quêtes en cours.` : "", b.done && b.total ? "Il reprend là où tu en es." : ""].filter(Boolean).join(" ");
-  return `<div class="gd-hero"><div class="gh-kicker">Conseillé pour toi · niveau ${s.level}</div>
+  const why = [b.native && b.minLevel <= 1 ? "Zone de départ de la race." : "", b.src === "rxp" && !b.withDungeons ? "Parcours le plus rapide en solo." : b.src === "polestar" ? "Plus de quêtes et d'explications." : "",
+    b.onLog ? `${b.onLog} quête(s) du guide déjà en cours.` : "", b.done && b.total ? "Reprise à la progression actuelle." : ""].filter(Boolean).join(" ");
+  return `<div class="gd-hero"><div class="gh-kicker">Conseillé · niveau ${s.level}${why ? ` ${qtip(why)}` : ""}</div>
     <div class="gh-main"><div class="grow"><div class="gh-title">${esc(b.title)}</div>
       <div class="gh-chips"><span class="gh-chip">niv. ${gdLvl(b)}</span><span class="gv-src ${k}">${src}</span>${gdHrs(b) ? `<span class="gh-chip">${gdHrs(b)}</span>` : ""}${gdLph(b) ? `<span class="gh-chip">${gdLph(b)}</span>` : ""}</div>
-      ${why ? `<div class="gh-why">${esc(why)}</div>` : ""}
-      ${b.total ? `<div class="gh-prog"><i style="width:${pct}%"></i></div><div class="gh-progt">${b.done}/${b.total} de ses quêtes déjà rendues${b.onLog ? ` · ${b.onLog} dans ton journal` : ""}</div>` : ""}</div>
+      ${b.total ? `<div class="gh-prog"><i style="width:${pct}%"></i></div><div class="gh-progt">${b.done}/${b.total} quêtes déjà rendues${b.onLog ? ` · ${b.onLog} dans le journal` : ""}</div>` : ""}</div>
       <button class="btn gh-go" data-start="${esc(b.id)}">Lancer ce guide</button></div></div>`;
 }
 // recherche : filtre les cartes de zone (nom, niveaux, source) ; pendant une recherche, tout est fouillé
@@ -3731,9 +3743,9 @@ async function renderGuidePick(cat) {
     const s = await call("guideSuggest", { key: state.key, loose: true });
     const all = (s.all || []).filter((g) => g.id !== s.best?.id || true);
     const mine = all.filter((g) => g.forLevel), rest = all.filter((g) => !g.forLevel);
-    html = head(`<div class="gd-search"><input id="gd-q" type="search" placeholder="Rechercher une zone, un niveau (ex. « Tarides », « 25 », « Polestar »)…" autocomplete="off"></div>`);
+    html = head(`<div class="gd-search"><input id="gd-q" type="search" placeholder="Zone, niveau ou source…" autocomplete="off"></div>`);
     if (s.best) html += gdHero(s.best, s);
-    html += `<div class="gd-sec"><div class="gd-sec-h">Pour ton niveau <span>${new Set(mine.map((g) => g.title)).size} zones</span></div><div class="gz-grid">${gdZoneCards(mine, s.best?.id)}</div></div>`;
+    html += `<div class="gd-sec"><div class="gd-sec-h">Niveau actuel <span>${new Set(mine.map((g) => g.title)).size} zones</span></div><div class="gz-grid">${gdZoneCards(mine, s.best?.id)}</div></div>`;
     html += `<button class="btn gd-more" id="gd-more">Voir les autres guides (${new Set(rest.map((g) => g.title)).size} zones) ▾</button><div id="gd-all" hidden>`;
     const tranche = (g) => Math.min(50, Math.floor((g.minLevel || 1) / 10) * 10);
     for (const t of [0, 10, 20, 30, 40, 50]) {
@@ -3757,22 +3769,22 @@ async function renderGuidePick(cat) {
     const knownEn = new Set(known.map(([, en]) => en));
     const tile = (fr, en) => { const r = rankOf(fr); return `<button class="gp-tile${r ? " mine" : ""}" data-p="${en}"><img src="wowicon://large/${GD_PROF_IC[en] || "inv_misc_questionmark"}" alt=""><b>${esc(fr)}</b><span>${r ? `${r.rank}${r.max ? ` / ${r.max}` : ""}` : "pas appris"}</span></button>`; };
     const guideLine = (g, en) => { const duo = g.id !== `ps-professions-${en}` && g.id.replace(`ps-professions-`, "").split("-").filter((x) => x !== en && x !== "aid" && x !== "first").every((x) => knownEn.has(x));
-      return `<div class="gv${duo ? " best" : ""}"><span class="gv-src ps">${g.id === `ps-professions-${en}` ? "Seul" : "Duo"}</span><span class="gv-name">${esc(g.title.replace(/ 1-300$/, ""))}</span><span class="gv-meta">${esc([gdHrs(g), g.stats?.km ? `${String(g.stats.km).replace(".", ",")} km` : ""].filter(Boolean).join(" · "))}</span>${duo ? `<span class="gv-star" title="Tes deux métiers ensemble">★</span>` : ""}<button class="btn small" data-start="${esc(g.id)}">Lancer</button></div>`; };
+      return `<div class="gv${duo ? " best" : ""}"><span class="gv-src ps">${g.id === `ps-professions-${en}` ? "Seul" : "Duo"}</span><span class="gv-name">${esc(g.title.replace(/ 1-300$/, ""))}</span><span class="gv-meta">${esc([gdHrs(g), g.stats?.km ? `${String(g.stats.km).replace(".", ",")} km` : ""].filter(Boolean).join(" · "))}</span>${duo ? `<span class="gv-star" title="Les deux métiers du personnage">★</span>` : ""}<button class="btn small" data-start="${esc(g.id)}">Lancer</button></div>`; };
     html = head();
     if (known.length) {
-      html += `<div class="gd-sec"><div class="gd-sec-h">Tes métiers <span>le guide reprend à ton rang actuel</span></div><div class="gp-mine">${known.map(([fr, en]) => { const r = rankOf(fr), pct = r?.max ? Math.round((r.rank / r.max) * 100) : 0;
-        return `<div class="gp-card"><div class="gp-head"><img src="wowicon://large/${GD_PROF_IC[en]}" alt=""><div class="grow"><b>${esc(fr)}</b><div class="gp-bar"><i style="width:${pct}%"></i></div><span class="muted small">${r.rank}${r.max ? ` / ${r.max}` : ""}${r.max && r.rank >= r.max && r.max < 300 ? " · plafond atteint : va voir le maître pour le rang suivant" : ""}</span></div></div>
-          ${guidesOf(en).map((g) => guideLine(g, en)).join("") || `<div class="muted small">Pas encore de guide pour ce métier.</div>`}</div>`; }).join("")}</div></div>
+      html += `<div class="gd-sec"><div class="gd-sec-h">Métiers du personnage ${qtip("Le guide reprend au rang actuel.")}</div><div class="gp-mine">${known.map(([fr, en]) => { const r = rankOf(fr), pct = r?.max ? Math.round((r.rank / r.max) * 100) : 0;
+        return `<div class="gp-card"><div class="gp-head"><img src="wowicon://large/${GD_PROF_IC[en]}" alt=""><div class="grow"><b>${esc(fr)}</b><div class="gp-bar"><i style="width:${pct}%"></i></div><span class="muted small">${r.rank}${r.max ? ` / ${r.max}` : ""}${r.max && r.rank >= r.max && r.max < 300 ? " · plafond atteint : rang suivant chez le maître" : ""}</span></div></div>
+          ${guidesOf(en).map((g) => guideLine(g, en)).join("") || `<div class="muted small">Aucun guide pour ce métier.</div>`}</div>`; }).join("")}</div></div>
         <button class="btn gd-more" id="gd-more">Voir tous les métiers ▾</button>`;
     }
-    html += `<div id="gd-all"${known.length ? " hidden" : ""}><div class="gd-sec">${known.length ? `<div class="gd-sec-h">Tous les métiers</div>` : `<div class="gd-sec-h">Tu n'as pas encore de métier <span>choisis-en un : un métier de récolte (minage, herboristerie, dépeçage) avec un métier d'artisanat qui l'utilise</span></div>`}
+    html += `<div id="gd-all"${known.length ? " hidden" : ""}><div class="gd-sec">${known.length ? `<div class="gd-sec-h">Tous les métiers</div>` : `<div class="gd-sec-h">Aucun métier appris ${qtip("Combinaison conseillée : un métier de récolte (minage, herboristerie, dépeçage) et un métier d'artisanat qui l'utilise.")}</div>`}
       <div class="gp-tiles">${GD_PROFS.map(([fr, en]) => tile(fr, en)).join("")}</div><div id="gd-prof-list"></div></div></div>`;
     box.innerHTML = html;
     $("#gd-more", box)?.addEventListener("click", () => { $("#gd-all", box).hidden = false; $("#gd-more", box).hidden = true; });
     $$(".gp-tile", box).forEach((b) => b.addEventListener("click", () => {
       $$(".gp-tile", box).forEach((x) => x.classList.toggle("on", x === b));
       const gl = guidesOf(b.dataset.p);
-      $("#gd-prof-list", box).innerHTML = gl.length ? `<div class="gp-card wide">${gl.map((g) => guideLine(g, b.dataset.p)).join("")}</div>` : `<div class="muted">Pas encore de guide pour ce métier.</div>`;
+      $("#gd-prof-list", box).innerHTML = gl.length ? `<div class="gp-card wide">${gl.map((g) => guideLine(g, b.dataset.p)).join("")}</div>` : `<div class="muted">Aucun guide pour ce métier.</div>`;
       gdBindStart($("#gd-prof-list", box));
     }));
     gdBindStart(box); hydrateIcons(box);
@@ -3785,9 +3797,9 @@ async function renderGuidePick(cat) {
   html += list.length ? folders.map((f) => `<div class="gd-sec">${f ? `<div class="gd-sec-h">${esc(f)}</div>` : ""}<div class="gz-grid">${list.filter((g) => (g.folder || "") === f)
       .map((g) => `<div class="gz" data-q="${esc(`${g.title} ${gdLvl(g)} ${f}`.toLowerCase())}"><div class="gz-head"><b>${esc(g.title)}</b></div>${gdVariant(g, null)}</div>`).join("")}</div></div>`).join("")
       + `<div id="gd-none" class="muted" hidden>Aucun guide ne correspond.</div>`
-    : cat === "aoe" ? `<div class="muted">Les guides de farm AoE sont faits pour le <b>mage</b> et le <b>paladin</b> : les classes qui tuent seules des groupes entiers de monstres. Ton perso n'en fait pas partie.</div>`
-    : `<div class="muted">Aucun guide de cette catégorie pour ton perso.</div>`;
-  if (cat === "aoe") html += `<div class="frame gd-best small">Les spots de farm pour toutes les classes (or, XP, objets) : demande « meilleur spot de farm pour moi » au Conseiller.</div>`;
+    : cat === "aoe" ? `<div class="muted">Classe non concernée ${qtip("Guides de farm AoE réservés au mage et au paladin.")}</div>`
+    : `<div class="muted">Aucun guide dans cette catégorie.</div>`;
+  if (cat === "aoe") html += `<div class="frame gd-best small">Spots de farm toutes classes : disponibles via le Conseiller.</div>`;
   box.innerHTML = html;
   if ($("#gd-q", box)) gdSearch(box, $("#gd-q", box));
   gdBindStart(box);
@@ -3799,8 +3811,8 @@ function gdBindStart(box) {
     if (/^ps-professions-/.test(b.dataset.start)) { const ok = await profPlanOpen(b.dataset.start); if (ok !== "plain") return; }
     await call("guideStart", { key: state.key, guide: b.dataset.start });
     // le guide part aussi dans l'addon : flèche et consignes en jeu
-    call("guidePlan", { key: state.key }).then((r) => toast(r?.ok ? "Guide envoyé au jeu. En jeu : <b>/reload</b> (inutile si ton perso n'est pas encore connecté)."
-      : r?.erreur === "addon à mettre à jour" ? "Pour la flèche en jeu, mets à jour l'addon BigiTools (Réglages &gt; Installation)." : "Guide choisi. Flèche en jeu indisponible : addon BigiTools absent du jeu.")).catch(() => {});
+    call("guidePlan", { key: state.key }).then((r) => toast(r?.ok ? "Guide envoyé au jeu. Faire <b>/reload</b> si le personnage est connecté."
+      : r?.erreur === "addon à mettre à jour" ? "Flèche en jeu : addon BigiTools à mettre à jour (Réglages &gt; Installation)." : "Guide choisi. Flèche en jeu indisponible : addon BigiTools absent du jeu.")).catch(() => {});
     GUIDE.on = true; localStorage.setItem("bt.guideOn", "1"); GUIDE.data = null; GUIDE.framed = null;
     guidePage("run");
   }));
@@ -3810,7 +3822,7 @@ $("#gd-prompt").addEventListener("input", autoGrow);
 $("#gd-prompt").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendPrompt($("#gd-prompt").value, "guide"); } });
 $("#gd-send").addEventListener("click", () => sendPrompt($("#gd-prompt").value, "guide"));
 $("#gd-ia-stop").addEventListener("click", () => G.chat.stop());
-$("#gd-ia-new").addEventListener("click", () => { if (streaming?.ch === "guide") return toast("Attends la fin de la réponse."); if (conv.guides) delete conv.guides[guideConvKey()]; saveConv(); renderMessages("guide"); });
+$("#gd-ia-new").addEventListener("click", () => { if (streaming?.ch === "guide") return toast("Réponse en cours."); if (conv.guides) delete conv.guides[guideConvKey()]; saveConv(); renderMessages("guide"); });
 // ---- points vivants (toi, ton groupe) : les positions arrivent par à-coups (5 par seconde pour toi, 1 ou 2 pour le groupe) ;
 // chaque point glisse vers sa dernière position, 60 fois par seconde, au rythme où elles arrivent. La carte suit en douceur.
 const LIVEDOT = { me: null, grp: new Map(), raf: 0, last: 0 };
@@ -3877,7 +3889,7 @@ function liveDotsRender() {
   if (m) {
     if (!me) { me = document.createElement("span"); box.appendChild(me); }
     const cls = "mme" + (m.live && m.rot != null ? " live" : "");
-    if (me.className !== cls) { me.className = cls; me.title = m.live ? "Ta position en direct" : "Ta position au dernier /reload"; }
+    if (me.className !== cls) { me.className = cls; me.title = m.live ? "Position en direct" : "Position au dernier /reload"; }
     me.style.setProperty("--x", nearX(m.x) + "px"); me.style.setProperty("--y", m.y + "px");
     if (m.rot != null) me.style.setProperty("--rot", -m.rot + "rad");
   } else me?.remove();
@@ -3922,7 +3934,7 @@ function liveStatus() {
   const rate = LIVE.stats?.rate;
   const rt = rate ? ` · ${rate.ok.toFixed(1).replace(".", ",")} images/s${LIVE.state?.version >= 4 ? " (grand)" : ""}` : "";
   el.innerHTML = !LIVE.enabled ? "" : fresh ? `<span class="live-dot on"></span>Direct${rt}` : LIVE.video ? `<span class="live-dot"></span>Direct : bande non vue (addon 0.6 ?)` : `<span class="live-dot"></span>Direct : jeu non détecté`;
-  el.title = fresh ? "Position, vie, combat et quête suivie lus en direct sur l'écran du jeu (sans IA)." : "Lance le jeu avec l'addon BigiTools 0.6 (/bigitools direct pour la couper).";
+  el.title = fresh ? "Position, vie, combat et quête suivie lus en direct sur l'écran du jeu (sans IA)." : "Nécessite le jeu lancé avec l'addon BigiTools 0.6. Désactivation : /bigitools direct.";
 }
 setTimeout(liveStart, 3000);
 
@@ -4022,7 +4034,7 @@ function playId(id, vol, force) {
   const a = new Audio(`wowsound://s/${id}`);
   const v = Math.max(0, Math.min(1, Number(vol) || 0));
   a.volume = v * v;
-  a.play().catch(() => { if (force) toast("Son pas encore prêt : lecture dans les fichiers du jeu en cours, réessaie dans quelques secondes."); });
+  a.play().catch(() => { if (force) toast("Son en cours de chargement. Réessayer dans quelques secondes."); });
 }
 function playSound(k, force) {
   const p = soundPref(k);
@@ -4042,12 +4054,12 @@ function sndRow(cat, k, title, help) {
       <input type="checkbox" data-snd-id="${k}" value="${x.id}" ${on.has(x.id) ? "checked" : ""}><span>${esc(x.label)}</span>
       <button class="snd-play" data-snd-try="${x.id}" title="Écouter">▶</button></label>`).join("")}</div></details>`;
   }).join("");
-  return `<div class="settings-row"><span class="gold">${title}</span><div data-snd-k="${k}">
+  return `<div class="settings-row"><span class="gold">${title} ${qtip(help)}</span><div data-snd-k="${k}">
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><span class="small" data-snd-count></span>
       <button class="btn small" data-snd-test="${k}" title="Une voix au hasard parmi celles cochées">▶ Au hasard</button>
       <button class="btn small ghost" data-snd-none="${k}">Tout décocher</button>
       <label class="small muted" style="display:flex;align-items:center;gap:6px">Volume <input type="range" data-snd-vol="${k}" min="0.05" max="1" step="0.05" value="${p.vol}"></label></div>
-    ${groups}<div class="small muted" style="margin-top:6px">${help}</div></div></div>`;
+    ${groups}</div></div>`;
 }
 function sndBind() {
   for (const box of $$("[data-snd-k]")) {
@@ -4055,7 +4067,7 @@ function sndBind() {
     const sync = () => {
       const ids = $$(`[data-snd-id="${k}"]:checked`, box).map((c) => Number(c.value));
       soundSave(k, { ids, vol: Number($(`[data-snd-vol="${k}"]`, box).value) });
-      $("[data-snd-count]", box).textContent = ids.length ? `${ids.length} voix cochée(s) : une au hasard à chaque fois` : "Aucun son";
+      $("[data-snd-count]", box).textContent = ids.length ? `${ids.length} voix cochée(s), lecture aléatoire` : "Aucun son";
       for (const g of $$(".snd-g", box)) { const n = $$("input:checked", g).length; $("[data-snd-n]", g).textContent = n ? `${n} cochée(s)` : ""; }
     };
     sync();
@@ -4126,7 +4138,7 @@ function renderDungeonDetail() {
         return `<li class="st-${c.status.replace(/\s+/g, "-")}"><span class="dq-i">${STEP_ICON[c.status] || "•"}</span>
           <span class="wowlink" data-tt="quest:${c.id}" data-kind="quest" data-id="${c.id}">${esc(c.name)}</span> <span class="muted small">niv. ${esc(c.level ?? "?")}${c.req ? `, requis ${esc(c.req)}` : ""}</span>
           <div class="small">${c.status === "à rendre" ? "Rendre à " : "Donnée par "}${placeTxt(p)}${p?.uimap && c.status !== "faite" ? ` <button class="btn small ghost" data-gps-x="${p.x}" data-gps-y="${p.y}" data-gps-m="${p.uimap}" data-gps-n="${esc(p.name)}" data-gps-npc="${p.type === "npc" ? p.id : 0}">GPS</button>` : ""}</div></li>`;
-      }).join("")}</ol>` : ""}</div>`).join("") || `<div class="empty-note">Aucune quête de ce donjon pour ce perso.</div>`}`;
+      }).join("")}</ol>` : ""}</div>`).join("") || `<div class="empty-note">Aucune quête de ce donjon pour ce personnage.</div>`}`;
   $$("[data-guide]", box).forEach((b) => b.addEventListener("click", () => guideStart(Number(b.dataset.guide))));
 }
 // boutons GPS (étape, entrée du donjon) : commande pour le jeu
@@ -4179,7 +4191,7 @@ async function guideAnnounce(force) {
   const sig = n ? `${n.quest}:${n.action}` : "fin";
   if (!force && sig === g.last) return;
   g.last = sig; guideSave(g);
-  if (!n) { toast(`<b>Chaîne terminée</b> : ${esc(g.name)}. Bon donjon !`); playReady(); return; }
+  if (!n) { toast(`<b>Chaîne terminée</b> : ${esc(g.name)}`); playReady(); return; }
   if (n.action === "attendre") { toast(`<b>Guide</b> : « ${esc(n.name)} » demande le niveau ${n.req}.`); return; }
   // lieu de l'étape : PNJ (prendre, rendre), sinon objectifs (plan de quête), sinon l'entrée du donjon
   let t = n.place?.uimap ? { uimap: n.place.uimap, x: n.place.x, y: n.place.y, npc: n.place.type === "npc" ? n.place.id : 0, kind: n.place.type === "npc" ? "a" : "o", name: n.place.name } : null;
@@ -4188,7 +4200,7 @@ async function guideAnnounce(force) {
     if (plan?.target?.uimap) t = { uimap: plan.target.uimap, x: plan.target.x, y: plan.target.y, npc: plan.target.npc || 0, kind: plan.target.npc ? "h" : "o", name: plan.target.label || n.name };
   }
   if (!t && guideChain.entrance) t = { uimap: guideChain.entrance.uimap, x: guideChain.entrance.x, y: guideChain.entrance.y, npc: 0, kind: "o", name: guideChain.dungeon };
-  toast(`<b>Guide : ${esc(n.action)}</b> « ${esc(n.name)} »${n.place?.name ? ` — ${esc(n.place.name)}` : ""}`);
+  toast(`<b>Guide : ${esc(n.action)}</b> « ${esc(n.name)} »${n.place?.name ? ` · ${esc(n.place.name)}` : ""}`);
   if (t) gameSend(t); else playReady();
 }
 // direct : la quête suivie en jeu fait avancer l'étape (prise, objectifs remplis, rendue)
@@ -4215,7 +4227,7 @@ function renderGuidePill(n) {
   if (!el) { el = document.createElement("span"); el.id = "st-guide"; $("#st-live").before(el); el.addEventListener("click", (e) => { if (e.target.closest(".gx")) { guideStop(); return; } show("quests"); setQMode("dungeons"); const g = guideGet(); if (g) selectDungeon(g.dungeon); }); }
   const g = guideGet();
   if (!g || g.key !== state.key) { el.innerHTML = ""; return; }
-  el.innerHTML = `<span class="guide-pill" title="Guide de donjon : clic pour voir la chaîne">🧭 ${esc(g.name)}${n ? ` — ${esc(n.action)} « ${esc(n.name)} »` : ""}<b class="gx" title="Arrêter le guide">×</b></span>`;
+  el.innerHTML = `<span class="guide-pill" title="Guide de donjon : clic pour voir la chaîne">🧭 ${esc(g.name)}${n ? ` · ${esc(n.action)} « ${esc(n.name)} »` : ""}<b class="gx" title="Arrêter le guide">×</b></span>`;
 }
 window.__guideRefresh = guideRefresh; // diagnostic (tests)
 
@@ -4238,17 +4250,17 @@ G.onService((m) => {
 // ================================================================= assistant de premier lancement
 // Dossier du jeu, Node.js, Claude Code, addon, polices et textures (extraites du jeu du joueur), base du jeu.
 const SETUP_STEPS = [
-  { key: "wow", title: "Dossier du jeu", ok: (s) => s.wowOk, info: (s) => (s.wowOk ? esc(s.wowDir) : "Introuvable : choisis le dossier World of Warcraft (ou son sous-dossier _forever_)."),
+  { key: "wow", title: "Dossier du jeu", ok: (s) => s.wowOk, info: (s) => (s.wowOk ? esc(s.wowDir) : "Introuvable. Choisir le dossier World of Warcraft ou son sous-dossier _forever_."),
     action: { label: "Choisir…", run: async () => { const r = await G.setup.chooseWow(); if (r?.error) toast(esc(r.error)); return r; } } },
-  { key: "node", hidden: true, title: "Node.js 22.13 ou plus", ok: (s) => s.nodeOk, info: (s) => (s.node ? `Version ${esc(s.node)}${s.nodeOk ? "" : " : trop ancienne"}` : "Absent : installe la version LTS depuis nodejs.org, puis relance BigiTools."),
+  { key: "node", hidden: true, title: "Node.js 22.13 ou plus", ok: (s) => s.nodeOk, info: (s) => (s.node ? `Version ${esc(s.node)}${s.nodeOk ? "" : " : trop ancienne"}` : "Absent. Installer la version LTS depuis nodejs.org, puis relancer BigiTools."),
     action: { label: "nodejs.org", run: () => G.setup.open("https://nodejs.org/") } },
-  { key: "claude", title: "Claude Code (connecté à ton compte Claude)", ok: (s) => s.claudeOk, info: (s) => (s.claudeOk ? `Version ${esc(s.claude)}. Si le Conseiller ne répond pas : ouvre un terminal, tape <b>claude</b> et connecte-toi.` : "Absent : installe Claude Code, ouvre un terminal, tape <b>claude</b> et connecte-toi (abonnement Claude), puis relance BigiTools."),
+  { key: "claude", title: "Claude Code (compte Claude connecté)", ok: (s) => s.claudeOk, info: (s) => (s.claudeOk ? `Version ${esc(s.claude)} ${qtip("Conseiller sans réponse : ouvrir un terminal, saisir claude et se connecter.")}` : "Absent. Installer Claude Code, saisir <b>claude</b> dans un terminal pour se connecter (abonnement Claude), puis relancer BigiTools."),
     action: { label: "Installer Claude Code", run: () => G.setup.open("https://claude.com/claude-code") } },
-  { key: "addon", title: "Addon BigiTools dans le jeu", ok: (s) => s.addon.ok, need: (s) => s.wowOk, info: (s) => (s.addon.ok ? `Version ${esc(s.addon.have)}` : s.addon.have ? `Version ${esc(s.addon.have)} installée, ${esc(s.addon.want)} disponible.` : "Pas encore installé."),
+  { key: "addon", title: "Addon BigiTools dans le jeu", ok: (s) => s.addon.ok, need: (s) => s.wowOk, info: (s) => (s.addon.ok ? `Version ${esc(s.addon.have)}` : s.addon.have ? `Version ${esc(s.addon.have)} installée, ${esc(s.addon.want)} disponible` : "Non installé"),
     action: { label: "Installer", run: () => G.setup.installAddon() } },
   { key: "questie", title: "Addons Questie et QuestieDB (recommandé)", ok: (s) => s.questiedb, optional: true, need: (s) => s.wowOk,
-    info: (s) => (s.questiedb ? "Présents : quêtes et PNJ les plus récents, contenu neuf de Forever compris."
-      : "Absents : sans eux, la base de quêtes est moins complète (environ 4 200 quêtes au lieu de 6 100). Le bouton les installe depuis CurseForge et GitHub."),
+    info: (s) => (s.questiedb ? "Présents"
+      : `Absents ${qtip("Sans eux, base de quêtes moins complète (environ 4 200 quêtes au lieu de 6 100). Installation depuis CurseForge et GitHub.")}`),
     action: { label: "Installer", run: async () => {
       for (const ref of ["334372", "questiedb"]) { // Questie (CurseForge) puis QuestieDB (GitHub, paquet Forever)
         const r = await call("addonInstall", { ref });
@@ -4260,8 +4272,8 @@ const SETUP_STEPS = [
       return { ok: true };
     } } },
   { key: "journal", title: "Addon Dungeon Journal (recommandé)", ok: (s) => (s.addonFolders || []).includes("ForeverDungeonJournal"), optional: true, need: (s) => s.wowOk,
-    info: (s) => ((s.addonFolders || []).includes("ForeverDungeonJournal") ? "Présent : quêtes de donjon, chaînes et butin des boss, raids compris, dans les onglets Accès et Journal."
-      : "Absent : sans lui, l'onglet Accès et le mode donjon connaissent moins de quêtes de donjon et pas le butin des boss."),
+    info: (s) => ((s.addonFolders || []).includes("ForeverDungeonJournal") ? "Présent"
+      : `Absent ${qtip("Sans lui, l'onglet Accès et le mode donjon connaissent moins de quêtes de donjon et ignorent le butin des boss.")}`),
     action: { label: "Installer", run: async () => {
       const r = await call("addonInstall", { ref: "dungeonjournal" });
       if (!r?.ok) return { ok: false, error: r?.error || "installation impossible" };
@@ -4269,22 +4281,22 @@ const SETUP_STEPS = [
       return { ok: true };
     } } },
   { key: "tsm", title: "Prix de l'HV à jour : TradeSkillMaster (recommandé)", ok: (s) => !!s.tsm?.installed && !!s.tsm?.realms?.length, optional: true, need: (s) => s.wowOk,
-    info: (s) => (s.tsm?.installed && s.tsm?.realms?.length ? `Prix reçus pour ${esc(s.tsm.realms.map((r) => r.name).join(", "))}. L'appli TSM les rafraîchit toute seule, même sans passer à l'HV.`
+    info: (s) => (s.tsm?.installed && s.tsm?.realms?.length ? `Prix reçus pour ${esc(s.tsm.realms.map((r) => r.name).join(", "))}`
       : (s.addonFolders || []).includes("TradeSkillMaster")
-        ? "Addon présent. Reste l'appli TSM pour Windows : installe-la, crée un compte gratuit, choisis ton serveur Forever, laisse-la ouverte quand tu joues, puis relance WoW."
-        : "Sans TSM, les prix viennent de tes passages à l'HV (Auctionator). Le bouton installe l'addon TSM, puis ouvre la page de l'appli TSM : installe-la, crée un compte gratuit, choisis ton serveur Forever."),
+        ? `Addon présent, application TSM manquante ${qtip("Installer l'application TSM pour Windows, créer un compte gratuit, choisir le serveur Forever et la laisser ouverte pendant le jeu. Relancer WoW ensuite.")}`
+        : `Absent ${qtip("Sans TSM, les prix viennent des passages à l'HV (Auctionator). Le bouton installe l'addon TSM et ouvre la page de l'application TSM.")}`),
     action: { label: "Installer", run: async () => {
       if (!(setupState?.addonFolders || []).includes("TradeSkillMaster")) {
         const r = await call("addonInstall", { ref: "tradeskill-master" });
         if (!r?.ok) return { ok: false, error: r?.error || "installation de l'addon TSM impossible" };
       }
       G.setup.open("https://tradeskillmaster.com/download");
-      toast("<b>Addon TSM installé</b><div class=\"muted small\">Installe l'appli TSM qui vient de s'ouvrir, choisis ton serveur, puis relance WoW.</div>");
+      toast("<b>Addon TSM installé</b><div class=\"muted small\">Installer l'application TSM, choisir le serveur, puis relancer WoW.</div>");
       return { ok: true };
     } } },
-  { key: "assets", title: "Polices et images du jeu", ok: (s) => s.assetsMissing === 0, need: (s) => s.wowOk, info: (s) => (s.assetsMissing === 0 ? "Extraites de ton jeu." : `${s.assetsMissing ?? "?"} fichiers à extraire de ton jeu (quelques secondes). Ce sont des fichiers de Blizzard : BigiTools ne les distribue pas.`),
+  { key: "assets", title: "Polices et images du jeu", ok: (s) => s.assetsMissing === 0, need: (s) => s.wowOk, info: (s) => (s.assetsMissing === 0 ? "Extraites du jeu" : `${s.assetsMissing ?? "?"} fichiers à extraire du jeu ${qtip("Fichiers Blizzard, non distribués par BigiTools.")}`),
     action: { label: "Extraire", run: () => G.setup.assets() } },
-  { key: "db", title: "Base du jeu (quêtes, PNJ, objets, carte)", ok: (s) => s.gameDb, need: (s) => s.wowOk && s.nodeOk, info: (s) => (s.gameDb ? "Prête. Elle se met à jour toute seule quand le jeu change." : "À construire (1 à 3 minutes, téléchargement des tables du jeu)."),
+  { key: "db", title: "Base du jeu (quêtes, PNJ, objets, carte)", ok: (s) => s.gameDb, need: (s) => s.wowOk && s.nodeOk, info: (s) => (s.gameDb ? `Prête ${qtip("Mise à jour automatique à chaque changement du jeu.")}` : "À construire (1 à 3 minutes)"),
     action: { label: "Construire", run: () => G.setup.buildDb() } },
 ];
 let setupState = null;
@@ -4298,7 +4310,7 @@ async function renderSetup() {
     const ok = st.ok(s), blocked = st.need && !st.need(s);
     return `<div class="setup-step ${ok ? "ok" : st.optional ? "opt" : "ko"}"><span class="setup-i">${ok ? "✓" : st.optional ? "○" : "!"}</span>
       <div class="grow"><b>${esc(st.title)}</b><div class="small muted">${st.info(s)}</div></div>
-      ${st.action && !ok ? `<button class="btn small" data-setup="${st.key}" ${blocked ? "disabled title=\"Étape précédente d'abord\"" : ""}>${esc(st.action.label)}</button>` : ""}</div>`;
+      ${st.action && !ok ? `<button class="btn small" data-setup="${st.key}" ${blocked ? "disabled title=\"Étape précédente requise\"" : ""}>${esc(st.action.label)}</button>` : ""}</div>`;
   }).join("");
   $$("[data-setup]", $("#setup-steps")).forEach((b) => b.addEventListener("click", () => setupRun(b.dataset.setup, b)));
   const essentials = ["wow", "claude", "db"].every((k) => SETUP_STEPS.find((x) => x.key === k).ok(s));
@@ -4352,7 +4364,7 @@ function resetAddonConsole(note) {
   renderMessages("addons");
 }
 window.__resetAddonConsole = resetAddonConsole; // diagnostic (tests)
-$("#addon-clear").addEventListener("click", () => { if (streaming?.ch === "addons") return toast("Attends la fin de la réponse."); conv.addons = null; saveConv(); renderMessages("addons"); });
+$("#addon-clear").addEventListener("click", () => { if (streaming?.ch === "addons") return toast("Réponse en cours."); conv.addons = null; saveConv(); renderMessages("addons"); });
 
 function addonConfirm(kind, input, fromCh = "main") {
   const el = document.createElement("div");
@@ -4360,10 +4372,10 @@ function addonConfirm(kind, input, fromCh = "main") {
   const LABEL = { install: "Installer", uninstall: "Retirer", update: "Mettre à jour", updateAll: "Tout mettre à jour" };
   const DONE = { install: "Installé", uninstall: "Retiré", update: "Mis à jour", updateAll: "Mises à jour faites" };
   const what = kind === "update" ? `Mettre à jour l'addon <b>${esc(input.cle)}</b> ?<div class="muted small">Demandé par le Conseiller. L'ancienne version est sauvegardée.</div>`
-    : kind === "updateAll" ? `Mettre à jour tous les addons qui en ont besoin ?<div class="muted small">Demandé par le Conseiller. Sauf addons protégés et patchs maison ; anciennes versions sauvegardées.</div>`
+    : kind === "updateAll" ? `Mettre à jour tous les addons qui en ont besoin ?<div class="muted small">Demandé par le Conseiller. Addons protégés exclus, anciennes versions sauvegardées.</div>`
     : kind === "install"
-    ? `Installer l'addon <b>${esc(input.ref)}</b>${input.fichier_id ? ` (fichier ${esc(input.fichier_id)})` : ""} ?<div class="muted small">Source demandée par le Conseiller. Vérifie que c'est bien l'addon voulu : les anciens dossiers sont sauvegardés.</div>`
-    : `Retirer l'addon <b>${esc(input.cle)}</b> ?<div class="muted small">Ses dossiers sont déplacés dans la sauvegarde du jour (Documents), rien n'est effacé.</div>`;
+    ? `Installer l'addon <b>${esc(input.ref)}</b>${input.fichier_id ? ` (fichier ${esc(input.fichier_id)})` : ""} ?<div class="muted small">Source proposée par le Conseiller. Vérifier qu'il s'agit du bon addon. Anciens dossiers sauvegardés.</div>`
+    : `Retirer l'addon <b>${esc(input.cle)}</b> ?<div class="muted small">Dossiers déplacés dans la sauvegarde du jour, rien n'est effacé.</div>`;
   el.innerHTML = `${what}<div class="confirm-btns"><button class="btn small" data-ok>${LABEL[kind]}</button><button class="btn small ghost" data-no>Annuler</button></div>`;
   $("#toasts").appendChild(el);
   el.querySelector("[data-no]").addEventListener("click", () => el.remove());
@@ -4375,7 +4387,7 @@ function addonConfirm(kind, input, fromCh = "main") {
         : kind === "updateAll" ? await call("addonsCycle", { auto: true })
         : await call("addonUninstall", { key: input.cle });
       el.remove();
-      if (!r?.error && fromCh === "addons") resetAddonConsole(`${DONE[kind]} : ${r?.title || input.ref || input.cle || "addons"}. Nouvelle conversation : demande la suite quand tu veux.`);
+      if (!r?.error && fromCh === "addons") resetAddonConsole(`${DONE[kind]} : ${r?.title || input.ref || input.cle || "addons"}. Nouvelle conversation.`);
       toast(r?.error ? `<b>Échec</b> : ${esc(r.error)}` : `<b>${DONE[kind]}</b> : ${esc(r?.title || input.ref || input.cle)}<div class="muted small">En jeu : /reload</div>`);
     } catch (e) { el.remove(); toast(`<b>Échec</b> : ${esc(e.message)}`); }
   });
@@ -4390,7 +4402,7 @@ async function renderAccess() {
   $$("#acc-mode button").forEach((b) => b.classList.toggle("on", b.dataset.acc === ACC.mode));
   if (!ACC.data && !ACC.busy) {
     ACC.busy = true;
-    $("#acc-grid").innerHTML = `<div class="loading">Calcul des accès de tes persos…</div>`;
+    $("#acc-grid").innerHTML = `<div class="loading">Calcul des accès…</div>`;
     ACC.data = await call("accessOverview").catch((e) => ({ error: e.message }));
     ACC.busy = false;
   }
@@ -4405,7 +4417,7 @@ async function renderAccess() {
     const q = i.quetes[p.key];
     const chips = i.acces.map((a) => ({ a, r: a.persos[p.key] })).filter(({ r }) => r && r.statut !== "autre faction");
     const qhtml = q ? `<span class="acc-q ${q.faites === q.total ? "full" : ""}" title="Quêtes de donjon faites : ${q.faites} sur ${q.total}${q.enCours ? ` · ${q.enCours} dans le journal` : ""}"><i style="width:${Math.round((q.faites / q.total) * 100)}%"></i><b>${q.faites}/${q.total}</b></span>` : "";
-    const chtml = chips.map(({ a, r }) => `<span class="acc-chip st-${accSlug(r.statut)} ${a.obligatoire ? "" : "opt"}" title="${esc(a.nom)} : ${esc(r.statut)} ${r.fait}/${r.total}${a.obligatoire ? "" : " (facultatif)"}${r.prochaine ? ` — ${esc(r.prochaine)}` : ""}${r.alerte ? ` ⚠ ${esc(r.alerte)}` : ""}">${ACC_ICON[r.statut] || "•"}${r.statut === "en cours" ? ` ${r.fait}/${r.total}` : ""}${r.alerte ? " ⚠" : ""}</span>`).join("");
+    const chtml = chips.map(({ a, r }) => `<span class="acc-chip st-${accSlug(r.statut)} ${a.obligatoire ? "" : "opt"}" title="${esc(a.nom)} : ${esc(r.statut)} ${r.fait}/${r.total}${a.obligatoire ? "" : " (facultatif)"}${r.prochaine ? ` · ${esc(r.prochaine)}` : ""}${r.alerte ? ` ⚠ ${esc(r.alerte)}` : ""}">${ACC_ICON[r.statut] || "•"}${r.statut === "en cours" ? ` ${r.fait}/${r.total}` : ""}${r.alerte ? " ⚠" : ""}</span>`).join("");
     const sel = ACC.sel && ACC.sel.inst === i.key && ACC.sel.key === p.key;
     return `<td class="acc-cell ${sel ? "sel" : ""} ${p.level < i.niveaux[0] - 5 ? "low" : ""}" data-acc-i="${esc(i.key)}" data-acc-k="${esc(p.key)}">${qhtml || chtml ? qhtml + chtml : `<span class="muted">–</span>`}</td>`;
   };
@@ -4452,12 +4464,12 @@ async function accDetail() {
         ${s.status !== "faite" && s.place ? `<div class="small">${s.type === "quête" ? (s.status === "à rendre" || s.status === "en cours" ? "Rendre à " : "Donnée par ") : ""}${esc(s.place.name || "")}${s.place.dungeon && s.place.dungeon !== s.place.name ? " (dans " + esc(s.place.dungeon) + ")" : ""}${s.place.zone ? ` · <span class="muted">${esc(s.place.zone)} ${s.place.x}, ${s.place.y}</span>` : ""}${gpsBtn(s.place)}</div>` : ""}</li>`).join("")}</ol>` : ""}
     </div>`).join("")}
     ${mine.length ? `<div style="margin-top:8px">${details.filter((x) => !x.error && x.statut !== "acquis").map((x) => `<button class="btn small ghost" data-goal-acc="${esc(x.id)}" data-goal-name="${esc(x.nom)}">Objectif : ${esc(x.nom)}</button>`).join(" ")}</div>` : ""}
-    <button class="btn small" id="acc-dmode" style="margin-top:8px">Prêt à partir ? Boss, butin et tes quêtes</button>
+    <button class="btn small" id="acc-dmode" style="margin-top:8px">Mode donjon : boss, butin, quêtes</button>
     <h4 class="acc-h">Quêtes du donjon</h4>
     ${q ? `<div class="dq"><div class="dq-h"><span class="acc-q ${q.faites === q.total ? "full" : ""}"><i style="width:${Math.round((q.faites / q.total) * 100)}%"></i><b>${q.faites}/${q.total}</b></span>
         <span class="muted small">faites${q.enCours ? ` · ${q.enCours} dans le journal` : ""}${q.prenables ? ` · ${q.prenables} à prendre` : ""}</span><span class="grow"></span>
         <button class="btn small" id="acc-openq">Voir les quêtes et les chaînes</button></div></div>`
-      : `<div class="empty-note">Aucune quête connue pour ce perso ici.</div>`}`;
+      : `<div class="empty-note">Aucune quête connue pour ce personnage.</div>`}`;
   $$("[data-goal-acc]", box).forEach((b) => b.addEventListener("click", async () => {
     if (state.key !== p.key) { state.key = p.key; await loadChar(); }
     setGoal("acces", b.dataset.goalAcc, b.dataset.goalName);
@@ -4496,7 +4508,7 @@ async function renderBis() {
   const box = $("#char-bis");
   if (!state.key) return;
   const ver = CB.ver = (CB.ver || 0) + 1;
-  if (!CB.data || CB.data.key !== state.key) box.innerHTML = `<div class="loading">Calcul de ta BiS…</div>`;
+  if (!CB.data || CB.data.key !== state.key) box.innerHTML = `<div class="loading">Calcul de la BiS…</div>`;
   const d = await call("bisForChar", { key: state.key, spec: CB.spec[state.key], phase: CB.phase }).catch((e) => ({ error: e.message }));
   if (ver !== CB.ver) return;
   CB.data = d;
@@ -4505,14 +4517,13 @@ async function renderBis() {
   const srcTxt = d.sources.map((s) => `${esc(s)}${meta[s]?.updated ? ` <span class="muted">(${esc(meta[s].updated)})</span>` : ""}`).join(" · ");
   const sm = d.summary;
   box.innerHTML = `<div class="bis-head">
-      <select class="input" id="bis-spec">${d.choices.map((c) => `<option value="${esc(c.key)}" ${c.key === d.spec ? "selected" : ""}>${esc(c.label)}${c.key === d.auto ? " (tes talents)" : ""}</option>`).join("")}</select>
+      <select class="input" id="bis-spec">${d.choices.map((c) => `<option value="${esc(c.key)}" ${c.key === d.spec ? "selected" : ""}>${esc(c.label)}${c.key === d.auto ? " (talents actuels)" : ""}</option>`).join("")}</select>
       <div class="qmode"><button data-bphase="preraid" class="${d.phase === "preraid" ? "on" : ""}">Pré-raid</button><button data-bphase="raid" class="${d.phase === "raid" ? "on" : ""}">Raid</button></div>
       <div class="bis-prog"><b>${sm.bis}</b>/${sm.total} BiS<span class="muted"> · ${sm.close} proche${sm.close > 1 ? "s" : ""} · ${sm.bag} en sac · ${sm.todo} à obtenir</span></div>
-      <span class="grow"></span><span class="muted small">Sources : ${srcTxt}</span></div>
-    ${d.sources.length < 2 ? `<div class="muted small" style="margin:0 2px 10px">Une seule source pour cette spé pour l'instant. Les listes Wowhead et Icy Veins s'ajoutent après la collecte.</div>` : ""}
+      <span class="grow"></span><span class="muted small">Sources : ${srcTxt} ${qtip("Clic sur un objet : comment l'obtenir. M = Method, W = Wowhead, I = Icy Veins. Clic droit sur tout objet de l'application : même panneau.")}</span></div>
+    ${d.sources.length < 2 ? `<div class="muted small" style="margin:0 2px 10px">Source unique pour cette spé ${qtip("Listes Wowhead et Icy Veins ajoutées après collecte.")}</div>` : ""}
     <div id="bis-up"></div>
-    <div class="bis-grid">${d.slots.map((s) => bisCard(s)).join("")}</div>
-    <div class="muted small" style="margin-top:10px">Clique un objet pour voir comment l'obtenir. Lettres : M = Method, W = Wowhead, I = Icy Veins. Clic droit sur n'importe quel objet de l'app : même panneau.</div>`;
+    <div class="bis-grid">${d.slots.map((s) => bisCard(s)).join("")}</div>`;
   $("#bis-spec").addEventListener("change", (e) => { CB.spec[state.key] = e.target.value; renderBis(); });
   $$("[data-bphase]", box).forEach((b) => b.addEventListener("click", () => { CB.phase = b.dataset.bphase; localStorage.setItem("bt.bisPhase", CB.phase); renderBis(); }));
   $$("[data-obtain]", box).forEach((el) => el.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openObtain(Number(el.dataset.obtain)); }));
@@ -4522,7 +4533,7 @@ async function renderBis() {
     const el = $("#bis-up");
     if (ver !== CB.ver || !el || !u?.upgrades?.length) return;
     const EASE = { facile: "c-green", moyen: "c-yellow", difficile: "c-orange" };
-    el.innerHTML = `<div class="rs-card wide bis-upcard"><h4>À ta portée <span class="muted small">le meilleur objet que tu peux obtenir maintenant, case par case</span></h4>
+    el.innerHTML = `<div class="rs-card wide bis-upcard"><h4>Accessible maintenant ${qtip("Meilleur objet obtenable dès maintenant, emplacement par emplacement.")}</h4>
       ${u.upgrades.map((x) => `<div class="bis-up" data-obtain="${x.item.id}"><span class="tag ${EASE[x.ease] || ""}">${esc(x.ease)}</span> <b>${esc(x.label)}</b> :
         <img src="${icon()}" data-icon="item:${x.item.id}"><span class="q${x.item.quality ?? 1}" data-tt="item:${x.item.id}">${esc(x.item.name)}</span>
         <span class="muted small">${esc(x.how || "")}</span></div>`).join("")}</div>`;
@@ -4545,7 +4556,7 @@ function bisCard(s) {
     <div class="bis-slot">${esc(s.label)}<span class="bis-state">${esc(s.state)}</span></div>
     <div class="bis-now muted small">Porté : ${s.equipped ? `<span class="wowlink" data-tt="item:${s.equipped.id}" data-kind="item" data-id="${s.equipped.id}"><span class="q${s.equipped.quality ?? 1}">${esc(s.equipped.name || "?")}</span></span>` : "rien"}</div>
     ${b ? `<div class="bis-best" data-obtain="${b.id}"><img src="${icon()}" data-icon="item:${b.id}"><div><div class="q${b.quality ?? 1}" data-tt="item:${b.id}">${esc(b.name)}</div>
-      <div class="small">${badges(b)}${b.owned ? ` <span class="tag">tu l'as (${esc(b.ownedWhere.join(", "))})</span>` : ""}</div>
+      <div class="small">${badges(b)}${b.owned ? ` <span class="tag">possédé (${esc(b.ownedWhere.join(", "))})</span>` : ""}</div>
       ${s.state !== "BiS" ? `<div class="bis-how small muted" id="bis-how-${s.slot}">…</div>` : ""}</div></div>
       ${s.list.length > 1 ? `<div class="bis-alts">${s.list.slice(1).map((x) => `<span class="bis-alt ${x.worn ? "worn" : ""}" data-obtain="${x.id}" data-tt="item:${x.id}" title=""><img src="${icon()}" data-icon="item:${x.id}">${badges(x)}</span>`).join("")}</div>` : ""}`
       : `<div class="muted small">Pas de recommandation.</div>`}
@@ -4580,9 +4591,9 @@ async function openObtain(id) {
   };
   body.innerHTML = `<div class="price-head">${slotHTML({ id, quality: h.quality })}<div><div class="nm q${h.quality ?? 1}">${esc(h.name)}</div>
       <div class="muted small">niv. d'objet ${esc(h.ilvl ?? "?")}${h.reqLevel ? ` · niveau ${esc(h.reqLevel)} requis` : ""}${h.bound ? " · lié quand ramassé" : ""}</div></div></div>
-    ${h.held?.length ? `<div class="obtain-held">Tu l'as déjà : ${h.held.map((x) => `${esc(charLabel(x.char))} ${x.count} (${esc(x.where)})`).join(", ")}</div>` : ""}
+    ${h.held?.length ? `<div class="obtain-held">Déjà possédé : ${h.held.map((x) => `${esc(charLabel(x.char))} ${x.count} (${esc(x.where)})`).join(", ")}</div>` : ""}
     <h4 class="acc-h">Comment l'obtenir</h4>${h.sources.map(sec).join("")}
-    <button class="btn small" id="obtain-goal" style="margin-top:8px">En faire mon objectif</button>
+    <button class="btn small" id="obtain-goal" style="margin-top:8px">Définir comme objectif</button>
     <button class="btn small ghost" id="obtain-ask" style="margin-top:8px">Demander un plan au Conseiller</button>`;
   hydrateIcons(body);
   $("#obtain-goal").addEventListener("click", () => setGoal("objet", id, h.name));
@@ -4609,7 +4620,7 @@ async function renderSessions() {
   const list = await call("sessions", { key: state.key, limit: 40 }).catch((e) => ({ error: e.message }));
   if (list.error) { box.innerHTML = `<div class="empty-note">${esc(list.error)}</div>`; return; }
   if (!list.length) {
-    box.innerHTML = `<div class="empty-note">Pas encore de session pour ce perso.<br>L'addon BigiTools active les journaux de combat et de chat à chaque connexion ; le jeu les écrit <b>quand tu le fermes</b>. Le bilan apparaît ici ensuite.</div>`;
+    box.innerHTML = `<div class="empty-note">Aucune session pour ce personnage ${qtip("Journaux de combat et de chat écrits par le jeu à sa fermeture. Le bilan apparaît ensuite.")}</div>`;
     return;
   }
   if (sessSel >= list.length) sessSel = 0;
@@ -4648,7 +4659,7 @@ async function renderAccount() {
   if (d.error) { box.innerHTML = `<div class="empty-note">${esc(d.error)}</div>`; return; }
   const restTxt = (r) => !r ? `<span class="muted">niveau max</span>` : `<div class="restbar ${r.full ? "full" : ""}" title="${r.inn ? "en auberge : 5 % d'un niveau par 8 h" : "hors auberge : 4 fois moins vite"}"><i style="width:${Math.min(100, r.pctOfLevel / 1.5)}%"></i><b>${r.pctOfLevel} %</b></div>`;
   box.innerHTML = `<div class="inv-sum">
-      <div class="inv-card static"><span>Or du compte</span><b>${moneyShort(d.totalMoney)}</b><i>${d.chars.length} persos</i></div>
+      <div class="inv-card static"><span>Or du compte</span><b>${moneyShort(d.totalMoney)}</b><i>${d.chars.length} personnages</i></div>
       ${d.restPick ? `<div class="inv-card static"><span>À jouer pour son repos</span><b>${esc(charLabel(d.restPick.key))}</b><i>${d.restPick.pct} % d'un niveau en XP doublée</i></div>` : ""}
     </div>
     <div class="acct-grid">${d.chars.map((c) => `<div class="acct-card" data-ck="${esc(c.key)}">
@@ -4661,7 +4672,7 @@ async function renderAccount() {
       ${c.todo.length ? `<ul class="acct-todo">${c.todo.map((t) => `<li class="t-${t.level}">${esc(t.text)}</li>`).join("")}</ul>` : ""}
     </div>`).join("")}</div>
     <h4 class="acc-h">Qui sait quoi ?</h4>
-    <input class="input" id="who-q" placeholder="Recette, quête, faction ou objet : « transmutation », « Pour la Horde », « Grumegueules », « lotus »…" style="width:100%;margin-bottom:10px">
+    <input class="input" id="who-q" placeholder="Recette, quête, faction ou objet…" style="width:100%;margin-bottom:10px">
     <div id="who-res"></div>`;
   $$(".acct-card", box).forEach((el) => el.addEventListener("click", async () => { state.key = el.dataset.ck; await loadChar(); }));
   let tm;
@@ -4674,7 +4685,7 @@ async function renderAccount() {
     for (const h of r.hits) (by[h.kind] ||= []).push(h);
     $("#who-res").innerHTML = r.hits.length ? Object.entries(by).map(([k, list]) => `<div class="dq"><div class="dq-h"><b>${esc(k)}</b><span class="muted small">${list.length}</span></div>
       <table class="inv-t"><tbody>${list.slice(0, 40).map((h) => `<tr><td>${esc(charLabel(h.char))}</td><td>${h.id ? `<span class="wowlink" data-tt="item:${h.id}" data-kind="item" data-id="${h.id}">${esc(h.what)}</span>` : h.questId ? `<span class="wowlink" data-tt="quest:${h.questId}" data-kind="quest" data-id="${h.questId}">${esc(h.what)}</span>` : esc(h.what)}</td><td class="muted">${esc(h.detail || "")}</td></tr>`).join("")}</tbody></table></div>`).join("")
-      : `<div class="empty-note">Personne.</div>`;
+      : `<div class="empty-note">Aucun résultat.</div>`;
   }, 250); });
 }
 
@@ -4688,7 +4699,7 @@ async function fillResume() {
   const qlink = (id, name) => `<span class="wowlink" data-tt="quest:${id}" data-kind="quest" data-id="${id}">${esc(name)}</span>`;
   const ilink = (x) => `<span class="wowlink" data-tt="item:${x.id}" data-kind="item" data-id="${x.id}"><span class="q${x.quality ?? 1}">${esc(x.name)}</span></span>`;
   const cards = [];
-  cards.push(`<div class="rs-card"><h4>Où tu en es</h4>
+  cards.push(`<div class="rs-card"><h4>Progression</h4>
     <div><b>${esc(charLabel(r.key))}</b> niv. ${r.level}${r.xpPct != null && r.level < 60 ? ` · ${r.xpPct} %` : ""}</div>
     <div class="muted small">${esc(r.subzone ? `${r.subzone}, ` : "")}${esc(r.zone || "?")} · données ${esc(ago(r.updated))}</div>
     ${r.rested && r.level < 60 ? `<div class="small" style="margin-top:4px">Repos estimé : <b>${r.rested.pctOfLevel} %</b> d'un niveau en XP doublée</div>` : ""}
@@ -4697,14 +4708,14 @@ async function fillResume() {
     ${r.ready.length ? `<div class="small"><b class="ok">${r.ready.length} à rendre</b></div>${r.ready.slice(0, 4).map((q) => `<div class="small">• ${qlink(q.id, q.title)}${q.to ? ` <span class="muted">→ ${esc(q.to.name)}</span>${gps(q.to)}` : ""}</div>`).join("")}` : ""}
     ${r.almost.length ? `<div class="small" style="margin-top:4px"><b>Presque finies</b></div>${r.almost.map((q) => `<div class="small">• ${qlink(q.id, q.title)} <span class="muted">${q.pct} %</span></div>`).join("")}` : ""}</div>`);
   const acts = [...r.todo.map((t) => `<div class="small t-${t.level}">• ${esc(t.text)}</div>`)];
-  if (r.sell && (r.sell.hv || r.sell.pnj)) acts.push(`<div class="small">• Vendre tes sacs : <b>≈ ${moneyShort(r.sell.hv)}</b> à l'HV (${r.sell.nHv} objets) + ${moneyShort(r.sell.pnj)} au PNJ <button class="btn small ghost" id="rs-sell">Voir</button></div>`);
+  if (r.sell && (r.sell.hv || r.sell.pnj)) acts.push(`<div class="small">• Vente des sacs : <b>≈ ${moneyShort(r.sell.hv)}</b> à l'HV (${r.sell.nHv} objets) + ${moneyShort(r.sell.pnj)} au PNJ <button class="btn small ghost" id="rs-sell">Voir</button></div>`);
   if (acts.length) cards.push(`<div class="rs-card"><h4>À faire</h4>${acts.join("")}</div>`);
-  if (r.patches?.length) cards.push(`<div class="rs-card wide"><h4>Ce qui a changé pour toi <span class="muted small">hotfixes officiels</span></h4>
+  if (r.patches?.length) cards.push(`<div class="rs-card wide"><h4>Changements récents <span class="muted small">hotfixes officiels</span></h4>
     ${r.patches.map((p) => `<div class="small rs-patch"><span class="muted">${esc(p.date)} · ${esc(p.why)}</span><div>${esc(p.line.replace(/\*\*/g, ""))}</div></div>`).join("")}</div>`);
-  if (r.here.length) cards.push(`<div class="rs-card wide"><h4>Pendant que tu es là <span class="muted small">${esc(r.zone || "")}</span></h4>
+  if (r.here.length) cards.push(`<div class="rs-card wide"><h4>Dans la zone <span class="muted small">${esc(r.zone || "")}</span></h4>
     ${r.here.map((h) => `<div class="rs-here"><div>${qlink(h.id, h.name)} <span class="muted small">niv. ${h.level}${h.from ? ` · ${esc(h.from.name)}` : ""}</span>${gps(h.from)}</div>
       <div class="small">${h.rewards.length ? `Récompense : ${h.rewards.map(ilink).join(", ")}` : ""}${h.chainBest ? `${h.rewards.length ? " · " : ""}au bout de ${h.chainLen} quête${h.chainLen > 1 ? "s" : ""} : ${h.chainBest.items.map(ilink).join(", ")}` : ""}</div></div>`).join("")}</div>`);
-  box.innerHTML = `<div class="rs-title">Reprendre ta partie</div><div class="rs-grid">${cards.join("")}</div>`;
+  box.innerHTML = `<div class="rs-title">Reprendre la partie</div><div class="rs-grid">${cards.join("")}</div>`;
   hydrateIcons(box);
   $("#rs-sell")?.addEventListener("click", () => { show("inventory"); });
 }
@@ -4722,18 +4733,18 @@ async function openDungeonMode(nameEn, auto = false) {
   const ilink = (x) => `<span class="dm-item ${x.bis ? "bis" : ""} ${x.quest ? "quest" : ""}" data-tt="item:${x.id}" title=""><img src="${icon()}" data-icon="item:${x.id}">${x.bis || x.quest ? `<span class="q${x.quality ?? 1}">${esc(x.name)}</span>${x.bis ? ` <span class="tag c-yellow">BiS ${esc(x.bis.slot)}${x.bis.rank > 1 ? ` (n° ${x.bis.rank})` : ""}</span>` : ""}${x.quest ? ` <span class="tag c-green">quête</span>` : ""}` : ""}</span>`;
   const bosses = DMODE.all ? d.bosses : d.bosses.filter((b) => b.interest);
   body.innerHTML = `<div class="price-head"><img class="dm-ico" src="wowicon://large/inv_misc_key_03"><div><div class="nm">${esc(d.instance)}</div>
-      <div class="muted small">${auto ? "Tu viens d'entrer · " : ""}${d.bosses.length} boss · ${d.quests.length} quête${d.quests.length > 1 ? "s" : ""} à faire</div></div></div>
-    ${!auto && d.prep ? `<div class="rs-card dm-prep"><h4>Prêt à partir ?</h4>
+      <div class="muted small">${auto ? "Entrée détectée · " : ""}${d.bosses.length} boss · ${d.quests.length} quête${d.quests.length > 1 ? "s" : ""} à faire</div></div></div>
+    ${!auto && d.prep ? `<div class="rs-card dm-prep"><h4>Préparation</h4>
       ${d.prep.checks.map((c) => `<div class="small ${c.ok ? "" : "warn"}">${c.ok ? "✓" : "⚠"} ${esc(c.text)}</div>`).join("")}
       ${d.prep.blockers.map((b) => `<div class="small warn">⚠ ${esc(b.nom)} : ${esc(b.statut)}${b.prochaine ? ` → ${esc(b.prochaine)}` : ""}</div>`).join("")}
       ${d.prep.take.length ? `<div class="small" style="margin-top:6px"><b>À prendre avant d'entrer</b></div>${d.prep.take.map((q) => `<div class="small">! <span class="wowlink" data-tt="quest:${q.id}" data-kind="quest" data-id="${q.id}">${esc(q.name)}</span> <span class="muted">· ${esc(q.where.name || "")}${q.where.zone ? `, ${esc(q.where.zone)}` : ""}</span>${q.where.uimap ? ` <button class="btn small ghost" data-gps-x="${q.where.x}" data-gps-y="${q.where.y}" data-gps-m="${q.where.uimap}" data-gps-n="${esc(q.where.name || "")}" data-gps-npc="${q.where.type === "npc" ? q.where.id : 0}">GPS</button>` : ""}</div>`).join("")}` : `<div class="small muted" style="margin-top:6px">Aucune quête à prendre dehors avant d'entrer.</div>`}
     </div>` : ""}
     ${d.access.length ? `<h4 class="acc-h">Accès</h4>${d.access.map((a) => `<div class="small">${ACC_ICON[a.statut] || "•"} <b>${esc(a.nom)}</b> <span class="pill">${esc(a.statut)}${a.statut === "en cours" ? ` ${a.fait}/${a.total}` : ""}</span>${a.prochaine ? ` <span class="muted">→ ${esc(a.prochaine.texte)}</span>` : ""}${a.alerte ? ` <span class="warn">⚠ ${esc(a.alerte)}</span>` : ""}</div>`).join("")}` : ""}
-    ${d.bisHere.length ? `<h4 class="acc-h">Ta BiS tombe ici</h4>${d.bisHere.map((x) => `<div class="small">${ilink(x)} <span class="muted">· ${esc(x.boss)}</span></div>`).join("")}` : ""}
-    ${d.quests.length ? `<h4 class="acc-h">Tes quêtes ici</h4>${d.quests.slice(0, 14).map((q) => `<div class="small">${STEP_ICON[q.status] || "•"} <span class="wowlink" data-tt="quest:${q.id}" data-kind="quest" data-id="${q.id}">${esc(q.name)}</span> <span class="muted">${esc(q.status)}${q.next ? ` · ${esc(q.next)}` : ""}</span></div>`).join("")}` : ""}
+    ${d.bisHere.length ? `<h4 class="acc-h">BiS disponible ici</h4>${d.bisHere.map((x) => `<div class="small">${ilink(x)} <span class="muted">· ${esc(x.boss)}</span></div>`).join("")}` : ""}
+    ${d.quests.length ? `<h4 class="acc-h">Quêtes du donjon</h4>${d.quests.slice(0, 14).map((q) => `<div class="small">${STEP_ICON[q.status] || "•"} <span class="wowlink" data-tt="quest:${q.id}" data-kind="quest" data-id="${q.id}">${esc(q.name)}</span> <span class="muted">${esc(q.status)}${q.next ? ` · ${esc(q.next)}` : ""}</span></div>`).join("")}` : ""}
     <h4 class="acc-h">Boss <span class="muted small"><label><input type="checkbox" id="dm-all" ${DMODE.all ? "checked" : ""}> tous (${d.bosses.length})</label></span></h4>
     ${bosses.length ? bosses.map((b) => `<div class="dm-boss ${b.interest ? "hot" : ""}"><div class="dm-bn">${b.npc ? `<span class="wowlink" data-tt="npc:${b.npc}" data-kind="npc" data-id="${b.npc}">${esc(b.nameFr || b.name)}</span>` : esc(b.nameFr || b.name)}${b.wing ? ` <span class="muted small">${esc(b.wing)}</span>` : ""}</div>
-      <div class="dm-loot">${b.loot.map(ilink).join("")}</div></div>`).join("") : `<div class="muted small">Aucun boss avec un objet pour toi. Coche « tous » pour la liste complète.</div>`}`;
+      <div class="dm-loot">${b.loot.map(ilink).join("")}</div></div>`).join("") : `<div class="muted small">Aucun boss avec un objet utile. Liste complète : « tous ».</div>`}`;
   $("#dm-all").addEventListener("change", (e) => { DMODE.all = e.target.checked; openDungeonMode(nameEn, auto); });
   hydrateIcons(body);
 }
@@ -4759,7 +4770,7 @@ async function renderGoal() {
   if (!box || !state.key) return;
   const g = await call("goalStatus", { key: state.key }).catch(() => null);
   if (!g) {
-    box.innerHTML = `<div class="goal-empty"><span class="muted small">Pas d'objectif pour ce perso.</span> <button class="btn small ghost" id="goal-pick">Choisir</button></div>`;
+    box.innerHTML = `<div class="goal-empty"><span class="muted small">Aucun objectif.</span> <button class="btn small ghost" id="goal-pick">Choisir</button></div>`;
     $("#goal-pick").addEventListener("click", goalPicker);
     return;
   }
@@ -4778,7 +4789,7 @@ async function setGoal(kind, target, label) {
 function goalPicker() {
   const box = $("#goal-box");
   box.innerHTML = `<div class="goal-pick">
-    <div class="small muted">Un objet ou une clé : clic droit sur l'objet, ou onglet Accès. Ou ici :</div>
+    <div class="small muted">Nouvel objectif ${qtip("Objet : clic droit sur l'objet. Clé : onglet Accès.")}</div>
     <div class="goal-row"><span>Niveau</span><input class="input small" id="gp-lvl" type="number" min="2" max="60" value="${Math.min(60, (state.raw?.level || 1) + 1)}"><button class="btn small" data-gp="niveau">OK</button></div>
     <div class="goal-row"><span>Or (po)</span><input class="input small" id="gp-or" type="number" min="1" value="100"><button class="btn small" data-gp="or">OK</button></div>
     <div class="goal-row"><span>Métier</span><select class="input small" id="gp-prof">${Object.keys(state.raw?.professions || {}).filter((n) => (state.raw?.skills || []).some((s) => s.name === n)).map((n) => `<option>${esc(n)}</option>`).join("")}</select><input class="input small" id="gp-rank" type="number" min="1" max="300" value="300"><button class="btn small" data-gp="metier">OK</button></div>
@@ -4787,7 +4798,7 @@ function goalPicker() {
   $$("[data-gp]", box).forEach((b) => b.addEventListener("click", () => {
     const k = b.dataset.gp;
     if (k === "niveau") setGoal("niveau", $("#gp-lvl").value, `niveau ${$("#gp-lvl").value}`);
-    if (k === "or") { const po = Number($("#gp-or").value); if (!(po > 0)) return toast("Indique un montant d'or."); setGoal("or", Math.round(po * 10000), `${po} po`); }
+    if (k === "or") { const po = Number($("#gp-or").value); if (!(po > 0)) return toast("Montant d'or requis."); setGoal("or", Math.round(po * 10000), `${po} po`); }
     if (k === "metier") setGoal("metier", `${$("#gp-prof").value}:${$("#gp-rank").value}`, `${$("#gp-prof").value} ${$("#gp-rank").value}`);
   }));
 }
@@ -4817,7 +4828,7 @@ async function openBackups() {
     $$("[data-bk]", body).forEach((btn) => btn.addEventListener("click", () => {
       const el = document.createElement("div");
       el.className = "frame toast confirm";
-      el.innerHTML = `Remettre <b>${esc(btn.dataset.bkn)}</b> en version <b>${esc(btn.dataset.bkv || "?")}</b> ?<div class="muted small">La version installée est d'abord sauvegardée : tu pourras y revenir.</div><div class="confirm-btns"><button class="btn small" data-ok>Restaurer</button><button class="btn small ghost" data-no>Annuler</button></div>`;
+      el.innerHTML = `Remettre <b>${esc(btn.dataset.bkn)}</b> en version <b>${esc(btn.dataset.bkv || "?")}</b> ?<div class="muted small">Version installée sauvegardée avant restauration.</div><div class="confirm-btns"><button class="btn small" data-ok>Restaurer</button><button class="btn small ghost" data-no>Annuler</button></div>`;
       $("#toasts").appendChild(el);
       el.querySelector("[data-no]").addEventListener("click", () => el.remove());
       el.querySelector("[data-ok]").addEventListener("click", async (ev) => {
@@ -4829,7 +4840,7 @@ async function openBackups() {
       });
     }));
   };
-  body.innerHTML = `<h3>Revenir en arrière</h3><div class="muted small" style="margin-bottom:8px">Anciennes versions sauvegardées avant chaque mise à jour (${all.length} dossiers, dans tes Documents). Seules celles différentes de la version installée sont listées.</div>
+  body.innerHTML = `<h3>Revenir en arrière ${qtip("Versions sauvegardées avant chaque mise à jour. Seules celles différentes de la version installée sont listées.")}</h3><div class="muted small" style="margin-bottom:8px">${all.length} dossiers sauvegardés</div>
     <input class="input" id="bk-q" placeholder="Chercher un addon…" style="width:100%;margin-bottom:8px"><div id="bk-list"></div>`;
   $("#bk-q").addEventListener("input", (e) => draw(e.target.value));
   draw();
@@ -4867,7 +4878,7 @@ async function bugReport(text) {
   const where = [`Onglet : ${VIEW_FR[state.view] || state.view}${document.body.classList.contains("map-full") ? " (plein écran)" : ""}`,
     GUIDE.on && d && !d.none ? `Guide : ${d.guide || "?"} (${d.guideId || "?"}), étape ${d.step ?? "?"}${d.lines?.length ? ` : « ${d.lines.map((l) => l.text).join(" | ").slice(0, 200)} »` : ""}` : null].filter(Boolean);
   const tech = [`BigiTools ${info.version || "?"}${info.installed ? " (installé)" : ""} · ${info.platform === "win32" ? "Windows" : info.platform === "darwin" ? "Mac" : info.platform} ${info.os || ""} ${info.arch || ""}`,
-    r ? `Perso : ${r.race || "?"} ${r.class || r.classFile || "?"} niv. ${r.level ?? "?"} (${r.faction || "?"})` : null,
+    r ? `Personnage : ${r.race || "?"} ${r.class || r.classFile || "?"} niv. ${r.level ?? "?"} (${r.faction || "?"})` : null,
     state.status?.dataAge ? `Données du jeu : ${state.status.dataAge}` : null].filter(Boolean);
   const errs = BUG_ERRS.slice(-12);
   const body = [`### Ce qui s'est passé`, text || "(à compléter)", "", `### Où`, ...where.map((x) => `- ${x}`),
@@ -4892,18 +4903,18 @@ $("#bug-dlg").addEventListener("click", (e) => { if (e.target.id === "bug-dlg") 
 $("#bug-txt").addEventListener("change", async () => { $("#bug-prev").textContent = await bugReport($("#bug-txt").value.trim()); });
 $("#bug-send").addEventListener("click", async () => {
   const text = $("#bug-txt").value.trim();
-  if (text.length < 5) { $("#bug-txt").focus(); return toast("Dis en quelques mots ce qui ne va pas."); }
+  if (text.length < 5) { $("#bug-txt").focus(); return toast("Description du problème requise."); }
   const btn = $("#bug-send"); btn.disabled = true; btn.textContent = "Envoi…";
   const r = await G.bug.send({ title: bugClean(`[Bug] ${text.replace(/\s+/g, " ").slice(0, 70)}`), body: await bugReport(text), withShot: !!bugShot?.ok }).catch((e) => ({ ok: false, error: e?.message || String(e) }));
   btn.disabled = false; btn.textContent = "Envoyer";
-  if (!r.ok) return toast(`Envoi impossible (${esc(r.error)}). Utilise « Copier le rapport ».`); // le texte reste dans la fenêtre
+  if (!r.ok) return toast(`Envoi impossible (${esc(r.error)}). Utiliser « Copier le rapport ».`); // le texte reste dans la fenêtre
   $("#bug-dlg").hidden = true; $("#bug-txt").value = "";
-  toast(r.queued ? "Pas de connexion au service : rapport gardé, il partira tout seul plus tard." : "Rapport envoyé. Merci !");
+  toast(r.queued ? "Service injoignable : rapport conservé, envoi automatique ultérieur." : "Rapport envoyé.");
 });
 $("#bug-copy").addEventListener("click", async () => {
   const text = $("#bug-txt").value.trim();
   await G.bug.copy(`${await bugReport(text)}`);
-  toast("Rapport copié. La capture est enregistrée à part : clique ici pour ouvrir son dossier.", () => G.bug.showShot());
+  toast("Rapport copié. Capture enregistrée à part : clic pour ouvrir son dossier.", () => G.bug.showShot());
 });
 // icône : celle de l'aide de Blizzard, extraite de ton jeu ; en attendant, un insecte dessiné
 {
@@ -4925,29 +4936,29 @@ async function profPlanOpen(guideId, startTarget) {
   const dlg = $("#pp-dlg"), box = $("#pp-box");
   let p = p0;
   const caps = [75, 150, 225, 300].filter((c) => c > p.cur);
-  const cost = (c) => (c == null ? `<span class="muted">prix relevé à ta visite chez le maître</span>` : esc(fmtMoney(c)));
+  const cost = (c) => (c == null ? `<span class="muted">prix relevé à la visite chez le maître</span>` : esc(fmtMoney(c)));
   const stopName = { ah: "Hôtel des ventes", vendor: "Marchand", trainer: "Maître" };
   const render = () => {
     const short = p.money < p.totals.all;
-    box.innerHTML = `<div class="bug-head"><img src="wowicon://large/${GD_PROF_IC[Object.keys(GD_PROF_IC).find((k) => guideId.includes(k))] || "trade_blacksmithing"}" class="bug-ic" alt=""><b>${esc(p.skill)} : ton plan</b><span class="grow"></span><button class="btn small ghost" id="pp-x">✕</button></div>
-      <div class="pp-goal">Tu es à <b>${p.cur}</b>. Monter jusqu'à :
+    box.innerHTML = `<div class="bug-head"><img src="wowicon://large/${GD_PROF_IC[Object.keys(GD_PROF_IC).find((k) => guideId.includes(k))] || "trade_blacksmithing"}" class="bug-ic" alt=""><b>${esc(p.skill)} : plan</b><span class="grow"></span><button class="btn small ghost" id="pp-x">✕</button></div>
+      <div class="pp-goal">Rang actuel : <b>${p.cur}</b>. Objectif :
         ${caps.map((c) => `<button class="btn small ${p.target === c ? "on" : "ghost"}" data-pt="${c}">${c}</button>`).join("")}
         <input class="input" type="number" id="pp-t" min="${p.cur + 1}" max="300" value="${p.target}"></div>
-      <div class="pp-total"><div><span class="muted small">Coût estimé</span><b>${esc(p.text.all)}</b></div>
+      <div class="pp-total"><div><span class="muted small">Coût estimé ${qtip("Prix HV : derniers relevés TSM. Crafts ratés ou chanceux : quantités légèrement différentes.")}</span><b>${esc(p.text.all)}</b></div>
         <div class="pp-split small"><span>HV ${esc(p.text.ah)}</span><span>marchands ${esc(p.text.vendor)}</span><span>formations ${p.train.length ? (p.train.some((t) => t.cost == null) ? "?" : esc(p.text.train)) : "aucune"}</span><span>recettes ${p.recipes.length ? (p.recipes.some((r) => r.cost == null) ? "?" : esc(p.text.recipes)) : "aucune"}</span></div>
-        <div class="small ${short ? "pp-warn" : "muted"}">Ton argent : ${esc(fmtMoney(p.money || 0))}${short ? ` · il te manque ≈ ${esc(fmtMoney(p.totals.all - (p.money || 0)))}` : ""}</div></div>
-      <div class="pp-sec">1. Achats (la première étape du guide : tout, d'un coup)</div>
+        <div class="small ${short ? "pp-warn" : "muted"}">Or disponible : ${esc(fmtMoney(p.money || 0))}${short ? ` · manque ≈ ${esc(fmtMoney(p.totals.all - (p.money || 0)))}` : ""}</div></div>
+      <div class="pp-sec">1. Achats ${qtip("Première étape du guide : tous les achats en une fois.")}</div>
       ${p.stops.filter((st) => st.kind !== "trainer").map((st, k) => `<div class="pp-stop"><div class="pp-stop-h">${k + 1}. ${esc(stopName[st.kind] || "")} · ${esc(st.name || "")} <span class="muted">(${esc(st.where || "?")})${st.secs != null ? ` · ${st.secs < 90 ? `${st.secs} s` : `${Math.round(st.secs / 60)} min`} de trajet` : ""}</span></div>
-        ${p.buy.filter((l) => (l.npcName || "") === (st.name || "") && (st.kind === "ah" ? l.src === "ah" : l.src === "vendor")).map((l) => `<div class="pp-row"><span>${l.n} × ${esc(l.name)}</span><span class="muted">${esc(fmtMoney(l.total || 0))}</span></div>`).join("")}</div>`).join("") || `<div class="muted small">Rien à acheter : tu as déjà tout.</div>`}
+        ${p.buy.filter((l) => (l.npcName || "") === (st.name || "") && (st.kind === "ah" ? l.src === "ah" : l.src === "vendor")).map((l) => `<div class="pp-row"><span>${l.n} × ${esc(l.name)}</span><span class="muted">${esc(fmtMoney(l.total || 0))}</span></div>`).join("")}</div>`).join("") || `<div class="muted small">Aucun achat nécessaire.</div>`}
       ${p.unknown.length ? `<div class="pp-warn small">Sans prix à l'HV (à farmer ou à guetter) : ${esc(p.unknown.join(", "))}</div>` : ""}
-      ${p.farm.length ? `<div class="pp-sec">À récolter toi-même (ton métier de récolte)</div><div class="small muted">${esc(p.farm.map((f) => `${f.n} × ${f.name}`).join(" · "))}</div>` : ""}
-      <div class="pp-sec">2. Ensuite, les crafts (le guide s'arrête à ${p.target})</div>
-      ${p.train.length ? p.train.map((t) => `<div class="pp-row"><span>Formation ${esc(t.name)}${t.tooLow ? ` <span class="pp-warn">· niveau ${t.level} requis (tu es ${p.level})</span>` : ` <span class="muted">· niveau ${t.level}</span>`}</span><span>${cost(t.cost)}</span></div>`).join("") : ""}
+      ${p.farm.length ? `<div class="pp-sec">À récolter (métier de récolte)</div><div class="small muted">${esc(p.farm.map((f) => `${f.n} × ${f.name}`).join(" · "))}</div>` : ""}
+      <div class="pp-sec">2. Fabrication jusqu'à ${p.target}</div>
+      ${p.train.length ? p.train.map((t) => `<div class="pp-row"><span>Formation ${esc(t.name)}${t.tooLow ? ` <span class="pp-warn">· niveau ${t.level} requis (actuel : ${p.level})</span>` : ` <span class="muted">· niveau ${t.level}</span>`}</span><span>${cost(t.cost)}</span></div>`).join("") : ""}
       <div class="pp-row"><span>${p.recipes.length} recette${p.recipes.length > 1 ? "s" : ""} à apprendre au fil du guide</span><span>${p.recipes.some((r) => r.cost == null) ? cost(null) : esc(p.text.recipes)}</span></div>
       ${(() => { const other = [...new Map(p.recipes.filter((r) => r.otherTrainer && r.trainer).map((r) => [r.trainer, r])).values()];
-        return other.length ? `<div class="small pp-note">Changement de maître en route : ${other.map((r) => `${esc(r.trainer)} (${esc(r.where || "?")})`).join(", ")}. Le guide t'y emmène au bon moment, par le chemin le plus court.</div>` : ""; })()}
-      <div class="bug-btns"><span class="muted small">Prix de l'HV : derniers relevés TSM. Estimation : les crafts ratés ou les coups de chance changent un peu les quantités.</span><span class="grow"></span>
-        <button class="btn small ghost" id="pp-cancel">Annuler</button><button class="btn" id="pp-go">C'est parti</button></div>`;
+        return other.length ? `<div class="small pp-note">Changement de maître en route : ${other.map((r) => `${esc(r.trainer)} (${esc(r.where || "?")})`).join(", ")} ${qtip("Le guide y mène au bon moment, par le chemin le plus court.")}</div>` : ""; })()}
+      <div class="bug-btns"><span class="grow"></span>
+        <button class="btn small ghost" id="pp-cancel">Annuler</button><button class="btn" id="pp-go">Lancer le guide</button></div>`;
     $("#pp-x").onclick = $("#pp-cancel").onclick = () => { dlg.hidden = true; done(false); };
     $$("[data-pt]", box).forEach((b) => (b.onclick = () => retarget(Number(b.dataset.pt))));
     $("#pp-t").onchange = (e) => retarget(Number(e.target.value));
@@ -4980,14 +4991,14 @@ function verRows() {
   // 1. l'appli
   const appTxt = !a || a.state === "uptodate" ? "à jour" : a.state === "dev" ? "version de développement (pas de mise à jour automatique)"
     : a.state === "available" ? `version ${a.version} disponible` : a.state === "downloading" ? `version ${a.version} en téléchargement${a.percent != null ? ` (${a.percent} %)` : ""}`
-    : a.state === "ready" ? `version ${a.version} prête : redémarre pour l'installer` : a.state === "error" ? `vérification impossible (${a.error || "réseau"})` : "à jour";
-  rows.push({ key: "app", ok: !a || ["uptodate", "dev", "error"].includes(a.state), busy: a?.state === "downloading", title: `Appli BigiTools ${av?.version || ""}`, text: appTxt,
+    : a.state === "ready" ? `version ${a.version} prête : redémarrer pour l'installer` : a.state === "error" ? `vérification impossible (${a.error || "réseau"})` : "à jour";
+  rows.push({ key: "app", ok: !a || ["uptodate", "dev", "error"].includes(a.state), busy: a?.state === "downloading", title: `Application BigiTools ${av?.version || ""}`, text: appTxt,
     action: a?.state === "available" ? ["Télécharger", () => G.openExternal(a.url)] : a?.state === "ready" ? ["Installer et redémarrer", () => G.appUpdate.install()] : null });
   // 2. l'addon en jeu
   if (su?.wowOk) {
     const ad = su.addon || {};
-    rows.push({ key: "addon", ok: !!ad.ok, title: `Addon en jeu ${ad.have || "absent"}`, text: ad.ok ? "à jour" : `version ${ad.want} livrée avec l'appli : installe-la, puis /reload en jeu`,
-      action: ad.ok ? null : ["Installer l'addon", async () => { const r = await G.setup.installAddon(); toast(r?.ok ? `<b>Addon ${esc(r.version)} installé</b><div class="muted small">Jeu ouvert ? Ferme-le et relance-le une fois : /reload ne voit pas les nouveaux fichiers.</div>` : `<b>Échec</b> : ${esc(r?.error || "?")}`); verRefresh(true); }] });
+    rows.push({ key: "addon", ok: !!ad.ok, title: `Addon en jeu ${ad.have || "absent"}`, text: ad.ok ? "à jour" : `version ${ad.want} livrée avec l'application : installer, puis relancer le jeu`,
+      action: ad.ok ? null : ["Installer l'addon", async () => { const r = await G.setup.installAddon(); toast(r?.ok ? `<b>Addon ${esc(r.version)} installé</b><div class="muted small">Relancer le jeu s'il est ouvert : /reload ne suffit pas.</div>` : `<b>Échec</b> : ${esc(r?.error || "?")}`); verRefresh(true); }] });
   }
   // 3. la base du jeu
   if (j.state === "download" || j.state === "build") rows.push({ key: "db", busy: true, title: "Base du jeu : mise à jour en cours", pct: j.state === "download" && j.n ? Math.round((j.i / j.n) * 80) : 90,
@@ -5002,10 +5013,10 @@ function verRows() {
   }
   // 4. le direct (bande de pixels lue sur l'écran du jeu)
   const liveOk = LIVE.state && Date.now() - LIVE.at < 15000;
-  rows.push({ key: "live", ok: !!liveOk, title: "Direct (position, quêtes, sacs)", text: liveOk ? "actif : le guide suit ce qui se passe en jeu" : "inactif : jeu fermé, ou bande de l'addon masquée (/bt)" });
+  rows.push({ key: "live", ok: !!liveOk, title: "Direct (position, quêtes, sacs)", text: liveOk ? "actif" : "inactif : jeu fermé, ou bande de l'addon masquée (/bt)" });
   // 5. les données du dernier /reload
   const sv = (s.files || []).find((f) => f.file === "BigiTools.lua");
-  rows.push({ key: "sv", ok: true, title: "Relevé complet du perso", text: sv ? `dernier /reload ${verAgo(sv.modified)}` : "aucun : fais /reload en jeu" });
+  rows.push({ key: "sv", ok: true, title: "Relevé complet du personnage", text: sv ? `dernier /reload ${verAgo(sv.modified)}` : "aucun : faire /reload en jeu" });
   return rows;
 }
 function verPaint() {
