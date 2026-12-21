@@ -152,7 +152,7 @@ export function itemPrice(id, { market } = {}) {
   // liquidité : ventes par jour sur la région (TSM), et taux de vente (part des enchères qui se vendent)
   out.liquidity = out.region?.soldPerDay == null ? "inconnue" : out.region.soldPerDay >= 50 ? "forte" : out.region.soldPerDay >= 5 ? "moyenne" : out.region.soldPerDay >= 0.5 ? "faible" : "très faible";
   // meilleure façon de s'en défaire : PNJ si l'HV ne rapporte pas nettement plus (commission de 5 %, risque d'invendu)
-  // ce que tu touches vraiment : tu te mets sous la moins chère en vente (TSM) si elle existe, commission de 5 % déduite
+  // ce que le joueur touche vraiment : le joueur se met sous la moins chère en vente (TSM) si elle existe, commission de 5 % déduite
   out.listAt = !alone && out.tsm?.min && out.tsm.auctions > 0 ? out.tsm.min : out.ah?.value || null;
   const net = out.listAt ? Math.round(out.listAt * 0.95) : 0;
   // sans prix HV : PNJ pour les objets blancs ou gris ; à partir des verts, valeur inconnue (on ne conseille pas de brader)

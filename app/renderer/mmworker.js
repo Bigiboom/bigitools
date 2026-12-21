@@ -1,4 +1,4 @@
-// Recherche de ta position dans la minicarte du donjon, en arrière-plan (la recherche complète prend quelques secondes)
+// Recherche de la position du joueur dans la minicarte du donjon, en arrière-plan (la recherche complète prend quelques secondes)
 import { makeTracker } from "./mmtrack.js";
 let tr = null;
 onmessage = (e) => {

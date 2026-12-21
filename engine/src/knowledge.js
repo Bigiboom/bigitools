@@ -552,7 +552,7 @@ export function screenFacts(f, charKey) {
     lines.push("Aucune quête suivie.");
   }
   for (const t of targets) lines.push(`→ ${t.label} : ${whereText(t.w)}`);
-  // Maître de vol le plus proche, de ta faction
+  // Maître de vol le plus proche, de la faction du joueur
   const faction = charKey ? (jparse(dbs().P.prepare("SELECT data FROM character WHERE key = ?").get(charKey)?.data)?.faction || "") : "";
   const side = /horde/i.test(faction) ? "H" : /alliance/i.test(faction) ? "A" : null;
   if (zone.areaId && pos) {

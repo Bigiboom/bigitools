@@ -2,7 +2,7 @@
 //  - où : zone, dernière session (durée, monstres tués, butin, morts) ;
 //  - quêtes à rendre (avec le PNJ et le lieu) et presque finies ;
 //  - ce qui demande une action : alertes du tableau de bord (recharges, courrier, place, usure), repos, vente des sacs ;
-//  - « pendant que tu es là » : 3 quêtes à prendre dans sa zone, prérequis remplis, à son niveau, avec leur récompense
+//  - « pendant que le joueur est là » : 3 quêtes à prendre dans sa zone, prérequis remplis, à son niveau, avec leur récompense
 //    (ou celle de la fin de leur chaîne) : la récompense est toujours montrée.
 import { dbs, resolveChar } from "./knowledge.js";
 import { charState, questInfo, raceOK, classOK, placeOf, by } from "./dungeons.js";
@@ -52,7 +52,7 @@ export function resumeFor(charKey) {
   let last = null;
   try { const s = sessions(key, { limit: 1 })[0]; if (s) last = { start: s.start, minutes: s.minutes, zone: s.zone, kills: s.killsTotal, loot: s.lootValue, deaths: s.deaths.length, dps: s.combat.dps }; } catch { /* pas de journal */ }
 
-  // pendant que tu es là : quêtes à prendre dans la zone actuelle
+  // pendant que le joueur est là : quêtes à prendre dans la zone actuelle
   const areas = d.position?.mapID ? G.prepare("SELECT area_id FROM uimap_area WHERE uimap_id = ?").all(d.position.mapID).map((r) => r.area_id) : [];
   const here = pickableQuests(key, areas, 3);
 

@@ -2,7 +2,7 @@
 -- Lit les canaux (Recherche de groupe, Monde, Commerce, Général, cris) et prévient quand quelqu'un cherche du monde
 -- pour un donjon ou un raid dont CE perso a besoin : quêtes à faire, clé à finir, objet BiS (liste écrite par l'app
 -- dans Needs.lua après chaque /reload). Une alerte, un bouton « Chuchoter » qui ouvre la fenêtre de chuchotement :
--- c'est toi qui écris et envoies, l'addon n'envoie jamais rien.
+-- l'addon n'envoie jamais rien.
 -- /bigitools radar off | on
 
 local ADDON = ...
@@ -83,8 +83,8 @@ local function show(author, need, msg)
     title:SetText(("|cff9f7fffBigiTools|r  Groupe pour |cffffd100%s|r"):format(need.name))
     body:SetText(("|cffffffff%s|r : « %s »\n|cff9a8d6dIntérêt : %s|r"):format(author, plain(msg, 90), need.why or ""))
     tell:SetScript("OnClick", function()
-        if ChatFrame_SendTell then ChatFrame_SendTell(author) end -- ouvre le chuchotement ; c'est toi qui écris et envoies
-        alert:Hide()
+        local open = (ChatFrameUtil and ChatFrameUtil.SendTell) or ChatFrame_SendTell -- ouvre la saisie, n'envoie rien
+        if open and pcall(open, author) then alert:Hide() end
     end)
     hideAt = GetTime() + 25
     alert:Show()
@@ -97,7 +97,7 @@ local function onChat(msg, author)
     if BigiToolsDB and BigiToolsDB.noRadar then return end
     if IsInInstance and IsInInstance() then return end
     local plain = Ambiguate and Ambiguate(author, "none") or author
-    if plain == UnitName("player") then return end
+    if plain == UnitName("player") or author == me then return end
     local text = msg:lower()
     if not looksLikeLF(text) then return end
     for _, need in ipairs(needs) do
@@ -105,7 +105,9 @@ local function onChat(msg, author)
             if hasWord(text, tag) then
                 local k = plain .. "|" .. need.key
                 if not seen[k] or GetTime() - seen[k] > 300 then
-                    seen[k] = GetTime()
+                    local now = GetTime()
+                    for old, t in pairs(seen) do if now - t > 300 then seen[old] = nil end end
+                    seen[k] = now
                     show(plain, need, msg)
                 end
                 return

@@ -1,5 +1,5 @@
 // Rythme estimé de chaque guide : XP des quêtes rendues, temps (marche entre les étapes, monstres à tuer, étapes) -> XP/heure.
-// Sert à proposer « le plus rapide » quand plusieurs guides couvrent ta tranche de niveau. Sortie : engine/data/guides/stats.json
+// Sert à proposer « le plus rapide » quand plusieurs guides couvrent la tranche de niveau. Sortie : engine/data/guides/stats.json
 // Estimation volontairement simple (course 7 m/s, monture 60 % dès 40, ~12 s par monstre, 8 s par étape, 4 min par changement de continent).
 import fs from "node:fs";
 import path from "node:path";

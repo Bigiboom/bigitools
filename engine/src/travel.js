@@ -91,7 +91,7 @@ export function route(charKey, from, to) {
     if (a == null || b == null) continue;
     link(a, b, (dist(nodes[a], nodes[b]) * 1.15) / FLY + 8, "vol");
   }
-  // bateaux, zeppelins, dirigeables, tram (ceux de ta faction) ; portails (à sens unique : objet, race ou PNJ si demandé)
+  // bateaux, zeppelins, dirigeables, tram (ceux de la faction du joueur) ; portails (à sens unique : objet, race ou PNJ si demandé)
   const areaName = (id) => (id ? G.prepare("SELECT name FROM area WHERE id = ?").get(id)?.name : null);
   const endName = (e) => areaName(e.area) || toZone(e.cont, e.wx, e.wy, e.uimap)?.zone || e.name;
   for (const t of TRANSPORTS.transports) {

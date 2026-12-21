@@ -90,7 +90,7 @@ export function keepReasons(d) {
 const isConsumable = (it) => it?.class === 0 && [1, 2, 3, 4, 5, 7].includes(it.subclass);
 function staticReason(it, level) {
   if (!it) return null;
-  // consommables (potions, élixirs, flacons, nourriture, bandages…) : à garder s'ils sont de ton niveau
+  // consommables (potions, élixirs, flacons, nourriture, bandages…) : à garder s'ils sont du niveau du joueur
   if (isConsumable(it) && (it.req_level || 0) >= level - 15) return "consommable adapté au niveau";
   if (it.id === 6948) return "pierre de foyer";
   if (it.class === 13) return "clé";

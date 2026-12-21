@@ -1,5 +1,5 @@
 -- BigiTools : questions et GPS.
---   /bt <ta question>                                 question au Conseiller, sans screen (envoyée par la bande en direct)
+--   /bt <question>                                 question au Conseiller, sans screen (envoyée par la bande en direct)
 -- Après une question (/bt ou dans l'app), l'app met une commande dans le presse-papiers ;
 -- en jeu : Entrée, Ctrl+V, Entrée.
 --   /bt va <uiMapID> <x> <y> <npcID> <a|h|o> <nom>   flèche TomTom (sinon repère natif) + bouton « Cibler » si PNJ ou monstre
@@ -11,12 +11,16 @@
 -- sans action du joueur, d'où le bouton (bouton sécurisé, macro posée hors combat). Il s'illumine quand le PNJ apparaît.
 
 local issecret = (type(issecretvalue) == "function") and issecretvalue or function() return false end
+-- nombre de valeurs compté avant lecture : une valeur vide au milieu ne coupe pas la suite
+local function Clean(ok, ...)
+    if not ok then return end
+    local n, t = select("#", ...), { ... }
+    for i = 1, n do if issecret(t[i]) then t[i] = nil end end
+    return unpack(t, 1, n)
+end
 local function R(fn, ...)
     if type(fn) ~= "function" then return end
-    local res = { pcall(fn, ...) }
-    if not res[1] then return end
-    for i = 2, #res do if issecret(res[i]) then res[i] = nil end end
-    return unpack(res, 2, table.maxn(res))
+    return Clean(pcall(fn, ...))
 end
 local function say(msg) print("|cff9f7fffBigiTools|r " .. msg) end
 
@@ -34,13 +38,17 @@ btn:SetMovable(true)
 btn:SetClampedToScreen(true)
 btn:RegisterForClicks("AnyUp", "AnyDown")
 btn:RegisterForDrag("RightButton")
-btn:SetScript("OnDragStart", function(self) if not InCombatLockdown() then self:StartMoving() end end)
-btn:SetScript("OnDragStop", function(self)
+local moving = false
+btn:SetScript("OnDragStart", function(self) if not InCombatLockdown() then moving = true self:StartMoving() end end)
+local function StopDrag(self) -- bouton sécurisé : lâché de force à l'entrée en combat, le jeu interdit de le faire ensuite
+    if not moving or InCombatLockdown() then return end
+    moving = false
     self:StopMovingOrSizing()
     local p, _, rp, x, y = self:GetPoint()
     BigiToolsDB = BigiToolsDB or {}
     BigiToolsDB.markPos = { p, rp, x, y }
-end)
+end
+btn:SetScript("OnDragStop", StopDrag)
 if btn.SetBackdrop then
     btn:SetBackdrop({ bgFile = "Interface\\Tooltips\\UI-Tooltip-Background", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 12,
         insets = { left = 3, right = 3, top = 3, bottom = 3 } })
@@ -91,12 +99,13 @@ local function hideButton()
     if InCombatLockdown() then pending = "" else btn:Hide() end
 end
 
-local function clearWaypoint()
+local function clearWaypoint(all)
     if current and current.tt and TomTom and TomTom.RemoveWaypoint then pcall(TomTom.RemoveWaypoint, TomTom, current.tt) end
-    if C_Map and C_Map.ClearUserWaypoint then pcall(C_Map.ClearUserWaypoint) end
+    -- repère du jeu : seulement le nôtre, ou sur « /bt stop » sans repère connu (posé avant un /reload)
+    if (all or (current and current.native)) and C_Map and C_Map.ClearUserWaypoint then pcall(C_Map.ClearUserWaypoint) end
 end
 local function stop()
-    clearWaypoint()
+    clearWaypoint(not current)
     current = nil
     hideButton()
     say("repère effacé.")
@@ -116,6 +125,7 @@ local function go(map, x, y, npc, kind, name)
         local can = not C_Map.CanSetUserWaypointOnMap or R(C_Map.CanSetUserWaypointOnMap, map)
         if can and pcall(C_Map.SetUserWaypoint, UiMapPoint.CreateFromCoordinates(map, x / 100, y / 100)) then
             if C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint then pcall(C_SuperTrack.SetSuperTrackedUserWaypoint, true) end
+            current.native = true
             how = "repère sur la carte et la boussole"
         end
     end
@@ -143,7 +153,9 @@ ev:RegisterEvent("NAME_PLATE_UNIT_ADDED")
 ev:RegisterEvent("NAME_PLATE_UNIT_REMOVED")
 ev:RegisterEvent("PLAYER_TARGET_CHANGED")
 ev:RegisterEvent("PLAYER_REGEN_ENABLED")
+ev:RegisterEvent("PLAYER_REGEN_DISABLED")
 ev:SetScript("OnEvent", function(_, e, unit)
+    if e == "PLAYER_REGEN_DISABLED" then StopDrag(btn) return end
     if e == "PLAYER_REGEN_ENABLED" then
         if pending == "" then btn:Hide()
         elseif pending and (current or auto) then showButton(current and current.name or auto) end
@@ -184,7 +196,7 @@ SlashCmdList.BIGITOOLSGO = function(msg)
         local ok, parts = false, 0
         if BigiToolsLive and BigiToolsLive.Send then ok, parts = BigiToolsLive.Send(msg) end
         if ok then
-            local secs = math.max(1, math.ceil((tonumber(parts) or 1) * 2 * 0.25)) -- chaque morceau passe deux fois, 4 images par seconde
+            local secs = math.max(1, math.ceil((tonumber(parts) or 1) * 2 * 0.2)) -- chaque morceau passe deux fois, 5 images par seconde
             say(("question envoyée (environ %d s). Réponse : Entrée, Ctrl+V, Entrée."):format(secs))
         else
             say("liaison en direct coupée. Réactivation : /bigitools direct.")

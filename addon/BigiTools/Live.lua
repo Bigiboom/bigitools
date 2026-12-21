@@ -26,26 +26,37 @@
 --       7 étendu : sous-type 2, puis 0 = rang de métier : métier 12, rang 9, plafond 9 ; 1 = sort appris : ID 21 ;
 --         2 = quête d'un membre du groupe : place 2 (0 = party1), quête 20, état 2 (0 en cours, 1 terminée, 2 plus dans son journal,
 --           3 rendue), nombre d'objectifs 3, puis fait 8 / requis 8 ; 3 = place 2, quoi 2 : 0 = oubli de cette place du groupe,
---           1 = TU viens de rendre une quête (place ignorée) : quête 20 (QUEST_TURNED_IN : le guide la valide sans attendre le /reload)
+--           1 = quête rendue à l'instant par le joueur (place ignorée) : quête 20 (QUEST_TURNED_IN : le guide la valide sans attendre le /reload)
 --   compteur | somme de contrôle (somme de tous les champs, modulo 2^bits)
 -- Valeurs illisibles (« secrètes ») : 127, 1023… = inconnu.
 
 local issecret = (type(issecretvalue) == "function") and issecretvalue or function() return false end
+-- nombre de valeurs compté avant lecture : une valeur vide au milieu ne coupe pas la suite. Cas courants sans table (appelé
+-- plus de cent fois par image)
+local function Clean(ok, ...)
+    if not ok then return end
+    local n = select("#", ...)
+    if n == 0 then return end
+    if n == 1 then local a = ... if issecret(a) then return nil end return a end
+    if n == 2 then
+        local a, b = ...
+        if issecret(a) then a = nil end
+        if issecret(b) then b = nil end
+        return a, b
+    end
+    local t = { ... }
+    for i = 1, n do if issecret(t[i]) then t[i] = nil end end
+    return unpack(t, 1, n)
+end
 local function R(fn, ...)
     if type(fn) ~= "function" then return end
-    local res = { pcall(fn, ...) }
-    if not res[1] then return end
-    for i = 2, #res do if issecret(res[i]) then res[i] = nil end end
-    return unpack(res, 2, table.maxn(res))
+    return Clean(pcall(fn, ...))
 end
 local function NS(name) local t = _G[name] return type(t) == "table" and t or nil end
 local function F(t, k) if type(t) ~= "table" then return nil end local v = t[k] if issecret(v) then return nil end return v end
 
 local PX = 4 -- une case = 4 × 4 pixels physiques (lisible même si la capture est réduite à 60 %)
-local FORMATS = {
-    petit = { version = 3, payload = 88, seq = 4, check = 8, bpc = 1 },
-    grand = { version = 4, payload = 480, seq = 8, check = 16, bpc = 3 },
-}
+local FORMAT = { version = 4, payload = 480, seq = 8, check = 16, bpc = 3 }
 local CORE = { 16, 10, 10, 6, 7, 4, 7, 7, 1, 1, 1, 1, 20, 1 }
 local MARK = { { 1, 0, 1 }, { 0, 1, 1 }, { 1, 1, 0 }, { 1, 0, 1 } }
 
@@ -80,7 +91,7 @@ local function SaveGeo()
     local sw, sh = GetPhysicalScreenSize()
     BigiToolsDB.liveGeo = { left = strip:GetLeft(), top = strip:GetTop(), w = strip:GetWidth(), h = strip:GetHeight(),
         screenW = sw, screenH = sh, cols = COLS, rows = ROWS, version = FMT.version, t = time() }
-    -- minicarte (en donjon, l'app y retrouve ta position : le jeu ne la donne pas aux addons) : en pixels de l'écran
+    -- minicarte (en donjon, l'app y retrouve la position du joueur : le jeu ne la donne pas aux addons) : en pixels de l'écran
     local mm = _G.Minimap
     if mm and mm.GetLeft and R(mm.GetLeft, mm) then
         local k = (R(mm.GetEffectiveScale, mm) or 1) * (sh or 768) / 768
@@ -103,7 +114,7 @@ end
 -- Construit les cases (une fois par session) puis les range selon la forme choisie
 local function Build()
     if FMT then return end
-    FMT = FORMATS.grand -- un seul format : le petit ne gagnait aucune place
+    FMT = FORMAT
     COLS = ({ [2] = 2, [4] = 4, [8] = 8, [15] = 15 })[tonumber(BigiToolsDB and BigiToolsDB.liveCols) or 2] or 2
     NBITS = 4 + 4 + FMT.payload + FMT.seq + FMT.check
     for _, n in ipairs(CORE) do NBITS = NBITS + n end
@@ -159,7 +170,7 @@ local function PagePerso(put)
         if cur and max and max > 0 then worst = math.min(worst, math.floor(cur / max * 100)) end
     end
     put(worst, 7)
-    put(R(IsIndoors) and 1 or 0, 1) -- à l'intérieur (grotte, mine) : l'app ouvre la carte de la grotte où tu es
+    put(R(IsIndoors) and 1 or 0, 1) -- à l'intérieur (grotte, mine) : l'app ouvre la carte de cette grotte
 end
 
 local function PageQuete(put)
@@ -198,7 +209,7 @@ local function PageCible(put)
     put(not re and 3 or re < 4 and 0 or re == 4 and 1 or 2, 2)
     put(exists and R(UnitIsPlayer, "target") and 1 or 0, 1)
 end
--- Groupe : les autres membres (party1 à party4 ; en raid, ceux de ton sous-groupe), dans l'ordre du jeu.
+-- Groupe : les autres membres (party1 à party4 ; en raid, ceux du même sous-groupe), dans l'ordre du jeu.
 -- Le jeu donne leur position hors des instances ; dedans, x et y valent 1023 (inconnus).
 local function GroupUnits()
     local list = {}
@@ -262,12 +273,18 @@ end
 
 -- Flux des sacs et des quêtes (format grand) -------------------------------
 -- Chaque enregistrement : liste de { valeur, bits }. On n'envoie que ce qui change ; tout est renvoyé une fois par minute.
-local queue, qpos = {}, 1
+-- la file se vide par le début : sa fin est tenue à part (« # » n'est pas fiable sur une table à trous)
+local queue, qpos, qend = {}, 1, 0
 local lastSlot, lastSize, lastQuest = {}, {}, {}
 local gen, lastFull = 0, -1000
 -- rep : changement en direct, envoyé deux fois (une image perdue ne le perd pas) ; l'envoi complet, lui, part une fois
 local inFull = false
-local function Push(rec) if #queue - qpos < 2000 then rec.rep = not inFull queue[#queue + 1] = rec end end
+local function Push(rec)
+    if not strip:IsShown() or qend - qpos > 2000 then return end -- bande coupée : tout est renvoyé à sa remise en route
+    rec.rep = not inFull
+    qend = qend + 1
+    queue[qend] = rec
+end
 local function RecBits(rec) local n = 0 for _, f in ipairs(rec) do n = n + f[2] end return n end
 local REAGENT_BAG = (Enum and Enum.BagIndex and Enum.BagIndex.ReagentBag) or ((NUM_BAG_SLOTS or 4) + 1)
 
@@ -380,9 +397,12 @@ local partyDirty, helloAt, snapAt = false, -100, -100
 local myTurned = {} -- mes quêtes rendues récemment (renvoyées dans chaque envoi complet : une image perdue ne les perd pas)
 local function Short(n) n = n and tostring(n) or "" return (n:gsub("%-.*$", "")) end
 local function InParty() return (R(GetNumSubgroupMembers) or 0) > 0 and not R(IsInRaid) end
+local resendAt, helloLate, turnedLate = nil, false, {} -- envois à refaire : liste complète, réponse à un bonjour, quêtes rendues
 local function SendParty(m)
-    if not (CC and CC.SendAddonMessage and InParty()) then return end
-    pcall(CC.SendAddonMessage, PREFIX, m, "PARTY")
+    if not (CC and CC.SendAddonMessage and InParty()) then return true end
+    local ok, r = pcall(CC.SendAddonMessage, PREFIX, m, "PARTY")
+    if ok and (r == false or (type(r) == "number" and r ~= 0)) then resendAt = GetTime() + 10 return false end -- refusé (débit du jeu dépassé)
+    return true
 end
 local function SendChunks(head, parts) -- découpe en messages de moins de 250 octets, quêtes entières
     local cur = ""
@@ -461,7 +481,7 @@ local function OnPartyMessage(text, sender)
     if count > 200 then for k in pairs(P) do P[k] = nil end end -- au plus 25 quêtes au journal : au-delà, données anormales
     local kind, body = text:match("^1(%a)|?(.*)$")
     if kind == "H" then
-        if GetTime() - snapAt > 5 then snapAt = GetTime() ShareMine(true) end
+        if GetTime() - snapAt > 5 then snapAt = GetTime() ShareMine(true) else helloLate = true end
     elseif kind == "C" then
         for qid in pairs(P) do P[qid] = nil end
         Push({ { 7, 3 }, { 3, 2 }, { slot, 2 }, { 0, 2 } }) -- pas de réponse ici (sinon chacun relance l'autre) : on répond à « 1H »
@@ -500,7 +520,7 @@ pf:SetScript("OnEvent", function(_, event, a1, a2, a3, a4)
     elseif event == "QUEST_TURNED_IN" then
         local qid = tonumber(a1)
         if qid and qid >= 1 and qid < 1048576 then
-            SendParty("1T|" .. qid)
+            if not SendParty("1T|" .. qid) then turnedLate[#turnedLate + 1] = qid end
             Push({ { 7, 3 }, { 3, 2 }, { 0, 2 }, { 1, 2 }, { qid, 20 } })
             myTurned[#myTurned + 1] = qid
             if #myTurned > 30 then table.remove(myTurned, 1) end
@@ -516,11 +536,20 @@ pf:SetScript("OnEvent", function(_, event, a1, a2, a3, a4)
             for g in pairs(peers) do if not sig:find(g, 1, true) then peers[g] = nil end end
             pcall(ForwardAll, false)
             if InParty() and (before == "" or GetTime() - helloAt > 10) then helloAt = GetTime() SendParty("1H") ShareMine(true) end
-            if not InParty() then mineSent = {} end
+            if not InParty() then mineSent, resendAt, helloLate, turnedLate = {}, nil, false, {} end
         end
     end
 end)
-C_Timer.NewTicker(2, function() if partyDirty then partyDirty = false pcall(ShareMine, false) end end)
+C_Timer.NewTicker(2, function()
+    local now = GetTime()
+    if (resendAt and now >= resendAt) or (helloLate and now - snapAt > 5) then
+        resendAt, helloLate, partyDirty, snapAt = nil, false, false, now
+        pcall(ShareMine, true)
+        local late = turnedLate
+        turnedLate = {}
+        for _, qid in ipairs(late) do if not SendParty("1T|" .. qid) then turnedLate[#turnedLate + 1] = qid end end
+    elseif partyDirty and not resendAt then partyDirty = false pcall(ShareMine, false) end
+end)
 
 -- page en cours : remplie depuis la file, envoyée deux fois si elle contient un changement en direct
 local cur, curLeft = nil, 0
@@ -538,7 +567,7 @@ local function PageRecords(put)
             queue[qpos] = nil
             qpos = qpos + 1
         end
-        if not queue[qpos] then queue, qpos = {}, 1 end
+        if qpos > qend then queue, qpos, qend = {}, 1, 0 end
         curLeft = again and 2 or 1
     end
     for _, rec in ipairs(cur) do for _, f in ipairs(rec) do put(f[1], f[2]) end end
@@ -547,22 +576,33 @@ local function PageRecords(put)
 end
 
 -- Encodage ---------------------------------------------------------------
+-- Tables gardées d'une image à l'autre, et seules les cases dont la couleur change sont redessinées
 local seq, page, flip = 0, 0, false
+local floor = math.floor
+local POW = {}
+for b = 0, 48 do POW[b] = 2 ^ b end
+local FV, FN, nf = {}, {}, 0 -- champs de l'image : valeur, nombre de bits
+local colour = {} -- couleur affichée par case (0 à 7)
+local function put(v, n)
+    v = floor(tonumber(v) or 0)
+    if v < 0 then v = 0 elseif v >= POW[n] then v = POW[n] - 1 end
+    nf = nf + 1
+    FV[nf], FN[nf] = v, n
+end
+local function Paint(c, code)
+    if colour[c] == code then return end
+    colour[c] = code
+    cells[c]:SetColorTexture(code >= 4 and 1 or 0, code % 4 >= 2 and 1 or 0, code % 2, 1)
+end
 local function Encode()
-    local fields = {}
-    local function put(v, n)
-        v = math.floor(tonumber(v) or 0)
-        local max = 2 ^ n - 1
-        if v < 0 then v = 0 elseif v > max then v = max end
-        fields[#fields + 1] = { v, n }
-    end
+    nf = 0
     -- page de l'image : message > flux (une image sur deux, pour garder la position fraîche) > rotation 1, 2, 3
     local which, fn
     flip = not flip
     if msg then which, fn = 4, PageMessage
-    elseif FMT.version >= 4 and (cur or queue[qpos]) and flip then which, fn = 5, PageRecords
+    elseif (cur or queue[qpos]) and flip then which, fn = 5, PageRecords
     else
-        local rot = (FMT.version >= 4 and #GroupUnits() > 0) and ROT_GROUP or ROT_SOLO
+        local rot = #GroupUnits() > 0 and ROT_GROUP or ROT_SOLO
         page = page % #rot + 1
         which, fn = rot[page][1], rot[page][2]
     end
@@ -600,29 +640,32 @@ local function Encode()
     put(qid or 0, 20)
     put(done and 1 or 0, 1)
     -- page, complétée par des zéros jusqu'à la taille de la charge
-    local head = #fields
-    local ok = pcall(fn, put)
-    if not ok then for i = #fields, head + 1, -1 do fields[i] = nil end end
+    local head = nf
+    if not pcall(fn, put) then nf = head end
     local filled = 0
-    for i = head + 1, #fields do filled = filled + fields[i][2] end
+    for i = head + 1, nf do filled = filled + FN[i] end
     while filled < FMT.payload do local n = math.min(16, FMT.payload - filled) put(0, n) filled = filled + n end
     seq = (seq + 1) % (2 ^ FMT.seq)
     put(seq, FMT.seq)
     local sum = 0
-    for _, fv in ipairs(fields) do sum = sum + fv[1] end
+    for i = 1, nf do sum = sum + FV[i] end
     put(sum % (2 ^ FMT.check), FMT.check)
-    -- bits -> cases : 1 bit par case (noir/blanc) ou 3 bits par case (rouge, vert, bleu)
-    local bits = {}
-    for _, fv in ipairs(fields) do
-        local v, n = fv[1], fv[2]
-        for b = n - 1, 0, -1 do bits[#bits + 1] = math.floor(v / 2 ^ b) % 2 end
+    -- bits -> cases : 3 bits par case (rouge, vert, bleu), poids fort d'abord
+    local c, code, k = #MARK, 0, 0
+    for i = 1, nf do
+        local v = FV[i]
+        for b = FN[i] - 1, 0, -1 do
+            code = code * 2 + floor(v / POW[b]) % 2
+            k = k + 1
+            if k == 3 then c = c + 1 Paint(c, code) code, k = 0, 0 end
+        end
     end
-    local c = #MARK
-    for k = 1, #bits, FMT.bpc do
-        c = c + 1
-        if FMT.bpc == 1 then cells[c]:SetColorTexture(bits[k], bits[k], bits[k], 1)
-        else cells[c]:SetColorTexture(bits[k] or 0, bits[k + 1] or 0, bits[k + 2] or 0, 1) end
-    end
+    if k > 0 then Paint(c + 1, code * POW[3 - k]) end
+end
+-- bande remise en route : l'app a pu tout manquer, l'état complet repart de zéro
+local function Restart()
+    queue, qpos, qend, cur, curLeft, msg = {}, 1, 0, nil, 0, nil
+    lastFull = -1000
 end
 
 -- 5 images par seconde (l'app lit 10 fois par seconde : chaque image est vue au moins une fois)
@@ -632,7 +675,7 @@ strip:SetScript("OnUpdate", function(_, dt)
     elapsed = elapsed + dt
     if elapsed < 0.2 then return end
     elapsed = 0
-    if FMT.version >= 4 and not msg then
+    if not msg then
         local now = GetTime()
         if now - lastFull > 30 then -- envoi complet : toutes les 30 secondes (rattrape une image perdue)
             lastFull, gen = now, (gen + 1) % 16
@@ -655,12 +698,12 @@ ev:RegisterEvent("DISPLAY_SIZE_CHANGED")
 ev:RegisterEvent("BAG_UPDATE_DELAYED")
 ev:RegisterEvent("QUEST_LOG_UPDATE")
 ev:RegisterEvent("UNIT_QUEST_LOG_CHANGED")
-for _, e in ipairs({ "SKILL_LINES_CHANGED", "CHAT_MSG_SKILL", "LEARNED_SPELL_IN_TAB", "NEW_RECIPE_LEARNED" }) do pcall(ev.RegisterEvent, ev, e) end -- selon le client, certains n'existent pas
+for _, e in ipairs({ "SKILL_LINES_CHANGED", "CHAT_MSG_SKILL", "LEARNED_SPELL_IN_TAB", "LEARNED_SPELL_IN_SKILL_LINE", "NEW_RECIPE_LEARNED" }) do pcall(ev.RegisterEvent, ev, e) end -- selon le client, certains n'existent pas
 ev:SetScript("OnEvent", function(_, event, arg1)
     if event == "BAG_UPDATE_DELAYED" then bagsDirty = true return end
     if event == "QUEST_LOG_UPDATE" or event == "UNIT_QUEST_LOG_CHANGED" then questsDirty = true return end
     if event == "SKILL_LINES_CHANGED" or event == "CHAT_MSG_SKILL" then skillsDirty = true return end
-    if event == "LEARNED_SPELL_IN_TAB" or event == "NEW_RECIPE_LEARNED" then SpellLearned(arg1) return end
+    if event == "LEARNED_SPELL_IN_TAB" or event == "LEARNED_SPELL_IN_SKILL_LINE" or event == "NEW_RECIPE_LEARNED" then SpellLearned(arg1) return end
     if event == "PLAYER_LOGIN" then Build() end
     if not FMT then return end
     Rescale()
@@ -670,7 +713,12 @@ ev:SetScript("OnEvent", function(_, event, arg1)
 end)
 
 -- Déplacement de la colonne (depuis le menu) : poignée bien visible, glisser-déposer, position gardée
-local previewOn = false
+local previewOn, moving = false, false
+local function ShowStrip()
+    local on = (BigiToolsDB or {}).live ~= false or previewOn or moving
+    if on and not strip:IsShown() then Restart() end
+    strip:SetShown(on and true or false)
+end
 local handle = CreateFrame("Frame", nil, strip, "BackdropTemplate")
 handle:SetPoint("TOPLEFT", -6, 6)
 handle:SetPoint("BOTTOMRIGHT", 6, -6)
@@ -711,16 +759,17 @@ BigiToolsLive = {
         BigiToolsDB = BigiToolsDB or {}
         if on == nil then on = BigiToolsDB.live == false end
         BigiToolsDB.live = on and true or false
-        strip:SetShown(BigiToolsDB.live)
+        ShowStrip()
         return BigiToolsDB.live
     end,
     -- mode déplacement : la colonne devient attrapable et entourée d'un cadre
     SetMoving = function(on)
         if not FMT then return end
-        strip:EnableMouse(on and true or false)
+        moving = on and true or false
+        strip:EnableMouse(moving)
         handle:SetShown((on and true or false) or previewOn)
         handleText:SetText(on and "Colonne BigiTools\nglisser pour déplacer" or "Bloc BigiTools")
-        if on then strip:Show() end
+        ShowStrip()
     end,
     ResetPosition = function()
         if BigiToolsDB then BigiToolsDB.livePos = nil end
@@ -743,7 +792,7 @@ BigiToolsLive = {
     SetPreview = function(on)
         if not FMT then return end
         previewOn = on and true or false
-        handle:SetShown(previewOn or strip:IsMouseEnabled())
-        if previewOn then strip:Show() end
+        handle:SetShown(previewOn or moving)
+        ShowStrip()
     end,
 }

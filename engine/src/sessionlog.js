@@ -1,6 +1,6 @@
-// Journal de tes vraies parties pour l'onglet Guide (local ; les dernières lignes ne partent que si tu envoies un rapport de bug) : ce que le guide t'affichait, et ce que tu as
+// Journal des vraies parties pour l'onglet Guide (local ; les dernières lignes ne partent que si le joueur envoie un rapport de bug) : ce que le guide affichait, et ce que le joueur a
 // réellement fait (quêtes prises, rendues, retirées : reçues en direct par la bande de pixels). Relu par tests/rejouer-sessions.mjs,
-// qui repère chaque écart (tu rends une quête que le guide ne montrait pas, il te montre une quête déjà rendue…).
+// qui repère chaque écart (le joueur rend une quête que le guide ne montrait pas, il montre une quête déjà rendue…).
 // Un fichier par jour : data\sessions\guide-AAAA-MM-JJ.jsonl, une ligne par événement. Gardé 30 jours.
 import fs from "node:fs";
 import path from "node:path";
@@ -34,7 +34,7 @@ export function logShown({ key, d, pos, mapID }) {
   return { ok: true };
 }
 
-// ce que tu as fait en jeu (direct) : quêtes prises, rendues, retirées du journal
+// ce que le joueur a fait en jeu (direct) : quêtes prises, rendues, retirées du journal
 export function logDone({ key, taken = [], turned = [], removed = [] }) {
   const t = Date.now();
   for (const q of turned) append({ t, key, kind: "rendue", quest: Number(q) });

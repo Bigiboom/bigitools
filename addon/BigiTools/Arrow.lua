@@ -132,14 +132,17 @@ local function Layout()
     f:SetHeight((arrow:IsShown() and SIZE + 2 or 26) + 16 + y)
 end
 
--- bouton « Cibler » (Guide.lua) : le PNJ de l'étape, quand tu arrives près de lui
+-- bouton « Cibler » (Guide.lua) : le PNJ de l'étape, à son approche
 local function Target(d)
     if not BigiToolsTarget then return end
     local npc = state and state.lines and state.lines[1] and state.lines[1].npc
     if npc and d and d < 80 and not DB().guideNoTarget then BigiToolsTarget.Set(npc) else BigiToolsTarget.Clear() end
 end
 
+-- écran de chargement : niveau, XP et journal peuvent être vides, une étape serait validée à tort
+local loading = false
 local function Refresh()
+    if loading then return end
     lastTick, dirty = GetTime(), false
     local x, y, c = Where()
     local ok, r = pcall(S.Tick, GetTime(), x and { c = c, X = x, Y = y } or nil)
@@ -154,8 +157,8 @@ local function Refresh()
     Layout()
 end
 
--- Chemin calculé ici même, depuis ta position (Nav.lua) : il remplace celui de l'app dès qu'il est prêt.
--- Recalculé si tu t'écartes de plus de 20 m (au plus une fois par seconde) : la recherche déjà faite resservant, c'est rapide.
+-- Chemin calculé ici même, depuis la position du joueur (Nav.lua) : il remplace celui de l'app dès qu'il est prêt.
+-- Recalculé à un écart de plus de 20 m (au plus une fois par seconde) : la recherche déjà faite resservant, c'est rapide.
 -- Le calcul avance par tranches de quelques millisecondes à chaque image, et s'arrête en combat.
 -- hors du chemin : mètres et secondes avant d'en recalculer un ; millisecondes de calcul par image (premier calcul : 2 à 3 s de calcul)
 local OFF, OFF_SECS, SLICE = 35, 1.5, 6
@@ -249,7 +252,7 @@ function BigiToolsArrowNav()
     return out
 end
 
--- Tracé sur la minicarte : le chemin que suit la flèche, de toi à la cible (« /bigitools minicarte » pour le couper)
+-- Tracé sur la minicarte : le chemin que suit la flèche, du joueur à la cible (« /bigitools minicarte » pour le couper)
 -- Largeur de la minicarte en mètres selon le zoom (dehors / dedans), comme les addons de repères du jeu.
 local MM_OUT = { [0] = 466 + 2 / 3, 400, 333 + 1 / 3, 266 + 2 / 3, 200, 133 + 1 / 3 }
 local MM_IN = { [0] = 300, 240, 180, 120, 80, 50 }
@@ -290,7 +293,7 @@ function BigiToolsArrowMinimap()
         local f = (GetCVar and GetCVar("rotateMinimap") == "1") and Facing() or 0
         local cs, sn = cos(-f), sin(-f)
         local px, py = trail.p.X, trail.p.Y
-        -- monde -> minicarte : nord en haut, ouest à gauche ; minicarte qui tourne : ton regard en haut
+        -- monde -> minicarte : nord en haut, ouest à gauche ; minicarte qui tourne : regard du joueur en haut
         local function scr(X, Y) local sx, sy = -(Y - py) * k, (X - px) * k return sx * cs - sy * sn, sx * sn + sy * cs end
         local lim = R - 3
         local ax, ay = scr(pts[1][1], pts[1][2])
@@ -483,8 +486,9 @@ local function Paint()
     -- cible loin ou sur un autre continent : la flèche mène à la 1re étape du trajet le plus rapide (Steps.lua S.Via)
     local via
     if t and x and S.Via and (c ~= t.c or (x - t.X) ^ 2 + (y - t.Y) ^ 2 > 600 * 600) then
-        if not viaAt or GetTime() - viaAt > 1 or viaFor ~= t then
-            viaAt, viaFor = GetTime(), t
+        local viaKey = t.c .. ":" .. t.X .. ":" .. t.Y -- la cible est recréée à chaque passage : comparée par sa position
+        if not viaAt or GetTime() - viaAt > 1 or viaFor ~= viaKey then
+            viaAt, viaFor = GetTime(), viaKey
             local ok, v = pcall(S.Via, { c = c, X = x, Y = y }, t, state.nt)
             viaCur = ok and v or nil
         end
@@ -559,9 +563,11 @@ local function MeasureSpeed()
     if not (IsMounted and IsMounted()) or (IsFlying and IsFlying()) or (UnitOnTaxi and UnitOnTaxi("player")) or not GetUnitSpeed then return end
     local ok, _, run = pcall(GetUnitSpeed, "player")
     local me = BigiToolsDB and BigiToolsDB.chars and BigiToolsKey and BigiToolsDB.chars[BigiToolsKey]
-    if ok and type(run) == "number" and run >= 7 and run <= 30 and me then me.mountSpeed = run end
+    if ok and type(run) == "number" and not (issecretvalue and issecretvalue(run)) and run >= 7 and run <= 30 and me then me.mountSpeed = run end
 end
 
+-- flèche cachée : le tracé de la minicarte part avec elle
+f:SetScript("OnHide", function() trail = nil pcall(BigiToolsArrowMinimap) end)
 f:SetScript("OnUpdate", function()
     MeasureSpeed()
     local d = Paint()
@@ -617,7 +623,7 @@ end)
 ---------------------------------------------------------------------------
 local ev = CreateFrame("Frame")
 for _, e in ipairs({ "PLAYER_LOGIN", "QUEST_ACCEPTED", "QUEST_TURNED_IN", "QUEST_REMOVED", "QUEST_LOG_UPDATE", "BAG_UPDATE_DELAYED", "PLAYER_LEVEL_UP", "PLAYER_MONEY",
-    "ZONE_CHANGED", "ZONE_CHANGED_NEW_AREA", "PLAYER_ENTERING_WORLD", "SPELLS_CHANGED", "SKILL_LINES_CHANGED", "TAXIMAP_OPENED" }) do pcall(ev.RegisterEvent, ev, e) end
+    "ZONE_CHANGED", "ZONE_CHANGED_NEW_AREA", "PLAYER_ENTERING_WORLD", "PLAYER_LEAVING_WORLD", "SPELLS_CHANGED", "SKILL_LINES_CHANGED", "TAXIMAP_OPENED" }) do pcall(ev.RegisterEvent, ev, e) end
 ev:SetScript("OnEvent", function(_, e, a)
     if e == "PLAYER_LOGIN" then
         local p = DB().guidePos
@@ -627,6 +633,11 @@ ev:SetScript("OnEvent", function(_, e, a)
             C_Timer.After(1, Refresh) -- le journal de quêtes arrive juste après la connexion
         end
         return
+    end
+    if e == "PLAYER_LEAVING_WORLD" then loading = true return end
+    if e == "PLAYER_ENTERING_WORLD" then
+        loading = true
+        C_Timer.After(1, function() loading = false if S.Plan() then Refresh() end end)
     end
     if e == "QUEST_TURNED_IN" then S.TurnedIn(a) end
     -- écran de chargement : les cartes de marche du continent se chargent maintenant, pas en pleine partie

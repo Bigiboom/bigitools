@@ -3,17 +3,17 @@
 // « guide:étape » reste valable) : seules des actions sont corrigées ou déplacées d'une étape à une autre.
 //
 // 1. Donneur / receveur : celui du guide s'il est confirmé par la base, sinon celui de la base (RestedXP met le PNJ ciblé de l'étape
-//    pour toutes ses quêtes : « Kebok » pour une quête de Krazek). Si ce PNJ n'est pas là où l'étape t'emmène, son lieu est ajouté.
+//    pour toutes ses quêtes : « Kebok » pour une quête de Krazek). Si ce PNJ n'est pas là où l'étape emmène, son lieu est ajouté.
 // 2. Quête prise avant sa quête préalable (rendue plus loin dans le même guide) : la prise est déplacée juste après ce rendu,
 //    si aucune étape de la quête ne vient entre les deux.
-// 3. Étape vidée par ces déplacements (plus rien à y faire) : marquée « vidée », le guide ne t'y envoie plus.
+// 3. Étape vidée par ces déplacements (plus rien à y faire) : marquée « vidée », le guide n'y envoie plus.
 // 4. Quête qui n'existe pas dans le client Forever (retirée depuis Classic) : ses actions sont retirées du guide.
 // 5. Classe et race requises : chaque action de la quête n'est montrée qu'aux persos qui peuvent la prendre.
-// 6. Quêtes exclusives (prendre l'une ferme l'autre) et quêtes d'introduction : jugées en jeu sur ton perso (guides.js), pas ici :
-//    dans un guide, ce sont souvent des variantes par faction ou par race (une seule vaut pour toi), à ne pas retirer.
+// 6. Quêtes exclusives (prendre l'une ferme l'autre) et quêtes d'introduction : jugées en jeu sur le perso du joueur (guides.js), pas ici :
+//    dans un guide, ce sont souvent des variantes par faction ou par race (une seule vaut pour le joueur), à ne pas retirer.
 // 7. Niveau requis : la prise est déplacée à un retour plus loin chez le même PNJ, quand le niveau estimé (XP des quêtes) l'atteint.
 // Le reste (niveau requis pas atteint, quête préalable faite dans un autre guide, objectif « en chemin » pas fini au moment du rendu)
-// se juge pendant le jeu, d'après ton perso : voir guides.js (notYet, « Finis d'abord »).
+// se juge pendant le jeu, d'après le perso du joueur : voir guides.js (notYet, « Finis d'abord »).
 import fs from "node:fs";
 import path from "node:path";
 import { dbs, npcIdByName as npcByName } from "./knowledge.js";
@@ -177,7 +177,7 @@ export function fixGuide(src) {
       const was = a.npc || targets[0] || null;
       a.npc = pick; delete a.npcName;
       if (was && Number(was) !== pick) fixes.push({ kind: "pnj", step: i, quest: a.id, from: was, to: pick });
-      // ce PNJ n'est pas là où l'étape t'emmène : son lieu (le point d'apparition le plus proche de l'étape)
+      // ce PNJ n'est pas là où l'étape emmène : son lieu (le point d'apparition le plus proche de l'étape)
       if (!a.at) {
         const sp = spawns(pick);
         let best = null, bd = Infinity;

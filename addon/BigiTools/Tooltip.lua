@@ -49,14 +49,18 @@ end
 --   BigiTools · HV (TSM, 1,7/j) ........ 2 po 68 pa      (pas de ligne PNJ : le jeu affiche déjà le prix de vente)
 --   Vendre à l'HV : 2 po 55 pa net                         (conseil pour ce perso, court)
 --   BiS pré-raid, Pieds                                    (si c'est une BiS de ce perso)
---   Aussi : Hunt 1 (banque)                                (possessions ailleurs que dans tes sacs)
+--   Aussi : Alpha 1 (banque)                               (possessions ailleurs que dans les sacs)
+-- objet déjà traité par infobulle (table à part : rien n'est écrit dans les cadres du jeu)
+local done, hooked = setmetatable({}, { __mode = "k" }), setmetatable({}, { __mode = "k" })
+local function Clear(tt) done[tt] = nil end
 local function Add(tt, data)
     if BigiToolsDB and BigiToolsDB.noTips then return end
     local D = BigiToolsItems
     if type(D) ~= "table" then return end
     local id = itemID(tt, data)
-    if not id or tt.__btID == id then return end -- une seule fois par affichage
-    tt.__btID = id
+    if not hooked[tt] and tt.HookScript then hooked[tt] = true pcall(tt.HookScript, tt, "OnTooltipCleared", Clear) end
+    if not id or done[tt] == id then return end -- une seule fois par affichage
+    done[tt] = id
     local key = charKey()
     local me = D.c and D.c[key] or nil
     local prices = D.m and (me and D.m[me.m] or select(2, next(D.m))) or nil
@@ -89,19 +93,13 @@ local function Add(tt, data)
     tt:Show()
 end
 
-local function Clear(tt) tt.__btID = nil end
-
 -- Clients récents : TooltipDataProcessor ; sinon le crochet classique OnTooltipSetItem
 if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType and Enum.TooltipDataType.Item then
     TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tt, data) pcall(Add, tt, data) end)
-    for _, tt in ipairs({ GameTooltip, ItemRefTooltip }) do
-        if tt and tt.HookScript then tt:HookScript("OnTooltipCleared", Clear) end
-    end
 else
     for _, tt in ipairs({ GameTooltip, ItemRefTooltip, ShoppingTooltip1, ShoppingTooltip2 }) do
         if tt and tt.HookScript then
             tt:HookScript("OnTooltipSetItem", function(self) pcall(Add, self) end)
-            tt:HookScript("OnTooltipCleared", Clear)
         end
     end
 end

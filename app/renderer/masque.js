@@ -1,4 +1,4 @@
-// Masque les pseudos (tes persos, leur royaume, les autres joueurs) dans un rapport de bug : texte du rapport et capture de l'app.
+// Masque les pseudos (les persos du joueur, leur royaume, les autres joueurs) dans un rapport de bug : texte du rapport et capture de l'app.
 // nameMask : sans DOM (testé par engine\tests\rapport-bug.test.mjs). maskPage : le temps de la capture, puis tout est remis.
 export const HIDDEN = "•••••";
 

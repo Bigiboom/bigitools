@@ -3,7 +3,7 @@
 -- WoW n'écrit ce fichier sur le disque qu'au /reload, à la déconnexion ou à la fermeture.
 -- Règle : lecture seule. L'addon ne clique, n'ouvre et ne modifie rien dans le jeu.
 
-local VERSION = "0.10.0"
+local VERSION = (((C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata or function() end)("BigiTools", "Version")) or "?"
 local SCHEMA = 1
 local EVENT_LOG_MAX = 3000
 
@@ -47,6 +47,8 @@ local function round2(v) return v and math.floor(v * 10000 + 0.5) / 100 or nil e
 -- Base
 ---------------------------------------------------------------------------
 local db, me, key
+-- Forever : le conteneur -1 est le trousseau de clés, pas la banque (dont les onglets commencent à 6)
+local KEYRING = (Enum and Enum.BagIndex and Enum.BagIndex.Keyring) or -2
 
 local function InitDB()
     BigiToolsDB = BigiToolsDB or {}
@@ -63,6 +65,10 @@ local function InitDB()
     me.key = key
     me.ts = me.ts or {}
     me.events = me.events or {}
+    if KEYRING == -1 and type(me.bank) == "table" and me.bank[-1] then -- trousseau enregistré comme banque
+        me.bank[-1] = nil
+        if not next(me.bank) then me.bank, me.ts.bank = nil, nil end
+    end
 end
 
 local function Stamp(section) me.ts[section] = time() end
@@ -220,28 +226,27 @@ function S.bags()
         bags[bag] = ReadContainer(bag)
     end
     if HAS_REAGENT_BAG then bags[REAGENT_BAG] = ReadContainer(REAGENT_BAG) end
-    bags[-2] = ReadContainer(-2) -- trousseau de clés, s'il existe
+    bags[-2] = ReadContainer(KEYRING) -- trousseau de clés, s'il existe (toujours rangé en -2 pour l'app)
     me.bags = bags
     Stamp("bags")
 end
 
-local bankOpen = false
+local bankOpen, bankClosing = false, false
 function S.bank()
-    local CC = NS("C_Container")
-    db.diagBank = { t = time(), open = bankOpen, slotsMain = CC and R(CC.GetContainerNumSlots, -1) }
-    if not bankOpen then
-        -- test : le client garde-t-il la banque lisible hors de la banque ?
-        local main = ReadContainer(-1)
-        db.diagBank.closedItems = main and #main.items or nil
-        if not main or #main.items == 0 then return end
-    end
+    if not bankOpen then return end
     local bank = {}
-    bank[-1] = ReadContainer(-1)
+    if KEYRING ~= -1 then bank[-1] = ReadContainer(-1) end
     local first = (HAS_REAGENT_BAG and REAGENT_BAG or (NUM_BAG_SLOTS or 4)) + 1
     -- Jusqu'au dernier emplacement possible (CharacterBankTab_9 = 14) : un emplacement vide renvoie nil
     local last = math.max(first + (NUM_BANKBAGSLOTS or 7) - 1, (Enum and Enum.BagIndex and Enum.BagIndex.CharacterBankTab_9) or 0)
     for bag = first, last do
         bank[bag] = ReadContainer(bag)
+    end
+    if not next(bank) then return end -- onglets pas encore reçus
+    if bankClosing and me.bank then -- fenêtre en fermeture : le jeu peut déjà rendre des cases vides
+        local any = false
+        for _, b in pairs(bank) do if #b.items > 0 then any = true end end
+        if not any then return end
     end
     me.bank = bank
     Stamp("bank")
@@ -249,7 +254,6 @@ end
 
 local mailOpen = false
 function S.mail()
-    db.diagMail = { t = time(), open = mailOpen, hasFn = type(GetInboxNumItems) == "function", n = R(GetInboxNumItems) }
     if not mailOpen or type(GetInboxNumItems) ~= "function" then return end
     local n = R(GetInboxNumItems) or 0
     local list = {}
@@ -273,6 +277,14 @@ function S.mail()
     Stamp("mail")
 end
 
+local function Objectives(QL, qid)
+    local out, objs = {}, R(QL.GetQuestObjectives, qid)
+    for _, o in ipairs(type(objs) == "table" and objs or {}) do
+        out[#out + 1] = { text = F(o, "text"), type = F(o, "type"), done = F(o, "finished"), have = F(o, "numFulfilled"), need = F(o, "numRequired") }
+    end
+    return out
+end
+
 function S.quests()
     local QL = NS("C_QuestLog")
     local list, collapsed = {}, {}
@@ -292,14 +304,19 @@ function S.quests()
                     if qid then
                         q.complete = R(QL.IsComplete, qid)
                         q.failed = R(QL.IsFailed, qid)
-                        local objs = R(QL.GetQuestObjectives, qid)
-                        if type(objs) == "table" then
-                            for _, o in ipairs(objs) do
-                                q.objectives[#q.objectives + 1] = { text = F(o, "text"), type = F(o, "type"),
-                                    done = F(o, "finished"), have = F(o, "numFulfilled"), need = F(o, "numRequired") }
-                            end
-                        end
+                        q.objectives = Objectives(QL, qid)
                     end
+                    list[#list + 1] = q
+                end
+            end
+        end
+        -- titre replié : le jeu ne liste plus ses quêtes ; celles déjà connues et toujours en cours sont gardées, état relu
+        if #collapsed > 0 and type(QL.IsOnQuest) == "function" then
+            local have = {}
+            for _, q in ipairs(list) do if q.id then have[q.id] = true end end
+            for _, q in ipairs(type(me.quests) == "table" and me.quests or {}) do
+                if q.id and not have[q.id] and R(QL.IsOnQuest, q.id) == true then
+                    q.complete, q.failed, q.objectives = R(QL.IsComplete, q.id), R(QL.IsFailed, q.id), Objectives(QL, q.id)
                     list[#list + 1] = q
                 end
             end
@@ -345,15 +362,28 @@ function S.completed()
     Stamp("completed")
 end
 
+-- titre replié : ses lignes ne sont plus listées par le jeu, les dernières valeurs connues sont gardées
+local function KeepMissing(list, old, folded)
+    if not folded or type(old) ~= "table" then return end
+    local have = {}
+    for _, e in ipairs(list) do have[e.id or e.name or 0] = true end
+    for _, e in ipairs(old) do
+        local k = e.id or e.name
+        if k and not have[k] then list[#list + 1] = e end
+    end
+end
+local function Folded(d) return F(d, "isCollapsed") == true or F(d, "isExpanded") == false end
+
 function S.reputations()
     local REP = NS("C_Reputation")
-    local list = {}
+    local list, folded = {}, false
     local n = REP and R(REP.GetNumFactions)
     if n then
         local header
         for i = 1, n do
             local d = R(REP.GetFactionDataByIndex, i)
             if d then
+                if F(d, "isHeader") and Folded(d) then folded = true end
                 if F(d, "isHeader") and not F(d, "isHeaderWithRep") then
                     header = F(d, "name")
                 else
@@ -367,7 +397,8 @@ function S.reputations()
     elseif type(GetNumFactions) == "function" then
         local header
         for i = 1, (R(GetNumFactions) or 0) do
-            local name, _, standingID, barMin, barMax, barValue, atWar, _, isHeader, _, hasRep, _, _, factionID = R(GetFactionInfo, i)
+            local name, _, standingID, barMin, barMax, barValue, atWar, _, isHeader, isCollapsed, hasRep, _, _, factionID = R(GetFactionInfo, i)
+            if isHeader and isCollapsed then folded = true end
             if isHeader and not hasRep then header = name
             elseif name then
                 list[#list + 1] = { id = factionID, name = name, header = header, reaction = standingID,
@@ -377,20 +408,21 @@ function S.reputations()
     else
         return
     end
+    KeepMissing(list, me.reputations, folded)
     me.reputations = list
     Stamp("reputations")
 end
 
 function S.skills()
     local SK = NS("C_SkillInfo")
-    local list = {}
+    local list, folded = {}, false
     local n = SK and R(SK.GetNumSkillLines)
     if n then
         local header
         for i = 1, n do
             local d = R(SK.GetSkillLineInfo, i)
             if d then
-                if F(d, "isHeader") then header = F(d, "name")
+                if F(d, "isHeader") then header = F(d, "name") if Folded(d) then folded = true end
                 else
                     list[#list + 1] = { id = F(d, "skillID"), name = F(d, "name"), header = header,
                         rank = F(d, "rank"), max = F(d, "maxRank"), bonus = F(d, "modifier") }
@@ -400,8 +432,8 @@ function S.skills()
     elseif type(GetNumSkillLines) == "function" then
         local header
         for i = 1, (R(GetNumSkillLines) or 0) do
-            local name, isHeader, _, rank, _, modifier, maxRank = R(GetSkillLineInfo, i)
-            if isHeader then header = name
+            local name, isHeader, isExpanded, rank, _, modifier, maxRank = R(GetSkillLineInfo, i)
+            if isHeader then header = name if not isExpanded then folded = true end
             elseif name then
                 list[#list + 1] = { name = name, header = header, rank = rank, max = maxRank, bonus = modifier }
             end
@@ -409,6 +441,7 @@ function S.skills()
     else
         return
     end
+    KeepMissing(list, me.skills, folded)
     me.skills = list
     Stamp("skills")
 end
@@ -628,14 +661,20 @@ local function ReadModernTradeSkill()
         recipes = recipes, listSource = source, t = time() }
 end
 
+-- métier d'un autre joueur (lien, guilde) ou d'un PNJ : à ne pas ranger dans la fiche de ce personnage
+local function OtherCrafter()
+    if R(IsTradeSkillLinked) then return true end
+    local TS = NS("C_TradeSkillUI")
+    for _, fn in ipairs({ "IsTradeSkillLinked", "IsTradeSkillGuild", "IsTradeSkillGuildMember", "IsNPCCrafting" }) do
+        if TS and R(TS[fn]) then return true end
+    end
+    return false
+end
+
 local tradeOpen, craftOpen = false, false
 function S.professions()
     me.professions = me.professions or {}
-    db.diagProf = { t = time(), tradeOpen = tradeOpen, craftOpen = craftOpen,
-        hasGetNumTradeSkills = type(GetNumTradeSkills) == "function",
-        numTradeSkills = R(GetNumTradeSkills), line = R(GetTradeSkillLine),
-        hasCTSUI = NS("C_TradeSkillUI") ~= nil,
-        hasAll = NS("C_TradeSkillUI") and type(C_TradeSkillUI.GetAllRecipeIDs) == "function" }
+    if OtherCrafter() then return end
     local changed = false
     if tradeOpen then
         local name, data = ReadTradeSkill()
@@ -799,11 +838,17 @@ function S.cooldowns()
 end
 
 local ALL = { "identity", "position", "equipment", "bags", "quests", "completed",
-    "reputations", "skills", "talents", "spells", "bank", "stats", "taxi", "lockouts", "cooldowns" }
+    "reputations", "skills", "talents", "spells", "stats", "taxi", "lockouts", "cooldowns" }
 
 ---------------------------------------------------------------------------
 -- Événements
 ---------------------------------------------------------------------------
+local function CloseBank()
+    if not bankOpen then return end
+    bankClosing = true
+    pcall(Flush)
+    bankOpen, bankClosing = false, false
+end
 local reminderShown, ShowReminder -- définis plus bas, appelés à l'entrée en jeu
 local ON = {
     PLAYER_LEAVING_WORLD = function() leaving = true end,
@@ -838,9 +883,9 @@ local ON = {
     PLAYER_DAMAGE_DONE_MODS = function() Mark("stats") end,
     COMBAT_RATING_UPDATE = function() Mark("stats") end,
     UPDATE_INVENTORY_DURABILITY = function() Mark("equipment") end,
-    BAG_UPDATE_DELAYED = function() Mark("bags", "bank") end,
+    BAG_UPDATE_DELAYED = function() Mark("bags") if bankOpen then Mark("bank") end end,
     BANKFRAME_OPENED = function() bankOpen = true Mark("bank") end,
-    BANKFRAME_CLOSED = function() Flush() bankOpen = false end,
+    BANKFRAME_CLOSED = function() CloseBank() end,
     PLAYERBANKSLOTS_CHANGED = function() Mark("bank") end,
     MAIL_SHOW = function() mailOpen = true Mark("mail") end,
     -- client moderne : banque et courrier passent aussi par l'« interaction manager »
@@ -853,7 +898,7 @@ local ON = {
     PLAYER_INTERACTION_MANAGER_FRAME_HIDE = function(kind)
         local E = Enum and Enum.PlayerInteractionType
         if not E then return end
-        if kind == E.Banker then Flush() bankOpen = false
+        if kind == E.Banker then CloseBank()
         elseif kind == E.MailInfo then Flush() mailOpen = false end
     end,
     MAIL_INBOX_UPDATE = function() Mark("mail") end,
@@ -875,6 +920,7 @@ local ON = {
     TRAIT_CONFIG_UPDATED = function() Mark("talents") end,
     SPELLS_CHANGED = function() Mark("spells") end,
     LEARNED_SPELL_IN_TAB = function() Mark("spells") end,
+    LEARNED_SPELL_IN_SKILL_LINE = function() Mark("spells") end,
     TRADE_SKILL_SHOW = function() tradeOpen = true Mark("professions") end,
     TRADE_SKILL_UPDATE = function() Mark("professions") end,
     TRADE_SKILL_CLOSE = function() Flush() tradeOpen = false Mark("cooldowns") end,
@@ -897,7 +943,7 @@ frame:SetScript("OnEvent", function(_, event, ...)
         if ... == "BigiTools" then
             InitDB()
             for ev in pairs(ON) do
-                if ev == "UNIT_SPELLCAST_SUCCEEDED" and frame.RegisterUnitEvent then pcall(frame.RegisterUnitEvent, frame, ev, "player")
+                if ev:find("^UNIT_") and frame.RegisterUnitEvent then pcall(frame.RegisterUnitEvent, frame, ev, "player")
                 else pcall(frame.RegisterEvent, frame, ev) end
             end
         end
@@ -1033,6 +1079,7 @@ SlashCmdList.BIGITOOLS = function(msg)
             if LoggingChat then pcall(LoggingChat, false) end
             print("|cff9f7fffBigiTools|r journaux de combat et de chat : désactivés. Réactivation : /bigitools journaux on.")
         else
+            logsDone = false
             EnableLogs()
             print("|cff9f7fffBigiTools|r journaux de combat et de chat : activés à chaque connexion.")
         end

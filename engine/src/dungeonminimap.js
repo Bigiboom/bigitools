@@ -1,5 +1,5 @@
-// Minicarte d'un donjon, d'après les fichiers du jeu : le jeu cache ta position aux addons dans une instance, mais il dessine
-// ta minicarte, centrée sur toi. L'app la retrouve dans cette image (comparaison d'images, sur le PC, sans IA) : ta position.
+// Minicarte d'un donjon, d'après les fichiers du jeu : le jeu cache la position du joueur aux addons dans une instance, mais il dessine
+// la minicarte du joueur, centrée sur le joueur. L'app la retrouve dans cette image (comparaison d'images, sur le PC, sans IA) : la position du joueur.
 //  - Carte de l'instance (table Map) -> son fichier WDT -> les images de minicarte de chaque case de terrain (bloc MAID).
 //  - Images téléchargées une fois (wago.tools, comme la carte du monde), réduites et assemblées en PNG dans data\dungeon-minimap.
 // Seuls les donjons à terrain ont ces images ; ceux faits d'un seul bâtiment (WMO) n'en ont pas : null.

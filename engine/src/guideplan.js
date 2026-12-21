@@ -195,7 +195,7 @@ async function walk(a, b, horde) {
   setPath("walks", k, v);
   return v;
 }
-// tous les chemins vers la cible d'une étape (arbre, voir navgrid.funnel) : la flèche en trouve un d'où que tu arrives.
+// tous les chemins vers la cible d'une étape (arbre, voir navgrid.funnel) : la flèche en trouve un d'où que le joueur arrive.
 // Rendu à plat pour le Lua : x, y, parent (0 = la cible, sinon numéro du point ; un parent avant ses enfants).
 async function funnelTo(b, { horde, radius, from }) {
   const k = [b.c, b.X, b.Y, b.m || 0, horde ? 1 : 0, radius, from ? from.X : 0, from ? from.Y : 0].map((v) => Math.round(v)).join(":");
@@ -249,7 +249,7 @@ async function compile({ key, G, C, trace, routes = true, funnels = 12, net = nu
     if (routes && !rec.d && where && !acts.some((a) => a.cs)) {
       const to = { c: where.c ?? where.cont, X: where.X, Y: where.Y, m: map };
       const prev = last && last.c === to.c ? last : null, dPrev = prev ? Math.hypot(prev.X - to.X, prev.Y - to.Y) : Infinity;
-      // prochaines étapes : l'arbre de tous les chemins (tu peux arriver d'ailleurs que de l'étape d'avant : ville, vol, cimetière)
+      // prochaines étapes : l'arbre de tous les chemins (le joueur peut arriver d'ailleurs que de l'étape d'avant : ville, vol, cimetière)
       // zones de chasse, sur tout le guide : points d'apparition des mobs de chaque objectif « tuer / ramasser sur eux »
       for (const [a, r] of pairs) {
         if (a.t !== "complete" || !a.id) continue;

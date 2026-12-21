@@ -2,7 +2,7 @@
 -- L'app prépare le guide (Plan.lua, lu à la connexion ou au /reload) ; ici on cherche l'étape en cours d'après le jeu, en direct :
 -- journal de quêtes, sacs, niveau, argent, métiers, zone, position. Mêmes règles que le moteur de l'app (engine/src/guides.js) ;
 -- l'accord des deux est contrôlé par engine/tests/plan-jeu.test.mjs : changer une règle ici = la changer là-bas, et inversement.
--- Lecture seule : l'addon ne prend, ne rend et ne clique rien à ta place.
+-- Lecture seule : l'addon ne prend, ne rend et ne clique rien à la place du joueur.
 
 BigiToolsPlans = BigiToolsPlans or {}
 
@@ -316,7 +316,7 @@ local function place(a, key)
     return best
 end
 
--- zone de chasse (a.mz : points d'apparition des mobs de l'objectif, calculés par l'app) : le point le plus proche de toi,
+-- zone de chasse (a.mz : points d'apparition des mobs de l'objectif, calculés par l'app) : le point le plus proche du joueur,
 -- gardé tant qu'un autre n'est pas deux fois plus près (la flèche ne saute pas d'un mob à l'autre)
 local function huntSpot(a, key, c)
     if not pos or pos.c ~= c or not a.mz then return nil end
@@ -429,7 +429,7 @@ local function firstAccept(q)
     end
     return plan.first[q] or huge
 end
--- action de quête déjà derrière toi (étape d'avant ta progression)
+-- action de quête déjà derrière le joueur (étape d'avant la progression du joueur)
 local function questDone(a, i)
     local q = qidOf(a)
     local on, skipped = onQ(q), firstAccept(q) < i
@@ -441,7 +441,7 @@ local function questDone(a, i)
     if not on then return turned(q) or skipped end
     return turned(q) or complete(q) or allObjs(q)
 end
--- quête ni dans ton journal ni rendue : ses objectifs et son rendu ne te concernent pas
+-- quête ni au journal ni rendue : ses objectifs et son rendu ne comptent pas
 local function absent(a, accepts)
     local q = a.q
     if not q or accepts[q] or onQ(q) or turned(q) then return false end
@@ -488,7 +488,7 @@ local function firstOpen(acts) -- objectif pas fini le plus proche, les quêtes 
     end
     return best
 end
--- lieux d'une étape (pour « tu es déjà plus loin »)
+-- lieux d'une étape (pour savoir si le joueur est déjà plus loin)
 local function locsOf(st)
     local l = {}
     for _, a in ipairs(st.a or {}) do if a.at then l[#l + 1] = a.at end end
@@ -496,7 +496,7 @@ local function locsOf(st)
     return l
 end
 
--- quêtes à PRENDRE ici, loin de toi, alors qu'une quête d'une étape suivante est déjà prise ou rendue : laissées en route
+-- quêtes à PRENDRE ici, loin du joueur, alors qu'une quête d'une étape suivante est déjà prise ou rendue : laissées en route
 local function leftBehind(idx, st, acts, tg)
     if not pos then return false end
     local pend, takenHere = {}, {}
@@ -564,14 +564,14 @@ local function walk(now)
             local sh = shown(st)
             if sh == "skip" then finish(st, "condition du guide remplie") break end
             if sh then break end
-            if i < behindTo and i ~= S.reopened then -- derrière ta progression : seules les quêtes encore à faire et ce que le jeu peut vérifier restent
+            if i < behindTo and i ~= S.reopened then -- derrière la progression du joueur : seules les quêtes encore à faire et ce que le jeu peut vérifier restent
                 local ok = true
                 for n, a in ipairs(st.a or {}) do
                     if qidOf(a) and QACT[a.t] then if not questDone(a, i) then ok = false end
                     elseif CHECKED[a.t] and not qidOf(a) then local e = evalAct(st, a, n) if e.check and not e.done then ok = false end end
                 end
                 if ok then behindS[i] = true break end
-                if i < engagedFrom then -- avant ta première quête faite : celles que tu n'as pas prises sont laissées en route
+                if i < engagedFrom then -- avant la première quête faite : celles jamais prises sont laissées en route
                     local only, pend = true, {}
                     for _, a in ipairs(st.a or {}) do if qidOf(a) and QACT[a.t] then if a.t ~= "accept" then only = false elseif not onQ(a.q) and not turned(a.q) then pend[#pend + 1] = a.q end end end
                     if only and #pend > 0 then for _, q in ipairs(pend) do leftQ[#leftQ + 1] = qname(q) end break end
@@ -587,7 +587,7 @@ local function walk(now)
             end
             if not st.a and not st.g then break end
             local acts = evalStep(st)
-            -- quêtes de l'étape pas dans ton journal : cachée, pas enregistrée (elle revient si la quête apparaît)
+            -- quêtes de l'étape absentes du journal : cachée, pas enregistrée (elle revient si la quête apparaît)
             local anyMiss, allMiss, allExpl = false, #acts > 0, true
             for _, e in ipairs(acts) do
                 if e.missing then anyMiss = true if not e.explicit then allExpl = false end elseif not e.info then allMiss = false end
@@ -618,7 +618,7 @@ local function walk(now)
             local pureGoto = true
             for _, e in ipairs(acts) do if not e.info and not e.travel then pureGoto = false end end
             local v = visited[i .. ""]
-            if not tg and pos then -- sans point sur la carte (pierre de foyer, vol…) : faite quand tu es loin d'où elle t'a été montrée
+            if not tg and pos then -- sans point sur la carte (pierre de foyer, vol…) : faite une fois loin d'où elle a été montrée
                 if not visited[i .. "@"] then visited[i .. "@"] = { c = pos.c, X = pos.X, Y = pos.Y }
                 elseif dist(visited[i .. "@"]) > 150 then v = { left = true } visited[i .. ""] = v end
             end
@@ -750,7 +750,7 @@ function S.Tick(now, p)
         end
     end
     if #out.lines > 0 then -- déjà rempli
-    elseif feeder then -- il te manque de l'argent : d'abord les monstres indiqués « en chemin »
+    elseif feeder then -- il manque de l'argent : d'abord les monstres indiqués « en chemin »
         tg, out.route, out.funnel, out.nt, out.zone = feeder.tg, nil, nil, nil, feeder.st.z
         for _, e in ipairs(feeder.acts) do if e.kind == "mob" then add(out.lines, e) end end
         add(out.lines, waiting)
@@ -786,7 +786,7 @@ end
 -- Chemins de l'étape, calculés par l'app. Deux formes, rendues en un arbre de points qui mène à la cible :
 --  fx : arbre de tous les chemins vers la cible, à plat { x, y, parent, ... } (parent 0 = la cible, toujours avant ses enfants) ;
 --  pts : un seul chemin, depuis le lieu de l'étape d'avant { {x, y}, ... } (plans d'avant l'arbre).
--- La flèche prend le tronçon le plus proche de toi, vise le point suivant vers la cible, puis la cible.
+-- La flèche prend le tronçon le plus proche du joueur, vise le point suivant vers la cible, puis la cible.
 function S.Route(pts, fx)
     local X, Y, P = {}, {}, {}
     if fx and #fx >= 3 then
@@ -797,7 +797,7 @@ function S.Route(pts, fx)
     return { X = X, Y = Y, P = P }
 end
 local ONROUTE, REJOIN = 70, 160 -- mètres : sur le chemin / assez près pour le rejoindre plutôt que filer tout droit
--- Renvoie le point à viser (X, Y), la distance restante en suivant le chemin, et ta distance au chemin (nil sans chemin).
+-- Renvoie le point à viser (X, Y), la distance restante en suivant le chemin, et l'écart au chemin (nil sans chemin).
 -- Loin de tout chemin : tout droit.
 function S.Aim(p, t, rt)
     local function d(ax, ay, bx, by) return sqrt((ax - bx) ^ 2 + (ay - by) ^ 2) end
@@ -811,7 +811,7 @@ function S.Aim(p, t, rt)
         rt.R, rt.tx, rt.ty, rt.e = R, t.X, t.Y, nil
     end
     local R = rt.R
-    local function proj(i) -- tronçon i -> parent : point le plus proche de toi
+    local function proj(i) -- tronçon i -> parent : point le plus proche du joueur
         local ax, ay = X[i], Y[i]
         local bx, by = at(P[i])
         local vx, vy = bx - ax, by - ay
@@ -819,8 +819,8 @@ function S.Aim(p, t, rt)
         local qx, qy = ax + k * vx, ay + k * vy
         return d(p.X, p.Y, qx, qy), qx, qy
     end
-    -- tronçon le plus proche, recherché quand tu as bougé ; à quelques mètres près, celui qui reste le plus court jusqu'à la cible
-    -- (un chemin qui repasse près de lui-même ne te renvoie pas en arrière)
+    -- tronçon le plus proche, recherché après un déplacement ; à quelques mètres près, celui qui reste le plus court jusqu'à la cible
+    -- (un chemin qui repasse près de lui-même ne renvoie pas en arrière)
     if not rt.e or not rt.lx or d(p.X, p.Y, rt.lx, rt.ly) > 4 then
         local D, lo = {}, math.huge
         for i = 1, n do local dd = proj(i) D[i] = dd if dd < lo then lo = dd end end
@@ -850,7 +850,7 @@ function S.Aim(p, t, rt)
     return x, y, d(p.X, p.Y, x, y) + R[i], bd
 end
 
--- Points du chemin que suit la flèche, de toi à la cible (à appeler après S.Aim, qui a choisi le tronçon) : tracé sur la minicarte.
+-- Points du chemin que suit la flèche, du joueur à la cible (à appeler après S.Aim, qui a choisi le tronçon) : tracé sur la minicarte.
 function S.Trail(p, t, rt)
     local out = { { p.X, p.Y } }
     if rt and rt.X and rt.e and rt.follow then
@@ -865,7 +865,7 @@ end
 
 -- Trajet le plus rapide vers la cible, même modèle que l'app (engine\src\travel.js route) : vols connus, bateaux, zeppelins, portails,
 -- pierre de foyer (prête, liée là), téléportations. Marches : vrais trajets calculés par l'app entre points du réseau (net.g) et entre
--- la cible de l'étape et ces points (nt) ; seule la marche depuis ta position est estimée (vol d'oiseau × 1,3). Réseau : plan.net.
+-- la cible de l'étape et ces points (nt) ; seule la marche depuis la position du joueur est estimée (vol d'oiseau × 1,3). Réseau : plan.net.
 -- Renvoie la 1re étape : { c, X, Y, text } (point à rejoindre ; text = ce qu'on y prend), { now = true, text } (pierre, téléportation),
 -- nil (aller droit à la cible).
 function S.Via(p, t, nt)
@@ -950,7 +950,7 @@ function S.Back()
     run.undone[K(i)] = time()
     run.t = time()
     for k in pairs(visited) do if k == i .. "" or k:find("^" .. i .. "[#@>]") then visited[k] = nil end end
-    S.reopened = i -- l'étape rouverte redevient celle à faire : elle ne compte plus comme « derrière toi »
+    S.reopened = i -- l'étape rouverte redevient celle à faire : elle ne compte plus comme « dépassée »
     return true
 end
 function S.TurnedIn(q) if q then turnedNow[q] = true end end

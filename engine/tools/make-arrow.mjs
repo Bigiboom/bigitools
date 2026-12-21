@@ -2,7 +2,7 @@
 //  - ArrowRing : anneau fixe (cercle clair fin sur une ombre, point au centre) ; jamais teinté ;
 //  - Arrow     : partie qui tourne et prend la couleur de la direction (vert = droit devant, rouge = derrière) :
 //                arc lumineux sur l'anneau, pointe à l'extérieur, chevron au centre ; blanche, l'addon la teinte ;
-//  - ArrowGlow : halo de cette partie (flou), teinté pareil, plus fort quand tu es dans l'axe.
+//  - ArrowGlow : halo de cette partie (flou), teinté pareil, plus fort quand le joueur est dans l'axe.
 // Tout pointe vers le haut, centré : ça tourne sans être coupé. 128 px, affiché en 64.
 // Aperçu : node tools/make-arrow.mjs --apercu <dossier> écrit aussi les calques en RGBA brut pour un montage.
 import fs from "node:fs";

@@ -11,7 +11,7 @@ export const LIVE_PAGES = {
   3: [["tNpc", 24], ["tLevel", 7], ["tClass", 3], ["tHp", 7], ["tReaction", 2], ["tPlayer", 1]],
   // 4 : question tapée en jeu avec /bt, envoyée par morceaux de 9 octets (chaque morceau deux fois)
   4: [["mId", 6], ["mPart", 5], ["mTotal", 5], ...Array.from({ length: 9 }, (_, k) => [`b${k}`, 8])],
-  // 6 : ton groupe (v4) : nombre, puis pour chacun des 4 : carte, x, y (millièmes ; 1023 = inconnu, en instance), classe, niveau, vie %, mort
+  // 6 : le groupe (v4) : nombre, puis pour chacun des 4 : carte, x, y (millièmes ; 1023 = inconnu, en instance), classe, niveau, vie %, mort
   6: [["gN", 3], ...[1, 2, 3, 4].flatMap((k) => [[`g${k}map`, 16], [`g${k}x`, 10], [`g${k}y`, 10], [`g${k}class`, 4], [`g${k}level`, 7], [`g${k}hp`, 7], [`g${k}dead`, 1]])],
   // 7 : nom d'un membre du groupe : place (0 = party1), longueur, 24 octets UTF-8
   7: [["nSlot", 2], ["nLen", 5], ...Array.from({ length: 24 }, (_, k) => [`n${k}`, 8])],
@@ -75,7 +75,7 @@ export function liveParse(bits, v = 3) {
           sum += rec.slot + rec.quest + rec.st + rec.n;
           rec.obj = [];
           for (let k = 0; k < rec.n; k++) { const have = read(8), need = read(8); sum += have + need; rec.obj.push([have, need]); }
-        } else { // 3 : quoi 0 = place du groupe remise à zéro ; 1 = tu viens de rendre une quête
+        } else { // 3 : quoi 0 = place du groupe remise à zéro ; 1 = le joueur vient de rendre une quête
           rec.slot = read(2); rec.pad = read(2); sum += rec.slot + rec.pad;
           if (rec.pad === 1) { rec.quest = read(20); sum += rec.quest; } else if (rec.pad !== 0) return null;
         }

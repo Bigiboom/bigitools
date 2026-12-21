@@ -1,4 +1,4 @@
-// Ta position dans un donjon, retrouvée par l'image : la minicarte (capture de l'écran, centrée sur toi) est cherchée dans
+// La position du joueur dans un donjon, retrouvée par l'image : la minicarte (capture de l'écran, centrée sur le joueur) est cherchée dans
 // l'image de minicarte du donjon tirée des fichiers du jeu. Comparaison par corrélation normalisée (couleurs) sur des points
 // répartis dans la minicarte ; échelle (zoom de la minicarte) cherchée au besoin. Rien ne sort du PC, aucune IA.
 // Images : { data (RGBA), w, h }.

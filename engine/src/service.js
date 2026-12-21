@@ -284,7 +284,7 @@ const METHODS = {
   guideState: async (p) => { const r = await GUIDES.guideState(p); if (!r.none) planCheck({ key: p.key }); return r; },
   // envoi immédiat au jeu : sans les chemins d'abord (tout de suite), puis avec (quelques secondes la première fois)
   guidePlan: async (p) => { clearTimeout(planTimers.get(p.key)); planTimers.delete(p.key); const r = await planWrite({ key: p.key, routes: false }); if (r.ok) planSoon({ key: p.key }, 50); return r; },
-  guideJournal: async (p) => (await import("./sessionlog.js")).logShown(p), // journal local de tes parties (tests/rejouer-sessions.mjs)
+  guideJournal: async (p) => (await import("./sessionlog.js")).logShown(p), // journal local des parties du joueur (tests/rejouer-sessions.mjs)
   bugContext: async (p) => (await import("./bugcontext.js")).bugContext(p), // joint à « Signaler un bug »
   guideMark: guideDo(GUIDES.guideMark),
   guideReset: guideDo(GUIDES.guideReset),

@@ -1,9 +1,9 @@
--- BigiTools : chemins à pied calculés EN JEU, depuis ta position, pour la flèche.
+-- BigiTools : chemins à pied calculés EN JEU, depuis la position du joueur, pour la flèche.
 -- Port de engine\src\navgrid.js (mêmes cartes, mêmes règles, mêmes prix) : tests\nav-jeu.test.mjs compare les deux.
--- Cartes : addons BigiTools_Nav_* (écrits par l'app, engine\src\navpack.js), chargés quand tu es sur leur continent.
+-- Cartes : addons BigiTools_Nav_* (écrits par l'app, engine\src\navpack.js), chargés une fois sur leur continent.
 -- Repère du jeu : X vers le nord, Y vers l'ouest, en yards (UnitPosition). Une grappe = un bloc (533,33 m), 128 × 128 cases.
 -- Un nœud = une case du sol (0 à 16383) ou un étage (16384 et plus) ; numéro global = grappe × NODE + nœud.
--- La recherche part de la CIBLE et se garde : tu bouges, la cible non, donc chaque nouvelle position coûte presque rien.
+-- La recherche part de la CIBLE et se garde : le joueur bouge, la cible non, donc chaque nouvelle position coûte presque rien.
 -- Elle avance par petites tranches à chaque image (jamais d'à-coup), et jamais en combat.
 
 local Nav = {}

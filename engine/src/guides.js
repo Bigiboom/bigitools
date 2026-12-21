@@ -2,8 +2,8 @@
 // suivis avec l'état RÉEL du perso.
 //  - ce qui est déjà fait est sauté (quête prise / rendue, objectif rempli, niveau, argent, objets, métier, réputation, vol connu…) ;
 //  - les conditions des guides sont lues comme dans l'addon RestedXP (GuideLoader.lua : « / » = OU entre alternatives, espace = ET) ;
-//  - ce que le jeu ne dit pas (vendeur, maître de classe) compte comme fait quand tu y es passé puis reparti ;
-//  - décisions selon tes sacs et ton argent (vendre seulement si besoin, prendre la quête avant de tuer, un seul aller-retour) ;
+//  - ce que le jeu ne dit pas (vendeur, maître de classe) compte comme fait quand le joueur y est passé puis reparti ;
+//  - décisions selon les sacs et l'argent (vendre seulement si besoin, prendre la quête avant de tuer, un seul aller-retour) ;
 //  - textes en français d'après la base du jeu, avec le « pourquoi » ;
 //  - itinéraire à pied qui suit les routes (pathing.js) ; enchaînement automatique sur le guide suivant ;
 //  - guide en cours mémorisé PAR PERSO, et « où j'en suis » déduit du journal et des quêtes déjà rendues.
@@ -34,7 +34,7 @@ export function catalog() {
     const cat = /Dungeon Quests/.test(grp) ? "donjon" : /AoE|Mage/.test(grp) ? "aoe" : "pex";
     return { ...g, src: "rxp", title: g.name, category: cat, withDungeons: /Dungeon Guide/.test(grp), minLevel: g.range?.[0] ?? null, maxLevel: g.range?.[1] ?? null };
   });
-  const ps = read("polestar/index.json").map((g) => ({ ...g, src: "polestar", category: PS_CAT[g.category] || "divers", psCategory: g.category, next: g.nextChoices?.length ? [{ ids: [...new Set([g.next, ...g.nextChoices].filter(Boolean))], cond: null }] : g.next ? [{ ids: [g.next], cond: null }] : [] })); // guides neutres : la suite de TA faction parmi les choix
+  const ps = read("polestar/index.json").map((g) => ({ ...g, src: "polestar", category: PS_CAT[g.category] || "divers", psCategory: g.category, next: g.nextChoices?.length ? [{ ids: [...new Set([g.next, ...g.nextChoices].filter(Boolean))], cond: null }] : g.next ? [{ ids: [g.next], cond: null }] : [] })); // guides neutres : la suite de la faction du joueur parmi les choix
   // guides à nous (farm AoE : knowledge/farm-aoe.md)
   const bt = read("bt/index.json").map((g) => ({ ...g, src: "bigitools", title: g.name, minLevel: g.range?.[0] ?? null, maxLevel: g.range?.[1] ?? null }));
   INDEX = [...rxp, ...ps, ...bt];
@@ -95,11 +95,11 @@ function knowsSpell(C, id) {
   return !!n && (C.spellMax.get(n) || 0) > id;
 }
 const condAll = (arr, me) => (arr || []).every((c) => applies(c, me));
-// directive d'étape (« #completewith next << Warrior ») : valeur si sa condition vaut pour toi
+// directive d'étape (« #completewith next << Warrior ») : valeur si sa condition vaut pour le joueur
 const tag = (st, name, me) => (st.tags?.[name] || []).find((t) => applies(t.cond, me))?.v;
 
 // ---------------------------------------------------------------- mémoire (par perso)
-// quêtes vues dans le journal (disparues ensuite = rendues), étapes où tu es passé ; étapes faites + guide en cours : gardés sur le disque
+// quêtes vues dans le journal (disparues ensuite = rendues), étapes où le joueur est passé ; étapes faites + guide en cours : gardés sur le disque
 const PROG = path.join(DATA_DIR, "guides-progress");
 const SESSION = new Map();
 const progFile = (key) => path.join(PROG, `${String(key).replace(/[^\w-]+/g, "_")}.json`);
@@ -115,7 +115,7 @@ const sess = (key) => {
     const saved = readProg(f) || {};
     s = { seen: s?.seen || new Set(), visited: s?.visited || new Map(), completed: new Set(saved.completed || []), skipped: new Set(saved.skipped || []),
       behind: new Set(saved.behind || []),
-      deferred: new Set(saved.deferred || []), // quêtes à prendre pas encore disponibles quand leur étape s'est validée : reproposées ensuite // étapes « laissées en route » (tu étais déjà plus loin) : cachées tant que tu ne repasses pas devant
+      deferred: new Set(saved.deferred || []), // quêtes à prendre pas encore disponibles quand leur étape s'est validée : reproposées ensuite // étapes « laissées en route » (le joueur était déjà plus loin) : cachées tant que le joueur ne repasse pas devant
       gone: new Set(saved.gone || []), // quêtes terminées vues dans le journal puis disparues (rendues) depuis le dernier /reload
       wasDone: new Set([...(saved.wasDone || []), ...(s?.wasDone || [])]), // quêtes vues « terminées » dans le journal (une quête qui disparaît sans l'être a été abandonnée)
       removed: new Set(), // suppressions faites ici depuis la dernière écriture (revenir, recommencer)
@@ -175,7 +175,7 @@ export function guideSkip({ key, guide: id, step, quest }) {
   save(key, s); return { ok: true };
 }
 // « Aller à l'étape N » (assistant) : les étapes d'avant sont passées (sauf celles déjà faites), N et la suite sont revues d'après
-// ton perso. Marche aussi pour revenir en arrière.
+// le perso du joueur. Marche aussi pour revenir en arrière.
 export function guideGoto({ key, guide: id, step }) {
   const s = sess(key); id ||= s.current;
   const G = id && exists(id) ? guide(id) : null, n = Number(step);
@@ -188,7 +188,7 @@ export function guideGoto({ key, guide: id, step }) {
   save(key, s); return { ok: true, step: n };
 }
 // keepManual (bouton « Recommencer ») : les étapes que le jeu ne peut pas confirmer (maître, marchand, pierre de foyer, vol…) et déjà
-// faites restent faites ; tout le reste (passées, et faites que le jeu revérifie : quêtes, sacs, niveau…) est revu d'après ton perso.
+// faites restent faites ; tout le reste (passées, et faites que le jeu revérifie : quêtes, sacs, niveau…) est revu d'après le perso du joueur.
 const VERIFIABLE = new Set(["accept", "turnin", "complete", "collect", "xp", "money", "skill", "rep", "buy", "auction", "craft"]);
 export function guideReset({ key, guide: id, from = 0, keepManual = false }) {
   const s = sess(key); id ||= s.current;
@@ -270,7 +270,7 @@ const npcFr = (en) => { if (!en) return null; const id = idEn(en); return (id &&
 // noms français des PNJ que la base n'a qu'en anglais (Wowhead Forever, outil npcs-names-fr.mjs)
 let NPCN = null;
 const npcNoms = () => { if (!NPCN) { try { NPCN = JSON.parse(fs.readFileSync(new URL("../data/quests/pnj-fr.json", import.meta.url), "utf8")); } catch { NPCN = {}; } } return NPCN; };
-// noms français officiels des créatures que TON client a déjà vues (cache du jeu Cache/WDB/frFR/creaturecache.wdb :
+// noms français officiels des créatures que le client de ce PC a déjà vues (cache du jeu Cache/WDB/frFR/creaturecache.wdb :
 // fiches « identifiant (4 octets), taille (4), données » dont la première chaîne est le nom)
 const WDBS = new Map();
 const wdbNames = (file = "creaturecache.wdb") => {
@@ -424,7 +424,7 @@ function charState(key, live) {
   } catch { /* base du jeu absente */ }
   const s = sess(key);
   const doneSet = new Set((d.completedQuests || []).map(Number));
-  // la suite d'une quête est dans ton journal : la quête d'avant est forcément rendue (base du jeu : quêtes préalables), même si le
+  // la suite d'une quête est dans le journal : la quête d'avant est forcément rendue (base du jeu : quêtes préalables), même si le
   // journal reçu en direct la montre encore (addon < 0.13.12 : sous un titre replié, une quête rendue n'est jamais signalée disparue)
   try {
     const pre = dbs().G.prepare("SELECT data FROM quest WHERE id = ?");
@@ -490,7 +490,7 @@ function shown(st, C, G) {
   if (!condAll(st.cond, me)) return false;
   if (C.s.skipped.has(`${G.id}:${st.i}`)) return false;
   if (st.ps?.via) return false;
-  { const t = C.s.settings.profTarget?.[G.id], sc = t && st.section ? G.sections?.[st.section - 1] : null; if (sc && sc.from >= t) return false; } // au-delà de ton objectif de métier // Polestar : étape « de passage », indication sur le chemin de la suivante (jamais l'étape en cours)
+  { const t = C.s.settings.profTarget?.[G.id], sc = t && st.section ? G.sections?.[st.section - 1] : null; if (sc && sc.from >= t) return false; } // au-delà de l'objectif de métier // Polestar : étape « de passage », indication sur le chemin de la suivante (jamais l'étape en cours)
   for (const t of ["hardcore", "hardcoreserver", "som", "ssf", "season"]) if (tag(st, t, me) != null && !(t === "season" && /\b0\b/.test(tag(st, t, me)))) return false;
   const xr = tag(st, "xprate", me);
   if (xr != null) { const m = /^([<>]?)\s*([\d.]+)-?([\d.]*)/.exec(xr) || []; const a = Number(m[2]), b = Number(m[3]) || 4095; if (m[1] === "<" ? !(1 < a) : m[1] === ">" ? !(1 > a) : !(1 >= a && 1 <= b)) return false; }
@@ -512,21 +512,21 @@ function shown(st, C, G) {
       case "isQuestNotComplete": if ((a.ids || []).some((id) => C.log.get(id)?.complete)) return false; break;
       case "itemcount": { const n = C.bagCount.get(a.item) || 0; if (a.op === "<" ? !(n < a.count) : a.op === ">" ? !(n > a.count) : !(n >= a.count)) return false; break; }
       case "spellmissing": if (!knowsSpell(C, a.spell)) return false; break;
-      // « passe l'étape si » : tu es déjà dans la zone, ta pierre est déjà liée là, ta pierre est en recharge, ton arme fait déjà assez de dégâts…
+      // « passe l'étape si » : le joueur est déjà dans la zone, la pierre du joueur est déjà liée là, la pierre du joueur est en recharge, l'arme du joueur fait déjà assez de dégâts…
       case "zoneskip": if (C.mapID != null && (a.zones || []).includes(C.mapID) === !(a.flags & 1)) return "skip"; break;
       case "subzoneskip": { const nm = areaFr(a.area); if (nm && C.subzone != null && (nm === C.subzone) === !(a.flags & 1)) return "skip"; break; }
       case "bindlocation": { const nm = areaFr(a.area); if (nm && C.bind && (nm === C.bind) === !(a.flags & 1)) return "skip"; break; }
       case "cooldown": if (a.kind === "item" && a.cdId === 6948) { const left = Math.max(0, C.s.hsAt + 3600e3 - Date.now()) / 1000; if (a.op === "<" ? left < a.secs : left > a.secs) return "skip"; } break;
       case "itemStat": { const v = itemStat(C, a); if (v != null && !(a.op === "<" ? v < a.value : a.op === ">" ? v > a.value : v === a.value)) return "skip"; break; }
       case "skill": if (a.skipstep) { const v = skillOf(C, a); if ((v >= a.value) === !a.below) return "skip"; } break;
-      // « .money <X » (functions.lua) : l'étape est passée quand tu as moins de X (tu ne peux pas payer cet entraînement)
+      // « .money <X » (functions.lua) : l'étape est passée quand le joueur a moins de X (le joueur ne peut pas payer cet entraînement)
       case "money": if (a.op === "<") { const byClass = (a.byClass || []).find((x) => applies(x.cond, C.me)); const need = byClass ? byClass.copper : Math.round(a.gold * 10000); if (C.money < need) return "skip"; } break;
       case "reputation": { const r = C.reps.get(a.faction); const want = STANDING.indexOf(a.standing) > 0 ? STANDING.indexOf(a.standing) : Number(a.standing); if (r && want && r.reaction >= want) return "skip"; break; }
     }
   }
   // conditions « when » de Polestar (toutes doivent tenir ; neg = l'inverse)
   for (const w of st.ps?.when || []) { const r = psWhen(w, C, G); if (r !== null && r === !!w.neg) return false; }
-  // guides de métier Polestar : section déjà dépassée par ton niveau dans le métier -> passée
+  // guides de métier Polestar : section déjà dépassée par le niveau du joueur dans le métier -> passée
   const sec = st.section && G.sections?.[st.section - 1];
   if (sec?.skillLine && skillOf(C, { skillLine: sec.skillLine }) >= sec.to && !st.actions.some((a) => a.t === "learn" && !C.recipes.has(a.spell) && !C.spells.has(a.spell))) return false;
   if (C.s.settings.noDeathSkip && acts.some((a) => a.t === "deathskip") && !acts.some((a) => ["accept", "turnin", "complete"].includes(a.t))) return false;
@@ -543,7 +543,7 @@ function psWhen(w, C, G) {
     case "complete": return qs.some((q) => C.log.get(q)?.complete);
     case "turnedin": return qs.some((q) => turnedIn(C, q));
     case "available": return qs.every((q) => !turnedIn(C, q) && !C.log.has(q)) && (!w.minLevel || C.level >= w.minLevel);
-    // repère fait : validé, ou passé parce que déjà derrière toi (sinon les étapes qui l'attendent restaient cachées, avec leurs quêtes)
+    // repère fait : validé, ou passé parce que déjà derrière le joueur (sinon les étapes qui l'attendent restaient cachées, avec leurs quêtes)
     case "done": { const i = G.steps.findIndex((x) => x.label === w.label); return i >= 0 && (C.s.completed.has(`${G.id}:${i}`) || !!C.behindDone?.has(i)); }
     case "has": return (C.bagCount.get(w.item) || 0) >= (w.n || 1);
     case "group": return !!C.s.settings.groupQuests;
@@ -560,13 +560,13 @@ function psWhen(w, C, G) {
     default: return null; // buff, way… : on ne sait pas
   }
 }
-// lieux possibles (Polestar « candidates » : maîtres, marchands, forges, zones de récolte) : ceux de ta faction, le plus proche
+// lieux possibles (Polestar « candidates » : maîtres, marchands, forges, zones de récolte) : ceux de la faction du joueur, le plus proche
 // le lieu choisi est gardé tant qu'un autre n'est pas deux fois plus proche (sinon, en marchant, le guide hésiterait entre deux maîtres)
 function pickCandidate(a, C, here, memo) {
   const fac = C.me.faction === "Horde" ? "H" : "A";
   const cls = String(C.me.CLASS || "").toUpperCase();
   const ok = (a.candidates || []).filter((c) => (!c.faction || c.faction.includes(fac)) && (!c.races || c.races.includes(C.me.race) || !c.starter)
-    && (!c.classes?.length || !cls || c.classes.includes(cls))); // maître de classe : celui de TA classe
+    && (!c.classes?.length || !cls || c.classes.includes(cls))); // maître de classe : celui de la classe du joueur
   if (!ok.length) return null;
   const w = ok.map((c, n) => ({ c, n, at: atOf(c) })).filter((x) => x.at);
   if (!w.length) return null;
@@ -680,7 +680,7 @@ function action(a, C, who, G) {
       // validée : cachée et signalée, elle revient d'elle-même quand la quête devient disponible
       const doneA = C.log.has(a.id) || turnedIn(C, a.id) || C.s.skipped.has(`q:${a.id}`);
       if (!doneA && q) {
-        // exclusive avec une quête que tu as déjà prise ou rendue, ou introduction vers une quête déjà prise : plus disponible, pour de bon
+        // exclusive avec une quête que le joueur a déjà prise ou rendue, ou introduction vers une quête déjà prise : plus disponible, pour de bon
         const closedBy = [...(q.d?.exclusiveTo || []), ...(q.d?.breadcrumbForQuestId ? [q.d.breadcrumbForQuestId] : [])].map(Number).find((x) => x && (C.log.has(x) || turnedIn(C, x)));
         if (closedBy) return { check: true, done: true, missing: a.id, explicit: true, text: "" };
         const req = Number(q.d?.requiredLevel || 0);
@@ -695,8 +695,8 @@ function action(a, C, who, G) {
       text: `Prendre ${qn}${npc ? (npc.startsWith("l'objet « ") && npc.endsWith(" du sac") ? ` : clic droit sur ${npc.slice(8, -7)} dans le sac` : npc.startsWith("l'objet ") ? ` sur ${npc}` : ` auprès de ${npc}`) : a.item ? ` : clic droit sur « ${itemFr(a.item)} » dans le sac` : ""}`,
       why: q?.level ? `Quête de niveau ${q.level}${q.d.nextQuestInChain ? `, qui ouvre « ${qInfo(q.d.nextQuestInChain)?.name || "la suite"} »` : ""}.` : null, note }; }
     case "turnin": {
-      // pas encore terminée dans ton journal (un objectif « en chemin » a été fermé avant d'être fini) : on la finit d'abord, là où
-      // le guide la faisait faire, au lieu de t'envoyer la rendre pour rien
+      // pas encore terminée dans le journal (un objectif « en chemin » a été fermé avant d'être fini) : on la finit d'abord, là où
+      // le guide la faisait faire, au lieu d'envoyer la rendre pour rien
       const lq = C.log.get(a.id), objs = Array.isArray(lq?.objectives) ? lq.objectives : [];
       const k = objs.findIndex((o) => o && o.need > 0 && o.have < o.need);
       if (lq && !lq.complete && k >= 0 && !turnedIn(C, a.id) && !C.s.skipped.has(`q:${a.id}`)) {
@@ -736,7 +736,7 @@ function action(a, C, who, G) {
         why: "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard.", note };
     }
     case "money": {
-      // montant voulu : celui de la note du guide pour ta classe (ex. 10 pc pour un guerrier), sinon la valeur du code
+      // montant voulu : celui de la note du guide pour la classe du joueur (ex. 10 pc pour un guerrier), sinon la valeur du code
       const byClass = (a.byClass || []).find((x) => applies(x.cond, C.me));
       const need = byClass ? byClass.copper : Math.round(a.gold * 10000);
       if (a.op === "<") return null; // condition (voir shown), pas un objectif
@@ -766,7 +766,7 @@ function action(a, C, who, G) {
         return { check: false, done: false, text: `Apprendre à manier : ${wpn ? weaponFr(wpn) : "une nouvelle arme"}${npc ? ` chez ${npc}` : ""} (maître d'armes)`, why: "Pour utiliser les armes trouvées en route.", note };
       if (/quitation|monte|riding/i.test(sub)) return { check: false, done: false, text: `Apprendre la monte${npc ? ` chez ${npc}` : ""}`, why: "Monture : bien plus rapide pour la suite.", note };
       if (sub && !/maître des |entraîneu|trainer/i.test(sub) && !a.class) return { check: false, done: false, text: `Aller voir ${npc || "le maître"} (${sub})`, note };
-      // liste du maître relevée par l'addon (à ta dernière visite) : on sait s'il te reste des sorts à ton niveau, et lesquels
+      // liste du maître relevée par l'addon (à la dernière visite) : on sait s'il reste des sorts au niveau du joueur, et lesquels
       const ct = C.d.classTrainer;
       if (ct?.services?.length && ct.services.every((x) => typeof x.cat === "string") && !(C.level > (ct.level || 0) && !ct.services.some((x) => x.cat === "unavailable"))) {
         const known = (x) => x.cat === "used" || C.spellNames.has(`${x.name}|${x.sub || ""}`);
@@ -787,10 +787,10 @@ function action(a, C, who, G) {
     }
     case "craft": {
       const tgt = C.s.settings.profTarget?.[G?.id];
-      if (tgt && a.untilSkill > tgt) a = { ...a, untilSkill: tgt }; // ton objectif de métier s'arrête avant
+      if (tgt && a.untilSkill > tgt) a = { ...a, untilSkill: tgt }; // l'objectif de métier s'arrête avant
       const have = C.bagCount.get(a.item) || 0, v = a.untilSkill ? skillOf(C, a) : null;
       const done = a.untilSkill ? (v ?? 0) >= a.untilSkill : have >= (a.count || 1);
-      // coût des composants qui te manquent (au moins cher entre marchand et HV)
+      // coût des composants manquants (au moins cher entre marchand et HV)
       let cost = 0;
       const casts = a.casts || a.count || 1;
       for (const rg of a.reagents || []) {
@@ -911,7 +911,7 @@ function guideFits(g, C, loose = false) {
 
 // ---------------------------------------------------------------- état du guide
 // pos : { cont, bx, by } (blocs du continent, envoyés par l'app d'après la position en direct) ; live : { level, money, xpFrac, mapID, subzone }
-// passage sur un lieu : « here » en arrivant (heure notée), « left » en repartant SI tu es resté au moins DWELL (une interaction : maître, vendeur,
+// passage sur un lieu : « here » en arrivant (heure notée), « left » en repartant SI le joueur est resté au moins DWELL (une interaction : maître, vendeur,
 // quête) ; reparti plus tôt = simple passage, la visite est oubliée. Pour les tests, « now » peut être fourni.
 const DWELL = 5000; // l'app observe toutes les ~4 s : au moins deux observations espacées sur place
 function visit(V, k, d, r, now) {
@@ -938,15 +938,15 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
   if (pTarget) { const sh = await shopStep({ key, C, G, pos, here: posWorld(pos), noRoute }); if (sh) return sh; }
   const done = [], view = [];
   let side = [], jumpTo = null;
-  const missingQ = []; // [étape, quête] : étapes cachées parce que la quête n'est pas dans ton journal
-  const leftBehind = []; // quêtes à prendre laissées en route (tu es déjà plus loin) : dites, pas enregistrées
+  const missingQ = []; // [étape, quête] : étapes cachées parce que la quête n'est pas dans le journal
+  const leftBehind = []; // quêtes à prendre laissées en route (le joueur est déjà plus loin) : dites, pas enregistrées
   const notYetQ = new Set(); // quêtes à prendre pas encore disponibles (niveau, quête préalable) : dites, pas enregistrées
   const here = posWorld(pos);
   // guide déjà entamé (au moins 3 de ses quêtes prises ou rendues : une quête isolée venue d'ailleurs ne suffit pas) :
-  // - avant la PREMIÈRE étape où tu as pris ou rendu une quête : les quêtes à prendre que tu n'as pas prises sont « laissées en route » ;
+  // - avant la PREMIÈRE étape où le joueur a pris ou rendu une quête : les quêtes à prendre que le joueur n'a pas prises sont « laissées en route » ;
   // - avant la DERNIÈRE : une étape sans quête (trajet, pierre de foyer, point de vol…), ou dont les quêtes sont déjà faites, est derrière
-  //   toi. Le jeu ne peut pas confirmer un point de vol découvert ou un trajet : sans cette règle, le guide bloque dessus.
-  // Les quêtes pas encore faites entre les deux restent proposées (un relais que tu as sauté reste à faire). Rien d'enregistré.
+  //   le joueur. Le jeu ne peut pas confirmer un point de vol découvert ou un trajet : sans cette règle, le guide bloque dessus.
+  // Les quêtes pas encore faites entre les deux restent proposées (un relais que le joueur a sauté reste à faire). Rien d'enregistré.
   const [engagedFrom, engagedTo] = (() => {
     // point de reprise : la quête faite (prise ou rendue) la plus loin dans le guide qui a au moins une autre quête faite parmi les
     // 20 quêtes du guide qui la précèdent. Les joueurs sautent des quêtes : on ne demande pas d'avoir tout fait, seulement une
@@ -976,8 +976,8 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
     // dans le désordre) ne font pas sauter tout ce qui précède (contrôle : mage 36-60, 14 quêtes de la fin -> 250 étapes sautées).
     const upto = keys.filter((k) => k.i <= last);
     if (upto.filter((k) => k.ok).length / upto.length < 0.15) return [-1, -1];
-    // seulement en REPRISE, c'est-à-dire quand le guide n'a pas suivi ta progression : il n'a rien validé depuis ta première quête
-    // de ce guide (tu l'as faite sans lui, ou ailleurs). En le suivant normalement, chaque étape faite est enregistrée : la règle ne
+    // seulement en REPRISE, c'est-à-dire quand le guide n'a pas suivi la progression du joueur : il n'a rien validé depuis la première quête
+    // de ce guide (le joueur l'a faite sans lui, ou ailleurs). En le suivant normalement, chaque étape faite est enregistrée : la règle ne
     // joue pas (elle sauterait des trajets ou maîtres de classe pas encore faits).
     let doneMax = -1;
     for (const k of [...C.s.completed, ...C.s.skipped]) { const [g, x] = k.split(":"); if (g === id && Number(x) > doneMax) doneMax = Number(x); }
@@ -986,23 +986,23 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
     return doneMax < first ? [first, last] : [-1, -1];
   })();
   // progression enregistrée la plus loin dans ce guide : une étape sans quête à faire (vol, pierre de foyer, point de vol, maître…)
-  // derrière elle ne revient jamais. Les quêtes oubliées derrière toi restent proposées.
+  // derrière elle ne revient jamais. Les quêtes oubliées derrière le joueur restent proposées.
   let progressMax = -1;
   for (const k of [...C.s.completed, ...C.s.skipped]) { const [g, x] = k.split(":"); if (g === id && Number(x) > progressMax) progressMax = Number(x); }
   const behindTo = Math.max(engagedTo, progressMax); if (trace) trace.behindTo = behindTo;
-  C.behindDone = new Set(); // étapes passées parce que derrière toi (pour les repères Polestar « une fois X fait »)
-  // en reprise, une action de quête est « derrière toi » si : prendre -> quête prise ou rendue ; rendre -> rendue ; objectif -> quête
+  C.behindDone = new Set(); // étapes passées parce que derrière le joueur (pour les repères Polestar « une fois X fait »)
+  // en reprise, une action de quête est « dépassée » si : prendre -> quête prise ou rendue ; rendre -> rendue ; objectif -> quête
   // terminée ou rendue, ou JAMAIS PRISE (le moteur l'ignore déjà en temps normal). « Utilise / clique » sans objectif précis :
   // l'objet qui donne la quête (fait si la quête est prise). La quête est dans a.id, ou a.quest pour « ramasse pour la quête ».
   const qidOf = (a) => a.id || a.quest;
-  // quête pas dans ton journal : « derrière toi » seulement si le guide te l'a fait prendre plus tôt (tu l'as sautée). Sinon
+  // quête pas dans le journal : « dépassée » seulement si le guide l'a fait prendre plus tôt (le joueur l'a sautée). Sinon
   // (répétable, quête lancée par un objet, à prendre plus loin) elle reste à faire.
   const skippedQ = (id, i) => (firstAccept(G).get(id) ?? Infinity) < i;
   const questDone = (a, i) => {
     const id = qidOf(a), q = C.log.get(id);
     if (a.t === "accept" || ((a.t === "use" || a.t === "interact") && !a.obj)) return !!q || turnedIn(C, id);
     if (a.t === "turnin") return turnedIn(C, id) || (!q && skippedQ(id, i));
-    // objet à ramasser déjà dans tes sacs, ou objectif précis déjà rempli
+    // objet à ramasser déjà dans les sacs, ou objectif précis déjà rempli
     if (a.t === "collect" && a.item && (C.bagCount.get(a.item) || 0) >= (a.count || 1)) return true;
     if (a.obj && q?.objectives?.[a.obj - 1]?.done) return true;
     if (!q) return turnedIn(C, id) || skippedQ(id, i);
@@ -1024,15 +1024,15 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
       const qa = st.actions.filter((a) => qidOf(a) && ["accept", "complete", "turnin", "collect", "use", "interact"].includes(a.t) && applies(a.cond, C.me));
       // ce que le jeu peut vérifier (niveau, métier, argent, réputation, objets, recette…) et qui n'est pas rempli : jamais sauté
       const unmet = st.actions.some((a) => CHECKED.has(a.t) && !qidOf(a) && applies(a.cond, C.me) && !a.skipstep && !a.below && (() => { try { const r = action(a, C, null, G); return r && r.check && !r.done; } catch { return false; } })());
-      if (!unmet && qa.every((a) => questDone(a, i))) { done.push(i); C.behindDone.add(i); continue; } // sans quête (trajet, foyer, point de vol…) ou quêtes faites : derrière toi
+      if (!unmet && qa.every((a) => questDone(a, i))) { done.push(i); C.behindDone.add(i); continue; } // sans quête (trajet, foyer, point de vol…) ou quêtes faites : derrière le joueur
       if (i < engagedFrom && qa.every((a) => a.t === "accept")) {
         const pend = qa.filter((a) => !C.log.has(a.id) && !turnedIn(C, a.id));
         for (const a of pend) leftBehind.push({ text: `« ${qInfo(a.id)?.name || a.title || `quête ${a.id}`} »`, where: (() => { try { return a.at ? placeOf({ ...a.at, uimap: Number(a.at.map) || undefined })?.zone : null; } catch { return null; } })() });
         if (pend.length && trace) trace.left.add(i);
-        if (pend.length) continue; // pas validée : elle revient si tu recommences le guide plus tôt
+        if (pend.length) continue; // pas validée : elle revient si le joueur recommence le guide plus tôt
       }
     }
-    // « skipto » : seulement pour une étape qui vaut pour toi (vérifié juste au-dessus), condition connue et vraie, repère PLUS LOIN
+    // « skipto » : seulement pour une étape qui vaut pour le joueur (vérifié juste au-dessus), condition connue et vraie, repère PLUS LOIN
     if (hasSkip) for (const sk of st.ps.skipto) {
       const r = sk.when ? psWhen(sk.when, C, G) : true;
       if (r === null || (sk.when && r === !!sk.when.neg)) continue;
@@ -1042,23 +1042,23 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
     if (!st.actions.length && !st.gotos.length) continue;
     const who = st.actions.find((a) => (a.t === "target") && applies(a.cond, C.me))?.name;
     let raw = st.actions.filter((a) => applies(a.cond, C.me));
-    // farmer ou acheter : l'étape propose les deux pour le même objet (Polestar : « collect » + « auction ») -> ton choix (réglage du guide)
+    // farmer ou acheter : l'étape propose les deux pour le même objet (Polestar : « collect » + « auction ») -> le choix (réglage du guide)
     // sans choix : l'HV si son prix est connu (rapide), sinon le farm. Toujours UNE seule option active : sinon la cible (et la carte)
     // basculerait entre le spot de farm et le commissaire-priseur à chaque pas.
     { const both = new Set(raw.filter((a) => a.t === "auction" && raw.some((b) => b.t === "collect" && b.item === a.item)).map((a) => a.item));
       if (both.size) { const ch = C.s.settings.reagents || ([...both].some((it) => itemPrice(it, { market: marketOf(C.d.faction) })?.ah?.value) ? "hv" : "farm");
         raw = raw.filter((a) => !(both.has(a.item) && (ch === "hv" ? a.t === "collect" : a.t === "auction"))); } }
     const accepts = new Set(raw.filter((a) => a.t === "accept").map((a) => a.id));
-    // quête ni dans ton journal ni rendue (pas prise : objet de départ absent, prérequis manquant, sautée) : ses objectifs (tuer, ramasser,
-    // utiliser, cliquer) et son rendu ne te concernent pas
-    // faire / rendre : comme toujours. Ramasser / utiliser / cliquer pour une quête : seulement si le guide te l'a fait prendre PLUS TÔT
-    // (tu l'as sautée) ; sinon on ramasse souvent AVANT de prendre la quête (réputations, objets qui lancent la quête) : on garde.
+    // quête ni dans le journal ni rendue (pas prise : objet de départ absent, prérequis manquant, sautée) : ses objectifs (tuer, ramasser,
+    // utiliser, cliquer) et son rendu ne comptent pas
+    // faire / rendre : comme toujours. Ramasser / utiliser / cliquer pour une quête : seulement si le guide l'a fait prendre PLUS TÔT
+    // (le joueur l'a sautée) ; sinon on ramasse souvent AVANT de prendre la quête (réputations, objets qui lancent la quête) : on garde.
     const absent = (a) => a.id && !accepts.has(a.id) && !C.log.has(a.id) && !turnedIn(C, a.id)
       && ((a.t === "complete" || a.t === "turnin")
-        // utiliser / cliquer pour un OBJECTIF précis d'une quête que tu n'as pas : sans objet (« Utilise Le Preneur d'images FX »)
+        // utiliser / cliquer pour un OBJECTIF précis d'une quête que le joueur n'a pas : sans objet (« Utilise Le Preneur d'images FX »)
         || ((a.t === "use" || a.t === "interact") && a.obj)
         || (["use", "interact", "collect"].includes(a.t) && (firstAccept(G).get(a.id) ?? Infinity) < i));
-    // « utilise / clique » sans quête précisée, dans une étape dont toutes les quêtes te manquent : il sert à ces quêtes-là
+    // « utilise / clique » sans quête précisée, dans une étape dont toutes les quêtes manquent : il sert à ces quêtes-là
     const stepQ = raw.filter((a) => a.id && ["accept", "complete", "turnin", "use", "interact", "collect"].includes(a.t));
     const orphan = stepQ.length && stepQ.every(absent) ? stepQ[0].id : null;
     const objDone = (x) => { const q = C.log.get(x.id); return turnedIn(C, x.id) || !!q?.complete || (x.obj ? !!q?.objectives?.[x.obj - 1]?.done : false); };
@@ -1088,10 +1088,10 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
       if (r.finish) return { ...r, act: "complete" }; // objectif à finir avant le rendu : traité comme un objectif (cible, zone de chasse)
       return a.at ? { ...r, at: a.z != null ? { ...a.at, z: a.z } : a.at, act: a.t } : { ...r, act: a.t };
     }).filter(Boolean);
-    // quête de cette étape pas encore disponible : ses objectifs et son rendu, dans la même étape, ne te sont pas demandés non plus
+    // quête de cette étape pas encore disponible : ses objectifs et son rendu, dans la même étape, ne sont pas demandés non plus
     { const ny = new Set(acts.filter((a) => a.notYet).map((a) => a.missing));
       if (ny.size) for (const a of acts) if (!a.notYet && ny.has(a.quest) && (a.act === "complete" || a.act === "turnin")) { a.done = true; a.check = true; a.text = ""; a.missing = a.quest; a.nyDep = true; } }
-    // quête pas dans ton journal (pas prise, ou journal pas encore à jour) : étape cachée, PAS enregistrée faite (elle revient si la quête
+    // quête pas dans le journal (pas prise, ou journal pas encore à jour) : étape cachée, PAS enregistrée faite (elle revient si la quête
     // apparaît) ; seul le guide peut dire « passe si absente » pour de bon (identifiant négatif de RestedXP)
     // quête sans donneur connu mais l'étape fait utiliser un objet : c'est l'objet qui la donne
     { const useIt = raw.find((a) => a.t === "use" && a.item && a.item !== 6948);
@@ -1119,7 +1119,7 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
     const open = acts.filter((a) => a.at && !a.done && !a.info);
     let tg = targetOf(st, C);
     // les quêtes d'abord (prendre, faire, rendre) : le point de vol, la pierre de foyer ou le marchand d'une même étape passent après,
-    // même s'ils sont plus près (sinon la carte t'envoie au maître de vol alors que le donneur de quête est à côté)
+    // même s'ils sont plus près (sinon la carte envoie au maître de vol alors que le donneur de quête est à côté)
     const QUESTY = new Set(["accept", "turnin", "complete", "collect"]);
     const prio = (a) => (QUESTY.has(a.act) ? 0 : 1);
     if (open.length) tg = tgOfAt((here ? open.sort((a, b) => prio(a) - prio(b) || wdist(here, a.at) - wdist(here, b.at)) : open.sort((a, b) => prio(a) - prio(b)))[0].at);
@@ -1130,7 +1130,7 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
     const pureGoto = !acts.some((a) => !a.info && !a.travel);
     // pierre de foyer sans lieu dans le guide : celui de l'étape (zone de l'aubergiste)
     if (tg) for (const a of acts) if (a.text?.startsWith("Lier la pierre de foyer (") || a.text === "Lier la pierre de foyer") { const z = placeOf(tg); if (z) a.text = a.text.replace("Lier la pierre de foyer", `Lier la pierre de foyer à ${z.zone}`); }
-    // sans point sur la carte (pierre de foyer, mort volontaire, vol…) : faite quand tu as bougé loin de là où elle t'a été montrée
+    // sans point sur la carte (pierre de foyer, mort volontaire, vol…) : faite quand le joueur a bougé loin de là où elle a été montrée
     if (!tg && pos) {
       const w = posWorld(pos), at = C.s.visited.get(key2 + "@");
       if (!at) C.s.visited.set(key2 + "@", w);
@@ -1163,17 +1163,17 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
     // « en même temps que la suivante » (#completewith) et étapes facultatives (#optional) : ne bloquent pas, montrées « en chemin »
     const cw = tag(st, "completewith", C.me);
     if (cw || tag(st, "optional", C.me) != null) { side.push({ i, acts, tg, until: cw || "next" }); continue; }
-    // tu es déjà plus loin (une quête d'une des étapes suivantes est dans ton journal ou rendue) : les quêtes à PRENDRE ici, loin de toi,
-    // que tu as laissées en route, ne te ramènent pas en arrière. Pas validée : l'étape revient si tu repasses près de là.
+    // le joueur est déjà plus loin (une quête d'une des étapes suivantes est dans le journal ou rendue) : les quêtes à PRENDRE ici, loin du joueur,
+    // que le joueur a laissées en route, ne ramènent pas en arrière. Pas validée : l'étape revient si le joueur repasse près de là.
     { const pend = acts.filter((a) => !a.info && !a.done && !a.optional);
       if (here && pend.length && pend.every((a) => a.act === "accept")) {
         const takenHere = new Set(raw.filter((a) => a.t === "accept").map((a) => a.id));
         // il faut : une étape suivante dont une quête est déjà prise ou rendue, LOIN de la quête laissée (autre continent ou plus de
-        // 1 500 m : tu as changé de zone, pas fait un détour), et toi sur place près de cette étape-là
+        // 1 500 m : le joueur a changé de zone, pas fait un détour), et le joueur sur place près de cette étape-là
         const far = (loc) => !loc || loc.cont !== here.cont || Math.hypot(loc.X - here.X, loc.Y - here.Y) > 600;
         const pendLoc = pend[0].at || tg;
         const apart = (loc) => !pendLoc || loc.cont !== pendLoc.cont || Math.hypot(loc.X - pendLoc.X, loc.Y - pendLoc.Y) > 1500;
-        // une fois constaté, retenu (sinon l'étape revient dès que tu t'éloignes de l'étape suivante) ; elle revient si tu repasses près d'elle
+        // une fois constaté, retenu (sinon l'étape revient dès que le joueur s'éloigne de l'étape suivante) ; elle revient si le joueur repasse près d'elle
         const bk = `${key2}>`; // « ~ » est pris par visit()
         let ahead = false, there = false;
         for (let j = i + 1; j < Math.min(G.steps.length, i + 16) && !ahead; j++) {
@@ -1184,7 +1184,7 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
           ahead = sj.actions.some((a) => a.id && !takenHere.has(a.id) && applies(a.cond, C.me) && ((a.t === "accept" && (C.log.has(a.id) || turnedIn(C, a.id))) || (a.t === "turnin" && turnedIn(C, a.id))));
           if (ahead) there = locs.some((l) => apart(l) && !far(l));
         }
-        // une étape suivante que TU as passée (« Passer ») : preuve forte que tu es plus loin, pas besoin d'être sur place
+        // une étape suivante que le joueur a passée (« Passer ») : preuve forte que le joueur est plus loin, pas besoin d'être sur place
         if (!there) for (let j = i + 1; j < Math.min(G.steps.length, i + 16); j++) if (C.s.skipped.has(`${id}:${j}`)) {
           const sj = G.steps[j];
           const locs = sj.actions.filter((a) => a.at && applies(a.cond, C.me)).map((a) => a.at);
@@ -1192,7 +1192,7 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
         }
         if (ahead && there && !C.s.behind.has(key2)) { C.s.behind.add(key2); C.s.visited.set(bk, 1); save(key, C.s); }
         ahead = ahead && (there || C.s.visited.has(bk) || C.s.behind.has(key2));
-        // laissée : elle ne revient que si tu passes vraiment devant le donneur (moins de 200 m), pas à la limite des 600 m
+        // laissée : elle ne revient que si le joueur passe vraiment devant le donneur (moins de 200 m), pas à la limite des 600 m
         const gone = (loc) => !loc || loc.cont !== here.cont || Math.hypot(loc.X - here.X, loc.Y - here.Y) > (C.s.visited.has(bk) || C.s.behind.has(key2) ? 200 : 600);
         if (ahead && pend.every((a) => gone(a.at || tg))) {
           if (trace) trace.left.add(i);
@@ -1257,7 +1257,7 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
       return false;
     });
   }
-  // achats : déjà dans tes sacs = rien à acheter (le guide ne le sait pas, nous si)
+  // achats : déjà dans les sacs = rien à acheter (le guide ne le sait pas, nous si)
   main = main.filter((a) => !(a.buyItem && (C.bagCount.get(a.buyItem) || 0) > 0 && a.done));
   const st = cur.st;
   const notes = [st.title && fill(st.title, G), st.note && fill(st.note, G)].filter(Boolean);
@@ -1276,7 +1276,7 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
   if (notYetQ.size) notes.unshift(`Pas encore disponible${notYetQ.size > 1 ? "s" : ""}, le guide y reviendra : ${[...notYetQ].slice(0, 3).join(", ")}.`);
   if (leftBehind.length) notes.unshift(`Laissée${leftBehind.length > 1 ? "s" : ""} en route (étape déjà dépassée) : ${leftBehind.slice(0, 3).map((x) => `${x.text}${x.where ? ` (${x.where})` : ""}`).join(", ")}. À prendre en repassant par là.`);
   // étapes « de passage » juste avant (Polestar) : dites en chemin
-  // on remonte au-delà des étapes cachées (pas pour toi) jusqu'à la dernière étape réelle ; au plus 3 indications
+  // on remonte au-delà des étapes cachées (pas pour le joueur) jusqu'à la dernière étape réelle ; au plus 3 indications
   for (let k = cur.i - 1, n = 0, back = 0; k >= 0 && n < 3 && back < 12; k--, back++) {
     const v = G.steps[k];
     if (!v?.ps?.via) { if (shown({ ...v, i: k }, C, G) === true) break; continue; }
@@ -1307,16 +1307,16 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
       return { current: C.s.settings.reagents || (hvOk ? "hv" : "farm"), auto, item: itemFr(a.item), need, have, hv: have < need ? priceTxt(C, a.item, need - have) : null };
     })(),
   };
-  // dernières étapes cachées faute de quête dans ton journal (pas prise, ou journal pas encore relu)
+  // dernières étapes cachées faute de quête dans le journal (pas prise, ou journal pas encore relu)
   const lastDone = Math.max(-1, ...done.filter((d) => d < cur.i)); // seulement depuis la dernière étape validée
   const mq = [...new Set(missingQ.filter(([si]) => si > lastDone).map(([, q]) => q))].slice(-3).map((q) => `« ${qInfo(q)?.name || q} »`);
   if (mq.length) out.missing = `Passées : ${mq.join(", ")} ${mq.length > 1 ? "ne sont pas" : "n'est pas"} dans le journal de quêtes. Si la quête a été prise : /reload en jeu ; sinon, c'est normal.`;
   // l'étape attend une donnée que le jeu n'a pas encore renvoyée (quête, objet, sort, métier) et le journal date : le dire
-  if (C.age?.journal != null && C.age.journal > 600 && cur.acts.some((a) => a.check && !a.done)) out.stale = `Journal et sacs relevés il y a ${Math.round(C.age.journal / 60)} min : si une étape faite ne se valide pas, /reload en jeu (ou « Fait »).`;
+  if (C.age?.journal != null && C.age.journal > 600 && cur.acts.some((a) => a.check && !a.done)) out.stale = `Journal et sacs relevés il y a ${C.age.journal < 5400 ? `${Math.round(C.age.journal / 60)} min` : C.age.journal < 129600 ? `${Math.round(C.age.journal / 3600)} h` : `${Math.round(C.age.journal / 86400)} jours`} : si une étape faite ne se valide pas, /reload en jeu (ou « Fait »).`;
   const lp = cur.acts.find((a) => a.loop && !a.done);
   if (lp) { out.loop = lp.loop; if (lp.loopInfo) out.notes.unshift(`Boucle de récolte — ${lp.loopInfo}`); }
   // zones de chasse : pour chaque objectif de quête ouvert (tuer, ou récupérer sur des mobs), les points d'apparition des mobs
-  // (base Questie Forever), comme une zone de récolte ; près de toi ou de l'étape (3 000 m), 200 points par mob au plus
+  // (base Questie Forever), comme une zone de récolte ; près du joueur ou de l'étape (3 000 m), 200 points par mob au plus
   try { const mz = mobZones(cur, here); if (mz.length) out.mobZones = mz; } catch { /* données absentes : pas de zone */ }
   if (cur.tg) {
     const cont = cur.tg.cont ?? contOf(cur.tg.uimap);
@@ -1524,13 +1524,13 @@ export function guideSuggest({ key, category = "pex", loose = false }) {
     const onLog = [...q.turn].filter((id) => C.log.has(id)).length;
     const lo = g.minLevel ?? 1, hi = g.maxLevel ?? 60;
     const frac = q.total ? doneN / q.total : 0;
-    // un guide « bon » : ton niveau est dans sa tranche, il n'est pas déjà fait, tes quêtes en cours en font partie
+    // un guide « bon » : le niveau du joueur est dans sa tranche, il n'est pas déjà fait, les quêtes en cours en font partie
     let score = 0;
     if (C.level >= lo - 1 && C.level <= hi) score += 50; else score -= Math.min(40, Math.abs(C.level - (C.level < lo ? lo : hi)) * 8);
     score += onLog * 6 - frac * 60;
     if (frac > 0.9) score -= 100;
     if (g.src === "rxp" && !g.withDungeons) score += 8; // parcours « speedrun » de RestedXP : le plus rapide en solo
-    // « #defaultfor » de RestedXP : le guide prévu pour ta race (zone de départ) ; « None » = jamais proposé d'office
+    // « #defaultfor » de RestedXP : le guide prévu pour la race du joueur (zone de départ) ; « None » = jamais proposé d'office
     if (g.defaultfor) score += g.defaultfor === "None" ? -25 : applies(g.defaultfor, C.me) ? 30 : -30;
     // départ des Polestar par race (forever/horde/orc/01-durotar…) : même idée
     if (g.src === "polestar" && g.races?.length) score += g.races.includes(C.me.race) ? 25 : -30;
@@ -1540,7 +1540,7 @@ export function guideSuggest({ key, category = "pex", loose = false }) {
     const mid = Math.max(1, Math.min(59, Math.round((lo + hi) / 2)));
     const lph = g.stats?.xph ? g.stats.xph / XP_TO_LEVEL[mid] : null;
     if (lph) score += Math.max(-8, Math.min(12, (lph - 1) * 10));
-    // ta race : guide de départ prévu pour elle (sinon : zone de départ d'une autre race, trajet plus long)
+    // la race du joueur : guide de départ prévu pour elle (sinon : zone de départ d'une autre race, trajet plus long)
     const native = g.src === "polestar" ? !g.races?.length || g.races.includes(C.me.race) || (C.me.race === "Scourge" && g.races.includes("Undead"))
       : !g.defaultfor || g.defaultfor === "None" || applies(g.defaultfor, C.me);
     const raceFor = native ? null : g.src === "polestar" ? (g.races || []).join("/") : g.defaultfor;
@@ -1549,7 +1549,7 @@ export function guideSuggest({ key, category = "pex", loose = false }) {
   }
   scored.sort((a, b) => b.score - a.score);
   const best = scored[0] || null;
-  // autres possibilités : proches du meilleur, sans la variante « avec donjons » du même guide si tu ne fais pas les donjons
+  // autres possibilités : proches du meilleur, sans la variante « avec donjons » du même guide si le joueur ne fait pas les donjons
   const others = scored.slice(1).filter((o) => best && o.score >= best.score - 60 && !(o.withDungeons && !(C.s.settings.dungeons || []).length && o.title === best.title));
   return { level: C.level, current: C.s.current, best, others: others.slice(0, 6), all: loose ? scored : undefined };
 }
@@ -1602,10 +1602,10 @@ export function profPlan({ key, guide: id, target, pos }) {
   // mêmes règles que le guide (variantes selon les recettes connues, conditions…), sans l'objectif enregistré d'un lancement précédent
   const C2 = { ...C, s: { ...C.s, settings: { ...C.s.settings, profTarget: {} } } };
   const steps = G.steps.map((s, i) => ({ s, i })).filter(({ s, i }) => inRange(s) && shown({ ...s, i }, C2, G) === true);
-  // guide en duo avec un métier de récolte (Dépeçage + Travail du cuir…) : ce que tu récoltes ne s'achète pas ; guide d'artisanat seul : on achète tout
+  // guide en duo avec un métier de récolte (Dépeçage + Travail du cuir…) : ce que le joueur récolte ne s'achète pas ; guide d'artisanat seul : on achète tout
   const GATHER_SLUG = { 186: "mining", 182: "herbalism", 393: "skinning", 356: "fishing" };
   const gathered = new Set(steps.flatMap(({ s }) => s.actions.filter((a) => a.t === "collect" && a.gather?.skillLine && a.gather.skillLine !== line && id.includes(GATHER_SLUG[a.gather.skillLine] || "§") && applies(a.cond, C.me)).map((a) => a.item)));
-  // composants nets : crafts dans l'ordre, ce qu'un craft produit sert aux suivants, ce que tu as déjà compte
+  // composants nets : crafts dans l'ordre, ce qu'un craft produit sert aux suivants, ce que le joueur a déjà compte
   const stock = new Map(), buy = new Map(), farm = new Map(), need = new Map();
   for (const { s } of steps) for (const a of s.actions) {
     if (a.t !== "craft" || !applies(a.cond, C.me)) continue;
@@ -1620,7 +1620,7 @@ export function profPlan({ key, guide: id, target, pos }) {
     }
     if (a.item) stock.set(a.item, (stock.has(a.item) ? stock.get(a.item) : (C.bagCount.get(a.item) || 0)) + casts);
   }
-  // où : la ville avec un HV la plus proche de toi, puis le maître et les marchands les plus proches de cette ville (un seul tour)
+  // où : la ville avec un HV la plus proche du joueur, puis le maître et les marchands les plus proches de cette ville (un seul tour)
   const allActs = G.steps.flatMap((s) => s.actions);
   const uniq = (arr) => [...new Map(arr.map((c) => [`${c.npc}:${c.map}:${c.x}:${c.y}`, c])).values()];
   const auctionCands = uniq(allActs.filter((a) => a.t === "auction").flatMap((a) => a.candidates || []));
@@ -1693,7 +1693,7 @@ export function profPlan({ key, guide: id, target, pos }) {
     text: { ah: money(tAh), vendor: money(tVendor), train: money(tTrain), recipes: money(tRec), all: money(tAh + tVendor + tTrain + tRec) },
   };
 }
-// Lancer le guide avec cet objectif : la liste d'achats est figée (ce qu'il faut AVOIR dans tes sacs), puis guide en cours
+// Lancer le guide avec cet objectif : la liste d'achats est figée (ce qu'il faut AVOIR dans les sacs), puis guide en cours
 export function guideProfStart({ key, guide: id, target, pos }) {
   const p = profPlan({ key, guide: id, target, pos });
   if (!p.craft) return guideStart({ key, guide: id });
@@ -1706,7 +1706,7 @@ export function guideProfStart({ key, guide: id, target, pos }) {
   save(key, s);
   return { ok: true, plan: p };
 }
-// étape « Achats » : tant que tes sacs n'ont pas tout, c'est l'étape en cours (arrêt le plus proche d'abord)
+// étape « Achats » : tant que les sacs n'ont pas tout, c'est l'étape en cours (arrêt le plus proche d'abord)
 async function shopStep({ key, C, G, pos, here, noRoute }) {
   const sh = C.s.settings.shop?.[G.id];
   if (!sh || sh.done) return null;

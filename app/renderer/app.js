@@ -639,7 +639,7 @@ async function sendPrompt(text, chKey = "main", { screen, label, instant, mode }
   const c = ch.conv;
   if (!c.messages.length && chKey === "main" && c.title === "Nouvelle conversation") c.title = (label || shown || "Image collée").slice(0, 70);
   c.messages.push({ role: "user", text: label || shown, t: Date.now(), ...(screen ? { screen } : {}), ...(screens ? { screens } : {}) });
-  if (screens) { attached[chKey] = []; renderAttach(chKey); }
+  if (screens) { dropPics(attached[chKey]); attached[chKey] = []; renderAttach(chKey); }
   if (instant) c.messages.push({ role: "bot", text: instant, tools: [], t: Date.now(), instant: true });
   const bot = { role: "bot", text: "", tools: [], t: Date.now(), streaming: true };
   c.messages.push(bot);
@@ -842,6 +842,7 @@ function renderAttach(chKey, err) {
   box.innerHTML = list.map((p) => `<div class="pic ${p.name ? "" : "loading"}" style="background-image:url('${p.url}')" title="Image jointe au prochain message">
     <button data-id="${p.id}" title="Retirer">×</button></div>`).join("") + (err ? `<span class="err">${esc(err)}</span>` : "");
   $$("button", box).forEach((b) => b.addEventListener("click", () => {
+    dropPics(attached[chKey].filter((p) => p.id === b.dataset.id));
     attached[chKey] = attached[chKey].filter((p) => p.id !== b.dataset.id);
     renderAttach(chKey);
   }));
@@ -856,6 +857,7 @@ async function toJPEG(file) {
   bmp.close();
   return new Uint8Array(await (await cv.convertToBlob({ type: "image/jpeg", quality: 0.9 })).arrayBuffer());
 }
+const dropPics = (l) => l.forEach((p) => URL.revokeObjectURL(p.url)); // aperçu retiré : l'image collée est libérée de la mémoire
 async function addImages(chKey, files) {
   files = [...files].filter((f) => f.type.startsWith("image/"));
   if (!files.length) return false;
@@ -871,6 +873,7 @@ async function addImages(chKey, files) {
       p.name = r.name;
       renderAttach(chKey);
     } catch (e) {
+      dropPics([p]);
       attached[chKey] = attached[chKey].filter((x) => x !== p);
       renderAttach(chKey, `Image refusée : ${e.message || e}`);
     }
@@ -1395,7 +1398,7 @@ window.__MAPV = MAPV; // diagnostic (tests)
 // carte de donjon affichée à la place du monde (clé Dungeon Journal, étage, détail : étages, boss, passages)
 const DMAP = { list: null, key: null, floor: 1, data: null, sel: null };
 window.__DMAP = DMAP; // diagnostic (tests)
-// ---- ta position en donjon : ta minicarte (capture d'écran) retrouvée dans la minicarte du donjon (fichiers du jeu), en arrière-plan
+// ---- la position du joueur en donjon : la minicarte du joueur (capture d'écran) retrouvée dans la minicarte du donjon (fichiers du jeu), en arrière-plan
 const DMM = { inst: null, img: null, w: 0, h: 0, ready: false, busy: false, pos: null, score: 0, at: 0, worker: null, lastTry: 0 };
 window.__DMM = DMM; // diagnostic (tests)
 async function dmmLoad(inst) {
@@ -1445,7 +1448,7 @@ function dmmTick(src, fw, fh) {
   DMM.worker.postMessage({ type: "locate", inst: DMM.inst, data: d.data, w, h, cx: w / 2, cy: h / 2, r: Math.min(w, h) / 2 }, [d.data.buffer]);
 }
 window.__dmmLoad = dmmLoad; window.__dmmTick = dmmTick; // diagnostic (tests)
-// vue « Ta position » : la minicarte du donjon, centrée sur toi
+// vue « Position » : la minicarte du donjon, centrée sur le joueur
 function dmmDraw() {
   const v = $("#dmm-view");
   if (!v) return;
@@ -1524,7 +1527,7 @@ async function showDungeon(key, floor = 1) {
   DMAP.data = data;
   renderMapSide();
   if (data.error) { box.innerHTML = `<div class="empty-note">${esc(data.error)}</div>`; return; }
-  if (floor === 0) { // ta position : minicarte du donjon (fichiers du jeu), centrée sur toi
+  if (floor === 0) { // la position du joueur : minicarte du donjon (fichiers du jeu), centrée sur le joueur
     box.innerHTML = `<div class="dmap">${data.floors.length ? `<div class="dmap-floors"><button class="btn small on" data-dfloor="0">Position</button>${data.floors.map((f) => `<button class="btn small ghost" data-dfloor="${f.floor}">${esc(f.label)}</button>`).join("")}</div>` : ""}
       <div class="dmm-view" id="dmm-view"><img src="${DMM.img}"><span class="dmm-me"></span><div class="dmm-info"></div></div></div>`;
     $$("[data-dfloor]", box).forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); showDungeon(key, Number(b.dataset.dfloor)); }));
@@ -1626,7 +1629,7 @@ function setMapFollow(on) {
   b.textContent = MAPV.follow ? "Suivi en direct" : "Suivre le personnage";
   if (MAPV.follow) mapFollowCenter(true);
 }
-// ---- grottes : carte du jeu posée à sa place (auto = ouverte parce que tu y es entré)
+// ---- grottes : carte du jeu posée à sa place (auto = ouverte parce que le joueur y est entré)
 const CAVE_IMG = new Map();
 function caveName(c) {
   if (c.name) return c.name;
@@ -1671,7 +1674,7 @@ function hideCave() {
   mapRedraw();
   qgDraw();
 }
-// grotte où tu es : position en direct dans son rectangle, et le jeu dit que tu es à l'intérieur
+// grotte où le joueur est : position en direct dans son rectangle, et le jeu dit que le joueur est à l'intérieur
 function caveHere() {
   const lv = livePos(), p1 = LIVE.pages?.[1];
   if (!lv || !p1 || Date.now() - p1.at > 15000 || !p1.indoors) return null;
@@ -1906,7 +1909,7 @@ const hitsShown = (uimap) => (MAPV.search?.byZone.get(uimap) || []).filter((h) =
 function searchHTML(z, at) {
   return hitsShown(z.id).map((h) => `<i class="mhit${MAPV.search.sel === h.r ? " sel" : ""}" style="${at(h.x, h.y)}" data-z="${z.id}" data-r="${h.r}" data-x="${h.x}" data-y="${h.y}"></i>`).join("");
 }
-// Choisir un résultat : la zone où tu es si il y apparaît, sinon celle où il y en a le plus ; cadrage sur ses points
+// Choisir un résultat : la zone où le joueur est si il y apparaît, sinon celle où il y en a le plus ; cadrage sur ses points
 function searchPick(ri, uimap) {
   const r = MAPV.search?.results[ri];
   if (!r) return;
@@ -1979,7 +1982,7 @@ function drawMapPins(inView) {
     if (!MAPV.search.byZone.has(z.id)) continue;
     html += searchHTML(z, (x, y) => { const [ax, ay] = zonePt(z, x, y); return `--x:${ax + sh}px;--y:${ay}px`; });
   }
-  // (toi et ton groupe : calque à part, #map-live, qui glisse en douceur : voir LIVEDOT)
+  // (le joueur et le groupe : calque à part, #map-live, qui glisse en douceur : voir LIVEDOT)
   html += drawPlan([0]); // plan de la carte du chat (étapes de quête, trajet)
   if (html !== MAPV.pinsHTML) { MAPV.pinsHTML = html; $("#map-pins").innerHTML = html; } // réécrit seulement si ça change (glisser = 60 images/s)
   if (!LIVEDOT.me && !LIVEDOT.grp.size) liveTargets(); else liveDotsRender();
@@ -2022,7 +2025,7 @@ async function openChatMap(req, game) {
   gameSend(gameTargetOf(plan)); // GPS dans le presse-papiers (même app en arrière-plan) : en jeu, Entrée, Ctrl+V, Entrée
   await new Promise((r) => requestAnimationFrame(r));
   mapResize();
-  // cadrage : la destination et les étapes, plus ta position si elle est dans le coin
+  // cadrage : la destination et les étapes, plus la position du joueur si elle est dans le coin
   const pts = [plan.target, ...plan.points.filter((p) => p.kind !== "faire" && p.kind !== "noeud").slice(0, 8), ...plan.points.filter((p) => p.kind === "faire").slice(0, 40), ...plan.points.filter((p) => p.kind === "noeud")]
     .filter(Boolean).map(worldToG).filter(Boolean);
   // et la fin du trajet (vol, trajet à monture) sur le même continent que la destination
@@ -2184,7 +2187,7 @@ function renderMapSide() {
     $("#map-q-clear").addEventListener("click", () => { $("#map-q").value = ""; mapSearch(""); });
     $$(".ms-res", side).forEach((el) => el.addEventListener("click", (e) => { const zl = e.target.closest(".ms-zl"); searchPick(Number(el.dataset.r), zl ? Number(zl.dataset.z) : undefined); }));
     if (r) $("#map-go").addEventListener("click", () => {
-      // point le plus proche de toi (même zone), sinon le premier de la zone la plus fournie
+      // point le plus proche du joueur (même zone), sinon le premier de la zone la plus fournie
       const pos = livePos() || state.raw?.position;
       const zr = r.zones.find((z) => z.uimap === pos?.mapID) || r.zones[0];
       const [x, y] = zr.uimap === pos?.mapID ? [...zr.pts].sort((a, b) => Math.hypot(a[0] - pos.x, a[1] - pos.y) - Math.hypot(b[0] - pos.x, b[1] - pos.y))[0] : zr.pts[0];
@@ -2367,7 +2370,13 @@ function renderMapSideBase() {
     else if (dot) { MAPV.focus = Number(dot.dataset.q); MAPV.pin = null; mapRedraw(); renderMapSide(); }
   });
 })();
-window.addEventListener("resize", () => { if (state.view === "map") { mapResize(); mapRedraw(); } });
+// carte redimensionnée (fenêtre, panneau, onglet Guide ou Conseiller) : une seule reprise par image affichée
+let mapSizeTick = 0;
+new ResizeObserver(([en]) => {
+  const { width, height } = en.contentRect;
+  if (mapSizeTick || !carteVisible() || !width || !height || (Math.abs(width - MAPV.W) < 1 && Math.abs(height - MAPV.H) < 1)) return;
+  mapSizeTick = requestAnimationFrame(() => { mapSizeTick = 0; if (carteVisible()) { mapResize(); mapRedraw(); } });
+}).observe($("#map-stage"));
 $("#map-zone").addEventListener("change", () => { const z = zoneById($("#map-zone").value); if (z) flyToZone(z); });
 // ---- plein écran : la carte prend tout l'écran (barre latérale, titre et barre d'état masqués) ; Échap revient
 function setMapFull(on) {
@@ -2719,7 +2728,7 @@ function chartSVG(hist) {
   const line = pts.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p.low).toFixed(1)}`).join(" ");
   const area = `${line} L${x(pts.length - 1)},${H - 28} L${x(0)},${H - 28} Z`;
   const fmt = (c) => c >= 10000 ? `${(c / 10000).toFixed(c >= 100000 ? 0 : 1)} po` : c >= 100 ? `${(c / 100).toFixed(0)} pa` : `${c} pc`;
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}">
     <defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd100" stop-opacity=".35"/><stop offset="1" stop-color="#ffd100" stop-opacity="0"/></linearGradient></defs>
     ${[0, .5, 1].map((f) => `<line x1="${P}" x2="${W - 12}" y1="${y(min + span * f)}" y2="${y(min + span * f)}" stroke="#ffffff" stroke-opacity=".07"/><text x="${P - 6}" y="${y(min + span * f) + 4}" text-anchor="end" fill="#a39a85" font-size="11">${fmt(Math.round(min + span * f))}</text>`).join("")}
     <path d="${area}" fill="url(#ga)"/><path d="${line}" fill="none" stroke="#ffd100" stroke-width="2" style="filter:drop-shadow(0 0 4px rgba(255,209,0,.6))"/>
@@ -2739,7 +2748,7 @@ async function renderWhispers() {
   if (!last()) return;
   const contacts = res.contacts || res;
   if (mpContact && !contacts.some((c) => c.contact === mpContact)) mpContact = null;
-  $("#mp-contacts").innerHTML = (mpScope === "char" ? `<div class="muted small mp-who">MP de <b>${esc(charLabel(state.key))}</b>${res.unassigned ? ` · ${pl(res.unassigned, "message non rattaché", "messages non rattachés")} ${qtip("Visibles dans « Tous les personnages ».")}` : ""}</div>` : "") + (contacts.length ? contacts.map((c) => `<div class="contact ${c.contact === mpContact ? "active" : ""}" data-c="${esc(c.contact)}"><span class="n">${esc(c.contact)}</span><span class="muted small">${c.messages}</span></div>`).join("")
+  $("#mp-contacts").innerHTML = (mpScope === "char" ? `<div class="muted small mp-who">MP de <b>${esc(charLabel(state.key))}</b>${res.unassigned ? ` · ${pl(res.unassigned, "message non rattaché", "messages non rattachés")} ${qtip("Visibles dans « Tous les personnages ».")}` : ""}</div>` : "") + (contacts.length ? contacts.map((c) => `<div class="contact ${c.contact === mpContact ? "active" : ""}" ${KEYS} data-c="${esc(c.contact)}"><span class="n">${esc(c.contact)}</span><span class="muted small">${c.messages}</span></div>`).join("")
     : `<div class="empty-note">Aucun MP archivé pour ce personnage.</div>`);
   $$("#mp-contacts .contact").forEach((el) => el.addEventListener("click", () => { mpContact = el.dataset.c; renderWhispers(); loadWhispers(); }));
 }
@@ -2974,6 +2983,7 @@ async function renderSettings() {
     <div class="settings-row"><span class="gold">Mode tactile ${qtip("Toucher un objet ouvre son infobulle avec ses actions. Appui long : clic droit. Boutons agrandis, carte manipulable au doigt.")}</span><div><select class="input" id="set-touch">
       ${[["auto", "Automatique (écran tactile détecté)"], ["on", "Activé (iPad en second écran, stylet)"], ["off", "Désactivé"]].map(([v, l]) => `<option value="${v}" ${(s.touch || "auto") === v ? "selected" : ""}>${l}</option>`).join("")}</select></div></div>
     <div class="settings-row"><span class="gold">Mises à jour d'addons ${qtip("Vérification sans IA au lancement, puis toutes les 6 h. Addons protégés exclus. Sauvegarde avant chaque remplacement. /reload en jeu requis.")}</span><div><label class="small"><input type="checkbox" id="set-auto" ${s.addonsAuto ? "checked" : ""}> Installation automatique</label></div></div>
+    <div class="settings-row"><span class="gold">Liaison en direct ${qtip("Position, sacs, quêtes et groupe lus sur le bloc de pixels affiché par l'addon, par capture de la fenêtre du jeu. Coupée : données mises à jour au /reload seulement, et aucune capture.")}</span><div><label class="small"><input type="checkbox" id="set-live" ${LIVE.enabled ? "checked" : ""}> Active</label></div></div>
     <div class="settings-row"><span class="gold">Hotfixes officiels ${qtip("À chaque nouveau hotfix de Blizzard, Claude Code résume la note en français dans les fiches du Conseiller. Consomme un peu de l'abonnement Claude.")}</span><div><label class="small"><input type="checkbox" id="set-hotfix" ${s.hotfixAuto !== false ? "checked" : ""}> Intégration automatique</label></div></div>
     <div class="settings-row"><span class="gold">Listes BiS ${qtip("Sources : Method et guides Wowhead. Pas de mise à jour automatique : après un changement de guide, demander au Conseiller de relire les listes.")}</span><div class="small muted">${pl(bisSt.specs, "spé")}${bisSt.newest ? `, relevés ${ago(bisSt.newest)}` : ""}</div></div>
 ${sndRow(cat, "recv", "Son de question reçue", "Joué à la réception d'une question posée en jeu (/bt ou bouton longue-vue).")}
@@ -2994,6 +3004,11 @@ ${sndRow(cat, "done", "Son de réponse prête", "Joué quand le GPS ou la répon
   $("#set-setup").addEventListener("click", () => openSetup(true));
   sndBind();
   $("#set-auto").addEventListener("change", (e) => G.settings.set({ addonsAuto: e.target.checked }));
+  $("#set-live").addEventListener("change", (e) => {
+    LIVE.enabled = e.target.checked;
+    G.settings.set({ live: LIVE.enabled });
+    if (LIVE.enabled) liveStart(); else liveStop(false);
+  });
   $("#set-hotfix").addEventListener("change", (e) => { G.settings.set({ hotfixAuto: e.target.checked }); call("engineOptions", { hotfix: e.target.checked }).catch(() => {}); });
   $("#set-touch").addEventListener("change", (e) => { G.settings.set({ touch: e.target.value }); applyTouch(e.target.value); });
   $("#set-ingest").addEventListener("click", async (e) => { e.target.disabled = true; await call("ingest", { force: true }); await loadChars(); await refreshStatus(); e.target.disabled = false; renderSettings(); });
@@ -3296,7 +3311,7 @@ const GUIDE = { on: localStorage.getItem("bt.guideOn") === "1" || !!localStorage
 localStorage.removeItem("bt.guide"); // ancien réglage (un seul guide pour tous les persos) : le guide en cours est maintenant gardé PAR PERSO par le moteur
 window.__GUIDE = GUIDE; // diagnostic (tests)
 window.__qgRender = () => qgRender(); // diagnostic (tests)
-// ta position en blocs du continent (repère du moteur)
+// la position du joueur en blocs du continent (repère du moteur)
 function qgBlockPos() {
   const lv = livePos(), pos = lv ? { mapID: lv.mapID, x: lv.x, y: lv.y } : state.raw?.position;
   const z = zoneById(pos?.mapID), t = z && MAPV.world?.conts[z.cont];
@@ -3318,7 +3333,7 @@ async function qgRefresh(force) {
     const d = await call("guideState", { key: k0, pos: qgBlockPos(), live });
     if (state.key !== k0) { GUIDE.busy = false; return qgRefresh(true); } // perso changé pendant le calcul : réponse périmée
     GUIDE.data = d;
-    call("guideJournal", { key: k0, d, pos: qgBlockPos(), mapID: lv?.mapID ?? state.raw?.position?.mapID ?? null }).catch(() => {}); // journal local de tes parties
+    call("guideJournal", { key: k0, d, pos: qgBlockPos(), mapID: lv?.mapID ?? state.raw?.position?.mapID ?? null }).catch(() => {}); // journal local des parties du joueur
     // autre perso ou autre guide : sa propre conversation (pas pendant une réponse en cours, qui reste dans la sienne)
     const ck = `${k0}|${d?.guideId || ""}`;
     if (ck !== GUIDE.convKey && streaming?.ch !== "guide") { GUIDE.convKey = ck; renderMessages("guide"); }
@@ -3477,7 +3492,7 @@ function qgRender() {
     }
   }
 }
-// chemin (ligne bleue de ta position à l'entrée, pointillés jusqu'à la cible si elle est à l'intérieur) et cible
+// chemin (ligne bleue de la position du joueur à l'entrée, pointillés jusqu'à la cible si elle est à l'intérieur) et cible
 // ---- guide en plein écran (carte) : bandeau d'objectif avec un portrait (péon pour la Horde, paysan pour l'Alliance), assistant à droite,
 // carte qui cadre tout le trajet et serre sur les passages délicats (grotte, entrée de bâtiment)
 const GB_FACE = {
@@ -3539,9 +3554,9 @@ function qgBannerHTML(d) {
       <div class="gb-step">étape ${d.doneCount + 1} / ${d.total}</div><div class="gb-bar"><i style="width:${pct}%"></i></div>
     </div></div>`;
 }
-// cadrage : tout le trajet (toi, le chemin, la cible) dans la partie libre de la carte (sous le bandeau) ; près d'une grotte ou d'une
-// entrée de bâtiment sur ton chemin, cadrage serré sur toi et le passage. Si tu bouges la carte, elle est à toi 25 s.
-// bouton « Recadrer » (plein écran du guide) : visible quand tu as déplacé la carte ; rend la main au cadrage du guide
+// cadrage : tout le trajet (le joueur, le chemin, la cible) dans la partie libre de la carte (sous le bandeau) ; près d'une grotte ou d'une
+// entrée de bâtiment sur le chemin, cadrage serré sur le joueur et le passage. Carte déplacée à la main, le cadrage est suspendu 25 s.
+// bouton « Recadrer » (plein écran du guide) : visible quand le joueur a déplacé la carte ; rend la main au cadrage du guide
 function qgRecenterBtn() {
   const box = $("#map-stage"); // cadre fixe de la carte (pas le calque monde, qui bouge et change d'échelle)
   if (!box) return;
@@ -3561,7 +3576,7 @@ function qgFrame(force) {
   if (!MAPV.autoFrame || !d?.target || !MAPV.world || MAPV.anim || DMAP.key) return;
   mapResize();
   if (MAPV.W < 300 || MAPV.H < 300) return; // carte en train de changer de place : pas encore sa taille
-  // tu as bougé ou zoomé la carte : elle reste où tu l'as mise jusqu'à l'étape suivante (ou le bouton « Recadrer »)
+  // le joueur a bougé ou zoomé la carte : elle reste où le joueur l'a mise jusqu'à l'étape suivante (ou le bouton « Recadrer »)
   const stepKey = `${d.guideId}:${d.step}`;
   if (MAPV.userAt && MAPV.userStep == null) MAPV.userStep = stepKey;
   if (MAPV.userAt && MAPV.userStep !== stepKey) { MAPV.userAt = 0; MAPV.userStep = null; GUIDE.frameKey = null; }
@@ -3581,9 +3596,9 @@ function qgFrame(force) {
     const cave = (MAPV.caves || []).find((c) => ahead.some((p) => p[0] >= c.g[0] && p[0] <= c.g[2] && p[1] >= c.g[1] && p[1] <= c.g[3]));
     const door = d.route?.indoor && dist(pts[pts.length - 1], me) < near ? pts[pts.length - 1] : null;
     if (cave || door) { tight = true; set = [me, ...ahead, ...(door ? [door, T] : [])]; }
-    // le chemin entre dans une grotte connue : sa carte du jeu s'ouvre (intérieur visible, zoom fin), toi et toute la grotte cadrés
-    if (cave && MAPV.cave?.id !== cave.id && (!MAPV.cave || MAPV.cave.auto === "guide")) showCave(cave.id, "guide"); // jamais par-dessus une grotte que tu as ouverte
-    if (cave) { const gp = MAPV.cave?.id === cave.id ? guidePathPts(d) : null; set = [me, ...(gp?.entry ? gp.pts : []), [cave.g[0], cave.g[1]], [cave.g[2], cave.g[3]]]; } // toi, le chemin jusqu'à l'entrée, toute la grotte
+    // le chemin entre dans une grotte connue : sa carte du jeu s'ouvre (intérieur visible, zoom fin), le joueur et toute la grotte cadrés
+    if (cave && MAPV.cave?.id !== cave.id && (!MAPV.cave || MAPV.cave.auto === "guide")) showCave(cave.id, "guide"); // jamais par-dessus une grotte que le joueur a ouverte
+    if (cave) { const gp = MAPV.cave?.id === cave.id ? guidePathPts(d) : null; set = [me, ...(gp?.entry ? gp.pts : []), [cave.g[0], cave.g[1]], [cave.g[2], cave.g[3]]]; } // le joueur, le chemin jusqu'à l'entrée, toute la grotte
   }
   // étape de chasse : toute la zone des mobs dans le cadre (pas seulement le point le plus proche)
   if (!tight) for (const z of d.mobZones || []) if (z.cont === cont) for (const [bx, by] of z.pts) { const w = blockToWorld(z.cont, bx, by); if (w) set.push(w); }
@@ -3611,7 +3626,7 @@ function qgFrame(force) {
 //  - sol : clair (grotte dessinée) ou non transparent (minicarte du jeu) ; seul le réseau de couloirs relié à la cible compte ;
 //  - entrée : là où le sol rejoint le bord de l'image en traversant le moins de contour sombre (le dessin ferme les murs, pas l'entrée) ;
 //  - chemin : au milieu des couloirs (passer près d'un mur coûte cher).
-// Dedans : depuis ta position ; dehors : la surface jusqu'à l'entrée (moteur), puis les couloirs.
+// Dedans : depuis la position du joueur ; dehors : la surface jusqu'à l'entrée (moteur), puis les couloirs.
 const CAVE_MASK = new Map();
 function heapPush(h, d, i) { h.push([d, i]); let k = h.length - 1; while (k > 0) { const p = (k - 1) >> 1; if (h[p][0] <= h[k][0]) break; [h[p], h[k]] = [h[k], h[p]]; k = p; } }
 function heapPop(h) { const top = h[0], last = h.pop(); if (h.length) { h[0] = last; let k = 0; for (;;) { const l = 2 * k + 1, r = l + 1; let m = k; if (l < h.length && h[l][0] < h[m][0]) m = l; if (r < h.length && h[r][0] < h[m][0]) m = r; if (m === k) break; [h[m], h[k]] = [h[k], h[m]]; k = m; } } return top; }
@@ -3677,7 +3692,7 @@ function cavePath(c, from, to, inside) {
       const nd = d0 + (dx && dy ? 1.414 : 1) * (1 + 6 / Math.max(1, wd[k])); if (nd < gd[k]) { gd[k] = nd; prev[k] = i; heapPush(hp, nd, k); } } }
   let start = -1, bs = Infinity;
   for (let i = 0; i < N; i++) { if (gd[i] === Infinity) continue; const x = i % W, y = (i - x) / W;
-    const sc = inside || !D ? (x - fx) ** 2 + (y - fy) ** 2 : D[i]; // dedans : là où tu es ; dehors : l'entrée (ou, sans dessin, le plus près de toi)
+    const sc = inside || !D ? (x - fx) ** 2 + (y - fy) ** 2 : D[i]; // dedans : là où le joueur est ; dehors : l'entrée (ou, sans dessin, le plus près du joueur)
     if (sc < bs) { bs = sc; start = i; } }
   if (start < 0) { CAVE_PATH.set(key, null); return null; }
   const out = [];
@@ -3687,7 +3702,7 @@ function cavePath(c, from, to, inside) {
   CAVE_PATH.set(key, smooth);
   return smooth;
 }
-// trajet de surface jusqu'à l'entrée de la grotte (moteur), gardé tant que tu ne bouges pas de ~30 m
+// trajet de surface jusqu'à l'entrée de la grotte (moteur), gardé tant que le joueur ne bouge pas de ~30 m
 const CAVE_WALK = new Map();
 function caveWalk(cont, me, E) {
   const t = MAPV.world.conts[cont];
@@ -3735,7 +3750,7 @@ function qgDraw() {
   const gp = guidePathPts(d), T = gp.T;
   if (!T) return;
   tgt.style.setProperty("--x", nearX(T[0]) + "px"); tgt.style.setProperty("--y", T[1] + "px");
-  const pts = gp.pts; // surface (+ intérieur de la grotte si sa carte est ouverte), départ = ton point
+  const pts = gp.pts; // surface (+ intérieur de la grotte si sa carte est ouverte), départ = la position du joueur
   const str = (arr) => arr.map(([x, y]) => `${nearX(x).toFixed(5)},${y.toFixed(5)}`).join(" ");
   const k = 1 / MAPV.s, way = svg.querySelector(".mg-way"), inn = svg.querySelector(".mg-in");
   way.setAttribute("points", str(pts)); way.style.strokeWidth = 5 * k;
@@ -3857,7 +3872,7 @@ function gdZoneCards(items, bestId) {
   const by = new Map();
   for (const g of items) { if (!by.has(g.title)) by.set(g.title, []); by.get(g.title).push(g); }
   return [...by].map(([t, vs0]) => {
-    // même source dans la même zone : la version de ta race seulement (Durotar : orc, pas troll)
+    // même source dans la même zone : la version de la race du joueur seulement (Durotar : orc, pas troll)
     const vs = vs0.filter((v) => v.native !== false || !vs0.some((w) => w.native && w.src === v.src && !!w.withDungeons === !!v.withDungeons));
     vs.sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
     const g0 = vs.find((v) => v.native === false) && !vs.some((v) => v.native) ? vs[0] : null; // zone de départ d'une autre race
@@ -3985,7 +4000,7 @@ $("#gd-prompt").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e
 $("#gd-send").addEventListener("click", () => sendPrompt($("#gd-prompt").value, "guide"));
 $("#gd-ia-stop").addEventListener("click", stopChat);
 $("#gd-ia-new").addEventListener("click", () => { if (streaming?.ch === "guide") return toast("Réponse en cours."); if (conv.guides) delete conv.guides[guideConvKey()]; saveConv(); renderMessages("guide"); });
-// ---- points vivants (toi, ton groupe) : les positions arrivent par à-coups (5 par seconde pour toi, 1 ou 2 pour le groupe) ;
+// ---- points vivants (le joueur, le groupe) : les positions arrivent par à-coups (5 par seconde pour le joueur, 1 ou 2 pour le groupe) ;
 // chaque point glisse vers sa dernière position, 60 fois par seconde, au rythme où elles arrivent. La carte suit en douceur.
 const LIVEDOT = { me: null, grp: new Map(), raf: 0, last: 0 };
 function liveTargets() {
@@ -4033,7 +4048,7 @@ function liveDotsFrame(now) {
   };
   if (LIVEDOT.me) step(LIVEDOT.me);
   for (const d of LIVEDOT.grp.values()) step(d);
-  // suivi : la carte glisse avec toi
+  // suivi : la carte glisse avec le joueur
   // (pas quand le guide cadre lui-même la carte : les deux se renverraient la vue en boucle, effet « vomito »)
   if (MAPV.follow && !MAPV.autoFrame && LIVEDOT.me && !MAPV.anim && !DMAP.key && !MAPV.drawnZone) {
     const nx = nearX(LIVEDOT.me.x);
@@ -4094,11 +4109,12 @@ function liveStatus() {
   if (!el) return;
   const fresh = LIVE.state && Date.now() - LIVE.at < 10000;
   const rate = LIVE.stats?.rate;
-  const rt = rate ? ` · ${rate.ok.toFixed(1).replace(".", ",")} images/s${LIVE.state?.version >= 4 ? " (grand)" : ""}` : "";
-  el.innerHTML = !LIVE.enabled ? "" : fresh ? `<span class="live-dot on"></span>Direct${rt}` : LIVE.video ? `<span class="live-dot"></span>Direct : bande non vue (addon 0.6 ?)` : `<span class="live-dot"></span>Direct : jeu non détecté`;
-  el.title = fresh ? "Position, vie, combat et quête suivie lus en direct sur l'écran du jeu (sans IA)." : "Nécessite le jeu lancé avec l'addon BigiTools. Désactivation : /bigitools direct.";
+  const rt = rate ? ` · ${rate.ok.toFixed(1).replace(".", ",")} images/s` : "";
+  const html = !LIVE.enabled ? `<span class="live-dot"></span>Direct : coupé` : fresh ? `<span class="live-dot on"></span>Direct${rt}` : LIVE.video ? `<span class="live-dot"></span>Direct : bloc de pixels non visible` : `<span class="live-dot"></span>Direct : jeu non détecté`;
+  if (el.__html !== html) el.innerHTML = el.__html = html; // appelée à chaque lecture : réécrit seulement si le texte change
+  el.title = !LIVE.enabled ? "Réactivation : Réglages, « Liaison en direct »." : fresh ? "Position, vie, combat et quête suivie lus en direct sur l'écran du jeu (sans IA)." : "Nécessite le jeu lancé avec l'addon BigiTools. Désactivation : /bigitools direct.";
 }
-setTimeout(liveStart, 3000);
+setTimeout(async () => { const s = await G.settings.get().catch(() => null); LIVE.enabled = s?.live !== false; liveStart(); }, 3000);
 
 // Pages de détails de la liaison en direct, en texte pour le Conseiller (seulement les récentes : moins de 30 s)
 function liveDetails() {
@@ -4176,7 +4192,7 @@ async function gameSend(t) {
 }
 document.addEventListener("click", (e) => { if (e.target.closest("[data-gamecmd]")) gameSend(gameTargetOf(MAPV.plan)); });
 
-// ---- petit son « tu peux coller » : voix du jeu au choix (Réglages), volume réglable
+// ---- petit son « réponse prête à coller » : voix du jeu au choix (Réglages), volume réglable
 // deux réglages : « recv » (question reçue du jeu) et « done » (GPS ou réponse copiés). Plusieurs voix cochées : une au
 // hasard à chaque fois (jamais deux fois de suite la même). Anciens formats ({ id } ou { recv: { id } }) repris.
 const SND_DEF = { recv: { ids: [100558141], vol: 0.4 }, done: { ids: [100558136], vol: 0.4 } }; // péon en français (ID + 100 000 000 = frFR)
@@ -4273,7 +4289,7 @@ async function renderDungeons() {
   const lvl = state.raw?.level || 1;
   const fit = (d) => (d.levels ? (lvl >= d.levels[0] - 5 && lvl <= d.levels[1] + 3 ? 0 : 1) : 2);
   const list = [...QD.list].filter((d) => d.quests > 0).sort((a, b) => fit(a) - fit(b) || (a.levels?.[0] ?? 99) - (b.levels?.[0] ?? 99));
-  $("#dlist").innerHTML = list.map((d) => `<div class="qrow dg-row ${QD.sel === d.name ? "sel" : ""} ${fit(d) ? "" : "fit"}" data-dg="${esc(d.name)}">
+  $("#dlist").innerHTML = list.map((d) => `<div class="qrow dg-row ${QD.sel === d.name ? "sel" : ""} ${fit(d) ? "" : "fit"}" ${KEYS} data-dg="${esc(d.name)}">
     <span class="dg-n">${esc(d.name)}</span><span class="muted small">${d.levels ? `${d.levels[0]}-${d.levels[1]}` : ""} · ${d.quests} q.</span></div>`).join("")
     || `<div class="empty-note">Aucun donjon.</div>`;
   $$("#dlist [data-dg]").forEach((el) => el.addEventListener("click", () => selectDungeon(el.dataset.dg)));
@@ -4692,13 +4708,13 @@ async function renderBis() {
   $$("[data-bphase]", box).forEach((b) => b.addEventListener("click", () => { CB.phase = b.dataset.bphase; localStorage.setItem("bt.bisPhase", CB.phase); renderBis(); }));
   $$("[data-obtain]", box).forEach((el) => el.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openObtain(Number(el.dataset.obtain)); }));
   hydrateIcons(box);
-  // améliorations à ta portée (calculées après l'affichage)
+  // améliorations accessibles (calculées après l'affichage)
   call("upgradesForChar", { key: state.key, spec: CB.spec[state.key] }).then((u) => {
     const el = $("#bis-up");
     if (ver !== CB.ver || !el || !u?.upgrades?.length) return;
     const EASE = { facile: "c-green", moyen: "c-yellow", difficile: "c-orange" };
     el.innerHTML = `<div class="rs-card wide bis-upcard"><h4>Accessible maintenant ${qtip("Meilleur objet obtenable dès maintenant, emplacement par emplacement.")}</h4>
-      ${u.upgrades.map((x) => `<div class="bis-up" data-obtain="${x.item.id}"><span class="tag ${EASE[x.ease] || ""}">${esc(x.ease)}</span> <b>${esc(x.label)}</b> :
+      ${u.upgrades.map((x) => `<div class="bis-up" ${KEYS} data-obtain="${x.item.id}"><span class="tag ${EASE[x.ease] || ""}">${esc(x.ease)}</span> <b>${esc(x.label)}</b> :
         <img src="${icon()}" data-icon="item:${x.item.id}"><span class="q${x.item.quality ?? 1}" data-tt="item:${x.item.id}">${esc(x.item.name)}</span>
         <span class="muted small">${esc(x.how || "")}</span></div>`).join("")}</div>`;
     $$("[data-obtain]", el).forEach((n) => n.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openObtain(Number(n.dataset.obtain)); }));
@@ -4719,10 +4735,10 @@ function bisCard(s) {
   return `<div class="bis-card ${STATE_CLS[s.state] || ""}">
     <div class="bis-slot">${esc(s.label)}<span class="bis-state">${esc(s.state)}</span></div>
     <div class="bis-now muted small">Porté : ${s.equipped ? `<span class="wowlink" data-tt="item:${s.equipped.id}" data-kind="item" data-id="${s.equipped.id}"><span class="q${s.equipped.quality ?? 1}">${esc(s.equipped.name || "?")}</span></span>` : "rien"}</div>
-    ${b ? `<div class="bis-best" data-obtain="${b.id}"><img src="${icon()}" data-icon="item:${b.id}"><div><div class="q${b.quality ?? 1}" data-tt="item:${b.id}">${esc(b.name)}</div>
+    ${b ? `<div class="bis-best" ${KEYS} data-obtain="${b.id}"><img src="${icon()}" data-icon="item:${b.id}"><div><div class="q${b.quality ?? 1}" data-tt="item:${b.id}">${esc(b.name)}</div>
       <div class="small">${badges(b)}${b.owned ? ` <span class="tag">possédé (${esc(b.ownedWhere.join(", "))})</span>` : ""}</div>
       ${s.state !== "BiS" ? `<div class="bis-how small muted" id="bis-how-${s.slot}">…</div>` : ""}</div></div>
-      ${s.list.length > 1 ? `<div class="bis-alts">${s.list.slice(1).map((x) => `<span class="bis-alt ${x.worn ? "worn" : ""}" data-obtain="${x.id}" data-tt="item:${x.id}" title=""><img src="${icon()}" data-icon="item:${x.id}">${badges(x)}</span>`).join("")}</div>` : ""}`
+      ${s.list.length > 1 ? `<div class="bis-alts">${s.list.slice(1).map((x) => `<span class="bis-alt ${x.worn ? "worn" : ""}" ${KEYS} data-obtain="${x.id}" data-tt="item:${x.id}" title=""><img src="${icon()}" data-icon="item:${x.id}">${badges(x)}</span>`).join("")}</div>` : ""}`
       : `<div class="muted small">Pas de recommandation.</div>`}
   </div>`;
 }
@@ -5037,7 +5053,7 @@ async function openBackups() {
 
 // ================================================================= Signaler un bug
 // Rapport préparé ici et envoyé en un clic par main.js (bug:send), sans compte. « Voir ce qui sera envoyé » montre le texte exact.
-// Pseudos cachés partout, dans le texte et dans la capture : tes persos, leur royaume et leur guilde, tes contacts de MP, les expéditeurs de courrier.
+// Pseudos cachés partout, dans le texte et dans la capture : les persos du joueur, leur royaume et leur guilde, les contacts de MP, les expéditeurs de courrier.
 let bugMask = nameMask([]);
 async function bugNames() {
   const r = await call("contacts", {}); // en échec : pas de capture (bugOpen), plutôt qu'une capture avec des pseudos
@@ -5104,7 +5120,7 @@ $("#bug-copy").addEventListener("click", async () => {
   await G.bug.copy(`${await bugReport(text)}`);
   toast("Rapport copié. Capture enregistrée à part : clic pour ouvrir son dossier.", () => G.bug.showShot());
 });
-// icône : celle de l'aide de Blizzard, extraite de ton jeu ; en attendant, un insecte dessiné
+// icône : celle de l'aide de Blizzard, extraite du jeu ; en attendant, un insecte dessiné
 {
   const svg = `<svg viewBox="0 0 24 24" width="17" height="17"><path fill="#6fb6ff" d="M12 5a3 3 0 0 1 3 3v.3A5 5 0 0 1 17 12v1h3v2h-3v1c0 .3 0 .7-.1 1H20v2h-3.7A5 5 0 0 1 12 22a5 5 0 0 1-4.3-3H4v-2h3.1L7 16v-1H4v-2h3v-1a5 5 0 0 1 2-3.7V8a3 3 0 0 1 3-3zM9 3l1.5 1.5M15 3l-1.5 1.5" stroke="#6fb6ff" stroke-width="1.5"/></svg>`;
   const imgs = [$("#w-bug-img"), $(".bug-ic")];
@@ -5201,7 +5217,7 @@ function verRows() {
   }
   // 4. le direct (bande de pixels lue sur l'écran du jeu)
   const liveOk = LIVE.state && Date.now() - LIVE.at < 15000;
-  rows.push({ key: "live", ok: !!liveOk, title: "Direct (position, quêtes, sacs)", text: liveOk ? "actif" : "inactif : jeu fermé, ou bande de l'addon masquée (/bt)" });
+  rows.push({ key: "live", ok: !!liveOk, title: "Direct (position, quêtes, sacs)", text: !LIVE.enabled ? "coupé : Réglages, « Liaison en direct »" : liveOk ? "actif" : "inactif : jeu fermé, ou bloc de pixels masqué (/bigitools direct)" });
   // 5. les données du dernier /reload
   const sv = (s.files || []).find((f) => f.file === "BigiTools.lua");
   rows.push({ key: "sv", ok: true, title: "Relevé complet du personnage", text: sv ? `dernier /reload ${verAgo(sv.modified)}` : "aucun : faire /reload en jeu" });
@@ -5215,7 +5231,9 @@ function verPaint() {
     b.textContent = busy ? `Base du jeu : ${busy.text.replace(/^téléchargement des données du jeu/, "téléchargement")}` : warn.length ? `État : ${warn.length} point${warn.length > 1 ? "s" : ""} à voir` : "État : à jour ✓";
   }
   if ($("#ver-dlg").hidden) return;
-  $("#ver-rows").innerHTML = rows.map((r, k) => `<div class="ver-row ${r.busy ? "busy" : r.ok ? "" : "warn"}"><i></i><div class="ver-t"><b>${esc(r.title)}</b><span>${esc(r.text)}</span>${r.busy && r.pct != null ? `<div class="ver-bar"><div style="width:${r.pct}%"></div></div>` : ""}</div>${r.action && (!r.ok || r.actionAlways) && !r.busy ? `<button class="btn small" data-ver="${k}">${esc(r.action[0])}</button>` : ""}</div>`).join("");
+  const html = rows.map((r, k) => `<div class="ver-row ${r.busy ? "busy" : r.ok ? "" : "warn"}"><i></i><div class="ver-t"><b>${esc(r.title)}</b><span>${esc(r.text)}</span>${r.busy && r.pct != null ? `<div class="ver-bar"><div style="width:${r.pct}%"></div></div>` : ""}</div>${r.action && (!r.ok || r.actionAlways) && !r.busy ? `<button class="btn small" data-ver="${k}">${esc(r.action[0])}</button>` : ""}</div>`).join("");
+  if ($("#ver-rows").__html === html) return; // rien de neuf : boutons et focus gardés
+  $("#ver-rows").innerHTML = $("#ver-rows").__html = html;
   $$("[data-ver]", $("#ver-rows")).forEach((btn) => btn.addEventListener("click", async () => { btn.disabled = true; await rows[Number(btn.dataset.ver)].action[1](); }));
 }
 let verBusyFlag = false;

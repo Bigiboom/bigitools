@@ -103,7 +103,7 @@ export function liveOverlay(p = {}) {
       changed = true;
     }
   }
-  // quêtes que tu viens de rendre (QUEST_TURNED_IN, en direct) : rendues tout de suite, sans attendre le /reload
+  // quêtes que le joueur vient de rendre (QUEST_TURNED_IN, en direct) : rendues tout de suite, sans attendre le /reload
   if (Array.isArray(p.turned) && p.turned.length) {
     const done = new Set((d.completedQuests || []).map(Number));
     const add = p.turned.map(Number).filter((id) => id > 0 && !done.has(id));
