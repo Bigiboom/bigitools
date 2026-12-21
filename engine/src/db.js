@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { PLAYER_DB, GAME_DB } from "./paths.js";
 
@@ -62,7 +63,9 @@ export function openPlayerDBReadOnly() {
   return new DatabaseSync(PLAYER_DB, { readOnly: true });
 }
 
+export const NO_GAME_DB = "Base du jeu absente. À construire dans Réglages, « Vérifier l'installation ».";
 export function openGameDB({ readOnly = false } = {}) {
+  if (!fs.existsSync(GAME_DB)) throw new Error(NO_GAME_DB);
   return new DatabaseSync(GAME_DB, { readOnly });
 }
 

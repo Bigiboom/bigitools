@@ -16,24 +16,24 @@
     <span class="brand">BigiTools</span>
     <span class="tag">Compagnon de World of Warcraft: Forever</span>
     <span class="spacer"></span>
-    <button class="wbtn bugbtn" id="w-bug" title="Signaler un bug"><img src="btasset://a/ui/bug-help.png" alt="" id="w-bug-img"></button>
-    <button class="wbtn" id="w-top" title="Toujours au premier plan"><svg viewBox="0 0 24 24"><path d="M16 3l5 5-3 1-4 4 1 5-2 2-4-4-5 5-1-1 5-5-4-4 2-2 5 1 4-4z"/></svg></button>
-    <button class="wbtn" data-w="min" title="Réduire">—</button>
-    <button class="wbtn" data-w="max" title="Agrandir">▢</button>
-    <button class="wbtn close" data-w="close" title="Fermer">✕</button>
+    <button class="wbtn bugbtn" id="w-bug" title="Signaler un bug" aria-label="Signaler un bug"><img src="btasset://a/ui/bug-help.png" alt="" id="w-bug-img"></button>
+    <button class="wbtn" id="w-top" title="Toujours au premier plan" aria-label="Toujours au premier plan"><svg viewBox="0 0 24 24"><path d="M16 3l5 5-3 1-4 4 1 5-2 2-4-4-5 5-1-1 5-5-4-4 2-2 5 1 4-4z"/></svg></button>
+    <button class="wbtn" data-w="min" title="Réduire" aria-label="Réduire">—</button>
+    <button class="wbtn" data-w="max" title="Agrandir" aria-label="Agrandir">▢</button>
+    <button class="wbtn close" data-w="close" title="Fermer" aria-label="Fermer">✕</button>
   </header>
 
-  <div class="bug-dlg" id="pp-dlg" hidden>
+  <div class="bug-dlg" id="pp-dlg" role="dialog" aria-modal="true" aria-label="Plan du métier" hidden>
     <div class="frame pp-box scroll" id="pp-box"></div>
   </div>
 
-  <div class="bug-dlg" id="ver-dlg" hidden>
+  <div class="bug-dlg" id="ver-dlg" role="dialog" aria-modal="true" aria-label="État de BigiTools" hidden>
     <div class="frame bug-box ver-box">
       <div class="bug-head"><b>État de BigiTools</b><span class="qtip" tabindex="0" role="button" aria-label="Aide" data-tip="Vert : à jour. Orange : mise à jour disponible, bouton sur la ligne.">?</span><span class="grow"></span><button class="btn small" id="ver-check" title="Application, addon et base du jeu">Tout vérifier</button><button class="btn small ghost" id="ver-x" title="Fermer">✕</button></div>
       <div id="ver-rows"></div>
     </div>
   </div>
-  <div class="bug-dlg" id="bug-dlg" hidden>
+  <div class="bug-dlg" id="bug-dlg" role="dialog" aria-modal="true" aria-label="Signaler un bug" hidden>
     <div class="frame bug-box">
       <div class="bug-head"><img src="btasset://a/ui/bug-help.png" alt="" class="bug-ic"><b>Signaler un bug</b><span class="qtip" tabindex="0" role="button" aria-label="Aide" data-tip="Envoyé avec le message : capture de BigiTools et contexte (guide, étape, quêtes, dernières actions, version). Pseudos masqués, messages privés floutés. Aucun compte requis.">?</span><span class="grow"></span><button class="btn small ghost" id="bug-x" title="Fermer">✕</button></div>
       <label class="bug-l" for="bug-txt">Problème constaté et résultat attendu</label>
@@ -47,8 +47,7 @@
     <aside id="sidebar">
       <section class="frame char-card" id="char-card"><div class="loading">Chargement…</div></section>
       <section class="frame goal-box" id="goal-box"></section>
-      <section class="frame alts" id="alts" hidden></section>
-      <nav class="frame tabs" id="tabs">
+      <nav class="frame tabs" id="tabs" aria-label="Pages">
         <button data-view="chat" class="active"><img src="wowicon://large/inv_misc_book_09" alt="" />Conseiller</button>
         <button data-view="guide"><img src="wowicon://large/inv_misc_book_11" alt="" />Guide</button>
         <button data-view="character"><img src="wowicon://large/inv_chest_cloth_17" alt="" />Personnage</button>
@@ -61,6 +60,7 @@
         <button data-view="addons"><img src="wowicon://large/trade_engineering" alt="" />Addons<span class="badge" id="addon-badge" hidden></span></button>
         <button data-view="settings"><img src="wowicon://large/inv_misc_wrench_01" alt="" />Réglages</button>
       </nav>
+      <section class="frame alts" id="alts" hidden></section>
     </aside>
 
     <main id="view">
@@ -92,7 +92,7 @@
             <button data-mode="auto"><img src="wowicon://small/inv_misc_gear_01" alt="">Auto</button><button data-mode="rapide"><img src="wowicon://small/spell_nature_swiftness" alt="">Rapide</button><button data-mode="approfondi"><img src="wowicon://small/spell_holy_mindvision" alt="">Approfondi</button>
           </div>
           <div class="field"><div class="attach" id="prompt-attach" hidden></div>
-          <textarea id="prompt" class="input" rows="1" placeholder="Question sur le jeu ou le personnage…  (Entrée : envoyer, Ctrl+V : coller une image)"></textarea></div>
+          <textarea id="prompt" class="input" rows="1" placeholder="Question sur le jeu ou le personnage…" title="Entrée : envoyer. Maj+Entrée : nouvelle ligne. Ctrl+V : coller une image."></textarea></div>
           <button class="btn" id="send">Envoyer</button>
           <button class="btn ghost" id="stop" hidden>Arrêter</button>
         </div>
@@ -129,7 +129,7 @@
         <div class="frame panel scroll" id="char-sessions" hidden></div>
         <div class="frame panel scroll" id="char-account" hidden></div>
         <div class="scroll" id="character-body">
-          <div class="empty-note" id="char-empty" hidden>Aucun perso.</div>
+          <div class="empty-note" id="char-empty" hidden>Aucun personnage.</div>
           <!-- La vue 3D (#char3d) n'est jamais recréée : un <webview> déplacé ou remplacé recharge tout (≈ 40 s) -->
           <div class="frame rock char-grid" id="char-grid">
             <div class="slotcol" id="char-left"></div>
@@ -157,7 +157,7 @@
           <select class="input map-zone" id="map-zone" title="Zone affichée"></select>
           <select class="input map-zone" id="map-dungeon" title="Carte d'un donjon"><option value="">Donjons…</option></select>
           <button class="btn small ghost" id="map-here" title="Zone du personnage">Ma position</button>
-          <button class="btn small ghost" id="map-follow" title="Suivi en direct. Glisser la carte pour l'arrêter.">Suivre mon perso</button>
+          <button class="btn small ghost" id="map-follow" title="Suivi en direct. Glisser la carte pour l'arrêter.">Suivre le personnage</button>
           <button class="btn small ghost" id="map-guide-btn" title="Suiveur de quêtes">Guide</button>
           <button class="btn small ghost" id="map-full" title="Carte en plein écran (Échap pour revenir)">Plein écran</button>
           <button class="btn small ghost" id="map-side-btn" title="Afficher ou masquer le panneau de droite">Panneau</button>
@@ -210,7 +210,7 @@
       <!-- Accès : clés, harmonisations et quêtes de chaque donjon et raid, pour chaque perso -->
       <section class="view" data-view="access">
         <div class="view-head"><h2>Accès</h2>
-          <div class="qmode" id="acc-mode"><button data-acc="tout" class="on">Tout</button><button data-acc="raid">Raids</button><button data-acc="donjon">Donjons</button><button data-acc="cle">Avec clé ou harmo</button></div>
+          <div class="qmode" id="acc-mode"><button data-acc="tout" class="on">Tout</button><button data-acc="raid">Raids</button><button data-acc="donjon">Donjons</button><button data-acc="cle">Avec clé ou harmonisation</button></div>
           <span class="grow"></span><span class="pill" id="acc-src"></span></div>
         <div class="acc">
           <div class="frame panel scroll" id="acc-grid"><div class="loading">Calcul des accès…</div></div>
@@ -228,7 +228,7 @@
             <button class="btn small on" data-inv="bags">Sacs</button>
             <button class="btn small" data-inv="bank">Banque</button>
             <button class="btn small" data-inv="mail">Courrier</button>
-            <button class="btn small" data-inv="all">Tous les persos</button>
+            <button class="btn small" data-inv="all">Tous les personnages</button>
           </div>
         </div>
         <div class="frame panel scroll" id="inv-body" style="flex:1"></div>
@@ -249,7 +249,7 @@
       <!-- MP -->
       <section class="view" data-view="whispers">
         <div class="view-head"><h2>Messages privés</h2>
-          <div class="qmode" id="mp-scope"><button data-mps="char" class="on">Ce personnage</button><button data-mps="all">Tous les persos</button></div><span class="grow"></span><input class="input" id="mp-q" placeholder="Chercher dans les MP…" /></div>
+          <div class="qmode" id="mp-scope"><button data-mps="char" class="on">Ce personnage</button><button data-mps="all">Tous les personnages</button></div><span class="grow"></span><input class="input" id="mp-q" placeholder="Chercher dans les MP…" /></div>
         <div class="mp">
           <div class="frame panel scroll" id="mp-contacts"></div>
           <div class="frame wlog" id="mp-log"><div class="empty-note">Aucun message privé (WIM).</div></div>
@@ -276,7 +276,7 @@
               <div id="addon-log"></div>
               <div class="composer plain">
                 <div class="field"><div class="attach" id="addon-prompt-attach" hidden></div>
-                <textarea id="addon-prompt" class="input" rows="1" placeholder="Ex. « un addon pour repérer les rares »  (Ctrl+V : coller une image)"></textarea></div>
+                <textarea id="addon-prompt" class="input" rows="1" placeholder="Ex. « un addon pour repérer les rares »"></textarea></div>
                 <button class="btn" id="addon-send">Envoyer</button>
                 <button class="btn ghost" id="addon-stop" hidden>Arrêter</button>
               </div>
@@ -297,7 +297,7 @@
   <aside class="obtain dmode frame" id="dmode" hidden><button class="btn small ghost obtain-x" id="dmode-x" title="Fermer">✕</button><div id="dmode-body"></div></aside>
   <aside class="obtain frame" id="obtain" hidden><button class="btn small ghost obtain-x" id="obtain-x" title="Fermer (Échap)">✕</button><div id="obtain-body"></div></aside>
   <div id="tooltip"></div>
-  <div id="toasts"></div>
+  <div id="toasts" role="status" aria-live="polite"></div>
   <!-- Assistant de premier lancement (et Réglages > Installation) -->
   <div class="setup-back" id="setup" hidden><div class="frame setup-box"><h2>Bienvenue dans BigiTools<span class="qtip" tabindex="0" role="button" aria-label="Aide" data-tip="Vérifications de fonctionnement sur ce PC. Chaque étape reste disponible dans Réglages.">?</span></h2>
     <div id="setup-steps"></div>

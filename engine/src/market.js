@@ -32,7 +32,7 @@ function realmRows(market) {
 export function opportunities({ key, kind = "deals", limit = 60, minProfit = 10000 } = {}) {
   const { market } = charOf(key);
   const R = realmRows(market);
-  if (!R) return { error: "Les prix TSM ne sont pas disponibles : installer l'appli TSM (ou faire des scans Auctionator)." };
+  if (!R) return { error: "Prix TSM absents : cette page compare les enchères en cours à leur valeur habituelle, ce que seule l'application TradeSkillMaster fournit. Installation : Réglages, « Vérifier l'installation »." };
   const at = R.status.realms.find((x) => x.name === R.realm)?.at || null, ck = `${kind}|${market}|${minProfit}|${at}`;
   const view = (rows) => ({ kind, realm: R.realm, at, count: rows.length, rows: rows.slice(0, limit) });
   if (OPP.has(ck) && Date.now() - OPP.get(ck).t < 5 * 60e3) return view(OPP.get(ck).rows); // tous les objets du jeu : gardé tant que TSM n'a pas bougé

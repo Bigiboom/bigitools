@@ -94,7 +94,7 @@ test("Fiches : sections ajoutées sur le poste gardées après une mise à jour,
 });
 
 const addon = (dir, v) => { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, "Essai.toc"), `## Interface: 16001\n## Title: Essai\n## Version: ${v}\n`); };
-test("Addons : restauration avec sauvegarde de la version en place, puis nettoyage", () => {
+test("Addons : restauration avec sauvegarde de la version en place, puis nettoyage", async () => {
   addon(path.join(AD, "Essai"), "2.0");
   for (const [i, v] of ["1.0", "1.1", "1.2", "1.3"].entries()) addon(path.join(BK, `WoW-addons-backup-2026-01-0${i + 1}`, "Essai"), v);
   const r = A.restoreBackup(path.join(BK, "WoW-addons-backup-2026-01-02", "Essai"));
@@ -103,9 +103,9 @@ test("Addons : restauration avec sauvegarde de la version en place, puis nettoya
   assert.equal(fs.readdirSync(AD).filter((x) => x !== "TradeSkillMaster_AppHelper").join(), "Essai");
   const n = A.listBackups().filter((b) => b.folder === "Essai").length;
   assert.equal(n, 5);
-  assert.equal(A.cleanBackups({ dry: true }).count, 2);
+  assert.equal((await A.cleanBackups({ dry: true })).count, 2);
   assert.equal(A.listBackups().length, n);
-  A.cleanBackups({ dry: false });
+  await A.cleanBackups({ dry: false });
   assert.equal(A.listBackups().filter((b) => b.folder === "Essai").length, 3);
 });
 

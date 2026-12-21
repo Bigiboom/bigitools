@@ -6,6 +6,7 @@
 //  - addons protégés : jamais mis à jour ni retirés automatiquement.
 import fs from "node:fs";
 import os from "node:os";
+import fsp from "node:fs/promises";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { WOW_DIR, DATA_DIR } from "./paths.js";
@@ -91,6 +92,7 @@ export function installed() {
     pkgs.get(key).folders.push(folder);
   };
   for (const t of tocs) {
+    if (/^BigiTools_Nav_/.test(t.folder)) continue; // cartes de marche écrites par l'app (navpack.js) : pas un addon à gérer
     const regEntry = Object.values(reg).find((r) => r.folders?.includes(t.folder));
     if (PROTECTED[t.folder]) { claim(t.folder, { protected: PROTECTED[t.folder], title: t.title }, t.folder); continue; }
     if (regEntry) { claim(regEntry.key, { slug: regEntry.slug, projectId: regEntry.projectId, github: githubSpec(regEntry.github, regEntry.key), title: regEntry.title }, t.folder); continue; }
@@ -450,7 +452,7 @@ const tocVersion = (dir) => {
   } catch { return null; }
 };
 export function listBackups() {
-  const out = [];
+  const out = [], here = new Map(); // version installée, lue une fois par dossier
   let dirs = [];
   try { dirs = fs.readdirSync(BACKUP_BASE).filter((d) => /^WoW-addons-backup-\d{4}-\d{2}-\d{2}$/.test(d)); } catch { return out; }
   for (const d of dirs.sort().reverse()) {
@@ -459,22 +461,27 @@ export function listBackups() {
     try { folders = fs.readdirSync(base).filter((f) => fs.statSync(path.join(base, f)).isDirectory()); } catch { continue; }
     for (const f of folders) {
       const folder = f.replace(/-\d{13}$/, "");
+      if (!here.has(folder)) here.set(folder, { installed: tocVersion(path.join(ADDONS_DIR, folder)), present: fs.existsSync(path.join(ADDONS_DIR, folder)) });
       out.push({ date: d.slice("WoW-addons-backup-".length), folder, path: path.join(base, f), version: tocVersion(path.join(base, f)),
-        installed: tocVersion(path.join(ADDONS_DIR, folder)), present: fs.existsSync(path.join(ADDONS_DIR, folder)) });
+        ...here.get(folder) });
     }
   }
   return out;
 }
 // garde les 3 sauvegardes les plus récentes de chaque dossier ; dry = compte seulement
-export function cleanBackups({ keep = 3, dry = true } = {}) {
-  const size = (d) => { let n = 0; for (const e of fs.readdirSync(d, { withFileTypes: true, recursive: true })) if (e.isFile()) try { n += fs.statSync(path.join(e.parentPath, e.name)).size; } catch { /* disparu */ } return n; };
+export async function cleanBackups({ keep = 3, dry = true } = {}) { // asynchrone : des centaines de dossiers, le moteur continue de répondre
+  const size = async (d) => {
+    let n = 0;
+    for (const e of await fsp.readdir(d, { withFileTypes: true, recursive: true })) if (e.isFile()) try { n += (await fsp.stat(path.join(e.parentPath, e.name))).size; } catch { /* disparu */ }
+    return n;
+  };
   const seen = new Map();
   let count = 0, bytes = 0;
   for (const b of listBackups()) { // de la plus récente à la plus ancienne
     const n = (seen.get(b.folder) || 0) + 1;
     seen.set(b.folder, n);
     if (n <= keep) continue;
-    try { bytes += size(b.path); if (!dry) fs.rmSync(b.path, { recursive: true, force: true }); count++; } catch { /* dossier occupé : gardé */ }
+    try { const s = await size(b.path); if (!dry) await fsp.rm(b.path, { recursive: true, force: true }); bytes += s; count++; } catch { /* dossier occupé : gardé */ }
   }
   if (!dry) for (const d of fs.readdirSync(BACKUP_BASE).filter((x) => /^WoW-addons-backup-\d{4}-\d{2}-\d{2}$/.test(x))) try { fs.rmdirSync(path.join(BACKUP_BASE, d)); } catch { /* pas vide */ }
   return { count, bytes, keep };

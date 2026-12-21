@@ -32,7 +32,7 @@ const BUG_ERRS = [];
 const bugErr = (t) => { BUG_ERRS.push(`${new Date().toLocaleTimeString("fr-FR")} ${String(t).slice(0, 300)}`); if (BUG_ERRS.length > 30) BUG_ERRS.shift(); };
 window.addEventListener("error", (e) => bugErr(`interface : ${e.message} (${String(e.filename || "").split("/").pop()}:${e.lineno})`));
 window.addEventListener("unhandledrejection", (e) => bugErr(`interface : ${e.reason?.message || e.reason}`));
-const call = (m, p) => G.call(m, p).catch((e) => { bugErr(`moteur ${m} : ${e?.message || e}`); throw e; });
+const call = (m, p) => G.call(m, p).catch((e0) => { const e = new Error(String(e0?.message || e0).replace(/^Error invoking remote method '[^']*': (?:\w*Error: )?/, "")); bugErr(`moteur ${m} : ${e?.message || e}`); throw e; });
 
 const state = { chars: [], key: null, char: null, raw: null, status: null, view: "chat" };
 window.__state = state; // diagnostic (tests)
@@ -263,6 +263,33 @@ function slotHTML({ id, link, count, quality, empty, dura, title } = {}) {
 $$("[data-w]").forEach((b) => b.addEventListener("click", () => G.win(b.dataset.w)));
 $("#w-top").addEventListener("click", async () => { const on = await G.win("top"); $("#w-top").classList.toggle("on", !!on); });
 
+// écran en échec : message et bouton, jamais un chargement sans fin
+function failBox(box, e, retry) {
+  if (!box) return;
+  box.innerHTML = `<div class="empty-note">${esc(e?.message || e || "Lecture impossible.")}<div style="margin-top:10px"><button class="btn small">Réessayer</button></div></div>`;
+  box.querySelector("button").addEventListener("click", retry);
+}
+const RUNS = {};
+const run = (k) => { const n = (RUNS[k] = (RUNS[k] || 0) + 1); return () => RUNS[k] === n; }; // vrai tant qu'aucun appel plus récent n'est parti
+const pl = (n, one, many = one + "s") => `${typeof n === "number" ? n.toLocaleString("fr-FR") : n} ${n > 1 ? many : one}`;
+// clavier : lignes et en-têtes cliquables atteints par Tab, activés par Entrée ou Espace
+const KEYS = 'role="button" tabindex="0"';
+document.addEventListener("keydown", (e) => {
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches?.('[role="button"][tabindex="0"]:not(button):not(.qtip)')) { e.preventDefault(); e.target.click(); }
+});
+// fenêtres : Échap ferme celle du dessus, le focus revient où il était
+let dlgFrom = null;
+for (const d of $$(".bug-dlg")) new MutationObserver(() => {
+  if (!d.hidden) { dlgFrom = document.activeElement; if (!d.contains(dlgFrom)) d.querySelector("textarea, input, button")?.focus(); }
+  else if (dlgFrom?.isConnected) { dlgFrom.focus(); dlgFrom = null; }
+}).observe(d, { attributeFilter: ["hidden"] });
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  const d = $$(".bug-dlg:not([hidden])").pop();
+  if (d) { e.stopImmediatePropagation(); d.hidden = true; }
+}, true);
+
+const VIEW_BOX = { guide: "#gd-pick", addons: "#addon-installed", whispers: "#mp-log", settings: "#settings-body", inventory: "#inv-body", ah: "#ah-body", access: "#acc-grid" };
 function show(view) {
   state.view = view;
   char3dLeave(view !== "character");
@@ -270,13 +297,15 @@ function show(view) {
   if (view === "guide" && GUIDE.page === "run") mapMount("guide");
   $$("#tabs button").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
   $$(".view").forEach((v) => v.classList.toggle("active", v.dataset.view === view));
-  return ({ guide: renderGuideTab, addons: loadAddons, character: () => { renderCharacter(); applyCharMode(); }, quests: renderQuests, access: renderAccess, map: renderMap, inventory: renderInventory, ah: renderAH, whispers: () => { renderWhispers(); loadWhispers(); }, settings: renderSettings })[view]?.();
+  const draw = ({ guide: renderGuideTab, addons: loadAddons, character: () => { renderCharacter(); applyCharMode(); }, quests: renderQuests, access: renderAccess, map: renderMap, inventory: renderInventory, ah: renderAH, whispers: () => Promise.all([renderWhispers(), loadWhispers()]), settings: renderSettings })[view];
+  return Promise.resolve().then(draw).catch((e) => { bugErr(`page ${view} : ${e?.message || e}`); if (state.view === view) failBox(view === "guide" && $("#gd-pick").hidden ? $("#gd-home") : $(VIEW_BOX[view]), e, () => show(view)); });
 }
 $$("#tabs button").forEach((b) => b.addEventListener("click", () => show(b.dataset.view)));
 
 // ================================================================= données du perso
 async function loadChars(opt) {
-  state.chars = await call("characters");
+  try { state.chars = await call("characters"); }
+  catch (e) { if (!state.chars?.length) { state.chars = []; renderSidebar(); } throw e; }
   if (!state.key || !state.chars.find((c) => c.key === state.key)) state.key = state.chars[0]?.key ?? null;
   await loadChar(opt);
 }
@@ -292,6 +321,7 @@ async function loadChar({ live = false, views = LIVE_VIEWS } = {}) {
   if (tok !== loadSeq) return;
   if (LIVE.inv && LIVE.invKey !== key) { liveInvReset(); LIVE.invKey = key; }
   [state.char, state.raw] = r;
+  if (state.raw?.bank) { delete state.raw.bank["-1"]; if (!Object.keys(state.raw.bank).length) state.raw.bank = null; } // trousseau enregistré comme banque (addon jusqu'à 0.16)
   MAPV.markers = {}; MAPV.pois = {}; // quêtes et métiers ont pu changer : repères relus à l'affichage
   guideRefresh(); // guide de donjon : le /reload confirme les étapes
   renderSidebar();
@@ -320,7 +350,7 @@ async function setBackground() {
 function renderSidebar() {
   const c = state.char, r = state.raw;
   if (!c) {
-    $("#char-card").innerHTML = `<div class="empty-note">Aucun personnage enregistré.<br/>Se connecter en jeu, puis <span class="gold">/reload</span>.</div>`;
+    $("#char-card").innerHTML = noChar();
     return;
   }
   const xp = r.xp || {};
@@ -352,7 +382,7 @@ function renderSidebar() {
   $("#alts").hidden = alts.length < 2;
   // liste défilante (le titre reste en place) : il peut y avoir beaucoup de persos
   $("#alts").innerHTML = `<div class="label">Personnages <span class="muted">${alts.length}</span></div><div class="alt-list">` + alts.map((a) => `
-    <div class="alt ${a.key === state.key ? "active" : ""}" data-key="${esc(a.key)}">
+    <div class="alt ${a.key === state.key ? "active" : ""}" ${KEYS} data-key="${esc(a.key)}">
       <img src="${classIcon(classFileOf(a.class))}"><span style="color:${classColor(classFileOf(a.class))}">${esc(a.name)}</span>
       <span class="muted small">${esc(a.realm)}</span><span class="lv">${a.level ?? ""}</span></div>`).join("") + `</div>`;
   $("#alts .alt.active")?.scrollIntoView({ block: "nearest" });
@@ -373,7 +403,7 @@ async function refreshStatus() {
     const m = s.markets?.[0];
     $("#st-ah").innerHTML = m ? `HV <b>${esc(m.ah)}</b> : dernier scan <b>${esc(m.lastScan)}</b>` : "HV : aucun scan";
     $("#st-game").innerHTML = s.gameDbBuilt ? `Base du jeu : <b>${new Date(s.gameDbBuilt).toLocaleDateString("fr-FR")}</b>` : "";
-  } catch { /* service en redémarrage */ }
+  } catch (e) { if (/Base du jeu absente/.test(e.message)) $("#st-data").innerHTML = `<span class="dot warn"></span>Base du jeu à construire`; } // sinon : moteur en redémarrage
 }
 // guide choisi dans l'app mais pas encore relu par le jeu (Plan.lua n'est lu qu'au /reload) : rappel tant que ce n'est pas fait
 const PLAN_SEEN = new Map();
@@ -782,9 +812,9 @@ async function nextScreen() {
     }
     // Chaque screen ouvre une conversation neuve : contexte court, donc réponse rapide. Les questions de suite s'y enchaînent.
     newConversation(`Screen${zone ? ` : ${zone}` : ""} (${heure})`);
-    let prompt = instant ? `${SCREEN_PROMPT}\n\n[Faits calculés par l'app, déjà affichés à le joueur]\n${instant}` : SCREEN_PROMPT;
+    let prompt = instant ? `${SCREEN_PROMPT}\n\n[Faits calculés par l'app, déjà affichés au joueur]\n${instant}` : SCREEN_PROMPT;
     const lvl = s.facts?.level, dbLvl = state.raw?.level;
-    if (lvl && dbLvl && lvl !== dbLvl) prompt += `\n\n[Niveau en direct sur la bande : ${lvl}. Le dossier dit ${dbLvl} car il date du dernier /reload : fie-toi au ${lvl}.]`;
+    if (lvl && dbLvl && lvl !== dbLvl) prompt += `\n\n[Niveau en direct sur la bande : ${lvl}. Le dossier dit ${dbLvl} car il date du dernier /reload : le bon est ${lvl}.]`;
     await sendPrompt(prompt, "main", { screen: s.name, label: `Screen du jeu (${heure})`, instant, mode: "rapide" });
   } finally { screenBusy = false; }
 }
@@ -881,7 +911,7 @@ $("#conv-history").addEventListener("click", (e) => {
   e.stopPropagation();
   const box = $("#conv-list");
   box.classList.toggle("open");
-  box.innerHTML = conv.list.length ? conv.list.map((c) => `<div class="conv-item" data-id="${c.id}">${esc(c.title)}<div class="d">${new Date(c.updated || c.created).toLocaleString("fr-FR")} · ${c.messages.length} messages</div></div>`).join("")
+  box.innerHTML = conv.list.length ? conv.list.map((c) => `<div class="conv-item" ${KEYS} data-id="${c.id}">${esc(c.title)}<div class="d">${new Date(c.updated || c.created).toLocaleString("fr-FR")} · ${c.messages.length} messages</div></div>`).join("")
     : `<div class="empty-note">Aucune conversation.</div>`;
   $$(".conv-item", box).forEach((el) => el.addEventListener("click", () => {
     if (streaming) return;
@@ -902,6 +932,7 @@ function renderCharacter() {
   const c = state.char, r = state.raw;
   const body = $("#character-body");
   $("#char-empty").hidden = !!c;
+  if (!c) $("#char-empty").outerHTML = noChar().replace("<div", '<div id="char-empty"');
   $("#char-grid").hidden = !c;
   if (!c) { $("#char-rest").innerHTML = ""; return; }
   $("#char-fresh").textContent = `Équipement enregistré ${ago(c.lastSeenBySection?.equipment)}`;
@@ -952,7 +983,7 @@ function renderCharacter() {
         <h3>Talents</h3><hr class="gold">
         ${t ? (t.trees || []).map((tr) => `<div class="talent-tree"><div class="tt"><span>${esc(tr.name)}</span><span>${tr.points}</span></div>
           <div class="tl">${tr.talents.length ? tr.talents.map(esc).join(" · ") : '<span class="muted">—</span>'}</div></div>`).join("")
-          + (t.pointsFree ? `<div class="gold">${t.pointsFree} point(s) à dépenser</div>` : "") : `<div class="muted">Non enregistrés.</div>`}
+          + (t.pointsFree ? `<div class="gold">${pl(t.pointsFree, "point")} à dépenser</div>` : "") : `<div class="muted">Non enregistrés.</div>`}
         <h3 style="margin-top:16px">Métiers</h3><hr class="gold">
         ${profs.length ? profs.map((p) => `<div class="prof-row">${bar(p.name, p.rank, p.max, "#2f6bd6", (r.professions?.[p.name]?.recipes || []).length ? `${r.professions[p.name].recipes.length} recettes connues` : "")}${p.rank < p.max ? `<button class="btn small ghost" data-plan="${esc(p.name)}" title="Le chemin le moins cher jusqu'à ${p.max}">Plan de montée</button>` : ""}</div>`).join("") : `<div class="muted small">Aucun métier.</div>`}
         <h3 style="margin-top:16px">Compétences</h3><hr class="gold">
@@ -1271,7 +1302,7 @@ function renderQuests() {
       const list = quests.filter((q) => (q.header || "Divers") === z);
       return `<div class="qzone"><span>${esc(z)}</span><span class="n">${list.length}</span></div>` + list.map((q) => {
         const col = questColor(q.level, r.level);
-        return `<div class="qitem ${selQuest === q.id ? "active" : ""}" data-id="${q.id}">
+        return `<div class="qitem ${selQuest === q.id ? "active" : ""}" ${KEYS} data-id="${q.id}">
           <span class="lv" style="color:${col}">${q.level}</span>
           <span class="tt" style="color:${col}">${esc(q.title)}</span>
           ${q.complete ? '<span class="tag ok">Terminée</span>' : q.failed ? '<span class="tag ko">Échouée</span>' : ""}
@@ -1281,7 +1312,7 @@ function renderQuests() {
   $$("#qlist .qitem").forEach((el) => el.addEventListener("click", () => { selQuest = Number(el.dataset.id); renderQuests(); }));
   const sel = quests.find((q) => q.id === selQuest);
   if (sel) renderQuestDetail(sel, (c.quests || []).find((q) => q.id === selQuest));
-  else $("#qdetail").innerHTML = `<div class="empty-note">Aucune quête dans le journal.</div>`;
+  else $("#qdetail").innerHTML = state.raw ? "" : noChar();
 }
 async function renderQuestDetail(q, enriched) {
   const box = $("#qdetail");
@@ -2143,7 +2174,7 @@ function renderMapSide() {
       { uimap: MAPV.poiSel.z, x: sel.x, y: sel.y, npc: sel.type === "npc" ? sel.id : 0, kind: sel.type === "object" ? "o" : sel.cats.includes("rare") ? "h" : "a", name: sel.name }));
   } else if (MAPV.search) {
     const S = MAPV.search, r = S.sel != null ? S.results[S.sel] : null;
-    side.innerHTML = `${route}<div class="ms-zone">« ${esc(S.q)} » <span class="muted small">${S.results.length >= 40 ? "40+" : S.results.length} résultat(s)</span></div>
+    side.innerHTML = `${route}<div class="ms-zone">« ${esc(S.q)} » <span class="muted small">${S.results.length >= 40 ? "40 résultats ou plus" : pl(S.results.length, "résultat")}</span></div>
       <button class="btn small ghost" id="map-q-clear">Effacer la recherche</button>
       ${S.results.map((x, i) => `<div class="ms-res pick ${S.sel === i ? "on" : ""}" data-r="${i}">
         <div><b>${esc(x.name)}</b>${x.sub ? ` <span class="muted small">&lt;${esc(x.sub)}&gt;</span>` : ""}</div>
@@ -2202,7 +2233,7 @@ function renderMapSideBase() {
   const p = MAPV.pin && zoneMarkers(MAPV.pin.z)?.pins[MAPV.pin.i];
   if (p) {
     const pz = zoneById(MAPV.pin.z);
-    const what = { available: "Quêtes disponibles", "turnin-done": "Quête(s) à rendre ici", turnin: "Retour de quête, non terminée", flight: "Maître de vol" }[p.kind];
+    const what = { available: "Quêtes disponibles", "turnin-done": "À rendre ici", turnin: "Retour de quête, non terminée", flight: "Maître de vol" }[p.kind];
     side.innerHTML = `<button class="btn small ghost" id="map-back">← Toutes les quêtes</button>
       <h3 class="ms-h">${p.who.type === "npc" ? `<span class="wowlink" data-tt="npc:${p.who.id}" data-kind="npc" data-id="${p.who.id}">${esc(p.who.name)}</span>` : esc(p.who.name)}</h3>
       ${p.who.sub ? `<div class="muted small">&lt;${esc(p.who.sub)}&gt;</div>` : ""}
@@ -2436,7 +2467,7 @@ async function priceFreshness() {
 }
 async function renderInventory() {
   const r = state.raw, body = $("#inv-body");
-  if (!r) return;
+  if (!r) { body.innerHTML = noChar(); return; }
   $$("[data-invview]").forEach((b) => b.classList.toggle("on", b.dataset.invview === invView));
   $("#inv-viewsw").style.display = invTab === "bags" || invTab === "bank" ? "" : "none";
   if (invTab === "all") return renderAccountInv();
@@ -2460,7 +2491,7 @@ async function renderInventory() {
     main = `<div class="empty-note">Banque non enregistrée. L'ouvrir une fois en jeu.</div>`;
   } else if (invView === "grille") {
     const src = invTab === "bank" ? r.bank || {} : r.bags || {};
-    const title = (k) => (k === "0" ? "Sac à dos" : k === "-2" ? "Trousseau" : k === "-1" ? "Banque" : k === "5" && invTab === "bags" ? "Sac de composants" : invTab === "bank" ? `Sac de banque ${k}` : `Sac ${k}`);
+    const title = (k) => (k === "0" ? "Sac à dos" : k === "-2" ? "Trousseau" : k === "5" && invTab === "bags" ? "Sac de composants" : invTab === "bank" ? `Sac de banque ${k}` : `Sac ${k}`);
     main = Object.keys(src).sort((a, b) => a - b).filter((k) => src[k]).map((k) => containerHTML(title(k), src[k]?.bag, src[k])).join("");
   } else main = invTable(rows);
   body.innerHTML = invSummary(v, fresh) + main;
@@ -2494,7 +2525,7 @@ function invTable(rows) {
   const key = { value: (r) => Math.max(r.ahTotal, r.vendorTotal), name: (r) => r.name, count: (r) => r.count, perday: (r) => r.soldPerDay ?? -1, others: (r) => r.othersTotal };
   const f = key[invSort.k] || key.value;
   const sorted = [...rows].sort((a, b) => { const x = f(a), y = f(b); return (typeof x === "string" ? x.localeCompare(y, "fr") : x - y) * invSort.dir; });
-  const th = (k, label, cls = "") => `<th class="${cls} sortable ${invSort.k === k ? "sorted" : ""}" data-invs="${k}">${label}${invSort.k === k ? (invSort.dir < 0 ? " ▾" : " ▴") : ""}</th>`;
+  const th = (k, label, cls = "") => `<th class="${cls} sortable ${invSort.k === k ? "sorted" : ""}" ${KEYS} data-invs="${k}">${label}${invSort.k === k ? (invSort.dir < 0 ? " ▾" : " ▴") : ""}</th>`;
   if (!sorted.length) return `<div class="empty-note">Aucun objet.</div>`;
   return `<table class="inv-t"><thead><tr>${th("name", "Objet")}${th("count", "Qté", "num")}${th("others", "Ailleurs", "num")}<th class="num" title="Valeur de la pile ; prix unitaire au survol">PNJ</th>${th("value", "HV", "num")}${th("perday", "Ventes/j", "num")}<th>Conseil</th></tr></thead><tbody>
     ${sorted.map((r) => `<tr class="${VERDICT[r.verdict]?.[1] || ""}">
@@ -2567,7 +2598,7 @@ function sortRows(rows, keys) {
   if (!f) return rows;
   return [...rows].sort((a, b) => { const x = f(a), y = f(b); return (typeof x === "string" ? x.localeCompare(y, "fr") : (x ?? -1) - (y ?? -1)) * AHV.sort.dir; });
 }
-const ahTh = (k, label, cls = "") => `<th class="${cls} sortable ${AHV.sort.k === k ? "sorted" : ""}" data-ahs="${k}">${label}${AHV.sort.k === k ? (AHV.sort.dir < 0 ? " ▾" : " ▴") : ""}</th>`;
+const ahTh = (k, label, cls = "") => `<th class="${cls} sortable ${AHV.sort.k === k ? "sorted" : ""}" ${KEYS} data-ahs="${k}">${label}${AHV.sort.k === k ? (AHV.sort.dir < 0 ? " ▾" : " ▴") : ""}</th>`;
 const perDayTxt = (n) => (n == null ? `<span class="muted">—</span>` : n < 1 ? "< 1" : Math.round(n).toLocaleString("fr-FR"));
 function oppTable(v) {
   const vendor = v.kind === "vendor";
@@ -2703,16 +2734,19 @@ let mpScope = localStorage.getItem("bt.mpScope") || "char";
 $$("#mp-scope button").forEach((b) => b.addEventListener("click", () => { mpScope = b.dataset.mps; localStorage.setItem("bt.mpScope", mpScope); mpContact = null; renderWhispers(); loadWhispers(); }));
 async function renderWhispers() {
   $$("#mp-scope button").forEach((b) => b.classList.toggle("on", b.dataset.mps === mpScope));
+  const last = run("contacts");
   const res = await call("contacts", { key: mpScope === "char" ? state.key : undefined });
+  if (!last()) return;
   const contacts = res.contacts || res;
   if (mpContact && !contacts.some((c) => c.contact === mpContact)) mpContact = null;
-  $("#mp-contacts").innerHTML = (mpScope === "char" ? `<div class="muted small mp-who">MP de <b>${esc(charLabel(state.key))}</b>${res.unassigned ? ` · ${res.unassigned} message(s) non rattaché(s), visibles dans « Tous »` : ""}</div>` : "") + (contacts.length ? contacts.map((c) => `<div class="contact ${c.contact === mpContact ? "active" : ""}" data-c="${esc(c.contact)}"><span class="n">${esc(c.contact)}</span><span class="muted small">${c.messages}</span></div>`).join("")
+  $("#mp-contacts").innerHTML = (mpScope === "char" ? `<div class="muted small mp-who">MP de <b>${esc(charLabel(state.key))}</b>${res.unassigned ? ` · ${pl(res.unassigned, "message non rattaché", "messages non rattachés")} ${qtip("Visibles dans « Tous les personnages ».")}` : ""}</div>` : "") + (contacts.length ? contacts.map((c) => `<div class="contact ${c.contact === mpContact ? "active" : ""}" data-c="${esc(c.contact)}"><span class="n">${esc(c.contact)}</span><span class="muted small">${c.messages}</span></div>`).join("")
     : `<div class="empty-note">Aucun MP archivé pour ce personnage.</div>`);
   $$("#mp-contacts .contact").forEach((el) => el.addEventListener("click", () => { mpContact = el.dataset.c; renderWhispers(); loadWhispers(); }));
 }
 async function loadWhispers() {
-  const text = $("#mp-q").value.trim() || undefined;
+  const text = $("#mp-q").value.trim() || undefined, last = run("whispers");
   const list = await call("whispers", { contact: mpContact || undefined, text, limit: 500, charKey: mpScope === "char" ? state.key : undefined });
+  if (!last()) return;
   let day = "";
   $("#mp-log").innerHTML = list.length ? list.map((w) => {
     const d = new Date(w.at);
@@ -2873,7 +2907,7 @@ $("#addon-update-all").addEventListener("click", async (e) => {
     const r = await call("addonUpdateAll");
     const ok = r.updated.filter((x) => x.ok).map((x) => x.addon);
     const ko = r.updated.filter((x) => !x.ok);
-    toast(`${ok.length ? `<b>${ok.length}</b> addon(s) mis à jour : ${esc(ok.join(", "))}.` : "Rien à mettre à jour."}${ko.length ? `<br>Échecs : ${esc(ko.map((x) => `${x.addon} (${x.error})`).join(" ; "))}` : ""}<br>Faire /reload en jeu.`);
+    toast(`${ok.length ? `<b>${pl(ok.length, "addon")}</b> mis à jour : ${esc(ok.join(", "))}.` : "Rien à mettre à jour."}${ko.length ? `<br>Échecs : ${esc(ko.map((x) => `${x.addon} (${x.error})`).join(" ; "))}` : ""}<br>Faire /reload en jeu.`);
   } catch (err) { toast(`Échec : ${esc(err.message)}`); }
   e.target.disabled = false; e.target.textContent = "Tout mettre à jour";
   loadAddons();
@@ -2914,7 +2948,7 @@ G.onService((m) => {
     addonCheck = m.data;
     setAddonBadge(addonCheck);
     if (state.view === "addons") loadAddons();
-    if (first && addonCheck.updates) toast(`<b>${addonCheck.updates} addon(s)</b> à mettre à jour. Clic pour ouvrir.`, () => show("addons"));
+    if (first && addonCheck.updates) toast(`<b>${pl(addonCheck.updates, "addon")}</b> à mettre à jour. Clic pour ouvrir.`, () => show("addons"));
   }
 });
 
@@ -2939,8 +2973,9 @@ async function renderSettings() {
         .map(([v, l]) => `<option value="${v}" ${s.model === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
     <div class="settings-row"><span class="gold">Mode tactile ${qtip("Toucher un objet ouvre son infobulle avec ses actions. Appui long : clic droit. Boutons agrandis, carte manipulable au doigt.")}</span><div><select class="input" id="set-touch">
       ${[["auto", "Automatique (écran tactile détecté)"], ["on", "Activé (iPad en second écran, stylet)"], ["off", "Désactivé"]].map(([v, l]) => `<option value="${v}" ${(s.touch || "auto") === v ? "selected" : ""}>${l}</option>`).join("")}</select></div></div>
-    <div class="settings-row"><span class="gold">Mises à jour d'addons ${qtip("Vérification sans IA au lancement, puis toutes les 6 h. RXPGuides et Wooty Portals exclus (versions modifiées). Sauvegarde avant chaque remplacement. /reload en jeu requis.")}</span><div><label class="small"><input type="checkbox" id="set-auto" ${s.addonsAuto ? "checked" : ""}> Installation automatique</label></div></div>
-    <div class="settings-row"><span class="gold">Listes BiS ${qtip("Sources : Method et guides Wowhead. Pas de mise à jour automatique : après un changement de guide, demander au Conseiller de relire les listes.")}</span><div class="small muted">${bisSt.specs} spé(s)${bisSt.newest ? `, relevés ${ago(bisSt.newest)}` : ""}</div></div>
+    <div class="settings-row"><span class="gold">Mises à jour d'addons ${qtip("Vérification sans IA au lancement, puis toutes les 6 h. Addons protégés exclus. Sauvegarde avant chaque remplacement. /reload en jeu requis.")}</span><div><label class="small"><input type="checkbox" id="set-auto" ${s.addonsAuto ? "checked" : ""}> Installation automatique</label></div></div>
+    <div class="settings-row"><span class="gold">Hotfixes officiels ${qtip("À chaque nouveau hotfix de Blizzard, Claude Code résume la note en français dans les fiches du Conseiller. Consomme un peu de l'abonnement Claude.")}</span><div><label class="small"><input type="checkbox" id="set-hotfix" ${s.hotfixAuto !== false ? "checked" : ""}> Intégration automatique</label></div></div>
+    <div class="settings-row"><span class="gold">Listes BiS ${qtip("Sources : Method et guides Wowhead. Pas de mise à jour automatique : après un changement de guide, demander au Conseiller de relire les listes.")}</span><div class="small muted">${pl(bisSt.specs, "spé")}${bisSt.newest ? `, relevés ${ago(bisSt.newest)}` : ""}</div></div>
 ${sndRow(cat, "recv", "Son de question reçue", "Joué à la réception d'une question posée en jeu (/bt ou bouton longue-vue).")}
 ${sndRow(cat, "done", "Son de réponse prête", "Joué quand le GPS ou la réponse est copié. En jeu : Entrée, Ctrl+V, Entrée.")}
     <div class="settings-row"><span class="gold">Bouton screen en jeu ${qtip("Icône longue-vue de la minicarte, puis question et Entrée (clic droit : sans question). Dans le chat : /bt suivi de la question, sans screen. Raccourcis dans Touches > AddOns.")}</span><div class="small muted">Longue-vue de la minicarte ou <span class="gold">/bt</span></div></div>
@@ -2959,6 +2994,7 @@ ${sndRow(cat, "done", "Son de réponse prête", "Joué quand le GPS ou la répon
   $("#set-setup").addEventListener("click", () => openSetup(true));
   sndBind();
   $("#set-auto").addEventListener("change", (e) => G.settings.set({ addonsAuto: e.target.checked }));
+  $("#set-hotfix").addEventListener("change", (e) => { G.settings.set({ hotfixAuto: e.target.checked }); call("engineOptions", { hotfix: e.target.checked }).catch(() => {}); });
   $("#set-touch").addEventListener("change", (e) => { G.settings.set({ touch: e.target.value }); applyTouch(e.target.value); });
   $("#set-ingest").addEventListener("click", async (e) => { e.target.disabled = true; await call("ingest", { force: true }); await loadChars(); await refreshStatus(); e.target.disabled = false; renderSettings(); });
   $("#set-game").addEventListener("click", async (e) => {
@@ -3783,6 +3819,8 @@ function guidePage(page, arg) {
 $("#gd-back-home").addEventListener("click", () => guidePage("home"));
 $("#gd-full").addEventListener("click", () => { GUIDE.fullFrom = "guide"; show("map"); setMapFull(true); });
 $("#gd-stop").addEventListener("click", () => qgToggle(false));
+// aucun personnage enregistré : même message partout
+const noChar = () => `<div class="empty-note">Aucun personnage enregistré.<br>Se connecter en jeu avec l'addon BigiTools, puis /reload.</div>`;
 async function renderGuideHome() {
   const box = $("#gd-home"), r = state.raw;
   box.innerHTML = `<div class="gd-cards">${GD_CATS.map((c) => `<button class="gd-card" data-c="${c.k}"><img src="wowicon://large/${c.ic}" alt=""><b>${esc(c.title)}</b><span>${esc(c.sub)}</span><em id="gd-c-${c.k}"></em></button>`).join("")}</div>
@@ -3831,7 +3869,7 @@ function gdZoneCards(items, bestId) {
 function gdHero(b, s) {
   const [src, k] = gdSrc(b), pct = b.total ? Math.round((b.done / b.total) * 100) : 0;
   const why = [b.native && b.minLevel <= 1 ? "Zone de départ de la race." : "", b.src === "rxp" && !b.withDungeons ? "Parcours le plus rapide en solo." : b.src === "polestar" ? "Plus de quêtes et d'explications." : "",
-    b.onLog ? `${b.onLog} quête(s) du guide déjà en cours.` : "", b.done && b.total ? "Reprise à la progression actuelle." : ""].filter(Boolean).join(" ");
+    b.onLog ? `${pl(b.onLog, "quête")} du guide déjà en cours.` : "", b.done && b.total ? "Reprise à la progression actuelle." : ""].filter(Boolean).join(" ");
   return `<div class="gd-hero"><div class="gh-kicker">Conseillé · niveau ${s.level}${why ? ` ${qtip(why)}` : ""}</div>
     <div class="gh-main"><div class="grow"><div class="gh-title">${esc(b.title)}</div>
       <div class="gh-chips"><span class="gh-chip">niv. ${gdLvl(b)}</span><span class="gv-src ${k}">${src}</span>${gdHrs(b) ? `<span class="gh-chip">${gdHrs(b)}</span>` : ""}${gdLph(b) ? `<span class="gh-chip">${gdLph(b)}</span>` : ""}</div>
@@ -3861,7 +3899,7 @@ async function renderGuidePick(cat) {
   const c = GD_CATS.find((x) => x.k === cat);
   const head = (extra = "") => `<div class="gd-top"><h3 class="gd-h"><img src="wowicon://large/${c?.ic}" alt="">${esc(c?.title || "")}</h3>${extra}</div>`;
   box.innerHTML = `${head()}<div class="muted">Chargement…</div>`;
-  if (!state.key) return;
+  if (!state.key) { box.innerHTML = `${head()}${noChar()}`; return; }
   let html = "";
   if (cat === "pex") {
     const s = await call("guideSuggest", { key: state.key, loose: true });
@@ -4058,7 +4096,7 @@ function liveStatus() {
   const rate = LIVE.stats?.rate;
   const rt = rate ? ` · ${rate.ok.toFixed(1).replace(".", ",")} images/s${LIVE.state?.version >= 4 ? " (grand)" : ""}` : "";
   el.innerHTML = !LIVE.enabled ? "" : fresh ? `<span class="live-dot on"></span>Direct${rt}` : LIVE.video ? `<span class="live-dot"></span>Direct : bande non vue (addon 0.6 ?)` : `<span class="live-dot"></span>Direct : jeu non détecté`;
-  el.title = fresh ? "Position, vie, combat et quête suivie lus en direct sur l'écran du jeu (sans IA)." : "Nécessite le jeu lancé avec l'addon BigiTools 0.6. Désactivation : /bigitools direct.";
+  el.title = fresh ? "Position, vie, combat et quête suivie lus en direct sur l'écran du jeu (sans IA)." : "Nécessite le jeu lancé avec l'addon BigiTools. Désactivation : /bigitools direct.";
 }
 setTimeout(liveStart, 3000);
 
@@ -4173,7 +4211,7 @@ function sndRow(cat, k, title, help) {
   const p = soundPref(k), on = new Set(p.ids);
   const groups = cat.groups.map((g) => {
     const n = g.sounds.filter((x) => on.has(x.id)).length;
-    return `<details class="snd-g"${n ? " open" : ""}><summary>${esc(g.name)} <span class="muted small" data-snd-n>${n ? `${n} cochée(s)` : ""}</span>
+    return `<details class="snd-g"${n ? " open" : ""}><summary>${esc(g.name)} <span class="muted small" data-snd-n>${n ? pl(n, "cochée") : ""}</span>
       <button class="mf-all" data-snd-all="${k}">tout</button></summary><div class="snd-list">${g.sounds.map((x) => `<label class="snd-v">
       <input type="checkbox" data-snd-id="${k}" value="${x.id}" ${on.has(x.id) ? "checked" : ""}><span>${esc(x.label)}</span>
       <button class="snd-play" data-snd-try="${x.id}" title="Écouter">▶</button></label>`).join("")}</div></details>`;
@@ -4191,8 +4229,8 @@ function sndBind() {
     const sync = () => {
       const ids = $$(`[data-snd-id="${k}"]:checked`, box).map((c) => Number(c.value));
       soundSave(k, { ids, vol: Number($(`[data-snd-vol="${k}"]`, box).value) });
-      $("[data-snd-count]", box).textContent = ids.length ? `${ids.length} voix cochée(s), lecture aléatoire` : "Aucun son";
-      for (const g of $$(".snd-g", box)) { const n = $$("input:checked", g).length; $("[data-snd-n]", g).textContent = n ? `${n} cochée(s)` : ""; }
+      $("[data-snd-count]", box).textContent = ids.length ? `${pl(ids.length, "voix cochée", "voix cochées")}${ids.length > 1 ? ", lecture aléatoire" : ""}` : "Aucun son";
+      for (const g of $$(".snd-g", box)) { const n = $$("input:checked", g).length; $("[data-snd-n]", g).textContent = n ? pl(n, "cochée") : ""; }
     };
     sync();
     box.addEventListener("change", sync);
@@ -4534,7 +4572,7 @@ async function renderAccess() {
   }
   const d = ACC.data;
   if (!d) return;
-  if (d.error) { $("#acc-grid").innerHTML = `<div class="empty-note">${esc(d.error)}</div>`; return; }
+  if (d.error) { ACC.data = null; failBox($("#acc-grid"), d.error, renderAccess); return; }
   const persos = [...d.persos].sort((a, b) => b.level - a.level);
   const dup = new Set(persos.map((p) => p.name)).size < persos.length;
   const label = (p) => (dup ? p.key.slice(p.key.indexOf("-") + 1) : p.name);
@@ -4545,13 +4583,13 @@ async function renderAccess() {
     const qhtml = q ? `<span class="acc-q ${q.faites === q.total ? "full" : ""}" title="Quêtes de donjon faites : ${q.faites} sur ${q.total}${q.enCours ? ` · ${q.enCours} dans le journal` : ""}"><i style="width:${Math.round((q.faites / q.total) * 100)}%"></i><b>${q.faites}/${q.total}</b></span>` : "";
     const chtml = chips.map(({ a, r }) => `<span class="acc-chip st-${accSlug(r.statut)} ${a.obligatoire ? "" : "opt"}" title="${esc(a.nom)} : ${esc(r.statut)} ${r.fait}/${r.total}${a.obligatoire ? "" : " (facultatif)"}${r.prochaine ? ` · ${esc(r.prochaine)}` : ""}${r.alerte ? ` ⚠ ${esc(r.alerte)}` : ""}">${ACC_ICON[r.statut] || "•"}${r.statut === "en cours" ? ` ${r.fait}/${r.total}` : ""}${r.alerte ? " ⚠" : ""}</span>`).join("");
     const sel = ACC.sel && ACC.sel.inst === i.key && ACC.sel.key === p.key;
-    return `<td class="acc-cell ${sel ? "sel" : ""} ${p.level < i.niveaux[0] - 5 ? "low" : ""}" data-acc-i="${esc(i.key)}" data-acc-k="${esc(p.key)}">${qhtml || chtml ? qhtml + chtml : `<span class="muted">–</span>`}</td>`;
+    return `<td class="acc-cell ${sel ? "sel" : ""} ${p.level < i.niveaux[0] - 5 ? "low" : ""}" ${KEYS} data-acc-i="${esc(i.key)}" data-acc-k="${esc(p.key)}">${qhtml || chtml ? qhtml + chtml : `<span class="muted">–</span>`}</td>`;
   };
   $("#acc-grid").innerHTML = `<table class="acc-t"><thead><tr><th>Instance</th>${persos.map((p) => `<th><span style="color:${classColor(classFileOf(p.cls))}">${esc(label(p))}</span> <span class="muted small">${p.level}</span></th>`).join("")}</tr></thead>
     <tbody>${insts.map((i) => `<tr class="${i.ferme ? "closed" : ""}"><th><div class="acc-n">${esc(i.nom)}</div>
       <div class="muted small">${i.type === "raid" ? "Raid" : "Donjon"} ${i.joueurs} · ${i.niveaux[0] === i.niveaux[1] ? i.niveaux[0] : i.niveaux.join("-")}${i.neuf ? ` · <span class="acc-new">neuf</span>` : ""}${i.ferme ? " · pas encore ouvert" : ""}</div></th>
       ${persos.map((p) => cell(i, p)).join("")}</tr>`).join("")}</tbody></table>
-    <div class="acc-legend muted small"><span class="acc-chip st-acquis">✓</span> acquis <span class="acc-chip st-en-cours">▶</span> en cours <span class="acc-chip st-pas-commencé">•</span> pas commencé <span class="acc-chip st-niveau-trop-bas">🔒</span> niveau trop bas <span class="acc-chip opt">•</span> facultatif (raccourci, boss caché) · barre : quêtes de donjon faites</div>`;
+    <div class="acc-legend muted small"><span class="acc-chip st-acquis">✓</span> acquis <span class="acc-chip st-en-cours">▶</span> en cours <span class="acc-chip st-pas-commencé">•</span> pas commencé <span class="acc-chip st-niveau-trop-bas">🔒</span> niveau trop bas <span class="acc-chip opt">•</span> facultatif (raccourci, boss caché) · barre : quêtes de donjon faites · clic sur une case : étapes et lieux</div>`;
   $$("#acc-grid [data-acc-i]").forEach((el) => el.addEventListener("click", () => accSelect(el.dataset.accI, el.dataset.accK)));
   const qsrc = await call("dungeonList").then((l) => (l.some((x) => x.journal) ? "Quêtes : Dungeon Journal" : "Quêtes : base du jeu")).catch(() => "");
   $("#acc-src").textContent = qsrc;
@@ -4637,8 +4675,8 @@ async function renderBis() {
   if (!CB.data || CB.data.key !== state.key) box.innerHTML = `<div class="loading">Calcul de la BiS…</div>`;
   const d = await call("bisForChar", { key: state.key, spec: CB.spec[state.key], phase: CB.phase }).catch((e) => ({ error: e.message }));
   if (ver !== CB.ver) return;
-  CB.data = d;
-  if (d.error) { box.innerHTML = `<div class="empty-note">${esc(d.error)}</div>`; return; }
+  CB.data = d.error ? null : d;
+  if (d.error) { failBox(box, d.error, renderBis); return; }
   const meta = d.meta?.sites || {};
   const srcTxt = d.sources.map((s) => `${esc(s)}${meta[s]?.updated ? ` <span class="muted">(${esc(meta[s].updated)})</span>` : ""}`).join(" · ");
   const sm = d.summary;

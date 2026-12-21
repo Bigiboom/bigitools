@@ -44,6 +44,7 @@ import * as DM from "./dungeonmode.js";
 import * as GOAL from "./goal.js";
 import * as DET from "./detours.js";
 import { WOW_DIR } from "./paths.js";
+import { NO_GAME_DB } from "./db.js";
 
 const send = (o) => process.stdout.write(JSON.stringify(o) + "\n");
 // base du jeu reconstruite mais pas encore installée (fichier occupé à ce moment-là) : installée avant toute lecture
@@ -207,6 +208,7 @@ const METHODS = {
   characters: () => K.listCharacters(),
   continent: ({ mapID }) => K.continentOf(mapID),
   ping: () => true, // surveillance du moteur par l'app
+  engineOptions: ({ hotfix }) => { process.env.BIGITOOLS_HOTFIX = hotfix ? "1" : "0"; return true; },
   rebuildGame: async () => { // même chemin que la mise à jour automatique (progression, état enregistré)
     const r = await runGame(true);
     if (r.gameDataError) throw new Error(r.gameDataError);
@@ -334,7 +336,7 @@ Object.assign(METHODS, {
   addonsInstalled: () => A.installed(),
   addonBackups: () => A.listBackups(),
   addonRestore: addonJob(({ path: p }) => { const r = A.restoreBackup(p); runAddonCheck(); return r; }),
-  addonBackupsClean: addonJob(({ dry }) => A.cleanBackups({ dry })),
+  addonBackupsClean: ({ dry }) => (dry ? A.cleanBackups({ dry }) : addonJob(() => A.cleanBackups({ dry }))()),
   addonsLast: () => A.lastCheck(),
   addonsCheck: () => runAddonCheck(),
   addonsTop: () => A.top(),
@@ -366,7 +368,7 @@ rl.on("line", async (line) => {
     send({ id: msg.id, result: await fn(msg.params || {}) });
   } catch (e) {
     process.stderr.write(`${msg.method} : ${String(e.stack || e.message || e).split("\n").slice(0, 4).join(" | ")}\n`); // journal de l'app : quelle méthode a échoué
-    send({ id: msg.id, error: String(e.message || e) });
+    send({ id: msg.id, error: fs.existsSync(GAME_DB) ? String(e.message || e) : NO_GAME_DB });
   }
 });
 

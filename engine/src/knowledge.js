@@ -596,7 +596,7 @@ export function notes(key) {
   const k = key ? resolveChar(key) : null;
   const rows = dbs().P.prepare("SELECT * FROM player_note ORDER BY t").all();
   return rows.filter((r) => !k || !r.char_key || r.char_key === k).map((r) => ({
-    id: r.id, kind: r.kind, perso: r.char_key || "tous", text: r.text, source: r.source, date: new Date(r.t * 1000).toISOString().slice(0, 10) }));
+    id: r.id, kind: r.kind, perso: r.char_key || "tous", text: r.text, source: r.source, date: new Date(r.t > 1e11 ? r.t : r.t * 1000).toISOString().slice(0, 10) })); // anciennes notes en millisecondes
 }
 
 export function addNote({ text, kind = "fait", perso = null, source = "BigiTools" }) {
