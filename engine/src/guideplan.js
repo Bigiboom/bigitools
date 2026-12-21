@@ -10,7 +10,7 @@ import { dbs } from "./knowledge.js";
 import { DATA_DIR, WOW_DIR } from "./paths.js";
 import { funnelPath, walkPath, worldToBlock } from "./pathing.js";
 import { itemPrice } from "./prices.js";
-import { network, targetGround } from "./travel.js";
+import { network, targetGround, saveTargetCache } from "./travel.js";
 import * as GUIDES from "./guides.js";
 
 const P = GUIDES.__plan;
@@ -215,7 +215,7 @@ async function compile({ key, G, C, trace, routes = true, funnels = 12, net = nu
   const passed = new Set(trace ? [...C.behindDone || [], ...trace.left] : []);
   if (trace) for (const k of [...C.s.completed, ...C.s.skipped]) { const [g, x] = k.split(":"); if (g === G.id) passed.add(Number(x)); }
   const labels = new Set(G.steps.flatMap((s) => (s.ps?.skipto || []).map((x) => x.to)));
-  let via = [], last = null, ahead = 0; // ahead : étapes à faire déjà munies de leur arbre de chemins
+  let via = [], last = null, ahead = 0, nts = 0; // étapes à faire munies de leur arbre de chemins / de leurs vrais trajets vers le réseau
   for (let i = 0; i < G.steps.length; i++) {
     const st = G.steps[i];
     st.i = i;
@@ -253,18 +253,18 @@ async function compile({ key, G, C, trace, routes = true, funnels = 12, net = nu
       const to = { c: where.c ?? where.cont, X: where.X, Y: where.Y, m: map };
       const prev = last && last.c === to.c ? last : null, dPrev = prev ? Math.hypot(prev.X - to.X, prev.Y - to.Y) : Infinity;
       // prochaines étapes : l'arbre de tous les chemins (tu peux arriver d'ailleurs que de l'étape d'avant : ville, vol, cimetière)
+      // zones de chasse, sur tout le guide : points d'apparition des mobs de chaque objectif « tuer / ramasser sur eux »
+      for (const [a, r] of pairs) {
+        if (a.t !== "complete" || !a.id) continue;
+        let z = [];
+        try { z = P.mobSpawns(a.id, a.obj, { cont: to.c, X: to.X, Y: to.Y }, { perMob: 60, maxMobs: 4 }); } catch { z = []; }
+        if (z.length) r.mz = z.map((m) => ({ n: P.npcById(m.npc) || m.name, p: m.pts.flatMap(([X, Y]) => [Math.round(X), Math.round(Y)]) }));
+      }
+      // vrais trajets au sol entre la cible et les maîtres de vol, quais… (S.Via en jeu), sur les 40 prochaines étapes
+      if (net && nts < 40) { nts++; await new Promise((ok) => setImmediate(ok)); rec.nt = targetGround(net, { c: to.c, X: to.X, Y: to.Y }, me.faction === "Horde") || undefined; }
       if (ahead < funnels) {
         ahead++;
         rec.fx = (await funnelTo(to, { horde: me.faction === "Horde", radius: dPrev < 400 ? 700 : 1200, from: prev })) || undefined;
-        // zones de chasse : points d'apparition des mobs de chaque objectif « tuer / ramasser sur eux » (la flèche vise le plus proche)
-        for (const [a, r] of pairs) {
-          if (a.t !== "complete" || !a.id) continue;
-          let z = [];
-          try { z = P.mobSpawns(a.id, a.obj, { cont: to.c, X: to.X, Y: to.Y }, { perMob: 60, maxMobs: 4 }); } catch { z = []; }
-          if (z.length) r.mz = z.map((m) => ({ n: P.npcById(m.npc) || m.name, p: m.pts.flatMap(([X, Y]) => [Math.round(X), Math.round(Y)]) }));
-        }
-        // vrais trajets au sol entre la cible et les maîtres de vol, quais… (S.Via en jeu)
-        if (net) { await new Promise((ok) => setImmediate(ok)); rec.nt = targetGround(net, { c: to.c, X: to.X, Y: to.Y }, me.faction === "Horde") || undefined; }
       }
       if (!rec.fx && prev) {
         const d = Math.hypot(last.X - to.X, last.Y - to.Y);
@@ -306,6 +306,7 @@ export async function guidePlan({ key, pos, live, routes = true }) {
   const nx = P.nextFor(G, C);
   const next = nx ? await compile({ key, G: P.guide(nx), C: { ...C, behindDone: new Set() }, trace: null, routes, funnels: 3, net }) : null;
   if (!net) { try { net = network(C.d, { ground: false }); } catch { net = undefined; } } // envoi rapide : sans les vrais trajets
+  saveTargetCache();
   return { v: 1, key, t: Math.floor(Date.now() / 1000), cur, next, net };
 }
 

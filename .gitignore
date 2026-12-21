@@ -33,3 +33,6 @@ engine/tests/out/
 app/dist-test/
 relais/.wrangler/
 relais/deploiement.log
+
+# Lua 5.1 pour les tests (lupa, installé localement : pip install --target engine/tests/lua51/pylua lupa)
+engine/tests/lua51/pylua/

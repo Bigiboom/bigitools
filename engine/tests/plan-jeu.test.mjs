@@ -99,6 +99,13 @@ test("trajet le plus rapide en jeu : vol plutôt qu'une longue chevauchée, bate
   assert.equal(via("{ c = 0, X = 0, Y = 0 }", "{ c = 0, X = 6000, Y = 300 }"), "Vol pour Vol B · Vol A", "6 km : vol");
   assert.equal(via("{ c = 0, X = 5950, Y = 0 }", "{ c = 1, X = 100, Y = 0 }"), "Bateau pour Quai 2 · Quai 1", "autre continent : bateau");
   assert.equal(via("{ c = 0, X = 0, Y = 0 }", "{ c = 0, X = 300, Y = 0 }"), "rien", "cible à côté : flèche normale");
+  // vitesse mesurée sur monture (GetUnitSpeed, Arrow.lua) : prise en compte dans le temps du trajet
+  const secs = () => U.run(`return math.floor(BigiToolsSteps.Via({ c = 0, X = 5950, Y = 0 }, { c = 1, X = 100, Y = 0 }).secs)`);
+  const slow = secs();
+  U.run(`function IsMounted() return true end function GetUnitSpeed() return 0, 21, 0, 0 end SIM.now = SIM.now + 5`); U.frame(0.6);
+  assert.equal(U.run(`return BigiToolsDB.chars.F2.mountSpeed`), 21, "vitesse relevée sur monture");
+  assert.ok(secs() < slow, `trajet plus court à 21 m/s (${secs()} s contre ${slow} s)`);
+  U.run(`function IsMounted() return false end BigiToolsDB.chars.F2.mountSpeed = nil`);
   // vrais trajets de l'app : le maître de vol B est injoignable au sol depuis la cible (falaise, mer) : pas de vol vers lui
   assert.equal(via("{ c = 0, X = 0, Y = 0 }", "{ c = 0, X = 6000, Y = 300 }", [2, -1]), "rien", "vol inutile si l'arrivée ne mène pas à la cible");
   // pierre de foyer prête et liée là : elle gagne ; en recharge : bateau
@@ -130,6 +137,14 @@ test("zone de chasse : la flèche vise le point d'apparition le plus proche, la 
   const tg = U.run("local s = BigiToolsSteps.Tick(SIM.now, { c = SIM.cont, X = SIM.X, Y = SIM.Y }) return s.target.X .. ':' .. s.target.Y");
   assert.equal(tg, `${T.X + 600}:${T.Y}`);
   assert.ok(U.run(`local n = 0 for _, f in ipairs(FRAMES) do if f.kind == "Texture" and f.parent == Minimap and f.shown then n = n + 1 end end return n`) === 1, "le point de la zone à portée de la minicarte");
+  // grande carte : les 3 points de la zone
+  U.run(`C_Map = { GetBestMapForUnit = function() return 1411 end, GetMapPosFromWorldPos = function(c, v, map) return map, { x = (1000 - v.y) / 10000, y = (1000 - v.x) / 10000 } end }
+    function CreateVector2D(x, y) return { x = x, y = y } end
+    local canvas = CreateFrame("Frame", "Canvas") canvas.GetWidth = function() return 1000 end canvas.GetHeight = function() return 1000 end
+    WorldMapFrame = CreateFrame("Frame", "WorldMapFrame") WorldMapFrame.GetCanvas = function() return canvas end
+    WorldMapFrame.GetMapID = function() return 1411 end WorldMapFrame.GetCanvasScale = function() return 1 end`);
+  U.frame(0.6); U.run("BigiToolsArrowWorldMap()");
+  assert.equal(U.run(`local n = 0 for _, f in ipairs(FRAMES) do if f.kind == "Texture" and f.parent and f.parent ~= Minimap and f.parent ~= BigiToolsGuideFrame and f.shown and rawget(f, "a") == nil then n = n + 1 end end return n`), 3, "3 points de la zone sur la grande carte");
   // objectif fini : retour au point du guide
   U.run(`SIM.log[${Q}].objectives[1].finished = true SIM.log[${Q}].objectives[1].numFulfilled = 8 SIM.log[${Q}].complete = true`); U.frame(0.6);
   assert.doesNotMatch(U.texts(), /Zone de chasse/);

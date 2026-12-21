@@ -730,7 +730,7 @@ function S.Tick(now, p)
         local mobs, names = mobsOf(feeder.st)
         local c = questCounting(cur.idx, mobs)
         if c and not c.done and c.turn and tg and c.turn.c == tg.c and sqrt((c.turn.X - tg.X) ^ 2 + (c.turn.Y - tg.Y) ^ 2) < 80 then
-            tg, out.route, out.funnel, out.zone = feeder.tg, nil, nil, feeder.st.z
+            tg, out.route, out.funnel, out.nt, out.zone = feeder.tg, nil, nil, nil, feeder.st.z
             add(out.lines, { text = ("Terminer « %s » : tuer encore des %s"):format(qname(c.q), table.concat(names, ", ")), prog = c.o, act = "complete", quest = c.q })
             add(out.lines, { text = "Ensuite : rendre la quête et vendre le butin au même endroit" })
             main = {}
@@ -751,7 +751,7 @@ function S.Tick(now, p)
     end
     if #out.lines > 0 then -- déjà rempli
     elseif feeder then -- il te manque de l'argent : d'abord les monstres indiqués « en chemin »
-        tg, out.route, out.funnel, out.zone = feeder.tg, nil, nil, feeder.st.z
+        tg, out.route, out.funnel, out.nt, out.zone = feeder.tg, nil, nil, nil, feeder.st.z
         for _, e in ipairs(feeder.acts) do if e.kind == "mob" then add(out.lines, e) end end
         add(out.lines, waiting)
         for _, e in ipairs(main) do if e ~= waiting then add(out.lines, e) end end
@@ -767,7 +767,7 @@ function S.Tick(now, p)
     -- objectif de chasse en tête : la flèche vise le point d'apparition le plus proche, et la minicarte montre la zone
     if not feeder then
         local hb = firstOpen(cur.acts)
-        if hb and hb.hunt then tg, out.hunt, out.mz, out.route, out.funnel = hb.at, hb.hunt, hb.a.mz, nil, nil end
+        if hb and hb.hunt then tg, out.hunt, out.mz, out.route, out.funnel, out.nt = hb.at, hb.hunt, hb.a.mz, nil, nil, nil end
     end
     if tg then out.target = { c = tg.c, X = tg.X, Y = tg.Y, r = tg.r or 8 } end
     -- quêtes laissées plus tôt faute de niveau ou de quête préalable, prenables maintenant
@@ -871,7 +871,7 @@ end
 function S.Via(p, t, nt)
     local net = data and data.net
     if not net or not p or not t then return nil end
-    local sp = level() >= 40 and 11.2 or 7
+    local sp = me().mountSpeed or (level() >= 40 and 11.2 or 7) -- vitesse mesurée sur monture (Arrow.lua), sinon selon le niveau
     local r = net.isle
     local function isl(c, X, Y) return (r and c == r[1] and X > r[2] and X < r[4] and Y > r[3] and Y < r[5]) and 1 or 0 end
     -- points : 1 = départ, 2 = arrivée, k + 2 = point k du réseau
@@ -882,7 +882,7 @@ function S.Via(p, t, nt)
     for _, e in ipairs(net.e or {}) do link(e[1] + 2, e[2] + 2, e[3], e[4], e[5]) end
     local inn = net.hs and net.n[net.hs]
     if inn and bind() == inn.n and count(6948) > 0 and hearthLeft() == 0 then link(1, net.hs + 2, 30, "foyer", "Pierre de foyer · " .. inn.n) end
-    for _, x in ipairs(net.tp or {}) do link(1, x[1] + 2, 15, "tp", x[2]) end
+    if count(17031) > 0 then for _, x in ipairs(net.tp or {}) do link(1, x[1] + 2, 15, "tp", x[2]) end end -- téléportation : rune dans les sacs
     -- vrais trajets au sol (mètres ; -1 = injoignable) : entre points du réseau, et de la cible vers eux
     local GP, TG = {}, {}
     local g = net.g or {}

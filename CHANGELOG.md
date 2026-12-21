@@ -1,5 +1,21 @@
 # Journal des changements
 
+## 0.15.0 (21 décembre 2026)
+- Flèche : trajet le plus rapide calculé en jeu depuis la position du joueur (vols connus, bateaux, zeppelins, dirigeables, portails, pierre de foyer selon sa recharge, téléportations de mage).
+- Trajets au sol entre maîtres de vol, quais et cibles des étapes calculés par l'application sur les vrais chemins ; liaisons impossibles au sol écartées.
+- Chemin à pied en jeu au-delà de 3,2 km (réseau des points de passage, mêmes longueurs que l'application).
+- Zones de chasse : flèche vers le point d'apparition le plus proche, points affichés sur la minicarte et la grande carte.
+- Tracé sur la grande carte compatible avec OpenMap.
+- Vitesse réelle de la monture mesurée en jeu et utilisée pour le choix du trajet.
+- Premier calcul de chemin plus rapide en jeu ; cartes de marche chargées pendant l'écran de chargement.
+- Mémoire du calcul en jeu divisée par trois (67 Mo au lieu de 237 pour un trajet de 5 km) ; continent quitté libéré.
+- Détour hors de la zone de recherche : passage automatique par le réseau des points de passage.
+- Pas de calcul pendant un vol ni pour une pierre de foyer ; nouveaux essais espacés après un échec.
+- Tracé de la grande carte : vue manette d'OpenMap prise en charge, tracé masqué dans sa vue de combat.
+- Téléportations de mage proposées seulement avec une rune de téléportation dans les sacs.
+- Correctif : erreur en boucle de la flèche à la fin d'un calcul au-delà de 3,2 km.
+- Addon 0.15.0 : relancer le jeu après la mise à jour (nouveaux fichiers de cartes).
+
 ## 0.14.3 (21 décembre 2026)
 - Interface, addon, consignes des guides et messages : ton neutre, textes courts, consignes à l'infinitif.
 - Explications regroupées dans des bulles d'aide « ? ».
@@ -65,7 +81,7 @@
 - Onglet Guide : 576 guides RestedXP et Polestar en français, suivis d'après l'état réel du perso.
 
 ## 0.12.10 (17 décembre 2026)
-- Carte : positions fluides.
+- Carte : positions interpolées entre deux relevés.
 
 ## 0.12.9 (17 décembre 2026)
 - 288 grottes, cartes tirées de la minicarte du jeu.

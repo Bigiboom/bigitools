@@ -140,6 +140,24 @@ test("la flèche calcule son chemin en jeu depuis ta position, le suit, et dit l
   assert.ok(Math.abs(shown * 1000 - len(app.points.map(toW))) < 100, `distance affichée ${shown} km, chemin de l'app ${len(app.points.map(toW)).toFixed(0)} m`);
 });
 
+test("au-delà de 3,2 km, par la flèche complète : chemin calculé en jeu, aucune erreur", { skip }, async () => {
+  const { AddonUI } = await import("./sim/addon.mjs");
+  const { addNav } = await import("./sim/nav.mjs");
+  const U = addNav(new AddonUI());
+  U.loadMap(0);
+  U.run(`SIM = { now = 1000, map = 1422, log = {}, done = {}, bag = {} } BigiToolsDB = { chars = {} }
+    function debugprofilestop() return 0 end function UnitFactionGroup() return "Horde" end
+    BigiToolsSteps.Tick = function() return { i = 1, guide = "test", total = 1, index = 1, lines = { { text = "Aller loin" } }, also = {}, notes = {},
+      target = { c = 0, X = 2300, Y = -5300, r = 8 } } end`);
+  U.at({ cont: 0, X: 1719, Y: -818 });
+  U.run('Fire("PLAYER_LOGIN")');
+  for (let k = 0; k < 6 && !/calculé en jeu/.test(U.run("return table.concat(BigiToolsArrowNav(), ' | ')")); k++) U.frame(1.1);
+  const info = U.run("return table.concat(BigiToolsArrowNav(), ' | ')");
+  assert.match(info, /chemin suivi : calculé en jeu/, info);
+  assert.equal(U.run("return BigiToolsDB.guideError and BigiToolsDB.guideError.err"), null);
+  assert.match(U.texts(), /\d,\d km/, "distance par le chemin affichée");
+});
+
 test("au-delà de 3,2 km : en jeu, même longueur de trajet que l'app (réseau des points de passage)", { skip }, async () => {
   for (const [c, a, b] of [[0, [1719, -818], [2300, -5300]], [1, [339, -4706], [-2350, -1900]]]) {
     const r = S.run(`local r, why = BigiToolsNav.far(${c}, ${a[0]}, ${a[1]}, ${b[0]}, ${b[1]}, { horde = true }) if not r then return "nil:" .. tostring(why) end return r.yards`);

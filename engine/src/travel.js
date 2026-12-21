@@ -68,7 +68,7 @@ export function route(charKey, from, to) {
   const warnings = [];
   const level = d.level || 1;
   // vitesses en mètres (yards) par seconde : course 7 ; monture 60 % dès 40, 100 % au 60 si elle est connue (on suppose 60 %)
-  const ground = level >= 40 ? 11.2 : 7;
+  const ground = Number(d.mountSpeed) >= 7 ? Number(d.mountSpeed) : level >= 40 ? 11.2 : 7; // vitesse mesurée en jeu sur monture
   const FLY = 30;
   const nodes = [];
   const add = (n) => { nodes.push(n); return nodes.length - 1; };
@@ -313,11 +313,26 @@ function groundPairs(nodes, horde) {
   try { fs.mkdirSync(NETG, { recursive: true }); fs.writeFileSync(file, JSON.stringify(out)); } catch { /* recalculé la prochaine fois */ }
   return out;
 }
-// Vrais trajets au sol entre la cible d'une étape et les points du réseau de son continent : [point, mètres, …] (-1 = injoignable)
+// Vrais trajets au sol entre la cible d'une étape et les points du réseau de son continent : [point, mètres, …] (-1 = injoignable).
+// Gardés sur disque par réseau (data\pathing\reseau\cibles-<réseau>.json) : chaque cible n'est calculée qu'une fois.
 const TGT = new Map();
+let tgtFile = null, tgtDirty = 0;
+function tgtLoad(net, horde) {
+  const f = path.join(NETG, `cibles-${crypto.createHash("sha1").update(JSON.stringify([net.n.map((n) => [n.c, n.X, n.Y]), horde ? 1 : 0])).digest("hex").slice(0, 16)}.json`);
+  if (f === tgtFile) return;
+  saveTargetCache();
+  TGT.clear();
+  tgtFile = f;
+  try { for (const [k, v] of Object.entries(JSON.parse(fs.readFileSync(f, "utf8")))) TGT.set(k, v); } catch { /* premier calcul */ }
+}
+export function saveTargetCache() {
+  if (!tgtFile || !tgtDirty) return;
+  try { fs.mkdirSync(NETG, { recursive: true }); fs.writeFileSync(tgtFile, JSON.stringify(Object.fromEntries(TGT))); tgtDirty = 0; } catch { /* au prochain coup */ }
+}
 export function targetGround(net, to, horde) {
-  const k = [to.c, Math.round(to.X), Math.round(to.Y), net.n.length, horde ? 1 : 0].join(":");
-  if (TGT.has(k)) return TGT.get(k);
+  tgtLoad(net, horde);
+  const k = [to.c, Math.round(to.X), Math.round(to.Y)].join(":");
+  if (TGT.has(k)) return TGT.get(k) || undefined;
   let out;
   const idx = net.n.map((n, i) => i).filter((i) => net.n[i].c === to.c);
   if (idx.length && hasSlopes(to.c)) {
@@ -325,8 +340,8 @@ export function targetGround(net, to, horde) {
     try { r = groundDists(to.c, blkOf(to), idx.map((i) => blkOf(net.n[i])), { horde }); } catch { r = null; }
     if (r) out = idx.flatMap((i, j) => [i + 1, r[j].yards < Infinity ? Math.round(r[j].yards) : -1]);
   }
-  if (TGT.size > 2000) TGT.clear();
-  TGT.set(k, out);
+  TGT.set(k, out || null);
+  if (++tgtDirty >= 10) saveTargetCache();
   return out;
 }
 

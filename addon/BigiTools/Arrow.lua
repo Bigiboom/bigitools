@@ -157,7 +157,8 @@ end
 -- Chemin calculé ici même, depuis ta position (Nav.lua) : il remplace celui de l'app dès qu'il est prêt.
 -- Recalculé si tu t'écartes de plus de 20 m (au plus une fois par seconde) : la recherche déjà faite resservant, c'est rapide.
 -- Le calcul avance par tranches de quelques millisecondes à chaque image, et s'arrête en combat.
-local OFF, OFF_SECS, SLICE = 35, 1.5, 3 -- hors du chemin : mètres et secondes avant d'en recalculer un ; millisecondes de calcul par image
+-- hors du chemin : mètres et secondes avant d'en recalculer un ; millisecondes de calcul par image (premier calcul : 2 à 3 s de calcul)
+local OFF, OFF_SECS, SLICE = 35, 1.5, 6
 local live = {}
 local stats = {} -- dernier calcul : « /bigitools chemin »
 -- journal de la flèche, gardé dans la sauvegarde (BigiToolsDB.navLog, 80 lignes) : ce qu'elle a calculé, suivi, raté
@@ -170,17 +171,30 @@ local function Log(ev, ...)
     l[#l + 1] = table.concat(parts, " ")
     while #l > 80 do table.remove(l, 1) end
 end
+-- cases explorées par un calcul (chemin court : son arbre ; longue distance : celui du chemin détaillé, s'il a commencé)
+local function Explored(job)
+    local t = job and (job.t or (job.near and job.near.t))
+    return t and t.tree and t.tree.n or 0
+end
 local function Drive(x, y, c, t)
     local N = BigiToolsNav
     if not N or not t or not x or c ~= t.c or DB().guideNoLivePath then return end
     if InCombatLockdown and InCombatLockdown() then return end
+    if (UnitOnTaxi and UnitOnTaxi("player")) or (IsFlying and IsFlying()) then return end -- en vol : rien à marcher
+    if live.cont and live.cont ~= c and N.forget then N.forget(live.cont) end -- continent quitté : sa mémoire est rendue
     local key = floor(t.X) .. ":" .. floor(t.Y)
-    if live.key ~= key then live = { key = key } end
+    if live.key ~= key then live = { key = key, cont = c, fails = 0 } end
+    live.cont = c
     local now = GetTime()
     if not live.job then
         if live.rt and not live.off then return end
         if live.at and now - live.at < 1 then return end
-        if live.failAt and now - live.failAt < 5 and live.fx and sqrt((x - live.fx) ^ 2 + (y - live.fy) ^ 2) < 50 then return end
+        -- après un échec : nouvel essai de plus en plus espacé (5 s, 10 s… 2 min), ou tout de suite après 200 m
+        if live.failAt and live.fx then
+            local moved = sqrt((x - live.fx) ^ 2 + (y - live.fy) ^ 2)
+            if moved > 200 then live.fails = 0
+            elseif now - live.failAt < min(120, 5 * 2 ^ max(0, (live.fails or 1) - 1)) then return end
+        end
         if not N.ensure(c) then
             if not live.noMaps then live.noMaps = true Log("cartes absentes", c, N.loadError or "") end
             return
@@ -191,7 +205,7 @@ local function Drive(x, y, c, t)
         local ok, job, why = pcall(N.job, c, x, y, t.X, t.Y, { horde = UnitFactionGroup("player") == "Horde", mapFrom = mapID })
         if not ok or not job then
             Log("pas de calcul", floor(x), floor(y), "->", floor(t.X), floor(t.Y), ok and tostring(why) or tostring(job))
-            live.failAt, live.fx, live.fy = now, x, y
+            live.failAt, live.fx, live.fy, live.fails = now, x, y, (live.fails or 0) + 1
             return
         end
         Log("calcul", floor(x), floor(y), "->", floor(t.X), floor(t.Y), sqrt((x - t.X) ^ 2 + (y - t.Y) ^ 2), "m")
@@ -203,14 +217,14 @@ local function Drive(x, y, c, t)
         local ok, w, why = pcall(live.job.step, live.job, 300)
         if not ok then live.job, live.failAt, live.fx, live.fy = nil, now, x, y DB().guideError = { t = time(), err = "chemin : " .. tostring(w) } Log("erreur", tostring(w)) return end
         if w then
-            stats = { cpu = live.cpu + (clock and clock() - start or 0), secs = now - live.t0, nodes = live.job.t.tree.n, yards = w.yards, turns = #w.pts - 2, at = time() }
+            stats = { cpu = live.cpu + (clock and clock() - start or 0), secs = now - live.t0, nodes = Explored(live.job), far = live.job.res ~= nil or nil, yards = w.yards, turns = #w.pts - 2, at = time() }
             Log("chemin", stats.yards, "m", stats.turns, "virages", stats.nodes, "cases", stats.cpu, "ms", ("%.1f s"):format(stats.secs))
             local pts = {}
             for i = 1, #w.pts - 1 do pts[i] = w.pts[i] end -- sans la cible : la flèche la vise au bout du chemin
             live.rt, live.job, live.refine = S.Route(pts), nil, w.refine -- longue distance : recalcul en approchant de refine
             return
         end
-        if why ~= "busy" then stats = { fail = why, at = time() } Log("échec", tostring(why)) live.job, live.failAt, live.fx, live.fy = nil, now, x, y return end
+        if why ~= "busy" then stats = { fail = why, at = time() } Log("échec", tostring(why)) live.job, live.failAt, live.fx, live.fy, live.fails = nil, now, x, y, (live.fails or 0) + 1 return end
     until not clock or clock() - start > SLICE
     if clock then live.cpu = live.cpu + clock() - start end
 end
@@ -220,7 +234,7 @@ function BigiToolsArrowNav()
     local out = {}
     local c = select(4, UnitPosition("player"))
     out[#out + 1] = ("cartes de ce continent : %s"):format(N and c and BigiToolsNavData and BigiToolsNavData[c] and "chargées" or "absentes (BigiTools_Nav_* non écrits par l'app)")
-    if live.job then out[#out + 1] = ("calcul en cours : %d cases explorées, %.0f ms de calcul"):format(floor(live.job.t.tree.n), live.cpu or 0) end
+    if live.job then out[#out + 1] = ("calcul en cours : %d cases explorées, %.0f ms de calcul"):format(floor(Explored(live.job)), live.cpu or 0) end
     if stats.fail then out[#out + 1] = "dernier calcul : échec (" .. tostring(stats.fail) .. ")"
     elseif stats.at then out[#out + 1] = ("dernier calcul : %d m, %d virages ; %d cases explorées en %.0f ms de calcul, sur %.1f s"):format(floor(stats.yards), stats.turns, stats.nodes, stats.cpu, stats.secs) end
     out[#out + 1] = ("chemin suivi : %s"):format(live.rt and "calculé en jeu" or route and "préparé par l'app" or "aucun (tout droit)")
@@ -327,6 +341,7 @@ end
 -- dans la carte de Blizzard (l'interface manette de Forever la lit ; une valeur d'addon y ferait bloquer ses actions, cf. Polestar,
 -- Nav/MapCanvas.lua). Ses lignes sont en unités de la toile : leur épaisseur est corrigée du zoom.
 local wmLayer, wmLines, wmAt, wmVec, wmErr = nil, {}, 0, nil, false
+local wmDots = {} -- points d'apparition de la zone de chasse
 local lastTrail -- dernier chemin suivi (la flèche peut être cachée pendant que la carte est ouverte)
 -- OpenMap (carte assemblée de tout Azeroth) : ses images recouvrent la toile ; on place les points avec son API et on passe au-dessus
 -- de ses images (OpenMapAPI.CanvasFromWorldPos, ArtTopLevel ; voir OpenMap\API.lua)
@@ -358,17 +373,36 @@ local function MapLine(i)
     end
     return l
 end
+-- OpenMap : quelle carte est à l'écran (« stitched », « pad » : vue manette, false) ; sa vue combat n'offre aucune accroche
+local function OMShowing()
+    local A = OpenMapAPI
+    if not (A and A.Showing) then return nil end
+    local ok, v = pcall(A.Showing)
+    return ok and v or nil
+end
 function BigiToolsArrowWorldMap()
     local n = 0
     local W = WorldMapFrame
-    local tr = lastTrail and GetTime() - lastTrail.at < 5 and lastTrail
-    if wmLayer and W and W:IsShown() and tr and C_Map and C_Map.GetMapPosFromWorldPos and not DB().guideNoMapPath then
+    -- chemin suivi, depuis la position actuelle (la flèche peut ne plus être dessinée pendant que la carte est ouverte)
+    local tr = lastTrail
+    local px, py, pc = Where()
+    if tr and px and pc == tr.t.c then tr = { rt = tr.rt, t = tr.t, p = { X = px, Y = py } } else tr = nil end
+    if not (state and state.target) or DB().noGuide then tr = nil end
+    local showing = OMShowing()
+    local pad = showing == "pad" and OpenMapAPI.GetPadMap and select(2, pcall(OpenMapAPI.GetPadMap)) or nil
+    local canvas = pad or (W and W.GetCanvas and W:GetCanvas())
+    if wmLayer and canvas and wmLayer:GetParent() ~= canvas and not (InCombatLockdown and InCombatLockdown()) then
+        wmLayer:SetParent(canvas)
+        wmLayer:ClearAllPoints()
+        wmLayer:SetAllPoints(canvas)
+    end
+    local combatView = OpenMapAPI and OpenMapAPI.IsStitched and InCombatLockdown and InCombatLockdown() and showing ~= "pad" and canvas and canvas.GetAlpha and canvas:GetAlpha() == 0
+    if wmLayer and W and W:IsShown() and tr and C_Map and C_Map.GetMapPosFromWorldPos and not DB().guideNoMapPath and not combatView then
         local mapID = W:GetMapID()
-        local canvas = W:GetCanvas()
         local w, h = canvas:GetWidth(), canvas:GetHeight()
-        local scale = W.GetCanvasScale and W:GetCanvasScale() or 1
+        local scale = (not pad and W.GetCanvasScale and W:GetCanvasScale()) or (canvas.GetScale and canvas:GetScale()) or 1
         local thick = 4 / max(0.05, scale)
-        local om = Stitched()
+        local om = not pad and Stitched()
         if om and OpenMapAPI.ArtTopLevel and not (InCombatLockdown and InCombatLockdown()) then
             local ok, top = pcall(OpenMapAPI.ArtTopLevel)
             if ok and type(top) == "number" and wmLayer:GetFrameLevel() <= top then wmLayer:SetFrameLevel(top + 5) end
@@ -387,6 +421,30 @@ function BigiToolsArrowWorldMap()
             end
             ax, ay = bx, by
         end
+        -- zone de chasse : un point par lieu d'apparition des mobs de l'objectif
+        local nd, size = 0, 7 / max(0.05, scale)
+        for _, m in ipairs(state and state.mz or {}) do
+            local p = m.p
+            for k = 1, #p - 1, 2 do
+                local x, y = MapPos(tr.t.c, p[k], p[k + 1], mapID, om)
+                if x and nd < 250 then
+                    nd = nd + 1
+                    local dot = wmDots[nd]
+                    if not dot then
+                        dot = wmLayer:CreateTexture(nil, "OVERLAY", nil, 6)
+                        dot:SetColorTexture(1, 0.35, 0.3, 0.9)
+                        wmDots[nd] = dot
+                    end
+                    dot:SetSize(size, size)
+                    dot:ClearAllPoints()
+                    dot:SetPoint("CENTER", wmLayer, "TOPLEFT", x * w, -y * h)
+                    dot:Show()
+                end
+            end
+        end
+        for i = nd + 1, #wmDots do wmDots[i]:Hide() end
+    else
+        for i = 1, #wmDots do wmDots[i]:Hide() end
     end
     for i = n + 1, #wmLines do wmLines[i]:Hide() end
     return n
@@ -399,7 +457,13 @@ local function MapLayer()
     wmLayer:SetParent(canvas)
     wmLayer:SetAllPoints(canvas)
     wmLayer:SetFrameLevel((canvas:GetFrameLevel() or 0) + 500)
-    wmLayer:SetScript("OnUpdate", function() -- seulement carte ouverte (cadre enfant de la toile)
+    -- dessin piloté par un petit cadre posé sur la fenêtre de la carte (il tourne tant qu'elle est ouverte, quelle que soit la
+    -- toile qui porte le tracé : celle du jeu, ou la vue manette d'OpenMap) ; créé sans parent, rien écrit dans la carte
+    local drive = CreateFrame("Frame")
+    drive:SetParent(WorldMapFrame)
+    drive:SetSize(1, 1)
+    drive:SetPoint("TOPLEFT")
+    drive:SetScript("OnUpdate", function()
         if GetTime() - wmAt < 0.15 then return end
         wmAt = GetTime()
         local ok, err = pcall(BigiToolsArrowWorldMap)
@@ -427,7 +491,7 @@ local function Paint()
         via = viaCur
         if via and not via.now then t = { c = via.c, X = via.X, Y = via.Y, r = 15 } end
     end
-    aimT = t
+    aimT = not (via and via.now) and t or nil
     if state and state.finished then text = ""
     elseif not t then text = ""
     elseif not x then text = "|cffaaaaaaPas de position ici (donjon)|r"
@@ -437,7 +501,7 @@ local function Paint()
     else
         local ax, ay, off
         local mine = live.rt and live.key == floor(t.X) .. ":" .. floor(t.Y)
-        local rt = mine and live.rt or route
+        local rt = mine and live.rt or (not via and route) or nil
         ax, ay, d, off = S.Aim({ c = c, X = x, Y = y }, t, rt)
         -- hors du chemin assez longtemps (pas un virage coupé) : on en recalcule un depuis ici
         -- longue distance : fin de la partie détaillée en vue, on recalcule la suite depuis ici
@@ -487,9 +551,21 @@ local function Paint()
     return d
 end
 
+-- vitesse réelle au sol sur monture (GetUnitSpeed, mètres par seconde), gardée par perso : trajet le plus rapide (Steps.lua S.Via)
+local speedAt = 0
+local function MeasureSpeed()
+    if GetTime() - speedAt < 2 then return end
+    speedAt = GetTime()
+    if not (IsMounted and IsMounted()) or (IsFlying and IsFlying()) or (UnitOnTaxi and UnitOnTaxi("player")) or not GetUnitSpeed then return end
+    local ok, _, run = pcall(GetUnitSpeed, "player")
+    local me = BigiToolsDB and BigiToolsDB.chars and BigiToolsKey and BigiToolsDB.chars[BigiToolsKey]
+    if ok and type(run) == "number" and run >= 7 and run <= 30 and me then me.mountSpeed = run end
+end
+
 f:SetScript("OnUpdate", function()
+    MeasureSpeed()
     local d = Paint()
-    if state and state.target and not state.finished then local x, y, c = Where() Drive(x, y, c, aimT or state.target) end
+    if state and state.target and not state.finished then local x, y, c = Where() if aimT then Drive(x, y, c, aimT) end end
     if GetTime() - mmAt > 0.1 or not trail then
         mmAt = GetTime()
         local ok, err = pcall(BigiToolsArrowMinimap)
@@ -553,6 +629,11 @@ ev:SetScript("OnEvent", function(_, e, a)
         return
     end
     if e == "QUEST_TURNED_IN" then S.TurnedIn(a) end
+    -- écran de chargement : les cartes de marche du continent se chargent maintenant, pas en pleine partie
+    if e == "PLAYER_ENTERING_WORLD" and BigiToolsNav and not DB().noGuide and S.Plan() and not (InCombatLockdown and InCombatLockdown()) then
+        local _, _, c = Where()
+        if c then pcall(BigiToolsNav.ensure, c) end
+    end
     dirty = true
 end)
 
