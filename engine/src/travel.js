@@ -10,6 +10,7 @@ import { gatherPoints } from "./gather.js";
 import fs from "node:fs";
 import path from "node:path";
 import { DATA_DIR } from "./paths.js";
+import crypto from "node:crypto";
 // startedBy / finishedBy : tableau [pnj, objets, objets du sac], ou table Lua clairsemée ({"3": [...]})
 const byQ = (v) => (Array.isArray(v) ? [v[0] || [], v[1] || []] : v && typeof v === "object" ? [v[1] || v["1"] || [], v[2] || v["2"] || []] : [[], []]);
 
@@ -236,7 +237,7 @@ export const fmtTime = (s) => (s < 90 ? `${Math.round(s)} s` : `${Math.round(s /
 // Réseau de trajets d'un perso pour la flèche en jeu (guideplan.js -> Steps.lua S.Via) : mêmes points, liaisons et temps que route(),
 // sans le départ, l'arrivée ni les marches (calculées en jeu : vol d'oiseau × 1,3 à la vitesse du perso).
 // n : points { c, X, Y, n, k, i } (k : vol, quai, portail, auberge, tp ; i : île) ; e : liaisons [de, vers, secondes, mode, texte] (1 = 1er point)
-export function network(d) {
+export function network(d, { ground = true } = {}) {
   const { G } = dbs();
   const horde = d.faction ? d.faction === "Horde" : HORDE_RACES.has(d.raceFile);
   const known = knownTaxi(d);
@@ -289,7 +290,44 @@ export function network(d) {
   }
   // île de Teldrassil (avec Darnassus) : rectangle du monde, pour dire en jeu si un point est sur l'île
   const isle = G.prepare("SELECT * FROM uimap_area WHERE uimap_id = 1438").get();
-  return { n: nodes, e: edges, hs, tp, isle: isle ? [isle.map_id, r1(isle.min_x), r1(isle.min_y), r1(isle.max_x), r1(isle.max_y)] : undefined };
+  return { n: nodes, e: edges, hs, tp, isle: isle ? [isle.map_id, r1(isle.min_x), r1(isle.min_y), r1(isle.max_x), r1(isle.max_y)] : undefined, g: ground ? groundPairs(nodes, horde) : undefined };
+}
+// Vrais trajets au sol (cartes de marche : cols, tunnels, jamais à travers les montagnes) entre les points du réseau d'un même continent :
+// à plat [a, b, mètres, …] (a < b ; -1 = injoignable au sol). Gardé sur disque : refait seulement si les points changent.
+const NETG = path.join(DATA_DIR, "pathing", "reseau");
+const blkOf = (n) => [32 - n.Y / 533.33333, 32 - n.X / 533.33333];
+function groundPairs(nodes, horde) {
+  const key = crypto.createHash("sha1").update(JSON.stringify([nodes.map((n) => [n.c, n.X, n.Y, n.i || 0]), horde, 1])).digest("hex").slice(0, 16);
+  const file = path.join(NETG, `${key}.json`);
+  try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch { /* à calculer */ }
+  const out = [];
+  for (let a = 0; a < nodes.length; a++) {
+    const others = [];
+    for (let b = a + 1; b < nodes.length; b++) if (nodes[b].c === nodes[a].c && (nodes[b].i || 0) === (nodes[a].i || 0)) others.push(b);
+    if (!others.length || !hasSlopes(nodes[a].c)) continue;
+    let r = null;
+    try { r = groundDists(nodes[a].c, blkOf(nodes[a]), others.map((b) => blkOf(nodes[b])), { horde }); } catch { r = null; }
+    if (!r) continue;
+    others.forEach((b, k) => out.push(a + 1, b + 1, r[k].yards < Infinity ? Math.round(r[k].yards) : -1));
+  }
+  try { fs.mkdirSync(NETG, { recursive: true }); fs.writeFileSync(file, JSON.stringify(out)); } catch { /* recalculé la prochaine fois */ }
+  return out;
+}
+// Vrais trajets au sol entre la cible d'une étape et les points du réseau de son continent : [point, mètres, …] (-1 = injoignable)
+const TGT = new Map();
+export function targetGround(net, to, horde) {
+  const k = [to.c, Math.round(to.X), Math.round(to.Y), net.n.length, horde ? 1 : 0].join(":");
+  if (TGT.has(k)) return TGT.get(k);
+  let out;
+  const idx = net.n.map((n, i) => i).filter((i) => net.n[i].c === to.c);
+  if (idx.length && hasSlopes(to.c)) {
+    let r = null;
+    try { r = groundDists(to.c, blkOf(to), idx.map((i) => blkOf(net.n[i])), { horde }); } catch { r = null; }
+    if (r) out = idx.flatMap((i, j) => [i + 1, r[j].yards < Infinity ? Math.round(r[j].yards) : -1]);
+  }
+  if (TGT.size > 2000) TGT.clear();
+  TGT.set(k, out);
+  return out;
 }
 
 // passages entre continents de la faction (bateaux, zeppelins, dirigeables), pour la flèche en jeu (guideplan.js)

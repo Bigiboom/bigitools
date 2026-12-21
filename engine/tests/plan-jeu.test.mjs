@@ -93,12 +93,14 @@ test("trajet le plus rapide en jeu : vol plutôt qu'une longue chevauchée, bate
     { c: 0, X: 6000, Y: 0, n: "Quai 1", k: "quai" }, { c: 1, X: 0, Y: 0, n: "Quai 2", k: "quai" },
     { c: 1, X: 0, Y: 900, n: "Auberge test", k: "auberge" }],
     e: [[1, 2, 120, "vol"], [3, 4, 300, "bateau", "Bateau pour Quai 2"]], hs: 5, tp: [] };
-  const via = (from, to) => U.run(`local v = BigiToolsSteps.Via(${from}, ${to}) if not v then return "rien" end return v.text`);
+  const via = (from, to, nt) => U.run(`local v = BigiToolsSteps.Via(${from}, ${to}${nt ? `, { ${nt.join(", ")} }` : ""}) if not v then return "rien" end return v.text`);
   U.run(`BigiToolsPlans = { F2 = function() return ${P.toLua({ ...plan, net })} end } SIM.hs = SIM.now`);
   U.run("BigiToolsSteps.Load()");
   assert.equal(via("{ c = 0, X = 0, Y = 0 }", "{ c = 0, X = 6000, Y = 300 }"), "Vol pour Vol B · Vol A", "6 km : vol");
   assert.equal(via("{ c = 0, X = 5950, Y = 0 }", "{ c = 1, X = 100, Y = 0 }"), "Bateau pour Quai 2 · Quai 1", "autre continent : bateau");
   assert.equal(via("{ c = 0, X = 0, Y = 0 }", "{ c = 0, X = 300, Y = 0 }"), "rien", "cible à côté : flèche normale");
+  // vrais trajets de l'app : le maître de vol B est injoignable au sol depuis la cible (falaise, mer) : pas de vol vers lui
+  assert.equal(via("{ c = 0, X = 0, Y = 0 }", "{ c = 0, X = 6000, Y = 300 }", [2, -1]), "rien", "vol inutile si l'arrivée ne mène pas à la cible");
   // pierre de foyer prête et liée là : elle gagne ; en recharge : bateau
   U.run(`SIM.hs = nil SIM.bind = "Auberge test" SIM.bag[6948] = 1`); U.frame(0.6); // un passage de l'addon relit le jeu (pierre, lieu de rappel)
   assert.equal(via("{ c = 0, X = 5950, Y = 0 }", "{ c = 1, X = 0, Y = 950 }"), "Pierre de foyer · Auberge test");

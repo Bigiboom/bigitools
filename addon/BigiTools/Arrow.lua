@@ -378,7 +378,7 @@ local function Paint()
     if t and x and S.Via and (c ~= t.c or (x - t.X) ^ 2 + (y - t.Y) ^ 2 > 600 * 600) then
         if not viaAt or GetTime() - viaAt > 1 or viaFor ~= t then
             viaAt, viaFor = GetTime(), t
-            local ok, v = pcall(S.Via, { c = c, X = x, Y = y }, t)
+            local ok, v = pcall(S.Via, { c = c, X = x, Y = y }, t, state.nt)
             viaCur = ok and v or nil
         end
         via = viaCur

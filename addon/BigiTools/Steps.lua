@@ -699,7 +699,7 @@ function S.Tick(now, p)
     local st, tg, main, waiting, ready, feeder = cur.st, cur.tg, {}, nil, nil, nil
     for _, e in ipairs(cur.acts) do if not e.info and not e.done then main[#main + 1] = e if e.kind == "money" then if e.ready then ready = e else waiting = e end end end end
     if waiting or ready then for _, s in ipairs(cur.side) do if s.tg and any(s.acts, function(e) return e.kind == "mob" end) then feeder = s break end end end
-    local out = { i = st.i, guide = plan.title, total = #plan.steps, index = cur.idx, lines = {}, also = {}, notes = {}, route = st.rt, funnel = st.fx, zone = st.z }
+    local out = { i = st.i, guide = plan.title, total = #plan.steps, index = cur.idx, lines = {}, also = {}, notes = {}, route = st.rt, funnel = st.fx, nt = st.nt, zone = st.z }
     local seen = {}
     local function add(t, e) if e.text ~= "" and not seen[e.text] then seen[e.text] = true t[#t + 1] = line(e) end end
     local extra -- consigne ajoutée à la fin
@@ -721,7 +721,7 @@ function S.Tick(now, p)
             local best = firstOpen(acts)
             st, tg, main, feeder = s2, best and best.at or s2.g, {}, nil
             cur.side, cur.acts = {}, acts
-            out.i, out.route, out.funnel, out.zone, out.promoted = s2.i, s2.rt, s2.fx, s2.z, true
+            out.i, out.route, out.funnel, out.nt, out.zone, out.promoted = s2.i, s2.rt, s2.fx, s2.nt, s2.z, true
             for _, e in ipairs(acts) do if not e.info and not e.done then main[#main + 1] = e end end
             extra = { text = ("Ensuite, tuer : %s. Ils compteront pour « %s » et leur butin paiera les sorts."):format(table.concat(names, ", "), qname(q)) }
         end
@@ -836,10 +836,11 @@ function S.Trail(p, t, rt)
 end
 
 -- Trajet le plus rapide vers la cible, même modèle que l'app (engine\src\travel.js route) : vols connus, bateaux, zeppelins, portails,
--- pierre de foyer (prête, liée là), téléportations ; marches au vol d'oiseau × 1,3 à la vitesse du perso. Réseau : plan.net (guideplan.js).
+-- pierre de foyer (prête, liée là), téléportations. Marches : vrais trajets calculés par l'app entre points du réseau (net.g) et entre
+-- la cible de l'étape et ces points (nt) ; seule la marche depuis ta position est estimée (vol d'oiseau × 1,3). Réseau : plan.net.
 -- Renvoie la 1re étape : { c, X, Y, text } (point à rejoindre ; text = ce qu'on y prend), { now = true, text } (pierre, téléportation),
 -- nil (aller droit à la cible).
-function S.Via(p, t)
+function S.Via(p, t, nt)
     local net = data and data.net
     if not net or not p or not t then return nil end
     local sp = level() >= 40 and 11.2 or 7
@@ -854,6 +855,20 @@ function S.Via(p, t)
     local inn = net.hs and net.n[net.hs]
     if inn and bind() == inn.n and count(6948) > 0 and hearthLeft() == 0 then link(1, net.hs + 2, 30, "foyer", "Pierre de foyer · " .. inn.n) end
     for _, x in ipairs(net.tp or {}) do link(1, x[1] + 2, 15, "tp", x[2]) end
+    -- vrais trajets au sol (mètres ; -1 = injoignable) : entre points du réseau, et de la cible vers eux
+    local GP, TG = {}, {}
+    local g = net.g or {}
+    for k = 1, #g - 2, 3 do
+        local a, b, y = g[k] + 2, g[k + 1] + 2, g[k + 2]
+        GP[a] = GP[a] or {} GP[b] = GP[b] or {}
+        GP[a][b], GP[b][a] = y, y
+    end
+    for k = 1, #(nt or {}) - 1, 2 do TG[nt[k] + 2] = nt[k + 1] end
+    local function walk(u, v, A, B)
+        local y = (v == 2 and TG[u]) or (GP[u] and GP[u][v])
+        if y then if y < 0 then return nil end return y / sp end
+        return sqrt((A.X - B.X) ^ 2 + (A.Y - B.Y) ^ 2) * 1.3 / sp
+    end
     local M = #N
     local best, prev, how, done = {}, {}, {}, {}
     for i = 1, M do best[i] = huge end
@@ -872,8 +887,8 @@ function S.Via(p, t)
             for v = 2, M do
                 local B = N[v]
                 if v ~= u and not done[v] and B.c == A.c and B.i == A.i then
-                    local nt = bu + sqrt((A.X - B.X) ^ 2 + (A.Y - B.Y) ^ 2) * 1.3 / sp
-                    if nt < best[v] then best[v], prev[v], how[v] = nt, u, { m = "sol" } end
+                    local w = walk(u, v, A, B)
+                    if w and bu + w < best[v] then best[v], prev[v], how[v] = bu + w, u, { m = "sol" } end
                 end
             end
         end

@@ -10,7 +10,7 @@ import { dbs } from "./knowledge.js";
 import { DATA_DIR, WOW_DIR } from "./paths.js";
 import { funnelPath, walkPath, worldToBlock } from "./pathing.js";
 import { itemPrice } from "./prices.js";
-import { network } from "./travel.js";
+import { network, targetGround } from "./travel.js";
 import * as GUIDES from "./guides.js";
 
 const P = GUIDES.__plan;
@@ -210,7 +210,7 @@ async function funnelTo(b, { horde, radius, from }) {
 }
 
 // ---------------------------------------------------------------- un guide -> plan
-async function compile({ key, G, C, trace, routes = true, funnels = 12 }) {
+async function compile({ key, G, C, trace, routes = true, funnels = 12, net = null }) {
   const V = blank(C), me = C.me, steps = [], quests = {};
   const passed = new Set(trace ? [...C.behindDone || [], ...trace.left] : []);
   if (trace) for (const k of [...C.s.completed, ...C.s.skipped]) { const [g, x] = k.split(":"); if (g === G.id) passed.add(Number(x)); }
@@ -255,6 +255,8 @@ async function compile({ key, G, C, trace, routes = true, funnels = 12 }) {
       if (ahead < funnels) {
         ahead++;
         rec.fx = (await funnelTo(to, { horde: me.faction === "Horde", radius: dPrev < 400 ? 700 : 1200, from: prev })) || undefined;
+        // vrais trajets au sol entre la cible et les maîtres de vol, quais… (S.Via en jeu)
+        if (net) { await new Promise((ok) => setImmediate(ok)); rec.nt = targetGround(net, { c: to.c, X: to.X, Y: to.Y }, me.faction === "Horde") || undefined; }
       }
       if (!rec.fx && prev) {
         const d = Math.hypot(last.X - to.X, last.Y - to.Y);
@@ -287,14 +289,15 @@ export async function guidePlan({ key, pos, live, routes = true }) {
   if (r.none) return null;
   if (r.switched) { trace = {}; r = await GUIDES.guideState({ key, pos, live, noRoute: true, trace }); } // passé au guide suivant entre-temps
   const C = trace.C, G = P.guide(r.guideId);
-  const cur = await compile({ key, G, C, trace, routes });
+  // réseau de trajets du perso (vols connus, bateaux, zeppelins, portails, pierre de foyer, téléportations) : Steps.lua S.Via
+  let net;
+  if (routes) { try { net = network(C.d); } catch { net = undefined; } }
+  const cur = await compile({ key, G, C, trace, routes, net });
   cur.start = r.finished ? null : r.step;
   cur.at = C.s.settings.planResetAt || undefined;
   const nx = P.nextFor(G, C);
-  const next = nx ? await compile({ key, G: P.guide(nx), C: { ...C, behindDone: new Set() }, trace: null, routes, funnels: 3 }) : null;
-  // réseau de trajets du perso (vols connus, bateaux, zeppelins, portails, pierre de foyer, téléportations) : Steps.lua S.Via
-  let net;
-  try { net = network(C.d); } catch { net = undefined; }
+  const next = nx ? await compile({ key, G: P.guide(nx), C: { ...C, behindDone: new Set() }, trace: null, routes, funnels: 3, net }) : null;
+  if (!net) { try { net = network(C.d, { ground: false }); } catch { net = undefined; } } // envoi rapide : sans les vrais trajets
   return { v: 1, key, t: Math.floor(Date.now() / 1000), cur, next, net };
 }
 
