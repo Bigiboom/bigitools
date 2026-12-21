@@ -233,6 +233,65 @@ export function route(charKey, from, to) {
 export const fmtTime = (s) => (s < 90 ? `${Math.round(s)} s` : `${Math.round(s / 60)} min`);
 
 // Auberge du lieu de rappel : l'aubergiste de la zone dont fait partie le lieu de la pierre de foyer
+// Réseau de trajets d'un perso pour la flèche en jeu (guideplan.js -> Steps.lua S.Via) : mêmes points, liaisons et temps que route(),
+// sans le départ, l'arrivée ni les marches (calculées en jeu : vol d'oiseau × 1,3 à la vitesse du perso).
+// n : points { c, X, Y, n, k, i } (k : vol, quai, portail, auberge, tp ; i : île) ; e : liaisons [de, vers, secondes, mode, texte] (1 = 1er point)
+export function network(d) {
+  const { G } = dbs();
+  const horde = d.faction ? d.faction === "Horde" : HORDE_RACES.has(d.raceFile);
+  const known = knownTaxi(d);
+  const ISLANDS = new Set([1438, 1457]);
+  const nodes = [], edges = [];
+  const r1 = (v) => Math.round(v * 10) / 10;
+  const add = (c, wx, wy, n, k, uimap) => {
+    const u = uimap || toZone(c, wx, wy)?.uimap;
+    nodes.push({ c, X: r1(wx), Y: r1(wy), n, k, i: ISLANDS.has(Number(u)) ? 1 : undefined });
+    return nodes.length;
+  };
+  const taxi = new Map();
+  for (const t of G.prepare("SELECT * FROM taxi_node WHERE continent_id IN (0, 1) AND (flags & 1024) != 0").all()) {
+    if (!(t.flags & (horde ? 2 : 1)) || /^(zz|Quest Path|Chemin de quête|Transport)/i.test(t.name)) continue;
+    if (known && !known.has(t.id)) continue;
+    taxi.set(t.id, add(t.continent_id, t.x, t.y, t.name.replace(/,.*$/, ""), "vol"));
+  }
+  for (const p of G.prepare("SELECT from_node, to_node FROM taxi_path").all()) {
+    const a = taxi.get(p.from_node), b = taxi.get(p.to_node);
+    if (a == null || b == null) continue;
+    const A = nodes[a - 1], B = nodes[b - 1];
+    edges.push([a, b, Math.round((Math.hypot(A.X - B.X, A.Y - B.Y) * 1.15) / 30 + 8), "vol"]);
+  }
+  const areaName = (id) => (id ? G.prepare("SELECT name FROM area WHERE id = ?").get(id)?.name : null);
+  const endName = (e) => areaName(e.area) || toZone(e.cont, e.wx, e.wy, e.uimap)?.zone || e.name;
+  for (const t of TRANSPORTS.transports) {
+    if ((t.faction === 1 && horde) || (t.faction === 2 && !horde)) continue;
+    const [kindFr, dockFr, mode] = T_KIND[t.kind] || ["Transport", "Quai", "bateau"];
+    const na = endName(t.a), nb = endName(t.b);
+    const a = add(t.a.cont, t.a.wx, t.a.wy, `${dockFr}, ${na}`, "quai", t.a.uimap), b = add(t.b.cont, t.b.wx, t.b.wy, `${dockFr}, ${nb}`, "quai", t.b.uimap);
+    const wait = (t.ab + t.ba + (t.waitA || 0) + (t.waitB || 0)) / 2;
+    edges.push([a, b, Math.round(t.ab + wait), mode, `${kindFr} pour ${nb}`], [b, a, Math.round(t.ba + wait), mode, `${kindFr} pour ${na}`]);
+  }
+  const hasItem = (id) => Object.values(d.bags || {}).some((bg) => (bg?.items || []).some((it) => Number(it?.id) === Number(id)));
+  for (const p of TRANSPORTS.portals) {
+    if ((p.faction === 1 && horde) || (p.faction === 2 && !horde)) continue;
+    if (p.race && p.race !== d.raceFile && !(p.race === "Skyborne" && /Skyborne/.test(d.raceFile || ""))) continue;
+    if (p.item && !hasItem(p.item)) continue;
+    const a = add(p.a.cont, p.a.wx, p.a.wy, p.npc ? p.npc : `Portail, ${endName(p.a)}`, "portail", p.a.uimap), b = add(p.b.cont, p.b.wx, p.b.wy, endName(p.b), "portail", p.b.uimap);
+    edges.push([a, b, (p.seconds || 5) + 5, "portail", p.npc ? `Téléportation par ${p.npc}` : `Portail vers ${endName(p.b)}`]);
+  }
+  const inn = bindInn(d.bind, horde);
+  const hs = inn ? add(inn.cont, inn.wx, inn.wy, d.bind, "auberge", inn.uimap) : undefined;
+  const spells = new Set((d.spells || []).map((x) => x.name));
+  const tp = [];
+  for (const t of TELEPORTS) {
+    if (!spells.has(t.spell)) continue;
+    const r = G.prepare("SELECT * FROM uimap_area WHERE uimap_id = ?").get(t.uimap);
+    if (r) tp.push([add(r.map_id, (r.min_x + r.max_x) / 2, (r.min_y + r.max_y) / 2, t.spell.replace("Téléportation : ", ""), "tp", t.uimap), t.spell]);
+  }
+  // île de Teldrassil (avec Darnassus) : rectangle du monde, pour dire en jeu si un point est sur l'île
+  const isle = G.prepare("SELECT * FROM uimap_area WHERE uimap_id = 1438").get();
+  return { n: nodes, e: edges, hs, tp, isle: isle ? [isle.map_id, r1(isle.min_x), r1(isle.min_y), r1(isle.max_x), r1(isle.max_y)] : undefined };
+}
+
 // passages entre continents de la faction (bateaux, zeppelins, dirigeables), pour la flèche en jeu (guideplan.js)
 export function crossings(horde) {
   const { G } = dbs();

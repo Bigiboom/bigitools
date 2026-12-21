@@ -835,30 +835,62 @@ function S.Trail(p, t, rt)
     return out
 end
 
--- Cible sur un autre continent : passage le plus rapide (bateau, zeppelin, dirigeable de la faction) ou pierre de foyer.
--- Temps estimé = trajet jusqu'au quai + demi-attente + traversée + trajet depuis l'arrivée. Renvoie { c, X, Y, text } (quai de départ),
--- { hearth = true, text } ou nil (aucun passage connu).
+-- Trajet le plus rapide vers la cible, même modèle que l'app (engine\src\travel.js route) : vols connus, bateaux, zeppelins, portails,
+-- pierre de foyer (prête, liée là), téléportations ; marches au vol d'oiseau × 1,3 à la vitesse du perso. Réseau : plan.net (guideplan.js).
+-- Renvoie la 1re étape : { c, X, Y, text } (point à rejoindre ; text = ce qu'on y prend), { now = true, text } (pierre, téléportation),
+-- nil (aller droit à la cible).
 function S.Via(p, t)
-    if not data or not p or not t or p.c == t.c then return nil end
+    local net = data and data.net
+    if not net or not p or not t then return nil end
     local sp = level() >= 40 and 11.2 or 7
-    local function d(a, b) return sqrt((a.X - b.X) ^ 2 + (a.Y - b.Y) ^ 2) end
-    local best, bs
-    for _, x in ipairs(data.tr or {}) do
-        for dir = 1, 2 do
-            local A, B, cross, wait = x.a, x.b, x.ab, x.wa
-            if dir == 2 then A, B, cross, wait = x.b, x.a, x.ba, x.wb end
-            if A.c == p.c and B.c == t.c then
-                local secs = d(p, A) / sp + (wait or 0) / 2 + (cross or 0) + d(B, t) / sp
-                if not bs or secs < bs then best, bs = { c = A.c, X = A.X, Y = A.Y, text = ("%s pour %s · %s, %s"):format(x.k, B.n, x.d, A.n), secs = secs }, secs end
+    local r = net.isle
+    local function isl(c, X, Y) return (r and c == r[1] and X > r[2] and X < r[4] and Y > r[3] and Y < r[5]) and 1 or 0 end
+    -- points : 1 = départ, 2 = arrivée, k + 2 = point k du réseau
+    local N = { { c = p.c, X = p.X, Y = p.Y, i = isl(p.c, p.X, p.Y) }, { c = t.c, X = t.X, Y = t.Y, i = isl(t.c, t.X, t.Y) } }
+    for k, n in ipairs(net.n or {}) do N[k + 2] = { c = n.c, X = n.X, Y = n.Y, i = n.i or 0, n = n.n } end
+    local adj = {}
+    local function link(u, v, secs, m, l) local L = adj[u] if not L then L = {} adj[u] = L end L[#L + 1] = { v, secs, m, l } end
+    for _, e in ipairs(net.e or {}) do link(e[1] + 2, e[2] + 2, e[3], e[4], e[5]) end
+    local inn = net.hs and net.n[net.hs]
+    if inn and bind() == inn.n and count(6948) > 0 and hearthLeft() == 0 then link(1, net.hs + 2, 30, "foyer", "Pierre de foyer · " .. inn.n) end
+    for _, x in ipairs(net.tp or {}) do link(1, x[1] + 2, 15, "tp", x[2]) end
+    local M = #N
+    local best, prev, how, done = {}, {}, {}, {}
+    for i = 1, M do best[i] = huge end
+    best[1] = 0
+    while true do
+        local u, bu = nil, huge
+        for i = 1, M do if not done[i] and best[i] < bu then u, bu = i, best[i] end end
+        if not u or u == 2 then break end
+        done[u] = true
+        for _, e in ipairs(adj[u] or {}) do
+            local v, nt = e[1], bu + e[2]
+            if nt < best[v] then best[v], prev[v], how[v] = nt, u, { m = e[3], l = e[4] } end
+        end
+        if not (how[u] and how[u].m == "sol") then -- deux marches de suite : la marche directe existe déjà
+            local A = N[u]
+            for v = 2, M do
+                local B = N[v]
+                if v ~= u and not done[v] and B.c == A.c and B.i == A.i then
+                    local nt = bu + sqrt((A.X - B.X) ^ 2 + (A.Y - B.Y) ^ 2) * 1.3 / sp
+                    if nt < best[v] then best[v], prev[v], how[v] = nt, u, { m = "sol" } end
+                end
             end
         end
     end
-    local hs = data.hs
-    if hs and hs.c == t.c and bind() == hs.n and count(6948) > 0 and hearthLeft() == 0 then
-        local secs = 10 + d(hs, t) / sp
-        if not bs or secs < bs then best = { hearth = true, text = "Pierre de foyer · " .. hs.n, secs = secs } end
-    end
-    return best
+    if best[2] == huge then return nil end
+    local path, v = {}, 2
+    while v ~= 1 do table.insert(path, 1, v) v = prev[v] end
+    local first, h = path[1], how[path[1]]
+    if h.m ~= "sol" then return { now = true, text = h.l or h.m, secs = best[2] } end
+    if first == 2 then return nil end -- tout au sol : flèche droit vers la cible
+    local nx, txt = path[2] and how[path[2]], nil
+    if nx and nx.m == "vol" then
+        local k = 2
+        while path[k + 1] and how[path[k + 1]].m == "vol" do k = k + 1 end -- correspondances : destination finale
+        txt = ("Vol pour %s · %s"):format(N[path[k]].n or "?", N[first].n or "?")
+    elseif nx then txt = ("%s · %s"):format(nx.l or nx.m, N[first].n or "?") end
+    return { c = N[first].c, X = N[first].X, Y = N[first].Y, text = txt or N[first].n, secs = best[2] }
 end
 
 -- Boutons : « Fait » (passe à la suite) et « Retour » (revient à l'étape d'avant)

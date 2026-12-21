@@ -82,32 +82,39 @@ test("l'aiguille de la boussole tourne en douceur, et le repère s'allume dans l
   U.run("Frame(0.3)");
   assert.ok(Math.abs(U.arrow().rot + Math.PI / 2) < 0.01, "arrivée");
 });
-test("autre continent : la flèche mène au passage le plus rapide, ou à la pierre de foyer si elle gagne", async () => {
+test("trajet le plus rapide en jeu : vol plutôt qu'une longue chevauchée, bateau, pierre de foyer prête, rien si la cible est à côté", async () => {
   const p = player("F2", "ps-horde-40-50-01b-riverglades"), U = new AddonUI();
   U.sync(p, p.clock);
   const plan = await P.guidePlan({ key: "F2", pos: p.pos, live: p.live, routes: false });
-  assert.ok(plan.tr.length >= 3, "passages de la faction joints au plan");
+  assert.ok(plan.net && plan.net.n.length > 10 && plan.net.e.length > 10, "réseau de trajets joint au plan");
+  // réseau à la main : maître de vol A près du joueur, vol vers B près du quai Q1 ; bateau Q1 -> Q2 (autre continent) ; auberge sur le 2e continent
+  const net = { n: [
+    { c: 0, X: 100, Y: 0, n: "Vol A", k: "vol" }, { c: 0, X: 5900, Y: 0, n: "Vol B", k: "vol" },
+    { c: 0, X: 6000, Y: 0, n: "Quai 1", k: "quai" }, { c: 1, X: 0, Y: 0, n: "Quai 2", k: "quai" },
+    { c: 1, X: 0, Y: 900, n: "Auberge test", k: "auberge" }],
+    e: [[1, 2, 120, "vol"], [3, 4, 300, "bateau", "Bateau pour Quai 2"]], hs: 5, tp: [] };
+  const via = (from, to) => U.run(`local v = BigiToolsSteps.Via(${from}, ${to}) if not v then return "rien" end return v.text`);
+  U.run(`BigiToolsPlans = { F2 = function() return ${P.toLua({ ...plan, net })} end } SIM.hs = SIM.now`);
+  U.run("BigiToolsSteps.Load()");
+  assert.equal(via("{ c = 0, X = 0, Y = 0 }", "{ c = 0, X = 6000, Y = 300 }"), "Vol pour Vol B · Vol A", "6 km : vol");
+  assert.equal(via("{ c = 0, X = 5950, Y = 0 }", "{ c = 1, X = 100, Y = 0 }"), "Bateau pour Quai 2 · Quai 1", "autre continent : bateau");
+  assert.equal(via("{ c = 0, X = 0, Y = 0 }", "{ c = 0, X = 300, Y = 0 }"), "rien", "cible à côté : flèche normale");
+  // pierre de foyer prête et liée là : elle gagne ; en recharge : bateau
+  U.run(`SIM.hs = nil SIM.bind = "Auberge test" SIM.bag[6948] = 1`); U.frame(0.6); // un passage de l'addon relit le jeu (pierre, lieu de rappel)
+  assert.equal(via("{ c = 0, X = 5950, Y = 0 }", "{ c = 1, X = 0, Y = 950 }"), "Pierre de foyer · Auberge test");
+  // la flèche affiche l'étape et mène au point à rejoindre (le vrai réseau du perso)
+  U.run(`BigiToolsPlans = { F2 = function() return ${P.toLua(plan)} end } SIM.hs = SIM.now`);
   const T = (await p.state()).target;
-  assert.equal(T.cont, 1, "étape sur Kalimdor");
-  const load = (pl, now) => U.run(`BigiToolsPlans = { F2 = function() return ${P.toLua(pl)} end }${now ? " BigiToolsSteps.Load()" : ""}`);
-  load(plan); // lu à la connexion
-  // près de Fossoyeuse (Royaumes de l'Est), pierre de foyer en recharge : zeppelin
-  U.run("SIM.hs = SIM.now");
-  U.at({ cont: 0, X: 2000, Y: 250 }); U.run('Fire("PLAYER_LOGIN")'); U.frame(0.5);
-  assert.match(U.texts(), /Zeppelin pour /, U.texts());
-  assert.equal(U.arrow().shown, true, "la flèche mène au quai");
-  // pierre de foyer prête et liée près de la cible : elle gagne
-  load({ ...plan, hs: { c: 1, X: T.X + 50, Y: T.Y, n: "Auberge test" } }, true);
-  U.run(`SIM.hs = nil SIM.bind = "Auberge test" SIM.bag[6948] = 1`);
-  U.frame(1.2); U.frame(0.5);
-  assert.match(U.texts(), /Pierre de foyer · Auberge test/, U.texts());
+  U.at({ cont: 1 - T.cont, X: T.cont === 1 ? 2000 : 1600, Y: T.cont === 1 ? 250 : -4400 }); U.run('Fire("PLAYER_LOGIN")'); U.frame(0.5);
+  assert.match(U.texts(), / pour /, U.texts());
+  assert.equal(U.arrow().shown, true);
 });
 
 test("sur place, autre continent, donjon : la flèche ne ment pas", async () => {
   const { U, T, plan } = await scene();
   U.at({ cont: T.cont, X: T.X + 2, Y: T.Y }); U.run('Fire("PLAYER_LOGIN")'); U.frame();
   assert.match(U.texts(), /Sur place/);
-  U.run(`BigiToolsPlans = { F1 = function() return ${P.toLua({ ...plan, tr: [], hs: undefined })} end } BigiToolsSteps.Load()`); // aucun passage connu
+  U.run(`BigiToolsPlans = { F1 = function() return ${P.toLua({ ...plan, net: undefined })} end } BigiToolsSteps.Load()`); // aucun passage connu
   U.at({ cont: 1 - T.cont, X: 0, Y: 0 }); U.frame();
   assert.equal(U.arrow().shown, false); assert.match(U.texts(), /Autre continent/);
   U.at({ cont: T.cont, X: 0, Y: 0, hidden: true }); U.frame();

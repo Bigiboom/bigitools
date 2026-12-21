@@ -373,22 +373,23 @@ local function Paint()
     local x, y, c = Where()
     local face = Facing()
     local text, visible, d = "", false, nil
-    -- cible sur un autre continent : la flèche mène au quai du passage le plus rapide (Steps.lua S.Via)
+    -- cible loin ou sur un autre continent : la flèche mène à la 1re étape du trajet le plus rapide (Steps.lua S.Via)
     local via
-    if t and x and c ~= t.c and S.Via then
+    if t and x and S.Via and (c ~= t.c or (x - t.X) ^ 2 + (y - t.Y) ^ 2 > 600 * 600) then
         if not viaAt or GetTime() - viaAt > 1 or viaFor ~= t then
             viaAt, viaFor = GetTime(), t
             local ok, v = pcall(S.Via, { c = c, X = x, Y = y }, t)
             viaCur = ok and v or nil
         end
         via = viaCur
-        if via and not via.hearth then t = { c = via.c, X = via.X, Y = via.Y, r = 15 } end
+        if via and not via.now then t = { c = via.c, X = via.X, Y = via.Y, r = 15 } end
     end
     aimT = t
     if state and state.finished then text = ""
     elseif not t then text = ""
     elseif not x then text = "|cffaaaaaaPas de position ici (donjon)|r"
-    elseif via and via.hearth then text = "|cffffd100" .. via.text .. "|r"
+    elseif UnitOnTaxi and UnitOnTaxi("player") then text = "|cffaaaaaaEn vol|r"
+    elseif via and via.now then text = "|cffffd100" .. via.text .. "|r"
     elseif c ~= t.c then text = "|cffffaa33Autre continent|r" .. (state.zone and (" : " .. state.zone) or "")
     else
         local ax, ay, off
