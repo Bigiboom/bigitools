@@ -110,7 +110,7 @@ export function evalAccess(a, c, withSteps = true) {
   } else if (a.accepter && a.but?.some((q) => c.st.log.has(q))) statut = "acquis";
   else if (goalDone) {
     statut = "acquis";
-    if (a.objet) alerte = `Quêtes faites mais « ${itemName(a.objet)} » introuvable${c.bankSeen ? "" : " (banque jamais lue : ouvre-la en jeu)"}.`;
+    if (a.objet) alerte = `Quêtes faites mais « ${itemName(a.objet)} » introuvable${c.bankSeen ? "" : " (banque jamais lue : l'ouvrir en jeu)"}.`;
   } else {
     const started = steps.some((s) => s.status !== "à faire" && s.status !== "à prendre" && s.status !== "niveau trop bas");
     statut = started ? "en cours" : a.niveau && c.level < a.niveau ? "niveau trop bas" : "pas commencé";

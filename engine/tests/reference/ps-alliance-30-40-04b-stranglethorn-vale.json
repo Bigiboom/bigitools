@@ -2,7 +2,7 @@
  {
   "step": 0,
   "lignes": [
-   "Rends « Des retrouvailles pour Mauren » à Collin Mauren"
+   "Rendre « Des retrouvailles pour Mauren » à Collin Mauren"
   ],
   "carte": 1453,
   "en_chemin": [],
@@ -15,7 +15,7 @@
  {
   "step": 1,
   "lignes": [
-   "Prends « La demande de Malin » auprès de Archimage Malin"
+   "Prendre « La demande de Malin » auprès de Archimage Malin"
   ],
   "carte": 1453,
   "en_chemin": [],
@@ -28,7 +28,7 @@
  {
   "step": 2,
   "lignes": [
-   "Rends « Paquet de fourrures immaculées » à Kimberly Grant"
+   "Rendre « Paquet de fourrures immaculées » à Kimberly Grant"
   ],
   "carte": 1453,
   "en_chemin": [],
@@ -41,40 +41,40 @@
  {
   "step": 3,
   "lignes": [
-   "Va voir ton maître de classe et apprends tes nouveaux sorts (Ander Germaine)"
+   "Aller voir le maître de classe et apprendre les nouveaux sorts (Ander Germaine)"
   ],
   "carte": 1453,
   "en_chemin": [],
   "notes": [
    "Formation de classe",
-   "Tes rangs au niveau 34 : les maîtres de classe se tiennent autour de Quartier commerçant, Vieille ville, de la cathédrale et de Quartier des Mages ; Sheldras Mo"
+   "Les rangs au niveau 34 : les maîtres de classe se tiennent autour de Quartier commerçant, Vieille ville, de la cathédrale et de Quartier des Mages ; Sheldras Mo"
   ],
-  "pourquoi": "Tes sorts du niveau."
+  "pourquoi": "Sorts du niveau."
  },
  {
   "step": 6,
   "lignes": [
-   "Prends « Le mystère de Kurzen » auprès de Frère Nimetz",
-   "Prends « Forces spéciales » auprès de Sergent Yohwa",
-   "Prends « La cuisine de Krazeck » auprès de Caporal Kaleb"
+   "Prendre « Le mystère de Kurzen » auprès de Frère Nimetz",
+   "Prendre « Forces spéciales » auprès de Sergent Yohwa",
+   "Prendre « La cuisine de Krazeck » auprès de Caporal Kaleb"
   ],
   "carte": 1434,
   "en_chemin": [],
   "notes": [
-   "En chemin : Vole vers Sombre-Comté",
+   "En chemin : Voler vers Sombre-Comté",
    "En chemin : Vallée de Strangleronce",
    "Camp rebelle",
-   "Depuis Bois de la Pénombre, prends la route vers le sud ; le camp se trouve dans les collines à l'ouest de la route."
+   "Depuis Bois de la Pénombre, prendre la route vers le sud ; le camp se trouve dans les collines à l'ouest de la route."
   ],
   "pourquoi": "Quête de niveau 38, qui ouvre « Sorcellerie troll ». Quête de niveau 38, qui ouvre « Le colonel Kurzen ». Quête de niveau 37, qui ouvre « Un service pour Krazek »."
  },
  {
   "step": 7,
   "lignes": [
-   "Rends « Hemet Nesingwary » à Hemet Nesingwary",
-   "Prends « Maîtrise de la chasse au tigre » (4e partie) auprès de Ajeck Rouack",
-   "Prends « Contrôler la population des raptors » (2e partie) auprès de Hemet Nesingwary",
-   "Prends « Maîtrise de la chasse à la panthère » (3e partie) auprès de Sire S. J. Erlgadin"
+   "Rendre « Hemet Nesingwary » à Hemet Nesingwary",
+   "Prendre « Maîtrise de la chasse au tigre » (4e partie) auprès de Ajeck Rouack",
+   "Prendre « Contrôler la population des raptors » (2e partie) auprès de Hemet Nesingwary",
+   "Prendre « Maîtrise de la chasse à la panthère » (3e partie) auprès de Sire S. J. Erlgadin"
   ],
   "carte": 1434,
   "en_chemin": [],
@@ -87,8 +87,8 @@
  {
   "step": 8,
   "lignes": [
-   "Rends « Herod la Paperasse » sur l'objet « Archives d'Herod la Paperasse »",
-   "Prends « La clé cachée » sur l'objet « Archives d'Herod la Paperasse »"
+   "Rendre « Herod la Paperasse » sur l'objet « Archives d'Herod la Paperasse »",
+   "Prendre « La clé cachée » sur l'objet « Archives d'Herod la Paperasse »"
   ],
   "carte": 1434,
   "en_chemin": [],
@@ -101,25 +101,25 @@
  {
   "step": 10,
   "lignes": [
-   "Prends « Un cuistot en cage » auprès de Wendel Mathers",
-   "Tue : Commando de Kurzen (« Forces spéciales ») 0/1",
-   "Tue : Réducteur de tête de Kurzen (« Forces spéciales »)",
-   "Finis d'abord : Utiliser la Petite Clé en cuivre pour ouvrir le Coffre-fort de Herod la Paperasse. (« La clé cachée ») 0/1",
-   "Prends « L'espion découvert ! » sur l'objet « Coffre-fort d'Herod la Paperasse »"
+   "Prendre « Un cuistot en cage » auprès de Wendel Mathers",
+   "Tuer : Commando de Kurzen (« Forces spéciales ») 0/1",
+   "Tuer : Réducteur de tête de Kurzen (« Forces spéciales »)",
+   "Terminer d'abord : Utiliser la Petite Clé en cuivre pour ouvrir le Coffre-fort de Herod la Paperasse. (« La clé cachée ») 0/1",
+   "Prendre « L'espion découvert ! » sur l'objet « Coffre-fort d'Herod la Paperasse »"
   ],
   "carte": 1434,
   "en_chemin": [],
   "notes": [
    "Base de Kurzen",
-   "Wendel Mathers, un cuisinier, est en cage à la lisière ouest du campement : prends sa quête maintenant et garde-la, sa clé de cage et l'uniforme de combattant a"
+   "Wendel Mathers, un cuisinier, est en cage à la lisière ouest du campement : prendre sa quête maintenant et la garder, sa clé de cage et l'uniforme de combattant"
   ],
-  "pourquoi": "Quête de niveau 38, qui ouvre « Retour à bon port ». Objectif de « Forces spéciales ». Tu ne peux pas rendre « La clé cachée » tant qu'elle n'est pas terminée. Quête de niveau 37, qui ouvre « Composition des patrouilles »."
+  "pourquoi": "Quête de niveau 38, qui ouvre « Retour à bon port ». Objectif de « Forces spéciales ». Rendu impossible tant que « La clé cachée » n'est pas terminée. Quête de niveau 37, qui ouvre « Composition des patrouilles »."
  },
  {
   "step": 11,
   "lignes": [
-   "Récupère : La première légende des trolls (« Le mystère de Kurzen ») 0/1",
-   "Récupère : La deuxième légende des trolls (« Le mystère de Kurzen »)"
+   "Récupérer : La première légende des trolls (« Le mystère de Kurzen ») 0/1",
+   "Récupérer : La deuxième légende des trolls (« Le mystère de Kurzen »)"
   ],
   "carte": 1434,
   "en_chemin": [],
@@ -132,9 +132,9 @@
  {
   "step": 12,
   "lignes": [
-   "Prends « Où est la clé ? » auprès de Zimmix Krachétincelle",
-   "Récupère : Clé primitive (« Où est la clé ? »)",
-   "Rends « Où est la clé ? » à Zimmix Krachétincelle"
+   "Prendre « Où est la clé ? » auprès de Zimmix Krachétincelle",
+   "Récupérer : Clé primitive (« Où est la clé ? »)",
+   "Rendre « Où est la clé ? » à Zimmix Krachétincelle"
   ],
   "carte": 1434,
   "en_chemin": [],
@@ -147,27 +147,27 @@
  {
   "step": 13,
   "lignes": [
-   "Prends « La grande évasion de Zimmix » auprès de Zimmix Krachétincelle",
+   "Prendre « La grande évasion de Zimmix » auprès de Zimmix Krachétincelle",
    "Conduisez Zimmix Krachétincelle hors des ruines de Zul’Kunda, puis informez le maître des quais Lozouïe de votre sauvetage. (« La grande évasion de Zimmix »)"
   ],
   "carte": 1434,
   "en_chemin": [],
   "notes": [
-   "Escorte Zimmix Krachétincelle",
-   "Fais sortir Zimmix Krachétincelle des ruines et garde-le en vie : Maître Lozgil à Baie-du-Butin reçoit la nouvelle à la fin de cette boucle."
+   "Escorter Zimmix Krachétincelle",
+   "Faire sortir Zimmix Krachétincelle des ruines et le garder en vie : Maître Lozgil à Baie-du-Butin reçoit la nouvelle à la fin de cette boucle."
   ],
   "pourquoi": "Quête de niveau 35. Objectif de « La grande évasion de Zimmix »."
  },
  {
   "step": 15,
   "lignes": [
-   "Récupère : Patte de Sin'Dall (« Maîtrise de la chasse au tigre » (4e partie)) 0/1"
+   "Récupérer : Patte de Sin'Dall (« Maîtrise de la chasse au tigre » (4e partie)) 0/1"
   ],
   "carte": 1434,
   "en_chemin": [],
   "notes": [
    "Sin'Dall sur la colline des raptors",
-   "Vérifie le sommet de la colline en allant vers les raptors. Si Sin'Dall n'est pas là ou que tu ne peux pas la pull seule, continue ; Ajeck Rouack pourra prendre",
+   "Vérifier le sommet de la colline en allant vers les raptors. Si Sin'Dall n'est pas là ou qu'un pull seul est impossible, continuer ; Ajeck Rouack pourra prendre",
    "La colline de Sin'Dall"
   ],
   "pourquoi": "Objectif de « Maîtrise de la chasse au tigre » (4e partie)."
@@ -175,20 +175,20 @@
  {
   "step": 16,
   "lignes": [
-   "Tue : Raptor flagellant (« Contrôler la population des raptors » (2e partie)) 0/1"
+   "Tuer : Raptor flagellant (« Contrôler la population des raptors » (2e partie)) 0/1"
   ],
   "carte": 1434,
   "en_chemin": [],
   "notes": [
    "Les raptors Lashtail",
-   "À l'est depuis la côte, chasse le Raptor flagellant autour de la colline au sud-ouest du camp de Nesingwary. Si tu as Maîtrise de la chasse au tigre, que tu es "
+   "Chasser le Raptor flagellant à l'est depuis la côte, autour de la colline au sud-ouest du camp de Nesingwary. Si Maîtrise de la chasse au tigre est acceptée, qu"
   ],
   "pourquoi": "Objectif de « Contrôler la population des raptors » (2e partie)."
  },
  {
   "step": 17,
   "lignes": [
-   "Rends « Maîtrise de la chasse au tigre » (4e partie) à Ajeck Rouack"
+   "Rendre « Maîtrise de la chasse au tigre » (4e partie) à Ajeck Rouack"
   ],
   "carte": 1434,
   "en_chemin": [],
@@ -200,13 +200,13 @@
  {
   "step": 18,
   "lignes": [
-   "Rends « Chapitre I » à Barnil Stonepot",
-   "Rends « Chapitre II » à Barnil Stonepot",
-   "Rends « Chapitre III » à Barnil Stonepot",
-   "Rends « Chapitre IV » à Barnil Stonepot",
-   "Rends « « Les vertes collines de Strangleronce » » à Barnil Stonepot",
-   "Rends « Contrôler la population des raptors » (2e partie) à Hemet Nesingwary",
-   "Prends « Contrôler la population des raptors » (3e partie) auprès de Hemet Nesingwary"
+   "Rendre « Chapitre I » à Barnil Stonepot",
+   "Rendre « Chapitre II » à Barnil Stonepot",
+   "Rendre « Chapitre III » à Barnil Stonepot",
+   "Rendre « Chapitre IV » à Barnil Stonepot",
+   "Rendre « « Les vertes collines de Strangleronce » » à Barnil Stonepot",
+   "Rendre « Contrôler la population des raptors » (2e partie) à Hemet Nesingwary",
+   "Prendre « Contrôler la population des raptors » (3e partie) auprès de Hemet Nesingwary"
   ],
   "carte": 1434,
   "en_chemin": [],
@@ -218,60 +218,60 @@
  {
   "step": 19,
   "lignes": [
-   "Finis d'abord : Apporter la Note maculée de boue au lieutenant Doren, au camp rebelle. (« L'espion découvert ! ») 0/1",
-   "Prends « Composition des patrouilles » auprès de Lieutenant Doren",
-   "Rends « Composition des patrouilles » à Caporal Sethman",
-   "Rends « Forces spéciales » à Lieutenant Doren",
-   "Rends « Le mystère de Kurzen » à Frère Nimetz",
-   "Prends « Sorcellerie troll » auprès de Frère Nimetz"
+   "Terminer d'abord : Apporter la Note maculée de boue au lieutenant Doren, au camp rebelle. (« L'espion découvert ! ») 0/1",
+   "Prendre « Composition des patrouilles » auprès de Lieutenant Doren",
+   "Rendre « Composition des patrouilles » à Caporal Sethman",
+   "Rendre « Forces spéciales » à Lieutenant Doren",
+   "Rendre « Le mystère de Kurzen » à Frère Nimetz",
+   "Prendre « Sorcellerie troll » auprès de Frère Nimetz"
   ],
   "carte": 1434,
   "en_chemin": [],
   "notes": [
-   "Pas encore disponible, le guide y reviendra : « Rapport au Lieutenant Doren » (fais d'abord « Composition des patrouilles »).",
+   "Pas encore disponible, le guide y reviendra : « Rapport au Lieutenant Doren » (après « Composition des patrouilles »).",
    "Camp rebelle",
    "Au nord-est, par la route, jusqu'à Camp rebelle, puis retour vers le sud à travers la jungle."
   ],
-  "pourquoi": "Tu ne peux pas rendre « L'espion découvert ! » tant qu'elle n'est pas terminée. Quête de niveau 37, qui ouvre « Rapport au Lieutenant Doren ». L'XP et la récompense de la quête. Quête de niveau 40, qui ouvre « Une connaissance d’Austrivage »."
+  "pourquoi": "Rendu impossible tant que « L'espion découvert ! » n'est pas terminée. Quête de niveau 37, qui ouvre « Rapport au Lieutenant Doren ». L'XP et la récompense de la quête. Quête de niveau 40, qui ouvre « Une connaissance d’Austrivage »."
  },
  {
   "step": 21,
   "lignes": [
-   "Rends « En cavale » à Tokal",
-   "Prends « Une cerise, et tu me dis tout ? » auprès de Tokal",
-   "Achète à Nixxrax Fillamug 1 × Grog à la cerise (… chez le marchand, ≈ … à l'HV) 0/1",
-   "Rends « Une cerise, et tu me dis tout ? » à Tokal"
+   "Rendre « En cavale » à Tokal",
+   "Prendre « Une cerise, et tu me dis tout ? » auprès de Tokal",
+   "Acheter à Nixxrax Fillamug 1 × Grog à la cerise (… chez le marchand, ≈ … à l'HV) 0/1",
+   "Rendre « Une cerise, et tu me dis tout ? » à Tokal"
   ],
   "carte": 1434,
   "en_chemin": [],
   "notes": [
    "Tokal",
-   "Tokal, que Bibbly t'a envoyé trouver, attend près de The Salty Sailor Tavern. Il demande un Grog à la cerise : Nixxrax Fillamug le vend à la taverne, à quelques"
+   "Tokal, que Bibbly a envoyé trouver, attend près de The Salty Sailor Tavern. Il demande un Grog à la cerise : Nixxrax Fillamug le vend à la taverne, à quelques p"
   ],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 40, qui ouvre « Pas d’honneur chez les voleurs »."
  },
  {
   "step": 22,
   "lignes": [
-   "Rends « Un peu d'assemblage est nécessaire » à Drizzlik",
-   "Rends « Les élémentaires d'eau » à Baron Revilgaz",
-   "Prends « Analyse magique » auprès de Baron Revilgaz",
-   "Rends « Oreilles de Bloodscalp » à Kebok",
-   "Finis d'abord : Apporter la Cocotte ébréchée de chez Krazeck à Krazeck le gobelin. (« La cuisine de Krazeck ») 0/1",
-   "Prends « Un service pour Krazek » auprès de Krazek",
-   "Prends « La mauvaise mine de la KapitalRisk » auprès de Crank Fizzlebub",
-   "Prends « Effrayer Philippe le Chancelant » auprès de MacKinley \"Loup des mers\"",
-   "Rends « La grande évasion de Zimmix » à Maître Lozgil",
-   "Rends « Tout ce qui vaut cher » à Maître Lozgil",
-   "Rends « Mécénat gobelin » (2e partie) à Maître Lozgil",
-   "Prends « Mécénat gobelin » (3e partie) auprès de Maître Lozgil",
-   "Rends « Mécénat gobelin » (3e partie) à Baron Revilgaz"
+   "Rendre « Un peu d'assemblage est nécessaire » à Drizzlik",
+   "Rendre « Les élémentaires d'eau » à Baron Revilgaz",
+   "Prendre « Analyse magique » auprès de Baron Revilgaz",
+   "Rendre « Oreilles de Bloodscalp » à Kebok",
+   "Terminer d'abord : Apporter la Cocotte ébréchée de chez Krazeck à Krazeck le gobelin. (« La cuisine de Krazeck ») 0/1",
+   "Prendre « Un service pour Krazek » auprès de Krazek",
+   "Prendre « La mauvaise mine de la KapitalRisk » auprès de Crank Fizzlebub",
+   "Prendre « Effrayer Philippe le Chancelant » auprès de MacKinley \"Loup des mers\"",
+   "Rendre « La grande évasion de Zimmix » à Maître Lozgil",
+   "Rendre « Tout ce qui vaut cher » à Maître Lozgil",
+   "Rendre « Mécénat gobelin » (2e partie) à Maître Lozgil",
+   "Prendre « Mécénat gobelin » (3e partie) auprès de Maître Lozgil",
+   "Rendre « Mécénat gobelin » (3e partie) à Baron Revilgaz"
   ],
   "carte": 1434,
   "en_chemin": [],
   "notes": [
    "Baie-du-Butin"
   ],
-  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 37, qui ouvre « La Clé d'Ansirem ». Tu ne peux pas rendre « La cuisine de Krazeck » tant qu'elle n'est pas terminée. Quête de niveau 37, qui ouvre « La cocotte du caporal Kaleb ». Quête de niveau 41. Quête de niveau 41, qui ouvre « De retour chez MacKinley ». Quête de niveau 37, qui ouvre « Mécénat gobelin »."
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 37, qui ouvre « La Clé d'Ansirem ». Rendu impossible tant que « La cuisine de Krazeck » n'est pas terminée. Quête de niveau 37, qui ouvre « La cocotte du caporal Kaleb ». Quête de niveau 41. Quête de niveau 41, qui ouvre « De retour chez MacKinley ». Quête de niveau 37, qui ouvre « Mécénat gobelin »."
  }
 ]

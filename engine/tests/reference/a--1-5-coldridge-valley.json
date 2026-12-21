@@ -2,7 +2,7 @@
  {
   "step": 2,
   "lignes": [
-   "Prends « Tailleur chez les nains » auprès de Sten Stoutarm"
+   "Prendre « Tailleur chez les nains » auprès de Sten Stoutarm"
   ],
   "carte": 1426,
   "en_chemin": [],
@@ -12,24 +12,24 @@
  {
   "step": 5,
   "lignes": [
-   "Vends tes objets gris à Grundel Harkin",
-   "Apprends Cri de guerre chez Grundel Harkin"
+   "Vendre les objets gris à Grundel Harkin",
+   "Apprendre Cri de guerre chez Grundel Harkin"
   ],
   "carte": 1426,
   "en_chemin": [
-   "Récupère : Viande de loup coriace (« Tailleur chez les nains »)",
-   "Tue : Jeune loup décharné",
-   "Réunis 10 pc : ton argent + ton butin gris à revendre"
+   "Récupérer : Viande de loup coriace (« Tailleur chez les nains »)",
+   "Tuer : Jeune loup décharné",
+   "Réunir 10 pc : argent + butin gris à revendre"
   ],
   "notes": [],
-  "pourquoi": "Pour payer tes sorts au maître de classe. Un nouveau sort de ta classe."
+  "pourquoi": "Pour payer les sorts au maître de classe. Nouveau sort de classe."
  },
  {
   "step": 15,
   "lignes": [
-   "Rends « Tailleur chez les nains » à Sten Stoutarm",
-   "Prends « La distribution du courrier de la Vallée des Frigères » (1re partie) auprès de Sten Stoutarm",
-   "Prends « Rune simple » auprès de Sten Stoutarm"
+   "Rendre « Tailleur chez les nains » à Sten Stoutarm",
+   "Prendre « La distribution du courrier de la Vallée des Frigères » (1re partie) auprès de Sten Stoutarm",
+   "Prendre « Rune simple » auprès de Sten Stoutarm"
   ],
   "carte": 1426,
   "en_chemin": [],
@@ -39,31 +39,31 @@
  {
   "step": 25,
   "lignes": [
-   "Finis d'abord : Apporter la pile de lettres à Talin Keeneye. (« La distribution du courrier de la Vallée des Frigères » (1re partie)) 0/1",
-   "Prends « Chasseur de sangliers » auprès de Talin Keeneye",
-   "Prends « La distribution du courrier de la Vallée des Frigères » (2e partie) auprès de Talin Keeneye"
+   "Terminer d'abord : Apporter la pile de lettres à Talin Keeneye. (« La distribution du courrier de la Vallée des Frigères » (1re partie)) 0/1",
+   "Prendre « Chasseur de sangliers » auprès de Talin Keeneye",
+   "Prendre « La distribution du courrier de la Vallée des Frigères » (2e partie) auprès de Talin Keeneye"
   ],
   "carte": 1426,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « La distribution du courrier de la Vallée des Frigères » (1re partie) tant qu'elle n'est pas terminée. Quête de niveau 3. Quête de niveau 4."
+  "pourquoi": "Rendu impossible tant que « La distribution du courrier de la Vallée des Frigères » (1re partie) n'est pas terminée. Quête de niveau 3. Quête de niveau 4."
  },
  {
   "step": 26,
   "lignes": [
-   "Tue : Petit sanglier des rochers (« Chasseur de sangliers ») 0/1"
+   "Tuer : Petit sanglier des rochers (« Chasseur de sangliers ») 0/1"
   ],
   "carte": 1426,
   "en_chemin": [],
   "notes": [
-   "Tue Petit sanglier des rochers"
+   "Tuer Petit sanglier des rochers"
   ],
   "pourquoi": "Objectif de « Chasseur de sangliers »."
  },
  {
   "step": 27,
   "lignes": [
-   "Rends « Chasseur de sangliers » à Talin Keeneye"
+   "Rendre « Chasseur de sangliers » à Talin Keeneye"
   ],
   "carte": 1426,
   "en_chemin": [],
@@ -73,31 +73,31 @@
  {
   "step": 29,
   "lignes": [
-   "Finis d'abord : Remettre la lettre à Grelin Whitebeard. (« La distribution du courrier de la Vallée des Frigères » (2e partie)) 0/1",
-   "Prends « La caverne des trolls » auprès de Grelin Whitebeard"
+   "Terminer d'abord : Remettre la lettre à Grelin Whitebeard. (« La distribution du courrier de la Vallée des Frigères » (2e partie)) 0/1",
+   "Prendre « La caverne des trolls » auprès de Grelin Whitebeard"
   ],
   "carte": 1426,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « La distribution du courrier de la Vallée des Frigères » (2e partie) tant qu'elle n'est pas terminée. Quête de niveau 4, qui ouvre « Le journal volé »."
+  "pourquoi": "Rendu impossible tant que « La distribution du courrier de la Vallée des Frigères » (2e partie) n'est pas terminée. Quête de niveau 4, qui ouvre « Le journal volé »."
  },
  {
   "step": 44,
   "lignes": [
-   "Tue : Jeune troll Frostmane (« La caverne des trolls ») 0/1"
+   "Tuer : Jeune troll Frostmane (« La caverne des trolls ») 0/1"
   ],
   "carte": 1426,
   "en_chemin": [],
   "notes": [
-   "Tue Jeune troll Frostmane"
+   "Tuer Jeune troll Frostmane"
   ],
   "pourquoi": "Objectif de « La caverne des trolls »."
  },
  {
   "step": 45,
   "lignes": [
-   "Rends « La caverne des trolls » à Grelin Whitebeard",
-   "Prends « Le journal volé » auprès de Grelin Whitebeard"
+   "Rendre « La caverne des trolls » à Grelin Whitebeard",
+   "Prendre « Le journal volé » auprès de Grelin Whitebeard"
   ],
   "carte": 1426,
   "en_chemin": [],
@@ -107,75 +107,75 @@
  {
   "step": 50,
   "lignes": [
-   "Récupère : Journal de Grelin Whitebeard (« Le journal volé ») 0/1"
+   "Récupérer : Journal de Grelin Whitebeard (« Le journal volé ») 0/1"
   ],
   "carte": 1426,
   "en_chemin": [],
   "notes": [
    "Pas encore disponible, le guide y reviendra : « Une livraison de thé brûlant » (niveau 4).",
-   "Tue Grik'nir le Froid à l'intérieur. Ramasse-le pour obtenir Journal de Grelin Whitebeard"
+   "Tuer Grik'nir le Froid à l'intérieur. Le ramasser pour obtenir Journal de Grelin Whitebeard"
   ],
   "pourquoi": "Objectif de « Le journal volé »."
  },
  {
   "step": 64,
   "lignes": [
-   "Finis d'abord : Lire la Rune simple, et parler à Thran Khorman, dans la Vallée des Frigères. 0/1",
-   "Apprends Charge chez Thran Khorman",
-   "Apprends Pourfendre chez Thran Khorman"
+   "Terminer d'abord : Lire la Rune simple, et parler à Thran Khorman, dans la Vallée des Frigères. 0/1",
+   "Apprendre Charge chez Thran Khorman",
+   "Apprendre Pourfendre chez Thran Khorman"
   ],
   "carte": 1426,
   "en_chemin": [
-   "Rends « Le journal volé » à Grelin Whitebeard",
-   "Prends « Les observations de Senir » (1re partie) auprès de Grelin Whitebeard"
+   "Rendre « Le journal volé » à Grelin Whitebeard",
+   "Prendre « Les observations de Senir » (1re partie) auprès de Grelin Whitebeard"
   ],
   "notes": [
    "Pas encore disponibles, le guide y reviendra : « Une livraison de thé brûlant » (niveau 4), « Rapporter la Tasse » (niveau 4)."
   ],
-  "pourquoi": "Tu ne peux pas rendre « Rune simple » tant qu'elle n'est pas terminée. Un nouveau sort de ta classe."
+  "pourquoi": "Rendu impossible tant que « Rune simple » n'est pas terminée. Nouveau sort de classe."
  },
  {
   "step": 55,
   "lignes": [
-   "Finis d'abord : Apporter un Thé brûlant à Durnan Furcutter, dans Courbenclume, dans les cinq minutes imparties avant qu'il ne refroidisse ! (« Une livraison de thé brûlant ») 0/1"
+   "Terminer d'abord : Apporter un Thé brûlant à Durnan Furcutter, dans Courbenclume, dans les cinq minutes imparties avant qu'il ne refroidisse ! (« Une livraison de thé brûlant ») 0/1"
   ],
   "carte": 1426,
   "en_chemin": [],
   "notes": [
    "Pas encore disponible, le guide y reviendra : « Rapporter la Tasse » (niveau 4).",
-   "Si tu as échoué à la quête, saute cette étape"
+   "En cas d'échec de la quête, passer cette étape"
   ],
-  "pourquoi": "Tu ne peux pas rendre « Une livraison de thé brûlant » tant qu'elle n'est pas terminée."
+  "pourquoi": "Rendu impossible tant que « Une livraison de thé brûlant » n'est pas terminée."
  },
  {
   "step": 76,
   "lignes": [
-   "Finis d'abord : Apporter la Chope de Nori à Nori Pridedrift. (« Rapporter la Tasse ») 0/1"
+   "Terminer d'abord : Apporter la Chope de Nori à Nori Pridedrift. (« Rapporter la Tasse ») 0/1"
   ],
   "carte": 1426,
   "en_chemin": [],
   "notes": [
    "Pas encore disponible, le guide y reviendra : « Grund et Gozwin » (niveau 4)."
   ],
-  "pourquoi": "Tu ne peux pas rendre « Rapporter la Tasse » tant qu'elle n'est pas terminée."
+  "pourquoi": "Rendu impossible tant que « Rapporter la Tasse » n'est pas terminée."
  },
  {
   "step": 80,
   "lignes": [
-   "Finis d'abord : Aller voir le Montagnard Thalos. (« Les observations de Senir » (1re partie)) 0/1",
-   "Prends « Les observations de Senir » (2e partie) auprès de Montagnard Thalos"
+   "Terminer d'abord : Aller voir le Montagnard Thalos. (« Les observations de Senir » (1re partie)) 0/1",
+   "Prendre « Les observations de Senir » (2e partie) auprès de Montagnard Thalos"
   ],
   "carte": 1426,
   "en_chemin": [],
   "notes": [
    "Pas encore disponibles, le guide y reviendra : « Grund et Gozwin » (niveau 4), « L’aventurier » (niveau 4)."
   ],
-  "pourquoi": "Tu ne peux pas rendre « Les observations de Senir » (1re partie) tant qu'elle n'est pas terminée. Quête de niveau 5."
+  "pourquoi": "Rendu impossible tant que « Les observations de Senir » (1re partie) n'est pas terminée. Quête de niveau 5."
  },
  {
   "step": 81,
   "lignes": [
-   "Prends « Des provisions pour Tannok » auprès de Hands Springsprocket"
+   "Prendre « Des provisions pour Tannok » auprès de Hands Springsprocket"
   ],
   "carte": 1426,
   "en_chemin": [],
@@ -187,7 +187,7 @@
  {
   "step": 82,
   "lignes": [
-   "Va à Dun Morogh 35.7, 65.8"
+   "Aller à Dun Morogh 35.7, 65.8"
   ],
   "carte": 1426,
   "en_chemin": [],

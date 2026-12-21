@@ -2,14 +2,14 @@
  {
   "step": 0,
   "lignes": [
-   "Découvre le point de vol (Zarise)",
-   "Prends « L'élixir de douleur » (1re partie) auprès de Apothicaire Lydon",
-   "Prends « L'élixir de souffrance » (1re partie) auprès de Apothicaire Lydon",
-   "Rends « Voyage jusqu’aux contreforts d'Hillsbrad » à Apothicaire Lydon",
-   "Rends « Prêts à frapper » à Grande exécutrice Darthalia",
-   "Prends « La bataille d'Hillsbrad » (1re partie) auprès de Grande exécutrice Darthalia",
-   "Prends « ON RECHERCHE : Personnel du Syndicat » sur l'objet « ON RECHERCHE »",
-   "Prends « Sauvetage » auprès de Krusk"
+   "Découvrir le point de vol (Zarise)",
+   "Prendre « L'élixir de douleur » (1re partie) auprès de Apothicaire Lydon",
+   "Prendre « L'élixir de souffrance » (1re partie) auprès de Apothicaire Lydon",
+   "Rendre « Voyage jusqu’aux contreforts d'Hillsbrad » à Apothicaire Lydon",
+   "Rendre « Prêts à frapper » à Grande exécutrice Darthalia",
+   "Prendre « La bataille d'Hillsbrad » (1re partie) auprès de Grande exécutrice Darthalia",
+   "Prendre « ON RECHERCHE : Personnel du Syndicat » sur l'objet « ON RECHERCHE »",
+   "Prendre « Sauvetage » auprès de Krusk"
   ],
   "carte": 1424,
   "en_chemin": [],
@@ -17,13 +17,13 @@
    "Moulin-de-Tarren",
    "Moulin-de-Tarren est la base de ce guide, avec un retour ici entre chaque boucle. Tout le monde se tient autour de la place du village."
   ],
-  "pourquoi": "Tu pourras revenir ici en vol. Quête de niveau 24, qui ouvre « L'élixir de douleur ». Quête de niveau 22, qui ouvre « L'élixir de souffrance ». L'XP et la récompense de la quête. Quête de niveau 24, qui ouvre « La bataille d'Hillsbrad ». Quête de niveau 22, qui ouvre « ON RECHERCHE : baron Vardus ». Quête de niveau 22, qui ouvre « Infiltration »."
+  "pourquoi": "Retour possible ici en vol. Quête de niveau 24, qui ouvre « L'élixir de douleur ». Quête de niveau 22, qui ouvre « L'élixir de souffrance ». L'XP et la récompense de la quête. Quête de niveau 24, qui ouvre « La bataille d'Hillsbrad ». Quête de niveau 22, qui ouvre « ON RECHERCHE : baron Vardus ». Quête de niveau 22, qui ouvre « Infiltration »."
  },
  {
   "step": 2,
   "lignes": [
-   "Récupère : Langue d'ours gris (« L'élixir de souffrance » (1re partie)) 0/1",
-   "Récupère : Ichor de Rampant (« L'élixir de souffrance » (1re partie))"
+   "Récupérer : Langue d'ours gris (« L'élixir de souffrance » (1re partie)) 0/1",
+   "Récupérer : Ichor de Rampant (« L'élixir de souffrance » (1re partie))"
   ],
   "carte": 1424,
   "en_chemin": [],
@@ -36,10 +36,10 @@
  {
   "step": 3,
   "lignes": [
-   "Tue : Fermier d'Hillsbrad (« La bataille d'Hillsbrad » (1re partie)) 0/1",
-   "Tue : Ouvrier agricole d'Hillsbrad (« La bataille d'Hillsbrad » (1re partie))",
-   "Tue : Ray le fermier (« La bataille d'Hillsbrad » (1re partie))",
-   "Tue : Getz le fermier (« La bataille d'Hillsbrad » (1re partie))"
+   "Tuer : Fermier d'Hillsbrad (« La bataille d'Hillsbrad » (1re partie)) 0/1",
+   "Tuer : Ouvrier agricole d'Hillsbrad (« La bataille d'Hillsbrad » (1re partie))",
+   "Tuer : Ray le fermier (« La bataille d'Hillsbrad » (1re partie))",
+   "Tuer : Getz le fermier (« La bataille d'Hillsbrad » (1re partie))"
   ],
   "carte": 1424,
   "en_chemin": [],
@@ -52,7 +52,7 @@
  {
   "step": 4,
   "lignes": [
-   "Récupère : Sang de lion des montagnes (« L'élixir de douleur » (1re partie)) 0/1"
+   "Récupérer : Sang de lion des montagnes (« L'élixir de douleur » (1re partie)) 0/1"
   ],
   "carte": 1424,
   "en_chemin": [],
@@ -65,13 +65,13 @@
  {
   "step": 5,
   "lignes": [
-   "Rends « La bataille d'Hillsbrad » (1re partie) à Grande exécutrice Darthalia",
-   "Prends « La bataille d'Hillsbrad » (2e partie) auprès de Grande exécutrice Darthalia",
-   "Rends « L'élixir de douleur » (1re partie) à Apothicaire Lydon",
-   "Prends « L'élixir de douleur » (2e partie) auprès de Apothicaire Lydon",
-   "Rends « L'élixir de souffrance » (1re partie) à Apothicaire Lydon",
-   "Prends « L'élixir de souffrance » (2e partie) auprès de Apothicaire Lydon",
-   "Rends « L'élixir de souffrance » (2e partie) à Umpi"
+   "Rendre « La bataille d'Hillsbrad » (1re partie) à Grande exécutrice Darthalia",
+   "Prendre « La bataille d'Hillsbrad » (2e partie) auprès de Grande exécutrice Darthalia",
+   "Rendre « L'élixir de douleur » (1re partie) à Apothicaire Lydon",
+   "Prendre « L'élixir de douleur » (2e partie) auprès de Apothicaire Lydon",
+   "Rendre « L'élixir de souffrance » (1re partie) à Apothicaire Lydon",
+   "Prendre « L'élixir de souffrance » (2e partie) auprès de Apothicaire Lydon",
+   "Rendre « L'élixir de souffrance » (2e partie) à Umpi"
   ],
   "carte": 1424,
   "en_chemin": [],
@@ -83,16 +83,16 @@
  {
   "step": 6,
   "lignes": [
-   "Tue : Voleur du Syndicat (« ON RECHERCHE : Personnel du Syndicat ») 0/1",
-   "Tue : Sentinelle du Syndicat (« ON RECHERCHE : Personnel du Syndicat »)",
-   "Récupère 1 × Clé en fer terne 0/1",
-   "Récupère 1 × Clé en or bruni 0/1",
-   "Clique sur Boulet et chaîne verrouillés (« Sauvetage »)"
+   "Tuer : Voleur du Syndicat (« ON RECHERCHE : Personnel du Syndicat ») 0/1",
+   "Tuer : Sentinelle du Syndicat (« ON RECHERCHE : Personnel du Syndicat »)",
+   "Récupérer 1 × Clé en fer terne 0/1",
+   "Récupérer 1 × Clé en or bruni 0/1",
+   "Cliquer sur Boulet et chaîne verrouillés (« Sauvetage »)"
   ],
   "carte": 1424,
   "en_chemin": [],
   "notes": [
-   "Donjon de Fort-de-Durn : tue-les au fur et à mesure que tu les croises.",
+   "Donjon de Fort-de-Durn : les tuer au fur et à mesure de leur rencontre.",
    "Drull et Tog'thar sont enchaînés dans les bâtiments de la cour de Donjon de Fort-de-Durn. Leurs serrures ont besoin de clés : Geôlier Eston porte Clé en fer ter"
   ],
   "pourquoi": "Objectif de « ON RECHERCHE : Personnel du Syndicat »."
@@ -100,8 +100,8 @@
  {
   "step": 7,
   "lignes": [
-   "Rends « Sauvetage » à Krusk",
-   "Rends « ON RECHERCHE : Personnel du Syndicat » à Grande exécutrice Darthalia"
+   "Rendre « Sauvetage » à Krusk",
+   "Rendre « ON RECHERCHE : Personnel du Syndicat » à Grande exécutrice Darthalia"
   ],
   "carte": 1424,
   "en_chemin": [],
@@ -113,7 +113,7 @@
  {
   "step": 8,
   "lignes": [
-   "Finis d'abord : Donner l’Elixir de douleur à Stanley. 0/1"
+   "Terminer d'abord : Donner l’Elixir de douleur à Stanley. 0/1"
   ],
   "carte": null,
   "en_chemin": [],
@@ -121,25 +121,25 @@
    "Stanley",
    "Stanley est le chien de Ray le fermier, à la ferme du nord de Champs de Hautebrande."
   ],
-  "pourquoi": "Tu ne peux pas rendre « L'élixir de douleur » (2e partie) tant qu'elle n'est pas terminée."
+  "pourquoi": "Rendu impossible tant que « L'élixir de douleur » (2e partie) n'est pas terminée."
  },
  {
   "step": 9,
   "lignes": [
-   "Tue : Paysan d'Hillsbrad (« La bataille d'Hillsbrad » (2e partie)) 0/1"
+   "Tuer : Paysan d'Hillsbrad (« La bataille d'Hillsbrad » (2e partie)) 0/1"
   ],
   "carte": 1424,
   "en_chemin": [],
   "notes": [
-   "Champs de Hautebrande : tue-les au fur et à mesure que tu les croises.",
-   "Farme les champs de l'est au nord de la route, loin de la mairie de Hautebrande où se tient Magistrat Burnside (30).\nAttention : un paysan qui fuit et atteint l"
+   "Champs de Hautebrande : les tuer au fur et à mesure de leur rencontre.",
+   "Farmer les champs de l'est au nord de la route, loin de la mairie de Hautebrande où se tient Magistrat Burnside (30).\nAttention : un paysan qui fuit et atteint "
   ],
   "pourquoi": "Objectif de « La bataille d'Hillsbrad » (2e partie)."
  },
  {
   "step": 10,
   "lignes": [
-   "Rends « La bataille d'Hillsbrad » (2e partie) à Grande exécutrice Darthalia"
+   "Rendre « La bataille d'Hillsbrad » (2e partie) à Grande exécutrice Darthalia"
   ],
   "carte": 1424,
   "en_chemin": [],
@@ -152,7 +152,7 @@
  {
   "step": 12,
   "lignes": [
-   "Rends « Routes sous surveillance » à Prêtre des ombres Allister"
+   "Rendre « Routes sous surveillance » à Prêtre des ombres Allister"
   ],
   "carte": 1421,
   "en_chemin": [],
@@ -165,7 +165,7 @@
  {
   "step": 13,
   "lignes": [
-   "Rends « Enquête à Moulin-de-l'Ambre » à Prêtre des ombres Allister"
+   "Rendre « Enquête à Moulin-de-l'Ambre » à Prêtre des ombres Allister"
   ],
   "carte": 1421,
   "en_chemin": [],
@@ -178,7 +178,7 @@
  {
   "step": 14,
   "lignes": [
-   "Rends « Le Péril de Beren » à Prêtre des ombres Allister"
+   "Rendre « Le Péril de Beren » à Prêtre des ombres Allister"
   ],
   "carte": 1421,
   "en_chemin": [],
@@ -191,92 +191,92 @@
  {
   "step": 15,
   "lignes": [
-   "Prends « Des Traqueurs noirs à Ombrecroc » auprès de Grand exécuteur Hadrec",
-   "Prends « Arugal doit mourir » auprès de Dalar Dawnweaver"
+   "Prendre « Des Traqueurs noirs à Ombrecroc » auprès de Grand exécuteur Hadrec",
+   "Prendre « Arugal doit mourir » auprès de Dalar Dawnweaver"
   ],
   "carte": 1421,
   "en_chemin": [],
   "notes": [
    "En chemin : Le Sépulcre",
    "Hadrec et Dalar Dawnweaver",
-   "Pour ton run de Donjon d'Ombrecroc : Grand exécuteur Hadrec se tient sous terre, dans la crypte ; Dalar Dawnweaver juste au nord d'Allister."
+   "Pour le run de Donjon d'Ombrecroc : Grand exécuteur Hadrec se tient sous terre, dans la crypte ; Dalar Dawnweaver juste au nord d'Allister."
   ],
   "pourquoi": "Quête de niveau 25. Quête de niveau 27."
  },
  {
   "step": 16,
   "lignes": [
-   "Entre dans Donjon d'Ombrecroc",
-   "Finis d'abord : Trouver les Traqueurs noirs Adamant et Vincent. (« Des Traqueurs noirs à Ombrecroc ») 0/1",
-   "Récupère : Tête d'Arugal (« Arugal doit mourir ») 0/1"
+   "Entrer dans Donjon d'Ombrecroc",
+   "Terminer d'abord : Trouver les Traqueurs noirs Adamant et Vincent. (« Des Traqueurs noirs à Ombrecroc ») 0/1",
+   "Récupérer : Tête d'Arugal (« Arugal doit mourir ») 0/1"
   ],
   "carte": 1421,
   "en_chemin": [],
   "notes": [
    "Donjon d'Ombrecroc",
-   "Donjon d'Ombrecroc est un donjon pour un groupe de cinq, niveaux 20 à 30 environ, et un run complet prend environ une heure. Suis la route au sud depuis Le Sépu"
+   "Donjon d'Ombrecroc est un donjon pour un groupe de cinq, niveaux 20 à 30 environ, et un run complet prend environ une heure. Suivre la route au sud depuis Le Sé"
   ],
-  "pourquoi": "Tu ne peux pas rendre « Des Traqueurs noirs à Ombrecroc » tant qu'elle n'est pas terminée. Objectif de « Arugal doit mourir »."
+  "pourquoi": "Rendu impossible tant que « Des Traqueurs noirs à Ombrecroc » n'est pas terminée. Objectif de « Arugal doit mourir »."
  },
  {
   "step": 16,
   "lignes": [
-   "Entre dans Donjon d'Ombrecroc"
+   "Entrer dans Donjon d'Ombrecroc"
   ],
   "carte": 1421,
   "en_chemin": [],
   "notes": [
    "Donjon d'Ombrecroc",
-   "Donjon d'Ombrecroc est un donjon pour un groupe de cinq, niveaux 20 à 30 environ, et un run complet prend environ une heure. Suis la route au sud depuis Le Sépu"
+   "Donjon d'Ombrecroc est un donjon pour un groupe de cinq, niveaux 20 à 30 environ, et un run complet prend environ une heure. Suivre la route au sud depuis Le Sé"
   ],
   "pourquoi": ""
  },
  {
   "step": 17,
   "lignes": [
-   "Rends « Arugal doit mourir » à Dalar Dawnweaver"
+   "Rendre « Arugal doit mourir » à Dalar Dawnweaver"
   ],
   "carte": 1421,
   "en_chemin": [],
   "notes": [
    "Dalar Dawnweaver",
-   "Retourne au nord par la route jusqu'à Le Sépulcre : Dalar Dawnweaver se tient juste au nord d'Allister."
+   "Retourner au nord par la route jusqu'à Le Sépulcre : Dalar Dawnweaver se tient juste au nord d'Allister."
   ],
   "pourquoi": "L'XP et la récompense de la quête."
  },
  {
   "step": 20,
   "lignes": [
-   "Va voir ton maître de classe et apprends tes nouveaux sorts (Dannal Stern)",
-   "Vends tes objets gris"
+   "Aller voir le maître de classe et apprendre les nouveaux sorts (Dannal Stern)",
+   "Vendre les objets gris"
   ],
   "carte": 1421,
   "en_chemin": [],
   "notes": [
    "En chemin : Fly to the Fossoyeuse",
    "Fossoyeuse",
-   "Entraîne-toi et refais tes provisions dans Fossoyeuse avant le zeppelin."
+   "S'entraîner et refaire les provisions dans Fossoyeuse avant le zeppelin."
   ],
-  "pourquoi": "Tes sorts du niveau. Pour payer tes sorts au maître de classe."
+  "pourquoi": "Sorts du niveau. Pour payer les sorts au maître de classe."
  },
  {
   "step": 20,
   "lignes": [
-   "Va voir ton maître de classe et apprends tes nouveaux sorts (Dannal Stern)"
+   "Aller voir le maître de classe et apprendre les nouveaux sorts (Dannal Stern)"
   ],
   "carte": 1420,
   "en_chemin": [],
   "notes": [
    "En chemin : Fly to the Fossoyeuse",
    "Fossoyeuse",
-   "Entraîne-toi et refais tes provisions dans Fossoyeuse avant le zeppelin."
+   "S'entraîner et refaire les provisions dans Fossoyeuse avant le zeppelin."
   ],
-  "pourquoi": "Tes sorts du niveau."
+  "pourquoi": "Sorts du niveau."
  },
  {
   "step": 21,
   "lignes": [
-   "Rends « Tourment interminable » (1re partie) à Maître apothicaire Faranell"
+   "Rendre « Tourment interminable » (1re partie) à Maître apothicaire Faranell"
   ],
   "carte": 1458,
   "en_chemin": [],
@@ -289,26 +289,26 @@
  {
   "step": 22,
   "lignes": [
-   "Rends « Justice de la Lumière » à Morbin Plaie-lumineuse"
+   "Rendre « Justice de la Lumière » à Morbin Plaie-lumineuse"
   ],
   "carte": 1458,
   "en_chemin": [],
   "notes": [
    "Morbin Plaie-lumineuse",
-   "Tes membres de Ruines de Lordaeron : Morbin Plaie-lumineuse se tient dans Quartier Royal, juste après l'Apothécarium."
+   "Membres de Ruines de Lordaeron : Morbin Plaie-lumineuse se tient dans Quartier Royal, juste après l'Apothécarium."
   ],
   "pourquoi": "L'XP et la récompense de la quête."
  },
  {
   "step": 23,
   "lignes": [
-   "Rends « Écu de Lordaeron » à Oran Snakewrithe"
+   "Rendre « Écu de Lordaeron » à Oran Snakewrithe"
   ],
   "carte": 1458,
   "en_chemin": [],
   "notes": [
    "Oran Snakewrithe",
-   "La Écu de Lordaeron de ton run de Ruines de Lordaeron : Oran Snakewrithe la prend."
+   "La Écu de Lordaeron du run de Ruines de Lordaeron : Oran Snakewrithe la prend."
   ],
   "pourquoi": "L'XP et la récompense de la quête."
  }

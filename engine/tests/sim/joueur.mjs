@@ -208,7 +208,7 @@ export class Joueur {
     await this.state({ now: this.tick(1000) });
     await this.state({ now: this.tick(10000) });
     // pierre de foyer, vol : on part loin (le moteur valide une étape sans lieu quand on s'en est éloigné de plus de 150 m)
-    const far = !r.target || (r.lines || []).some((l) => /pierre de foyer|Prends le vol|Vole vers/i.test(l.text || ""));
+    const far = !r.target || (r.lines || []).some((l) => /pierre de foyer|Prendre le vol|Voler vers/i.test(l.text || ""));
     this.pos = { ...this.pos, bx: this.pos.bx + (far ? 1.5 : 0.2) };
   }
   // téléporte le perso dans sa capitale (reprise de guide depuis une ville), position lue comme le fait l'app

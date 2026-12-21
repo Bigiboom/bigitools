@@ -2,166 +2,166 @@
  {
   "step": 3,
   "lignes": [
-   "Prends « Yéti ? Y es-tu ? » (2e partie) auprès de Umi Rumplesnicker"
+   "Prendre « Yéti ? Y es-tu ? » (2e partie) auprès de Umi Rumplesnicker"
   ],
   "carte": 1452,
   "en_chemin": [],
   "notes": [
-   "Laissée en route (tu es déjà plus loin) : « Cornes de Noroît ». Tu pourras la prendre en repassant par là."
+   "Laissée en route (étape déjà dépassée) : « Cornes de Noroît ». À prendre en repassant par là."
   ],
   "pourquoi": "Quête de niveau 58, qui ouvre « Yéti ? Y es-tu ? »."
  },
  {
   "step": 11,
   "lignes": [
-   "Récupère 1 × Collier de plumes bleues 0/1",
-   "Prends « Secrets gardés » (1re partie) : clic droit sur « Collier de plumes bleues » dans ton sac"
+   "Récupérer 1 × Collier de plumes bleues 0/1",
+   "Prendre « Secrets gardés » (1re partie) : clic droit sur « Collier de plumes bleues » dans le sac"
   ],
   "carte": 1452,
   "en_chemin": [],
   "notes": [
-   "Laissée en route (tu es déjà plus loin) : « Cornes de Noroît ». Tu pourras la prendre en repassant par là.",
-   "Tue Chouettard berserk. Ramasse un Collier de plumes bleues. Utilise-le pour prendre la quête"
+   "Laissée en route (étape déjà dépassée) : « Cornes de Noroît ». À prendre en repassant par là.",
+   "Tuer Chouettard berserk. Ramasser un Collier de plumes bleues. L'utiliser pour prendre la quête"
   ],
   "pourquoi": "Quête de niveau 59, qui ouvre « Secrets gardés »."
  },
  {
   "step": 13,
   "lignes": [
-   "Récupère 1 × Journal mal écrit 0/1",
-   "Prends « Le dernier morceau » : clic droit sur « Journal mal écrit » dans ton sac"
+   "Récupérer 1 × Journal mal écrit 0/1",
+   "Prendre « Le dernier morceau » : clic droit sur « Journal mal écrit » dans le sac"
   ],
   "carte": 1452,
   "en_chemin": [],
   "notes": [
-   "Laissée en route (tu es déjà plus loin) : « Cornes de Noroît ». Tu pourras la prendre en repassant par là.",
-   "Tue Grand chef Tombe-hiver. Ramasse son Journal mal écrit. Utilise-le pour prendre la quête",
-   "Tue Chaman Tombe-hiver en premier et reset ensuite par sécurité. Utilise tes cooldowns offensifs et ton CC si tu peux ; son choc de givre frappe fort"
+   "Laissée en route (étape déjà dépassée) : « Cornes de Noroît ». À prendre en repassant par là.",
+   "Tuer Grand chef Tombe-hiver. Ramasser son Journal mal écrit. L'utiliser pour prendre la quête",
+   "Tuer Chaman Tombe-hiver en premier, puis reset par sécurité. Utiliser les cooldowns offensifs et le CC si possible ; son choc de givre frappe fort"
   ],
   "pourquoi": "Quête de niveau 59, qui ouvre « Paroles du Grand Chef »."
  },
  {
   "step": 15,
   "lignes": [
-   "Récupère : Corne de yéti en parfait état (« Yéti ? Y es-tu ? » (2e partie)) 0/1"
+   "Récupérer : Corne de yéti en parfait état (« Yéti ? Y es-tu ? » (2e partie)) 0/1"
   ],
   "carte": 1452,
   "en_chemin": [],
   "notes": [
-   "Laissée en route (tu es déjà plus loin) : « Cornes de Noroît ». Tu pourras la prendre en repassant par là.",
-   "Tue Patriarche Chardon de glace et Matriarche Chardon de glace. Ramasse leur Corne de yéti en parfait état"
+   "Laissée en route (étape déjà dépassée) : « Cornes de Noroît ». À prendre en repassant par là.",
+   "Tuer Patriarche Chardon de glace et Matriarche Chardon de glace. Ramasser leur Corne de yéti en parfait état"
   ],
   "pourquoi": "Objectif de « Yéti ? Y es-tu ? » (2e partie)."
  },
  {
   "step": 23,
   "lignes": [
-   "Rends « Yéti ? Y es-tu ? » (2e partie) à Umi Rumplesnicker",
-   "Prends « Yéti ? Y es-tu ? » (3e partie) auprès de Umi Rumplesnicker"
+   "Rendre « Yéti ? Y es-tu ? » (2e partie) à Umi Rumplesnicker",
+   "Prendre « Yéti ? Y es-tu ? » (3e partie) auprès de Umi Rumplesnicker"
   ],
   "carte": 1452,
   "en_chemin": [],
   "notes": [
-   "Laissée en route (tu es déjà plus loin) : « Cornes de Noroît ». Tu pourras la prendre en repassant par là."
+   "Laissée en route (étape déjà dépassée) : « Cornes de Noroît ». À prendre en repassant par là."
   ],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 58, qui ouvre « Un yéti rien que pour vous »."
  },
  {
   "step": 24,
   "lignes": [
-   "Utilise Yéti mécanique d'Umi",
-   "Tue : Legacki (« Yéti ? Y es-tu ? » (3e partie)) 0/1"
+   "Utiliser Yéti mécanique d'Umi",
+   "Tuer : Legacki (« Yéti ? Y es-tu ? » (3e partie)) 0/1"
   ],
   "carte": 1452,
   "en_chemin": [],
   "notes": [
-   "Laissée en route (tu es déjà plus loin) : « Cornes de Noroît ». Tu pourras la prendre en repassant par là."
+   "Laissée en route (étape déjà dépassée) : « Cornes de Noroît ». À prendre en repassant par là."
   ],
   "pourquoi": "Objectif de « Yéti ? Y es-tu ? » (3e partie)."
  },
  {
   "step": 27,
   "lignes": [
-   "Rends « Le grand chef Tombe-hiver » à Donova Snowden",
-   "Finis d'abord : Apporter le Journal mal écrit à Donova Snowden au Berceau-de-l'Hiver. (« Le dernier morceau ») 0/1",
-   "Prends « Paroles du Grand Chef » auprès de Donova Snowden"
+   "Rendre « Le grand chef Tombe-hiver » à Donova Snowden",
+   "Terminer d'abord : Apporter le Journal mal écrit à Donova Snowden au Berceau-de-l'Hiver. (« Le dernier morceau ») 0/1",
+   "Prendre « Paroles du Grand Chef » auprès de Donova Snowden"
   ],
   "carte": 1452,
   "en_chemin": [],
   "notes": [
-   "Laissée en route (tu es déjà plus loin) : « Cornes de Noroît ». Tu pourras la prendre en repassant par là."
+   "Laissée en route (étape déjà dépassée) : « Cornes de Noroît ». À prendre en repassant par là."
   ],
-  "pourquoi": "L'XP et la récompense de la quête. Tu ne peux pas rendre « Le dernier morceau » tant qu'elle n'est pas terminée. Quête de niveau 59."
+  "pourquoi": "L'XP et la récompense de la quête. Rendu impossible tant que « Le dernier morceau » n'est pas terminée. Quête de niveau 59."
  },
  {
   "step": 28,
   "lignes": [
-   "Rends « Les Tombe-hiver s'agitent » à Salfa"
+   "Rendre « Les Tombe-hiver s'agitent » à Salfa"
   ],
   "carte": 1452,
   "en_chemin": [],
   "notes": [
-   "Laissée en route (tu es déjà plus loin) : « Cornes de Noroît ». Tu pourras la prendre en repassant par là."
+   "Laissée en route (étape déjà dépassée) : « Cornes de Noroît ». À prendre en repassant par là."
   ],
   "pourquoi": "L'XP et la récompense de la quête."
  },
  {
   "step": 33,
   "lignes": [
-   "Rends « Rabine Saturna » à Rabine Saturna",
-   "Prends « La dévastation » auprès de Rabine Saturna"
+   "Rendre « Rabine Saturna » à Rabine Saturna",
+   "Prendre « La dévastation » auprès de Rabine Saturna"
   ],
   "carte": 1450,
   "en_chemin": [],
   "notes": [
-   "Laissée en route (tu es déjà plus loin) : « Cornes de Noroît ». Tu pourras la prendre en repassant par là."
+   "Laissée en route (étape déjà dépassée) : « Cornes de Noroît ». À prendre en repassant par là."
   ],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 55, qui ouvre « Les esprits de Sudevent »."
  },
  {
   "step": 34,
   "lignes": [
-   "Prends « Un reliquaire de pureté » auprès de Rabine Saturna"
+   "Prendre « Un reliquaire de pureté » auprès de Rabine Saturna"
   ],
   "carte": 1450,
   "en_chemin": [],
   "notes": [
-   "Laissée en route (tu es déjà plus loin) : « Cornes de Noroît ». Tu pourras la prendre en repassant par là.",
-   "Parle à Rabine, then work through his dialogue",
-   "Passe cette étape si le dialogue de Hache-tripes n'est pas disponible. Il le sera si tu es déjà allé dans la zone extérieure de Dire Maul ou découvert Hache-tri"
+   "Laissée en route (étape déjà dépassée) : « Cornes de Noroît ». À prendre en repassant par là.",
+   "Parler à Rabine, then work through his dialogue",
+   "Passer cette étape si le dialogue de Hache-tripes n'est pas disponible. Il le sera si la zone extérieure de Dire Maul a déjà été visitée ou si Hache-tripes a ét"
   ],
   "pourquoi": "Quête de niveau 60, qui ouvre « Fragment de la Gangrevigne »."
  },
  {
   "step": 36,
   "lignes": [
-   "Rends « Les gardiens sauvages » (2e partie) à Trull Failbane",
-   "Finis d'abord : Apporter le Collier de plumes bleues à Trull Failbane au Poste de la Vénéneuse. (« Secrets gardés » (1re partie)) 0/1",
-   "Prends « Secrets gardés » (2e partie) auprès de Trull Failbane"
+   "Rendre « Les gardiens sauvages » (2e partie) à Trull Failbane",
+   "Terminer d'abord : Apporter le Collier de plumes bleues à Trull Failbane au Poste de la Vénéneuse. (« Secrets gardés » (1re partie)) 0/1",
+   "Prendre « Secrets gardés » (2e partie) auprès de Trull Failbane"
   ],
   "carte": 1448,
   "en_chemin": [],
   "notes": [
-   "Laissée en route (tu es déjà plus loin) : « Cornes de Noroît ». Tu pourras la prendre en repassant par là."
+   "Laissée en route (étape déjà dépassée) : « Cornes de Noroît ». À prendre en repassant par là."
   ],
-  "pourquoi": "L'XP et la récompense de la quête. Tu ne peux pas rendre « Secrets gardés » (1re partie) tant qu'elle n'est pas terminée. Quête de niveau 59."
+  "pourquoi": "L'XP et la récompense de la quête. Rendu impossible tant que « Secrets gardés » (1re partie) n'est pas terminée. Quête de niveau 59."
  },
  {
   "step": 38,
   "lignes": [
-   "Finis d'abord : Rapporter le Journal mal écrit à Kelek Skykeeper dans le sud de Gangrebois. (« Paroles du Grand Chef ») 0/1"
+   "Terminer d'abord : Rapporter le Journal mal écrit à Kelek Skykeeper dans le sud de Gangrebois. (« Paroles du Grand Chef ») 0/1"
   ],
   "carte": 1448,
   "en_chemin": [],
   "notes": [
-   "Laissée en route (tu es déjà plus loin) : « Cornes de Noroît ». Tu pourras la prendre en repassant par là."
+   "Laissée en route (étape déjà dépassée) : « Cornes de Noroît ». À prendre en repassant par là."
   ],
-  "pourquoi": "Tu ne peux pas rendre « Paroles du Grand Chef » tant qu'elle n'est pas terminée."
+  "pourquoi": "Rendu impossible tant que « Paroles du Grand Chef » n'est pas terminée."
  },
  {
   "step": 1,
   "lignes": [
-   "Prends « Cornes de Noroît » auprès de Felnok Steelspring"
+   "Prendre « Cornes de Noroît » auprès de Felnok Steelspring"
   ],
   "carte": 1452,
   "en_chemin": [],
@@ -171,19 +171,19 @@
  {
   "step": 16,
   "lignes": [
-   "Récupère : Corne intacte de Noroît (« Cornes de Noroît ») 0/1"
+   "Récupérer : Corne intacte de Noroît (« Cornes de Noroît ») 0/1"
   ],
   "carte": 1452,
   "en_chemin": [],
   "notes": [
-   "Tue tous les Chimère Noroît au nord de Long-Guet. Ramasse leurs cornes"
+   "Tuer tous les Chimère Noroît au nord de Long-Guet. Ramasser leurs cornes"
   ],
   "pourquoi": "Objectif de « Cornes de Noroît »."
  },
  {
   "step": 20,
   "lignes": [
-   "Rends « Cornes de Noroît » à Felnok Steelspring"
+   "Rendre « Cornes de Noroît » à Felnok Steelspring"
   ],
   "carte": 1452,
   "en_chemin": [],
@@ -193,12 +193,12 @@
  {
   "step": 48,
   "lignes": [
-   "Rends « Le Paiement d'Andron à Jediga » à Jediga"
+   "Rendre « Le Paiement d'Andron à Jediga » à Jediga"
   ],
   "carte": 1447,
   "en_chemin": [
-   "Utilise ta pierre de foyer",
-   "Prends le vol pour Valormok, Azshara auprès de Yugrek"
+   "Utiliser la pierre de foyer",
+   "Prendre le vol pour Valormok, Azshara auprès de Yugrek"
   ],
   "notes": [],
   "pourquoi": "L'XP et la récompense de la quête."
@@ -206,7 +206,7 @@
  {
   "step": 49,
   "lignes": [
-   "Prends le vol pour Thunder Bluff, Mulgore auprès de Kroum"
+   "Prendre le vol pour Thunder Bluff, Mulgore auprès de Kroum"
   ],
   "carte": 1447,
   "en_chemin": [],
@@ -216,43 +216,43 @@
  {
   "step": 56,
   "lignes": [
-   "Rends « Un don d'étoffe runique » à Rumstag Proudstrider"
+   "Rendre « Un don d'étoffe runique » à Rumstag Proudstrider"
   ],
   "carte": 1456,
   "en_chemin": [
-   "Prends le vol pour Thunder Bluff, Mulgore auprès de Yugrek",
-   "Prends le vol pour Thunder Bluff, Mulgore auprès de Vhulgra",
-   "Récupère 60 × Etoffe de laine",
-   "Récupère 60 × Etoffe de soie",
-   "Récupère 60 × Etoffe de tisse-mage",
-   "Récupère 60 × Etoffe runique"
+   "Prendre le vol pour Thunder Bluff, Mulgore auprès de Yugrek",
+   "Prendre le vol pour Thunder Bluff, Mulgore auprès de Vhulgra",
+   "Récupérer 60 × Etoffe de laine",
+   "Récupérer 60 × Etoffe de soie",
+   "Récupérer 60 × Etoffe de tisse-mage",
+   "Récupérer 60 × Etoffe runique"
   ],
   "notes": [
-   "Désactive les autres addons qui rendent automatiquement les objets de réputation, sinon on te demandera de racheter du tissu plus tard",
-   "Passe les dons pour lesquels tu n'as pas assez de tissu"
+   "Désactiver les autres addons qui rendent automatiquement les objets de réputation, sinon il sera demandé de racheter du tissu plus tard",
+   "Passer les dons pour lesquels le tissu est insuffisant"
   ],
   "pourquoi": "L'XP et la récompense de la quête."
  },
  {
   "step": 57,
   "lignes": [
-   "Rends « La branche de chêne à glyphes » à Nara Wildmane",
-   "Finis d'abord : Apporter le Collier de plumes bleues à Nara Wildmane. (« Secrets gardés » (2e partie)) 0/1"
+   "Rendre « La branche de chêne à glyphes » à Nara Wildmane",
+   "Terminer d'abord : Apporter le Collier de plumes bleues à Nara Wildmane. (« Secrets gardés » (2e partie)) 0/1"
   ],
   "carte": 1456,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "L'XP et la récompense de la quête. Tu ne peux pas rendre « Secrets gardés » (2e partie) tant qu'elle n'est pas terminée."
+  "pourquoi": "L'XP et la récompense de la quête. Rendu impossible tant que « Secrets gardés » (2e partie) n'est pas terminée."
  },
  {
   "step": 71,
   "lignes": [
-   "Prends « Ultra collant » auprès de Tran'rek"
+   "Prendre « Ultra collant » auprès de Tran'rek"
   ],
   "carte": 1446,
   "en_chemin": [
-   "Apprends Fracasser armure chez Ker Ragetotem",
-   "Prends le vol pour Gadgetzan, Tanaris auprès de Tal"
+   "Apprendre Fracasser armure chez Ker Ragetotem",
+   "Prendre le vol pour Gadgetzan, Tanaris auprès de Tal"
   ],
   "notes": [],
   "pourquoi": "Quête de niveau 54."
@@ -260,8 +260,8 @@
  {
   "step": 72,
   "lignes": [
-   "Utilise Yéti mécanique d'Umi",
-   "Tue : Sprinkle (« Yéti ? Y es-tu ? » (3e partie)) 0/1"
+   "Utiliser Yéti mécanique d'Umi",
+   "Tuer : Sprinkle (« Yéti ? Y es-tu ? » (3e partie)) 0/1"
   ],
   "carte": 1446,
   "en_chemin": [],
@@ -271,7 +271,7 @@
  {
   "step": 73,
   "lignes": [
-   "Prends « Le pion prend la reine » auprès de Alchimiste Pestlezugg"
+   "Prendre « Le pion prend la reine » auprès de Alchimiste Pestlezugg"
   ],
   "carte": 1446,
   "en_chemin": [],
@@ -281,7 +281,7 @@
  {
   "step": 82,
   "lignes": [
-   "Prends le vol pour Un'Goro Crater auprès de Bulkrek Ragefist"
+   "Prendre le vol pour Un'Goro Crater auprès de Bulkrek Ragefist"
   ],
   "carte": 1446,
   "en_chemin": [],
@@ -291,8 +291,8 @@
  {
   "step": 89,
   "lignes": [
-   "Utilise Yéti mécanique d'Umi",
-   "Tue : Quixxil (« Yéti ? Y es-tu ? » (3e partie)) 0/1"
+   "Utiliser Yéti mécanique d'Umi",
+   "Tuer : Quixxil (« Yéti ? Y es-tu ? » (3e partie)) 0/1"
   ],
   "carte": 1449,
   "en_chemin": [],
@@ -302,48 +302,48 @@
  {
   "step": 90,
   "lignes": [
-   "Récupère : Goudron ultra collant 0/1"
+   "Récupérer : Goudron ultra collant 0/1"
   ],
   "carte": 1449,
   "en_chemin": [],
   "notes": [
-   "Tue les élémentaires de goudron. Ramasse leur Goudron ultra collant",
-   "Fais attention, Seigneur du goudron lance Entangling Roots. Bête du goudron peut te désarmer pendant quatre secondes quand on le frappe"
+   "Tuer les élémentaires de goudron. Ramasser leur Goudron ultra collant",
+   "Attention, Seigneur du goudron lance Entangling Roots. Bête du goudron peut désarmer pendant quatre secondes lorsqu'on le frappe"
   ],
   "pourquoi": "Objectif de « Ultra collant »."
  },
  {
   "step": 97,
   "lignes": [
-   "Utilise Appât de Reine Gorishi",
-   "Récupère : Cerveau de Reine Gorishi (« Le pion prend la reine ») 0/1"
+   "Utiliser Appât de Reine Gorishi",
+   "Récupérer : Cerveau de Reine Gorishi (« Le pion prend la reine ») 0/1"
   ],
   "carte": 1449,
   "en_chemin": [],
   "notes": [
-   "Enfonce-toi dans la ruche silithide, jusqu'à atteindre un grand cristal dans une salle circulaire",
-   "Avance prudemment, nettoie la salle avant d'invoquer la reine. Cette quête est difficile : tu dois gérer 3 vagues de 3 monstres et tu n'as qu'une seule tentativ",
-   "Fais attention, cette quête est TRÈS difficile si tu ne l'as jamais faite"
+   "Pénétrer dans la ruche silithide, jusqu'à atteindre un grand cristal dans une salle circulaire",
+   "Avancer prudemment, nettoyer la salle avant d'invoquer la reine. Cette quête est difficile : 3 vagues de 3 monstres à gérer, une seule tentative possible (elle ",
+   "Attention, cette quête est TRÈS difficile si elle n'a jamais été faite"
   ],
   "pourquoi": "Objectif de « Le pion prend la reine »."
  },
  {
   "step": 99,
   "lignes": [
-   "Finis d'abord : Parler à Layo Starstrike, à proximité du Repos des vaillants de Silithus, et lui montrer la Lettre de Rabine. (« La dévastation ») 0/1",
-   "Prends « Les esprits de Sudevent » auprès de Layo Starstrike"
+   "Terminer d'abord : Parler à Layo Starstrike, à proximité du Repos des vaillants de Silithus, et lui montrer la Lettre de Rabine. (« La dévastation ») 0/1",
+   "Prendre « Les esprits de Sudevent » auprès de Layo Starstrike"
   ],
   "carte": 1451,
   "en_chemin": [
-   "Va en Silithus"
+   "Aller en Silithus"
   ],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « La dévastation » tant qu'elle n'est pas terminée. Quête de niveau 55, qui ouvre « Une ruche dans la tour »."
+  "pourquoi": "Rendu impossible tant que « La dévastation » n'est pas terminée. Quête de niveau 55, qui ouvre « Une ruche dans la tour »."
  },
  {
   "step": 101,
   "lignes": [
-   "Prends « Venin mortel du désert » auprès de Beetix Ficklespragg"
+   "Prendre « Venin mortel du désert » auprès de Beetix Ficklespragg"
   ],
   "carte": 1451,
   "en_chemin": [],
@@ -353,11 +353,11 @@
  {
   "step": 105,
   "lignes": [
-   "Prends « Le mystère du Crépuscule » auprès de Géologue Larksbane"
+   "Prendre « Le mystère du Crépuscule » auprès de Géologue Larksbane"
   ],
   "carte": 1451,
   "en_chemin": [
-   "Prends « Sécuriser les lignes d'approvisionnement » auprès de Imploratrice céleste Proudhorn"
+   "Prendre « Sécuriser les lignes d'approvisionnement » auprès de Imploratrice céleste Proudhorn"
   ],
   "notes": [],
   "pourquoi": "Quête de niveau 58, qui ouvre « Le déserteur »."
@@ -365,7 +365,7 @@
  {
   "step": 106,
   "lignes": [
-   "Prends « Chère Natalia » auprès de Commandant Mar'alith"
+   "Prendre « Chère Natalia » auprès de Commandant Mar'alith"
   ],
   "carte": 1451,
   "en_chemin": [],
@@ -375,7 +375,7 @@
  {
   "step": 107,
   "lignes": [
-   "Prends « Communications secrètes » auprès de Bor Wildmane"
+   "Prendre « Communications secrètes » auprès de Bor Wildmane"
   ],
   "carte": 1451,
   "en_chemin": [],
@@ -385,34 +385,34 @@
  {
   "step": 113,
   "lignes": [
-   "Récupère : Reliquaire de pureté 0/1"
+   "Récupérer : Reliquaire de pureté 0/1"
   ],
   "carte": 1451,
   "en_chemin": [
-   "Tue : Frappeur térébrant (« Sécuriser les lignes d'approvisionnement »)",
-   "Tue : Dredge Stalker",
-   "Récupère : Dard de scorpide Cinglepierre (« Venin mortel du désert »)",
-   "Tue : Scorpide Cinglepierre",
-   "Récupère : Croc de Glisseuse du sable (« Venin mortel du désert »)",
-   "Tue : Glisseuse du sable",
-   "Utilise Lettre perdue de Brann Bronzebeard",
-   "Récupère 1 × Lettre perdue de Brann Bronzebeard",
-   "Prends « La lettre perdue de Brann Bronzebeard » : clic droit sur « Lettre perdue de Brann Bronzebeard » dans ton sac",
-   "Tue : Druide torturé (« Les esprits de Sudevent »)",
-   "Tue : Druide torturé",
-   "Tue : Sentinelle torturée (« Les esprits de Sudevent »)",
-   "Tue : Sentinelle torturée"
+   "Tuer : Frappeur térébrant (« Sécuriser les lignes d'approvisionnement »)",
+   "Tuer : Dredge Stalker",
+   "Récupérer : Dard de scorpide Cinglepierre (« Venin mortel du désert »)",
+   "Tuer : Scorpide Cinglepierre",
+   "Récupérer : Croc de Glisseuse du sable (« Venin mortel du désert »)",
+   "Tuer : Glisseuse du sable",
+   "Utiliser Lettre perdue de Brann Bronzebeard",
+   "Récupérer 1 × Lettre perdue de Brann Bronzebeard",
+   "Prendre « La lettre perdue de Brann Bronzebeard » : clic droit sur « Lettre perdue de Brann Bronzebeard » dans le sac",
+   "Tuer : Druide torturé (« Les esprits de Sudevent »)",
+   "Tuer : Druide torturé",
+   "Tuer : Sentinelle torturée (« Les esprits de Sudevent »)",
+   "Tuer : Sentinelle torturée"
   ],
   "notes": [
-   "Ramasse Reliquaire poussiéreux à l'intérieur du pavillon pour obtenir Reliquaire de pureté"
+   "Ramasser Reliquaire poussiéreux à l'intérieur du pavillon pour obtenir Reliquaire de pureté"
   ],
   "pourquoi": "Objectif de « Un reliquaire de pureté »."
  },
  {
   "step": 116,
   "lignes": [
-   "Rends « Les esprits de Sudevent » à Layo Starstrike",
-   "Prends « Une ruche dans la tour » auprès de Layo Starstrike"
+   "Rendre « Les esprits de Sudevent » à Layo Starstrike",
+   "Prendre « Une ruche dans la tour » auprès de Layo Starstrike"
   ],
   "carte": 1451,
   "en_chemin": [],
@@ -422,22 +422,22 @@
  {
   "step": 118,
   "lignes": [
-   "Récupère : Objet silithide incrusté (« Une ruche dans la tour ») 0/1"
+   "Récupérer : Objet silithide incrusté (« Une ruche dans la tour ») 0/1"
   ],
   "carte": 1451,
   "en_chemin": [],
   "notes": [
-   "Clique sur le Nid gluant au sommet de la tour",
-   "Tue les deux Embusquée de la Ruche'Ashi qui apparaissent à l'étage supérieur. Ramasse un Objet silithide incrusté",
-   "Fais attention ! Trois Bourdon de la Ruche'Ashi apparaîtront quand tu entreras à l'étage inférieur de la tour !"
+   "Cliquer sur le Nid gluant au sommet de la tour",
+   "Tuer les deux Embusquée de la Ruche'Ashi qui apparaissent à l'étage supérieur. Ramasser un Objet silithide incrusté",
+   "Attention ! Trois Bourdon de la Ruche'Ashi apparaîtront à l'entrée dans l'étage inférieur de la tour !"
   ],
   "pourquoi": "Objectif de « Une ruche dans la tour »."
  },
  {
   "step": 119,
   "lignes": [
-   "Rends « Une ruche dans la tour » à Layo Starstrike",
-   "Prends « Umber, Archiviste » auprès de Layo Starstrike"
+   "Rendre « Une ruche dans la tour » à Layo Starstrike",
+   "Prendre « Umber, Archiviste » auprès de Layo Starstrike"
   ],
   "carte": 1451,
   "en_chemin": [],
@@ -447,20 +447,20 @@
  {
   "step": 120,
   "lignes": [
-   "Récupère : Fragment de la Tablette du crépuscule (« Le mystère du Crépuscule ») 0/1"
+   "Récupérer : Fragment de la Tablette du crépuscule (« Le mystère du Crépuscule ») 0/1"
   ],
   "carte": 1451,
   "en_chemin": [],
   "notes": [
-   "Ramasse les tablettes lumineuses bleues au sol pour obtenir Fragment de la Tablette du crépuscule"
+   "Ramasser les tablettes lumineuses bleues au sol pour obtenir Fragment de la Tablette du crépuscule"
   ],
   "pourquoi": "Objectif de « Le mystère du Crépuscule »."
  },
  {
   "step": 124,
   "lignes": [
-   "Rends « Le mystère du Crépuscule » à Géologue Larksbane",
-   "Prends « Le déserteur » auprès de Géologue Larksbane"
+   "Rendre « Le mystère du Crépuscule » à Géologue Larksbane",
+   "Prendre « Le déserteur » auprès de Géologue Larksbane"
   ],
   "carte": 1451,
   "en_chemin": [],
@@ -470,8 +470,8 @@
  {
   "step": 125,
   "lignes": [
-   "Rends « Sécuriser les lignes d'approvisionnement » à Imploratrice céleste Proudhorn",
-   "Prends « Améliorer la sécurité » auprès de Imploratrice céleste Proudhorn"
+   "Rendre « Sécuriser les lignes d'approvisionnement » à Imploratrice céleste Proudhorn",
+   "Prendre « Améliorer la sécurité » auprès de Imploratrice céleste Proudhorn"
   ],
   "carte": 1451,
   "en_chemin": [],
@@ -481,8 +481,8 @@
  {
   "step": 126,
   "lignes": [
-   "Rends « Venin mortel du désert » à Beetix Ficklespragg",
-   "Prends « Le dernier espoir de Noggle » auprès de Beetix Ficklespragg"
+   "Rendre « Venin mortel du désert » à Beetix Ficklespragg",
+   "Prendre « Le dernier espoir de Noggle » auprès de Beetix Ficklespragg"
   ],
   "carte": 1451,
   "en_chemin": [],
@@ -492,19 +492,19 @@
  {
   "step": 129,
   "lignes": [
-   "Tue : Rutgar Glyphshaper (« Chère Natalia ») 0/1",
-   "Tue : Frankal Stonebridge (« Chère Natalia ») 0/1"
+   "Tuer : Rutgar Glyphshaper (« Chère Natalia ») 0/1",
+   "Tuer : Frankal Stonebridge (« Chère Natalia ») 0/1"
   ],
   "carte": 1451,
   "en_chemin": [
-   "Tue : Ecraseur térébrant (« Améliorer la sécurité »)",
-   "Tue : Ecraseur térébrant",
-   "Récupère : Dard d'écorcheur Cinglepierre (« Le dernier espoir de Noggle »)",
-   "Tue : Ecorcheur Cinglepierre",
-   "Récupère : Dard de pinceur Cinglepierre (« Le dernier espoir de Noggle »)",
-   "Tue : Pinceur Cinglepierre",
-   "Récupère : Croc de traqueuse des rochers (« Le dernier espoir de Noggle »)",
-   "Tue : Traqueuse des rochers"
+   "Tuer : Ecraseur térébrant (« Améliorer la sécurité »)",
+   "Tuer : Ecraseur térébrant",
+   "Récupérer : Dard d'écorcheur Cinglepierre (« Le dernier espoir de Noggle »)",
+   "Tuer : Ecorcheur Cinglepierre",
+   "Récupérer : Dard de pinceur Cinglepierre (« Le dernier espoir de Noggle »)",
+   "Tuer : Pinceur Cinglepierre",
+   "Récupérer : Croc de traqueuse des rochers (« Le dernier espoir de Noggle »)",
+   "Tuer : Traqueuse des rochers"
   ],
   "notes": [],
   "pourquoi": "Objectif de « Chère Natalia »."
@@ -512,28 +512,28 @@
  {
   "step": 130,
   "lignes": [
-   "Finis d'abord : Apporter la Lettre de Brann Bronzebeard au Campement de Bronzebeard dans le sud de Silithus. (« La lettre perdue de Brann Bronzebeard ») 0/1"
+   "Terminer d'abord : Apporter la Lettre de Brann Bronzebeard au Campement de Bronzebeard dans le sud de Silithus. (« La lettre perdue de Brann Bronzebeard ») 0/1"
   ],
   "carte": 1451,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « La lettre perdue de Brann Bronzebeard » tant qu'elle n'est pas terminée."
+  "pourquoi": "Rendu impossible tant que « La lettre perdue de Brann Bronzebeard » n'est pas terminée."
  },
  {
   "step": 131,
   "lignes": [
-   "Finis d'abord : Apporter la tablette réparée à l'ermite Ortell à Silithus. (« Le déserteur ») 0/1",
-   "Prends « Le Lexique du crépuscule » auprès de Ortell l'ermite"
+   "Terminer d'abord : Apporter la tablette réparée à l'ermite Ortell à Silithus. (« Le déserteur ») 0/1",
+   "Prendre « Le Lexique du crépuscule » auprès de Ortell l'ermite"
   ],
   "carte": 1451,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Le déserteur » tant qu'elle n'est pas terminée. Quête de niveau 60, qui ouvre « Un terrible but »."
+  "pourquoi": "Rendu impossible tant que « Le déserteur » n'est pas terminée. Quête de niveau 60, qui ouvre « Un terrible but »."
  },
  {
   "step": 136,
   "lignes": [
-   "Rends « Améliorer la sécurité » à Imploratrice céleste Proudhorn"
+   "Rendre « Améliorer la sécurité » à Imploratrice céleste Proudhorn"
   ],
   "carte": 1451,
   "en_chemin": [],
@@ -543,8 +543,8 @@
  {
   "step": 137,
   "lignes": [
-   "Rends « Le dernier espoir de Noggle » à Beetix Ficklespragg",
-   "Prends « La sacoche perdue de Noggle » auprès de Noggle Ficklespragg"
+   "Rendre « Le dernier espoir de Noggle » à Beetix Ficklespragg",
+   "Prendre « La sacoche perdue de Noggle » auprès de Noggle Ficklespragg"
   ],
   "carte": 1451,
   "en_chemin": [],
@@ -554,70 +554,70 @@
  {
   "step": 138,
   "lignes": [
-   "Finis d'abord : Lorsque vous aurez réuni les informations demandées, retournez voir le commandant Mar’alith. (« Chère Natalia ») 0/1"
+   "Terminer d'abord : Lorsque vous aurez réuni les informations demandées, retournez voir le commandant Mar’alith. (« Chère Natalia ») 0/1"
   ],
   "carte": 1451,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Chère Natalia » tant qu'elle n'est pas terminée."
+  "pourquoi": "Rendu impossible tant que « Chère Natalia » n'est pas terminée."
  },
  {
   "step": 140,
   "lignes": [
-   "Récupère : Lexique du crépuscule - Chapitre 3"
+   "Récupérer : Lexique du crépuscule - Chapitre 3"
   ],
   "carte": 1451,
   "en_chemin": [
-   "Récupère 10 × Texte du crépuscule crypté",
-   "Tue : Invocateur des pierres du crépuscule",
-   "Tue : Vengeur du crépuscule",
-   "Tue : Géodame du crépuscule",
-   "Tue : Flamme ravageuse du crépuscule",
-   "Tue : Maître du crépuscule",
-   "Tue : Suzerain du crépuscule",
-   "Tue : Maraudeur du crépuscule"
+   "Récupérer 10 × Texte du crépuscule crypté",
+   "Tuer : Invocateur des pierres du crépuscule",
+   "Tuer : Vengeur du crépuscule",
+   "Tuer : Géodame du crépuscule",
+   "Tuer : Flamme ravageuse du crépuscule",
+   "Tuer : Maître du crépuscule",
+   "Tuer : Suzerain du crépuscule",
+   "Tuer : Maraudeur du crépuscule"
   ],
   "notes": [
-   "Tue Gardien du crépuscule Havunth. Ramasse son Twilight Lexicon Chapter",
+   "Tuer Gardien du crépuscule Havunth. Ramasser son Twilight Lexicon Chapter",
    "Il patrouille du côté est du camp, juste au sud-ouest de Fort cénarien",
-   "Fais attention, il a un burst très élevé"
+   "Attention, il a un burst très élevé"
   ],
   "pourquoi": "Objectif de « Le Lexique du crépuscule »."
  },
  {
   "step": 141,
   "lignes": [
-   "Récupère : Lexique du crépuscule - Chapitre 1 0/1"
+   "Récupérer : Lexique du crépuscule - Chapitre 1 0/1"
   ],
   "carte": 1451,
   "en_chemin": [],
   "notes": [
-   "Tue Gardienne du crépuscule Mayna. Ramasse son Twilight Lexicon Chapter",
+   "Tuer Gardienne du crépuscule Mayna. Ramasser son Twilight Lexicon Chapter",
    "Elle patrouille dans le camp, loin à l'ouest de Fort cénarien",
-   "Fais attention, elle a Psychic Scream (peur instantanée)"
+   "Attention, elle a Psychic Scream (peur instantanée)"
   ],
   "pourquoi": "Objectif de « Le Lexique du crépuscule »."
  },
  {
   "step": 150,
   "lignes": [
-   "Récupère : Sacoche de Noggle (« La sacoche perdue de Noggle ») 0/1"
+   "Récupérer : Sacoche de Noggle (« La sacoche perdue de Noggle ») 0/1"
   ],
   "carte": 1451,
   "en_chemin": [],
   "notes": [
-   "Ramasse Sacoche de Noggle au sol",
-   "Fais attention à ne pas aggro Poigne-de-mort"
+   "Ramasser Sacoche de Noggle au sol",
+   "Faire attention à ne pas aggro Poigne-de-mort"
   ],
   "pourquoi": "Objectif de « La sacoche perdue de Noggle »."
  },
  {
   "step": 151,
   "lignes": [
-   "Rends « Le Lexique du crépuscule » à Ortell l'ermite",
-   "Prends « Un terrible but » auprès de Ortell l'ermite",
-   "Prends « Les vrais croyants » auprès de Ortell l'ermite",
-   "Rends « Les vrais croyants » à Ortell l'ermite"
+   "Rendre « Le Lexique du crépuscule » à Ortell l'ermite",
+   "Prendre « Un terrible but » auprès de Ortell l'ermite",
+   "Prendre « Les vrais croyants » auprès de Ortell l'ermite",
+   "Rendre « Les vrais croyants » à Ortell l'ermite"
   ],
   "carte": 1451,
   "en_chemin": [],
@@ -627,7 +627,7 @@
  {
   "step": 153,
   "lignes": [
-   "Rends « La sacoche perdue de Noggle » à Noggle Ficklespragg"
+   "Rendre « La sacoche perdue de Noggle » à Noggle Ficklespragg"
   ],
   "carte": 1451,
   "en_chemin": [],
@@ -637,22 +637,22 @@
  {
   "step": 156,
   "lignes": [
-   "Finis d'abord : Remettez la Transcirption décodée de la tablette au commandant Mar'alith. (« Un terrible but ») 0/1"
+   "Terminer d'abord : Remettez la Transcirption décodée de la tablette au commandant Mar'alith. (« Un terrible but ») 0/1"
   ],
   "carte": 1451,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Un terrible but » tant qu'elle n'est pas terminée."
+  "pourquoi": "Rendu impossible tant que « Un terrible but » n'est pas terminée."
  },
  {
   "step": 157,
   "lignes": [
-   "Récupère : Texte du crépuscule crypté (« Communications secrètes ») 0/1"
+   "Récupérer : Texte du crépuscule crypté (« Communications secrètes ») 0/1"
   ],
   "carte": 1451,
   "en_chemin": [],
   "notes": [
-   "Tue les Twilight Cultists. Ramasse leur Texte du crépuscule crypté",
+   "Tuer les Twilight Cultists. Ramasser leur Texte du crépuscule crypté",
    "Les Twilight Keepers, Overlords et Masters ont un potentiel de burst très élevé"
   ],
   "pourquoi": "Objectif de « Communications secrètes »."
@@ -660,7 +660,7 @@
  {
   "step": 158,
   "lignes": [
-   "Rends « Communications secrètes » à Bor Wildmane"
+   "Rendre « Communications secrètes » à Bor Wildmane"
   ],
   "carte": 1451,
   "en_chemin": [],
@@ -670,11 +670,11 @@
  {
   "step": 166,
   "lignes": [
-   "Rends « Ultra collant » à Tran'rek"
+   "Rendre « Ultra collant » à Tran'rek"
   ],
   "carte": 1446,
   "en_chemin": [
-   "Prends le vol pour Gadgetzan, Tanaris auprès de Runk Windtamer"
+   "Prendre le vol pour Gadgetzan, Tanaris auprès de Runk Windtamer"
   ],
   "notes": [],
   "pourquoi": "L'XP et la récompense de la quête."
@@ -682,12 +682,12 @@
  {
   "step": 167,
   "lignes": [
-   "Finis d'abord : Invoquer la Reine gorishi et la vaincre. (« Le pion prend la reine ») 0/1",
-   "Prends « Le calme avant la tempête » (1re partie) auprès de Alchimiste Pestlezugg"
+   "Terminer d'abord : Invoquer la Reine gorishi et la vaincre. (« Le pion prend la reine ») 0/1",
+   "Prendre « Le calme avant la tempête » (1re partie) auprès de Alchimiste Pestlezugg"
   ],
   "carte": 1449,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Le pion prend la reine » tant qu'elle n'est pas terminée. Quête de niveau 54, qui ouvre « Le calme avant la tempête »."
+  "pourquoi": "Rendu impossible tant que « Le pion prend la reine » n'est pas terminée. Quête de niveau 54, qui ouvre « Le calme avant la tempête »."
  }
 ]

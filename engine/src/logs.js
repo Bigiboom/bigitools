@@ -269,7 +269,7 @@ export function sessions(charKey, opts = {}) {
     const totalDmg = dmgSpells.reduce((t, p) => t + p.dmg, 0);
     if (totalDmg > 0 && dmgSpells[0]) {
       const share = Math.round((dmgSpells[0].dmg / totalDmg) * 100);
-      if (share >= 60) ins.push({ kind: "sorts", text: `${share} % de tes dégâts viennent de ${dmgSpells[0].name}` });
+      if (share >= 60) ins.push({ kind: "sorts", text: `${share} % des dégâts viennent de ${dmgSpells[0].name}` });
       const crit = dmgSpells[0].hits ? Math.round((dmgSpells[0].crits / dmgSpells[0].hits) * 100) : null;
       if (crit != null && dmgSpells[0].hits >= 20) ins.push({ kind: "sorts", text: `${dmgSpells[0].name} : ${crit} % de critiques sur ${dmgSpells[0].hits} coups` });
     }

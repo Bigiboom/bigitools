@@ -2,7 +2,7 @@
  {
   "step": 0,
   "lignes": [
-   "Prends « Les commandements de Zenn » auprès de Zenn Foulhoof"
+   "Prendre « Les commandements de Zenn » auprès de Zenn Foulhoof"
   ],
   "carte": 1438,
   "en_chemin": [],
@@ -12,18 +12,18 @@
  {
   "step": 3,
   "lignes": [
-   "Rends « L’aventurière » à Lyreena Lamebrune"
+   "Rendre « L’aventurière » à Lyreena Lamebrune"
   ],
   "carte": 1438,
   "en_chemin": [
-   "Récupère : Croc de Sabre-de-nuit (« Les commandements de Zenn »)",
-   "Tue : Sabre-de-nuit sauvage",
-   "Récupère : Plume de Hibou Strigid (« Les commandements de Zenn »)",
-   "Tue : Hibou Strigid",
-   "Récupère : Soie d'araignée Tissebois (« Les commandements de Zenn »)",
-   "Tue : Rôdeuse Tissebois",
-   "Récupère 7 × Petite patte d'araignée",
-   "Tue : Croc-venin Tissebois"
+   "Récupérer : Croc de Sabre-de-nuit (« Les commandements de Zenn »)",
+   "Tuer : Sabre-de-nuit sauvage",
+   "Récupérer : Plume de Hibou Strigid (« Les commandements de Zenn »)",
+   "Tuer : Hibou Strigid",
+   "Récupérer : Soie d'araignée Tissebois (« Les commandements de Zenn »)",
+   "Tuer : Rôdeuse Tissebois",
+   "Récupérer 7 × Petite patte d'araignée",
+   "Tuer : Croc-venin Tissebois"
   ],
   "notes": [],
   "pourquoi": "L'XP et la récompense de la quête."
@@ -36,16 +36,16 @@
   "carte": 1438,
   "en_chemin": [],
   "notes": [
-   "Utilise l'emote /sit à côté du feu de camp et reste assis immobile pendant 1 minute pour accomplir l'objectif",
-   "Si tu n'obtiens pas le crédit de quête pour t'être assis, abandonne la quête et reprends-la !"
+   "Utiliser l'emote /sit à côté du feu de camp et rester assis immobile pendant 1 minute pour accomplir l'objectif",
+   "Si le crédit de quête n'est pas obtenu après s'être assis, abandonner la quête et la reprendre !"
   ],
   "pourquoi": "Objectif de « Les grands espaces sauvages »."
  },
  {
   "step": 5,
   "lignes": [
-   "Rends « Les grands espaces sauvages » à Lyreena Lamebrune",
-   "Prends « Introduction au camping : la cuisine » auprès de Lyreena Lamebrune"
+   "Rendre « Les grands espaces sauvages » à Lyreena Lamebrune",
+   "Prendre « Introduction au camping : la cuisine » auprès de Lyreena Lamebrune"
   ],
   "carte": 1438,
   "en_chemin": [],
@@ -55,19 +55,19 @@
  {
   "step": 6,
   "lignes": [
-   "Prends « La terre de Denalan » auprès de Syral Bladeleaf"
+   "Prendre « La terre de Denalan » auprès de Syral Bladeleaf"
   ],
   "carte": 1438,
   "en_chemin": [],
   "notes": [
-   "Assure-toi d'avoir 1 emplacement libre dans tes sacs avant d'accepter cette quête"
+   "Vérifier la présence d'1 emplacement libre dans les sacs avant d'accepter cette quête"
   ],
   "pourquoi": "Quête de niveau 5."
  },
  {
   "step": 7,
   "lignes": [
-   "Prends « Une brise étrange » auprès de Athridas Bearmantle"
+   "Prendre « Une brise étrange » auprès de Athridas Bearmantle"
   ],
   "carte": 1438,
   "en_chemin": [],
@@ -77,7 +77,7 @@
  {
   "step": 10,
   "lignes": [
-   "Prends « Fourrures soyeuses de sabre-de-nuit » auprès de Aldia"
+   "Prendre « Fourrures soyeuses de sabre-de-nuit » auprès de Aldia"
   ],
   "carte": 1438,
   "en_chemin": [],
@@ -87,8 +87,8 @@
  {
   "step": 11,
   "lignes": [
-   "Prends « Haine folle » (1re partie) auprès de Tallonkai Swiftroot",
-   "Prends « Le Capturêve d'émeraude » auprès de Tallonkai Swiftroot"
+   "Prendre « Haine folle » (1re partie) auprès de Tallonkai Swiftroot",
+   "Prendre « Le Capturêve d'émeraude » auprès de Tallonkai Swiftroot"
   ],
   "carte": 1438,
   "en_chemin": [],
@@ -98,7 +98,7 @@
  {
   "step": 15,
   "lignes": [
-   "Prends « La messagère égarée » auprès de Sentinelle Kyra Starsong"
+   "Prendre « La messagère égarée » auprès de Sentinelle Kyra Starsong"
   ],
   "carte": 1438,
   "en_chemin": [],
@@ -108,53 +108,53 @@
  {
   "step": 16,
   "lignes": [
-   "Récupère 1 × Glaive 0/1"
+   "Récupérer 1 × Glaive 0/1"
   ],
   "carte": 1438,
   "en_chemin": [],
   "notes": [
-   "Achète et équipe un Glaive si tu peux te le permettre (5 pa 36 pc), sinon passe cette étape"
+   "Acheter et équiper un Glaive si l'argent le permet (5 pa 36 pc), sinon passer cette étape"
   ],
   "pourquoi": ""
  },
  {
   "step": 18,
   "lignes": [
-   "Va voir ton maître de classe (Kyra Windblade) et apprends tes nouveaux sorts"
+   "Aller voir le maître de classe (Kyra Windblade) et apprendre les nouveaux sorts"
   ],
   "carte": 1438,
   "en_chemin": [
-   "Utilise Glaive"
+   "Utiliser Glaive"
   ],
   "notes": [],
-  "pourquoi": "Tes sorts du niveau."
+  "pourquoi": "Sorts du niveau."
  },
  {
   "step": 24,
   "lignes": [
-   "Rends « Livraison à Dolanaar » à Keldamyr l'aubergiste",
-   "Lie ta pierre de foyer à Teldrassil (Keldamyr l'aubergiste)"
+   "Rendre « Livraison à Dolanaar » à Keldamyr l'aubergiste",
+   "Lier la pierre de foyer à Teldrassil (Keldamyr l'aubergiste)"
   ],
   "carte": 1438,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "L'XP et la récompense de la quête. Ton retour rapide pour la suite."
+  "pourquoi": "L'XP et la récompense de la quête. Retour rapide pour la suite."
  },
  {
   "step": 24,
   "lignes": [
-   "Lie ta pierre de foyer à Teldrassil (Keldamyr l'aubergiste)"
+   "Lier la pierre de foyer à Teldrassil (Keldamyr l'aubergiste)"
   ],
   "carte": 1438,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Ton retour rapide pour la suite."
+  "pourquoi": "Retour rapide pour la suite."
  },
  {
   "step": 27,
   "lignes": [
-   "Rends « La couronne de la Terre » (2e partie) à Corithras Moonrage",
-   "Prends « La couronne de la Terre » (3e partie) auprès de Corithras Moonrage"
+   "Rendre « La couronne de la Terre » (2e partie) à Corithras Moonrage",
+   "Prendre « La couronne de la Terre » (3e partie) auprès de Corithras Moonrage"
   ],
   "carte": 1438,
   "en_chemin": [],
@@ -164,40 +164,40 @@
  {
   "step": 36,
   "lignes": [
-   "Finis d'abord : Rapporter le paquet de Terre rare à Denalan au lac Al'Ameth. (« La terre de Denalan ») 0/1",
-   "Prends « Les graines de sylvain » auprès de Denalan",
-   "Prends « Les pousses de sylvain » auprès de Denalan"
+   "Terminer d'abord : Rapporter le paquet de Terre rare à Denalan au lac Al'Ameth. (« La terre de Denalan ») 0/1",
+   "Prendre « Les graines de sylvain » auprès de Denalan",
+   "Prendre « Les pousses de sylvain » auprès de Denalan"
   ],
   "carte": 1438,
   "en_chemin": [
-   "Récupère : Fourrure soyeuse de sabre-de-nuit (« Fourrures soyeuses de sabre-de-nuit »)",
-   "Tue : Sabre-de-nuit sauvage",
-   "Tue : Hibou Strigid",
-   "Tue : Rôdeuse Tissebois"
+   "Récupérer : Fourrure soyeuse de sabre-de-nuit (« Fourrures soyeuses de sabre-de-nuit »)",
+   "Tuer : Sabre-de-nuit sauvage",
+   "Tuer : Hibou Strigid",
+   "Tuer : Rôdeuse Tissebois"
   ],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « La terre de Denalan » tant qu'elle n'est pas terminée. Quête de niveau 7, qui ouvre « Rellian Greenspyre ». Quête de niveau 7."
+  "pourquoi": "Rendu impossible tant que « La terre de Denalan » n'est pas terminée. Quête de niveau 7, qui ouvre « Rellian Greenspyre ». Quête de niveau 7."
  },
  {
   "step": 37,
   "lignes": [
-   "Récupère : Graine de sylvain (« Les graines de sylvain ») 0/1",
-   "Récupère : Pousse de sylvain (« Les pousses de sylvain ») 0/1"
+   "Récupérer : Graine de sylvain (« Les graines de sylvain ») 0/1",
+   "Récupérer : Pousse de sylvain (« Les pousses de sylvain ») 0/1"
   ],
   "carte": 1438,
   "en_chemin": [],
   "notes": [
-   "Tue Sylvain. Ramasse leurs graines",
-   "Ramasse Pousse de sylvain au sol"
+   "Tuer Sylvain. Ramasser leurs graines",
+   "Ramasser Pousse de sylvain au sol"
   ],
   "pourquoi": "Objectif de « Les graines de sylvain ». Objectif de « Les pousses de sylvain »."
  },
  {
   "step": 38,
   "lignes": [
-   "Rends « Les graines de sylvain » à Denalan",
-   "Prends « Rellian Greenspyre » auprès de Denalan",
-   "Rends « Les pousses de sylvain » à Denalan"
+   "Rendre « Les graines de sylvain » à Denalan",
+   "Prendre « Rellian Greenspyre » auprès de Denalan",
+   "Rendre « Les pousses de sylvain » à Denalan"
   ],
   "carte": 1438,
   "en_chemin": [],
@@ -207,43 +207,43 @@
  {
   "step": 42,
   "lignes": [
-   "Récupère : Capturêve d'émeraude 0/1"
+   "Récupérer : Capturêve d'émeraude 0/1"
   ],
   "carte": 1438,
   "en_chemin": [],
   "notes": [
-   "Ouvre Commode de Tallonkai. Ramasse son butin pour le Capturêve d'émeraude",
-   "Essaie de finir de ramasser les plumes de hibou sur les hiboux à côté des furlbogs"
+   "Ouvrir Commode de Tallonkai. Ramasser son butin pour le Capturêve d'émeraude",
+   "Tenter de finir de ramasser les plumes de hibou sur les hiboux à côté des furlbogs"
   ],
   "pourquoi": "Objectif de « Le Capturêve d'émeraude »."
  },
  {
   "step": 43,
   "lignes": [
-   "Finis d'abord : Chercher Gaerolas Talvethren au village de Brise-stellaire. (« Une brise étrange ») 0/1",
-   "Prends « La corruption des Pins-tordus » auprès de Gaerolas Talvethren"
+   "Terminer d'abord : Chercher Gaerolas Talvethren au village de Brise-stellaire. (« Une brise étrange ») 0/1",
+   "Prendre « La corruption des Pins-tordus » auprès de Gaerolas Talvethren"
   ],
   "carte": 1438,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Une brise étrange » tant qu'elle n'est pas terminée. Quête de niveau 6, qui ouvre « Les Reliques d'éveil »."
+  "pourquoi": "Rendu impossible tant que « Une brise étrange » n'est pas terminée. Quête de niveau 6, qui ouvre « Les Reliques d'éveil »."
  },
  {
   "step": 44,
   "lignes": [
-   "Récupère : Fiole de jade remplie (« La couronne de la Terre » (3e partie)) 0/1"
+   "Récupérer : Fiole de jade remplie (« La couronne de la Terre » (3e partie)) 0/1"
   ],
   "carte": 1438,
   "en_chemin": [],
   "notes": [
-   "Utilise le Fiole de jade au puits de lune de Brise-stellaire"
+   "Utiliser le Fiole de jade au puits de lune de Brise-stellaire"
   ],
   "pourquoi": "Objectif de « La couronne de la Terre » (3e partie)."
  },
  {
   "step": 47,
   "lignes": [
-   "Rends « Les commandements de Zenn » à Zenn Foulhoof"
+   "Rendre « Les commandements de Zenn » à Zenn Foulhoof"
   ],
   "carte": 1438,
   "en_chemin": [],
@@ -253,7 +253,7 @@
  {
   "step": 49,
   "lignes": [
-   "Prends « En quête de rédemption ! » auprès de Syral Bladeleaf"
+   "Prendre « En quête de rédemption ! » auprès de Syral Bladeleaf"
   ],
   "carte": 1438,
   "en_chemin": [],
@@ -263,22 +263,22 @@
  {
   "step": 51,
   "lignes": [
-   "Finis d'abord : Retourner auprès d'Athridas Bearmantle à Dolanaar. (« La corruption des Pins-tordus ») 0/1"
+   "Terminer d'abord : Retourner auprès d'Athridas Bearmantle à Dolanaar. (« La corruption des Pins-tordus ») 0/1"
   ],
   "carte": 1438,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « La corruption des Pins-tordus » tant qu'elle n'est pas terminée."
+  "pourquoi": "Rendu impossible tant que « La corruption des Pins-tordus » n'est pas terminée."
  },
  {
   "step": 54,
   "lignes": [
-   "Rends « Le Capturêve d'émeraude » à Tallonkai Swiftroot",
-   "Prends « Ferocitas le Mangeur de rêves » auprès de Tallonkai Swiftroot"
+   "Rendre « Le Capturêve d'émeraude » à Tallonkai Swiftroot",
+   "Prendre « Ferocitas le Mangeur de rêves » auprès de Tallonkai Swiftroot"
   ],
   "carte": 1438,
   "en_chemin": [
-   "Rends « Fourrures soyeuses de sabre-de-nuit » à Aldia"
+   "Rendre « Fourrures soyeuses de sabre-de-nuit » à Aldia"
   ],
   "notes": [],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 8."
@@ -286,36 +286,36 @@
  {
   "step": 76,
   "lignes": [
-   "Récupère : Gangrenoix (« En quête de rédemption ! ») 0/1"
+   "Récupérer : Gangrenoix (« En quête de rédemption ! ») 0/1"
   ],
   "carte": 1438,
   "en_chemin": [],
   "notes": [
-   "Ramasse les 3 Gangrenoix aux endroits marqués sur ta carte.",
-   "Passe cette étape si l'un d'eux n'est pas là et que tu ne peux pas accomplir l'objectif"
+   "Ramasser les 3 Gangrenoix aux endroits marqués sur la carte.",
+   "Passer cette étape si l'un d'eux n'est pas là et que l'objectif ne peut pas être accompli"
   ],
   "pourquoi": "Objectif de « En quête de rédemption ! »."
  },
  {
   "step": 80,
   "lignes": [
-   "Utilise Collier Pin-tordu",
-   "Récupère : Joyau de Tallonkai (« Ferocitas le Mangeur de rêves »)"
+   "Utiliser Collier Pin-tordu",
+   "Récupérer : Joyau de Tallonkai (« Ferocitas le Mangeur de rêves »)"
   ],
   "carte": 1438,
   "en_chemin": [
-   "Tue : Mystique Pin-tordu (« Ferocitas le Mangeur de rêves »)",
-   "Tue : Mystique Pin-tordu"
+   "Tuer : Mystique Pin-tordu (« Ferocitas le Mangeur de rêves »)",
+   "Tuer : Mystique Pin-tordu"
   ],
   "notes": [
-   "Tue Ferocitas le Mangeur de rêves. Ramasse-lui le Collier Pin-tordu. Attention, il peut lancer [Thrash] et te frapper jusqu'à trois fois d'un coup"
+   "Tuer Ferocitas le Mangeur de rêves. Lui ramasser le Collier Pin-tordu. Attention, il peut lancer [Thrash] et frapper jusqu'à trois fois d'un coup"
   ],
   "pourquoi": "Objectif de « Ferocitas le Mangeur de rêves »."
  },
  {
   "step": 82,
   "lignes": [
-   "Raccourci : laisse-toi mourir et ressuscite à l'esprit gardien"
+   "Raccourci : se laisser mourir et ressusciter à l'esprit gardien"
   ],
   "carte": null,
   "en_chemin": [],
@@ -325,7 +325,7 @@
  {
   "step": 85,
   "lignes": [
-   "Rends « La couronne de la Terre » (3e partie) à Corithras Moonrage"
+   "Rendre « La couronne de la Terre » (3e partie) à Corithras Moonrage"
   ],
   "carte": 1438,
   "en_chemin": [],
@@ -335,7 +335,7 @@
  {
   "step": 86,
   "lignes": [
-   "Prends « La couronne de la Terre » (4e partie) auprès de Corithras Moonrage"
+   "Prendre « La couronne de la Terre » (4e partie) auprès de Corithras Moonrage"
   ],
   "carte": 1438,
   "en_chemin": [],
@@ -345,8 +345,8 @@
  {
   "step": 90,
   "lignes": [
-   "Utilise Fiole de tourmaline",
-   "Récupère : Fiole de tourmaline remplie (« La couronne de la Terre » (4e partie)) 0/1"
+   "Utiliser Fiole de tourmaline",
+   "Récupérer : Fiole de tourmaline remplie (« La couronne de la Terre » (4e partie)) 0/1"
   ],
   "carte": 1438,
   "en_chemin": [],
@@ -356,24 +356,24 @@
  {
   "step": 93,
   "lignes": [
-   "Prends « Le fruit luminescent » sur l'objet « Plante aux fruits étranges »"
+   "Prendre « Le fruit luminescent » sur l'objet « Plante aux fruits étranges »"
   ],
   "carte": 1438,
   "en_chemin": [],
   "notes": [
-   "Clique sur Plante aux fruits étranges"
+   "Cliquer sur Plante aux fruits étranges"
   ],
   "pourquoi": "Quête de niveau 10."
  },
  {
   "step": 96,
   "lignes": [
-   "Rends « La couronne de la Terre » (4e partie) à Corithras Moonrage",
-   "Prends « La couronne de la Terre » (5e partie) auprès de Corithras Moonrage"
+   "Rendre « La couronne de la Terre » (4e partie) à Corithras Moonrage",
+   "Prendre « La couronne de la Terre » (5e partie) auprès de Corithras Moonrage"
   ],
   "carte": 1438,
   "en_chemin": [
-   "Raccourci : laisse-toi mourir et ressuscite à l'esprit gardien"
+   "Raccourci : se laisser mourir et ressusciter à l'esprit gardien"
   ],
   "notes": [],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 11, qui ouvre « La couronne de la Terre »."
@@ -381,47 +381,47 @@
  {
   "step": 98,
   "lignes": [
-   "Apprends Cuisine chez Zarrin",
-   "Finis d'abord : Tue : Zarrin (« Introduction au camping : la cuisine ») 0/1",
-   "Prends « Une recette kaldorei » auprès de Zarrin",
-   "Rends « Une recette kaldorei » à Zarrin"
+   "Apprendre Cuisine chez Zarrin",
+   "Terminer d'abord : Tuer : Zarrin (« Introduction au camping : la cuisine ») 0/1",
+   "Prendre « Une recette kaldorei » auprès de Zarrin",
+   "Rendre « Une recette kaldorei » à Zarrin"
   ],
   "carte": 1438,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Un nouveau sort de ta classe. Tu ne peux pas rendre « Introduction au camping : la cuisine » tant qu'elle n'est pas terminée. Quête de niveau 7. L'XP et la récompense de la quête."
+  "pourquoi": "Nouveau sort de classe. Rendu impossible tant que « Introduction au camping : la cuisine » n'est pas terminée. Quête de niveau 7. L'XP et la récompense de la quête."
  },
  {
   "step": 103,
   "lignes": [
-   "Va voir ton maître de classe (Kyra Windblade) et apprends tes nouveaux sorts"
+   "Aller voir le maître de classe (Kyra Windblade) et apprendre les nouveaux sorts"
   ],
   "carte": 1438,
   "en_chemin": [],
   "notes": [
-   "Passe cette étape si tu as déjà appris les sorts de niveau 8"
+   "Passer cette étape si les sorts de niveau 8 sont déjà appris"
   ],
-  "pourquoi": "Tes sorts du niveau."
+  "pourquoi": "Sorts du niveau."
  },
  {
   "step": 107,
   "lignes": [
-   "Apprends Premiers soins chez Byancie"
+   "Apprendre Premiers soins chez Byancie"
   ],
   "carte": 1438,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Un nouveau sort de ta classe."
+  "pourquoi": "Nouveau sort de classe."
  },
  {
   "step": 112,
   "lignes": [
-   "Récupère : Tête de Melenas (« Haine folle » (1re partie)) 0/1"
+   "Récupérer : Tête de Melenas (« Haine folle » (1re partie)) 0/1"
   ],
   "carte": 1438,
   "en_chemin": [],
   "notes": [
-   "Tue Seigneur Melenas. Ramasse sa tête",
+   "Tuer Seigneur Melenas. Ramasser sa tête",
    "Seigneur Melenas peut apparaître à plusieurs endroits différents dans Gangreroche"
   ],
   "pourquoi": "Objectif de « Haine folle » (1re partie)."
@@ -429,42 +429,42 @@
  {
   "step": 118,
   "lignes": [
-   "Prends « La route de Darnassus » auprès de Prêtresse de la lune Amara"
+   "Prendre « La route de Darnassus » auprès de Prêtresse de la lune Amara"
   ],
   "carte": 1438,
   "en_chemin": [],
   "notes": [
-   "Prêtresse de la lune Amara patrouille sur la route à l'ouest de Dolanaar. Elle peut aussi être occupée à combattre une embuscade de furlbogs, auquel cas tu devr"
+   "Prêtresse de la lune Amara patrouille sur la route à l'ouest de Dolanaar. Elle peut aussi être occupée à combattre une embuscade de furlbogs ; dans ce cas, atte"
   ],
   "pourquoi": "Quête de niveau 8."
  },
  {
   "step": 119,
   "lignes": [
-   "Tue : Embusqué Pin-tordu (« La route de Darnassus ») 0/1"
+   "Tuer : Embusqué Pin-tordu (« La route de Darnassus ») 0/1"
   ],
   "carte": 1438,
   "en_chemin": [],
   "notes": [
-   "Tue Embusqué Pin-tordu"
+   "Tuer Embusqué Pin-tordu"
   ],
   "pourquoi": "Objectif de « La route de Darnassus »."
  },
  {
   "step": 122,
   "lignes": [
-   "Finis d'abord : Partez à la recherche de la sentinelle Eralya Feuillombre sur la route menant à la clairière de l’Oracle. (« La messagère égarée ») 0/1",
-   "Prends « Toujours en vie » auprès de Sentinelle Eralya Feuillombre"
+   "Terminer d'abord : Partez à la recherche de la sentinelle Eralya Feuillombre sur la route menant à la clairière de l’Oracle. (« La messagère égarée ») 0/1",
+   "Prendre « Toujours en vie » auprès de Sentinelle Eralya Feuillombre"
   ],
   "carte": 1438,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « La messagère égarée » tant qu'elle n'est pas terminée. Quête de niveau 9, qui ouvre « La bonté du Grand arbre »."
+  "pourquoi": "Rendu impossible tant que « La messagère égarée » n'est pas terminée. Quête de niveau 9, qui ouvre « La bonté du Grand arbre »."
  },
  {
   "step": 123,
   "lignes": [
-   "Prends « La clairière enchantée » auprès de Sentinelle Arynia Cloudsbreak"
+   "Prendre « La clairière enchantée » auprès de Sentinelle Arynia Cloudsbreak"
   ],
   "carte": 1438,
   "en_chemin": [],
@@ -474,8 +474,8 @@
  {
   "step": 124,
   "lignes": [
-   "Utilise Fiole d'améthyste",
-   "Récupère : Fiole d'améthyste remplie (« La couronne de la Terre » (5e partie)) 0/1"
+   "Utiliser Fiole d'améthyste",
+   "Récupérer : Fiole d'améthyste remplie (« La couronne de la Terre » (5e partie)) 0/1"
   ],
   "carte": 1438,
   "en_chemin": [],
@@ -485,27 +485,27 @@
  {
   "step": 133,
   "lignes": [
-   "Prends « Les racines flamboyantes » sur l'objet « Plantes aux feuilles étranges »"
+   "Prendre « Les racines flamboyantes » sur l'objet « Plantes aux feuilles étranges »"
   ],
   "carte": 1438,
   "en_chemin": [
-   "Récupère : Ceinture plumesang (« La clairière enchantée »)",
-   "Tue : Harpie Plumesang",
-   "Tue : Voleuse Plumesang",
-   "Tue : Ensorceleuse Plumesang",
-   "Tue : Furie Plumesang",
-   "Tue : Sorcière du vent Plumesang",
-   "Tue : Matriarche Plumesang"
+   "Récupérer : Ceinture plumesang (« La clairière enchantée »)",
+   "Tuer : Harpie Plumesang",
+   "Tuer : Voleuse Plumesang",
+   "Tuer : Ensorceleuse Plumesang",
+   "Tuer : Furie Plumesang",
+   "Tuer : Sorcière du vent Plumesang",
+   "Tuer : Matriarche Plumesang"
   ],
   "notes": [
-   "Clique sur Plantes aux feuilles étranges"
+   "Cliquer sur Plantes aux feuilles étranges"
   ],
   "pourquoi": "Quête de niveau 10, qui ouvre « Les racines ont poussé »."
  },
  {
   "step": 141,
   "lignes": [
-   "Raccourci : laisse-toi mourir et ressuscite à l'esprit gardien"
+   "Raccourci : se laisser mourir et ressusciter à l'esprit gardien"
   ],
   "carte": null,
   "en_chemin": [],
@@ -515,18 +515,18 @@
  {
   "step": 156,
   "lignes": [
-   "Finis d'abord : Apporter une Graine de sylvain à Rellian Greenspyre à Darnassus. 0/1",
-   "Prends « Tumeurs » auprès de Rellian Greenspyre"
+   "Terminer d'abord : Apporter une Graine de sylvain à Rellian Greenspyre à Darnassus. 0/1",
+   "Prendre « Tumeurs » auprès de Rellian Greenspyre"
   ],
   "carte": 1457,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Rellian Greenspyre » tant qu'elle n'est pas terminée. Quête de niveau 9, qui ouvre « Retour vers Denalan »."
+  "pourquoi": "Rendu impossible tant que « Rellian Greenspyre » n'est pas terminée. Quête de niveau 9, qui ouvre « Retour vers Denalan »."
  },
  {
   "step": 162,
   "lignes": [
-   "Prends « Regard des Sentinelles » auprès de Sentinelle Dalia Sunblade"
+   "Prendre « Regard des Sentinelles » auprès de Sentinelle Dalia Sunblade"
   ],
   "carte": 1457,
   "en_chemin": [],
@@ -536,7 +536,7 @@
  {
   "step": 163,
   "lignes": [
-   "Prends « Les larmes de la Lune » auprès de Prêtresse A'moora"
+   "Prendre « Les larmes de la Lune » auprès de Prêtresse A'moora"
   ],
   "carte": 1457,
   "en_chemin": [],
@@ -546,7 +546,7 @@
  {
   "step": 170,
   "lignes": [
-   "Utilise ta pierre de foyer"
+   "Utiliser la pierre de foyer"
   ],
   "carte": null,
   "en_chemin": [],
@@ -556,31 +556,31 @@
  {
   "step": 171,
   "lignes": [
-   "Finis d'abord : Allez chercher l’aide de Byancie à Dolanaar pour la sentinelle Eralya Feuillombre. (« Toujours en vie ») 0/1",
-   "Prends « La bonté du Grand arbre » auprès de Byancie"
+   "Terminer d'abord : Allez chercher l’aide de Byancie à Dolanaar pour la sentinelle Eralya Feuillombre. (« Toujours en vie ») 0/1",
+   "Prendre « La bonté du Grand arbre » auprès de Byancie"
   ],
   "carte": 1438,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Toujours en vie » tant qu'elle n'est pas terminée. Quête de niveau 10, qui ouvre « Soulager le mal »."
+  "pourquoi": "Rendu impossible tant que « Toujours en vie » n'est pas terminée. Quête de niveau 10, qui ouvre « Soulager le mal »."
  },
  {
   "step": 172,
   "lignes": [
-   "Récupère 1 × Fiole vide 0/1"
+   "Récupérer 1 × Fiole vide 0/1"
   ],
   "carte": 1438,
   "en_chemin": [],
   "notes": [
-   "Achète un Fiole vide auprès de lui"
+   "Acheter un Fiole vide auprès de lui"
   ],
   "pourquoi": ""
  },
  {
   "step": 174,
   "lignes": [
-   "Rends « Haine folle » (1re partie) à Tallonkai Swiftroot",
-   "Rends « Ferocitas le Mangeur de rêves » à Tallonkai Swiftroot"
+   "Rendre « Haine folle » (1re partie) à Tallonkai Swiftroot",
+   "Rendre « Ferocitas le Mangeur de rêves » à Tallonkai Swiftroot"
   ],
   "carte": 1438,
   "en_chemin": [],
@@ -590,20 +590,20 @@
  {
   "step": 183,
   "lignes": [
-   "Rends « La route de Darnassus » à Prêtresse de la lune Amara"
+   "Rendre « La route de Darnassus » à Prêtresse de la lune Amara"
   ],
   "carte": 1438,
   "en_chemin": [],
   "notes": [
-   "Trouve Prêtresse de la lune Amara, elle patrouille sur la route à l'ouest de Dolanaar"
+   "Trouver Prêtresse de la lune Amara, elle patrouille sur la route à l'ouest de Dolanaar"
   ],
   "pourquoi": "L'XP et la récompense de la quête."
  },
  {
   "step": 187,
   "lignes": [
-   "Rends « La couronne de la Terre » (5e partie) à Corithras Moonrage",
-   "Prends « La couronne de la Terre » (6e partie) auprès de Corithras Moonrage"
+   "Rendre « La couronne de la Terre » (5e partie) à Corithras Moonrage",
+   "Prendre « La couronne de la Terre » (6e partie) auprès de Corithras Moonrage"
   ],
   "carte": 1438,
   "en_chemin": [],
@@ -613,33 +613,33 @@
  {
   "step": 189,
   "lignes": [
-   "Finis d'abord : Apporter les Racines flamboyantes à Denalan au lac Al'Ameth. 0/1",
-   "Finis d'abord : Apporter le Fruit luminescent à Denalan au lac Al'Ameth. 0/1"
+   "Terminer d'abord : Apporter les Racines flamboyantes à Denalan au lac Al'Ameth. 0/1",
+   "Terminer d'abord : Apporter le Fruit luminescent à Denalan au lac Al'Ameth. 0/1"
   ],
   "carte": 1438,
   "en_chemin": [
-   "Récupère : Fronde de flagellant humide (« La bonté du Grand arbre »)",
-   "Tue : Jeune pousse de flagellant"
+   "Récupérer : Fronde de flagellant humide (« La bonté du Grand arbre »)",
+   "Tuer : Jeune pousse de flagellant"
   ],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Les racines flamboyantes » tant qu'elle n'est pas terminée. Tu ne peux pas rendre « Le fruit luminescent » tant qu'elle n'est pas terminée."
+  "pourquoi": "Rendu impossible tant que « Les racines flamboyantes » n'est pas terminée. Rendu impossible tant que « Le fruit luminescent » n'est pas terminée."
  },
  {
   "step": 191,
   "lignes": [
-   "Rends « Une belle plante » sur l'objet « Pot de Denalan »"
+   "Rendre « Une belle plante » sur l'objet « Pot de Denalan »"
   ],
   "carte": 1438,
   "en_chemin": [],
   "notes": [
-   "Clique sur Denalan Planter"
+   "Cliquer sur Denalan Planter"
   ],
   "pourquoi": "L'XP et la récompense de la quête."
  },
  {
   "step": 190,
   "lignes": [
-   "Rends « Le cœur moussu » à Denalan"
+   "Rendre « Le cœur moussu » à Denalan"
   ],
   "carte": 1438,
   "en_chemin": [],
@@ -649,21 +649,21 @@
  {
   "step": 192,
   "lignes": [
-   "Prends « Les racines ont poussé » sur l'objet « Racine éclose »",
-   "Rends « Les racines ont poussé » sur l'objet « Racine éclose »"
+   "Prendre « Les racines ont poussé » sur l'objet « Racine éclose »",
+   "Rendre « Les racines ont poussé » sur l'objet « Racine éclose »"
   ],
   "carte": 1438,
   "en_chemin": [],
   "notes": [
-   "Attends que Denalan termine le roleplay. Tue le Bogling pour Racines d'agression et pille le Racine éclose",
-   "Le Racine éclose que tu obtiens en récompense est un objet de soin instantané qui ne partage pas de temps de recharge avec les potions de vie !"
+   "Attendre que Denalan termine le roleplay. Tuer le Bogling pour Racines d'agression et piller le Racine éclose",
+   "Le Racine éclose obtenu en récompense est un objet de soin instantané qui ne partage pas de temps de recharge avec les potions de vie !"
   ],
   "pourquoi": "Quête de niveau 10. L'XP et la récompense de la quête."
  },
  {
   "step": 196,
   "lignes": [
-   "Monte jusqu'à 850 XP du niveau 10 9/10"
+   "Monter jusqu'à 850 XP du niveau 10 9/10"
   ],
   "carte": null,
   "en_chemin": [],
@@ -673,20 +673,20 @@
  {
   "step": 198,
   "lignes": [
-   "Récupère 1 × Eau de source 0/1"
+   "Récupérer 1 × Eau de source 0/1"
   ],
   "carte": 1438,
   "en_chemin": [],
   "notes": [
-   "Achète Eau de source auprès de lui"
+   "Acheter Eau de source auprès de lui"
   ],
   "pourquoi": ""
  },
  {
   "step": 199,
   "lignes": [
-   "Rends « La bonté du Grand arbre » à Byancie",
-   "Prends « Soulager le mal » auprès de Byancie"
+   "Rendre « La bonté du Grand arbre » à Byancie",
+   "Prendre « Soulager le mal » auprès de Byancie"
   ],
   "carte": 1438,
   "en_chemin": [],
@@ -696,78 +696,78 @@
  {
   "step": 201,
   "lignes": [
-   "Prends « Elanaria » auprès de Kyra Windblade",
-   "Va voir ton maître de classe (Kyra Windblade) et apprends tes nouveaux sorts"
+   "Prendre « Elanaria » auprès de Kyra Windblade",
+   "Aller voir le maître de classe (Kyra Windblade) et apprendre les nouveaux sorts"
   ],
   "carte": 1438,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Quête de niveau 10. Tes sorts du niveau."
+  "pourquoi": "Quête de niveau 10. Sorts du niveau."
  },
  {
   "step": 201,
   "lignes": [
-   "Va voir ton maître de classe (Kyra Windblade) et apprends tes nouveaux sorts"
+   "Aller voir le maître de classe (Kyra Windblade) et apprendre les nouveaux sorts"
   ],
   "carte": 1438,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tes sorts du niveau."
+  "pourquoi": "Sorts du niveau."
  },
  {
   "step": 227,
   "lignes": [
-   "Récupère : Tumeur moussue (« Tumeurs ») 0/1"
+   "Récupérer : Tumeur moussue (« Tumeurs ») 0/1"
   ],
   "carte": 1438,
   "en_chemin": [],
   "notes": [
-   "Tue Piétineur sylvain, Boueux sylvain et Ancien sylvain. Ramasse-leur leurs tumeurs"
+   "Tuer Piétineur sylvain, Boueux sylvain et Ancien sylvain. Ramasser leurs tumeurs"
   ],
   "pourquoi": "Objectif de « Tumeurs »."
  },
  {
   "step": 228,
   "lignes": [
-   "Récupère : Filières d'argent (« Les larmes de la Lune ») 0/1"
+   "Récupérer : Filières d'argent (« Les larmes de la Lune ») 0/1"
   ],
   "carte": 1438,
   "en_chemin": [],
   "notes": [
-   "Tue Dame Sathrah. Ramasse-lui ses filières"
+   "Tuer Dame Sathrah. Ramasser ses filières"
   ],
   "pourquoi": "Objectif de « Les larmes de la Lune »."
  },
  {
   "step": 232,
   "lignes": [
-   "Prends « Brume » auprès de Brume"
+   "Prendre « Brume » auprès de Brume"
   ],
   "carte": 1438,
   "en_chemin": [],
   "notes": [
    "Cela lancera une quête d'escorte",
-   "Saute cette quête si le PNJ n'est pas là"
+   "Passer cette quête si le PNJ est absent"
   ],
   "pourquoi": "Quête de niveau 12."
  },
  {
   "step": 233,
   "lignes": [
-   "Finis d'abord : Escorter Brume vers la Sentinelle Arynia Cloudsbreak au puits de lune, près de l'arbre-oracle. 0/1"
+   "Terminer d'abord : Escorter Brume vers la Sentinelle Arynia Cloudsbreak au puits de lune, près de l'arbre-oracle. 0/1"
   ],
   "carte": 1438,
   "en_chemin": [],
   "notes": [
-   "Attention, c'est une quête chronométrée : tu dois la rendre dans les 10 minutes après l'avoir prise"
+   "Attention, quête chronométrée : la rendre dans les 10 minutes après l'avoir prise"
   ],
-  "pourquoi": "Tu ne peux pas rendre « Brume » tant qu'elle n'est pas terminée."
+  "pourquoi": "Rendu impossible tant que « Brume » n'est pas terminée."
  },
  {
   "step": 234,
   "lignes": [
-   "Rends « La clairière enchantée » à Sentinelle Arynia Cloudsbreak",
-   "Prends « Les ténèbres dans la clairière » auprès de Sentinelle Arynia Cloudsbreak"
+   "Rendre « La clairière enchantée » à Sentinelle Arynia Cloudsbreak",
+   "Prendre « Les ténèbres dans la clairière » auprès de Sentinelle Arynia Cloudsbreak"
   ],
   "carte": 1438,
   "en_chemin": [],
@@ -777,30 +777,30 @@
  {
   "step": 235,
   "lignes": [
-   "Finis d'abord : Apportez le baume luxuriant à la sentinelle Eralya Feuillombre sur la route vers l’arbre-oracle. (« Soulager le mal ») 0/1"
+   "Terminer d'abord : Apportez le baume luxuriant à la sentinelle Eralya Feuillombre sur la route vers l’arbre-oracle. (« Soulager le mal ») 0/1"
   ],
   "carte": 1438,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Soulager le mal » tant qu'elle n'est pas terminée."
+  "pourquoi": "Rendu impossible tant que « Soulager le mal » n'est pas terminée."
  },
  {
   "step": 236,
   "lignes": [
-   "Récupère : Amulette de Hurlehaine (« Les ténèbres dans la clairière ») 0/1"
+   "Récupérer : Amulette de Hurlehaine (« Les ténèbres dans la clairière ») 0/1"
   ],
   "carte": 1438,
   "en_chemin": [],
   "notes": [
-   "Tue Hurlehaine. Ramasse-lui son [Amulette]"
+   "Tuer Hurlehaine. Lui ramasser son [Amulette]"
   ],
   "pourquoi": "Objectif de « Les ténèbres dans la clairière »."
  },
  {
   "step": 239,
   "lignes": [
-   "Rends « Les ténèbres dans la clairière » à Sentinelle Arynia Cloudsbreak",
-   "Prends « L’arbre de l’Oracle » auprès de Sentinelle Arynia Cloudsbreak"
+   "Rendre « Les ténèbres dans la clairière » à Sentinelle Arynia Cloudsbreak",
+   "Prendre « L’arbre de l’Oracle » auprès de Sentinelle Arynia Cloudsbreak"
   ],
   "carte": 1438,
   "en_chemin": [],
@@ -810,29 +810,29 @@
  {
   "step": 240,
   "lignes": [
-   "Finis d'abord : Trouvez l’écorce de l’arbre de l’Oracle dans les environs afin de recevoir son message. 0/1",
-   "Prends « Teldrassil » sur l'objet « Écorce d’arbre oracle »"
+   "Terminer d'abord : Trouvez l’écorce de l’arbre de l’Oracle dans les environs afin de recevoir son message. 0/1",
+   "Prendre « Teldrassil » sur l'objet « Écorce d’arbre oracle »"
   ],
   "carte": 1438,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « L’arbre de l’Oracle » tant qu'elle n'est pas terminée. Quête de niveau 11, qui ouvre « Bosquet des Anciens »."
+  "pourquoi": "Rendu impossible tant que « L’arbre de l’Oracle » n'est pas terminée. Quête de niveau 11, qui ouvre « Bosquet des Anciens »."
  },
  {
   "step": 248,
   "lignes": [
-   "Finis d'abord : Parler à Elanaria. 0/1",
-   "Prends « Vorlus Vilehoof » auprès de Elanaria"
+   "Terminer d'abord : Parler à Elanaria. 0/1",
+   "Prendre « Vorlus Vilehoof » auprès de Elanaria"
   ],
   "carte": 1457,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Elanaria » tant qu'elle n'est pas terminée. Quête de niveau 10, qui ouvre « L'Ombre d'Elura »."
+  "pourquoi": "Rendu impossible tant que « Elanaria » n'est pas terminée. Quête de niveau 10, qui ouvre « L'Ombre d'Elura »."
  },
  {
   "step": 249,
   "lignes": [
-   "Prends « Nessa Shadowsong » auprès de Mydrannul"
+   "Prendre « Nessa Shadowsong » auprès de Mydrannul"
   ],
   "carte": 1457,
   "en_chemin": [],
@@ -842,8 +842,8 @@
  {
   "step": 250,
   "lignes": [
-   "Tue : Hibou sentinelle (« Regard des Sentinelles »)",
-   "Utilise Pendentif lunaire"
+   "Tuer : Hibou sentinelle (« Regard des Sentinelles »)",
+   "Utiliser Pendentif lunaire"
   ],
   "carte": 1457,
   "en_chemin": [],
@@ -853,23 +853,23 @@
  {
   "step": 252,
   "lignes": [
-   "Récupère : Corne de Vorlus (« Vorlus Vilehoof ») 0/1"
+   "Récupérer : Corne de Vorlus (« Vorlus Vilehoof ») 0/1"
   ],
   "carte": 1438,
   "en_chemin": [],
   "notes": [
-   "Tue Vorlus Vilehoof. Ramasse sa corne"
+   "Tuer Vorlus Vilehoof. Ramasser sa corne"
   ],
   "pourquoi": "Objectif de « Vorlus Vilehoof »."
  },
  {
   "step": 255,
   "lignes": [
-   "Rends « Vorlus Vilehoof » à Elanaria"
+   "Rendre « Vorlus Vilehoof » à Elanaria"
   ],
   "carte": 1457,
   "en_chemin": [
-   "Raccourci : laisse-toi mourir et ressuscite à l'esprit gardien"
+   "Raccourci : se laisser mourir et ressusciter à l'esprit gardien"
   ],
   "notes": [],
   "pourquoi": "L'XP et la récompense de la quête."
@@ -877,8 +877,8 @@
  {
   "step": 256,
   "lignes": [
-   "Tue : Hibou sentinelle (« Regard des Sentinelles »)",
-   "Utilise Pendentif lunaire"
+   "Tuer : Hibou sentinelle (« Regard des Sentinelles »)",
+   "Utiliser Pendentif lunaire"
   ],
   "carte": 1457,
   "en_chemin": [],
@@ -888,29 +888,29 @@
  {
   "step": 258,
   "lignes": [
-   "Finis d'abord : Apportez l’écorce gravée à l’archidruide Fandral Forteramure à Darnassus. (« Teldrassil ») 0/1",
-   "Prends « Bosquet des Anciens » auprès de Archidruide Fandral Staghelm"
+   "Terminer d'abord : Apportez l’écorce gravée à l’archidruide Fandral Forteramure à Darnassus. (« Teldrassil ») 0/1",
+   "Prendre « Bosquet des Anciens » auprès de Archidruide Fandral Staghelm"
   ],
   "carte": 1457,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Teldrassil » tant qu'elle n'est pas terminée. Quête de niveau 17."
+  "pourquoi": "Rendu impossible tant que « Teldrassil » n'est pas terminée. Quête de niveau 17."
  },
  {
   "step": 259,
   "lignes": [
-   "Finis d'abord : Apporter le Récipient plein à l'archidruide Fandral Staghelm à Darnassus. (« La couronne de la Terre » (6e partie)) 0/1"
+   "Terminer d'abord : Apporter le Récipient plein à l'archidruide Fandral Staghelm à Darnassus. (« La couronne de la Terre » (6e partie)) 0/1"
   ],
   "carte": 1457,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « La couronne de la Terre » (6e partie) tant qu'elle n'est pas terminée."
+  "pourquoi": "Rendu impossible tant que « La couronne de la Terre » (6e partie) n'est pas terminée."
  },
  {
   "step": 262,
   "lignes": [
-   "Tue : Credit (« Regard des Sentinelles ») 0/1",
-   "Utilise Pendentif lunaire"
+   "Tuer : Credit (« Regard des Sentinelles ») 0/1",
+   "Utiliser Pendentif lunaire"
   ],
   "carte": 1457,
   "en_chemin": [],
@@ -920,7 +920,7 @@
  {
   "step": 264,
   "lignes": [
-   "Rends « Tumeurs » à Rellian Greenspyre"
+   "Rendre « Tumeurs » à Rellian Greenspyre"
   ],
   "carte": 1457,
   "en_chemin": [],
@@ -930,7 +930,7 @@
  {
   "step": 266,
   "lignes": [
-   "Rends « Regard des Sentinelles » à Sentinelle Dalia Sunblade"
+   "Rendre « Regard des Sentinelles » à Sentinelle Dalia Sunblade"
   ],
   "carte": 1457,
   "en_chemin": [],
@@ -940,8 +940,8 @@
  {
   "step": 267,
   "lignes": [
-   "Rends « Les larmes de la Lune » à Prêtresse A'moora",
-   "Prends « Sacrifice de Sathrah » auprès de Prêtresse A'moora"
+   "Rendre « Les larmes de la Lune » à Prêtresse A'moora",
+   "Prendre « Sacrifice de Sathrah » auprès de Prêtresse A'moora"
   ],
   "carte": 1457,
   "en_chemin": [],
@@ -951,7 +951,7 @@
  {
   "step": 268,
   "lignes": [
-   "Utilise Sacrifice de Sathrah",
+   "Utiliser Sacrifice de Sathrah",
    "Sur ordre de la prêtresse A'moora, placer les Filières d'argent de dame Sathrah dans la fontaine du Temple, puis retourner la voir. (« Sacrifice de Sathrah ») 0/1"
   ],
   "carte": 1457,
@@ -962,7 +962,7 @@
  {
   "step": 269,
   "lignes": [
-   "Rends « Sacrifice de Sathrah » à Prêtresse A'moora"
+   "Rendre « Sacrifice de Sathrah » à Prêtresse A'moora"
   ],
   "carte": 1457,
   "en_chemin": [],
@@ -972,13 +972,13 @@
  {
   "step": 270,
   "lignes": [
-   "Récupère 5 × Viande de trotteur 0/5",
-   "Récupère 6 × Mérou de Sombrivage 0/6"
+   "Récupérer 5 × Viande de trotteur 0/5",
+   "Récupérer 6 × Mérou de Sombrivage 0/6"
   ],
   "carte": 1457,
   "en_chemin": [],
   "notes": [
-   "Achète les objets suivants pour rendre les quêtes instantanément plus tard à Darkshore :",
+   "Acheter les objets suivants pour rendre les quêtes instantanément plus tard à Darkshore :",
    "Mérou de Sombrivage",
    "Viande de trotteur"
   ],
@@ -987,42 +987,42 @@
  {
   "step": 272,
   "lignes": [
-   "Apprends Bâtons chez Ilyenia Moonfire"
+   "Apprendre Bâtons chez Ilyenia Moonfire"
   ],
   "carte": 1457,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Un nouveau sort de ta classe."
+  "pourquoi": "Nouveau sort de classe."
  },
  {
   "step": 285,
   "lignes": [
-   "Finis d'abord : Parler à Nessa Shadowsong. 0/1",
-   "Prends « Le don de Teldrassil » auprès de Nessa Shadowsong"
+   "Terminer d'abord : Parler à Nessa Shadowsong. 0/1",
+   "Prendre « Le don de Teldrassil » auprès de Nessa Shadowsong"
   ],
   "carte": 1438,
   "en_chemin": [
-   "Va en Teldrassil"
+   "Aller en Teldrassil"
   ],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Nessa Shadowsong » tant qu'elle n'est pas terminée. Quête de niveau 10, qui ouvre « Vol vers Auberdine »."
+  "pourquoi": "Rendu impossible tant que « Nessa Shadowsong » n'est pas terminée. Quête de niveau 10, qui ouvre « Vol vers Auberdine »."
  },
  {
   "step": 287,
   "lignes": [
-   "Finis d'abord : Apporter la Collection de Nessa à Vesprystus. (« Le don de Teldrassil ») 0/1"
+   "Terminer d'abord : Apporter la Collection de Nessa à Vesprystus. (« Le don de Teldrassil ») 0/1"
   ],
   "carte": 1438,
   "en_chemin": [
-   "Rends « Retourner à Nessa » à Nessa Shadowsong"
+   "Rendre « Retourner à Nessa » à Nessa Shadowsong"
   ],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Le don de Teldrassil » tant qu'elle n'est pas terminée."
+  "pourquoi": "Rendu impossible tant que « Le don de Teldrassil » n'est pas terminée."
  },
  {
   "step": 288,
   "lignes": [
-   "Prends le vol pour Darkshore auprès de Vesprystus"
+   "Prendre le vol pour Darkshore auprès de Vesprystus"
   ],
   "carte": 1438,
   "en_chemin": [],

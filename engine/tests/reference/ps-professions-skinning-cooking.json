@@ -2,52 +2,52 @@
  {
   "step": 0,
   "lignes": [
-   "Apprends le métier Cuisine (Zamja)"
+   "Apprendre le métier Cuisine (Zamja)"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Apprends Cuisine",
+   "Apprendre Cuisine",
    "Aucun niveau de personnage requis."
   ],
-  "pourquoi": "Le maître de Cuisine te l'apprend (quelques pièces)."
+  "pourquoi": "Appris auprès du maître de Cuisine (quelques pièces)."
  },
  {
   "step": 1,
   "lignes": [
-   "Apprends le métier Dépeçage (Thuwd)"
+   "Apprendre le métier Dépeçage (Thuwd)"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Apprends Dépeçage",
+   "Apprendre Dépeçage",
    "Aucun niveau de personnage requis."
   ],
-  "pourquoi": "Le maître de Dépeçage te l'apprend (quelques pièces)."
+  "pourquoi": "Appris auprès du maître de Dépeçage (quelques pièces)."
  },
  {
   "step": 2,
   "lignes": [
-   "Achète 1 × Couteau à dépecer (… chez le marchand, ≈ … à l'HV) (Tamar) 0/1"
+   "Acheter 1 × Couteau à dépecer (… chez le marchand, ≈ … à l'HV) (Tamar) 0/1"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Achète un Couteau à dépecer",
-   "Un outil : il reste dans tes sacs, et le dépeçage en a besoin."
+   "Acheter un Couteau à dépecer",
+   "Outil requis : il reste dans les sacs, et le dépeçage en a besoin."
   ],
   "pourquoi": ""
  },
  {
   "step": 4,
   "lignes": [
-   "Récupère 55 × Morceau de viande de sanglier (dépeçage) 0/55"
+   "Récupérer 55 × Morceau de viande de sanglier (dépeçage) 0/55"
   ],
   "carte": 1411,
   "en_chemin": [],
   "notes": [
    "Boucle de récolte — zone : Rocher du crâne, 40 nœuds, boucle ≈ 15 min",
-   "Dépèce des bêtes pour 55 Morceau de viande de sanglier",
+   "Dépecer des bêtes pour 55 Morceau de viande de sanglier",
    "Pour 55 Viande de sanglier rôtie. Dépeçage 1 à 50 en chemin."
   ],
   "pourquoi": ""
@@ -55,39 +55,39 @@
  {
   "step": 5,
   "lignes": [
-   "Rends-toi à : Feu de cuisine (au plus près de toi)",
-   "Utilise Kit de feu de camp basique"
+   "Aller à : Feu de cuisine (le plus proche)",
+   "Utiliser Kit de feu de camp basique"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
    "Go to a cooking fire",
-   "Un Kit de feu de camp basique placé depuis tes sacs compte aussi."
+   "Un Kit de feu de camp basique placé depuis les sacs compte aussi."
   ],
   "pourquoi": ""
  },
  {
   "step": 6,
   "lignes": [
-   "Fabrique « Viande de sanglier rôtie » jusqu'à 50 en Cuisine — composants : 55 Morceau de viande de sanglier 1/50"
+   "Fabriquer « Viande de sanglier rôtie » jusqu'à 50 en Cuisine — composants : 55 Morceau de viande de sanglier 1/50"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Cuisine 55 Viande de sanglier rôtie jusqu'à 50",
-   "Les sangliers près de ta ville de départ laissent tomber la viande."
+   "Cuisiner 55 Viande de sanglier rôtie jusqu'à 50",
+   "Les sangliers près de la ville de départ laissent tomber la viande."
   ],
   "pourquoi": ""
  },
  {
   "step": 18,
   "lignes": [
-   "Achète 55 × Pomme rouge brillante (… chez le marchand, ≈ … à l'HV) (Felika) 0/55"
+   "Acheter 55 × Pomme rouge brillante (… chez le marchand, ≈ … à l'HV) (Felika) 0/55"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Achète 55 Pomme rouge brillante",
+   "Acheter 55 Pomme rouge brillante",
    "Pour 55 Brouet de trotteur."
   ],
   "pourquoi": ""
@@ -95,12 +95,12 @@
  {
   "step": 19,
   "lignes": [
-   "Achète 55 × Epices fortes (… chez le marchand, ≈ … à l'HV) (Felika) 0/55"
+   "Acheter 55 × Epices fortes (… chez le marchand, ≈ … à l'HV) (Felika) 0/55"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Achète 55 Epices fortes",
+   "Acheter 55 Epices fortes",
    "Pour 55 Queue de lézard croquante."
   ],
   "pourquoi": ""
@@ -108,37 +108,37 @@
  {
   "step": 21,
   "lignes": [
-   "Apprends le rang suivant de Cuisine (Zamja)"
+   "Apprendre le rang suivant de Cuisine (Zamja)"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Apprends Compagnon Cuisine"
+   "Apprendre Compagnon Cuisine"
   ],
-  "pourquoi": "Ton plafond en Cuisine passe à 150 : sans ça, tu ne montes plus."
+  "pourquoi": "Plafond de Cuisine porté à 150 : sans ce rang, la compétence ne progresse plus."
  },
  {
   "step": 23,
   "lignes": [
-   "Apprends la recette Steak de coyote (Zamja)"
+   "Apprendre la recette Steak de coyote (Zamja)"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Apprends Steak de coyote"
+   "Apprendre Steak de coyote"
   ],
   "pourquoi": ""
  },
  {
   "step": 43,
   "lignes": [
-   "Monte Dépeçage à 50 1/50"
+   "Monter Dépeçage à 50 1/50"
   ],
   "carte": 1411,
   "en_chemin": [],
   "notes": [
    "Boucle de récolte — zone : Rocher du crâne, 40 nœuds, boucle ≈ 15 min, ≈ 32.2 points/boucle",
-   "Dépèce des bêtes de niveau 1-10 jusqu'à Dépeçage 50",
+   "Dépecer des bêtes de niveau 1-10 jusqu'à Dépeçage 50",
    "Les prochaines fabrications nécessitent Dépeçage 50."
   ],
   "pourquoi": ""
@@ -146,13 +146,13 @@
  {
   "step": 44,
   "lignes": [
-   "Récupère 55 × Viande de trotteur (dépeçage) 0/55"
+   "Récupérer 55 × Viande de trotteur (dépeçage) 0/55"
   ],
   "carte": 1413,
   "en_chemin": [],
   "notes": [
    "Boucle de récolte — zone : Ferme de Grol'dom, 109 nœuds, boucle ≈ 34 min",
-   "Dépèce des bêtes pour 55 Viande de trotteur",
+   "Dépecer des bêtes pour 55 Viande de trotteur",
    "Pour 55 Brouet de trotteur. Dépeçage 50 à 75 en chemin."
   ],
   "pourquoi": ""
@@ -160,24 +160,24 @@
  {
   "step": 45,
   "lignes": [
-   "Achète à Tari'qa 1 × Recette : Brouet de trotteur (… chez le marchand, ≈ … à l'HV) 0/1"
+   "Acheter à Tari'qa 1 × Recette : Brouet de trotteur (… chez le marchand, ≈ … à l'HV) 0/1"
   ],
   "carte": 1413,
   "en_chemin": [],
   "notes": [
-   "Achète Recette : Brouet de trotteur · Tari'qa"
+   "Acheter Recette : Brouet de trotteur · Tari'qa"
   ],
   "pourquoi": ""
  },
  {
   "step": 46,
   "lignes": [
-   "Utilise Recette : Brouet de trotteur"
+   "Utiliser Recette : Brouet de trotteur"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Utilise Recette : Brouet de trotteur",
+   "Utiliser Recette : Brouet de trotteur",
    "Il apprend Brouet de trotteur."
   ],
   "pourquoi": ""
@@ -185,38 +185,38 @@
  {
   "step": 47,
   "lignes": [
-   "Apprends le rang suivant de Dépeçage (Dranh)"
+   "Apprendre le rang suivant de Dépeçage (Dranh)"
   ],
   "carte": 1413,
   "en_chemin": [],
   "notes": [
-   "Apprends Dépeçage Compagnon"
+   "Apprendre Dépeçage Compagnon"
   ],
-  "pourquoi": "Ton plafond en Dépeçage passe à 150 : sans ça, tu ne montes plus."
+  "pourquoi": "Plafond de Dépeçage porté à 150 : sans ce rang, la compétence ne progresse plus."
  },
  {
   "step": 48,
   "lignes": [
-   "Rends-toi à : Feu de cuisine (au plus près de toi)",
-   "Utilise Kit de feu de camp basique"
+   "Aller à : Feu de cuisine (le plus proche)",
+   "Utiliser Kit de feu de camp basique"
   ],
   "carte": 1412,
   "en_chemin": [],
   "notes": [
    "Go to a cooking fire",
-   "Un Kit de feu de camp basique placé depuis tes sacs compte aussi."
+   "Un Kit de feu de camp basique placé depuis les sacs compte aussi."
   ],
   "pourquoi": ""
  },
  {
   "step": 49,
   "lignes": [
-   "Fabrique « Brouet de trotteur » jusqu'à 100 en Cuisine — composants : 55 Viande de trotteur, 55 Pomme rouge brillante 50/100"
+   "Fabriquer « Brouet de trotteur » jusqu'à 100 en Cuisine — composants : 55 Viande de trotteur, 55 Pomme rouge brillante 50/100"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Cuisine 55 Brouet de trotteur jusqu'à 100",
+   "Cuisiner 55 Brouet de trotteur jusqu'à 100",
    "Les marcheurs des plaines de Les Tarides laissent tomber la viande."
   ],
   "pourquoi": ""
@@ -224,13 +224,13 @@
  {
   "step": 51,
   "lignes": [
-   "Monte Dépeçage à 75 50/75"
+   "Monter Dépeçage à 75 50/75"
   ],
   "carte": 1412,
   "en_chemin": [],
   "notes": [
    "Boucle de récolte — zone : Rocher des crins-pâles, 62 nœuds, boucle ≈ 24 min, ≈ 10.4 points/boucle",
-   "Dépèce des bêtes de niveau 1-15 jusqu'à Dépeçage 75",
+   "Dépecer des bêtes de niveau 1-15 jusqu'à Dépeçage 75",
    "Les prochaines zones nécessitent Dépeçage 75."
   ],
   "pourquoi": ""
@@ -238,13 +238,13 @@
  {
   "step": 52,
   "lignes": [
-   "Récupère 55 × Queue de lézard-tonnerre (dépeçage) 0/55"
+   "Récupérer 55 × Queue de lézard-tonnerre (dépeçage) 0/55"
   ],
   "carte": 1442,
   "en_chemin": [],
   "notes": [
    "Boucle de récolte — zone : Poste Totem sinistre, 13 nœuds, boucle ≈ 8 min",
-   "Dépèce des bêtes pour 55 Queue de lézard-tonnerre",
+   "Dépecer des bêtes pour 55 Queue de lézard-tonnerre",
    "Pour 55 Queue de lézard croquante."
   ],
   "pourquoi": ""
@@ -252,24 +252,24 @@
  {
   "step": 53,
   "lignes": [
-   "Achète à Tari'qa 1 × Recette : Queue de lézard croquante (… chez le marchand, ≈ … à l'HV) 0/1"
+   "Acheter à Tari'qa 1 × Recette : Queue de lézard croquante (… chez le marchand, ≈ … à l'HV) 0/1"
   ],
   "carte": 1413,
   "en_chemin": [],
   "notes": [
-   "Achète Recette : Queue de lézard croquante · Tari'qa"
+   "Acheter Recette : Queue de lézard croquante · Tari'qa"
   ],
   "pourquoi": ""
  },
  {
   "step": 54,
   "lignes": [
-   "Utilise Recette : Queue de lézard croquante"
+   "Utiliser Recette : Queue de lézard croquante"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Utilise Recette : Queue de lézard croquante",
+   "Utiliser Recette : Queue de lézard croquante",
    "Il apprend Queue de lézard croquante."
   ],
   "pourquoi": ""
@@ -277,26 +277,26 @@
  {
   "step": 55,
   "lignes": [
-   "Rends-toi à : Feu de cuisine (au plus près de toi)",
-   "Utilise Kit de feu de camp basique"
+   "Aller à : Feu de cuisine (le plus proche)",
+   "Utiliser Kit de feu de camp basique"
   ],
   "carte": 1411,
   "en_chemin": [],
   "notes": [
    "Go to a cooking fire",
-   "Un Kit de feu de camp basique placé depuis tes sacs compte aussi."
+   "Un Kit de feu de camp basique placé depuis les sacs compte aussi."
   ],
   "pourquoi": ""
  },
  {
   "step": 56,
   "lignes": [
-   "Fabrique « Queue de lézard croquante » jusqu'à 150 en Cuisine — composants : 55 Queue de lézard-tonnerre, 55 Epices fortes 100/150"
+   "Fabriquer « Queue de lézard croquante » jusqu'à 150 en Cuisine — composants : 55 Queue de lézard-tonnerre, 55 Epices fortes 100/150"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Cuisine 55 Queue de lézard croquante jusqu'à 150",
+   "Cuisiner 55 Queue de lézard croquante jusqu'à 150",
    "Les lézards-tonnerre de Les Tarides lâchent les queues."
   ],
   "pourquoi": ""
@@ -304,12 +304,12 @@
  {
   "step": 58,
   "lignes": [
-   "Achète 83 × Epices fortes (… chez le marchand, ≈ … à l'HV) (Shimra) 55/83"
+   "Acheter 83 × Epices fortes (… chez le marchand, ≈ … à l'HV) (Shimra) 55/83"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Achète 83 Epices fortes",
+   "Acheter 83 Epices fortes",
    "Pour 28 Côtelettes de lion épicées et 55 Rôti de raptor."
   ],
   "pourquoi": ""
@@ -317,37 +317,37 @@
  {
   "step": 63,
   "lignes": [
-   "Achète à Wulan 1 × Livre de cuisine pour expert (… chez le marchand, ≈ … à l'HV) 0/1"
+   "Acheter à Wulan 1 × Livre de cuisine pour expert (… chez le marchand, ≈ … à l'HV) 0/1"
   ],
   "carte": 1443,
   "en_chemin": [],
   "notes": [
-   "Achète Livre de cuisine pour expert · Wulan"
+   "Acheter Livre de cuisine pour expert · Wulan"
   ],
   "pourquoi": ""
  },
  {
   "step": 64,
   "lignes": [
-   "Apprends le rang suivant de Cuisine (Wulan)"
+   "Apprendre le rang suivant de Cuisine (Wulan)"
   ],
   "carte": 1443,
   "en_chemin": [],
   "notes": [
-   "Lis Livre de cuisine pour expert",
-   "Il enseigne Expert Cuisine depuis tes sacs."
+   "Lire Livre de cuisine pour expert",
+   "Il enseigne Expert Cuisine depuis les sacs."
   ],
-  "pourquoi": "Ton plafond en Cuisine passe à 225 : sans ça, tu ne montes plus."
+  "pourquoi": "Plafond de Cuisine porté à 225 : sans ce rang, la compétence ne progresse plus."
  },
  {
   "step": 71,
   "lignes": [
-   "Achète à l'hôtel des ventes 28 × Viande de lion (≈ … ) (Commissaire-priseur Stampi) 0/28"
+   "Acheter à l'hôtel des ventes 28 × Viande de lion (≈ … ) (Commissaire-priseur Stampi) 0/28"
   ],
   "carte": 1456,
   "en_chemin": [],
   "notes": [
-   "Ramasse 28 Viande de lion",
+   "Ramasser 28 Viande de lion",
    "Pour 28 Côtelettes de lion épicées."
   ],
   "pourquoi": ""
@@ -355,24 +355,24 @@
  {
   "step": 72,
   "lignes": [
-   "Achète à Zargh 1 × Recette : Côtelettes de lion épicées (… chez le marchand) 0/1"
+   "Acheter à Zargh 1 × Recette : Côtelettes de lion épicées (… chez le marchand) 0/1"
   ],
   "carte": 1413,
   "en_chemin": [],
   "notes": [
-   "Achète Recette : Côtelettes de lion épicées · Zargh"
+   "Acheter Recette : Côtelettes de lion épicées · Zargh"
   ],
   "pourquoi": ""
  },
  {
   "step": 73,
   "lignes": [
-   "Utilise Recette : Côtelettes de lion épicées"
+   "Utiliser Recette : Côtelettes de lion épicées"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Utilise Recette : Côtelettes de lion épicées",
+   "Utiliser Recette : Côtelettes de lion épicées",
    "Il enseigne Côtelettes de lion épicées."
   ],
   "pourquoi": ""
@@ -380,26 +380,26 @@
  {
   "step": 74,
   "lignes": [
-   "Rends-toi à : Feu de cuisine (au plus près de toi)",
-   "Utilise Kit de feu de camp basique"
+   "Aller à : Feu de cuisine (le plus proche)",
+   "Utiliser Kit de feu de camp basique"
   ],
   "carte": 1411,
   "en_chemin": [],
   "notes": [
    "Go to a cooking fire",
-   "Un Kit de feu de camp basique placé depuis tes sacs compte aussi."
+   "Un Kit de feu de camp basique placé depuis les sacs compte aussi."
   ],
   "pourquoi": ""
  },
  {
   "step": 75,
   "lignes": [
-   "Fabrique « Côtelettes de lion épicées » jusqu'à 175 en Cuisine — composants : 28 Viande de lion, 28 Epices fortes 150/175"
+   "Fabriquer « Côtelettes de lion épicées » jusqu'à 175 en Cuisine — composants : 28 Viande de lion, 28 Epices fortes 150/175"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Cuisine 28 Côtelettes de lion épicées jusqu'à 175",
+   "Cuisiner 28 Côtelettes de lion épicées jusqu'à 175",
    "Les lions des montagnes de Hautebrande lâchent la viande."
   ],
   "pourquoi": ""
@@ -407,13 +407,13 @@
  {
   "step": 77,
   "lignes": [
-   "Monte Dépeçage à 100 75/100"
+   "Monter Dépeçage à 100 75/100"
   ],
   "carte": 1411,
   "en_chemin": [],
   "notes": [
    "Boucle de récolte — zone : Tranchecolline, 50 nœuds, boucle ≈ 20 min, ≈ 7.5 points/boucle",
-   "Dépèce des bêtes de niveau 1-17 jusqu'à Dépeçage 100",
+   "Dépecer des bêtes de niveau 1-17 jusqu'à Dépeçage 100",
    "Les prochaines zones nécessitent Dépeçage 100."
   ],
   "pourquoi": ""
@@ -421,13 +421,13 @@
  {
   "step": 78,
   "lignes": [
-   "Monte Dépeçage à 125 100/125"
+   "Monter Dépeçage à 125 100/125"
   ],
   "carte": 1413,
   "en_chemin": [],
   "notes": [
    "Boucle de récolte — zone : La Croisée, 77 nœuds, boucle ≈ 30 min, ≈ 4.6 points/boucle",
-   "Dépèce des bêtes de niveau 10-20 jusqu'à Dépeçage 125",
+   "Dépecer des bêtes de niveau 10-20 jusqu'à Dépeçage 125",
    "Les prochaines fabrications nécessitent Dépeçage 200."
   ],
   "pourquoi": ""
@@ -435,13 +435,13 @@
  {
   "step": 79,
   "lignes": [
-   "Monte Dépeçage à 150 125/150"
+   "Monter Dépeçage à 150 125/150"
   ],
   "carte": 1413,
   "en_chemin": [],
   "notes": [
    "Boucle de récolte — zone : Cabestan, 77 nœuds, boucle ≈ 27 min, ≈ 7.8 points/boucle",
-   "Dépèce des bêtes de niveau 13-25 jusqu'à Dépeçage 150",
+   "Dépecer des bêtes de niveau 13-25 jusqu'à Dépeçage 150",
    "Les prochaines fabrications nécessitent Dépeçage 200."
   ],
   "pourquoi": ""
@@ -449,25 +449,25 @@
  {
   "step": 80,
   "lignes": [
-   "Apprends le rang suivant de Dépeçage (Dranh)"
+   "Apprendre le rang suivant de Dépeçage (Dranh)"
   ],
   "carte": 1413,
   "en_chemin": [],
   "notes": [
-   "Apprends Dépeçage Expert"
+   "Apprendre Dépeçage Expert"
   ],
-  "pourquoi": "Ton plafond en Dépeçage passe à 225 : sans ça, tu ne montes plus."
+  "pourquoi": "Plafond de Dépeçage porté à 225 : sans ce rang, la compétence ne progresse plus."
  },
  {
   "step": 81,
   "lignes": [
-   "Monte Dépeçage à 175 150/175"
+   "Monter Dépeçage à 175 150/175"
   ],
   "carte": 1413,
   "en_chemin": [],
   "notes": [
    "Boucle de récolte — zone : Camp Taurajo, 14 nœuds, boucle ≈ 8 min, ≈ 2.1 points/boucle",
-   "Dépèce des bêtes de niveau 16-30 jusqu'à Dépeçage 175",
+   "Dépecer des bêtes de niveau 16-30 jusqu'à Dépeçage 175",
    "Les prochaines fabrications nécessitent Dépeçage 200."
   ],
   "pourquoi": ""
@@ -475,13 +475,13 @@
  {
   "step": 82,
   "lignes": [
-   "Monte Dépeçage à 200 175/200"
+   "Monter Dépeçage à 200 175/200"
   ],
   "carte": 1413,
   "en_chemin": [],
   "notes": [
    "Boucle de récolte — zone : Agama'gor, 14 nœuds, boucle ≈ 8 min, ≈ 0.4 points/boucle",
-   "Dépèce des bêtes de niveau 18-35 jusqu'à Dépeçage 200",
+   "Dépecer des bêtes de niveau 18-35 jusqu'à Dépeçage 200",
    "Les prochaines fabrications nécessitent Dépeçage 200."
   ],
   "pourquoi": ""
@@ -489,13 +489,13 @@
  {
   "step": 83,
   "lignes": [
-   "Récupère 55 × Chair de raptor (dépeçage) 0/55"
+   "Récupérer 55 × Chair de raptor (dépeçage) 0/55"
   ],
   "carte": 1445,
   "en_chemin": [],
   "notes": [
    "Boucle de récolte — zone : Colline des sorcières, 18 nœuds, boucle ≈ 9 min",
-   "Dépèce des bêtes pour 55 Chair de raptor",
+   "Dépecer des bêtes pour 55 Chair de raptor",
    "Pour 55 Rôti de raptor. Dépeçage 200 à 225 en chemin."
   ],
   "pourquoi": ""
@@ -503,24 +503,24 @@
  {
   "step": 85,
   "lignes": [
-   "Achète 1 × Recette : Rôti de raptor (… chez le marchand) (Ogg'marr) 0/1"
+   "Acheter 1 × Recette : Rôti de raptor (… chez le marchand) (Ogg'marr) 0/1"
   ],
   "carte": 1445,
   "en_chemin": [],
   "notes": [
-   "Achète Recette : Rôti de raptor · Keena, Ogg'marr ou Nerrist"
+   "Acheter Recette : Rôti de raptor · Keena, Ogg'marr ou Nerrist"
   ],
   "pourquoi": ""
  },
  {
   "step": 86,
   "lignes": [
-   "Utilise Recette : Rôti de raptor"
+   "Utiliser Recette : Rôti de raptor"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Utilise Recette : Rôti de raptor",
+   "Utiliser Recette : Rôti de raptor",
    "Il enseigne Rôti de raptor."
   ],
   "pourquoi": ""
@@ -528,38 +528,38 @@
  {
   "step": 87,
   "lignes": [
-   "Apprends le rang suivant de Dépeçage (Dranh)"
+   "Apprendre le rang suivant de Dépeçage (Dranh)"
   ],
   "carte": 1413,
   "en_chemin": [],
   "notes": [
-   "Apprends Dépeçage Artisan"
+   "Apprendre Dépeçage Artisan"
   ],
-  "pourquoi": "Ton plafond en Dépeçage passe à 300 : sans ça, tu ne montes plus."
+  "pourquoi": "Plafond de Dépeçage porté à 300 : sans ce rang, la compétence ne progresse plus."
  },
  {
   "step": 88,
   "lignes": [
-   "Rends-toi à : Feu de cuisine (au plus près de toi)",
-   "Utilise Kit de feu de camp basique"
+   "Aller à : Feu de cuisine (le plus proche)",
+   "Utiliser Kit de feu de camp basique"
   ],
   "carte": 1412,
   "en_chemin": [],
   "notes": [
    "Go to a cooking fire",
-   "Un Kit de feu de camp basique placé depuis tes sacs compte aussi."
+   "Un Kit de feu de camp basique placé depuis les sacs compte aussi."
   ],
   "pourquoi": ""
  },
  {
   "step": 89,
   "lignes": [
-   "Fabrique « Rôti de raptor » jusqu'à 225 en Cuisine — composants : 55 Chair de raptor, 55 Epices fortes 175/225"
+   "Fabriquer « Rôti de raptor » jusqu'à 225 en Cuisine — composants : 55 Chair de raptor, 55 Epices fortes 175/225"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Cuisine 55 Rôti de raptor jusqu'à 225",
+   "Cuisiner 55 Rôti de raptor jusqu'à 225",
    "Les raptors de Stranglethorn et d'Arathi lâchent la chair."
   ],
   "pourquoi": ""
@@ -567,12 +567,12 @@
  {
   "step": 90,
   "lignes": [
-   "Achète 227 × Epices apaisantes (… chez le marchand, ≈ … à l'HV) (Shadi Mistrunner) 0/227"
+   "Acheter 227 × Epices apaisantes (… chez le marchand, ≈ … à l'HV) (Shadi Mistrunner) 0/227"
   ],
   "carte": 1456,
   "en_chemin": [],
   "notes": [
-   "Achète 227 Epices apaisantes",
+   "Acheter 227 Epices apaisantes",
    "Pour 55 Steak de loup tendre et 86 Omelette monstrueuse."
   ],
   "pourquoi": ""
@@ -580,13 +580,13 @@
  {
   "step": 91,
   "lignes": [
-   "Monte Dépeçage à 225 200/225"
+   "Monter Dépeçage à 225 200/225"
   ],
   "carte": 1444,
   "en_chemin": [],
   "notes": [
    "Boucle de récolte — zone : Base des Totem sinistre, 7 nœuds, boucle ≈ 7 min, ≈ 7 points/boucle",
-   "Dépèce des bêtes de niveau 35-40 jusqu'à Dépeçage 225",
+   "Dépecer des bêtes de niveau 35-40 jusqu'à Dépeçage 225",
    "Les prochaines zones nécessitent Dépeçage 225."
   ],
   "pourquoi": ""
@@ -594,13 +594,13 @@
  {
   "step": 92,
   "lignes": [
-   "Récupère 55 × Viande de loup tendre (dépeçage) 0/55"
+   "Récupérer 55 × Viande de loup tendre (dépeçage) 0/55"
   ],
   "carte": 1444,
   "en_chemin": [],
   "notes": [
    "Boucle de récolte — zone : Gouffre grouillant, 16 nœuds, boucle ≈ 9 min",
-   "Dépèce des bêtes pour 55 Viande de loup tendre",
+   "Dépecer des bêtes pour 55 Viande de loup tendre",
    "Pour 55 Steak de loup tendre."
   ],
   "pourquoi": ""
@@ -608,12 +608,12 @@
  {
   "step": 93,
   "lignes": [
-   "Achète à l'hôtel des ventes 12 × Oeuf géant (≈ … ) (Commissaire-priseur Stampi) 0/12"
+   "Acheter à l'hôtel des ventes 12 × Oeuf géant (≈ … ) (Commissaire-priseur Stampi) 0/12"
   ],
   "carte": 1456,
   "en_chemin": [],
   "notes": [
-   "Ramasse 12 Oeuf géant",
+   "Ramasser 12 Oeuf géant",
    "Pour Surprise de palourdes, qui enseigne Artisan Cuisine."
   ],
   "pourquoi": ""
@@ -621,12 +621,12 @@
  {
   "step": 94,
   "lignes": [
-   "Achète à l'hôtel des ventes 10 × Chair de palourde piquante (≈ … ) (Commissaire-priseur Stampi) 0/10"
+   "Acheter à l'hôtel des ventes 10 × Chair de palourde piquante (≈ … ) (Commissaire-priseur Stampi) 0/10"
   ],
   "carte": 1456,
   "en_chemin": [],
   "notes": [
-   "Ramasse 10 Chair de palourde piquante",
+   "Ramasser 10 Chair de palourde piquante",
    "Pour Surprise de palourdes, qui enseigne Artisan Cuisine."
   ],
   "pourquoi": ""
@@ -634,12 +634,12 @@
  {
   "step": 95,
   "lignes": [
-   "Achète 20 × Emmental d'Alterac (… chez le marchand, ≈ … à l'HV) (Pala l'aubergiste) 0/20"
+   "Acheter 20 × Emmental d'Alterac (… chez le marchand, ≈ … à l'HV) (Pala l'aubergiste) 0/20"
   ],
   "carte": 1456,
   "en_chemin": [],
   "notes": [
-   "Ramasse 20 Emmental d'Alterac",
+   "Ramasser 20 Emmental d'Alterac",
    "Pour Surprise de palourdes, qui enseigne Artisan Cuisine."
   ],
   "pourquoi": ""
@@ -647,12 +647,12 @@
  {
   "step": 96,
   "lignes": [
-   "Monte au niveau 35 5/35"
+   "Monter au niveau 35 5/35"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Atteins le niveau 35",
+   "Atteindre le niveau 35",
    "Surprise de palourdes demande le niveau 35."
   ],
   "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard."
@@ -660,7 +660,7 @@
  {
   "step": 97,
   "lignes": [
-   "Prends « Surprise de palourdes » auprès de Dirge Quikcleave"
+   "Prendre « Surprise de palourdes » auprès de Dirge Quikcleave"
   ],
   "carte": 1446,
   "en_chemin": [],
@@ -672,37 +672,37 @@
  {
   "step": 98,
   "lignes": [
-   "Finis d'abord : Récupère : Oeuf géant (« Surprise de palourdes ») 0/1"
+   "Terminer d'abord : Récupérer : Oeuf géant (« Surprise de palourdes ») 0/1"
   ],
   "carte": 1422,
   "en_chemin": [],
   "notes": [
-   "Rends Surprise de palourdes",
+   "Rendre Surprise de palourdes",
    "Il enseigne Artisan Cuisine."
   ],
-  "pourquoi": "Tu ne peux pas rendre « Surprise de palourdes » tant qu'elle n'est pas terminée."
+  "pourquoi": "Rendu impossible tant que « Surprise de palourdes » n'est pas terminée."
  },
  {
   "step": 100,
   "lignes": [
-   "Achète 1 × Recette : Steak de loup tendre (… chez le marchand, ≈ … à l'HV) (Aubergiste Zizplink) 0/1"
+   "Acheter 1 × Recette : Steak de loup tendre (… chez le marchand, ≈ … à l'HV) (Aubergiste Zizplink) 0/1"
   ],
   "carte": 2548,
   "en_chemin": [],
   "notes": [
-   "Achète Recette : Steak de loup tendre · Aubergiste Fizzgrimble, Dirge Quikcleave ou Aubergiste Zizplink"
+   "Acheter Recette : Steak de loup tendre · Aubergiste Fizzgrimble, Dirge Quikcleave ou Aubergiste Zizplink"
   ],
   "pourquoi": ""
  },
  {
   "step": 101,
   "lignes": [
-   "Utilise Recette : Steak de loup tendre"
+   "Utiliser Recette : Steak de loup tendre"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Utilise Recette : Steak de loup tendre",
+   "Utiliser Recette : Steak de loup tendre",
    "Il enseigne Steak de loup tendre."
   ],
   "pourquoi": ""
@@ -710,26 +710,26 @@
  {
   "step": 102,
   "lignes": [
-   "Rends-toi à : Feu de cuisine (au plus près de toi)",
-   "Utilise Kit de feu de camp basique"
+   "Aller à : Feu de cuisine (le plus proche)",
+   "Utiliser Kit de feu de camp basique"
   ],
   "carte": 1434,
   "en_chemin": [],
   "notes": [
    "Go to a cooking fire",
-   "Un Kit de feu de camp basique placé depuis tes sacs compte aussi."
+   "Un Kit de feu de camp basique placé depuis les sacs compte aussi."
   ],
   "pourquoi": ""
  },
  {
   "step": 103,
   "lignes": [
-   "Fabrique « Steak de loup tendre » jusqu'à 275 en Cuisine — composants : 55 Viande de loup tendre, 55 Epices apaisantes 225/275"
+   "Fabriquer « Steak de loup tendre » jusqu'à 275 en Cuisine — composants : 55 Viande de loup tendre, 55 Epices apaisantes 225/275"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Cuisine 55 Steak de loup tendre jusqu'à 275",
+   "Cuisiner 55 Steak de loup tendre jusqu'à 275",
    "Les loups de Féralas et Les Hinterlands lâchent la viande."
   ],
   "pourquoi": ""
@@ -737,12 +737,12 @@
  {
   "step": 105,
   "lignes": [
-   "Achète à l'hôtel des ventes 86 × Oeuf géant (≈ … ) (Commissaire-priseur Leeka) 12/86"
+   "Acheter à l'hôtel des ventes 86 × Oeuf géant (≈ … ) (Commissaire-priseur Leeka) 12/86"
   ],
   "carte": 1458,
   "en_chemin": [],
   "notes": [
-   "Ramasse 86 Oeuf géant",
+   "Ramasser 86 Oeuf géant",
    "Pour 86 Omelette monstrueuse."
   ],
   "pourquoi": ""
@@ -750,24 +750,24 @@
  {
   "step": 107,
   "lignes": [
-   "Achète 1 × Recette : Omelette monstrueuse (… chez le marchand, ≈ … à l'HV) (Bale) 0/1"
+   "Acheter 1 × Recette : Omelette monstrueuse (… chez le marchand, ≈ … à l'HV) (Bale) 0/1"
   ],
   "carte": 1448,
   "en_chemin": [],
   "notes": [
-   "Achète Recette : Omelette monstrueuse · Bale ou Himmik"
+   "Acheter Recette : Omelette monstrueuse · Bale ou Himmik"
   ],
   "pourquoi": ""
  },
  {
   "step": 108,
   "lignes": [
-   "Utilise Recette : Omelette monstrueuse"
+   "Utiliser Recette : Omelette monstrueuse"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Utilise Recette : Omelette monstrueuse",
+   "Utiliser Recette : Omelette monstrueuse",
    "Il enseigne Omelette monstrueuse."
   ],
   "pourquoi": ""
@@ -775,13 +775,13 @@
  {
   "step": 109,
   "lignes": [
-   "Monte Dépeçage à 250 225/250"
+   "Monter Dépeçage à 250 225/250"
   ],
   "carte": 1445,
   "en_chemin": [],
   "notes": [
    "Boucle de récolte — zone : Mur-de-Fougères, 7 nœuds, boucle ≈ 7 min, ≈ 1 points/boucle",
-   "Dépèce des bêtes de niveau 35-45 jusqu'à Dépeçage 250",
+   "Dépecer des bêtes de niveau 35-45 jusqu'à Dépeçage 250",
    "Les prochaines zones nécessitent Dépeçage 250."
   ],
   "pourquoi": ""
@@ -789,13 +789,13 @@
  {
   "step": 110,
   "lignes": [
-   "Monte Dépeçage à 275 250/275"
+   "Monter Dépeçage à 275 250/275"
   ],
   "carte": 1449,
   "en_chemin": [],
   "notes": [
    "Boucle de récolte — zone : Fosses de goudron de Lakkari, 20 nœuds, boucle ≈ 10 min, ≈ 20 points/boucle",
-   "Dépèce des bêtes de niveau 41-50 jusqu'à Dépeçage 275",
+   "Dépecer des bêtes de niveau 41-50 jusqu'à Dépeçage 275",
    "Dépeçage 275 d'abord : le guide se termine avec Cuisine."
   ],
   "pourquoi": ""
@@ -803,13 +803,13 @@
  {
   "step": 111,
   "lignes": [
-   "Monte Dépeçage à 300 275/300"
+   "Monter Dépeçage à 300 275/300"
   ],
   "carte": 1449,
   "en_chemin": [],
   "notes": [
    "Boucle de récolte — zone : Plateau de Rochefer, 73 nœuds, boucle ≈ 22 min, ≈ 49.4 points/boucle",
-   "Dépèce des bêtes de niveau 48-55 jusqu'à Dépeçage 300",
+   "Dépecer des bêtes de niveau 48-55 jusqu'à Dépeçage 300",
    "Dépeçage 300 d'abord : le guide se termine avec Cuisine."
   ],
   "pourquoi": ""
@@ -817,26 +817,26 @@
  {
   "step": 112,
   "lignes": [
-   "Rends-toi à : Feu de cuisine (au plus près de toi)",
-   "Utilise Kit de feu de camp basique"
+   "Aller à : Feu de cuisine (le plus proche)",
+   "Utiliser Kit de feu de camp basique"
   ],
   "carte": 1412,
   "en_chemin": [],
   "notes": [
    "Go to a cooking fire",
-   "Un Kit de feu de camp basique placé depuis tes sacs compte aussi."
+   "Un Kit de feu de camp basique placé depuis les sacs compte aussi."
   ],
   "pourquoi": ""
  },
  {
   "step": 113,
   "lignes": [
-   "Fabrique « Omelette monstrueuse » jusqu'à 300 en Cuisine — composants : 86 Oeuf géant, 172 Epices apaisantes 275/300"
+   "Fabriquer « Omelette monstrueuse » jusqu'à 300 en Cuisine — composants : 86 Oeuf géant, 172 Epices apaisantes 275/300"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Cuisine 86 Omelette monstrueuse jusqu'à 300",
+   "Cuisiner 86 Omelette monstrueuse jusqu'à 300",
    "Les bêtes-hiboux et les rocs de Les Hinterlands lâchent les œufs."
   ],
   "pourquoi": ""

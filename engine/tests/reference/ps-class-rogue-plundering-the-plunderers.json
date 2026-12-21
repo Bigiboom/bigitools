@@ -2,23 +2,23 @@
  {
   "step": 0,
   "lignes": [
-   "Prends « Cap sur Orgrimmar ! » auprès de Kaplak"
+   "Prendre « Cap sur Orgrimmar ! » auprès de Kaplak"
   ],
   "carte": 1411,
   "en_chemin": [],
   "notes": [
    "Cap sur Orgrimmar !",
-   "Au niveau 16, Kaplak, le maître de classe voleur de Tranchecolline, t'envoie vers Shenthul dans Orgrimmar."
+   "Au niveau 16, Kaplak, le maître de classe voleur de Tranchecolline, envoie vers Shenthul dans Orgrimmar."
   ],
   "pourquoi": "Quête de niveau 16."
  },
  {
   "step": 2,
   "lignes": [
-   "Finis d'abord : S'adresser à Shenthul à la Faille de l'ombre à Orgrimmar. (« Cap sur Orgrimmar ! ») 0/1",
-   "Prends « Zando'zan » auprès de Shenthul",
-   "Rends « Zando'zan » à Zando'zan",
-   "Prends « Wrenix de Ratchet » auprès de Zando'zan"
+   "Terminer d'abord : S'adresser à Shenthul à la Faille de l'ombre à Orgrimmar. (« Cap sur Orgrimmar ! ») 0/1",
+   "Prendre « Zando'zan » auprès de Shenthul",
+   "Rendre « Zando'zan » à Zando'zan",
+   "Prendre « Wrenix de Ratchet » auprès de Zando'zan"
   ],
   "carte": 1454,
   "en_chemin": [],
@@ -26,51 +26,51 @@
    "Shenthul et Zando'zan",
    "Les morts-vivants prennent le zeppelin depuis les tours à l'extérieur de Fossoyeuse vers Durotar. Shenthul et Zando'zan se trouvent dans le Cleft of Shadow, le "
   ],
-  "pourquoi": "Tu ne peux pas rendre « Cap sur Orgrimmar ! » tant qu'elle n'est pas terminée. Quête de niveau 16, qui ouvre « Wrenix de Ratchet ». L'XP et la récompense de la quête. Quête de niveau 16, qui ouvre « Piller les Pilleurs »."
+  "pourquoi": "Rendu impossible tant que « Cap sur Orgrimmar ! » n'est pas terminée. Quête de niveau 16, qui ouvre « Wrenix de Ratchet ». L'XP et la récompense de la quête. Quête de niveau 16, qui ouvre « Piller les Pilleurs »."
  },
  {
   "step": 3,
   "lignes": [
-   "Monte au niveau 17 16/17",
-   "Découvre le point de vol (Bragok)",
-   "Finis d'abord : Aller jusqu'à Ratchet pour voir Wrenix le Misérable. (« Wrenix de Ratchet ») 0/1",
-   "Prends « Piller les Pilleurs » auprès de Wrenix le Misérable",
-   "Achète à Appareil bidulotronique de Wrenix 1 × B.G.A.C. 0/1",
-   "Achète à Appareil bidulotronique de Wrenix 1 × Outils de voleur (… chez le marchand) 0/1"
+   "Monter au niveau 17 16/17",
+   "Découvrir le point de vol (Bragok)",
+   "Terminer d'abord : Aller jusqu'à Ratchet pour voir Wrenix le Misérable. (« Wrenix de Ratchet ») 0/1",
+   "Prendre « Piller les Pilleurs » auprès de Wrenix le Misérable",
+   "Acheter à Appareil bidulotronique de Wrenix 1 × B.G.A.C. 0/1",
+   "Acheter à Appareil bidulotronique de Wrenix 1 × Outils de voleur (… chez le marchand) 0/1"
   ],
   "carte": 1413,
   "en_chemin": [],
   "notes": [
    "Wrenix le Misérable",
-   "Vole ou marche jusqu'à Cabestan, sur la côte de Les Tarides. Wrenix le Misérable se tient dans une petite cabane près de la berge, en haut de la colline à gauch"
+   "Voler ou marcher jusqu'à Cabestan, sur la côte de Les Tarides. Wrenix le Misérable se tient dans une petite cabane près de la berge, en haut de la colline à gau"
   ],
-  "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard. Tu pourras revenir ici en vol. Tu ne peux pas rendre « Wrenix de Ratchet » tant qu'elle n'est pas terminée. Quête de niveau 18."
+  "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard. Retour possible ici en vol. Rendu impossible tant que « Wrenix de Ratchet » n'est pas terminée. Quête de niveau 18."
  },
  {
   "step": 4,
   "lignes": [
-   "Monte au niveau 18 17/18",
-   "Utilise B.G.A.C. (« Piller les Pilleurs ») 0/1",
-   "Récupère : Trésor des Mers du sud (« Piller les Pilleurs ») 0/1"
+   "Monter au niveau 18 17/18",
+   "Utiliser B.G.A.C. (« Piller les Pilleurs ») 0/1",
+   "Récupérer : Trésor des Mers du sud (« Piller les Pilleurs ») 0/1"
   ],
   "carte": 1413,
   "en_chemin": [],
   "notes": [
    "Trésor des Mers du sud",
-   "Suis la côte vers le sud depuis Cabestan jusqu'au premier navire pirate échoué, le Rasoir des Marées, et grimpe à bord par sa proue. Sur le pont du milieu, les "
+   "Suivre la côte vers le sud depuis Cabestan jusqu'au premier navire pirate échoué, le Rasoir des Marées, et monter à bord par sa proue. Sur le pont du milieu, le"
   ],
   "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard. Objectif de « Piller les Pilleurs »."
  },
  {
   "step": 5,
   "lignes": [
-   "Finis d'abord : Rapporter le Trésor des Mers du sud à Wrenix le Misérable à Ratchet. Ne pas oublier d’obtenir un B.G.A.C. et des Outils de voleur de l’Appareil bidulotronique de Wreni. Ces deux éléments sont nécessaires pour accomplir la mission. (« Piller les Pilleurs ») 0/1"
+   "Terminer d'abord : Rapporter le Trésor des Mers du sud à Wrenix le Misérable à Ratchet. Ne pas oublier d’obtenir un B.G.A.C. et des Outils de voleur de l’Appareil bidulotronique de Wreni. Ces deux éléments sont nécessaires pour accomplir la mission. (« Piller les Pilleurs ») 0/1"
   ],
   "carte": 1413,
   "en_chemin": [],
   "notes": [
    "Retour vers Wrenix le Misérable"
   ],
-  "pourquoi": "Tu ne peux pas rendre « Piller les Pilleurs » tant qu'elle n'est pas terminée."
+  "pourquoi": "Rendu impossible tant que « Piller les Pilleurs » n'est pas terminée."
  }
 ]

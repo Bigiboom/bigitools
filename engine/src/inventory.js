@@ -77,7 +77,7 @@ export function keepReasons(d) {
     for (const r of recipesData().recipes) {
       if (!known.has(r.spell)) continue;
       const name = Object.values(profs).flatMap((p) => p.recipes || []).find((x) => x.id === r.spell)?.name;
-      for (const x of r.reagents) add(x.id, `composant de ta recette « ${name || "?"} »`);
+      for (const x of r.reagents) add(x.id, `composant de la recette « ${name || "?"} »`);
     }
   } catch {}
   for (const [id, label] of ACCESS) add(id, `sert à l'accès : ${label}`);
@@ -89,7 +89,7 @@ const isConsumable = (it) => it?.class === 0 && [1, 2, 3, 4, 5, 7].includes(it.s
 function staticReason(it, level) {
   if (!it) return null;
   // consommables (potions, élixirs, flacons, nourriture, bandages…) : à garder s'ils sont de ton niveau
-  if (isConsumable(it) && (it.req_level || 0) >= level - 15) return "consommable de ton niveau";
+  if (isConsumable(it) && (it.req_level || 0) >= level - 15) return "consommable adapté au niveau";
   if (it.id === 6948) return "pierre de foyer";
   if (it.class === 13) return "clé";
   if (it.class === 12) return "objet de quête";
@@ -127,10 +127,10 @@ export function inventoryView(charKey, where = "bags") {
     let verdict = keep ? "garder" : p.verdict === "hv" ? "hv" : p.verdict === "pnj" ? "pnj" : "aucune valeur";
     let why = keep;
     if (!keep) {
-      if (isConsumable(it)) why = "consommable trop bas pour toi : ";
+      if (isConsumable(it)) why = "consommable de niveau trop bas : ";
       if (verdict === "hv") why = (why || "") + `${fmt(p.net)} net à l'HV contre ${fmt(p.vendorSell)} au PNJ${p.region?.soldPerDay != null ? `, ${Math.round(p.region.soldPerDay)} vente${Math.round(p.region.soldPerDay) > 1 ? "s" : ""}/jour` : ""}`;
       else if (verdict === "pnj") why = (why || "") + (p.bound ? "lié, invendable à l'HV" : !p.ah ? "pas de prix HV connu" : p.liquidity === "très faible" ? "se vend très rarement à l'HV" : "l'HV ne rapporte pas plus");
-      else why = "pas de prix connu (ni PNJ ni HV) : peut servir ailleurs, vérifie avant de t'en séparer";
+      else why = "pas de prix connu (ni PNJ ni HV) : peut servir ailleurs, à vérifier avant de s'en séparer";
     }
     const vendorTotal = p.vendorSell * a.count, ahTotal = (p.ah?.value || 0) * a.count;
     totals.vendor += vendorTotal; totals.ah += p.bound ? vendorTotal : Math.max(ahTotal, vendorTotal);

@@ -2,7 +2,7 @@
  {
   "step": 0,
   "lignes": [
-   "Dépose à la banque : Fiole d'Eridan, Balise cénarienne, Pot de Limon maudit rempli, Pot de Limon corrompu rempli"
+   "Déposer à la banque : Fiole d'Eridan, Balise cénarienne, Pot de Limon maudit rempli, Pot de Limon corrompu rempli"
   ],
   "carte": 1413,
   "en_chemin": [],
@@ -17,7 +17,7 @@
  {
   "step": 1,
   "lignes": [
-   "Retire de la banque : Trousse de dessin, Lance-fusée standard"
+   "Retirer de la banque : Trousse de dessin, Lance-fusée standard"
   ],
   "carte": 1413,
   "en_chemin": [],
@@ -30,17 +30,17 @@
  {
   "step": 3,
   "lignes": [
-   "Lie ta pierre de foyer à Les Tarides (Wiley l'aubergiste)"
+   "Lier la pierre de foyer à Les Tarides (Wiley l'aubergiste)"
   ],
   "carte": 1413,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Ton retour rapide pour la suite."
+  "pourquoi": "Retour rapide pour la suite."
  },
  {
   "step": 4,
   "lignes": [
-   "Prends le vol pour Valormok, Azshara auprès de Bragok"
+   "Prendre le vol pour Valormok, Azshara auprès de Bragok"
   ],
   "carte": 1413,
   "en_chemin": [],
@@ -50,7 +50,7 @@
  {
   "step": 12,
   "lignes": [
-   "Prends « Kim'jael évidemment ! » auprès de Kim'jael"
+   "Prendre « Kim'jael évidemment ! » auprès de Kim'jael"
   ],
   "carte": 1447,
   "en_chemin": [],
@@ -60,15 +60,15 @@
  {
   "step": 14,
   "lignes": [
-   "Récupère : Boussole de Kim'Jael (« Kim'jael évidemment ! ») 0/1",
-   "Récupère : Lunette de Kim'Jael (« Kim'jael évidemment ! »)",
-   "Récupère : Poulet farci de Kim'Jael (« Kim'jael évidemment ! »)",
-   "Récupère : Wizzlegoober de Kim'Jael (« Kim'jael évidemment ! »)"
+   "Récupérer : Boussole de Kim'Jael (« Kim'jael évidemment ! ») 0/1",
+   "Récupérer : Lunette de Kim'Jael (« Kim'jael évidemment ! »)",
+   "Récupérer : Poulet farci de Kim'Jael (« Kim'jael évidemment ! »)",
+   "Récupérer : Wizzlegoober de Kim'Jael (« Kim'jael évidemment ! »)"
   ],
   "carte": 1447,
   "en_chemin": [],
   "notes": [
-   "Ouvre le Equipement de Kim'jael. Ramasse-y le Boussole de Kim'Jael, Lunette de Kim'Jael, Poulet farci de Kim'Jael et Wizzlegoober de Kim'Jael",
+   "Ouvrir le Equipement de Kim'jael. Y ramasser le Boussole de Kim'Jael, Lunette de Kim'Jael, Poulet farci de Kim'Jael et Wizzlegoober de Kim'Jael",
    "Les Equipement de Kim'jael sont dispersées dans tout le camp Elfe de sang"
   ],
   "pourquoi": "Objectif de « Kim'jael évidemment ! »."
@@ -76,8 +76,8 @@
  {
   "step": 16,
   "lignes": [
-   "Rends « Kim'jael évidemment ! » à Kim'jael",
-   "Prends « L'équipement \"manquant\" de Kim'jael » auprès de Kim'jael"
+   "Rendre « Kim'jael évidemment ! » à Kim'jael",
+   "Prendre « L'équipement \"manquant\" de Kim'jael » auprès de Kim'jael"
   ],
   "carte": 1447,
   "en_chemin": [],
@@ -87,19 +87,19 @@
  {
   "step": 25,
   "lignes": [
-   "Récupère : Une rune (« L'équipement \"manquant\" de Kim'jael ») 0/1"
+   "Récupérer : Une rune (« L'équipement \"manquant\" de Kim'jael ») 0/1"
   ],
   "carte": 1447,
   "en_chemin": [],
   "notes": [
-   "Myrmidon Fouette-bile et Sirène Fouette-bile. Ramasse-leur le Une rune"
+   "Myrmidon Fouette-bile et Sirène Fouette-bile. Leur ramasser le Une rune"
   ],
   "pourquoi": "Objectif de « L'équipement \"manquant\" de Kim'jael »."
  },
  {
   "step": 27,
   "lignes": [
-   "Rends « L'équipement \"manquant\" de Kim'jael » à Kim'jael"
+   "Rendre « L'équipement \"manquant\" de Kim'jael » à Kim'jael"
   ],
   "carte": 1447,
   "en_chemin": [],
@@ -109,7 +109,7 @@
  {
   "step": 34,
   "lignes": [
-   "Monte à 50 % du niveau 53 21/50"
+   "Monter à 50 % du niveau 53 21/50"
   ],
   "carte": 1447,
   "en_chemin": [],
@@ -119,7 +119,7 @@
  {
   "step": 35,
   "lignes": [
-   "Monte à 12 % du niveau 54 0/12"
+   "Monter à 12 % du niveau 54 0/12"
   ],
   "carte": 1447,
   "en_chemin": [],
@@ -129,33 +129,33 @@
  {
   "step": 45,
   "lignes": [
-   "Rends « Les runes des arcanes » à Pilote Xiggs Fuselighter",
-   "Prends « Le retour vers Tymor » auprès de Pilote Xiggs Fuselighter"
+   "Rendre « Les runes des arcanes » à Pilote Xiggs Fuselighter",
+   "Prendre « Le retour vers Tymor » auprès de Pilote Xiggs Fuselighter"
   ],
   "carte": 1447,
   "en_chemin": [],
   "notes": [
-   "Patiente pour qu'il arrive ! Ça peut prendre quelques minutes"
+   "Patienter jusqu'à son arrivée ! Délai possible de quelques minutes"
   ],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 52."
  },
  {
   "step": 51,
   "lignes": [
-   "Utilise ta pierre de foyer"
+   "Utiliser la pierre de foyer"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Achète de la nourriture si besoin."
+   "Acheter de la nourriture si besoin."
   ],
   "pourquoi": ""
  },
  {
   "step": 52,
   "lignes": [
-   "Rends « À la recherche de soutien spirituel » à Islen Waterseer",
-   "Prends « L'eau purifiée retourne à Gangrebois » auprès de Islen Waterseer"
+   "Rendre « À la recherche de soutien spirituel » à Islen Waterseer",
+   "Prendre « L'eau purifiée retourne à Gangrebois » auprès de Islen Waterseer"
   ],
   "carte": 1413,
   "en_chemin": [],
@@ -165,7 +165,7 @@
  {
   "step": 56,
   "lignes": [
-   "Prends « Activité volcanique » auprès de Liv Rizzlefix"
+   "Prendre « Activité volcanique » auprès de Liv Rizzlefix"
   ],
   "carte": 1413,
   "en_chemin": [],
@@ -175,7 +175,7 @@
  {
   "step": 58,
   "lignes": [
-   "Retire de la banque : Sacoche de Torwa, Viande de battrodon préservée, Echantillon de phéromone préservé, Ecaille étoilée de dimeurtrodon, Humus d'Un'Goro, Os de dinosaure, Ecaille étoilée de pterreurdactyle"
+   "Retirer de la banque : Sacoche de Torwa, Viande de battrodon préservée, Echantillon de phéromone préservé, Ecaille étoilée de dimeurtrodon, Humus d'Un'Goro, Os de dinosaure, Ecaille étoilée de pterreurdactyle"
   ],
   "carte": 1413,
   "en_chemin": [],
@@ -187,7 +187,7 @@
  {
   "step": 59,
   "lignes": [
-   "Dépose à la banque : Trousse de dessin, Eau de Puits de lune purifiée"
+   "Déposer à la banque : Trousse de dessin, Eau de Puits de lune purifiée"
   ],
   "carte": 1413,
   "en_chemin": [],
@@ -200,7 +200,7 @@
  {
   "step": 60,
   "lignes": [
-   "Prends le vol pour Gadgetzan, Tanaris auprès de Bragok"
+   "Prendre le vol pour Gadgetzan, Tanaris auprès de Bragok"
   ],
   "carte": 1413,
   "en_chemin": [],

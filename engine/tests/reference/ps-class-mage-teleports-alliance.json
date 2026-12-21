@@ -2,57 +2,57 @@
  {
   "step": 0,
   "lignes": [
-   "Réunis … : ton argent + ton butin gris à revendre 0 pc/30 pa",
-   "Va voir ton maître de classe (Larimaine Purdue) et apprends tes nouveaux sorts",
-   "Achète 5 × Rune de téléportation (… chez le marchand, ≈ … à l'HV) (Keldric Boucher) 0/5"
+   "Réunir … : argent + butin gris à revendre 0 pc/30 pa",
+   "Aller voir le maître de classe (Larimaine Purdue) et apprendre les nouveaux sorts",
+   "Acheter 5 × Rune de téléportation (… chez le marchand, ≈ … à l'HV) (Keldric Boucher) 0/5"
   ],
   "carte": 1453,
   "en_chemin": [],
   "notes": [
    "Téléportation : Hurlevent",
-   "À 20, va au Sanctum du magicien, la tour violette de Quartier des Mages dans Hurlevent. Larimaine Purdue, le maître de portails, se tient tout en haut : monte l"
+   "À 20, aller au Sanctum du magicien, la tour violette de Quartier des Mages dans Hurlevent. Larimaine Purdue, le maître de portails, se tient tout en haut : mont"
   ],
-  "pourquoi": "Pour payer tes sorts au maître de classe. Tes sorts du niveau."
+  "pourquoi": "Pour payer les sorts au maître de classe. Sorts du niveau."
  },
  {
   "step": 2,
   "lignes": [
-   "Monte au niveau 30 20/30",
-   "Réunis … : ton argent + ton butin gris à revendre 35 pa/80 pa",
-   "Va voir ton maître de classe (Elissa Dumas) et apprends tes nouveaux sorts"
+   "Monter au niveau 30 20/30",
+   "Réunir … : argent + butin gris à revendre 35 pa/80 pa",
+   "Aller voir le maître de classe (Elissa Dumas) et apprendre les nouveaux sorts"
   ],
   "carte": 1457,
   "en_chemin": [],
   "notes": [
    "Téléportation : Darnassus",
-   "À 30. Prends le bateau depuis Port de Hurlevent jusqu'à Auberdine dans Sombrivage, puis le bateau jusqu'à Rut'theran et le portail rose vers le haut, dans Darna"
+   "À 30. Prendre le bateau depuis Port de Hurlevent jusqu'à Auberdine dans Sombrivage, puis le bateau jusqu'à Rut'theran et le portail rose vers le haut, dans Darn"
   ],
-  "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard. Pour payer tes sorts au maître de classe. Tes sorts du niveau."
+  "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard. Pour payer les sorts au maître de classe. Sorts du niveau."
  },
  {
   "step": 3,
   "lignes": [
-   "Monte au niveau 40 30/40",
-   "Réunis … : ton argent + ton butin gris à revendre 85 pa/3 po",
-   "Va voir ton maître de classe (Larimaine Purdue) et apprends tes nouveaux sorts",
-   "Achète 5 × Rune des portails (… chez le marchand, ≈ … à l'HV) (Alaindia) 0/5",
-   "Va voir ton maître de classe (Milstaff Stormeye) et apprends tes nouveaux sorts"
+   "Monter au niveau 40 30/40",
+   "Réunir … : argent + butin gris à revendre 85 pa/3 po",
+   "Aller voir le maître de classe (Larimaine Purdue) et apprendre les nouveaux sorts",
+   "Acheter 5 × Rune des portails (… chez le marchand, ≈ … à l'HV) (Alaindia) 0/5",
+   "Aller voir le maître de classe (Milstaff Stormeye) et apprendre les nouveaux sorts"
   ],
   "carte": 1457,
   "en_chemin": [],
   "notes": [
    "Portails vers Hurlevent et Forgefer",
-   "À 40, les maîtres de classe des portails enseignent les portails : une porte où tout ton groupe peut passer, pour 1 po 50 pa chacun. Chaque portail consomme un "
+   "À 40, les maîtres de classe des portails enseignent les portails : une porte où tout le groupe peut passer, pour 1 po 50 pa chacun. Chaque portail consomme un R"
   ],
-  "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard. Pour payer tes sorts au maître de classe. Tes sorts du niveau."
+  "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard. Pour payer les sorts au maître de classe. Sorts du niveau."
  },
  {
   "step": 4,
   "lignes": [
-   "Monte au niveau 50 40/50",
-   "Réunis … : ton argent + ton butin gris à revendre 3 po 5 pa/3 po 20 pa",
-   "Lance Téléportation : Darnassus",
-   "Va voir ton maître de classe (Elissa Dumas) et apprends tes nouveaux sorts"
+   "Monter au niveau 50 40/50",
+   "Réunir … : argent + butin gris à revendre 3 po 5 pa/3 po 20 pa",
+   "Lancer Téléportation : Darnassus",
+   "Aller voir le maître de classe (Elissa Dumas) et apprendre les nouveaux sorts"
   ],
   "carte": 1457,
   "en_chemin": [],
@@ -60,6 +60,6 @@
    "Portail : Darnassus",
    "À 50, Elissa Dumas de Darnassus enseigne le dernier, Portail : Darnassus, pour 3 po 20 pa. Téléportation : Darnassus y mène."
   ],
-  "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard. Pour payer tes sorts au maître de classe. Tes sorts du niveau."
+  "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard. Pour payer les sorts au maître de classe. Sorts du niveau."
  }
 ]

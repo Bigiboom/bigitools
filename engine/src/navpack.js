@@ -88,7 +88,7 @@ export function packMap(cont, addonsDir) {
     + `-- Cartes de navigation de Leffe, via Polestar_Nav (GPL-3.0-or-later, github.com/fitzforge/polestar) ; sentiers relevés par BigiTools.\n`
     + `BigiToolsNavData = BigiToolsNavData or {}\nBigiToolsNavData[${cont}] = { ${Object.entries(m).map(([k, v]) => `${k} = ${typeof v === "string" ? JSON.stringify(v) : v}`).join(", ")},\n  lifts = { ${lifts.join(", ")} },\n  under = { ${under.join(", ")} },\n  pages = { grid = {}, height = {}, floor = {}, class = {}, trail = {} } }\n`);
   fs.writeFileSync(path.join(tmp, `${name}.toc`), ["## Interface: 16001", `## Title: BigiTools - cartes de marche (${TITLES[cont]})`,
-    `## Notes: Cartes de marche de la flèche BigiTools, chargées quand tu es sur ce continent. Cartes de Leffe via Polestar_Nav (GPL-3).`,
+    `## Notes: Cartes de marche de la flèche BigiTools, chargées sur ce continent. Cartes de Leffe via Polestar_Nav (GPL-3).`,
     "## Author: BigiTools", `## Version: ${meta.ver}`, "## LoadOnDemand: 1", "## Dependencies: BigiTools", "", "Meta.lua", ...names, ""].join("\n"));
   fs.rmSync(dir, { recursive: true, force: true });
   fs.renameSync(tmp, dir);

@@ -2,25 +2,25 @@
  {
   "step": 0,
   "lignes": [
-   "Apprends le métier Travail du cuir (Kamari)"
+   "Apprendre le métier Travail du cuir (Kamari)"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Apprends Travail du cuir",
+   "Apprendre Travail du cuir",
    "Aucun niveau de personnage requis."
   ],
-  "pourquoi": "Le maître de Travail du cuir te l'apprend (quelques pièces)."
+  "pourquoi": "Appris auprès du maître de Travail du cuir (quelques pièces)."
  },
  {
   "step": 1,
   "lignes": [
-   "Achète 10 × Sel (… chez le marchand, ≈ … à l'HV) (Tamar) 0/10"
+   "Acheter 10 × Sel (… chez le marchand, ≈ … à l'HV) (Tamar) 0/10"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Achète 10 Salt",
+   "Acheter 10 Salt",
    "Pour 10 Peau légère traitée."
   ],
   "pourquoi": ""
@@ -28,12 +28,12 @@
  {
   "step": 2,
   "lignes": [
-   "Achète 40 × Bobine de fil grossier (… chez le marchand, ≈ … à l'HV) (Borya) 0/40"
+   "Acheter 40 × Bobine de fil grossier (… chez le marchand, ≈ … à l'HV) (Borya) 0/40"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Achète 40 Bobine de fil grossier",
+   "Acheter 40 Bobine de fil grossier",
    "Pour 20 Gants en cuir estampé."
   ],
   "pourquoi": ""
@@ -41,12 +41,12 @@
  {
   "step": 3,
   "lignes": [
-   "Achète à l'hôtel des ventes 105 × Lanières de cuir déchirées (≈ … ) (Commissaire-priseur Thathung) 0/105"
+   "Acheter à l'hôtel des ventes 105 × Lanières de cuir déchirées (≈ … ) (Commissaire-priseur Thathung) 0/105"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Récupère 105 Lanières de cuir déchirées",
+   "Récupérer 105 Lanières de cuir déchirées",
    "Pour 35 Cuir léger."
   ],
   "pourquoi": ""
@@ -54,13 +54,13 @@
  {
   "step": 4,
   "lignes": [
-   "Fabrique 35 × Cuir léger — composants : 105 Lanières de cuir déchirées 0/35",
-   "Monte Travail du cuir à 30 1/30"
+   "Fabriquer 35 × Cuir léger — composants : 105 Lanières de cuir déchirées 0/35",
+   "Monter Travail du cuir à 30 1/30"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Fabrique 35 Cuir léger · garde-les pour les gants",
+   "Fabriquer 35 Cuir léger · les garder pour les gants",
    "Ils prennent Travail du cuir jusqu'à environ 30."
   ],
   "pourquoi": ""
@@ -68,12 +68,12 @@
  {
   "step": 6,
   "lignes": [
-   "Achète à l'hôtel des ventes 10 × Peau légère (≈ … ) (Commissaire-priseur Thathung) 0/10"
+   "Acheter à l'hôtel des ventes 10 × Peau légère (≈ … ) (Commissaire-priseur Thathung) 0/10"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Récupère 10 Peau légère",
+   "Récupérer 10 Peau légère",
    "Pour 10 Peau légère traitée."
   ],
   "pourquoi": ""
@@ -81,24 +81,24 @@
  {
   "step": 7,
   "lignes": [
-   "Apprends la recette Peau légère traitée (Karolek)"
+   "Apprendre la recette Peau légère traitée (Karolek)"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Apprends Peau légère traitée"
+   "Apprendre Peau légère traitée"
   ],
   "pourquoi": ""
  },
  {
   "step": 8,
   "lignes": [
-   "Fabrique 10 × Peau légère traitée — composants : 10 Peau légère, 10 Sel 0/10"
+   "Fabriquer 10 × Peau légère traitée — composants : 10 Peau légère, 10 Sel 0/10"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Fabrique 10 Peau légère traitée · garde-les pour le pantalon à 70",
+   "Fabriquer 10 Peau légère traitée · les garder pour le pantalon à 70",
    "Ils prennent Travail du cuir jusqu'à environ 40."
   ],
   "pourquoi": ""
@@ -106,49 +106,49 @@
  {
   "step": 10,
   "lignes": [
-   "Achète à l'hôtel des ventes 60 × Cuir léger (≈ … ) (Commissaire-priseur Thathung) 35/60"
+   "Acheter à l'hôtel des ventes 60 × Cuir léger (≈ … ) (Commissaire-priseur Thathung) 35/60"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Récupère 25 Cuir léger",
-   "Pour 20 Gants en cuir estampé ; tes 35 comptent aussi."
+   "Récupérer 25 Cuir léger",
+   "Pour 20 Gants en cuir estampé ; les 35 comptent aussi."
   ],
   "pourquoi": ""
  },
  {
   "step": 11,
   "lignes": [
-   "Apprends la recette Gants en cuir estampé (Karolek)"
+   "Apprendre la recette Gants en cuir estampé (Karolek)"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Apprends Gants en cuir estampé"
+   "Apprendre Gants en cuir estampé"
   ],
   "pourquoi": ""
  },
  {
   "step": 12,
   "lignes": [
-   "Fabrique « Gants en cuir estampé » jusqu'à 60 en Travail du cuir — composants : 60 Cuir léger, 40 Bobine de fil grossier 30/60"
+   "Fabriquer « Gants en cuir estampé » jusqu'à 60 en Travail du cuir — composants : 60 Cuir léger, 40 Bobine de fil grossier 30/60"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Fabrique 20 Gants en cuir estampé jusqu'à 60"
+   "Fabriquer 20 Gants en cuir estampé jusqu'à 60"
   ],
   "pourquoi": ""
  },
  {
   "step": 13,
   "lignes": [
-   "Achète 84 × Bobine de fil grossier (… chez le marchand, ≈ … à l'HV) (Borya) 40/84"
+   "Acheter 84 × Bobine de fil grossier (… chez le marchand, ≈ … à l'HV) (Borya) 40/84"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Achète 84 Bobine de fil grossier",
+   "Acheter 84 Bobine de fil grossier",
    "Pour les fabrications jusqu'à 150."
   ],
   "pourquoi": ""
@@ -156,12 +156,12 @@
  {
   "step": 14,
   "lignes": [
-   "Achète 95 × Sel (… chez le marchand, ≈ … à l'HV) (Tamar) 10/95"
+   "Acheter 95 × Sel (… chez le marchand, ≈ … à l'HV) (Tamar) 10/95"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Achète 95 Salt",
+   "Acheter 95 Salt",
    "Pour 20 Peau moyenne traitée et 25 Peau lourde traitée."
   ],
   "pourquoi": ""
@@ -169,12 +169,12 @@
  {
   "step": 15,
   "lignes": [
-   "Achète 72 × Bobine de fil raffiné (… chez le marchand, ≈ … à l'HV) (Borya) 0/72"
+   "Acheter 72 × Bobine de fil raffiné (… chez le marchand, ≈ … à l'HV) (Borya) 0/72"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Achète 72 Bobine de fil raffiné",
+   "Acheter 72 Bobine de fil raffiné",
    "Pour les fabrications jusqu'à 150."
   ],
   "pourquoi": ""
@@ -182,12 +182,12 @@
  {
   "step": 16,
   "lignes": [
-   "Achète 20 × Teinture grise (… chez le marchand, ≈ … à l'HV) (Borya) 0/20"
+   "Acheter 20 × Teinture grise (… chez le marchand, ≈ … à l'HV) (Borya) 0/20"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Achète 20 Teinture grise",
+   "Acheter 20 Teinture grise",
    "Pour 20 Ceinture noire en cuir."
   ],
   "pourquoi": ""
@@ -195,12 +195,12 @@
  {
   "step": 17,
   "lignes": [
-   "Achète à l'hôtel des ventes 90 × Cuir léger (≈ … ) (Commissaire-priseur Thathung) 60/90"
+   "Acheter à l'hôtel des ventes 90 × Cuir léger (≈ … ) (Commissaire-priseur Thathung) 60/90"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Récupère 90 Cuir léger",
+   "Récupérer 90 Cuir léger",
    "Pour monter les métiers à 80."
   ],
   "pourquoi": ""
@@ -208,25 +208,25 @@
  {
   "step": 18,
   "lignes": [
-   "Monte au niveau 10 5/10",
-   "Apprends le rang suivant de Travail du cuir (Karolek)"
+   "Monter au niveau 10 5/10",
+   "Apprendre le rang suivant de Travail du cuir (Karolek)"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Apprends Travail du cuir niveau Compagnon"
+   "Apprendre Travail du cuir niveau Compagnon"
   ],
-  "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard. Ton plafond en Travail du cuir passe à 150 : sans ça, tu ne montes plus."
+  "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard. Plafond de Travail du cuir porté à 150 : sans ce rang, la compétence ne progresse plus."
  },
  {
   "step": 19,
   "lignes": [
-   "Apprends la recette Pantalon en cuir estampé (Karolek)"
+   "Apprendre la recette Pantalon en cuir estampé (Karolek)"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Apprends Pantalon en cuir estampé",
+   "Apprendre Pantalon en cuir estampé",
    "Pour 70-80 : appris maintenant, ça évite un aller-retour."
   ],
   "pourquoi": ""
@@ -234,24 +234,24 @@
  {
   "step": 22,
   "lignes": [
-   "Fabrique « Gants en cuir estampé » jusqu'à 70 en Travail du cuir — composants : 30 Cuir léger, 20 Bobine de fil grossier 60/70"
+   "Fabriquer « Gants en cuir estampé » jusqu'à 70 en Travail du cuir — composants : 30 Cuir léger, 20 Bobine de fil grossier 60/70"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Fabrique 10 Gants en cuir estampé jusqu'à 70"
+   "Fabriquer 10 Gants en cuir estampé jusqu'à 70"
   ],
   "pourquoi": ""
  },
  {
   "step": 27,
   "lignes": [
-   "Fabrique « Pantalon en cuir estampé » jusqu'à 80 en Travail du cuir — composants : 10 Peau légère traitée, 60 Cuir léger, 20 Bobine de fil grossier 70/80"
+   "Fabriquer « Pantalon en cuir estampé » jusqu'à 80 en Travail du cuir — composants : 10 Peau légère traitée, 60 Cuir léger, 20 Bobine de fil grossier 70/80"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Fabrique 10 Pantalon en cuir estampé jusqu'à 80",
+   "Fabriquer 10 Pantalon en cuir estampé jusqu'à 80",
    "Pas de points au-delà de 75 tant que le rang Compagnon n'est pas appris."
   ],
   "pourquoi": ""
@@ -259,12 +259,12 @@
  {
   "step": 29,
   "lignes": [
-   "Achète à l'hôtel des ventes 20 × Peau moyenne (≈ … ) (Commissaire-priseur Thathung) 0/20"
+   "Acheter à l'hôtel des ventes 20 × Peau moyenne (≈ … ) (Commissaire-priseur Thathung) 0/20"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Récupère 20 Peau moyenne",
+   "Récupérer 20 Peau moyenne",
    "Pour 20 Peau moyenne traitée."
   ],
   "pourquoi": ""
@@ -272,24 +272,24 @@
  {
   "step": 30,
   "lignes": [
-   "Apprends la recette Peau moyenne traitée (Karolek)"
+   "Apprendre la recette Peau moyenne traitée (Karolek)"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Apprends Peau moyenne traitée"
+   "Apprendre Peau moyenne traitée"
   ],
   "pourquoi": ""
  },
  {
   "step": 31,
   "lignes": [
-   "Fabrique 20 × Peau moyenne traitée — composants : 20 Peau moyenne, 20 Sel 0/20"
+   "Fabriquer 20 × Peau moyenne traitée — composants : 20 Peau moyenne, 20 Sel 0/20"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Fabrique 20 Peau moyenne traitée · garde-les pour les ceintures à 105",
+   "Fabriquer 20 Peau moyenne traitée · les garder pour les ceintures à 105",
    "Ils prennent Travail du cuir jusqu'à environ 95."
   ],
   "pourquoi": ""
@@ -297,12 +297,12 @@
  {
   "step": 33,
   "lignes": [
-   "Achète à l'hôtel des ventes 132 × Cuir léger (≈ … ) (Commissaire-priseur Thathung) 90/132"
+   "Acheter à l'hôtel des ventes 132 × Cuir léger (≈ … ) (Commissaire-priseur Thathung) 90/132"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Récupère 132 Cuir léger",
+   "Récupérer 132 Cuir léger",
    "Pour 22 Ceinture élégante en cuir."
   ],
   "pourquoi": ""
@@ -310,12 +310,12 @@
  {
   "step": 34,
   "lignes": [
-   "Apprends la recette Ceinture élégante en cuir (Karolek)"
+   "Apprendre la recette Ceinture élégante en cuir (Karolek)"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Apprends Ceinture élégante en cuir",
+   "Apprendre Ceinture élégante en cuir",
    "Appris à 60, plus tôt dans le guide."
   ],
   "pourquoi": ""
@@ -323,12 +323,12 @@
  {
   "step": 35,
   "lignes": [
-   "Fabrique 22 × Ceinture élégante en cuir — composants : 132 Cuir léger, 44 Bobine de fil grossier 0/22"
+   "Fabriquer 22 × Ceinture élégante en cuir — composants : 132 Cuir léger, 44 Bobine de fil grossier 0/22"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Fabrique 22 Ceinture élégante en cuir · garde 20 pour le Ceinture noire en cuir",
+   "Fabriquer 22 Ceinture élégante en cuir · en garder 20 pour le Ceinture noire en cuir",
    "Ils prennent Travail du cuir jusqu'à environ 105."
   ],
   "pourquoi": ""
@@ -336,36 +336,36 @@
  {
   "step": 46,
   "lignes": [
-   "Apprends la recette Ceinture noire en cuir (Karolek)"
+   "Apprendre la recette Ceinture noire en cuir (Karolek)"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Apprends Ceinture noire en cuir"
+   "Apprendre Ceinture noire en cuir"
   ],
   "pourquoi": ""
  },
  {
   "step": 47,
   "lignes": [
-   "Fabrique « Ceinture noire en cuir » jusqu'à 125 en Travail du cuir — composants : 20 Ceinture élégante en cuir, 20 Peau moyenne traitée, 40 Bobine de fil raffiné, 20 Teinture grise 80/125"
+   "Fabriquer « Ceinture noire en cuir » jusqu'à 125 en Travail du cuir — composants : 20 Ceinture élégante en cuir, 20 Peau moyenne traitée, 40 Bobine de fil raffiné, 20 Teinture grise 80/125"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Fabrique 20 Ceinture noire en cuir jusqu'à 125"
+   "Fabriquer 20 Ceinture noire en cuir jusqu'à 125"
   ],
   "pourquoi": ""
  },
  {
   "step": 48,
   "lignes": [
-   "Achète à l'hôtel des ventes 40 × Cuir moyen (… chez le marchand, ≈ … ) (Commissaire-priseur Wabang) 0/40"
+   "Acheter à l'hôtel des ventes 40 × Cuir moyen (… chez le marchand, ≈ … ) (Commissaire-priseur Wabang) 0/40"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Ramasse 40 Cuir moyen",
+   "Ramasser 40 Cuir moyen",
    "Pour 8 Cuir lourd."
   ],
   "pourquoi": ""
@@ -373,24 +373,24 @@
  {
   "step": 49,
   "lignes": [
-   "Apprends la recette Cuir lourd (Karolek)"
+   "Apprendre la recette Cuir lourd (Karolek)"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Apprends Cuir lourd"
+   "Apprendre Cuir lourd"
   ],
   "pourquoi": ""
  },
  {
   "step": 51,
   "lignes": [
-   "Apprends la recette Gants d'homme des collines en cuir (Karolek)"
+   "Apprendre la recette Gants d'homme des collines en cuir (Karolek)"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Apprends Gants d'homme des collines en cuir",
+   "Apprendre Gants d'homme des collines en cuir",
    "Pour 143-150 : enseigné maintenant, ça évite un déplacement."
   ],
   "pourquoi": ""
@@ -398,13 +398,13 @@
  {
   "step": 52,
   "lignes": [
-   "Fabrique 8 × Cuir lourd — composants : 40 Cuir moyen 0/8",
-   "Monte Travail du cuir à 130 125/130"
+   "Fabriquer 8 × Cuir lourd — composants : 40 Cuir moyen 0/8",
+   "Monter Travail du cuir à 130 125/130"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Fabrique 8 Cuir lourd · garde-les pour les épaulières à 150",
+   "Fabriquer 8 Cuir lourd · les garder pour les épaulières à 150",
    "Elles font monter Travail du cuir jusqu'à environ 130."
   ],
   "pourquoi": ""
@@ -412,12 +412,12 @@
  {
   "step": 54,
   "lignes": [
-   "Achète à l'hôtel des ventes 25 × Peau lourde (≈ … ) (Commissaire-priseur Wabang) 0/25"
+   "Acheter à l'hôtel des ventes 25 × Peau lourde (≈ … ) (Commissaire-priseur Wabang) 0/25"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Ramasse 25 Peau lourde",
+   "Ramasser 25 Peau lourde",
    "Pour 25 Peau lourde traitée."
   ],
   "pourquoi": ""
@@ -425,12 +425,12 @@
  {
   "step": 55,
   "lignes": [
-   "Apprends la recette Peau lourde traitée (Karolek)"
+   "Apprendre la recette Peau lourde traitée (Karolek)"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Apprends Peau lourde traitée",
+   "Apprendre Peau lourde traitée",
    "Appris à 125, plus haut dans le guide."
   ],
   "pourquoi": ""
@@ -438,12 +438,12 @@
  {
   "step": 56,
   "lignes": [
-   "Fabrique 25 × Peau lourde traitée — composants : 25 Peau lourde, 75 Sel 0/25"
+   "Fabriquer 25 × Peau lourde traitée — composants : 25 Peau lourde, 75 Sel 0/25"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Fabrique 25 Peau lourde traitée · garde-les pour les épaulières et les gants",
+   "Fabriquer 25 Peau lourde traitée · les garder pour les épaulières et les gants",
    "Elles font monter Travail du cuir jusqu'à environ 143."
   ],
   "pourquoi": ""
@@ -451,12 +451,12 @@
  {
   "step": 58,
   "lignes": [
-   "Achète à l'hôtel des ventes 112 × Cuir moyen (… chez le marchand, ≈ … ) (Commissaire-priseur Wabang) 40/112"
+   "Acheter à l'hôtel des ventes 112 × Cuir moyen (… chez le marchand, ≈ … ) (Commissaire-priseur Wabang) 40/112"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Ramasse 112 Cuir moyen",
+   "Ramasser 112 Cuir moyen",
    "Pour 8 Gants d'homme des collines en cuir."
   ],
   "pourquoi": ""
@@ -464,24 +464,24 @@
  {
   "step": 60,
   "lignes": [
-   "Fabrique « Gants d'homme des collines en cuir » jusqu'à 150 en Travail du cuir — composants : 112 Cuir moyen, 32 Bobine de fil raffiné 130/150"
+   "Fabriquer « Gants d'homme des collines en cuir » jusqu'à 150 en Travail du cuir — composants : 112 Cuir moyen, 32 Bobine de fil raffiné 130/150"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Fabrique 8 Gants d'homme des collines en cuir jusqu'à 150"
+   "Fabriquer 8 Gants d'homme des collines en cuir jusqu'à 150"
   ],
   "pourquoi": ""
  },
  {
   "step": 62,
   "lignes": [
-   "Achète 54 × Bobine de soie (… chez le marchand, ≈ … à l'HV) (Felika) 0/54"
+   "Acheter 54 × Bobine de soie (… chez le marchand, ≈ … à l'HV) (Felika) 0/54"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Achète 54 Bobine de soie",
+   "Acheter 54 Bobine de soie",
    "Pour 10 Gants de gardien et 22 Bandeau de la nuit."
   ],
   "pourquoi": ""
@@ -489,12 +489,12 @@
  {
   "step": 63,
   "lignes": [
-   "Achète à l'hôtel des ventes 160 × Cuir lourd (… chez le marchand, ≈ … ) (Commissaire-priseur Wabang) 8/160"
+   "Acheter à l'hôtel des ventes 160 × Cuir lourd (… chez le marchand, ≈ … ) (Commissaire-priseur Wabang) 8/160"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Ramasse 152 Cuir lourd",
+   "Ramasser 152 Cuir lourd",
    "Pour 15 Epaulières barbares et 10 Gants de gardien."
   ],
   "pourquoi": ""
@@ -502,61 +502,61 @@
  {
   "step": 64,
   "lignes": [
-   "Monte au niveau 20 10/20",
-   "Apprends le rang suivant de Travail du cuir chez Una"
+   "Monter au niveau 20 10/20",
+   "Apprendre le rang suivant de Travail du cuir chez Una"
   ],
   "carte": 1456,
   "en_chemin": [],
   "notes": [
-   "Apprends le niveau Expert de Travail du cuir"
+   "Apprendre le niveau Expert de Travail du cuir"
   ],
-  "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard. Ton plafond en Travail du cuir passe à 225 : sans ça, tu ne montes plus."
+  "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard. Plafond de Travail du cuir porté à 225 : sans ce rang, la compétence ne progresse plus."
  },
  {
   "step": 65,
   "lignes": [
-   "Apprends la recette Epaulières barbares (Una)"
+   "Apprendre la recette Epaulières barbares (Una)"
   ],
   "carte": 1456,
   "en_chemin": [],
   "notes": [
-   "Apprends Epaulières barbares"
+   "Apprendre Epaulières barbares"
   ],
   "pourquoi": ""
  },
  {
   "step": 70,
   "lignes": [
-   "Fabrique « Epaulières barbares » jusqu'à 165 en Travail du cuir — composants : 120 Cuir lourd, 15 Peau lourde traitée, 30 Bobine de fil raffiné 150/165"
+   "Fabriquer « Epaulières barbares » jusqu'à 165 en Travail du cuir — composants : 120 Cuir lourd, 15 Peau lourde traitée, 30 Bobine de fil raffiné 150/165"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Fabrique 15 Epaulières barbares jusqu'à 165"
+   "Fabriquer 15 Epaulières barbares jusqu'à 165"
   ],
   "pourquoi": ""
  },
  {
   "step": 75,
   "lignes": [
-   "Apprends la recette Gants de gardien (Una)"
+   "Apprendre la recette Gants de gardien (Una)"
   ],
   "carte": 1456,
   "en_chemin": [],
   "notes": [
-   "Apprends Gants de gardien"
+   "Apprendre Gants de gardien"
   ],
   "pourquoi": ""
  },
  {
   "step": 77,
   "lignes": [
-   "Fabrique « Gants de gardien » jusqu'à 175 en Travail du cuir — composants : 40 Cuir lourd, 10 Peau lourde traitée, 10 Bobine de soie 165/175"
+   "Fabriquer « Gants de gardien » jusqu'à 175 en Travail du cuir — composants : 40 Cuir lourd, 10 Peau lourde traitée, 10 Bobine de soie 165/175"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Fabrique 10 Gants de gardien jusqu'à 175",
+   "Fabriquer 10 Gants de gardien jusqu'à 175",
    "Orange jusqu'à 185 : elles peuvent remplacer le harnais."
   ],
   "pourquoi": ""
@@ -564,12 +564,12 @@
  {
   "step": 80,
   "lignes": [
-   "Achète à l'hôtel des ventes 10 × Boucle en fer (≈ … ) (Commissaire-priseur Stampi) 0/10"
+   "Acheter à l'hôtel des ventes 10 × Boucle en fer (≈ … ) (Commissaire-priseur Stampi) 0/10"
   ],
   "carte": 1456,
   "en_chemin": [],
   "notes": [
-   "Ramasse 10 Boucle en fer",
+   "Ramasser 10 Boucle en fer",
    "Pour 10 Harnais barbare."
   ],
   "pourquoi": ""
@@ -577,12 +577,12 @@
  {
   "step": 81,
   "lignes": [
-   "Apprends la recette Harnais barbare (Una)"
+   "Apprendre la recette Harnais barbare (Una)"
   ],
   "carte": 1456,
   "en_chemin": [],
   "notes": [
-   "Apprends Harnais barbare",
+   "Apprendre Harnais barbare",
    "Enseigné à 165, plus tôt dans le guide."
   ],
   "pourquoi": ""
@@ -590,24 +590,24 @@
  {
   "step": 82,
   "lignes": [
-   "Fabrique « Harnais barbare » jusqu'à 185 en Travail du cuir — composants : 140 Cuir lourd, 20 Bobine de fil raffiné, 10 Boucle en fer 175/185"
+   "Fabriquer « Harnais barbare » jusqu'à 185 en Travail du cuir — composants : 140 Cuir lourd, 20 Bobine de fil raffiné, 10 Boucle en fer 175/185"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Fabrique 10 Harnais barbare jusqu'à 185"
+   "Fabriquer 10 Harnais barbare jusqu'à 185"
   ],
   "pourquoi": ""
  },
  {
   "step": 84,
   "lignes": [
-   "Achète à l'hôtel des ventes 110 × Cuir épais (… chez le marchand, ≈ … ) (Commissaire-priseur Stampi) 0/110"
+   "Acheter à l'hôtel des ventes 110 × Cuir épais (… chez le marchand, ≈ … ) (Commissaire-priseur Stampi) 0/110"
   ],
   "carte": 1456,
   "en_chemin": [],
   "notes": [
-   "Ramasse 110 Cuir épais",
+   "Ramasser 110 Cuir épais",
    "Pour 22 Bandeau de la nuit."
   ],
   "pourquoi": ""
@@ -615,36 +615,36 @@
  {
   "step": 85,
   "lignes": [
-   "Apprends la recette Bandeau de la nuit (Una)"
+   "Apprendre la recette Bandeau de la nuit (Una)"
   ],
   "carte": 1456,
   "en_chemin": [],
   "notes": [
-   "Apprends Bandeau de la nuit"
+   "Apprendre Bandeau de la nuit"
   ],
   "pourquoi": ""
  },
  {
   "step": 86,
   "lignes": [
-   "Fabrique « Bandeau de la nuit » jusqu'à 205 en Travail du cuir — composants : 110 Cuir épais, 44 Bobine de soie 185/205"
+   "Fabriquer « Bandeau de la nuit » jusqu'à 205 en Travail du cuir — composants : 110 Cuir épais, 44 Bobine de soie 185/205"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Fabrique 22 Bandeau de la nuit jusqu'à 205"
+   "Fabriquer 22 Bandeau de la nuit jusqu'à 205"
   ],
   "pourquoi": ""
  },
  {
   "step": 87,
   "lignes": [
-   "Achète 144 × Bobine de soie (… chez le marchand, ≈ … à l'HV) (Mahu) 54/144"
+   "Acheter 144 × Bobine de soie (… chez le marchand, ≈ … à l'HV) (Mahu) 54/144"
   ],
   "carte": 1456,
   "en_chemin": [],
   "notes": [
-   "Achète 144 Bobine de soie",
+   "Acheter 144 Bobine de soie",
    "Pour 36 Pantalon de la nuit."
   ],
   "pourquoi": ""
@@ -652,12 +652,12 @@
  {
   "step": 88,
   "lignes": [
-   "Achète 36 × Teinture noire (… chez le marchand, ≈ … à l'HV) (Mahu) 0/36"
+   "Acheter 36 × Teinture noire (… chez le marchand, ≈ … à l'HV) (Mahu) 0/36"
   ],
   "carte": 1456,
   "en_chemin": [],
   "notes": [
-   "Achète 36 Teinture noire",
+   "Acheter 36 Teinture noire",
    "Pour 36 Gantelets corrompus en cuir."
   ],
   "pourquoi": ""
@@ -665,12 +665,12 @@
  {
   "step": 89,
   "lignes": [
-   "Achète 85 × Fil runique (… chez le marchand, ≈ … à l'HV) (Mahu) 0/85"
+   "Acheter 85 × Fil runique (… chez le marchand, ≈ … à l'HV) (Mahu) 0/85"
   ],
   "carte": 1456,
   "en_chemin": [],
   "notes": [
-   "Achète 85 Fil runique",
+   "Acheter 85 Fil runique",
    "Pour les fabrications jusqu'à 300."
   ],
   "pourquoi": ""
@@ -678,12 +678,12 @@
  {
   "step": 90,
   "lignes": [
-   "Achète à l'hôtel des ventes 504 × Cuir épais (… chez le marchand, ≈ … ) (Commissaire-priseur Stampi) 110/504"
+   "Acheter à l'hôtel des ventes 504 × Cuir épais (… chez le marchand, ≈ … ) (Commissaire-priseur Stampi) 110/504"
   ],
   "carte": 1456,
   "en_chemin": [],
   "notes": [
-   "Ramasse 504 Cuir épais",
+   "Ramasser 504 Cuir épais",
    "Pour 36 Pantalon de la nuit."
   ],
   "pourquoi": ""
@@ -691,37 +691,37 @@
  {
   "step": 91,
   "lignes": [
-   "Monte au niveau 35 20/35",
-   "Apprends le rang suivant de Travail du cuir chez Hahrana Ironhide"
+   "Monter au niveau 35 20/35",
+   "Apprendre le rang suivant de Travail du cuir chez Hahrana Ironhide"
   ],
   "carte": 1444,
   "en_chemin": [],
   "notes": [
-   "Apprends Artisan Travail du cuir"
+   "Apprendre Artisan Travail du cuir"
   ],
-  "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard. Ton plafond en Travail du cuir passe à 300 : sans ça, tu ne montes plus."
+  "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard. Plafond de Travail du cuir porté à 300 : sans ce rang, la compétence ne progresse plus."
  },
  {
   "step": 92,
   "lignes": [
-   "Apprends la recette Pantalon de la nuit (Hahrana Ironhide)"
+   "Apprendre la recette Pantalon de la nuit (Hahrana Ironhide)"
   ],
   "carte": 1444,
   "en_chemin": [],
   "notes": [
-   "Apprends Pantalon de la nuit"
+   "Apprendre Pantalon de la nuit"
   ],
   "pourquoi": ""
  },
  {
   "step": 93,
   "lignes": [
-   "Fabrique « Pantalon de la nuit » jusqu'à 235 en Travail du cuir — composants : 504 Cuir épais, 144 Bobine de soie 205/235"
+   "Fabriquer « Pantalon de la nuit » jusqu'à 235 en Travail du cuir — composants : 504 Cuir épais, 144 Bobine de soie 205/235"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Fabrique 36 Pantalon de la nuit jusqu'à 235",
+   "Fabriquer 36 Pantalon de la nuit jusqu'à 235",
    "Pas de points au-delà de 225 tant qu'Artisan n'est pas appris."
   ],
   "pourquoi": ""
@@ -729,12 +729,12 @@
  {
   "step": 234,
   "lignes": [
-   "Achète à l'hôtel des ventes 288 × Cuir robuste (… chez le marchand, ≈ … ) (Commissaire-priseur Stampi) 0/288"
+   "Acheter à l'hôtel des ventes 288 × Cuir robuste (… chez le marchand, ≈ … ) (Commissaire-priseur Stampi) 0/288"
   ],
   "carte": 1456,
   "en_chemin": [],
   "notes": [
-   "Ramasse 288 Cuir robuste",
+   "Ramasser 288 Cuir robuste",
    "Pour 36 Gantelets corrompus en cuir."
   ],
   "pourquoi": ""
@@ -742,25 +742,25 @@
  {
   "step": 236,
   "lignes": [
-   "Achète à Werg Thickblade 1 × Patron : Gantelets corrompus en cuir (… chez le marchand) 0/1"
+   "Acheter à Werg Thickblade 1 × Patron : Gantelets corrompus en cuir (… chez le marchand) 0/1"
   ],
   "carte": 1420,
   "en_chemin": [],
   "notes": [
-   "Achète Patron : Gantelets corrompus en cuir · Werg Thickblade",
-   "Il se lie quand tu le ramasses."
+   "Acheter Patron : Gantelets corrompus en cuir · Werg Thickblade",
+   "Se lie à la récupération."
   ],
   "pourquoi": ""
  },
  {
   "step": 237,
   "lignes": [
-   "Utilise Patron : Gantelets corrompus en cuir"
+   "Utiliser Patron : Gantelets corrompus en cuir"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Utilise Patron : Gantelets corrompus en cuir",
+   "Utiliser Patron : Gantelets corrompus en cuir",
    "Il apprend Gantelets corrompus en cuir."
   ],
   "pourquoi": ""
@@ -768,24 +768,24 @@
  {
   "step": 238,
   "lignes": [
-   "Fabrique « Gantelets corrompus en cuir » jusqu'à 265 en Travail du cuir — composants : 288 Cuir robuste, 36 Teinture noire, 36 Fil runique 235/265"
+   "Fabriquer « Gantelets corrompus en cuir » jusqu'à 265 en Travail du cuir — composants : 288 Cuir robuste, 36 Teinture noire, 36 Fil runique 235/265"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Fabrique 36 Gantelets corrompus en cuir jusqu'à 265"
+   "Fabriquer 36 Gantelets corrompus en cuir jusqu'à 265"
   ],
   "pourquoi": ""
  },
  {
   "step": 240,
   "lignes": [
-   "Achète à l'hôtel des ventes 686 × Cuir robuste (… chez le marchand, ≈ … ) (Commissaire-priseur Yarly) 288/686"
+   "Acheter à l'hôtel des ventes 686 × Cuir robuste (… chez le marchand, ≈ … ) (Commissaire-priseur Yarly) 288/686"
   ],
   "carte": 1458,
   "en_chemin": [],
   "notes": [
-   "Ramasse 686 Cuir robuste",
+   "Ramasser 686 Cuir robuste",
    "Pour 49 Bandeau runique en cuir."
   ],
   "pourquoi": ""
@@ -793,12 +793,12 @@
  {
   "step": 241,
   "lignes": [
-   "Achète à l'hôtel des ventes 490 × Etoffe runique (≈ … ) (Commissaire-priseur Yarly) 0/490"
+   "Acheter à l'hôtel des ventes 490 × Etoffe runique (≈ … ) (Commissaire-priseur Yarly) 0/490"
   ],
   "carte": 1458,
   "en_chemin": [],
   "notes": [
-   "Ramasse 490 Runecloths",
+   "Ramasser 490 Runecloths",
    "Pour 49 Bandeau runique en cuir."
   ],
   "pourquoi": ""
@@ -806,12 +806,12 @@
  {
   "step": 242,
   "lignes": [
-   "Achète à Jase Farlane 1 × Patron : Bandeau runique en cuir (… chez le marchand) 0/1"
+   "Acheter à Jase Farlane 1 × Patron : Bandeau runique en cuir (… chez le marchand) 0/1"
   ],
   "carte": 1423,
   "en_chemin": [],
   "notes": [
-   "Achète Patron : Bandeau runique en cuir · Jase Farlane",
+   "Acheter Patron : Bandeau runique en cuir · Jase Farlane",
    "À Chapelle de l'Espoir de Lumière. Il se lie quand on le ramasse."
   ],
   "pourquoi": ""
@@ -819,12 +819,12 @@
  {
   "step": 243,
   "lignes": [
-   "Utilise Patron : Bandeau runique en cuir"
+   "Utiliser Patron : Bandeau runique en cuir"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Utilise Patron : Bandeau runique en cuir",
+   "Utiliser Patron : Bandeau runique en cuir",
    "Il apprend Bandeau runique en cuir."
   ],
   "pourquoi": ""
@@ -832,12 +832,12 @@
  {
   "step": 244,
   "lignes": [
-   "Fabrique « Bandeau runique en cuir » jusqu'à 300 en Travail du cuir — composants : 686 Cuir robuste, 490 Etoffe runique, 49 Fil runique 265/300"
+   "Fabriquer « Bandeau runique en cuir » jusqu'à 300 en Travail du cuir — composants : 686 Cuir robuste, 490 Etoffe runique, 49 Fil runique 265/300"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Fabrique 49 Bandeau runique en cuir jusqu'à 300",
+   "Fabriquer 49 Bandeau runique en cuir jusqu'à 300",
    "Jaune à partir de 285, vert à partir de 295."
   ],
   "pourquoi": ""

@@ -2,8 +2,8 @@
  {
   "step": 1,
   "lignes": [
-   "Rends « Vengez mon village ! » à Makaba Flathoof",
-   "Prends « Tuer Grundig Darkcloud » auprès de Makaba Flathoof"
+   "Rendre « Vengez mon village ! » à Makaba Flathoof",
+   "Prendre « Tuer Grundig Darkcloud » auprès de Makaba Flathoof"
   ],
   "carte": 1413,
   "en_chemin": [],
@@ -13,21 +13,21 @@
  {
   "step": 4,
   "lignes": [
-   "Tue : Grundig Darkcloud (« Tuer Grundig Darkcloud ») 0/1",
-   "Tue : Brute du Totem sinistre (« Tuer Grundig Darkcloud »)"
+   "Tuer : Grundig Darkcloud 0/1",
+   "Tuer : Brute du Totem sinistre (« Tuer Grundig Darkcloud »)"
   ],
   "carte": 1442,
   "en_chemin": [],
   "notes": [
-   "Tue Grundig Darkcloud et Brute du Totem sinistre",
-   "Assure-toi de tuer les six Brute du Totem sinistre avant de lancer la quête à l'intérieur"
+   "Tuer Grundig Darkcloud et Brute du Totem sinistre",
+   "Vérifier que les six Brute du Totem sinistre sont tués avant de lancer la quête à l'intérieur"
   ],
   "pourquoi": "Objectif de « Tuer Grundig Darkcloud »."
  },
  {
   "step": 5,
   "lignes": [
-   "Prends « Protéger Kaya » auprès de Kaya Flathoof"
+   "Prendre « Protéger Kaya » auprès de Kaya Flathoof"
   ],
   "carte": 1442,
   "en_chemin": [],
@@ -42,15 +42,15 @@
   "carte": 1442,
   "en_chemin": [],
   "notes": [
-   "Escorte Kaya et reste près d'elle",
-   "Attention ! Trois Grimtotems vont apparaître quand tu atteindras le feu de camp dans Camp Aparaje"
+   "Escorter Kaya et rester près d'elle",
+   "Attention ! Trois Grimtotems vont apparaître à l'arrivée au feu de camp dans Camp Aparaje"
   ],
   "pourquoi": "Objectif de « Protéger Kaya »."
  },
  {
   "step": 7,
   "lignes": [
-   "Prends « Suceurs de sang » auprès de Xen'Zilla"
+   "Prendre « Suceurs de sang » auprès de Xen'Zilla"
   ],
   "carte": 1442,
   "en_chemin": [],
@@ -60,30 +60,30 @@
  {
   "step": 14,
   "lignes": [
-   "Tue : Rampant des mousses profondes (« Suceurs de sang ») 0/1"
+   "Tuer : Rampant des mousses profondes (« Suceurs de sang ») 0/1"
   ],
   "carte": 1442,
   "en_chemin": [],
   "notes": [
-   "Tue Rampant des mousses profondes"
+   "Tuer Rampant des mousses profondes"
   ],
   "pourquoi": "Objectif de « Suceurs de sang »."
  },
  {
   "step": 19,
   "lignes": [
-   "Découvre le point de vol (Tharm)"
+   "Découvrir le point de vol (Tharm)"
   ],
   "carte": 1442,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu pourras revenir ici en vol."
+  "pourquoi": "Retour possible ici en vol."
  },
  {
   "step": 21,
   "lignes": [
-   "Rends « Ziz Fizziks » à Ziz Fizziks",
-   "Prends « Super-Découpeur 6000 » auprès de Ziz Fizziks"
+   "Rendre « Ziz Fizziks » à Ziz Fizziks",
+   "Prendre « Super-Découpeur 6000 » auprès de Ziz Fizziks"
   ],
   "carte": 1442,
   "en_chemin": [],
@@ -93,20 +93,20 @@
  {
   "step": 35,
   "lignes": [
-   "Récupère : Plan du Super-Découpeur 6000 0/1"
+   "Récupérer : Plan du Super-Découpeur 6000 0/1"
   ],
   "carte": 1442,
   "en_chemin": [],
   "notes": [
-   "Tue Opérateur de la KapitalRisk. Ramasse leur butin pour obtenir leurs plans"
+   "Tuer Opérateur de la KapitalRisk. Ramasser leur butin pour obtenir leurs plans"
   ],
   "pourquoi": "Objectif de « Super-Découpeur 6000 »."
  },
  {
   "step": 38,
   "lignes": [
-   "Rends « Super-Découpeur 6000 » à Ziz Fizziks",
-   "Prends « D'autres instructions » (1re partie) auprès de Ziz Fizziks"
+   "Rendre « Super-Découpeur 6000 » à Ziz Fizziks",
+   "Prendre « D'autres instructions » (1re partie) auprès de Ziz Fizziks"
   ],
   "carte": 1442,
   "en_chemin": [],
@@ -116,12 +116,12 @@
  {
   "step": 45,
   "lignes": [
-   "Rends « Jorn Skyseer » à Jorn Skyseer",
-   "Prends « Ishamuhale » auprès de Jorn Skyseer"
+   "Rendre « Jorn Skyseer » à Jorn Skyseer",
+   "Prendre « Ishamuhale » auprès de Jorn Skyseer"
   ],
   "carte": 1413,
   "en_chemin": [
-   "Utilise ta pierre de foyer"
+   "Utiliser la pierre de foyer"
   ],
   "notes": [],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 19, qui ouvre « Les lézards-tonnerre enragés »."
@@ -129,30 +129,30 @@
  {
   "step": 49,
   "lignes": [
-   "Récupère 1 × Sabot de Lakota'mani 0/1",
-   "Prends « Lakota'mani » : clic droit sur « Sabot de Lakota'mani » dans ton sac",
-   "Utilise Sabot de Lakota'mani"
+   "Récupérer 1 × Sabot de Lakota'mani 0/1",
+   "Prendre « Lakota'mani » : clic droit sur « Sabot de Lakota'mani » dans le sac",
+   "Utiliser Sabot de Lakota'mani"
   ],
   "carte": 1413,
   "en_chemin": [],
   "notes": [
-   "Tue Lakota'mani. Ramasse Sabot de Lakota'mani sur lui",
-   "Utilise Sabot de Lakota'mani pour lancer la quête",
+   "Tuer Lakota'mani. Ramasser Sabot de Lakota'mani sur lui",
+   "Utiliser Sabot de Lakota'mani pour lancer la quête",
    "Il a 4 points d'apparition (indiqués sur la carte)",
-   "Passe cette étape si tu ne le trouves pas"
+   "Passer cette étape si le personnage ne le trouve pas"
   ],
   "pourquoi": "Quête de niveau 22."
  },
  {
   "step": 62,
   "lignes": [
-   "Utilise Carcasse de zhévra fraîche",
-   "Récupère : Croc d'Ishamuhale 0/1"
+   "Utiliser Carcasse de zhévra fraîche",
+   "Récupérer : Croc d'Ishamuhale 0/1"
   ],
   "carte": 1413,
   "en_chemin": [
-   "Récupère 1 × Carcasse de zhévra fraîche",
-   "Tue : Etalon zhévra"
+   "Récupérer 1 × Carcasse de zhévra fraîche",
+   "Tuer : Etalon zhévra"
   ],
   "notes": [
    "La Carcasse ne dure que 30 minutes !"
@@ -162,7 +162,7 @@
  {
   "step": 65,
   "lignes": [
-   "Parle à Wrenix"
+   "Parler à Wrenix"
   ],
   "carte": 1413,
   "en_chemin": [],
@@ -172,7 +172,7 @@
  {
   "step": 67,
   "lignes": [
-   "Rends « Course à la lentille » à Gazlowe"
+   "Rendre « Course à la lentille » à Gazlowe"
   ],
   "carte": 1413,
   "en_chemin": [],
@@ -182,19 +182,19 @@
  {
   "step": 68,
   "lignes": [
-   "Finis d'abord : Remettre l'Enveloppe scellée à Sputtervalve dans les Tarides. (« D'autres instructions » (1re partie)) 0/1",
-   "Prends « D'autres instructions » (2e partie) auprès de Sputtervalve"
+   "Terminer d'abord : Remettre l'Enveloppe scellée à Sputtervalve dans les Tarides. (« D'autres instructions » (1re partie)) 0/1",
+   "Prendre « D'autres instructions » (2e partie) auprès de Sputtervalve"
   ],
   "carte": 1413,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « D'autres instructions » (1re partie) tant qu'elle n'est pas terminée. Quête de niveau 27, qui ouvre « Gerenzo Wrenchwhistle »."
+  "pourquoi": "Rendu impossible tant que « D'autres instructions » (1re partie) n'est pas terminée. Quête de niveau 27, qui ouvre « Gerenzo Wrenchwhistle »."
  },
  {
   "step": 70,
   "lignes": [
-   "Rends « Les cornes de raptors » à Mebok Mizzyrix",
-   "Rends « Omelette à la mousse profonde » à Mebok Mizzyrix"
+   "Rendre « Les cornes de raptors » à Mebok Mizzyrix",
+   "Rendre « Omelette à la mousse profonde » à Mebok Mizzyrix"
   ],
   "carte": 1413,
   "en_chemin": [],
@@ -204,7 +204,7 @@
  {
   "step": 72,
   "lignes": [
-   "Rends « Tonneau vide de Chen » (2e partie) à Brasseur Drohn"
+   "Rendre « Tonneau vide de Chen » (2e partie) à Brasseur Drohn"
   ],
   "carte": 1413,
   "en_chemin": [],
@@ -214,12 +214,12 @@
  {
   "step": 81,
   "lignes": [
-   "Rends « Lieutenants harpies » à Darsok Swiftdagger",
-   "Prends « Serena Plumesang » auprès de Darsok Swiftdagger"
+   "Rendre « Lieutenants harpies » à Darsok Swiftdagger",
+   "Prendre « Serena Plumesang » auprès de Darsok Swiftdagger"
   ],
   "carte": 1413,
   "en_chemin": [
-   "Prends le vol pour Crossroads auprès de Bragok"
+   "Prendre le vol pour Crossroads auprès de Bragok"
   ],
   "notes": [
    "Il est au sommet de la tour"
@@ -229,15 +229,15 @@
  {
   "step": 83,
   "lignes": [
-   "Rends « Consumé par la haine » à Mankrik",
-   "Rends « Son nom est Olgra » à Mankrik",
-   "Rends « Source de vie » à Tonga Runetotem",
-   "Prends « Hamuul Runetotem » auprès de Tonga Runetotem",
-   "Prends « Mura Runetotem » auprès de Tonga Runetotem"
+   "Rendre « Consumé par la haine » à Mankrik",
+   "Rendre « Son nom est Olgra » à Mankrik",
+   "Rendre « Source de vie » à Tonga Runetotem",
+   "Prendre « Hamuul Runetotem » auprès de Tonga Runetotem",
+   "Prendre « Mura Runetotem » auprès de Tonga Runetotem"
   ],
   "carte": 1413,
   "en_chemin": [
-   "Prends le vol pour Crossroads auprès de Bragok"
+   "Prendre le vol pour Crossroads auprès de Bragok"
   ],
   "notes": [],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 16, qui ouvre « Nara Wildmane ». Quête de niveau 15."
@@ -245,7 +245,7 @@
  {
   "step": 85,
   "lignes": [
-   "Prends « La chasse aux œufs » auprès de Korran"
+   "Prendre « La chasse aux œufs » auprès de Korran"
   ],
   "carte": 1413,
   "en_chemin": [],
@@ -255,7 +255,7 @@
  {
   "step": 100,
   "lignes": [
-   "Prends « Apothicaire Zamah » auprès de Apothicaire Helbrim"
+   "Prendre « Apothicaire Zamah » auprès de Apothicaire Helbrim"
   ],
   "carte": 1413,
   "en_chemin": [],
@@ -267,27 +267,27 @@
  {
   "step": 104,
   "lignes": [
-   "Récupère 1 × Joyau de sang 0/1"
+   "Récupérer 1 × Joyau de sang 0/1"
   ],
   "carte": 1413,
   "en_chemin": [
-   "Prends le vol pour Camp Taurajo, les Tarides auprès de Devrak"
+   "Prendre le vol pour Camp Taurajo, les Tarides auprès de Devrak"
   ],
   "notes": [
-   "Tue Huran Dos-hirsute. Ramasse leur butin pour obtenir un Joyau de sang"
+   "Tuer Huran Dos-hirsute. Ramasser leur butin pour obtenir un Joyau de sang"
   ],
   "pourquoi": ""
  },
  {
   "step": 105,
   "lignes": [
-   "Rends « Tribus en guerre » à Mangletooth",
-   "Prends « Joyaux de sang d'Agammagan » auprès de Mangletooth",
-   "Rends « Joyaux de sang d'Agammagan » à Mangletooth"
+   "Rendre « Tribus en guerre » à Mangletooth",
+   "Prendre « Joyaux de sang d'Agammagan » auprès de Mangletooth",
+   "Rendre « Joyaux de sang d'Agammagan » à Mangletooth"
   ],
   "carte": 1413,
   "en_chemin": [
-   "Prends le vol pour Camp Taurajo, les Tarides auprès de Devrak"
+   "Prendre le vol pour Camp Taurajo, les Tarides auprès de Devrak"
   ],
   "notes": [],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 21, qui ouvre « Une trahison de l'intérieur »."
@@ -295,63 +295,63 @@
  {
   "step": 107,
   "lignes": [
-   "Rends « Ishamuhale » à Jorn Skyseer",
-   "Prends « Les lézards-tonnerre enragés » auprès de Jorn Skyseer",
-   "Finis d'abord : Apporter le Sabot de Lakota'mani à Jorn au Camp Taurajo. 0/1"
+   "Rendre « Ishamuhale » à Jorn Skyseer",
+   "Prendre « Les lézards-tonnerre enragés » auprès de Jorn Skyseer",
+   "Terminer d'abord : Apporter le Sabot de Lakota'mani à Jorn au Camp Taurajo. 0/1"
   ],
   "carte": 1413,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 18, qui ouvre « Le cri du faucon-tonnerre ». Tu ne peux pas rendre « Lakota'mani » tant qu'elle n'est pas terminée."
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 18, qui ouvre « Le cri du faucon-tonnerre ». Rendu impossible tant que « Lakota'mani » n'est pas terminée."
  },
  {
   "step": 111,
   "lignes": [
-   "Prends « … et cette note que vous avez trouvée » sur l'objet « Restes brûlés »"
+   "Prendre « … et cette note que vous avez trouvée » sur l'objet « Restes brûlés »"
   ],
   "carte": 1413,
   "en_chemin": [
-   "Récupère : Sang de lézard-tonnerre (« Les lézards-tonnerre enragés »)",
-   "Tue : Tête-tonnerre",
-   "Tue : Groin-tempête",
-   "Récupère 1 × Epine caudale d'Owatanka",
-   "Prends « Owatanka » : clic droit sur « Epine caudale d'Owatanka » dans ton sac",
-   "Utilise Epine caudale d'Owatanka"
+   "Récupérer : Sang de lézard-tonnerre (« Les lézards-tonnerre enragés »)",
+   "Tuer : Tête-tonnerre",
+   "Tuer : Groin-tempête",
+   "Récupérer 1 × Epine caudale d'Owatanka",
+   "Prendre « Owatanka » : clic droit sur « Epine caudale d'Owatanka » dans le sac",
+   "Utiliser Epine caudale d'Owatanka"
   ],
   "notes": [
-   "Clique sur les Burned-Out Remains au sol"
+   "Cliquer sur les Burned-Out Remains au sol"
   ],
   "pourquoi": "Quête de niveau 22, qui ouvre « Tort-tue »."
  },
  {
   "step": 113,
   "lignes": [
-   "Finis d'abord : Apporter l'Epine caudale d'Owatanka à Jorn au Camp Taurajo. 0/1",
-   "Rends « Les lézards-tonnerre enragés » à Jorn Skyseer",
-   "Prends « Le cri du faucon-tonnerre » auprès de Jorn Skyseer"
+   "Terminer d'abord : Apporter l'Epine caudale d'Owatanka à Jorn au Camp Taurajo. 0/1",
+   "Rendre « Les lézards-tonnerre enragés » à Jorn Skyseer",
+   "Prendre « Le cri du faucon-tonnerre » auprès de Jorn Skyseer"
   ],
   "carte": 1413,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Owatanka » tant qu'elle n'est pas terminée. L'XP et la récompense de la quête. Quête de niveau 20, qui ouvre « Mahren Skyseer »."
+  "pourquoi": "Rendu impossible tant que « Owatanka » n'est pas terminée. L'XP et la récompense de la quête. Quête de niveau 20, qui ouvre « Mahren Skyseer »."
  },
  {
   "step": 123,
   "lignes": [
-   "Récupère : Ailes de faucon-tonnerre (« Le cri du faucon-tonnerre ») 0/1"
+   "Récupérer : Ailes de faucon-tonnerre (« Le cri du faucon-tonnerre ») 0/1"
   ],
   "carte": 1413,
   "en_chemin": [],
   "notes": [
-   "Tue un Jeune faucon-tonnerre ou un Faucon-tonnerre des nuages. Ramasse son butin pour obtenir son Ailes de faucon-tonnerre"
+   "Tuer un Jeune faucon-tonnerre ou un Faucon-tonnerre des nuages. Ramasser son butin pour obtenir son Ailes de faucon-tonnerre"
   ],
   "pourquoi": "Objectif de « Le cri du faucon-tonnerre »."
  },
  {
   "step": 125,
   "lignes": [
-   "Rends « Le cri du faucon-tonnerre » à Jorn Skyseer",
-   "Prends « Mahren Skyseer » auprès de Jorn Skyseer"
+   "Rendre « Le cri du faucon-tonnerre » à Jorn Skyseer",
+   "Prendre « Mahren Skyseer » auprès de Jorn Skyseer"
   ],
   "carte": 1413,
   "en_chemin": [],
@@ -361,23 +361,23 @@
  {
   "step": 131,
   "lignes": [
-   "Apprends Masses à deux mains chez Ansekhwa",
-   "Apprends Bâtons chez Ansekhwa"
+   "Apprendre Masses à deux mains chez Ansekhwa",
+   "Apprendre Bâtons chez Ansekhwa"
   ],
   "carte": 1456,
   "en_chemin": [
-   "Monte au niveau 20",
-   "Va en Mulgore",
-   "Va en Thunder Bluff"
+   "Monter au niveau 20",
+   "Aller en Mulgore",
+   "Aller en Thunder Bluff"
   ],
   "notes": [],
-  "pourquoi": "Un nouveau sort de ta classe."
+  "pourquoi": "Nouveau sort de classe."
  },
  {
   "step": 137,
   "lignes": [
-   "Dépose à la banque : Joyau de sang",
-   "Dépose à la banque : Griffe d'excavation"
+   "Déposer à la banque : Joyau de sang",
+   "Déposer à la banque : Griffe d'excavation"
   ],
   "carte": 1456,
   "en_chemin": [],
@@ -387,56 +387,56 @@
  {
   "step": 139,
   "lignes": [
-   "Lie ta pierre de foyer à Thunder Bluff (Pala l'aubergiste)"
+   "Lier la pierre de foyer à Thunder Bluff (Pala l'aubergiste)"
   ],
   "carte": 1456,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Ton retour rapide pour la suite."
+  "pourquoi": "Retour rapide pour la suite."
  },
  {
   "step": 145,
   "lignes": [
-   "Apprends Enchaînement chez Torm Ragetotem",
-   "Prends « Parler à Ruga » auprès de Torm Ragetotem"
+   "Apprendre Enchaînement chez Torm Ragetotem",
+   "Prendre « Parler à Ruga » auprès de Torm Ragetotem"
   ],
   "carte": 1456,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Un nouveau sort de ta classe. Quête de niveau 20, qui ouvre « L'épreuve du Champ des géants »."
+  "pourquoi": "Nouveau sort de classe. Quête de niveau 20, qui ouvre « L'épreuve du Champ des géants »."
  },
  {
   "step": 161,
   "lignes": [
-   "Finis d'abord : Parler à Hamuul Runetotem. 0/1",
-   "Prends « Nara Wildmane » auprès de Archidruide Hamuul Runetotem"
+   "Terminer d'abord : Parler à Hamuul Runetotem. 0/1",
+   "Prendre « Nara Wildmane » auprès de Archidruide Hamuul Runetotem"
   ],
   "carte": 1456,
   "en_chemin": [
-   "Prends « Jusqu'à ce que la mort nous sépare » auprès de Clarice Foster",
-   "Finis d'abord : Apporter les Spores fondues à l'Apothicaire Zamah à Thunder Bluff, avant que la limite de temps ne soit dépassée."
+   "Prendre « Jusqu'à ce que la mort nous sépare » auprès de Clarice Foster",
+   "Terminer d'abord : Apporter les Spores fondues à l'Apothicaire Zamah à Thunder Bluff, avant que la limite de temps ne soit dépassée."
   ],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Hamuul Runetotem » tant qu'elle n'est pas terminée. Quête de niveau 16, qui ouvre « Les druides du Croc »."
+  "pourquoi": "Rendu impossible tant que « Hamuul Runetotem » n'est pas terminée. Quête de niveau 16, qui ouvre « Les druides du Croc »."
  },
  {
   "step": 162,
   "lignes": [
-   "Finis d'abord : Parler à Nara Wildmane. 0/1"
+   "Terminer d'abord : Parler à Nara Wildmane. 0/1"
   ],
   "carte": 1456,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Nara Wildmane » tant qu'elle n'est pas terminée."
+  "pourquoi": "Rendu impossible tant que « Nara Wildmane » n'est pas terminée."
  },
  {
   "step": 193,
   "lignes": [
-   "Rends « Hezrul Marque-de-sang » à Regthar Deathgate"
+   "Rendre « Hezrul Marque-de-sang » à Regthar Deathgate"
   ],
   "carte": 1413,
   "en_chemin": [
-   "Prends le vol pour Crossroads auprès de Tal"
+   "Prendre le vol pour Crossroads auprès de Tal"
   ],
   "notes": [],
   "pourquoi": "L'XP et la récompense de la quête."
@@ -444,7 +444,7 @@
  {
   "step": 194,
   "lignes": [
-   "Rends « Les bracelets de centaures » à Regthar Deathgate"
+   "Rendre « Les bracelets de centaures » à Regthar Deathgate"
   ],
   "carte": 1413,
   "en_chemin": [],
@@ -454,7 +454,7 @@
  {
   "step": 197,
   "lignes": [
-   "Prends « La contre-attaque ! » auprès de Regthar Deathgate"
+   "Prendre « La contre-attaque ! » auprès de Regthar Deathgate"
   ],
   "carte": 1413,
   "en_chemin": [],
@@ -464,12 +464,12 @@
  {
   "step": 198,
   "lignes": [
-   "Récupère : Morceau de la bannière de Krom'zar (« La contre-attaque ! ») 0/1"
+   "Récupérer : Morceau de la bannière de Krom'zar (« La contre-attaque ! ») 0/1"
   ],
   "carte": 1413,
   "en_chemin": [],
   "notes": [
-   "Tue Chef de guerre Krom'zar dès qu'il apparaît. Ramasse la Bannière qu'il laisse tomber au sol",
+   "Tuer Chef de guerre Krom'zar dès son apparition. Ramasser la Bannière qu'il laisse tomber au sol",
    "Attention ! C'est un élite puissant, gardé par au moins deux monstres Kolkar",
    "Il peut falloir jusqu'à 3 minutes avant qu'il apparaisse"
   ],
@@ -478,7 +478,7 @@
  {
   "step": 199,
   "lignes": [
-   "Rends « La contre-attaque ! » à Regthar Deathgate"
+   "Rendre « La contre-attaque ! » à Regthar Deathgate"
   ],
   "carte": 1413,
   "en_chemin": [],
@@ -488,21 +488,21 @@
  {
   "step": 201,
   "lignes": [
-   "Récupère : Tête de Serena (« Serena Plumesang ») 0/1"
+   "Récupérer : Tête de Serena (« Serena Plumesang ») 0/1"
   ],
   "carte": 1413,
   "en_chemin": [],
   "notes": [
-   "Tue Serena Plumesang. Ramasse son butin pour obtenir sa Tête"
+   "Tuer Serena Plumesang. Ramasser son butin pour obtenir sa Tête"
   ],
   "pourquoi": "Objectif de « Serena Plumesang »."
  },
  {
   "step": 205,
   "lignes": [
-   "Rends « Fierté meurtrie et peaux de lion » à Vrang Wildgore",
-   "Rends « Le gibier de Vrang » à Vrang Wildgore",
-   "Prends « L’ermite tanneur » auprès de Vrang Wildgore"
+   "Rendre « Fierté meurtrie et peaux de lion » à Vrang Wildgore",
+   "Rendre « Le gibier de Vrang » à Vrang Wildgore",
+   "Prendre « L’ermite tanneur » auprès de Vrang Wildgore"
   ],
   "carte": 1413,
   "en_chemin": [],
@@ -512,32 +512,32 @@
  {
   "step": 207,
   "lignes": [
-   "Finis d'abord : Apportez le tas de peaux à l’ermite vivant sur la crête qui surplombe les collines Arides dans les Tarides. (« L’ermite tanneur ») 0/1",
-   "Prends « Des problèmes dans la vallée » auprès de Walton"
+   "Terminer d'abord : Apportez le tas de peaux à l’ermite vivant sur la crête qui surplombe les collines Arides dans les Tarides. (« L’ermite tanneur ») 0/1",
+   "Prendre « Des problèmes dans la vallée » auprès de Walton"
   ],
   "carte": 1413,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « L’ermite tanneur » tant qu'elle n'est pas terminée. Quête de niveau 18, qui ouvre « Des invités indésirables »."
+  "pourquoi": "Rendu impossible tant que « L’ermite tanneur » n'est pas terminée. Quête de niveau 18, qui ouvre « Des invités indésirables »."
  },
  {
   "step": 208,
   "lignes": [
-   "Récupère : Ordres de Benedict (« Des problèmes dans la vallée ») 0/1"
+   "Récupérer : Ordres de Benedict (« Des problèmes dans la vallée ») 0/1"
   ],
   "carte": 1413,
   "en_chemin": [],
   "notes": [
-   "Tue Caporal Adamore",
-   "Attention ! Tu peux aggro 2-3 monstres en même temps."
+   "Tuer Caporal Adamore",
+   "Attention ! Risque d'aggro de 2-3 monstres en même temps."
   ],
   "pourquoi": "Objectif de « Des problèmes dans la vallée »."
  },
  {
   "step": 210,
   "lignes": [
-   "Rends « Des problèmes dans la vallée » à Walton",
-   "Prends « Des invités indésirables » auprès de Walton"
+   "Rendre « Des problèmes dans la vallée » à Walton",
+   "Prendre « Des invités indésirables » auprès de Walton"
   ],
   "carte": 1413,
   "en_chemin": [],
@@ -547,20 +547,20 @@
  {
   "step": 211,
   "lignes": [
-   "Tue : Terry Grangodet (« Des invités indésirables ») 0/1"
+   "Tuer : Terry Grangodet (« Des invités indésirables ») 0/1"
   ],
   "carte": 1413,
   "en_chemin": [],
   "notes": [
-   "Va derrière la maison pendant que tu attends la fin du RP, pour éviter d'aggro tous les monstres d'un coup.",
-   "Tu n'as pas vraiment besoin d'aider Walton, il survivra avec l'aide de Vrang Wildgore."
+   "Aller derrière la maison pendant l'attente de la fin du RP, pour éviter d'aggro tous les monstres d'un coup.",
+   "Aider Walton n'est pas vraiment nécessaire, il survivra avec l'aide de Vrang Wildgore."
   ],
   "pourquoi": "Objectif de « Des invités indésirables »."
  },
  {
   "step": 212,
   "lignes": [
-   "Rends « Des invités indésirables » à Walton"
+   "Rendre « Des invités indésirables » à Walton"
   ],
   "carte": 1413,
   "en_chemin": [],
@@ -570,12 +570,12 @@
  {
   "step": 224,
   "lignes": [
-   "Rends « Serena Plumesang » à Darsok Swiftdagger",
-   "Prends « Lettre à Jin'Zil » auprès de Darsok Swiftdagger"
+   "Rendre « Serena Plumesang » à Darsok Swiftdagger",
+   "Prendre « Lettre à Jin'Zil » auprès de Darsok Swiftdagger"
   ],
   "carte": 1413,
   "en_chemin": [
-   "Raccourci : laisse-toi mourir et ressuscite à l'esprit gardien"
+   "Raccourci : se laisser mourir et ressusciter à l'esprit gardien"
   ],
   "notes": [],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 20."
@@ -583,12 +583,12 @@
  {
   "step": 228,
   "lignes": [
-   "Rends « Les invasions gobelines » à Seereth Stonebreak",
-   "Prends « L'Ancienne » auprès de Seereth Stonebreak",
-   "Prends « Les machines à déchiqueter » auprès de Seereth Stonebreak",
-   "Rends « Tuer Grundig Darkcloud » à Makaba Flathoof",
-   "Rends « Protéger Kaya » à Makaba Flathoof",
-   "Prends « Kaya est en vie » auprès de Makaba Flathoof"
+   "Rendre « Les invasions gobelines » à Seereth Stonebreak",
+   "Prendre « L'Ancienne » auprès de Seereth Stonebreak",
+   "Prendre « Les machines à déchiqueter » auprès de Seereth Stonebreak",
+   "Rendre « Tuer Grundig Darkcloud » à Makaba Flathoof",
+   "Rendre « Protéger Kaya » à Makaba Flathoof",
+   "Prendre « Kaya est en vie » auprès de Makaba Flathoof"
   ],
   "carte": 1413,
   "en_chemin": [],
@@ -598,18 +598,18 @@
  {
   "step": 233,
   "lignes": [
-   "Finis d'abord : Remettre la lettre de Darsok à Jin'Zil dans sa caverne des Serres-Rocheuses. (« Lettre à Jin'Zil ») 0/1",
-   "Prends « Magie de la forêt de Jin'Zil » auprès de Sorcier-docteur Jin'Zil"
+   "Terminer d'abord : Remettre la lettre de Darsok à Jin'Zil dans sa caverne des Serres-Rocheuses. (« Lettre à Jin'Zil ») 0/1",
+   "Prendre « Magie de la forêt de Jin'Zil » auprès de Sorcier-docteur Jin'Zil"
   ],
   "carte": 1442,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Lettre à Jin'Zil » tant qu'elle n'est pas terminée. Quête de niveau 26."
+  "pourquoi": "Rendu impossible tant que « Lettre à Jin'Zil » n'est pas terminée. Quête de niveau 26."
  },
  {
   "step": 236,
   "lignes": [
-   "Rends « Suceurs de sang » à Xen'Zilla"
+   "Rendre « Suceurs de sang » à Xen'Zilla"
   ],
   "carte": 1442,
   "en_chemin": [],
@@ -619,8 +619,8 @@
  {
   "step": 243,
   "lignes": [
-   "Prends « Problèmes dans les profondeurs » auprès de Tsunaman",
-   "Prends « Guerre élémentaire » auprès de Tsunaman"
+   "Prendre « Problèmes dans les profondeurs » auprès de Tsunaman",
+   "Prendre « Guerre élémentaire » auprès de Tsunaman"
   ],
   "carte": 1442,
   "en_chemin": [],
@@ -630,43 +630,43 @@
  {
   "step": 247,
   "lignes": [
-   "Finis d'abord : Apprendre la bonne nouvelle à Tammra Windfield, dans la Retraite de Roche-Soleil. (« Kaya est en vie ») 0/1",
-   "Prends « Cycle de la renaissance » auprès de Tammra Windfield"
+   "Terminer d'abord : Apprendre la bonne nouvelle à Tammra Windfield, dans la Retraite de Roche-Soleil. (« Kaya est en vie ») 0/1",
+   "Prendre « Cycle de la renaissance » auprès de Tammra Windfield"
   ],
   "carte": 1442,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Kaya est en vie » tant qu'elle n'est pas terminée. Quête de niveau 23, qui ouvre « Nouvelle vie »."
+  "pourquoi": "Rendu impossible tant que « Kaya est en vie » n'est pas terminée. Quête de niveau 23, qui ouvre « Nouvelle vie »."
  },
  {
   "step": 248,
   "lignes": [
-   "Finis d'abord : Apporter les nouveaux ordres à Ziz Fizziks dans les Serres-Rocheuses. (« D'autres instructions » (2e partie)) 0/1",
-   "Prends « Gerenzo Wrenchwhistle » auprès de Ziz Fizziks"
+   "Terminer d'abord : Apporter les nouveaux ordres à Ziz Fizziks dans les Serres-Rocheuses. (« D'autres instructions » (2e partie)) 0/1",
+   "Prendre « Gerenzo Wrenchwhistle » auprès de Ziz Fizziks"
   ],
   "carte": 1442,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « D'autres instructions » (2e partie) tant qu'elle n'est pas terminée. Quête de niveau 27."
+  "pourquoi": "Rendu impossible tant que « D'autres instructions » (2e partie) n'est pas terminée. Quête de niveau 27."
  },
  {
   "step": 249,
   "lignes": [
-   "Tue : XT:9 (« Les machines à déchiqueter »)"
+   "Tuer : XT:9 (« Les machines à déchiqueter »)"
   ],
   "carte": 1442,
   "en_chemin": [],
   "notes": [
-   "Tue XT:9",
+   "Tuer XT:9",
    "Il patrouille du côté sud de la rivière",
-   "Son point d'apparition est indiqué sur ta carte"
+   "Le point d'apparition est indiqué sur la carte"
   ],
   "pourquoi": "Objectif de « Les machines à déchiqueter »."
  },
  {
   "step": 258,
   "lignes": [
-   "Prends « Point de non-retour » auprès de Va'xug Cendrerage"
+   "Prendre « Point de non-retour » auprès de Va'xug Cendrerage"
   ],
   "carte": 1440,
   "en_chemin": [],
@@ -676,22 +676,22 @@
  {
   "step": 259,
   "lignes": [
-   "Tue : Ours d’Ashenvale (« Point de non-retour »)",
-   "Tue : Cerf à corne noire (« Point de non-retour ») 0/1"
+   "Tuer : Ours d’Ashenvale (« Point de non-retour »)",
+   "Tuer : Cerf à corne noire (« Point de non-retour ») 0/1"
   ],
   "carte": 1440,
   "en_chemin": [],
   "notes": [
-   "Tue Ours d’Ashenvale et Cerf à corne noire.",
-   "Fais attention à Ursangous (niveau 25, costaud) qui patrouille dans la zone."
+   "Tuer Ours d’Ashenvale et Cerf à corne noire.",
+   "Vigilance à Ursangous (niveau 25, costaud) qui patrouille dans la zone."
   ],
   "pourquoi": "Objectif de « Point de non-retour »."
  },
  {
   "step": 260,
   "lignes": [
-   "Rends « Point de non-retour » à Va'xug Cendrerage",
-   "Prends « La voie du Vide » auprès de Va'xug Cendrerage"
+   "Rendre « Point de non-retour » à Va'xug Cendrerage",
+   "Prendre « La voie du Vide » auprès de Va'xug Cendrerage"
   ],
   "carte": 1440,
   "en_chemin": [],
@@ -711,7 +711,7 @@
  {
   "step": 262,
   "lignes": [
-   "Rends « La voie du Vide » à Oeil de Kilrogg"
+   "Rendre « La voie du Vide » à Oeil de Kilrogg"
   ],
   "carte": 1440,
   "en_chemin": [],
@@ -721,65 +721,65 @@
  {
   "step": 265,
   "lignes": [
-   "Découvre le point de vol (Andruk)"
+   "Découvrir le point de vol (Andruk)"
   ],
   "carte": 1440,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu pourras revenir ici en vol."
+  "pourquoi": "Retour possible ici en vol."
  },
  {
   "step": 266,
   "lignes": [
-   "Finis d'abord : Parler à Je'neu Sancrea, à Ashenvale. (« Problèmes dans les profondeurs ») 0/1",
-   "Prends « Entre un roc et un Crin-de-Chardon » auprès de Karang Amakkar",
-   "Prends « Charme troll » auprès de Mitsuwa",
-   "Prends « Des nagas sur la grève de Zoram » auprès de Marukai"
+   "Terminer d'abord : Parler à Je'neu Sancrea, à Ashenvale. (« Problèmes dans les profondeurs ») 0/1",
+   "Prendre « Entre un roc et un Crin-de-Chardon » auprès de Karang Amakkar",
+   "Prendre « Charme troll » auprès de Mitsuwa",
+   "Prendre « Des nagas sur la grève de Zoram » auprès de Marukai"
   ],
   "carte": 1440,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Problèmes dans les profondeurs » tant qu'elle n'est pas terminée. Quête de niveau 24, qui ouvre « Le roi des Vile-sylve ». Quête de niveau 24. Quête de niveau 19."
+  "pourquoi": "Rendu impossible tant que « Problèmes dans les profondeurs » n'est pas terminée. Quête de niveau 24, qui ouvre « Le roi des Vile-sylve ». Quête de niveau 24. Quête de niveau 19."
  },
  {
   "step": 268,
   "lignes": [
-   "Prends « Vorsha la Flagellante » auprès de Muglash"
+   "Prendre « Vorsha la Flagellante » auprès de Muglash"
   ],
   "carte": 1440,
   "en_chemin": [],
   "notes": [
-   "Cela va lancer une quête d'escorte. Fais attention, elle est difficile."
+   "Cela lancera une quête d'escorte. Attention : elle est difficile."
   ],
   "pourquoi": "Quête de niveau 23."
  },
  {
   "step": 270,
   "lignes": [
-   "Tue : Vorsha la Flagellante 0/1"
+   "Tuer : Vorsha la Flagellante 0/1"
   ],
   "carte": 1440,
   "en_chemin": [
-   "Récupère : Tête d'Irequeue (« Des nagas sur la grève de Zoram »)",
-   "Tue : Rasoir Irequeue",
-   "Tue : Chevaucheur des vagues Irequeue",
-   "Tue : Ensorceleuse Irequeue",
-   "Tue : Sorcière des mers Irequeue",
-   "Tue : Prêtresse Irequeue",
-   "Tue : Myrmidon Irequeue",
-   "Tue : Dame Vespia"
+   "Récupérer : Tête d'Irequeue (« Des nagas sur la grève de Zoram »)",
+   "Tuer : Rasoir Irequeue",
+   "Tuer : Chevaucheur des vagues Irequeue",
+   "Tuer : Ensorceleuse Irequeue",
+   "Tuer : Sorcière des mers Irequeue",
+   "Tuer : Prêtresse Irequeue",
+   "Tuer : Myrmidon Irequeue",
+   "Tuer : Dame Vespia"
   ],
   "notes": [
-   "Clique sur le Brasero quand tu y arrives.",
-   "Des vagues de Nagas vont apparaître. Fais attention une fois que Vorsha sort, il frappe très fort.",
-   "Tu peux laisser Muglash prendre de l'aggro avant de le combattre."
+   "Cliquer sur le Brasero à l'arrivée.",
+   "Des vagues de Nagas vont apparaître. Attention : une fois Vorsha sorti, il frappe très fort.",
+   "Possibilité de laisser Muglash prendre de l'aggro avant de le combattre."
   ],
   "pourquoi": "Objectif de « Vorsha la Flagellante »."
  },
  {
   "step": 272,
   "lignes": [
-   "Monte à 85 % du niveau 21 49/85"
+   "Monter à 85 % du niveau 21 49/85"
   ],
   "carte": 1440,
   "en_chemin": [],
@@ -789,44 +789,44 @@
  {
   "step": 273,
   "lignes": [
-   "Finis d'abord : Garantir la sécurité de Muglash tandis qu’il voyage vers le brasero. L’aider à éteindre le brasero, puis le protéger, en combattant les nagas. (« Vorsha la Flagellante ») 0/1",
-   "Rends « Des nagas sur la grève de Zoram » à Marukai"
+   "Terminer d'abord : Garantir la sécurité de Muglash tandis qu’il voyage vers le brasero. L’aider à éteindre le brasero, puis le protéger, en combattant les nagas. (« Vorsha la Flagellante ») 0/1",
+   "Rendre « Des nagas sur la grève de Zoram » à Marukai"
   ],
   "carte": 1440,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Vorsha la Flagellante » tant qu'elle n'est pas terminée. L'XP et la récompense de la quête."
+  "pourquoi": "Rendu impossible tant que « Vorsha la Flagellante » n'est pas terminée. L'XP et la récompense de la quête."
  },
  {
   "step": 278,
   "lignes": [
-   "Finis d'abord : Parler à Magatha à Thunder Bluff. (« L'Ancienne ») 0/1",
-   "Prends « L'aide des Réprouvés » auprès de Magatha Grimtotem"
+   "Terminer d'abord : Parler à Magatha à Thunder Bluff. (« L'Ancienne ») 0/1",
+   "Prendre « L'aide des Réprouvés » auprès de Magatha Grimtotem"
   ],
   "carte": 1456,
   "en_chemin": [
-   "Utilise ta pierre de foyer"
+   "Utiliser la pierre de foyer"
   ],
   "notes": [
-   "Attends la fin de la scène RP."
+   "Attendre la fin de la scène RP."
   ],
-  "pourquoi": "Tu ne peux pas rendre « L'Ancienne » tant qu'elle n'est pas terminée. Quête de niveau 18, qui ouvre « Un voyage vers Moulin-de-Tarren »."
+  "pourquoi": "Rendu impossible tant que « L'Ancienne » n'est pas terminée. Quête de niveau 18, qui ouvre « Un voyage vers Moulin-de-Tarren »."
  },
  {
   "step": 280,
   "lignes": [
-   "Finis d'abord : Parler à l'Apothicaire Zamah aux Bassins de la vision. (« L'aide des Réprouvés ») 0/1",
-   "Prends « Un voyage vers Moulin-de-Tarren » auprès de Apothicaire Zamah"
+   "Terminer d'abord : Parler à l'Apothicaire Zamah aux Bassins de la vision. (« L'aide des Réprouvés ») 0/1",
+   "Prendre « Un voyage vers Moulin-de-Tarren » auprès de Apothicaire Zamah"
   ],
   "carte": 1456,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « L'aide des Réprouvés » tant qu'elle n'est pas terminée. Quête de niveau 18, qui ouvre « Le sang des innocents »."
+  "pourquoi": "Rendu impossible tant que « L'aide des Réprouvés » n'est pas terminée. Quête de niveau 18, qui ouvre « Le sang des innocents »."
  },
  {
   "step": 283,
   "lignes": [
-   "Dépose à la banque : Manuel d'utilisation du Déchiqueteur - Page 1, Manuel d'utilisation du Déchiqueteur - Page 2, Manuel d'utilisation du Déchiqueteur - Page 3, Manuel d'utilisation du Déchiqueteur - Page 4, Manuel d'utilisation du Déchiqueteur - Page 5, Manuel d'utilisation du Déchiqueteur - Page 6, Manuel d'utilisation du Déchiqueteur - Page 7, Manuel d'utilisation du Déchiqueteur - Page 8, Manuel d'utilisation du Déchiqueteur - Page 9, Manuel d'utilisation du Déchiqueteur - Page 10, Manuel d'utilisation du Déchiqueteur - Page 11, Manuel d'utilisation du Déchiqueteur - Page 12"
+   "Déposer à la banque : Manuel d'utilisation du Déchiqueteur - Page 1, Manuel d'utilisation du Déchiqueteur - Page 2, Manuel d'utilisation du Déchiqueteur - Page 3, Manuel d'utilisation du Déchiqueteur - Page 4, Manuel d'utilisation du Déchiqueteur - Page 5, Manuel d'utilisation du Déchiqueteur - Page 6, Manuel d'utilisation du Déchiqueteur - Page 7, Manuel d'utilisation du Déchiqueteur - Page 8, Manuel d'utilisation du Déchiqueteur - Page 9, Manuel d'utilisation du Déchiqueteur - Page 10, Manuel d'utilisation du Déchiqueteur - Page 11, Manuel d'utilisation du Déchiqueteur - Page 12"
   ],
   "carte": 1456,
   "en_chemin": [],
@@ -836,7 +836,7 @@
  {
   "step": 285,
   "lignes": [
-   "Prends le vol pour Orgrimmar, Durotar auprès de Tal"
+   "Prendre le vol pour Orgrimmar, Durotar auprès de Tal"
   ],
   "carte": 1456,
   "en_chemin": [],
@@ -846,34 +846,34 @@
  {
   "step": 330,
   "lignes": [
-   "Apprends Armes de jet chez Hanashi"
+   "Apprendre Armes de jet chez Hanashi"
   ],
   "carte": 1454,
   "en_chemin": [
-   "Prends le vol pour Orgrimmar, Durotar auprès de Andruk"
+   "Prendre le vol pour Orgrimmar, Durotar auprès de Andruk"
   ],
   "notes": [],
-  "pourquoi": "Un nouveau sort de ta classe."
+  "pourquoi": "Nouveau sort de classe."
  },
  {
   "step": 331,
   "lignes": [
-   "Apprends Cri de guerre chez Grezz Ragefist"
+   "Apprendre Cri de guerre chez Grezz Ragefist"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Un nouveau sort de ta classe."
+  "pourquoi": "Nouveau sort de classe."
  },
  {
   "step": 338,
   "lignes": [
-   "Prends « L'ingénieur en chef Scooty » auprès de Sovik"
+   "Prendre « L'ingénieur en chef Scooty » auprès de Sovik"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Fais attention ! Tu dois d'abord passer son dialogue, après quoi tu accepteras la quête automatiquement."
+   "Attention ! Passer d'abord son dialogue ; la quête est ensuite acceptée automatiquement."
   ],
   "pourquoi": "Quête de niveau 35, qui ouvre « Gnomer-paaarti ! »."
  }

@@ -2,7 +2,7 @@
  {
   "step": 0,
   "lignes": [
-   "Prends le vol pour Theramore, marécage d'Âprefange auprès de Bragok"
+   "Prendre le vol pour Theramore, marécage d'Âprefange auprès de Bragok"
   ],
   "carte": 1413,
   "en_chemin": [],
@@ -12,7 +12,7 @@
  {
   "step": 1,
   "lignes": [
-   "Rends « De derrière les fagots » (2e partie) à Corsaire Groy"
+   "Rendre « De derrière les fagots » (2e partie) à Corsaire Groy"
   ],
   "carte": 1445,
   "en_chemin": [],
@@ -24,7 +24,7 @@
  {
   "step": 7,
   "lignes": [
-   "Rends « ... Et des bestioles » à Morgan Stern"
+   "Rendre « ... Et des bestioles » à Morgan Stern"
   ],
   "carte": 1445,
   "en_chemin": [],
@@ -34,17 +34,17 @@
  {
   "step": 8,
   "lignes": [
-   "Lie ta pierre de foyer à Marécage d'Âprefange (Janene l'aubergiste)"
+   "Lier la pierre de foyer à Marécage d'Âprefange (Janene l'aubergiste)"
   ],
   "carte": 1445,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Ton retour rapide pour la suite."
+  "pourquoi": "Retour rapide pour la suite."
  },
  {
   "step": 9,
   "lignes": [
-   "Prends le vol pour Gadgetzan, Tanaris auprès de Baldruc"
+   "Prendre le vol pour Gadgetzan, Tanaris auprès de Baldruc"
   ],
   "carte": 1445,
   "en_chemin": [],
@@ -54,8 +54,8 @@
  {
   "step": 10,
   "lignes": [
-   "Prends « Châtier les Bat-le-désert » auprès de Ingénieur en chef Bilgewhizzle",
-   "Prends « Prime de la poche à eau » (1re partie) auprès de Opérateur du robinet Luglunket"
+   "Prendre « Châtier les Bat-le-désert » auprès de Ingénieur en chef Bilgewhizzle",
+   "Prendre « Prime de la poche à eau » (1re partie) auprès de Opérateur du robinet Luglunket"
   ],
   "carte": 1446,
   "en_chemin": [],
@@ -65,7 +65,7 @@
  {
   "step": 11,
   "lignes": [
-   "Prends « À manipuler avec soin » auprès de Curgle Cranklehop"
+   "Prendre « À manipuler avec soin » auprès de Curgle Cranklehop"
   ],
   "carte": 1446,
   "en_chemin": [],
@@ -75,7 +75,7 @@
  {
   "step": 12,
   "lignes": [
-   "Rends « Tran'rek » à Tran'rek"
+   "Rendre « Tran'rek » à Tran'rek"
   ],
   "carte": 1446,
   "en_chemin": [],
@@ -85,8 +85,8 @@
  {
   "step": 13,
   "lignes": [
-   "Rends « La sécurité d'abord » (1re partie) à Shreev",
-   "Prends « La sécurité d'abord » (2e partie) auprès de Shreev"
+   "Rendre « La sécurité d'abord » (1re partie) à Shreev",
+   "Prendre « La sécurité d'abord » (2e partie) auprès de Shreev"
   ],
   "carte": 1446,
   "en_chemin": [],
@@ -96,15 +96,15 @@
  {
   "step": 16,
   "lignes": [
-   "Prends « Ohé, des chapeaux de pirate ! » auprès de Modiste arrogante"
+   "Prendre « Ohé, des chapeaux de pirate ! » auprès de Modiste arrogante"
   ],
   "carte": 1446,
   "en_chemin": [
-   "Tue : Bandit Bat-le-désert (« Châtier les Bat-le-désert »)",
-   "Tue : Bandit Bat-le-désert",
-   "Tue : Larron Bat-le-désert (« Châtier les Bat-le-désert »)",
-   "Tue : Larron Bat-le-désert",
-   "Récupère : Outre de Bat-le-désert (« Prime de la poche à eau » (1re partie))"
+   "Tuer : Bandit Bat-le-désert (« Châtier les Bat-le-désert »)",
+   "Tuer : Bandit Bat-le-désert",
+   "Tuer : Larron Bat-le-désert (« Châtier les Bat-le-désert »)",
+   "Tuer : Larron Bat-le-désert",
+   "Récupérer : Outre de Bat-le-désert (« Prime de la poche à eau » (1re partie))"
   ],
   "notes": [],
   "pourquoi": "Quête de niveau 45."
@@ -112,9 +112,9 @@
  {
   "step": 18,
   "lignes": [
-   "Prends « Le racket des Mers du sud » auprès de Chef de la sécurité Bilgewhizzle",
-   "Rends « Les dettes de Stoley » à Stoley",
-   "Prends « Chargement de Stoley » auprès de Stoley"
+   "Prendre « Le racket des Mers du sud » auprès de Chef de la sécurité Bilgewhizzle",
+   "Rendre « Les dettes de Stoley » à Stoley",
+   "Prendre « Chargement de Stoley » auprès de Stoley"
   ],
   "carte": 1446,
   "en_chemin": [],
@@ -124,8 +124,8 @@
  {
   "step": 20,
   "lignes": [
-   "Rends « Châtier les Bat-le-désert » à Ingénieur en chef Bilgewhizzle",
-   "Rends « Prime de la poche à eau » (1re partie) à Opérateur du robinet Luglunket"
+   "Rendre « Châtier les Bat-le-désert » à Ingénieur en chef Bilgewhizzle",
+   "Rendre « Prime de la poche à eau » (1re partie) à Opérateur du robinet Luglunket"
   ],
   "carte": 1446,
   "en_chemin": [],
@@ -135,11 +135,11 @@
  {
   "step": 22,
   "lignes": [
-   "Rends « Des nouvelles pour Fizzle » à Fizzle Brassbolts"
+   "Rendre « Des nouvelles pour Fizzle » à Fizzle Brassbolts"
   ],
   "carte": 1441,
   "en_chemin": [
-   "Va en Mille pointes"
+   "Aller en Mille pointes"
   ],
   "notes": [],
   "pourquoi": "L'XP et la récompense de la quête."
@@ -147,29 +147,29 @@
  {
   "step": 23,
   "lignes": [
-   "Rends « La bière du sot » à Kravel Koalbeard"
+   "Rendre « La bière du sot » à Kravel Koalbeard"
   ],
   "carte": 1441,
   "en_chemin": [],
   "notes": [
-   "C'est une quête à temps limité. Si le temps est déjà écoulé, abandonne-la plutôt"
+   "C'est une quête à temps limité. Si le temps est déjà écoulé, l'abandonner plutôt"
   ],
   "pourquoi": "L'XP et la récompense de la quête."
  },
  {
   "step": 26,
   "lignes": [
-   "Finis d'abord : Rapporter le Lance-hydroglycérine modifié à Razzeric, dans les Salines. (« La sécurité d'abord » (2e partie)) 0/1"
+   "Terminer d'abord : Rapporter le Lance-hydroglycérine modifié à Razzeric, dans les Salines. (« La sécurité d'abord » (2e partie)) 0/1"
   ],
   "carte": 1441,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « La sécurité d'abord » (2e partie) tant qu'elle n'est pas terminée."
+  "pourquoi": "Rendu impossible tant que « La sécurité d'abord » (2e partie) n'est pas terminée."
  },
  {
   "step": 27,
   "lignes": [
-   "Prends « Rester dans la course » auprès de Pozzik"
+   "Prendre « Rester dans la course » auprès de Pozzik"
   ],
   "carte": 1441,
   "en_chemin": [],
@@ -179,62 +179,62 @@
  {
   "step": 29,
   "lignes": [
-   "Finis d'abord : Utiliser Zamek pour faire diversion, dérober les plans de Rizzle et les apporter à Pozzik dans les Salines. (« Rester dans la course ») 0/1",
-   "Prends « Les schémas de Rizzle » sur l'objet « Plans de Rizzle »"
+   "Terminer d'abord : Utiliser Zamek pour faire diversion, dérober les plans de Rizzle et les apporter à Pozzik dans les Salines. (« Rester dans la course ») 0/1",
+   "Prendre « Les schémas de Rizzle » sur l'objet « Plans de Rizzle »"
   ],
   "carte": 1441,
   "en_chemin": [
-   "Rends « La diversion de Zamek » à Zamek",
-   "Attends 30 s"
+   "Rendre « La diversion de Zamek » à Zamek",
+   "Attendre 30 s"
   ],
   "notes": [
-   "Clique sur les Plans non gardés de Rizzle au sol"
+   "Cliquer sur les Plans non gardés de Rizzle au sol"
   ],
-  "pourquoi": "Tu ne peux pas rendre « Rester dans la course » tant qu'elle n'est pas terminée. Quête de niveau 41, qui ouvre « Minerai d'indurium »."
+  "pourquoi": "Rendu impossible tant que « Rester dans la course » n'est pas terminée. Quête de niveau 41, qui ouvre « Minerai d'indurium »."
  },
  {
   "step": 30,
   "lignes": [
-   "Finis d'abord : Apporter un Echantillon de Minerai d'Indurium à Pozzik dans les Salines. (« Les schémas de Rizzle ») 0/1"
+   "Terminer d'abord : Apporter un Echantillon de Minerai d'Indurium à Pozzik dans les Salines. (« Les schémas de Rizzle ») 0/1"
   ],
   "carte": 1441,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Les schémas de Rizzle » tant qu'elle n'est pas terminée."
+  "pourquoi": "Rendu impossible tant que « Les schémas de Rizzle » n'est pas terminée."
  },
  {
   "step": 59,
   "lignes": [
-   "Utilise ta pierre de foyer"
+   "Utiliser la pierre de foyer"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Achète de la nourriture et de la boisson si besoin."
+   "Acheter de la nourriture et de la boisson si besoin."
   ],
   "pourquoi": ""
  },
  {
   "step": 67,
   "lignes": [
-   "Rends « Devinette de Cortello » (2e partie) sur l'objet « Parchemin moisi »",
-   "Prends « Devinette de Cortello » (3e partie) sur l'objet « Parchemin moisi »"
+   "Rendre « Devinette de Cortello » (2e partie) sur l'objet « Parchemin moisi »",
+   "Prendre « Devinette de Cortello » (3e partie) sur l'objet « Parchemin moisi »"
   ],
   "carte": 1445,
   "en_chemin": [],
   "notes": [
-   "Clique sur le Parchemin moisi sur le rocher"
+   "Cliquer sur le Parchemin moisi sur le rocher"
   ],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 51."
  },
  {
   "step": 70,
   "lignes": [
-   "Prends le vol pour Transport, Ratchet - Baie-du-Butin auprès de Baldruc"
+   "Prendre le vol pour Transport, Ratchet - Baie-du-Butin auprès de Baldruc"
   ],
   "carte": 1445,
   "en_chemin": [
-   "Raccourci : laisse-toi mourir et ressuscite à l'esprit gardien"
+   "Raccourci : se laisser mourir et ressusciter à l'esprit gardien"
   ],
   "notes": [],
   "pourquoi": "Plus rapide qu'à pied."
@@ -242,13 +242,13 @@
  {
   "step": 73,
   "lignes": [
-   "Dépose à la banque : Rapport sur la bière du sot, Gésier de Roc"
+   "Déposer à la banque : Rapport sur la bière du sot, Gésier de Roc"
   ],
   "carte": 1413,
   "en_chemin": [],
   "notes": [
    "Rapport sur la bière du sot",
-   "Gésier de Roc (si tu en as)"
+   "Gésier de Roc (si en possession)"
   ],
   "pourquoi": ""
  }

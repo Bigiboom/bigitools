@@ -16,14 +16,14 @@
  {
   "step": 1,
   "lignes": [
-   "Prends « La nouvelle Horde » auprès de Eitrigg",
-   "Rends « La nouvelle Horde » à Gornek",
-   "Prends « Votre place en ce monde » auprès de Kaltunk",
-   "Rends « Votre place en ce monde » à Gornek",
-   "Prends « La dent tranchante » auprès de Gornek",
-   "Prends « Armes égarées » auprès de Gornek",
-   "Prends « Les péons paresseux » auprès de Contremaître Thazz'ril",
-   "Prends « Les vils quasits » auprès de Zureetha Fargaze"
+   "Prendre « La nouvelle Horde » auprès de Eitrigg",
+   "Rendre « La nouvelle Horde » à Gornek",
+   "Prendre « Votre place en ce monde » auprès de Kaltunk",
+   "Rendre « Votre place en ce monde » à Gornek",
+   "Prendre « La dent tranchante » auprès de Gornek",
+   "Prendre « Armes égarées » auprès de Gornek",
+   "Prendre « Les péons paresseux » auprès de Contremaître Thazz'ril",
+   "Prendre « Les vils quasits » auprès de Zureetha Fargaze"
   ],
   "carte": 1454,
   "en_chemin": [],
@@ -36,10 +36,10 @@
  {
   "step": 2,
   "lignes": [
-   "Tue : Sanglier tacheté (« La dent tranchante ») 0/1",
-   "Récupère : Arme d’entraînement abandonnée (« Armes égarées ») 0/1",
-   "Utilise Masse de contremaître (« Les péons paresseux ») 0/1",
-   "Tue : Péon fainéant (« Les péons paresseux ») 0/1"
+   "Tuer : Sanglier tacheté (« La dent tranchante ») 0/1",
+   "Récupérer : Arme d’entraînement abandonnée (« Armes égarées ») 0/1",
+   "Utiliser Masse de contremaître (« Les péons paresseux ») 0/1",
+   "Tuer : Péon fainéant (« Les péons paresseux ») 0/1"
   ],
   "carte": 1411,
   "en_chemin": [],
@@ -52,35 +52,35 @@
  {
   "step": 3,
   "lignes": [
-   "Rends « La dent tranchante » à Gornek",
-   "Prends « L'aiguillon du scorpide » auprès de Gornek",
-   "Rends « Armes égarées » à Kzan Thornslash",
-   "Rends « Les péons paresseux » à Contremaître Thazz'ril",
-   "Prends « La pioche de Thazz'ril » auprès de Contremaître Thazz'ril",
-   "Prends « Surprise aux pommes de cactus de Galgar » auprès de Galgar"
+   "Rendre « La dent tranchante » à Gornek",
+   "Prendre « L'aiguillon du scorpide » auprès de Gornek",
+   "Rendre « Armes égarées » à Kzan Thornslash",
+   "Rendre « Les péons paresseux » à Contremaître Thazz'ril",
+   "Prendre « La pioche de Thazz'ril » auprès de Contremaître Thazz'ril",
+   "Prendre « Surprise aux pommes de cactus de Galgar » auprès de Galgar"
   ],
   "carte": 1411,
   "en_chemin": [],
   "notes": [
-   "L'Antre : rends la quête"
+   "L'Antre : rendre la quête"
   ],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 3. Quête de niveau 4."
  },
  {
   "step": 4,
   "lignes": [
-   "Récupère : Queue de scorpide ouvrier (« L'aiguillon du scorpide ») 0/1",
-   "Récupère : Pomme de cactus (« Surprise aux pommes de cactus de Galgar ») 0/1",
-   "Prends « Sarkoth » (1re partie) auprès de Hana'zua",
-   "Récupère : Pince abîmée de Sarkoth",
-   "Rends « Sarkoth » (1re partie) à Hana'zua",
-   "Tue : Vil quasit (« Les vils quasits ») 0/1",
-   "Récupère : Pioche de Thazz'ril 0/1"
+   "Récupérer : Queue de scorpide ouvrier (« L'aiguillon du scorpide ») 0/1",
+   "Récupérer : Pomme de cactus (« Surprise aux pommes de cactus de Galgar ») 0/1",
+   "Prendre « Sarkoth » (1re partie) auprès de Hana'zua",
+   "Récupérer : Pince abîmée de Sarkoth",
+   "Rendre « Sarkoth » (1re partie) à Hana'zua",
+   "Tuer : Vil quasit (« Les vils quasits ») 0/1",
+   "Récupérer : Pioche de Thazz'ril 0/1"
   ],
   "carte": 1411,
   "en_chemin": [],
   "notes": [
-   "Pas encore disponible, le guide y reviendra : « Sarkoth » (fais d'abord « Sarkoth »).",
+   "Pas encore disponible, le guide y reviendra : « Sarkoth » (après « Sarkoth »).",
    "Au nord du Den",
    "Les pommes de cactus poussent à côté des cactus au nord du Den. Hana'zua est blessé près des rochers au nord ; Sarkoth, son gros scorpide, rôde tout près. Les v"
   ],
@@ -89,56 +89,56 @@
  {
   "step": 5,
   "lignes": [
-   "Rends « L'aiguillon du scorpide » à Gornek",
-   "Rends « Surprise aux pommes de cactus de Galgar » à Galgar",
-   "Finis d'abord : Informer Gornek, à l'Antre, de la situation critique dans laquelle se trouve Hana'zua. (« Sarkoth » (2e partie)) 0/1",
-   "Rends « La pioche de Thazz'ril » à Contremaître Thazz'ril",
-   "Finis d'abord : Tuer 12 Vils quasits. 0/1",
-   "Prends « Le médaillon de la Lame ardente » auprès de Zureetha Fargaze"
+   "Rendre « L'aiguillon du scorpide » à Gornek",
+   "Rendre « Surprise aux pommes de cactus de Galgar » à Galgar",
+   "Terminer d'abord : Informer Gornek, à l'Antre, de la situation critique dans laquelle se trouve Hana'zua. (« Sarkoth » (2e partie)) 0/1",
+   "Rendre « La pioche de Thazz'ril » à Contremaître Thazz'ril",
+   "Terminer d'abord : Tuer 12 Vils quasits. 0/1",
+   "Prendre « Le médaillon de la Lame ardente » auprès de Zureetha Fargaze"
   ],
   "carte": 1411,
   "en_chemin": [],
   "notes": [
-   "L'Antre : rends encore la quête"
+   "L'Antre : rendre encore la quête"
   ],
-  "pourquoi": "L'XP et la récompense de la quête. Tu ne peux pas rendre « Sarkoth » (2e partie) tant qu'elle n'est pas terminée. Tu ne peux pas rendre « Les vils quasits » tant qu'elle n'est pas terminée. Quête de niveau 5, qui ouvre « Faire un rapport au Village de Sen'jin »."
+  "pourquoi": "L'XP et la récompense de la quête. Rendu impossible tant que « Sarkoth » (2e partie) n'est pas terminée. Rendu impossible tant que « Les vils quasits » n'est pas terminée. Quête de niveau 5, qui ouvre « Faire un rapport au Village de Sen'jin »."
  },
  {
   "step": 6,
   "lignes": [
-   "Récupère : Médaillon de la Lame ardente 0/1",
-   "Finis d'abord : Récupère : Médaillon de la Lame ardente 0/1",
-   "Prends « Faire un rapport au Village de Sen'jin » auprès de Zureetha Fargaze"
+   "Récupérer : Médaillon de la Lame ardente 0/1",
+   "Terminer d'abord : Récupérer : Médaillon de la Lame ardente 0/1",
+   "Prendre « Faire un rapport au Village de Sen'jin » auprès de Zureetha Fargaze"
   ],
   "carte": 1411,
   "en_chemin": [],
   "notes": [
    "Convent de la Lame ardente",
-   "Retourne dans la grotte et longe le mur de droite jusqu'au bout, en franchissant un petit ruisseau, jusqu'à Yarrog Baneshadow, sur une corniche au-dessus d'un b"
+   "Retourner dans la grotte, longer le mur de droite jusqu'au bout, en franchissant un petit ruisseau, jusqu'à Yarrog Baneshadow, sur une corniche au-dessus d'un b"
   ],
-  "pourquoi": "Objectif de « Le médaillon de la Lame ardente ». Tu ne peux pas rendre « Le médaillon de la Lame ardente » tant qu'elle n'est pas terminée. Quête de niveau 5."
+  "pourquoi": "Objectif de « Le médaillon de la Lame ardente ». Rendu impossible tant que « Le médaillon de la Lame ardente » n'est pas terminée. Quête de niveau 5."
  },
  {
   "step": 7,
   "lignes": [
-   "Finis d'abord : Parler à Maître Gadrin au village de Sen'jin. (« Faire un rapport au Village de Sen'jin ») 0/1"
+   "Terminer d'abord : Parler à Maître Gadrin au village de Sen'jin. (« Faire un rapport au Village de Sen'jin ») 0/1"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
    "Village de Sen'jin : Maître Gadrin"
   ],
-  "pourquoi": "Tu ne peux pas rendre « Faire un rapport au Village de Sen'jin » tant qu'elle n'est pas terminée."
+  "pourquoi": "Rendu impossible tant que « Faire un rapport au Village de Sen'jin » n'est pas terminée."
  },
  {
   "step": 8,
   "lignes": [
-   "Prends « Crâne de Minshina » auprès de Maître Gadrin",
-   "Prends « Zalazane » auprès de Maître Gadrin",
-   "Prends « Un esprit parfaitement éduqué » auprès de Maître Vornal",
-   "Prends « Idoles de Loa oubliées » auprès de Maître Vornal",
-   "Prends « Proie nécessaire » auprès de Vel'rin Fang",
-   "Prends « La matriarche griffesang » auprès de Xar'Ti"
+   "Prendre « Crâne de Minshina » auprès de Maître Gadrin",
+   "Prendre « Zalazane » auprès de Maître Gadrin",
+   "Prendre « Un esprit parfaitement éduqué » auprès de Maître Vornal",
+   "Prendre « Idoles de Loa oubliées » auprès de Maître Vornal",
+   "Prendre « Proie nécessaire » auprès de Vel'rin Fang",
+   "Prendre « La matriarche griffesang » auprès de Xar'Ti"
   ],
   "carte": 1411,
   "en_chemin": [],
@@ -151,27 +151,27 @@
  {
   "step": 9,
   "lignes": [
-   "Tue : Trollesse maléficiée (« Zalazane ») 0/1",
-   "Tue : Troll vaudou (« Zalazane ») 0/1",
-   "Récupère : Tête de Zalazane 0/1",
-   "Récupère : Crâne de Minshina 0/1",
-   "Récupère : Idole de Loa oubliée (« Idoles de Loa oubliées ») 0/1",
-   "Récupère : Fourrure de tigre de Durotar (« Proie nécessaire ») 0/1"
+   "Tuer : Trollesse maléficiée (« Zalazane ») 0/1",
+   "Tuer : Troll vaudou (« Zalazane ») 0/1",
+   "Récupérer : Tête de Zalazane 0/1",
+   "Récupérer : Crâne de Minshina 0/1",
+   "Récupérer : Idole de Loa oubliée (« Idoles de Loa oubliées ») 0/1",
+   "Récupérer : Fourrure de tigre de Durotar (« Proie nécessaire ») 0/1"
   ],
   "carte": 1411,
   "en_chemin": [],
   "notes": [
    "Le Îles de l'Écho",
-   "Nage jusqu'à la plus grande des Îles de l'Écho, au sud-est du village. Zalazane, les idoles et les crânes au cercle de pouvoir sont tous là ; les Tigre de Durot"
+   "Nager jusqu'à la plus grande des Îles de l'Écho, au sud-est du village. Zalazane, les idoles et les crânes au cercle de pouvoir sont tous là ; les Tigre de Duro"
   ],
   "pourquoi": "Objectif de « Zalazane ». Objectif de « Crâne de Minshina ». Objectif de « Idoles de Loa oubliées ». Objectif de « Proie nécessaire »."
  },
  {
   "step": 10,
   "lignes": [
-   "Récupère : Oeil de makrura intact (« Un esprit parfaitement éduqué ») 0/1",
-   "Récupère : Mucus de clampant (« Un esprit parfaitement éduqué »)",
-   "Récupère : Œufs de matriarche griffesang 0/1"
+   "Récupérer : Oeil de makrura intact (« Un esprit parfaitement éduqué ») 0/1",
+   "Récupérer : Mucus de clampant (« Un esprit parfaitement éduqué »)",
+   "Récupérer : Œufs de matriarche griffesang 0/1"
   ],
   "carte": 1411,
   "en_chemin": [],
@@ -184,42 +184,42 @@
  {
   "step": 11,
   "lignes": [
-   "Finis d'abord : Récupérer le Crâne de Minshina dans le Cercle de puissance, sur les îles de l'Écho. 0/1",
-   "Finis d'abord : Battre Zalazane. 0/1",
-   "Rends « Un esprit parfaitement éduqué » à Maître Vornal",
-   "Rends « Idoles de Loa oubliées » à Maître Gadrin",
-   "Rends « Proie nécessaire » à Vel'rin Fang",
-   "Rends « La matriarche griffesang » à Xar'Ti",
-   "Prends « Un rapport à Orgnil » auprès de Maître Gadrin"
+   "Terminer d'abord : Récupérer le Crâne de Minshina dans le Cercle de puissance, sur les îles de l'Écho. 0/1",
+   "Terminer d'abord : Battre Zalazane. 0/1",
+   "Rendre « Un esprit parfaitement éduqué » à Maître Vornal",
+   "Rendre « Idoles de Loa oubliées » à Maître Gadrin",
+   "Rendre « Proie nécessaire » à Vel'rin Fang",
+   "Rendre « La matriarche griffesang » à Xar'Ti",
+   "Prendre « Un rapport à Orgnil » auprès de Maître Gadrin"
   ],
   "carte": 1411,
   "en_chemin": [],
   "notes": [
-   "Village de Sen'jin : rends la quête"
+   "Village de Sen'jin : rendre la quête"
   ],
-  "pourquoi": "Tu ne peux pas rendre « Crâne de Minshina » tant qu'elle n'est pas terminée. Tu ne peux pas rendre « Zalazane » tant qu'elle n'est pas terminée. L'XP et la récompense de la quête. Quête de niveau 7, qui ouvre « Noirs orages »."
+  "pourquoi": "Rendu impossible tant que « Crâne de Minshina » n'est pas terminée. Rendu impossible tant que « Zalazane » n'est pas terminée. L'XP et la récompense de la quête. Quête de niveau 7, qui ouvre « Noirs orages »."
  },
  {
   "step": 12,
   "lignes": [
-   "Finis d'abord : Parler à Orgnil Soulscar à Tranchecolline. (« Un rapport à Orgnil ») 0/1"
+   "Terminer d'abord : Parler à Orgnil Soulscar à Tranchecolline. (« Un rapport à Orgnil ») 0/1"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
    "Tranchecolline : rendus à Sen'jin"
   ],
-  "pourquoi": "Tu ne peux pas rendre « Un rapport à Orgnil » tant qu'elle n'est pas terminée."
+  "pourquoi": "Rendu impossible tant que « Un rapport à Orgnil » n'est pas terminée."
  },
  {
   "step": 13,
   "lignes": [
-   "Prends « Vaincre les traîtres » auprès de Gar'Thok",
-   "Prends « Empiètement » auprès de Gar'Thok",
-   "Prends « Noirs orages » auprès de Orgnil Soulscar",
-   "Prends « Des oeufs pour l'omelette » auprès de Cuisinier Torka",
-   "Prends « Assumer ses responsabilités » auprès de Furl Scornbrow",
-   "Prends « Sous les drapeaux de la Horde » auprès de Pisteur Takrin"
+   "Prendre « Vaincre les traîtres » auprès de Gar'Thok",
+   "Prendre « Empiètement » auprès de Gar'Thok",
+   "Prendre « Noirs orages » auprès de Orgnil Soulscar",
+   "Prendre « Des oeufs pour l'omelette » auprès de Cuisinier Torka",
+   "Prendre « Assumer ses responsabilités » auprès de Furl Scornbrow",
+   "Prendre « Sous les drapeaux de la Horde » auprès de Pisteur Takrin"
   ],
   "carte": 1411,
   "en_chemin": [],
@@ -232,11 +232,11 @@
  {
   "step": 14,
   "lignes": [
-   "Tue : Marin de Kul Tiras (« Vaincre les traîtres ») 0/1",
-   "Tue : Soldat de marine de Kul Tiras (« Vaincre les traîtres »)",
-   "Tue : Lieutenant Benedict (« Vaincre les traîtres »)",
-   "Prends « Les ordres de l'amiral » (1re partie) : clic droit sur « Vieille enveloppe » dans ton sac",
-   "Récupère : Morceaux de canevas (« Assumer ses responsabilités ») 0/1"
+   "Tuer : Marin de Kul Tiras (« Vaincre les traîtres ») 0/1",
+   "Tuer : Soldat de marine de Kul Tiras (« Vaincre les traîtres »)",
+   "Tuer : Lieutenant Benedict (« Vaincre les traîtres »)",
+   "Prendre « Les ordres de l'amiral » (1re partie) : clic droit sur « Vieille enveloppe » dans le sac",
+   "Récupérer : Morceaux de canevas (« Assumer ses responsabilités ») 0/1"
   ],
   "carte": 1411,
   "en_chemin": [],
@@ -249,57 +249,57 @@
  {
   "step": 15,
   "lignes": [
-   "Tue : Huran Tranchecrin (« Empiètement ») 0/1",
-   "Tue : Eclaireur Tranchecrin (« Empiètement »)",
-   "Tue : Lève-poussière Tranchecrin (« Empiètement »)",
-   "Tue : Garde de guerre Tranchecrin (« Empiètement »)",
-   "Récupère : Oeuf de fouette-queue (« Des oeufs pour l'omelette ») 0/1"
+   "Tuer : Huran Tranchecrin (« Empiètement ») 0/1",
+   "Tuer : Eclaireur Tranchecrin (« Empiètement »)",
+   "Tuer : Lève-poussière Tranchecrin (« Empiètement »)",
+   "Tuer : Garde de guerre Tranchecrin (« Empiètement »)",
+   "Récupérer : Oeuf de fouette-queue (« Des oeufs pour l'omelette ») 0/1"
   ],
   "carte": 1411,
   "en_chemin": [],
   "notes": [
    "Terres des Tranchecrins et Îles de l'Écho",
-   "Les camps Razormane se trouvent au sud-ouest et à l'ouest de Tranchecolline. Dirige-toi ensuite vers Îles de l'Écho pour Oeuf de fouette-queue : chaque nid donn"
+   "Les camps Razormane se trouvent au sud-ouest et à l'ouest de Tranchecolline. Puis se diriger vers Îles de l'Écho pour Oeuf de fouette-queue : chaque nid donne u"
   ],
   "pourquoi": "Objectif de « Empiètement ». Objectif de « Des oeufs pour l'omelette »."
  },
  {
   "step": 16,
   "lignes": [
-   "Rends « Vaincre les traîtres » à Gar'Thok",
-   "Finis d'abord : Apporter les Ordres de l'amiral Proudmoore à Gar'Thok de Tranchecolline. 0/1",
-   "Prends « Les ordres de l'amiral » (2e partie) auprès de Gar'Thok",
-   "Prends « Des épaves » auprès de Gar'Thok",
-   "Rends « Empiètement » à Gar'Thok",
-   "Rends « Des oeufs pour l'omelette » à Cuisinier Torka",
-   "Rends « Assumer ses responsabilités » à Furl Scornbrow"
+   "Rendre « Vaincre les traîtres » à Gar'Thok",
+   "Terminer d'abord : Apporter les Ordres de l'amiral Proudmoore à Gar'Thok de Tranchecolline. 0/1",
+   "Prendre « Les ordres de l'amiral » (2e partie) auprès de Gar'Thok",
+   "Prendre « Des épaves » auprès de Gar'Thok",
+   "Rendre « Empiètement » à Gar'Thok",
+   "Rendre « Des oeufs pour l'omelette » à Cuisinier Torka",
+   "Rendre « Assumer ses responsabilités » à Furl Scornbrow"
   ],
   "carte": 1411,
   "en_chemin": [],
   "notes": [
-   "Tranchecolline : rends la quête"
+   "Tranchecolline : rendre la quête"
   ],
-  "pourquoi": "L'XP et la récompense de la quête. Tu ne peux pas rendre « Les ordres de l'amiral » (1re partie) tant qu'elle n'est pas terminée. Quête de niveau 7. Quête de niveau 8."
+  "pourquoi": "L'XP et la récompense de la quête. Rendu impossible tant que « Les ordres de l'amiral » (1re partie) n'est pas terminée. Quête de niveau 7. Quête de niveau 8."
  },
  {
   "step": 17,
   "lignes": [
-   "Récupère : Outils gnomes (« Des épaves ») 0/1",
-   "Finis d'abord : Récupère : Outils gnomes (« Des épaves ») 0/1"
+   "Récupérer : Outils gnomes (« Des épaves ») 0/1",
+   "Terminer d'abord : Récupérer : Outils gnomes (« Des épaves ») 0/1"
   ],
   "carte": 1411,
   "en_chemin": [],
   "notes": [
    "L'épave",
-   "L'épave du navire repose dans les eaux peu profondes à l'est de Donjon de Tiragarde. Ouvre les boîtes à outils gnomes."
+   "L'épave du navire repose dans les eaux peu profondes à l'est de Donjon de Tiragarde. Ouvrir les boîtes à outils gnomes."
   ],
-  "pourquoi": "Objectif de « Des épaves ». Tu ne peux pas rendre « Des épaves » tant qu'elle n'est pas terminée."
+  "pourquoi": "Objectif de « Des épaves ». Rendu impossible tant que « Des épaves » n'est pas terminée."
  },
  {
   "step": 18,
   "lignes": [
-   "Prends « Des vents dans le désert » auprès de Rezlak",
-   "Prends « L'égaré » auprès de Misha Tor'kren"
+   "Prendre « Des vents dans le désert » auprès de Rezlak",
+   "Prendre « L'égaré » auprès de Misha Tor'kren"
   ],
   "carte": 1411,
   "en_chemin": [],
@@ -312,9 +312,9 @@
  {
   "step": 19,
   "lignes": [
-   "Récupère : Griffe de Fizzle (« Noirs orages ») 0/1",
-   "Récupère : Sac de ravitaillement (« Des vents dans le désert ») 0/1",
-   "Récupère : Amulette de Kron (« L'égaré ») 0/1"
+   "Récupérer : Griffe de Fizzle (« Noirs orages ») 0/1",
+   "Récupérer : Sac de ravitaillement (« Des vents dans le désert ») 0/1",
+   "Récupérer : Amulette de Kron (« L'égaré ») 0/1"
   ],
   "carte": 1411,
   "en_chemin": [],
@@ -327,28 +327,28 @@
  {
   "step": 20,
   "lignes": [
-   "Rends « Des vents dans le désert » à Rezlak",
-   "Prends « Des lignes sécurisées » auprès de Rezlak",
-   "Tue : Sorcière des tempêtes Terrevent (« Des lignes sécurisées »)",
-   "Prends « Une tempête en approche » : clic droit sur « Orbe de tempête émoussé » dans ton sac",
-   "Rends « Des lignes sécurisées » à Rezlak",
-   "Rends « Une tempête en approche » à Rezlak",
-   "Rends « L'égaré » à Misha Tor'kren"
+   "Rendre « Des vents dans le désert » à Rezlak",
+   "Prendre « Des lignes sécurisées » auprès de Rezlak",
+   "Tuer : Sorcière des tempêtes Terrevent (« Des lignes sécurisées »)",
+   "Prendre « Une tempête en approche » : clic droit sur « Orbe de tempête émoussé » dans le sac",
+   "Rendre « Des lignes sécurisées » à Rezlak",
+   "Rendre « Une tempête en approche » à Rezlak",
+   "Rendre « L'égaré » à Misha Tor'kren"
   ],
   "carte": 1411,
   "en_chemin": [],
   "notes": [
-   "Pas encore disponible, le guide y reviendra : « Un potentiel houleux » (fais d'abord « Une tempête en approche »).",
+   "Pas encore disponible, le guide y reviendra : « Un potentiel houleux » (après « Une tempête en approche »).",
    "Rezlak et Misha",
-   "Un Sorcière des tempêtes Terrevent peut lâcher un Orbe de tempête émoussé : utilise-le pour lancer Une tempête en approche. Une fois la quête rendue, Rezlak pro"
+   "Un Sorcière des tempêtes Terrevent peut lâcher un Orbe de tempête émoussé : l'utiliser pour lancer Une tempête en approche. Une fois la quête rendue, Rezlak pro"
   ],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 11. Objectif de « Des lignes sécurisées ». Quête de niveau 11, qui ouvre « Un potentiel houleux »."
  },
  {
   "step": 21,
   "lignes": [
-   "Récupère : Organe de lézard-tonnerre chargé (« Un potentiel houleux ») 0/1",
-   "Finis d'abord : Récupère : Organe de lézard-tonnerre chargé (« Un potentiel houleux ») 0/1"
+   "Récupérer : Organe de lézard-tonnerre chargé (« Un potentiel houleux ») 0/1",
+   "Terminer d'abord : Récupérer : Organe de lézard-tonnerre chargé (« Un potentiel houleux ») 0/1"
   ],
   "carte": 1411,
   "en_chemin": [],
@@ -356,13 +356,13 @@
    "Un potentiel houleux",
    "Les Organe de lézard-tonnerre chargé viennent des lézards-tonnerre de Falaises du Tonnerre, juste à l'ouest de Rezlak."
   ],
-  "pourquoi": "Objectif de « Un potentiel houleux ». Tu ne peux pas rendre « Un potentiel houleux » tant qu'elle n'est pas terminée."
+  "pourquoi": "Objectif de « Un potentiel houleux ». Rendu impossible tant que « Un potentiel houleux » n'est pas terminée."
  },
  {
   "step": 22,
   "lignes": [
-   "Rends « Noirs orages » à Orgnil Soulscar",
-   "Prends « Margoz » auprès de Orgnil Soulscar"
+   "Rendre « Noirs orages » à Orgnil Soulscar",
+   "Prendre « Margoz » auprès de Orgnil Soulscar"
   ],
   "carte": 1411,
   "en_chemin": [],
@@ -374,26 +374,26 @@
  {
   "step": 23,
   "lignes": [
-   "Finis d'abord : Parler à Margoz. 0/1",
-   "Prends « Rocher du crâne » auprès de Margoz",
-   "Récupère : Collier brûlant (« Rocher du crâne »)",
-   "Rends « Rocher du crâne » à Margoz"
+   "Terminer d'abord : Parler à Margoz. 0/1",
+   "Prendre « Rocher du crâne » auprès de Margoz",
+   "Récupérer : Collier brûlant (« Rocher du crâne »)",
+   "Rendre « Rocher du crâne » à Margoz"
   ],
   "carte": 1411,
   "en_chemin": [],
   "notes": [
-   "Pas encore disponible, le guide y reviendra : « Neeru Fireblade » (fais d'abord « Rocher du crâne »).",
+   "Pas encore disponible, le guide y reviendra : « Neeru Fireblade » (après « Rocher du crâne »).",
    "Rocher du crâne",
    "Margoz campe devant Rocher du crâne, la grotte juste à l'est d'Orgrimmar."
   ],
-  "pourquoi": "Tu ne peux pas rendre « Margoz » tant qu'elle n'est pas terminée. Quête de niveau 12, qui ouvre « Neeru Fireblade ». Objectif de « Rocher du crâne ». L'XP et la récompense de la quête."
+  "pourquoi": "Rendu impossible tant que « Margoz » n'est pas terminée. Quête de niveau 12, qui ouvre « Neeru Fireblade ». Objectif de « Rocher du crâne ». L'XP et la récompense de la quête."
  },
  {
   "step": 24,
   "lignes": [
-   "Finis d'abord : Apporter un Spécimen de collier à Neeru Fireblade à Orgrimmar. 0/1",
-   "Prends « Ak'Zeloth » auprès de Neeru Fireblade",
-   "Finis d'abord : Porter les Ordres de l'amiral Proudmoore à Nazgrel, dans les appartements de Thrall à Orgrimmar. 0/1"
+   "Terminer d'abord : Apporter un Spécimen de collier à Neeru Fireblade à Orgrimmar. 0/1",
+   "Prendre « Ak'Zeloth » auprès de Neeru Fireblade",
+   "Terminer d'abord : Porter les Ordres de l'amiral Proudmoore à Nazgrel, dans les appartements de Thrall à Orgrimmar. 0/1"
   ],
   "carte": 1454,
   "en_chemin": [],
@@ -401,39 +401,39 @@
    "Orgrimmar : Neeru Fireblade et Nazgrel",
    "Neeru Fireblade est dans le Cleft of Shadow ; Nazgrel à la Forteresse de Grommash, à côté de Thrall."
   ],
-  "pourquoi": "Tu ne peux pas rendre « Neeru Fireblade » tant qu'elle n'est pas terminée. Quête de niveau 13, qui ouvre « La Graine démoniaque ». Tu ne peux pas rendre « Les ordres de l'amiral » (2e partie) tant qu'elle n'est pas terminée."
+  "pourquoi": "Rendu impossible tant que « Neeru Fireblade » n'est pas terminée. Quête de niveau 13, qui ouvre « La Graine démoniaque ». Rendu impossible tant que « Les ordres de l'amiral » (2e partie) n'est pas terminée."
  },
  {
   "step": 25,
   "lignes": [
-   "Finis d'abord : Suivre la route de l'ouest, celle qui part de Tranchecolline, et qui arrive aux Tarides par un pont. (« Sous les drapeaux de la Horde ») 0/1",
-   "Prends « Conscription à la Croisée » auprès de Kargal Battlescar",
-   "Finis d'abord : Parler à Ak'Zeloth, dans les Tarides. 0/1"
+   "Terminer d'abord : Suivre la route de l'ouest, celle qui part de Tranchecolline, et qui arrive aux Tarides par un pont. (« Sous les drapeaux de la Horde ») 0/1",
+   "Prendre « Conscription à la Croisée » auprès de Kargal Battlescar",
+   "Terminer d'abord : Parler à Ak'Zeloth, dans les Tarides. 0/1"
   ],
   "carte": 1413,
   "en_chemin": [],
   "notes": [
    "Poste de garde extérieur",
-   "Sors par la porte ouest d'Orgrimmar et traverse le pont vers Les Tarides. Kargal Battlescar et Ak'Zeloth se tiennent à Poste de garde extérieur."
+   "Sortir par la porte ouest d'Orgrimmar et traverser le pont vers Les Tarides. Kargal Battlescar et Ak'Zeloth se tiennent à Poste de garde extérieur."
   ],
-  "pourquoi": "Tu ne peux pas rendre « Sous les drapeaux de la Horde » tant qu'elle n'est pas terminée. Quête de niveau 12. Tu ne peux pas rendre « Ak'Zeloth » tant qu'elle n'est pas terminée."
+  "pourquoi": "Rendu impossible tant que « Sous les drapeaux de la Horde » n'est pas terminée. Quête de niveau 12. Rendu impossible tant que « Ak'Zeloth » n'est pas terminée."
  },
  {
   "step": 26,
   "lignes": [
-   "Finis d'abord : Suivre la route à l'ouest à partir du Poste de garde extérieur de Kargal. (« Conscription à la Croisée ») 0/1"
+   "Terminer d'abord : Suivre la route à l'ouest à partir du Poste de garde extérieur de Kargal. (« Conscription à la Croisée ») 0/1"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
    "La Croisée : Sergra Darkthorn"
   ],
-  "pourquoi": "Tu ne peux pas rendre « Conscription à la Croisée » tant qu'elle n'est pas terminée."
+  "pourquoi": "Rendu impossible tant que « Conscription à la Croisée » n'est pas terminée."
  },
  {
   "step": 27,
   "lignes": [
-   "Récupère 60 × Etoffe de laine 0/60"
+   "Récupérer 60 × Etoffe de laine 0/60"
   ],
   "carte": 1440,
   "en_chemin": [],
@@ -446,36 +446,36 @@
  {
   "step": 28,
   "lignes": [
-   "Monte au niveau 26 16/26",
-   "Récupère 60 × Etoffe de soie 0/60"
+   "Monter au niveau 26 16/26",
+   "Récupérer 60 × Etoffe de soie 0/60"
   ],
   "carte": 1416,
   "en_chemin": [],
   "notes": [
    "Un don de soie",
-   "Soie : le Syndicat à Hautebrande et en Alterac le lâchent environ un monstre sur trois, ou achète-la."
+   "Soie : le Syndicat à Hautebrande et en Alterac le lâchent environ un monstre sur trois, ou l'acheter."
   ],
   "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard."
  },
  {
   "step": 29,
   "lignes": [
-   "Monte au niveau 40 26/40",
-   "Récupère 60 × Etoffe de tisse-mage 0/60"
+   "Monter au niveau 40 26/40",
+   "Récupérer 60 × Etoffe de tisse-mage 0/60"
   ],
   "carte": 1448,
   "en_chemin": [],
   "notes": [
    "Un don de tisse-mage",
-   "Tisse-mage : les satyres Feu-de-jade du sud de Gangrebois et les ogres Dunemaul de Tanaris le lâchent environ un monstre sur trois, ou achète-le."
+   "Tisse-mage : les satyres Feu-de-jade du sud de Gangrebois et les ogres Dunemaul de Tanaris le lâchent environ un monstre sur trois, ou l'acheter."
   ],
   "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard."
  },
  {
   "step": 30,
   "lignes": [
-   "Monte au niveau 50 40/50",
-   "Récupère 60 × Etoffe runique 0/60"
+   "Monter au niveau 50 40/50",
+   "Récupérer 60 × Etoffe runique 0/60"
   ],
   "carte": 1423,
   "en_chemin": [],
@@ -488,23 +488,23 @@
  {
   "step": 31,
   "lignes": [
-   "Monte au niveau 55 50/55"
+   "Monter au niveau 55 50/55"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
    "Pas encore disponibles, le guide y reviendra : « Un peu de chance » (niveau 55), « Que la chance soit avec vous » (niveau 55).",
    "Long-Guet : Un peu de chance",
-   "Que la chance soit avec vous est de niveau 60, donc elle rapporte en totalité. Harlo Wigglesworth à Long-Guet t'envoie voir Sorcier-docteur Mau'ari, qui se tien"
+   "Que la chance soit avec vous est de niveau 60, donc elle rapporte en totalité. Harlo Wigglesworth à Long-Guet envoie voir Sorcier-docteur Mau'ari, qui se tient "
   ],
   "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard."
  },
  {
   "step": 32,
   "lignes": [
-   "Prends « Sang et tonnerre » auprès de Chef de guerre Goretooth",
-   "Rends « Sang et tonnerre » à Chef de guerre Goretooth",
-   "Prends « Ordre du chef de guerre » auprès de Chef de guerre Goretooth"
+   "Prendre « Sang et tonnerre » auprès de Chef de guerre Goretooth",
+   "Rendre « Sang et tonnerre » à Chef de guerre Goretooth",
+   "Prendre « Ordre du chef de guerre » auprès de Chef de guerre Goretooth"
   ],
   "carte": 1418,
   "en_chemin": [],
@@ -517,35 +517,35 @@
  {
   "step": 33,
   "lignes": [
-   "Rends « Encore de l'étoffe runique » à Vehena",
-   "Atteins « Honoré » avec Trolls Darkspear"
+   "Rendre « Encore de l'étoffe runique » à Vehena",
+   "Atteindre « Honoré » avec Trolls Darkspear"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
    "Encore de l'étoffe runique jusqu'à Honoré",
-   "Encore de l'étoffe runique : 20 Etoffe runique pour 50 de réputation, autant de fois que tu veux. D'Amical à Honoré, c'est 6 000 : 120 rendus, 2 400 Etoffe runi"
+   "Encore de l'étoffe runique : 20 Etoffe runique pour 50 de réputation, autant de fois que souhaité. D'Amical à Honoré, c'est 6 000 : 120 rendus, 2 400 Etoffe run"
   ],
   "pourquoi": "L'XP et la récompense de la quête."
  },
  {
   "step": 34,
   "lignes": [
-   "Atteins « Révéré » avec Trolls Darkspear Honoré/Révéré"
+   "Atteindre « Révéré » avec Trolls Darkspear Honoré/Révéré"
   ],
   "carte": 1423,
   "en_chemin": [],
   "notes": [
    "Encore de l'étoffe runique jusqu'à Révéré",
-   "D'Honoré à Révéré, c'est 12 000 : 240 rendus, 4 800 Etoffe runique. Le prix d'un lot à l'Hôtel des ventes décide si tu farmes ou si tu achètes."
+   "D'Honoré à Révéré, c'est 12 000 : 240 rendus, 4 800 Etoffe runique. Le prix d'un lot à l'Hôtel des ventes décide entre farmer et acheter."
   ],
   "pourquoi": ""
  },
  {
   "step": 35,
   "lignes": [
-   "Atteins « Exalté » avec Trolls Darkspear Révéré/Exalté",
-   "Parle à Zjolnir"
+   "Atteindre « Exalté » avec Trolls Darkspear Révéré/Exalté",
+   "Parler à Zjolnir"
   ],
   "carte": 1411,
   "en_chemin": [],
@@ -558,7 +558,7 @@
  {
   "step": 35,
   "lignes": [
-   "Parle à Zjolnir"
+   "Parler à Zjolnir"
   ],
   "carte": 1411,
   "en_chemin": [],

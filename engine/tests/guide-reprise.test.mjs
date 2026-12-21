@@ -25,7 +25,7 @@ test("Guide de zone déjà bien entamé, lancé hors de la zone : pas d'intro, u
   // ses quêtes d'Hyjal se suivent jusqu'à l'étape 48 ; la suite du guide : rendre « De l'aide de Reflet-de-Lune » (terminée dans
   // son journal) à Reflet-de-Lune. Ni l'intro, ni le point de vol de Jacinth (étape 13, quêtes déjà rendues) ne doivent bloquer.
   assert.equal(st.step, 51, `étape ${st.step} : ${texts(st)}`);
-  assert.match(texts(st), /Rends « De l.aide de Reflet-de-Lune »/);
+  assert.match(texts(st), /Rendre « De l.aide de Reflet-de-Lune »/);
   assert.equal(st.target?.uimap, MOONGLADE_MAP);
 });
 

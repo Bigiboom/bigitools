@@ -154,7 +154,7 @@ function actionRec(a, st, i, { C, V, G, who, accepts, quests }) {
         const src = all.find((x) => x.t === "complete" && (x.id === a.id || x.quest === a.id) && (!x.oi || x.oi === k + 1 || x.obj === k + 1) && x.map != null && x.x != null);
         let sub = null; try { sub = P.action({ ...(src || {}), t: "complete", id: a.id, obj: k + 1 }, V, who, G); } catch { /* sans texte */ }
         const at = src ? P.atOf({ map: src.map, x: src.x, y: src.y }) : P.objectiveAt(a.id, k);
-        f.push({ x: `Finis d'abord : ${sub?.text || q?.name || "l'objectif"}`, at: at ? { ...atLua(at), r: 30 } : undefined });
+        f.push({ x: `Terminer d'abord : ${sub?.text || q?.name || "l'objectif"}`, at: at ? { ...atLua(at), r: 30 } : undefined });
       }
       if (f.length) rec.f = f;
       break;
@@ -233,9 +233,9 @@ async function compile({ key, G, C, trace, routes = true, funnels = 12 }) {
     const accepts = new Set(raw.filter((a) => a.t === "accept").map((a) => a.id));
     const acts = raw.map((a) => actionRec(a, st, i, { C, V, G, who, accepts, quests })).filter(Boolean);
     const useIt = raw.find((a) => a.t === "use" && a.item && a.item !== 6948);
-    if (useIt) for (const a of acts) if (a.q && /^Prends « [^»]+»$/.test(a.x)) a.x += ` : clic droit sur « ${P.itemFr(useIt.item)} » dans ton sac`;
+    if (useIt) for (const a of acts) if (a.q && /^Prendre « [^»]+»$/.test(a.x)) a.x += ` : clic droit sur « ${P.itemFr(useIt.item)} » dans le sac`;
     const tg = P.targetOf(st, C), where = tg || acts.map((a) => a.at || a.cs?.[0]).find(Boolean);
-    if (tg) for (const a of acts) if (/^Lie ta pierre de foyer( \(|$)/.test(a.x)) { const z = P.placeOf(tg); if (z) a.x = a.x.replace("Lie ta pierre de foyer", `Lie ta pierre de foyer à ${z.zone}`); }
+    if (tg) for (const a of acts) if (/^Lier la pierre de foyer( \(|$)/.test(a.x)) { const z = P.placeOf(tg); if (z) a.x = a.x.replace("Lier la pierre de foyer", `Lier la pierre de foyer à ${z.zone}`); }
     const cw = P.tag(st, "completewith", me), opt = P.tag(st, "optional", me) != null;
     const notes = [...via, st.title && P.fill(st.title, G), st.note && P.fill(st.note, G), ...(st.notes || []).filter((n) => applies(n.cond, me) && !n.tip && !(P.REDUNDANT.test(n.text || "") && (n.text || "").length < 45)).map((n) => P.simpleFr(n.text, G))]
       .filter(Boolean).slice(0, 3).map((t) => (t.length > 260 ? `${t.slice(0, 257)}…` : t));

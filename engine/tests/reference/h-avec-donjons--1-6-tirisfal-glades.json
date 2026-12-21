@@ -2,7 +2,7 @@
  {
   "step": 4,
   "lignes": [
-   "Prends « Réveil brutal » auprès de Fossoyeur Mordo"
+   "Prendre « Réveil brutal » auprès de Fossoyeur Mordo"
   ],
   "carte": 1420,
   "en_chemin": [],
@@ -12,50 +12,50 @@
  {
   "step": 13,
   "lignes": [
-   "Finis d'abord : Parler au prêtre des ombres Sarvis. (« Réveil brutal ») 0/1",
-   "Prends « Les Déchus » auprès de Prêtre des ombres Sarvis"
+   "Terminer d'abord : Parler au prêtre des ombres Sarvis. (« Réveil brutal ») 0/1",
+   "Prendre « Les Déchus » auprès de Prêtre des ombres Sarvis"
   ],
   "carte": 1420,
   "en_chemin": [
-   "Tue : Jeune charognard",
-   "Tue : Chauve-souris du crépuscule",
-   "Réunis 10 pc : ton argent + ton butin gris à revendre"
+   "Tuer : Jeune charognard",
+   "Tuer : Chauve-souris du crépuscule",
+   "Réunir 10 pc : argent + butin gris à revendre"
   ],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Réveil brutal » tant qu'elle n'est pas terminée. Quête de niveau 2, qui ouvre « Faites cliqueter les thorax ! »."
+  "pourquoi": "Rendu impossible tant que « Réveil brutal » n'est pas terminée. Quête de niveau 2, qui ouvre « Faites cliqueter les thorax ! »."
  },
  {
   "step": 16,
   "lignes": [
-   "Apprends Cri de guerre chez Dannal Stern"
+   "Apprendre Cri de guerre chez Dannal Stern"
   ],
   "carte": 1420,
   "en_chemin": [
-   "Vends tes objets gris à Archibald Kava",
-   "Réunis 10 pa : ton argent + ton butin gris à revendre"
+   "Vendre les objets gris à Archibald Kava",
+   "Réunir 10 pa : argent + butin gris à revendre"
   ],
   "notes": [],
-  "pourquoi": "Un nouveau sort de ta classe."
+  "pourquoi": "Nouveau sort de classe."
  },
  {
   "step": 23,
   "lignes": [
-   "Tue : Zombie lunatique (« Les Déchus ») 0/1",
-   "Tue : Zombie décharné (« Les Déchus »)"
+   "Tuer : Zombie lunatique (« Les Déchus ») 0/1",
+   "Tuer : Zombie décharné (« Les Déchus »)"
   ],
   "carte": 1420,
   "en_chemin": [],
   "notes": [
-   "Tue Zombie lunatique et Zombie décharné."
+   "Tuer Zombie lunatique et Zombie décharné."
   ],
   "pourquoi": "Objectif de « Les Déchus »."
  },
  {
   "step": 27,
   "lignes": [
-   "Rends « Les Déchus » à Prêtre des ombres Sarvis",
-   "Prends « Parchemin simple » auprès de Prêtre des ombres Sarvis",
-   "Prends « Faites cliqueter les thorax ! » auprès de Prêtre des ombres Sarvis"
+   "Rendre « Les Déchus » à Prêtre des ombres Sarvis",
+   "Prendre « Parchemin simple » auprès de Prêtre des ombres Sarvis",
+   "Prendre « Faites cliqueter les thorax ! » auprès de Prêtre des ombres Sarvis"
   ],
   "carte": 1420,
   "en_chemin": [],
@@ -67,32 +67,32 @@
  {
   "step": 32,
   "lignes": [
-   "Récupère : Patte de charognard (« Les Maudits ») 0/1",
-   "Récupère : Aile de chauve-souris du crépuscule (« Les Maudits »)"
+   "Récupérer : Patte de charognard (« Les Maudits ») 0/1",
+   "Récupérer : Aile de chauve-souris du crépuscule (« Les Maudits »)"
   ],
   "carte": 1420,
   "en_chemin": [
-   "Tue : Squelette Cliquethorax (« Faites cliqueter les thorax ! »)",
-   "Tue : Squelette Cliquethorax"
+   "Tuer : Squelette Cliquethorax (« Faites cliqueter les thorax ! »)",
+   "Tuer : Squelette Cliquethorax"
   ],
   "notes": [
-   "Tue Jeune charognard et Charognard pouilleux. Ramasse leur butin pour obtenir leur Patte de charognard",
-   "Tue Chauve-souris du crépuscule et Chauve-souris du crépuscule galeuse. Ramasse leur butin pour obtenir leur Aile de chauve-souris du crépuscule",
-   "Évite Chauve-souris du crépuscule galeuse si tu peux, car il est bien plus coriace à tuer que Chauve-souris du crépuscule"
+   "Tuer Jeune charognard et Charognard pouilleux. Ramasser leur butin pour obtenir leur Patte de charognard",
+   "Tuer Chauve-souris du crépuscule et Chauve-souris du crépuscule galeuse. Ramasser leur butin pour obtenir leur Aile de chauve-souris du crépuscule",
+   "Éviter Chauve-souris du crépuscule galeuse si possible, car il est bien plus coriace à tuer que Chauve-souris du crépuscule"
   ],
   "pourquoi": "Objectif de « Les Maudits »."
  },
  {
   "step": 37,
   "lignes": [
-   "Rends « Faites cliqueter les thorax ! » à Prêtre des ombres Sarvis",
-   "Rends « Les Maudits » à Novice Elreth"
+   "Rendre « Faites cliqueter les thorax ! » à Prêtre des ombres Sarvis",
+   "Rendre « Les Maudits » à Novice Elreth"
   ],
   "carte": 1420,
   "en_chemin": [
-   "Monte à 67 % du niveau 3",
-   "Tue : Zombie lunatique",
-   "Tue : Zombie décharné"
+   "Monter à 67 % du niveau 3",
+   "Tuer : Zombie lunatique",
+   "Tuer : Zombie décharné"
   ],
   "notes": [
    "Pas encore disponible, le guide y reviendra : « La dernière volonté de Marla » (niveau 3)."
@@ -102,7 +102,7 @@
  {
   "step": 39,
   "lignes": [
-   "Prends « Une lumière dans les ténèbres » auprès de Aramis Mainmartel"
+   "Prendre « Une lumière dans les ténèbres » auprès de Aramis Mainmartel"
   ],
   "carte": 1420,
   "en_chemin": [],
@@ -112,8 +112,8 @@
  {
   "step": 48,
   "lignes": [
-   "Prends « La chasse aux trésors » auprès de Garde noir Saltain",
-   "Prends « Les grottes des Tisse-nuit » auprès de Exécuteur Arren"
+   "Prendre « La chasse aux trésors » auprès de Garde noir Saltain",
+   "Prendre « Les grottes des Tisse-nuit » auprès de Exécuteur Arren"
   ],
   "carte": 1420,
   "en_chemin": [],
@@ -123,50 +123,50 @@
  {
   "step": 50,
   "lignes": [
-   "Finis d'abord : Lire le Parchemin simple, et parler à Dannal Stern, au Glas. 0/1",
-   "Apprends Charge chez Dannal Stern",
-   "Apprends Pourfendre chez Dannal Stern"
+   "Terminer d'abord : Lire le Parchemin simple, et parler à Dannal Stern, au Glas. 0/1",
+   "Apprendre Charge chez Dannal Stern",
+   "Apprendre Pourfendre chez Dannal Stern"
   ],
   "carte": 1420,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Parchemin simple » tant qu'elle n'est pas terminée. Un nouveau sort de ta classe."
+  "pourquoi": "Rendu impossible tant que « Parchemin simple » n'est pas terminée. Nouveau sort de classe."
  },
  {
   "step": 53,
   "lignes": [
-   "Apprends Minage chez Walter Mason",
-   "Récupère 1 × Pioche de mineur 0/1"
+   "Apprendre Minage chez Walter Mason",
+   "Récupérer 1 × Pioche de mineur 0/1"
   ],
   "carte": 1420,
   "en_chemin": [],
   "notes": [
-   "Achète un Pioche de mineur auprès de lui.",
-   "Cela te permettra de trouver Pierre brute sur les nœuds de récolte pour fabriquer [Sharpening Stones] (+2 dégâts d'arme pendant 30 minutes)."
+   "Acheter un Pioche de mineur auprès de lui.",
+   "Permet de trouver Pierre brute sur les nœuds de récolte pour fabriquer [Sharpening Stones] (+2 dégâts d'arme pendant 30 minutes)."
   ],
-  "pourquoi": "Un nouveau sort de ta classe."
+  "pourquoi": "Nouveau sort de classe."
  },
  {
   "step": 54,
   "lignes": [
-   "Récupère : Fournitures de récupération (« La chasse aux trésors ») 0/1"
+   "Récupérer : Fournitures de récupération (« La chasse aux trésors ») 0/1"
   ],
   "carte": 1420,
   "en_chemin": [],
   "notes": [
-   "Ouvre Boîtes d'équipement au sol. Ramasse le butin pour obtenir le Fournitures de récupération"
+   "Ouvrir Boîtes d'équipement au sol. Ramasser le butin pour obtenir le Fournitures de récupération"
   ],
   "pourquoi": "Objectif de « La chasse aux trésors »."
  },
  {
   "step": 56,
   "lignes": [
-   "Tue : Jeune Tisse-nuit (« Les grottes des Tisse-nuit ») 0/1"
+   "Tuer : Jeune Tisse-nuit (« Les grottes des Tisse-nuit ») 0/1"
   ],
   "carte": 1420,
   "en_chemin": [],
   "notes": [
-   "Tue Jeune Tisse-nuit"
+   "Tuer Jeune Tisse-nuit"
   ],
   "pourquoi": "Objectif de « Les grottes des Tisse-nuit »."
  },
@@ -178,18 +178,18 @@
   "carte": 1420,
   "en_chemin": [],
   "notes": [
-   "Attaque Réprouvé entoilé"
+   "Attaquer Réprouvé entoilé"
   ],
   "pourquoi": "Objectif de « Une lumière dans les ténèbres »."
  },
  {
   "step": 65,
   "lignes": [
-   "Rends « La chasse aux trésors » à Garde noir Saltain"
+   "Rendre « La chasse aux trésors » à Garde noir Saltain"
   ],
   "carte": 1420,
   "en_chemin": [
-   "Raccourci : laisse-toi mourir et ressuscite à l'esprit gardien"
+   "Raccourci : se laisser mourir et ressusciter à l'esprit gardien"
   ],
   "notes": [],
   "pourquoi": "L'XP et la récompense de la quête."
@@ -197,8 +197,8 @@
  {
   "step": 66,
   "lignes": [
-   "Rends « Les grottes des Tisse-nuit » à Exécuteur Arren",
-   "Prends « La Croisade écarlate » auprès de Exécuteur Arren"
+   "Rendre « Les grottes des Tisse-nuit » à Exécuteur Arren",
+   "Prendre « La Croisade écarlate » auprès de Exécuteur Arren"
   ],
   "carte": 1420,
   "en_chemin": [],
@@ -208,7 +208,7 @@
  {
   "step": 67,
   "lignes": [
-   "Rends « Une lumière dans les ténèbres » à Aramis Mainmartel"
+   "Rendre « Une lumière dans les ténèbres » à Aramis Mainmartel"
   ],
   "carte": 1420,
   "en_chemin": [],
@@ -218,26 +218,26 @@
  {
   "step": 70,
   "lignes": [
-   "Récupère : Bracelets écarlates (« La Croisade écarlate ») 0/1"
+   "Récupérer : Bracelets écarlates (« La Croisade écarlate ») 0/1"
   ],
   "carte": 1420,
   "en_chemin": [],
   "notes": [
-   "Tue Initié écarlate et Converti écarlate. Ramasse leur butin pour obtenir leur Bracelets écarlates",
-   "Ne tue PAS Meven Korgal pour l'instant",
-   "Évite Initié écarlate si tu peux, car il a [Armure de givre] (ralentit ta vitesse d'attaque)"
+   "Tuer Initié écarlate et Converti écarlate. Ramasser leur butin pour obtenir leur Bracelets écarlates",
+   "Ne pas tuer Meven Korgal pour l'instant",
+   "Éviter Initié écarlate si possible, car il a [Armure de givre] (ralentit la vitesse d'attaque)"
   ],
   "pourquoi": "Objectif de « La Croisade écarlate »."
  },
  {
   "step": 71,
   "lignes": [
-   "Récupère 1 × Cadavre de Samuel 0/1"
+   "Récupérer 1 × Cadavre de Samuel 0/1"
   ],
   "carte": 1420,
   "en_chemin": [],
   "notes": [
-   "Tue Samuel. Ramasse son butin pour obtenir Cadavre de Samuel"
+   "Tuer Samuel. Ramasser son butin pour obtenir Cadavre de Samuel"
   ],
   "pourquoi": ""
  },
@@ -248,17 +248,17 @@
   ],
   "carte": 1420,
   "en_chemin": [
-   "Raccourci : laisse-toi mourir et ressuscite à l'esprit gardien"
+   "Raccourci : se laisser mourir et ressusciter à l'esprit gardien"
   ],
   "notes": [
-   "Clique sur Tombe de Marla au sol"
+   "Cliquer sur Tombe de Marla au sol"
   ],
   "pourquoi": "Objectif de « La dernière volonté de Marla »."
  },
  {
   "step": 75,
   "lignes": [
-   "Rends « La dernière volonté de Marla » à Novice Elreth"
+   "Rendre « La dernière volonté de Marla » à Novice Elreth"
   ],
   "carte": 1420,
   "en_chemin": [],
@@ -268,8 +268,8 @@
  {
   "step": 76,
   "lignes": [
-   "Rends « La Croisade écarlate » à Exécuteur Arren",
-   "Prends « Le messager rouge » auprès de Exécuteur Arren"
+   "Rendre « La Croisade écarlate » à Exécuteur Arren",
+   "Prendre « Le messager rouge » auprès de Exécuteur Arren"
   ],
   "carte": 1420,
   "en_chemin": [],
@@ -279,21 +279,21 @@
  {
   "step": 78,
   "lignes": [
-   "Récupère : Documents de la Croisade écarlate (« Le messager rouge ») 0/1"
+   "Récupérer : Documents de la Croisade écarlate (« Le messager rouge ») 0/1"
   ],
   "carte": 1420,
   "en_chemin": [],
   "notes": [
-   "Tue Meven. Ramasse son butin pour obtenir le Documents de la Croisade écarlate"
+   "Tuer Meven. Ramasser son butin pour obtenir le Documents de la Croisade écarlate"
   ],
   "pourquoi": "Objectif de « Le messager rouge »."
  },
  {
   "step": 79,
   "lignes": [
-   "Rends « Le messager rouge » à Exécuteur Arren",
-   "Prends « Informations décisives » auprès de Exécuteur Arren",
-   "Prends « L’aventurière » auprès de Exécuteur Arren"
+   "Rendre « Le messager rouge » à Exécuteur Arren",
+   "Prendre « Informations décisives » auprès de Exécuteur Arren",
+   "Prendre « L’aventurière » auprès de Exécuteur Arren"
   ],
   "carte": 1420,
   "en_chemin": [],
@@ -303,7 +303,7 @@
  {
   "step": 80,
   "lignes": [
-   "Monte à 69 % du niveau 5 32/69"
+   "Monter à 69 % du niveau 5 32/69"
   ],
   "carte": 1420,
   "en_chemin": [],
@@ -313,7 +313,7 @@
  {
   "step": 81,
   "lignes": [
-   "Prends « Un marché de voleur » (1re partie) auprès de Calvin Montague"
+   "Prendre « Un marché de voleur » (1re partie) auprès de Calvin Montague"
   ],
   "carte": 1420,
   "en_chemin": [],

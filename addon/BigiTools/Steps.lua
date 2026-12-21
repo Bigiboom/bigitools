@@ -328,7 +328,7 @@ local function evalAct(st, a, n)
             if info.l and level() < info.l then e.done, e.missing, e.notYet, e.text = true, q, ("« %s » (niveau %d)"):format(info.n, info.l), "" return e end
             if plan.known and a.pre then
                 for _, p in ipairs(a.pre) do
-                    if not turned(p) and not onQ(p) then e.done, e.missing, e.notYet, e.text = true, q, ("« %s » (fais d'abord « %s »)"):format(info.n, qname(p)), "" return e end
+                    if not turned(p) and not onQ(p) then e.done, e.missing, e.notYet, e.text = true, q, ("« %s » (après « %s »)"):format(info.n, qname(p)), "" return e end
                 end
             end
         end
@@ -339,7 +339,7 @@ local function evalAct(st, a, n)
                 if o and o.need > 0 and o.have < o.need then
                     local f = a.f and a.f[k]
                     local said = o.text and o.text ~= "" and o.text:gsub("%s*:?%s*%d+/%d+%s*", " "):gsub("%s+$", "") or ("« " .. qname(q) .. " »")
-                    e.text, e.prog, e.act, e.finish = f and f.x or ("Finis d'abord : " .. said), o, "complete", true
+                    e.text, e.prog, e.act, e.finish = f and f.x or ("Terminer d'abord : " .. said), o, "complete", true
                     f = f or (a.f and a.f[1]) -- objectif que la base ne connaît pas : au moins le lieu de la quête
                     if f and f.at then e.at = f.at end
                     break
@@ -357,8 +357,8 @@ local function evalAct(st, a, n)
     elseif t == "money" then
         done(money() >= a.n)
         e.ready = money() + bagInfo().junk >= a.n
-        if e.ready then e.text = ("Ton butin suffit : vends-le pour avoir %s"):format(gold(a.n))
-        else e.text = ("Réunis %s (tu as %s, butin gris compris)"):format(gold(a.n), gold(money() + bagInfo().junk)) end
+        if e.ready then e.text = ("Butin suffisant : le vendre pour obtenir %s"):format(gold(a.n))
+        else e.text = ("Réunir %s (actuellement %s, butin gris compris)"):format(gold(a.n), gold(money() + bagInfo().junk)) end
     elseif t == "collect" or t == "buy" or t == "auction" then
         done(count(a.it) >= a.n or (t == "collect" and a.fq and turned(a.fq)))
         e.prog = { have = count(a.it), need = a.n }
@@ -570,7 +570,7 @@ local function walk(now)
                 if e.missing then anyMiss = true if not e.explicit then allExpl = false end elseif not e.info then allMiss = false end
                 if e.notYet then notYet[#notYet + 1] = e.notYet end
             end
-            if anyMiss and allMiss then if allExpl then finish(st, "pas pour toi") end break end
+            if anyMiss and allMiss then if allExpl then finish(st, "ne concerne pas ce personnage") end break end
             local later = {}
             for k = #acts, 1, -1 do
                 if acts[k].notYet then later[#later + 1] = acts[k].missing end
@@ -611,7 +611,7 @@ local function walk(now)
             if pureGoto then allDone = hereNow or not tg end
             if moneyDone or allDone or vendorSkip then
                 for _, q in ipairs(later) do deferred[q] = true end
-                finish(st, pureGoto and "tu es arrivé" or "fait")
+                finish(st, pureGoto and "arrivé sur place" or "fait")
                 for k = #side, 1, -1 do -- « en même temps que » : fini avec celle-ci
                     if side[k].until_ == "next" or (st.lb and side[k].until_ == st.lb) then finish(side[k].st, "fait en chemin") table.remove(side, k) end
                 end
@@ -708,8 +708,8 @@ function S.Tick(now, p)
         local c = questCounting(cur.idx, mobs)
         if c and not c.done and c.turn and tg and c.turn.c == tg.c and sqrt((c.turn.X - tg.X) ^ 2 + (c.turn.Y - tg.Y) ^ 2) < 80 then
             tg, out.route, out.funnel, out.zone = feeder.tg, nil, nil, feeder.st.z
-            add(out.lines, { text = ("Finis « %s » : tue encore des %s"):format(qname(c.q), table.concat(names, ", ")), prog = c.o, act = "complete", quest = c.q })
-            add(out.lines, { text = "Ensuite : rends la quête et vends ton butin au même endroit" })
+            add(out.lines, { text = ("Terminer « %s » : tuer encore des %s"):format(qname(c.q), table.concat(names, ", ")), prog = c.o, act = "complete", quest = c.q })
+            add(out.lines, { text = "Ensuite : rendre la quête et vendre le butin au même endroit" })
             main = {}
         end
         feeder, cur.noMobs = nil, true
@@ -723,7 +723,7 @@ function S.Tick(now, p)
             cur.side, cur.acts = {}, acts
             out.i, out.route, out.funnel, out.zone, out.promoted = s2.i, s2.rt, s2.fx, s2.z, true
             for _, e in ipairs(acts) do if not e.info and not e.done then main[#main + 1] = e end end
-            extra = { text = ("Ensuite, tue : %s. Ils compteront pour « %s » et leur butin paiera tes sorts."):format(table.concat(names, ", "), qname(q)) }
+            extra = { text = ("Ensuite, tuer : %s. Ils compteront pour « %s » et leur butin paiera les sorts."):format(table.concat(names, ", "), qname(q)) }
         end
     end
     if #out.lines > 0 then -- déjà rempli
@@ -738,7 +738,7 @@ function S.Tick(now, p)
         for _, e in ipairs(main) do add(out.lines, e) end
     end
     if extra then add(out.lines, extra) end
-    if #out.lines == 0 then out.lines[1] = { text = st.gx or (st.z and "Va au point indiqué : " .. st.z) or "Va au point indiqué", act = "goto" } end
+    if #out.lines == 0 then out.lines[1] = { text = st.gx or (st.z and "Aller au point indiqué : " .. st.z) or "Aller au point indiqué", act = "goto" } end
     for _, e in ipairs(cur.acts) do if e.a and e.a.free then add(out.also, e) end end
     for _, s in ipairs(cur.side) do if s ~= feeder and not (cur.noMobs and any(s.acts, function(e) return e.kind == "mob" end)) then for _, e in ipairs(s.acts) do if not e.done then add(out.also, e) end end end end
     if tg then out.target = { c = tg.c, X = tg.X, Y = tg.Y, r = tg.r or 8 } end
@@ -836,7 +836,7 @@ function S.Trail(p, t, rt)
 end
 
 -- Boutons : « Fait » (passe à la suite) et « Retour » (revient à l'étape d'avant)
-function S.Done() if plan and cur then finish(cur.st, "tu l'as marquée faite") end end
+function S.Done() if plan and cur then finish(cur.st, "marquée faite") end end
 function S.Back()
     if not plan then return false end
     local i = table.remove(run.hist)

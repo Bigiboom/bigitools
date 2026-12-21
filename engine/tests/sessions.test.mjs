@@ -23,10 +23,10 @@ test("L'analyseur repère : quête du guide rendue sans être montrée, quête d
   const t0 = Date.now();
   // Hyjal : 96830 est prise à l'étape 7 du guide ; le guide montrait l'étape 0 (intro) -> écart
   const evs = [
-    { t: t0, key: "K", kind: "affiche", guide: "ps-50-60-mount-hyjal", step: 0, lines: [{ text: "Prends le vol pour Everlook", quest: null, act: "fly" }] },
+    { t: t0, key: "K", kind: "affiche", guide: "ps-50-60-mount-hyjal", step: 0, lines: [{ text: "Prendre le vol pour Everlook", quest: null, act: "fly" }] },
     { t: t0 + 1000, key: "K", kind: "prise", quest: 96830 },
     { t: t0 + 2000, key: "K", kind: "rendue", quest: 92612 },
-    { t: t0 + 60000, key: "K", kind: "affiche", guide: "ps-50-60-mount-hyjal", step: 51, lines: [{ text: "Rends « De l'aide de Reflet-de-Lune »", quest: 92612, act: "turnin" }] },
+    { t: t0 + 60000, key: "K", kind: "affiche", guide: "ps-50-60-mount-hyjal", step: 51, lines: [{ text: "Rendre « De l'aide de Reflet-de-Lune »", quest: 92612, act: "turnin" }] },
   ];
   const res = await R.analyse(evs);
   assert.ok(res.some((r) => r.kind === "prise-pas-montree" && r.quest === 96830), JSON.stringify(res));
@@ -36,7 +36,7 @@ test("L'analyseur repère : quête du guide rendue sans être montrée, quête d
 test("Pas d'écart quand le guide montrait bien la quête", async () => {
   const t0 = Date.now();
   const res = await R.analyse([
-    { t: t0, key: "K", kind: "affiche", guide: "ps-50-60-mount-hyjal", step: 51, lines: [{ text: "Rends « De l'aide de Reflet-de-Lune »", quest: 92612, act: "turnin" }] },
+    { t: t0, key: "K", kind: "affiche", guide: "ps-50-60-mount-hyjal", step: 51, lines: [{ text: "Rendre « De l'aide de Reflet-de-Lune »", quest: 92612, act: "turnin" }] },
     { t: t0 + 5000, key: "K", kind: "rendue", quest: 92612 },
   ]);
   assert.deepEqual(res, []);

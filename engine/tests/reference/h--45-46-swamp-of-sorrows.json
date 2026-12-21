@@ -2,7 +2,7 @@
  {
   "step": 0,
   "lignes": [
-   "Prends « Perte d'honneur » auprès de Héros déchu de la Horde"
+   "Prendre « Perte d'honneur » auprès de Héros déchu de la Horde"
   ],
   "carte": 1435,
   "en_chemin": [],
@@ -12,7 +12,7 @@
  {
   "step": 1,
   "lignes": [
-   "Tue : Héros déchu de la Horde (« Perte d'honneur ») 0/1"
+   "Tuer : Héros déchu de la Horde (« Perte d'honneur ») 0/1"
   ],
   "carte": 1435,
   "en_chemin": [],
@@ -22,8 +22,8 @@
  {
   "step": 2,
   "lignes": [
-   "Rends « Perte d'honneur » à Héros déchu de la Horde",
-   "Prends « Le déshonoré » auprès de Héros déchu de la Horde"
+   "Rendre « Perte d'honneur » à Héros déchu de la Horde",
+   "Prendre « Le déshonoré » auprès de Héros déchu de la Horde"
   ],
   "carte": 1419,
   "en_chemin": [],
@@ -33,32 +33,32 @@
  {
   "step": 4,
   "lignes": [
-   "Prends « L'Exilé atal'ai » auprès de Fel'zerul",
-   "Finis d'abord : Aller voir le commandant d'ordonnance Ruag dans Pierrêche. (« Le déshonoré ») 0/1",
-   "Prends « Les ordres disparus » auprès de Commandant d'ordonnance Ruag"
+   "Prendre « L'Exilé atal'ai » auprès de Fel'zerul",
+   "Terminer d'abord : Aller voir le commandant d'ordonnance Ruag dans Pierrêche. (« Le déshonoré ») 0/1",
+   "Prendre « Les ordres disparus » auprès de Commandant d'ordonnance Ruag"
   ],
   "carte": 1435,
   "en_chemin": [
-   "Va à Pierrêche"
+   "Aller à Pierrêche"
   ],
   "notes": [],
-  "pourquoi": "Quête de niveau 44, qui ouvre « De retour vers Fel’Zerul ». Tu ne peux pas rendre « Le déshonoré » tant qu'elle n'est pas terminée. Quête de niveau 50, qui ouvre « Le Parleur des marécages »."
+  "pourquoi": "Quête de niveau 44, qui ouvre « De retour vers Fel’Zerul ». Rendu impossible tant que « Le déshonoré » n'est pas terminée. Quête de niveau 50, qui ouvre « Le Parleur des marécages »."
  },
  {
   "step": 6,
   "lignes": [
-   "Finis d'abord : Aller voir Bengor. (« Les ordres disparus ») 0/1",
-   "Prends « Le Parleur des marécages » auprès de Bengor"
+   "Terminer d'abord : Aller voir Bengor. (« Les ordres disparus ») 0/1",
+   "Prendre « Le Parleur des marécages » auprès de Bengor"
   ],
   "carte": 1435,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Les ordres disparus » tant qu'elle n'est pas terminée. Quête de niveau 55."
+  "pourquoi": "Rendu impossible tant que « Les ordres disparus » n'est pas terminée. Quête de niveau 55."
  },
  {
   "step": 7,
   "lignes": [
-   "Prends « Petit bonus du soir » (2e partie) auprès de Tok'Kar"
+   "Prendre « Petit bonus du soir » (2e partie) auprès de Tok'Kar"
   ],
   "carte": 1435,
   "en_chemin": [],
@@ -68,20 +68,20 @@
  {
   "step": 10,
   "lignes": [
-   "Récupère : Griffe de Mordeur Dents-de-scie (« Petit bonus du soir » (2e partie)) 0/1"
+   "Récupérer : Griffe de Mordeur Dents-de-scie (« Petit bonus du soir » (2e partie)) 0/1"
   ],
   "carte": 1435,
   "en_chemin": [],
   "notes": [
-   "Tue Mordeur Dents-de-scie. Fouille-les pour leurs Griffes"
+   "Tuer Mordeur Dents-de-scie. Les fouiller pour leurs Griffes"
   ],
   "pourquoi": "Objectif de « Petit bonus du soir » (2e partie)."
  },
  {
   "step": 11,
   "lignes": [
-   "Rends « Petit bonus du soir » (2e partie) à Tok'Kar",
-   "Prends « Le danger venu des flots » (1re partie) auprès de Tok'Kar"
+   "Rendre « Petit bonus du soir » (2e partie) à Tok'Kar",
+   "Prendre « Le danger venu des flots » (1re partie) auprès de Tok'Kar"
   ],
   "carte": 1435,
   "en_chemin": [],
@@ -91,33 +91,33 @@
  {
   "step": 12,
   "lignes": [
-   "Finis d'abord : Parler à Katar, dans le marais des Chagrin. (« Le danger venu des flots » (1re partie)) 0/1",
-   "Prends « Le danger venu des flots » (2e partie) auprès de Katar"
+   "Terminer d'abord : Parler à Katar, dans le marais des Chagrin. (« Le danger venu des flots » (1re partie)) 0/1",
+   "Prendre « Le danger venu des flots » (2e partie) auprès de Katar"
   ],
   "carte": 1435,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Le danger venu des flots » (1re partie) tant qu'elle n'est pas terminée. Quête de niveau 43, qui ouvre « Le danger venu des flots »."
+  "pourquoi": "Rendu impossible tant que « Le danger venu des flots » (1re partie) n'est pas terminée. Quête de niveau 43, qui ouvre « Le danger venu des flots »."
  },
  {
   "step": 13,
   "lignes": [
-   "Tue : Murloc des marais (« Le danger venu des flots » (2e partie)) 0/1",
-   "Tue : Cracheur des marais (« Le danger venu des flots » (2e partie))",
-   "Tue : Dévoreur des marais (« Le danger venu des flots » (2e partie))"
+   "Tuer : Murloc des marais (« Le danger venu des flots » (2e partie)) 0/1",
+   "Tuer : Cracheur des marais (« Le danger venu des flots » (2e partie))",
+   "Tuer : Dévoreur des marais (« Le danger venu des flots » (2e partie))"
   ],
   "carte": 1435,
   "en_chemin": [],
   "notes": [
-   "Tue Murloc des marais, Cracheur des marais et Dévoreur des marais"
+   "Tuer Murloc des marais, Cracheur des marais et Dévoreur des marais"
   ],
   "pourquoi": "Objectif de « Le danger venu des flots » (2e partie)."
  },
  {
   "step": 14,
   "lignes": [
-   "Rends « Le danger venu des flots » (2e partie) à Katar",
-   "Prends « Le danger venu des flots » (3e partie) auprès de Katar"
+   "Rendre « Le danger venu des flots » (2e partie) à Katar",
+   "Prendre « Le danger venu des flots » (3e partie) auprès de Katar"
   ],
   "carte": 1435,
   "en_chemin": [],
@@ -127,17 +127,17 @@
  {
   "step": 15,
   "lignes": [
-   "Finis d'abord : Parler à Tok'Kar dans le marais des Chagrins. (« Le danger venu des flots » (3e partie)) 0/1"
+   "Terminer d'abord : Parler à Tok'Kar dans le marais des Chagrins. (« Le danger venu des flots » (3e partie)) 0/1"
   ],
   "carte": 1435,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Le danger venu des flots » (3e partie) tant qu'elle n'est pas terminée."
+  "pourquoi": "Rendu impossible tant que « Le danger venu des flots » (3e partie) n'est pas terminée."
  },
  {
   "step": 16,
   "lignes": [
-   "Prends « Le danger permanent » auprès de Katar"
+   "Prendre « Le danger permanent » auprès de Katar"
   ],
   "carte": 1435,
   "en_chemin": [],
@@ -147,28 +147,28 @@
  {
   "step": 19,
   "lignes": [
-   "Récupère : Ordres du chef de guerre (« Le Parleur des marécages ») 0/1"
+   "Récupérer : Ordres du chef de guerre (« Le Parleur des marécages ») 0/1"
   ],
   "carte": 1435,
   "en_chemin": [
-   "Va à Caverne de Stagalbog",
-   "Tue : Cracheur des marais (« Le danger permanent »)",
-   "Tue : Murloc des marais",
-   "Tue : Dévoreur des marais (« Le danger permanent »)",
-   "Tue : Cracheur des marais",
-   "Tue : Oracle des marais (« Le danger permanent »)",
-   "Tue : Dévoreur des marais"
+   "Aller à Caverne de Stagalbog",
+   "Tuer : Cracheur des marais (« Le danger permanent »)",
+   "Tuer : Murloc des marais",
+   "Tuer : Dévoreur des marais (« Le danger permanent »)",
+   "Tuer : Cracheur des marais",
+   "Tuer : Oracle des marais (« Le danger permanent »)",
+   "Tuer : Dévoreur des marais"
   ],
   "notes": [
-   "Tue Parleur des marécages. Fouille-le pour le Ordres du chef de guerre",
-   "Garde tes cooldowns pour Parleur des marécages. Ses adds meurent en 1 coup mais infligent des dégâts importants s'ils restent en vie."
+   "Tuer Parleur des marécages. Le fouiller pour le Ordres du chef de guerre",
+   "Garder les cooldowns pour Parleur des marécages. Ses adds meurent en 1 coup mais infligent des dégâts importants s'ils restent en vie."
   ],
   "pourquoi": "Objectif de « Le Parleur des marécages »."
  },
  {
   "step": 21,
   "lignes": [
-   "Rends « Le danger permanent » à Katar"
+   "Rendre « Le danger permanent » à Katar"
   ],
   "carte": 1435,
   "en_chemin": [],
@@ -178,12 +178,12 @@
  {
   "step": 34,
   "lignes": [
-   "Rends « Le Parleur des marécages » à Héros déchu de la Horde",
-   "Prends « Une histoire de chagrin » auprès de Héros déchu de la Horde"
+   "Rendre « Le Parleur des marécages » à Héros déchu de la Horde",
+   "Prendre « Une histoire de chagrin » auprès de Héros déchu de la Horde"
   ],
   "carte": 1435,
   "en_chemin": [
-   "Raccourci : laisse-toi mourir et ressuscite à l'esprit gardien"
+   "Raccourci : se laisser mourir et ressusciter à l'esprit gardien"
   ],
   "notes": [],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 57, qui ouvre « Les pierres qui nous lient »."
@@ -191,7 +191,7 @@
  {
   "step": 35,
   "lignes": [
-   "Tue : Héros déchu de la Horde (« Une histoire de chagrin ») 0/1"
+   "Tuer : Héros déchu de la Horde (« Une histoire de chagrin ») 0/1"
   ],
   "carte": 1435,
   "en_chemin": [],
@@ -201,7 +201,7 @@
  {
   "step": 36,
   "lignes": [
-   "Rends « Une histoire de chagrin » à Héros déchu de la Horde"
+   "Rendre « Une histoire de chagrin » à Héros déchu de la Horde"
   ],
   "carte": 1419,
   "en_chemin": [],
@@ -211,21 +211,21 @@
  {
   "step": 37,
   "lignes": [
-   "Rends « Devinette de Cortello » (1re partie) sur l'objet « Un parchemin trempé »",
-   "Prends « Devinette de Cortello » (2e partie) sur l'objet « Un parchemin trempé »"
+   "Rendre « Devinette de Cortello » (1re partie) sur l'objet « Un parchemin trempé »",
+   "Prendre « Devinette de Cortello » (2e partie) sur l'objet « Un parchemin trempé »"
   ],
   "carte": 1435,
   "en_chemin": [],
   "notes": [
-   "Clique sur le Parchemin détrempé dans l'eau sous le pont"
+   "Cliquer sur le Parchemin détrempé dans l'eau sous le pont"
   ],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 43, qui ouvre « Devinette de Cortello »."
  },
  {
   "step": 43,
   "lignes": [
-   "Rends « Retourner voir le sorcier-docteur Uzer'i » à Sorcier-docteur Uzer'i",
-   "Prends « Test du récipient » auprès de Sorcier-docteur Uzer'i"
+   "Rendre « Retourner voir le sorcier-docteur Uzer'i » à Sorcier-docteur Uzer'i",
+   "Prendre « Test du récipient » auprès de Sorcier-docteur Uzer'i"
   ],
   "carte": 1444,
   "en_chemin": [],
@@ -235,7 +235,7 @@
  {
   "step": 44,
   "lignes": [
-   "Prends le vol pour Gadgetzan, Tanaris auprès de Shyn"
+   "Prendre le vol pour Gadgetzan, Tanaris auprès de Shyn"
   ],
   "carte": 1444,
   "en_chemin": [],

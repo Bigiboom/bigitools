@@ -2,8 +2,8 @@
  {
   "step": 1,
   "lignes": [
-   "Rends « Activité volcanique » à Liv Rizzlefix",
-   "Rends « Atelier de Marvon » à Liv Rizzlefix"
+   "Rendre « Activité volcanique » à Liv Rizzlefix",
+   "Rendre « Atelier de Marvon » à Liv Rizzlefix"
   ],
   "carte": 1413,
   "en_chemin": [],
@@ -13,7 +13,7 @@
  {
   "step": 3,
   "lignes": [
-   "Rends « À la recherche de soutien spirituel » à Islen Waterseer"
+   "Rendre « À la recherche de soutien spirituel » à Islen Waterseer"
   ],
   "carte": 1413,
   "en_chemin": [],
@@ -23,23 +23,23 @@
  {
   "step": 4,
   "lignes": [
-   "Prends « L'eau purifiée retourne à Gangrebois » auprès de Islen Waterseer"
+   "Prendre « L'eau purifiée retourne à Gangrebois » auprès de Islen Waterseer"
   ],
   "carte": 1413,
   "en_chemin": [],
   "notes": [
-   "Attends la fin de la scène RP."
+   "Attendre la fin de la scène RP."
   ],
   "pourquoi": "Quête de niveau 54, qui ouvre « En calmant les flammes de protection »."
  },
  {
   "step": 49,
   "lignes": [
-   "Rends « Le Paiement de Magatha à Jediga » à Jediga"
+   "Rendre « Le Paiement de Magatha à Jediga » à Jediga"
   ],
   "carte": 1447,
   "en_chemin": [
-   "Prends le vol pour Valormok, Azshara auprès de Bragok"
+   "Prendre le vol pour Valormok, Azshara auprès de Bragok"
   ],
   "notes": [],
   "pourquoi": "L'XP et la récompense de la quête."
@@ -47,7 +47,7 @@
  {
   "step": 50,
   "lignes": [
-   "Rends « Le Paiement de Jes'rimon à Jediga » à Jediga"
+   "Rendre « Le Paiement de Jes'rimon à Jediga » à Jediga"
   ],
   "carte": 1447,
   "en_chemin": [],
@@ -57,7 +57,7 @@
  {
   "step": 51,
   "lignes": [
-   "Prends « Livraison à Andron Gant » auprès de Jediga"
+   "Prendre « Livraison à Andron Gant » auprès de Jediga"
   ],
   "carte": 1447,
   "en_chemin": [],
@@ -67,11 +67,11 @@
  {
   "step": 57,
   "lignes": [
-   "Prends « Sabres corrompus » auprès de Winna Hazzard"
+   "Prendre « Sabres corrompus » auprès de Winna Hazzard"
   ],
   "carte": 1448,
   "en_chemin": [
-   "Prends le vol pour Felwood auprès de Kroum"
+   "Prendre le vol pour Felwood auprès de Kroum"
   ],
   "notes": [],
   "pourquoi": "Quête de niveau 54."
@@ -79,7 +79,7 @@
  {
   "step": 58,
   "lignes": [
-   "Prends « Gardiens sauvages » auprès de Trull Failbane"
+   "Prendre « Gardiens sauvages » auprès de Trull Failbane"
   ],
   "carte": 1448,
   "en_chemin": [],
@@ -89,32 +89,32 @@
  {
   "step": 62,
   "lignes": [
-   "Finis d'abord : Apporter l’Eau de Puits de lune purifiée à Greta Mosshoof dans Gangrebois. (« L'eau purifiée retourne à Gangrebois ») 0/1",
-   "Prends « En calmant les flammes de protection » auprès de Greta Mosshoof"
+   "Terminer d'abord : Apporter l’Eau de Puits de lune purifiée à Greta Mosshoof dans Gangrebois. (« L'eau purifiée retourne à Gangrebois ») 0/1",
+   "Prendre « En calmant les flammes de protection » auprès de Greta Mosshoof"
   ],
   "carte": 1448,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « L'eau purifiée retourne à Gangrebois » tant qu'elle n'est pas terminée. Quête de niveau 55, qui ouvre « Un coup final »."
+  "pourquoi": "Rendu impossible tant que « L'eau purifiée retourne à Gangrebois » n'est pas terminée. Quête de niveau 55, qui ouvre « Un coup final »."
  },
  {
   "step": 64,
   "lignes": [
-   "Récupère 6 × Fragment d'âme corrompue 0/6",
-   "Rends « Du baume en chassant » à Maybess Riverbreeze"
+   "Récupérer 6 × Fragment d'âme corrompue 0/6",
+   "Rendre « Du baume en chassant » à Maybess Riverbreeze"
   ],
   "carte": 1448,
   "en_chemin": [],
   "notes": [
-   "Si tu n'en as pas 6, récupère-les auprès des Furbolgs au sud"
+   "Si 6 ne sont pas disponibles, les récupérer auprès des Furbolgs au sud"
   ],
   "pourquoi": "L'XP et la récompense de la quête."
  },
  {
   "step": 66,
   "lignes": [
-   "Lance Invocation d'un chaton commun",
-   "Utilise Panier à chaton de Winna"
+   "Lancer Invocation d'un chaton commun",
+   "Utiliser Panier à chaton de Winna"
   ],
   "carte": 1448,
   "en_chemin": [],
@@ -124,7 +124,7 @@
  {
   "step": 68,
   "lignes": [
-   "Va à Fort des ombres"
+   "Aller à Fort des ombres"
   ],
   "carte": 1448,
   "en_chemin": [],
@@ -134,31 +134,31 @@
  {
   "step": 70,
   "lignes": [
-   "Récupère 1 × Clé rouge sang 0/1",
-   "Prends « Une étrange clé rouge » : clic droit sur « Clé rouge sang » dans ton sac",
-   "Utilise Clé rouge sang"
+   "Récupérer 1 × Clé rouge sang 0/1",
+   "Prendre « Une étrange clé rouge » : clic droit sur « Clé rouge sang » dans le sac",
+   "Utiliser Clé rouge sang"
   ],
   "carte": 1448,
   "en_chemin": [
    "Avec de l’Eau de Puits de lune purifiée, éteindre les flammes des quatre braseros de protection à l’intérieur du Fort des ombres dans Gangrebois. (« En calmant les flammes de protection »)"
   ],
   "notes": [
-   "Tue Massacreur de Jaedenar, Tisseur d'ombre de Jaedenar, Démoniste de Jaedenar et Légionnaire de Jaedenar. Ramasse leur butin pour récupérer Clé rouge sang",
-   "Utilise Clé rouge sang pour lancer la quête",
-   "Cela lancera une quête d'escorte. Lance cette escorte même si tu dois encore éteindre les Braseros"
+   "Tuer Massacreur de Jaedenar, Tisseur d'ombre de Jaedenar, Démoniste de Jaedenar et Légionnaire de Jaedenar. Les ramasser pour récupérer Clé rouge sang",
+   "Utiliser Clé rouge sang pour lancer la quête",
+   "Cela lancera une quête d'escorte. Lancer cette escorte même si les Braseros restent à éteindre"
   ],
   "pourquoi": "Quête de niveau 55, qui ouvre « Sauvetage à Jaedenar »."
  },
  {
   "step": 71,
   "lignes": [
-   "Finis d'abord : Chercher dans Jaedenar à quoi sert la Clé rouge sang. (« Une étrange clé rouge ») 0/1",
-   "Prends « Sauvetage à Jaedenar » auprès de Arko'narin capturée"
+   "Terminer d'abord : Chercher dans Jaedenar à quoi sert la Clé rouge sang. (« Une étrange clé rouge ») 0/1",
+   "Prendre « Sauvetage à Jaedenar » auprès de Arko'narin capturée"
   ],
   "carte": 1448,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Une étrange clé rouge » tant qu'elle n'est pas terminée. Quête de niveau 55, qui ouvre « Le châtiment de la Lumière »."
+  "pourquoi": "Rendu impossible tant que « Une étrange clé rouge » n'est pas terminée. Quête de niveau 55, qui ouvre « Le châtiment de la Lumière »."
  },
  {
   "step": 73,
@@ -168,32 +168,32 @@
   "carte": 1448,
   "en_chemin": [],
   "notes": [
-   "Escorte Arko'narin à travers Fort des ombres. Une fois que Arko'narin a équipé son armure, tue les 3 Gangregarde qui apparaissent",
-   "Arko'narin a 6 000 PV ; laisse-la tanker les monstres. Éteins les braseros dans Fort des ombres au fur et à mesure que tu avances vers l'entrée",
-   "Une fois que Arko'narin quitte la grotte, Esprit de Trey Lightforge apparaît. Tue-le",
-   "Fais attention aux monstres autour. Il a un sort de choc de 500 de dégâts et frappe très fort. Utilise tous tes cooldowns offensifs ici, si tu en as"
+   "Escorter Arko'narin à travers Fort des ombres. Une fois que Arko'narin a équipé son armure, tuer les 3 Gangregarde qui apparaissent",
+   "Arko'narin a 6 000 PV ; le laisser tanker les monstres. Éteindre les braseros dans Fort des ombres au fur et à mesure de l'avancée vers l'entrée",
+   "Une fois que Arko'narin quitte la grotte, Esprit de Trey Lightforge apparaît. Le tuer",
+   "Faire attention aux monstres autour. Il a un sort de choc de 500 de dégâts et frappe très fort. Utiliser tous les cooldowns offensifs ici, si disponibles"
   ],
   "pourquoi": "Objectif de « Sauvetage à Jaedenar »."
  },
  {
   "step": 77,
   "lignes": [
-   "Finis d'abord : Amener le chaton de Winna au Puits de lune corrompu, le relâcher, puis le rapporter à Winna. (« Sabres corrompus ») 0/1"
+   "Terminer d'abord : Amener le chaton de Winna au Puits de lune corrompu, le relâcher, puis le rapporter à Winna. (« Sabres corrompus ») 0/1"
   ],
   "carte": 1448,
   "en_chemin": [
-   "Va à Poste de la Vénéneuse",
+   "Aller à Poste de la Vénéneuse",
    "Amener le chaton de Winna au Puits de lune corrompu, le relâcher, puis le rapporter à Winna. (« Sabres corrompus »)"
   ],
   "notes": [
-   "Approche-toi de Winna. Parle à Sabre corrompu puis parle à Winna"
+   "S'approcher de Winna. Parler à Sabre corrompu puis parler à Winna"
   ],
-  "pourquoi": "Tu ne peux pas rendre « Sabres corrompus » tant qu'elle n'est pas terminée."
+  "pourquoi": "Rendu impossible tant que « Sabres corrompus » n'est pas terminée."
  },
  {
   "step": 79,
   "lignes": [
-   "Prends « Les Mort-bois du nord » auprès de Nafien"
+   "Prendre « Les Mort-bois du nord » auprès de Nafien"
   ],
   "carte": 1448,
   "en_chemin": [],
@@ -203,29 +203,29 @@
  {
   "step": 81,
   "lignes": [
-   "Rends « Corrompu » sur l'objet « Chaudron des Mort-bois »",
-   "Prends « Gelée mystère » sur l'objet « Chaudron des Mort-bois »"
+   "Rendre « Corrompu » sur l'objet « Chaudron des Mort-bois »",
+   "Prendre « Gelée mystère » sur l'objet « Chaudron des Mort-bois »"
   ],
   "carte": 1448,
   "en_chemin": [
-   "Tue : Protecteur Mort-bois (« Les Mort-bois du nord »)",
-   "Tue : Protecteur Mort-bois",
-   "Tue : Vengeur Mort-bois (« Les Mort-bois du nord »)",
-   "Tue : Vengeur Mort-bois",
-   "Tue : Chaman Mort-bois (« Les Mort-bois du nord »)",
-   "Tue : Chaman Mort-bois"
+   "Tuer : Protecteur Mort-bois (« Les Mort-bois du nord »)",
+   "Tuer : Protecteur Mort-bois",
+   "Tuer : Vengeur Mort-bois (« Les Mort-bois du nord »)",
+   "Tuer : Vengeur Mort-bois",
+   "Tuer : Chaman Mort-bois (« Les Mort-bois du nord »)",
+   "Tuer : Chaman Mort-bois"
   ],
   "notes": [
-   "Clique sur Chaudron des Mort-bois",
-   "C'est un sort instantané. Tu peux fuir les Deadwood Furbolgs après avoir rendu la quête"
+   "Cliquer sur Chaudron des Mort-bois",
+   "C'est un sort instantané. Possibilité de fuir les Deadwood Furbolgs après avoir rendu la quête"
   ],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 56, qui ouvre « Horreurs toxiques »."
  },
  {
   "step": 83,
   "lignes": [
-   "Rends « Les Mort-bois du nord » à Nafien",
-   "Prends « Parler à Salfa » auprès de Nafien"
+   "Rendre « Les Mort-bois du nord » à Nafien",
+   "Prendre « Parler à Salfa » auprès de Nafien"
   ],
   "carte": 1448,
   "en_chemin": [],
@@ -235,33 +235,33 @@
  {
   "step": 85,
   "lignes": [
-   "Finis d'abord : Traverser le repaire des Grumegueules et sortir au Berceau-de-l’Hiver. Parlez à Salfa, qui monte la garde à l’extérieur du repaire des Grumegueules. (« Parler à Salfa ») 0/1",
-   "Prends « Les Tombe-hiver s'agitent » auprès de Salfa"
+   "Terminer d'abord : Traverser le repaire des Grumegueules et sortir au Berceau-de-l’Hiver. Parlez à Salfa, qui monte la garde à l’extérieur du repaire des Grumegueules. (« Parler à Salfa ») 0/1",
+   "Prendre « Les Tombe-hiver s'agitent » auprès de Salfa"
   ],
   "carte": 1452,
   "en_chemin": [
-   "Va en Berceau-de-l’Hiver"
+   "Aller en Berceau-de-l’Hiver"
   ],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Parler à Salfa » tant qu'elle n'est pas terminée. Quête de niveau 58, qui ouvre « Des perles pour Salfa »."
+  "pourquoi": "Rendu impossible tant que « Parler à Salfa » n'est pas terminée. Quête de niveau 58, qui ouvre « Des perles pour Salfa »."
  },
  {
   "step": 86,
   "lignes": [
-   "Rends « Les nouvelles sources » à Donova Snowden",
-   "Prends « Sources étranges » auprès de Donova Snowden",
-   "Finis d'abord : Aller faire un rapport de vos trouvailles à Donova Snowden. (« Gelée mystère ») 0/1",
-   "Prends « Horreurs toxiques » auprès de Donova Snowden"
+   "Rendre « Les nouvelles sources » à Donova Snowden",
+   "Prendre « Sources étranges » auprès de Donova Snowden",
+   "Terminer d'abord : Aller faire un rapport de vos trouvailles à Donova Snowden. (« Gelée mystère ») 0/1",
+   "Prendre « Horreurs toxiques » auprès de Donova Snowden"
   ],
   "carte": 1452,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 56. Tu ne peux pas rendre « Gelée mystère » tant qu'elle n'est pas terminée. Quête de niveau 56, qui ouvre « Les messagers des Tombe-hiver »."
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 56. Rendu impossible tant que « Gelée mystère » n'est pas terminée. Quête de niveau 56, qui ouvre « Les messagers des Tombe-hiver »."
  },
  {
   "step": 87,
   "lignes": [
-   "Rends « L'élixir de Videre » à Donova Snowden"
+   "Rendre « L'élixir de Videre » à Donova Snowden"
   ],
   "carte": 1452,
   "en_chemin": [],
@@ -271,7 +271,7 @@
  {
   "step": 88,
   "lignes": [
-   "Prends « Rendez-vous à la tombe » auprès de Donova Snowden"
+   "Prendre « Rendez-vous à la tombe » auprès de Donova Snowden"
   ],
   "carte": 1452,
   "en_chemin": [],
@@ -281,21 +281,21 @@
  {
   "step": 91,
   "lignes": [
-   "Lie ta pierre de foyer à Berceau-de-l’Hiver (Aubergiste Vizzie)",
-   "Vends tes objets gris à Aubergiste Vizzie"
+   "Lier la pierre de foyer à Berceau-de-l’Hiver (Aubergiste Vizzie)",
+   "Vendre les objets gris à Aubergiste Vizzie"
   ],
   "carte": 1452,
   "en_chemin": [
-   "Tue : Chouettard éreinté (« Gardiens sauvages »)",
-   "Tue : Chouettard éreinté"
+   "Tuer : Chouettard éreinté (« Gardiens sauvages »)",
+   "Tuer : Chouettard éreinté"
   ],
   "notes": [],
-  "pourquoi": "Ton retour rapide pour la suite. Pour payer tes sorts au maître de classe."
+  "pourquoi": "Retour rapide pour la suite. Pour payer les sorts au maître de classe."
  },
  {
   "step": 92,
   "lignes": [
-   "Prends « Yéti ? Y es-tu ? » (1re partie) auprès de Umi Rumplesnicker"
+   "Prendre « Yéti ? Y es-tu ? » (1re partie) auprès de Umi Rumplesnicker"
   ],
   "carte": 1452,
   "en_chemin": [],
@@ -305,7 +305,7 @@
  {
   "step": 93,
   "lignes": [
-   "Prends « Ursius des Crocs acérés » auprès de Storm Shadowhoof"
+   "Prendre « Ursius des Crocs acérés » auprès de Storm Shadowhoof"
   ],
   "carte": 1452,
   "en_chemin": [],
@@ -315,29 +315,29 @@
  {
   "step": 97,
   "lignes": [
-   "Tue : Ursius (« Ursius des Crocs acérés ») 0/1"
+   "Tuer : Ursius (« Ursius des Crocs acérés ») 0/1"
   ],
   "carte": 1452,
   "en_chemin": [
-   "Récupère : Fourrure épaisse de yéti (« Yéti ? Y es-tu ? » (1re partie))",
-   "Tue : Chardon de glace insoumis",
-   "Tue : Yéti Chardon de glace",
-   "Tue : Patriarche Chardon de glace",
-   "Tue : Matriarche Chardon de glace",
-   "Tue : Chouettard enragé (« Gardiens sauvages »)",
-   "Tue : Chouettard enragé"
+   "Récupérer : Fourrure épaisse de yéti (« Yéti ? Y es-tu ? » (1re partie))",
+   "Tuer : Chardon de glace insoumis",
+   "Tuer : Yéti Chardon de glace",
+   "Tuer : Patriarche Chardon de glace",
+   "Tuer : Matriarche Chardon de glace",
+   "Tuer : Chouettard enragé (« Gardiens sauvages »)",
+   "Tuer : Chouettard enragé"
   ],
   "notes": [
-   "Tue Ursius. Tu peux le kiter jusqu'à Long-Guet si besoin. Pense à infliger 51%+ de dégâts",
-   "Fais attention, cette quête peut être difficile"
+   "Tuer Ursius. Possibilité de le kiter jusqu'à Long-Guet si besoin. Penser à infliger 51%+ de dégâts",
+   "Faire attention, cette quête peut être difficile"
   ],
   "pourquoi": "Objectif de « Ursius des Crocs acérés »."
  },
  {
   "step": 102,
   "lignes": [
-   "Rends « Ursius des Crocs acérés » à Storm Shadowhoof",
-   "Prends « Brumeran des Noroît » auprès de Storm Shadowhoof"
+   "Rendre « Ursius des Crocs acérés » à Storm Shadowhoof",
+   "Prendre « Brumeran des Noroît » auprès de Storm Shadowhoof"
   ],
   "carte": 1452,
   "en_chemin": [],
@@ -347,7 +347,7 @@
  {
   "step": 105,
   "lignes": [
-   "Rends « Yéti ? Y es-tu ? » (1re partie) à Umi Rumplesnicker"
+   "Rendre « Yéti ? Y es-tu ? » (1re partie) à Umi Rumplesnicker"
   ],
   "carte": 1452,
   "en_chemin": [],
@@ -357,12 +357,12 @@
  {
   "step": 108,
   "lignes": [
-   "Rends « Gardiens sauvages » à Trull Failbane",
-   "Prends « Les gardiens sauvages » (1re partie) auprès de Trull Failbane"
+   "Rendre « Gardiens sauvages » à Trull Failbane",
+   "Prendre « Les gardiens sauvages » (1re partie) auprès de Trull Failbane"
   ],
   "carte": 1448,
   "en_chemin": [
-   "Prends le vol pour Felwood auprès de Yugrek"
+   "Prendre le vol pour Felwood auprès de Yugrek"
   ],
   "notes": [],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 58, qui ouvre « Les gardiens sauvages »."
@@ -370,37 +370,37 @@
  {
   "step": 114,
   "lignes": [
-   "Finis d'abord : Se rendre au cimetière au-dehors de Gadgetzan et boire l'élixir de Videre. Suivre le reste des instructions de Donova pour trouver Gaeriyan. (« Rendez-vous à la tombe ») 0/1",
-   "Prends « Une situation grave » auprès de Gaeriyan"
+   "Terminer d'abord : Se rendre au cimetière au-dehors de Gadgetzan et boire l'élixir de Videre. Suivre le reste des instructions de Donova pour trouver Gaeriyan. (« Rendez-vous à la tombe ») 0/1",
+   "Prendre « Une situation grave » auprès de Gaeriyan"
   ],
   "carte": 1446,
   "en_chemin": [
-   "Prends le vol pour Gadgetzan, Tanaris auprès de Brakkar",
-   "Lance Quête suicidaire",
-   "Utilise Elixir de Videre"
+   "Prendre le vol pour Gadgetzan, Tanaris auprès de Brakkar",
+   "Lancer Quête suicidaire",
+   "Utiliser Elixir de Videre"
   ],
   "notes": [
-   "Tu dois être mort pour parler à Gaeriyan"
+   "Être mort pour parler à Gaeriyan"
   ],
-  "pourquoi": "Tu ne peux pas rendre « Rendez-vous à la tombe » tant qu'elle n'est pas terminée. Quête de niveau 52, qui ouvre « L'épée de Linken »."
+  "pourquoi": "Rendu impossible tant que « Rendez-vous à la tombe » n'est pas terminée. Quête de niveau 52, qui ouvre « L'épée de Linken »."
  },
  {
   "step": 115,
   "lignes": [
-   "Finis d'abord : Ressusciter, puis rechercher la pierre tombale que Gaeriyan vous a demandé de trouver. (« Une situation grave ») 0/1",
-   "Prends « L'épée de Linken » sur l'objet « Une tombe ostentatoire »"
+   "Terminer d'abord : Ressusciter, puis rechercher la pierre tombale que Gaeriyan vous a demandé de trouver. (« Une situation grave ») 0/1",
+   "Prendre « L'épée de Linken » sur l'objet « Une tombe ostentatoire »"
   ],
   "carte": 1446,
   "en_chemin": [],
   "notes": [
-   "Clique sur la Pierre tombale voyante"
+   "Cliquer sur la Pierre tombale voyante"
   ],
-  "pourquoi": "Tu ne peux pas rendre « Une situation grave » tant qu'elle n'est pas terminée. Quête de niveau 52, qui ouvre « Un gnome dans le besoin »."
+  "pourquoi": "Rendu impossible tant que « Une situation grave » n'est pas terminée. Quête de niveau 52, qui ouvre « Un gnome dans le besoin »."
  },
  {
   "step": 121,
   "lignes": [
-   "Prends le vol pour Un'Goro Crater auprès de Bulkrek Ragefist"
+   "Prendre le vol pour Un'Goro Crater auprès de Bulkrek Ragefist"
   ],
   "carte": 1446,
   "en_chemin": [],
@@ -410,29 +410,29 @@
  {
   "step": 122,
   "lignes": [
-   "Finis d'abord : Remettre l'Epée excellente de Linken à Linken dans le cratère d'Un'Goro. (« L'épée de Linken ») 0/1",
-   "Prends « Un gnome dans le besoin » auprès de Linken"
+   "Terminer d'abord : Remettre l'Epée excellente de Linken à Linken dans le cratère d'Un'Goro. (« L'épée de Linken ») 0/1",
+   "Prendre « Un gnome dans le besoin » auprès de Linken"
   ],
   "carte": 1449,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « L'épée de Linken » tant qu'elle n'est pas terminée. Quête de niveau 52, qui ouvre « Les souvenirs de Linken »."
+  "pourquoi": "Rendu impossible tant que « L'épée de Linken » n'est pas terminée. Quête de niveau 52, qui ouvre « Les souvenirs de Linken »."
  },
  {
   "step": 123,
   "lignes": [
-   "Finis d'abord : Trouver J.D. Collie dans la caverne du refuge des Marshal. (« Un gnome dans le besoin ») 0/1",
-   "Prends « Les souvenirs de Linken » auprès de J.D. Collie"
+   "Terminer d'abord : Trouver J.D. Collie dans la caverne du refuge des Marshal. (« Un gnome dans le besoin ») 0/1",
+   "Prendre « Les souvenirs de Linken » auprès de J.D. Collie"
   ],
   "carte": 1449,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Un gnome dans le besoin » tant qu'elle n'est pas terminée. Quête de niveau 54, qui ouvre « Coeur d'argent »."
+  "pourquoi": "Rendu impossible tant que « Un gnome dans le besoin » n'est pas terminée. Quête de niveau 54, qui ouvre « Coeur d'argent »."
  },
  {
   "step": 127,
   "lignes": [
-   "Utilise ta pierre de foyer"
+   "Utiliser la pierre de foyer"
   ],
   "carte": null,
   "en_chemin": [],
@@ -442,14 +442,14 @@
  {
   "step": 129,
   "lignes": [
-   "Tue : Brumeran (« Brumeran des Noroît ») 0/1"
+   "Tuer : Brumeran (« Brumeran des Noroît ») 0/1"
   ],
   "carte": 1452,
   "en_chemin": [],
   "notes": [
-   "Tue Brumeran (élite 58)",
-   "Cette quête est DIFFICILE. Forme un groupe ou passe cette quête si besoin",
-   "Il patrouille dans la zone. Son trajet est indiqué sur ta carte"
+   "Tuer Brumeran (élite 58)",
+   "Cette quête est DIFFICILE. Former un groupe ou passer cette quête si besoin",
+   "Il patrouille dans la zone. Son trajet est indiqué sur la carte"
   ],
   "pourquoi": "Objectif de « Brumeran des Noroît »."
  },
@@ -460,8 +460,8 @@
   ],
   "carte": 1452,
   "en_chemin": [
-   "Tue : Chouettard lunaire (« Les gardiens sauvages » (1re partie))",
-   "Tue : Chouettard lunaire"
+   "Tuer : Chouettard lunaire (« Les gardiens sauvages » (1re partie))",
+   "Tuer : Chouettard lunaire"
   ],
   "notes": [],
   "pourquoi": "Objectif de « Sources étranges »."
@@ -469,11 +469,11 @@
  {
   "step": 138,
   "lignes": [
-   "Rends « Brumeran des Noroît » à Storm Shadowhoof"
+   "Rendre « Brumeran des Noroît » à Storm Shadowhoof"
   ],
   "carte": 1452,
   "en_chemin": [
-   "Raccourci : laisse-toi mourir et ressuscite à l'esprit gardien"
+   "Raccourci : se laisser mourir et ressusciter à l'esprit gardien"
   ],
   "notes": [],
   "pourquoi": "L'XP et la récompense de la quête."
@@ -481,9 +481,9 @@
  {
   "step": 139,
   "lignes": [
-   "Prends « Le rapport de Long-guet » auprès de Gregor Greystone",
-   "Prends « Le duc Nicholas Zverenhoff » auprès de Gregor Greystone",
-   "Prends « Pamela, ma sœur » auprès de Jessica Redpath"
+   "Prendre « Le rapport de Long-guet » auprès de Gregor Greystone",
+   "Prendre « Le duc Nicholas Zverenhoff » auprès de Gregor Greystone",
+   "Prendre « Pamela, ma sœur » auprès de Jessica Redpath"
   ],
   "carte": 1452,
   "en_chemin": [],
@@ -493,12 +493,12 @@
  {
   "step": 142,
   "lignes": [
-   "Rends « Les gardiens sauvages » (1re partie) à Trull Failbane",
-   "Prends « Les gardiens sauvages » (2e partie) auprès de Trull Failbane"
+   "Rendre « Les gardiens sauvages » (1re partie) à Trull Failbane",
+   "Prendre « Les gardiens sauvages » (2e partie) auprès de Trull Failbane"
   ],
   "carte": 1448,
   "en_chemin": [
-   "Prends le vol pour Felwood auprès de Yugrek"
+   "Prendre le vol pour Felwood auprès de Yugrek"
   ],
   "notes": [],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 59."
@@ -506,8 +506,8 @@
  {
   "step": 144,
   "lignes": [
-   "Rends « En calmant les flammes de protection » à Greta Mosshoof",
-   "Prends « Un coup final » auprès de Greta Mosshoof"
+   "Rendre « En calmant les flammes de protection » à Greta Mosshoof",
+   "Prendre « Un coup final » auprès de Greta Mosshoof"
   ],
   "carte": 1448,
   "en_chemin": [],
@@ -517,8 +517,8 @@
  {
   "step": 145,
   "lignes": [
-   "Rends « Sauvetage à Jaedenar » à Jessir Moonbow",
-   "Prends « Le châtiment de la Lumière » auprès de Jessir Moonbow"
+   "Rendre « Sauvetage à Jaedenar » à Jessir Moonbow",
+   "Prendre « Le châtiment de la Lumière » auprès de Jessir Moonbow"
   ],
   "carte": 1448,
   "en_chemin": [],
@@ -528,67 +528,67 @@
  {
   "step": 146,
   "lignes": [
-   "Finis d'abord : Trouver Eridan Bluewind dans le sud de Gangrebois. (« Les souvenirs de Linken ») 0/1",
-   "Prends « Coeur d'argent » auprès de Eridan Bluewind"
+   "Terminer d'abord : Trouver Eridan Bluewind dans le sud de Gangrebois. (« Les souvenirs de Linken ») 0/1",
+   "Prendre « Coeur d'argent » auprès de Eridan Bluewind"
   ],
   "carte": 1448,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Les souvenirs de Linken » tant qu'elle n'est pas terminée. Quête de niveau 54, qui ouvre « Aquementas »."
+  "pourquoi": "Rendu impossible tant que « Les souvenirs de Linken » n'est pas terminée. Quête de niveau 54, qui ouvre « Aquementas »."
  },
  {
   "step": 151,
   "lignes": [
-   "Tue : Rakaiah (« Le châtiment de la Lumière ») 0/1"
+   "Tuer : Rakaiah (« Le châtiment de la Lumière ») 0/1"
   ],
   "carte": 1448,
   "en_chemin": [
-   "Récupère : Griffes argentées (« Coeur d'argent »)",
-   "Tue : Ours de la griffe colérique",
-   "Tue : Mutilateur de la griffe colérique",
-   "Tue : Loup Gangrepatte",
-   "Tue : Charognard Gangrepatte",
-   "Va à Fort des ombres"
+   "Récupérer : Griffes argentées (« Coeur d'argent »)",
+   "Tuer : Ours de la griffe colérique",
+   "Tuer : Mutilateur de la griffe colérique",
+   "Tuer : Loup Gangrepatte",
+   "Tuer : Charognard Gangrepatte",
+   "Aller à Fort des ombres"
   ],
   "notes": [
-   "Tue Rakaiah au fond de Fort des ombres"
+   "Tuer Rakaiah au fond de Fort des ombres"
   ],
   "pourquoi": "Objectif de « Le châtiment de la Lumière »."
  },
  {
   "step": 152,
   "lignes": [
-   "Rends « Le châtiment de la Lumière » à Cadavre de Trey Lightforge",
-   "Prends « Les restes de Trey Lightforge » auprès de Cadavre de Trey Lightforge"
+   "Rendre « Le châtiment de la Lumière » à Cadavre de Trey Lightforge",
+   "Prendre « Les restes de Trey Lightforge » auprès de Cadavre de Trey Lightforge"
   ],
   "carte": 1448,
   "en_chemin": [
-   "Va à Fort des ombres"
+   "Aller à Fort des ombres"
   ],
   "notes": [
-   "Les monstres autour des restes peuvent bugger et te maintenir en combat, même s'ils ne t'attaquent pas"
+   "Les monstres autour des restes peuvent bugger et maintenir en combat, même sans attaque de leur part"
   ],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 57."
  },
  {
   "step": 153,
   "lignes": [
-   "Tue : Moora (« Un coup final ») 0/1",
-   "Tue : Salia (« Un coup final »)",
-   "Récupère : Tête du Seigneur des ténèbres Fel'dan (« Un coup final »)"
+   "Tuer : Moora (« Un coup final ») 0/1",
+   "Tuer : Salia (« Un coup final »)",
+   "Récupérer : Tête du Seigneur des ténèbres Fel'dan (« Un coup final »)"
   ],
   "carte": 1448,
   "en_chemin": [],
   "notes": [
-   "Tue Seigneur des ténèbres Fel'dan, Moora et Salia. Ramasse la tête de Seigneur des ténèbres Fel'dan",
-   "Reste à l'extérieur de la salle et utilise la ligne de vue (LOS) pour éviter les Traits de l'ombre de Fel'dan. Quand il commence à lancer un sort, cache-toi hor"
+   "Tuer Seigneur des ténèbres Fel'dan, Moora et Salia. Ramasser la tête de Seigneur des ténèbres Fel'dan",
+   "Rester à l'extérieur de la salle et utiliser la ligne de vue (LOS) pour éviter les Traits de l'ombre de Fel'dan. Lorsqu'il commence à lancer un sort, se cacher "
   ],
   "pourquoi": "Objectif de « Un coup final »."
  },
  {
   "step": 155,
   "lignes": [
-   "Va à Gangrebois 35.4, 58.7"
+   "Aller à Gangrebois 35.4, 58.7"
   ],
   "carte": 1448,
   "en_chemin": [],
@@ -598,25 +598,25 @@
  {
   "step": 158,
   "lignes": [
-   "Récupère : Gouttelette d'Horreur toxique (« Horreurs toxiques ») 0/1"
+   "Récupérer : Gouttelette d'Horreur toxique (« Horreurs toxiques ») 0/1"
   ],
   "carte": 1448,
   "en_chemin": [],
   "notes": [
-   "Tue Horreur toxique. Ramasse leur Gouttelette d'Horreur toxique"
+   "Tuer Horreur toxique. Le ramasser pour récupérer Gouttelette d'Horreur toxique"
   ],
   "pourquoi": "Objectif de « Horreurs toxiques »."
  },
  {
   "step": 168,
   "lignes": [
-   "Rends « Sources étranges » à Donova Snowden",
-   "Rends « Horreurs toxiques » à Donova Snowden",
-   "Prends « Les messagers des Tombe-hiver » auprès de Donova Snowden"
+   "Rendre « Sources étranges » à Donova Snowden",
+   "Rendre « Horreurs toxiques » à Donova Snowden",
+   "Prendre « Les messagers des Tombe-hiver » auprès de Donova Snowden"
   ],
   "carte": 1452,
   "en_chemin": [
-   "Va en Berceau-de-l’Hiver"
+   "Aller en Berceau-de-l’Hiver"
   ],
   "notes": [],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 57, qui ouvre « Le grand chef Tombe-hiver »."
@@ -624,22 +624,22 @@
  {
   "step": 169,
   "lignes": [
-   "Récupère : Caisse des Tombe-hiver (« Les messagers des Tombe-hiver ») 0/1"
+   "Récupérer : Caisse des Tombe-hiver (« Les messagers des Tombe-hiver ») 0/1"
   ],
   "carte": 1452,
   "en_chemin": [],
   "notes": [
-   "Tue le Messager Tombe-hiver. Ramasse leur Caisse des Tombe-hiver",
-   "Leur point d'apparition est sur le côté ouest de Winterspring, près du tunnel Timbermaw. Leur route de patrouille est indiquée sur ta carte",
-   "Sinon, repars par la grotte vers Felwood et tue le Runner situé près du chaudron dans Village de Gangrepatte"
+   "Tuer Messager Tombe-hiver. Le ramasser pour récupérer Caisse des Tombe-hiver",
+   "Le point d'apparition se situe sur le côté ouest de Winterspring, près du tunnel Timbermaw. La route de patrouille est indiquée sur la carte",
+   "Sinon, repartir par la grotte vers Felwood et tuer le Runner situé près du chaudron dans Village de Gangrepatte"
   ],
   "pourquoi": "Objectif de « Les messagers des Tombe-hiver »."
  },
  {
   "step": 171,
   "lignes": [
-   "Rends « Les messagers des Tombe-hiver » à Donova Snowden",
-   "Prends « Le grand chef Tombe-hiver » auprès de Donova Snowden"
+   "Rendre « Les messagers des Tombe-hiver » à Donova Snowden",
+   "Prendre « Le grand chef Tombe-hiver » auprès de Donova Snowden"
   ],
   "carte": 1452,
   "en_chemin": [],
@@ -649,11 +649,11 @@
  {
   "step": 173,
   "lignes": [
-   "Prends le vol pour Felwood auprès de Yugrek"
+   "Prendre le vol pour Felwood auprès de Yugrek"
   ],
   "carte": 1452,
   "en_chemin": [
-   "Raccourci : laisse-toi mourir et ressuscite à l'esprit gardien"
+   "Raccourci : se laisser mourir et ressusciter à l'esprit gardien"
   ],
   "notes": [],
   "pourquoi": "Plus rapide qu'à pied."
@@ -661,7 +661,7 @@
  {
   "step": 179,
   "lignes": [
-   "Rends « Un coup final » à Greta Mosshoof"
+   "Rendre « Un coup final » à Greta Mosshoof"
   ],
   "carte": 1448,
   "en_chemin": [],
@@ -671,18 +671,18 @@
  {
   "step": 180,
   "lignes": [
-   "Finis d'abord : Rapporter le Cadavre de Trey Lightforge à Jessir Moonbow dans Gangrebois. (« Les restes de Trey Lightforge ») 0/1"
+   "Terminer d'abord : Rapporter le Cadavre de Trey Lightforge à Jessir Moonbow dans Gangrebois. (« Les restes de Trey Lightforge ») 0/1"
   ],
   "carte": 1448,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Les restes de Trey Lightforge » tant qu'elle n'est pas terminée."
+  "pourquoi": "Rendu impossible tant que « Les restes de Trey Lightforge » n'est pas terminée."
  },
  {
   "step": 181,
   "lignes": [
-   "Rends « Coeur d'argent » à Eridan Bluewind",
-   "Prends « Aquementas » auprès de Eridan Bluewind"
+   "Rendre « Coeur d'argent » à Eridan Bluewind",
+   "Prendre « Aquementas » auprès de Eridan Bluewind"
   ],
   "carte": 1448,
   "en_chemin": [],
@@ -692,7 +692,7 @@
  {
   "step": 186,
   "lignes": [
-   "Prends le vol pour Orgrimmar, Durotar auprès de Vhulgra"
+   "Prendre le vol pour Orgrimmar, Durotar auprès de Vhulgra"
   ],
   "carte": 1440,
   "en_chemin": [],
@@ -702,17 +702,17 @@
  {
   "step": 191,
   "lignes": [
-   "Apprends Exécution chez Grezz Ragefist"
+   "Apprendre Exécution chez Grezz Ragefist"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Un nouveau sort de ta classe."
+  "pourquoi": "Nouveau sort de classe."
  },
  {
   "step": 206,
   "lignes": [
-   "Va en Clairières de Tirisfal"
+   "Aller en Clairières de Tirisfal"
   ],
   "carte": 1411,
   "en_chemin": [],

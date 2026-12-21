@@ -249,7 +249,7 @@ export async function upgradesForChar(charKey, { spec } = {}) {
           if ([2597, 3277, 3358].includes(zone)) { if (!ease || ease === "difficile") { ease = "moyen"; how = `${src.summary} (${src.done}/${src.total}), en champ de bataille`; } continue; }
           ease = "facile"; how = `${src.summary} (${src.done}/${src.total})`; break;
         }
-        if (src.type === "fabrication" && src.known) { ease = "facile"; how = `tu connais la recette (${src.profession})`; cost = src.cost; break; }
+        if (src.type === "fabrication" && src.known) { ease = "facile"; how = `recette connue (${src.profession})`; cost = src.cost; break; }
         if (src.type === "marchand" && src.vendors?.length && src.price && src.price <= gold) { ease = "facile"; how = src.summary; cost = src.price; break; }
         // marchand sans prix : échange au bout d'une chaîne (Tier 0.5, réputation…) ; la liste BiS dit laquelle
         if (src.type === "marchand" && src.vendors?.length && !src.price && !ease) {

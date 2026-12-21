@@ -74,7 +74,7 @@ export function gatherPlan(charKey, prof, { noeud, zone } = {}) {
   if (prof === "Dépeçage") {
     const r = sk?.rank || 0;
     const maxLvl = r < 100 ? Math.floor(r / 10) + 10 : Math.floor(r / 5);
-    return { prof, skill: r, max: sk?.max || null, note: `Avec ${r} en Dépeçage, tu peux dépecer les bêtes jusqu'au niveau ${maxLvl} (règle de Classic : niveau × 5 au-delà du niveau 20). Les points montent mieux sur les bêtes proches de ce niveau.` };
+    return { prof, skill: r, max: sk?.max || null, note: `Avec ${r} en Dépeçage : bêtes dépeçables jusqu'au niveau ${maxLvl} (règle de Classic : niveau × 5 au-delà du niveau 20). Les points montent mieux sur les bêtes proches de ce niveau.` };
   }
   if (!NODES[prof]) return { error: `Métier de récolte inconnu : ${prof} (Minage, Herboristerie, Dépeçage).` };
   const learned = !!sk;
@@ -103,7 +103,7 @@ export function gatherPlan(charKey, prof, { noeud, zone } = {}) {
     nodes: nodes.map((n) => ({ name: n.name, req: n.req, couleur: n.color2 })).filter((n) => n.couleur !== "trop haut" || n.req <= skill + 25),
     chosen: chosen.map((n) => n.name),
     zones: zones.slice(0, 8).map((z) => ({ zone: z.name, area: z.area, niveau: z.level, noeuds: z.count, detail: z.nodes, dangereuse: !!z.danger })),
-    note: (learned ? "" : `${prof} pas encore appris : va voir un maître de ${prof.toLowerCase()} (en ville). `) + "Niveaux requis et couleurs : règles de Classic (non publiés pour Forever) ; positions : base Questie Forever.",
+    note: (learned ? "" : `${prof} pas encore appris : voir un maître de ${prof.toLowerCase()} (en ville). `) + "Niveaux requis et couleurs : règles de Classic (non publiés pour Forever) ; positions : base Questie Forever.",
   };
 }
 

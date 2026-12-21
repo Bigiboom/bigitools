@@ -2,8 +2,8 @@
  {
   "step": 0,
   "lignes": [
-   "Prends « Se venger des Ruissenord » auprès de Talo Thornhoof",
-   "Prends « Coeur noir » auprès de Talo Thornhoof"
+   "Prendre « Se venger des Ruissenord » auprès de Talo Thornhoof",
+   "Prendre « Coeur noir » auprès de Talo Thornhoof"
   ],
   "carte": 1444,
   "en_chemin": [],
@@ -13,7 +13,7 @@
  {
   "step": 2,
   "lignes": [
-   "Prends « Qualité améliorée » auprès de Jangdor Swiftstrider"
+   "Prendre « Qualité améliorée » auprès de Jangdor Swiftstrider"
   ],
   "carte": 1444,
   "en_chemin": [],
@@ -23,10 +23,10 @@
  {
   "step": 3,
   "lignes": [
-   "Rends « Test du récipient » à Sorcier-docteur Uzer'i",
-   "Prends « Le Temple englouti » auprès de Sorcier-docteur Uzer'i",
-   "Prends « Hippogryphe miniaturisé » auprès de Sorcier-docteur Uzer'i",
-   "Prends « Matériaux Naturels » auprès de Sorcier-docteur Uzer'i"
+   "Rendre « Test du récipient » à Sorcier-docteur Uzer'i",
+   "Prendre « Le Temple englouti » auprès de Sorcier-docteur Uzer'i",
+   "Prendre « Hippogryphe miniaturisé » auprès de Sorcier-docteur Uzer'i",
+   "Prendre « Matériaux Naturels » auprès de Sorcier-docteur Uzer'i"
   ],
   "carte": 1444,
   "en_chemin": [],
@@ -36,17 +36,17 @@
  {
   "step": 6,
   "lignes": [
-   "Utilise Récipient d'hippogryphe miniaturisé",
-   "Récupère : Hippogryphe miniaturisé 0/1",
-   "Récupère : Fragments métalliques (« Matériaux Naturels »)",
-   "Récupère : Tendon résistant (« Matériaux Naturels »)"
+   "Utiliser Récipient d'hippogryphe miniaturisé",
+   "Récupérer : Hippogryphe miniaturisé 0/1",
+   "Récupérer : Fragments métalliques (« Matériaux Naturels »)",
+   "Récupérer : Tendon résistant (« Matériaux Naturels »)"
   ],
   "carte": 1444,
   "en_chemin": [
-   "Va à Hautes-terres des Aigreplumes"
+   "Aller à Hautes-terres des Aigreplumes"
   ],
   "notes": [
-   "Utilise le Récipient d'hippogryphe miniaturisé sur leurs cadavres",
+   "Utiliser le Récipient d'hippogryphe miniaturisé sur leurs cadavres",
    "Cet objet a un temps de recharge et ne fonctionne que sur un cadavre à la fois, même s'ils sont regroupés"
   ],
   "pourquoi": "Objectif de « Hippogryphe miniaturisé ». Objectif de « Matériaux Naturels »."
@@ -54,12 +54,12 @@
  {
   "step": 8,
   "lignes": [
-   "Rends « Hippogryphe miniaturisé » à Sorcier-docteur Uzer'i",
-   "Prends « Dragon féérique miniaturisé » auprès de Sorcier-docteur Uzer'i"
+   "Rendre « Hippogryphe miniaturisé » à Sorcier-docteur Uzer'i",
+   "Prendre « Dragon féérique miniaturisé » auprès de Sorcier-docteur Uzer'i"
   ],
   "carte": 1444,
   "en_chemin": [
-   "Va à Camp Mojache"
+   "Aller à Camp Mojache"
   ],
   "notes": [],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 45, qui ouvre « Tréant miniaturisé »."
@@ -67,14 +67,14 @@
  {
   "step": 9,
   "lignes": [
-   "Utilise Récipient de dragon féérique miniaturisé",
-   "Récupère : Dragon féérique miniaturisé 0/1",
-   "Récupère : Minerais incrustés (« Matériaux Naturels »)"
+   "Utiliser Récipient de dragon féérique miniaturisé",
+   "Récupérer : Dragon féérique miniaturisé 0/1",
+   "Récupérer : Minerais incrustés (« Matériaux Naturels »)"
   ],
   "carte": 1444,
   "en_chemin": [],
   "notes": [
-   "Utilise le Récipient de dragon féérique miniaturisé sur leurs cadavres",
+   "Utiliser le Récipient de dragon féérique miniaturisé sur leurs cadavres",
    "Cet objet a un temps de recharge et ne fonctionne que sur un cadavre à la fois, même s'ils sont regroupés"
   ],
   "pourquoi": "Objectif de « Dragon féérique miniaturisé ». Objectif de « Matériaux Naturels »."
@@ -82,8 +82,8 @@
  {
   "step": 10,
   "lignes": [
-   "Rends « Dragon féérique miniaturisé » à Sorcier-docteur Uzer'i",
-   "Prends « Tréant miniaturisé » auprès de Sorcier-docteur Uzer'i"
+   "Rendre « Dragon féérique miniaturisé » à Sorcier-docteur Uzer'i",
+   "Prendre « Tréant miniaturisé » auprès de Sorcier-docteur Uzer'i"
   ],
   "carte": 1444,
   "en_chemin": [],
@@ -93,107 +93,107 @@
  {
   "step": 11,
   "lignes": [
-   "Utilise Récipient de tréant miniaturisé",
-   "Récupère 1 × Bûches fendues 0/1",
-   "Récupère 1 × Tréant miniaturisé 0/1"
+   "Utiliser Récipient de tréant miniaturisé",
+   "Récupérer 1 × Bûches fendues 0/1",
+   "Récupérer 1 × Tréant miniaturisé 0/1"
   ],
   "carte": 1444,
   "en_chemin": [],
   "notes": [
-   "Utilise le Récipient de tréant miniaturisé sur leurs cadavres",
-   "La flèche te guidera le long de leurs routes de patrouille, également indiquées sur ta carte du monde. L'objet de quête a un temps de recharge et ne fonctionne "
+   "Utiliser le Récipient de tréant miniaturisé sur leurs cadavres",
+   "La flèche guidera le long de leurs routes de patrouille, également indiquées sur la carte du monde. L'objet de quête a un temps de recharge et ne fonctionne que"
   ],
   "pourquoi": ""
  },
  {
   "step": 11,
   "lignes": [
-   "Utilise Récipient de tréant miniaturisé"
+   "Utiliser Récipient de tréant miniaturisé"
   ],
   "carte": 1444,
   "en_chemin": [],
   "notes": [
-   "Utilise le Récipient de tréant miniaturisé sur leurs cadavres",
-   "La flèche te guidera le long de leurs routes de patrouille, également indiquées sur ta carte du monde. L'objet de quête a un temps de recharge et ne fonctionne "
+   "Utiliser le Récipient de tréant miniaturisé sur leurs cadavres",
+   "La flèche guidera le long de leurs routes de patrouille, également indiquées sur la carte du monde. L'objet de quête a un temps de recharge et ne fonctionne que"
   ],
   "pourquoi": ""
  },
  {
   "step": 12,
   "lignes": [
-   "Utilise Récipient de tréant miniaturisé",
-   "Récupère 2 × Bûches fendues 1/2",
-   "Récupère 2 × Tréant miniaturisé 1/2"
+   "Utiliser Récipient de tréant miniaturisé",
+   "Récupérer 2 × Bûches fendues 1/2",
+   "Récupérer 2 × Tréant miniaturisé 1/2"
   ],
   "carte": 1444,
   "en_chemin": [],
   "notes": [
-   "Utilise le Récipient de tréant miniaturisé sur leurs cadavres",
-   "La flèche te guidera le long de leurs routes de patrouille, également indiquées sur ta carte du monde. L'objet de quête a un temps de recharge et ne fonctionne "
+   "Utiliser le Récipient de tréant miniaturisé sur leurs cadavres",
+   "La flèche guidera le long de leurs routes de patrouille, également indiquées sur la carte du monde. L'objet de quête a un temps de recharge et ne fonctionne que"
   ],
   "pourquoi": ""
  },
  {
   "step": 12,
   "lignes": [
-   "Utilise Récipient de tréant miniaturisé"
+   "Utiliser Récipient de tréant miniaturisé"
   ],
   "carte": 1444,
   "en_chemin": [],
   "notes": [
-   "Utilise le Récipient de tréant miniaturisé sur leurs cadavres",
-   "La flèche te guidera le long de leurs routes de patrouille, également indiquées sur ta carte du monde. L'objet de quête a un temps de recharge et ne fonctionne "
+   "Utiliser le Récipient de tréant miniaturisé sur leurs cadavres",
+   "La flèche guidera le long de leurs routes de patrouille, également indiquées sur la carte du monde. L'objet de quête a un temps de recharge et ne fonctionne que"
   ],
   "pourquoi": ""
  },
  {
   "step": 13,
   "lignes": [
-   "Utilise Récipient de tréant miniaturisé",
-   "Récupère 3 × Tréant miniaturisé 2/3"
+   "Utiliser Récipient de tréant miniaturisé",
+   "Récupérer 3 × Tréant miniaturisé 2/3"
   ],
   "carte": 1444,
   "en_chemin": [],
   "notes": [
-   "Utilise le Récipient de tréant miniaturisé sur leurs cadavres",
-   "La flèche te guidera le long de leurs routes de patrouille, également indiquées sur ta carte du monde. L'objet de quête a un temps de recharge et ne fonctionne "
+   "Utiliser le Récipient de tréant miniaturisé sur leurs cadavres",
+   "La flèche guidera le long de leurs routes de patrouille, également indiquées sur la carte du monde. L'objet de quête a un temps de recharge et ne fonctionne que"
   ],
   "pourquoi": ""
  },
  {
   "step": 13,
   "lignes": [
-   "Utilise Récipient de tréant miniaturisé"
+   "Utiliser Récipient de tréant miniaturisé"
   ],
   "carte": 1444,
   "en_chemin": [],
   "notes": [
-   "Utilise le Récipient de tréant miniaturisé sur leurs cadavres",
-   "La flèche te guidera le long de leurs routes de patrouille, également indiquées sur ta carte du monde. L'objet de quête a un temps de recharge et ne fonctionne "
+   "Utiliser le Récipient de tréant miniaturisé sur leurs cadavres",
+   "La flèche guidera le long de leurs routes de patrouille, également indiquées sur la carte du monde. L'objet de quête a un temps de recharge et ne fonctionne que"
   ],
   "pourquoi": ""
  },
  {
   "step": 15,
   "lignes": [
-   "Finis d'abord : Récupère : Tréant miniaturisé 0/1",
-   "Prends « Géant des montagnes miniaturisé » auprès de Sorcier-docteur Uzer'i"
+   "Terminer d'abord : Récupérer : Tréant miniaturisé 0/1",
+   "Prendre « Géant des montagnes miniaturisé » auprès de Sorcier-docteur Uzer'i"
   ],
   "carte": 1444,
   "en_chemin": [
-   "Va à Camp Mojache"
+   "Aller à Camp Mojache"
   ],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Tréant miniaturisé » tant qu'elle n'est pas terminée. Quête de niveau 50."
+  "pourquoi": "Rendu impossible tant que « Tréant miniaturisé » n'est pas terminée. Quête de niveau 50."
  },
  {
   "step": 17,
   "lignes": [
-   "Prends « Géants rétrécis » auprès de Zorbin Fandazzle"
+   "Prendre « Géants rétrécis » auprès de Zorbin Fandazzle"
   ],
   "carte": 1444,
   "en_chemin": [
-   "Va à La Côte oubliée"
+   "Aller à La Côte oubliée"
   ],
   "notes": [],
   "pourquoi": "Quête de niveau 48, qui ouvre « Le retour des géants rétrécis »."
@@ -201,78 +201,78 @@
  {
   "step": 20,
   "lignes": [
-   "Récupère : Peau de yéti Griffe féroce (« Qualité améliorée ») 0/1"
+   "Récupérer : Peau de yéti Griffe féroce (« Qualité améliorée ») 0/1"
   ],
   "carte": 1444,
   "en_chemin": [
-   "Récupère 1 × Peau de yéti parfaite"
+   "Récupérer 1 × Peau de yéti parfaite"
   ],
   "notes": [
-   "Tue Yéti Griffe féroce. Pille-les pour leurs peaux"
+   "Tuer Yéti Griffe féroce. Les piller pour leurs peaux"
   ],
   "pourquoi": "Objectif de « Qualité améliorée »."
  },
  {
   "step": 21,
   "lignes": [
-   "Utilise Ultra-réducteur de Zorbin",
-   "Utilise Récipient de géant des montagnes miniaturisé",
-   "Récupère : Géant des montagnes miniaturisé 0/1",
-   "Récupère : Résidus de miniaturisation (« Géants rétrécis ») 0/1"
+   "Utiliser Ultra-réducteur de Zorbin",
+   "Utiliser Récipient de géant des montagnes miniaturisé",
+   "Récupérer : Géant des montagnes miniaturisé 0/1",
+   "Récupérer : Résidus de miniaturisation (« Géants rétrécis ») 0/1"
   ],
   "carte": 1444,
   "en_chemin": [],
   "notes": [
    "Cet objet a un temps de recharge et ne fonctionne que sur un cadavre à la fois, même s'ils sont regroupés",
-   "Si les apparitions sont épuisées, passe cette étape pour l'instant, elle pourra être terminée plus tard"
+   "Si les apparitions sont épuisées, passer cette étape pour l'instant, elle pourra être terminée plus tard"
   ],
   "pourquoi": "Objectif de « Géant des montagnes miniaturisé ». Objectif de « Géants rétrécis »."
  },
  {
   "step": 24,
   "lignes": [
-   "Récupère 1 × Cor de Serrehaine 0/1"
+   "Récupérer 1 × Cor de Serrehaine 0/1"
   ],
   "carte": 1444,
   "en_chemin": [
-   "Va à Ruines de Vent-du-Corbeau",
-   "Tue : Harpie Ruissenord (« Se venger des Ruissenord »)",
-   "Tue : Harpie Ruissenord",
-   "Tue : Volplume Ruissenord (« Se venger des Ruissenord »)",
-   "Tue : Volplume Ruissenord",
-   "Tue : Pourfendeuse Ruissenord (« Se venger des Ruissenord »)",
-   "Tue : Pourfendeuse Ruissenord",
-   "Tue : Imploratrice céleste Ruissenord (« Se venger des Ruissenord »)",
-   "Tue : Imploratrice céleste Ruissenord"
+   "Aller à Ruines de Vent-du-Corbeau",
+   "Tuer : Harpie Ruissenord (« Se venger des Ruissenord »)",
+   "Tuer : Harpie Ruissenord",
+   "Tuer : Volplume Ruissenord (« Se venger des Ruissenord »)",
+   "Tuer : Volplume Ruissenord",
+   "Tuer : Pourfendeuse Ruissenord (« Se venger des Ruissenord »)",
+   "Tuer : Pourfendeuse Ruissenord",
+   "Tuer : Imploratrice céleste Ruissenord (« Se venger des Ruissenord »)",
+   "Tuer : Imploratrice céleste Ruissenord"
   ],
   "notes": [
-   "Tue Harpie Ruissenord. Pille-les pour le Cor de Serrehaine"
+   "Tuer Harpie Ruissenord. Les piller pour le Cor de Serrehaine"
   ],
   "pourquoi": ""
  },
  {
   "step": 25,
   "lignes": [
-   "Utilise Cor de Serrehaine",
-   "Récupère : Coeur noir d'Edana 0/1"
+   "Utiliser Cor de Serrehaine",
+   "Récupérer : Coeur noir d'Edana 0/1"
   ],
   "carte": 1444,
   "en_chemin": [
-   "Va à Ruines de Vent-du-Corbeau"
+   "Aller à Ruines de Vent-du-Corbeau"
   ],
   "notes": [
-   "Tue-la et pille-la pour son cœur"
+   "La tuer et la piller pour son cœur"
   ],
   "pourquoi": "Objectif de « Coeur noir »."
  },
  {
   "step": 29,
   "lignes": [
-   "Rends « Géants rétrécis » à Zorbin Fandazzle"
+   "Rendre « Géants rétrécis » à Zorbin Fandazzle"
   ],
   "carte": 1444,
   "en_chemin": [
-   "Va à La Côte oubliée"
+   "Aller à La Côte oubliée"
   ],
   "notes": [],
   "pourquoi": "L'XP et la récompense de la quête."
@@ -280,11 +280,11 @@
  {
   "step": 33,
   "lignes": [
-   "Utilise ta pierre de foyer"
+   "Utiliser la pierre de foyer"
   ],
   "carte": null,
   "en_chemin": [
-   "Va à La Côte oubliée"
+   "Aller à La Côte oubliée"
   ],
   "notes": [],
   "pourquoi": ""
@@ -292,23 +292,23 @@
  {
   "step": 35,
   "lignes": [
-   "Finis d'abord : Trouver Marvon Rivetseeker à Tanaris. (« Le Temple englouti ») 0/1",
-   "Prends « Le Cercle de pierres » auprès de Marvon Rivetseeker"
+   "Terminer d'abord : Trouver Marvon Rivetseeker à Tanaris. (« Le Temple englouti ») 0/1",
+   "Prendre « Le Cercle de pierres » auprès de Marvon Rivetseeker"
   ],
   "carte": 1446,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Le Temple englouti » tant qu'elle n'est pas terminée. Quête de niveau 51."
+  "pourquoi": "Rendu impossible tant que « Le Temple englouti » n'est pas terminée. Quête de niveau 51."
  },
  {
   "step": 37,
   "lignes": [
-   "Prends « Les gorilles d'Un'Goro » auprès de Torwa Pathfinder",
-   "Prends « La nourriture de Lar'korwi » auprès de Torwa Pathfinder"
+   "Prendre « Les gorilles d'Un'Goro » auprès de Torwa Pathfinder",
+   "Prendre « La nourriture de Lar'korwi » auprès de Torwa Pathfinder"
   ],
   "carte": 1449,
   "en_chemin": [
-   "Va en Cratère d'Un'Goro"
+   "Aller en Cratère d'Un'Goro"
   ],
   "notes": [],
   "pourquoi": "Quête de niveau 55, qui ouvre « Le puissant U'cha ». Quête de niveau 53, qui ouvre « Un parfum pour Lar'korwi »."
@@ -316,53 +316,53 @@
  {
   "step": 42,
   "lignes": [
-   "Prends « C'est un Secret pour tout le monde » sur l'objet « Une épave de radeau »"
+   "Prendre « C'est un Secret pour tout le monde » sur l'objet « Une épave de radeau »"
   ],
   "carte": 1449,
   "en_chemin": [
-   "Récupère 1 × Un journal abîmé",
-   "Utilise Un journal abîmé",
-   "Récupère 25 × Humus d'Un'Goro",
-   "Récupère 7 × Cristal de puissance rouge",
-   "Récupère 7 × Cristal de puissance jaune",
-   "Récupère 7 × Cristal de puissance vert",
-   "Récupère 7 × Cristal de puissance bleu"
+   "Récupérer 1 × Un journal abîmé",
+   "Utiliser Un journal abîmé",
+   "Récupérer 25 × Humus d'Un'Goro",
+   "Récupérer 7 × Cristal de puissance rouge",
+   "Récupérer 7 × Cristal de puissance jaune",
+   "Récupérer 7 × Cristal de puissance vert",
+   "Récupérer 7 × Cristal de puissance bleu"
   ],
   "notes": [
-   "Clique sur le Radeau naufragé"
+   "Cliquer sur le Radeau naufragé"
   ],
   "pourquoi": "Quête de niveau 52, qui ouvre « C'est un secret pour tout le monde »."
  },
  {
   "step": 43,
   "lignes": [
-   "Finis d'abord : Rechercher dans l'étang un indice sur l'identité du propriétaire du radeau brisé. (« C'est un Secret pour tout le monde ») 0/1",
-   "Prends « C'est un secret pour tout le monde » sur l'objet « Un petit paquet »"
+   "Terminer d'abord : Rechercher dans l'étang un indice sur l'identité du propriétaire du radeau brisé. (« C'est un Secret pour tout le monde ») 0/1",
+   "Prendre « C'est un secret pour tout le monde » sur l'objet « Un petit paquet »"
   ],
   "carte": 1449,
   "en_chemin": [],
   "notes": [
-   "Va sous l'eau, puis clique sur le Petit paquet"
+   "Aller sous l'eau, puis cliquer sur le Petit paquet"
   ],
-  "pourquoi": "Tu ne peux pas rendre « C'est un Secret pour tout le monde » tant qu'elle n'est pas terminée. Quête de niveau 52, qui ouvre « C'est un Secret pour tout le monde »."
+  "pourquoi": "Rendu impossible tant que « C'est un Secret pour tout le monde » n'est pas terminée. Quête de niveau 52, qui ouvre « C'est un Secret pour tout le monde »."
  },
  {
   "step": 44,
   "lignes": [
-   "Récupère : Morceau de carcasse d'un battrodon (« La nourriture de Lar'korwi ») 0/1"
+   "Récupérer : Morceau de carcasse d'un battrodon (« La nourriture de Lar'korwi ») 0/1"
   ],
   "carte": 1449,
   "en_chemin": [],
   "notes": [
-   "Pille l'Carcasse fraîche de battrodon pour un Morceau de carcasse d'un battrodon"
+   "Piller l'Carcasse fraîche de battrodon pour un Morceau de carcasse d'un battrodon"
   ],
   "pourquoi": "Objectif de « La nourriture de Lar'korwi »."
  },
  {
   "step": 45,
   "lignes": [
-   "Rends « La nourriture de Lar'korwi » à Torwa Pathfinder",
-   "Prends « Un parfum pour Lar'korwi » auprès de Torwa Pathfinder"
+   "Rendre « La nourriture de Lar'korwi » à Torwa Pathfinder",
+   "Prendre « Un parfum pour Lar'korwi » auprès de Torwa Pathfinder"
   ],
   "carte": 1449,
   "en_chemin": [],
@@ -372,20 +372,20 @@
  {
   "step": 46,
   "lignes": [
-   "Récupère : Glande de phéromone de ravasaure (« Un parfum pour Lar'korwi ») 0/1"
+   "Récupérer : Glande de phéromone de ravasaure (« Un parfum pour Lar'korwi ») 0/1"
   ],
   "carte": 1449,
   "en_chemin": [],
   "notes": [
-   "Marche sur les petits nids d'œufs pour faire apparaître des Partenaires de Lar'Korwi. Tue-les et pille-les pour leurs glandes"
+   "Marcher sur les petits nids d'œufs pour faire apparaître des Partenaires de Lar'Korwi. Les tuer et les piller pour leurs glandes"
   ],
   "pourquoi": "Objectif de « Un parfum pour Lar'korwi »."
  },
  {
   "step": 47,
   "lignes": [
-   "Rends « Un parfum pour Lar'korwi » à Torwa Pathfinder",
-   "Prends « Un appât pour Lar'korwi » auprès de Torwa Pathfinder"
+   "Rendre « Un parfum pour Lar'korwi » à Torwa Pathfinder",
+   "Prendre « Un appât pour Lar'korwi » auprès de Torwa Pathfinder"
   ],
   "carte": 1449,
   "en_chemin": [],
@@ -395,26 +395,26 @@
  {
   "step": 52,
   "lignes": [
-   "Finis d'abord : Récupère : Grande boussole (« C'est un secret pour tout le monde ») 0/1",
-   "Prends « C'est un Secret pour tout le monde » auprès de Linken"
+   "Terminer d'abord : Récupérer : Grande boussole (« C'est un secret pour tout le monde ») 0/1",
+   "Prendre « C'est un Secret pour tout le monde » auprès de Linken"
   ],
   "carte": 1449,
   "en_chemin": [
-   "Utilise Un petit paquet",
-   "Récupère : Grande boussole (« C'est un secret pour tout le monde »)",
-   "Récupère : Carte enroulée (« C'est un secret pour tout le monde »)",
-   "Récupère : Clé à tête de lion (« C'est un secret pour tout le monde »)",
-   "Va à Refuge des Marshal"
+   "Utiliser Un petit paquet",
+   "Récupérer : Grande boussole (« C'est un secret pour tout le monde »)",
+   "Récupérer : Carte enroulée (« C'est un secret pour tout le monde »)",
+   "Récupérer : Clé à tête de lion (« C'est un secret pour tout le monde »)",
+   "Aller à Refuge des Marshal"
   ],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « C'est un secret pour tout le monde » tant qu'elle n'est pas terminée. Quête de niveau 52, qui ouvre « L'élixir de Videre »."
+  "pourquoi": "Rendu impossible tant que « C'est un secret pour tout le monde » n'est pas terminée. Quête de niveau 52, qui ouvre « L'élixir de Videre »."
  },
  {
   "step": 54,
   "lignes": [
-   "Utilise Un journal abîmé",
-   "Prends « Le journal de Williden » : clic droit sur « Un journal abîmé » dans ton sac",
-   "Rends « Le journal de Williden » à Williden Marshal"
+   "Utiliser Un journal abîmé",
+   "Prendre « Le journal de Williden » : clic droit sur « Un journal abîmé » dans le sac",
+   "Rendre « Le journal de Williden » à Williden Marshal"
   ],
   "carte": 1449,
   "en_chemin": [],
@@ -424,8 +424,8 @@
  {
   "step": 55,
   "lignes": [
-   "Prends « Cristaux de puissance » auprès de J.D. Collie",
-   "Rends « Cristaux de puissance » à J.D. Collie"
+   "Prendre « Cristaux de puissance » auprès de J.D. Collie",
+   "Rendre « Cristaux de puissance » à J.D. Collie"
   ],
   "carte": 1449,
   "en_chemin": [],
@@ -435,22 +435,22 @@
  {
   "step": 57,
   "lignes": [
-   "Finis d'abord : Récupère : Bûches fendues (« Matériaux Naturels ») 0/1",
-   "Rends « Géant des montagnes miniaturisé » à Sorcier-docteur Uzer'i",
-   "Prends « Armes de l'Esprit » auprès de Sorcier-docteur Uzer'i"
+   "Terminer d'abord : Récupérer : Bûches fendues (« Matériaux Naturels ») 0/1",
+   "Rendre « Géant des montagnes miniaturisé » à Sorcier-docteur Uzer'i",
+   "Prendre « Armes de l'Esprit » auprès de Sorcier-docteur Uzer'i"
   ],
   "carte": 1444,
   "en_chemin": [
-   "Découvre le point de vol (Gryfe)",
-   "Prends le vol pour Camp Mojache, Feralas auprès de Gryfe"
+   "Découvrir le point de vol (Gryfe)",
+   "Prendre le vol pour Camp Mojache, Feralas auprès de Gryfe"
   ],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Matériaux Naturels » tant qu'elle n'est pas terminée. L'XP et la récompense de la quête. Quête de niveau 50."
+  "pourquoi": "Rendu impossible tant que « Matériaux Naturels » n'est pas terminée. L'XP et la récompense de la quête. Quête de niveau 50."
  },
  {
   "step": 58,
   "lignes": [
-   "Rends « Qualité améliorée » à Jangdor Swiftstrider"
+   "Rendre « Qualité améliorée » à Jangdor Swiftstrider"
   ],
   "carte": 1444,
   "en_chemin": [],
@@ -460,8 +460,8 @@
  {
   "step": 59,
   "lignes": [
-   "Utilise Peau de yéti parfaite",
-   "Prends « Une peau de yéti parfaite » : clic droit sur « Peau de yéti parfaite » dans ton sac"
+   "Utiliser Peau de yéti parfaite",
+   "Prendre « Une peau de yéti parfaite » : clic droit sur « Peau de yéti parfaite » dans le sac"
   ],
   "carte": 1444,
   "en_chemin": [],
@@ -471,19 +471,19 @@
  {
   "step": 60,
   "lignes": [
-   "Finis d'abord : Apporter la Peau de yéti parfaite à Jangdor Swiftstrider au Camp Mojache, en Feralas. 0/1"
+   "Terminer d'abord : Apporter la Peau de yéti parfaite à Jangdor Swiftstrider au Camp Mojache, en Feralas. 0/1"
   ],
   "carte": 1444,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Une peau de yéti parfaite » tant qu'elle n'est pas terminée."
+  "pourquoi": "Rendu impossible tant que « Une peau de yéti parfaite » n'est pas terminée."
  },
  {
   "step": 61,
   "lignes": [
-   "Rends « Se venger des Ruissenord » à Talo Thornhoof",
-   "Rends « Coeur noir » à Talo Thornhoof",
-   "Prends « La force de la corruption » auprès de Talo Thornhoof"
+   "Rendre « Se venger des Ruissenord » à Talo Thornhoof",
+   "Rendre « Coeur noir » à Talo Thornhoof",
+   "Prendre « La force de la corruption » auprès de Talo Thornhoof"
   ],
   "carte": 1444,
   "en_chemin": [],
@@ -493,33 +493,33 @@
  {
   "step": 63,
   "lignes": [
-   "Finis d'abord : Le sorcier-docteur Uzer'i veut que vous patientez tandis qu'il prépare les armes. (« Armes de l'Esprit ») 0/1"
+   "Terminer d'abord : Le sorcier-docteur Uzer'i veut que vous patientez tandis qu'il prépare les armes. (« Armes de l'Esprit ») 0/1"
   ],
   "carte": 1444,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Armes de l'Esprit » tant qu'elle n'est pas terminée."
+  "pourquoi": "Rendu impossible tant que « Armes de l'Esprit » n'est pas terminée."
  },
  {
   "step": 69,
   "lignes": [
-   "Lie ta pierre de foyer à Les Tarides (Boorand Plainswind l'aubergiste)"
+   "Lier la pierre de foyer à Les Tarides (Boorand Plainswind l'aubergiste)"
   ],
   "carte": 1413,
   "en_chemin": [
-   "Prends le vol pour Crossroads auprès de Shyn"
+   "Prendre le vol pour Crossroads auprès de Shyn"
   ],
   "notes": [],
-  "pourquoi": "Ton retour rapide pour la suite."
+  "pourquoi": "Retour rapide pour la suite."
  },
  {
   "step": 71,
   "lignes": [
-   "Prends « Activité volcanique » auprès de Liv Rizzlefix"
+   "Prendre « Activité volcanique » auprès de Liv Rizzlefix"
   ],
   "carte": 1413,
   "en_chemin": [
-   "Prends le vol pour Transport, Ratchet - Baie-du-Butin auprès de Devrak"
+   "Prendre le vol pour Transport, Ratchet - Baie-du-Butin auprès de Devrak"
   ],
   "notes": [],
   "pourquoi": "Quête de niveau 55."
@@ -527,21 +527,21 @@
  {
   "step": 72,
   "lignes": [
-   "Récupère : Cercle de pierres 0/1"
+   "Récupérer : Cercle de pierres 0/1"
   ],
   "carte": 1413,
   "en_chemin": [
-   "Prends le vol pour Transport, Ratchet - Baie-du-Butin auprès de Devrak"
+   "Prendre le vol pour Transport, Ratchet - Baie-du-Butin auprès de Devrak"
   ],
   "notes": [
-   "Pille Coffre de Marvon à l'extérieur du bâtiment pour le Cercle de pierres"
+   "Piller Coffre de Marvon à l'extérieur du bâtiment pour le Cercle de pierres"
   ],
   "pourquoi": "Objectif de « Le Cercle de pierres »."
  },
  {
   "step": 75,
   "lignes": [
-   "Va en Vallée de Strangleronce"
+   "Aller en Vallée de Strangleronce"
   ],
   "carte": 1413,
   "en_chemin": [],

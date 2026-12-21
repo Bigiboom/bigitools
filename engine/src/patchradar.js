@@ -58,7 +58,7 @@ export function patchRadar({ sections = 3 } = {}) {
         const forMyClass = classWords.some((w) => new RegExp("(^|[^a-zà-ÿ])" + w).test(gt));
         if (classGroup && !forMyClass && classWords.length && /classes? :/.test(gt)) continue; // section d'une autre classe
         for (const line of g.lines) {
-          if (forMyClass) { hits.push({ date: sec.date, group: g.title, line, why: "ta classe" }); continue; }
+          if (forMyClass) { hits.push({ date: sec.date, group: g.title, line, why: "classe du personnage" }); continue; }
           // seulement les noms mis en avant par le journal (en gras ou entre parenthèses), comparés tels quels :
           // « Éclair » ne doit pas répondre à « Éclair de givre », ni le sort Blizzard à « Blizzard s'est engagé »
           const names = [...line.matchAll(/\*\*([^*]+)\*\*|\(([^()]+)\)/g)].map((m) => norm(m[1] || m[2]).trim());

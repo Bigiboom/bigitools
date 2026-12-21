@@ -43,8 +43,8 @@ test("en jeu aussi : la quête d'abord, les sangliers ensuite (Durotar)", async 
   for (let k = 0; k < 12 && r.step < 5; k++) { p.moveTo(r); p.doStep(r, r.guideId); if (r.step === 1) break; r = await p.state(); }
   A.sync(p, p.clock); assert.ok(A.load(await P.guidePlan({ key: "Q1", pos: p.pos, live: p.live, routes: false })));
   const t = A.tick(p.tick(), p.pos);
-  assert.match(t.lines.join(" | "), /Prends « La dent tranchante »/);
-  assert.match(t.lines.at(-1), /^Ensuite, tue : Sanglier tacheté/);
+  assert.match(t.lines.join(" | "), /Prendre « La dent tranchante »/);
+  assert.match(t.lines.at(-1), /^Ensuite, tuer : Sanglier tacheté/);
 });
 
 // ---------------------------------------------------------------- flèche

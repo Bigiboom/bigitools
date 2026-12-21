@@ -2,8 +2,8 @@
  {
   "step": 8,
   "lignes": [
-   "Rends « Livraison pour Foudrepique » à Montagnard Foudrepique",
-   "Prends « Bas les pattes ! » auprès de Montagnard Foudrepique"
+   "Rendre « Livraison pour Foudrepique » à Montagnard Foudrepique",
+   "Prendre « Bas les pattes ! » auprès de Montagnard Foudrepique"
   ],
   "carte": 1432,
   "en_chemin": [],
@@ -13,13 +13,13 @@
  {
   "step": 10,
   "lignes": [
-   "Va à Loch Modan 35.1, 47.8"
+   "Aller à Loch Modan 35.1, 47.8"
   ],
   "carte": 1432,
   "en_chemin": [
-   "Récupère 3 × Ichor d'araignée",
-   "Récupère 3 × Viande d'ours",
-   "Récupère 3 × Tripes de sanglier"
+   "Récupérer 3 × Ichor d'araignée",
+   "Récupérer 3 × Viande d'ours",
+   "Récupérer 3 × Tripes de sanglier"
   ],
   "notes": [],
   "pourquoi": ""
@@ -27,7 +27,7 @@
  {
   "step": 11,
   "lignes": [
-   "Prends « Les boudins de Thelsamar » auprès de Vidra Hearthstove"
+   "Prendre « Les boudins de Thelsamar » auprès de Vidra Hearthstove"
   ],
   "carte": 1432,
   "en_chemin": [],
@@ -37,20 +37,20 @@
  {
   "step": 15,
   "lignes": [
-   "Prends « Chasse au rat » auprès de Montagnard Kadrell",
-   "Prends « La mission du Montagnard Foudrepique » auprès de Montagnard Kadrell"
+   "Prendre « Chasse au rat » auprès de Montagnard Kadrell",
+   "Prendre « La mission du Montagnard Foudrepique » auprès de Montagnard Kadrell"
   ],
   "carte": 1432,
   "en_chemin": [],
   "notes": [
-   "Trouve Kadrell. Il patrouille le long de la route de Thelsamar"
+   "Trouver Kadrell. Il patrouille le long de la route de Thelsamar"
   ],
   "pourquoi": "Quête de niveau 11. Quête de niveau 15, qui ouvre « La mission de Foudrepique »."
  },
  {
   "step": 22,
   "lignes": [
-   "Va à Loch Modan 39.3, 27"
+   "Aller à Loch Modan 39.3, 27"
   ],
   "carte": 1432,
   "en_chemin": [],
@@ -60,11 +60,11 @@
  {
   "step": 24,
   "lignes": [
-   "Va à Loch Modan 35.5, 18.2"
+   "Aller à Loch Modan 35.5, 18.2"
   ],
   "carte": 1432,
   "en_chemin": [
-   "Récupère : Oreille de Rat des tunnels (« Chasse au rat »)"
+   "Récupérer : Oreille de Rat des tunnels (« Chasse au rat »)"
   ],
   "notes": [],
   "pourquoi": ""
@@ -72,20 +72,20 @@
  {
   "step": 25,
   "lignes": [
-   "Récupère : Equipement de mineur (« Bas les pattes ! ») 0/1"
+   "Récupérer : Equipement de mineur (« Bas les pattes ! ») 0/1"
   ],
   "carte": 1432,
   "en_chemin": [],
   "notes": [
-   "Ramasse les caisses que tu trouves dans la grotte. Fais attention, c'est difficile au niveau 11",
-   "Fais attention, les Géomanciens lancent Garde de flammes (Immunité au feu) après quelques secondes"
+   "Ramasser les caisses trouvées dans la grotte. Attention : difficile au niveau 11",
+   "Attention : les Géomanciens lancent Garde de flammes (Immunité au feu) après quelques secondes"
   ],
   "pourquoi": "Objectif de « Bas les pattes ! »."
  },
  {
   "step": 30,
   "lignes": [
-   "Va à Loch Modan 23.3, 17.9"
+   "Aller à Loch Modan 23.3, 17.9"
   ],
   "carte": 1432,
   "en_chemin": [],
@@ -95,53 +95,53 @@
  {
   "step": 32,
   "lignes": [
-   "Finis d'abord : Aller à la Mine du Ru d'argent pour prendre 4 lots d'Equipement de mineur. (« Bas les pattes ! ») 0/1",
-   "Finis d'abord : Parler au Montagnard Foudrepique. (« La mission du Montagnard Foudrepique ») 0/1",
-   "Prends « La mission de Foudrepique » auprès de Montagnard Foudrepique"
+   "Terminer d'abord : Aller à la Mine du Ru d'argent pour prendre 4 lots d'Equipement de mineur. (« Bas les pattes ! ») 0/1",
+   "Terminer d'abord : Parler au Montagnard Foudrepique. (« La mission du Montagnard Foudrepique ») 0/1",
+   "Prendre « La mission de Foudrepique » auprès de Montagnard Foudrepique"
   ],
   "carte": 1432,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Bas les pattes ! » tant qu'elle n'est pas terminée. Tu ne peux pas rendre « La mission du Montagnard Foudrepique » tant qu'elle n'est pas terminée. Quête de niveau 14."
+  "pourquoi": "Rendu impossible tant que « Bas les pattes ! » n'est pas terminée. Rendu impossible tant que « La mission du Montagnard Foudrepique » n'est pas terminée. Quête de niveau 14."
  },
  {
   "step": 37,
   "lignes": [
-   "Rends « Chasse au rat » à Montagnard Kadrell"
+   "Rendre « Chasse au rat » à Montagnard Kadrell"
   ],
   "carte": 1432,
   "en_chemin": [],
   "notes": [
-   "Trouve Kadrell. Il patrouille le long de la route de Thelsamar"
+   "Trouver Kadrell. Il patrouille le long de la route de Thelsamar"
   ],
   "pourquoi": "L'XP et la récompense de la quête."
  },
  {
   "step": 38,
   "lignes": [
-   "Finis d'abord : Récupère : Tripes de sanglier (« Les boudins de Thelsamar ») 0/1"
+   "Terminer d'abord : Récupérer : Tripes de sanglier (« Les boudins de Thelsamar ») 0/1"
   ],
   "carte": 1436,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Les boudins de Thelsamar » tant qu'elle n'est pas terminée."
+  "pourquoi": "Rendu impossible tant que « Les boudins de Thelsamar » n'est pas terminée."
  },
  {
   "step": 39,
   "lignes": [
-   "Vends tes objets gris",
-   "Récupère 2 × Bois simple 0/2",
-   "Récupère 1 × Silex et amadou 0/1"
+   "Vendre les objets gris",
+   "Récupérer 2 × Bois simple 0/2",
+   "Récupérer 1 × Silex et amadou 0/1"
   ],
   "carte": 1432,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Pour payer tes sorts au maître de classe."
+  "pourquoi": "Pour payer les sorts au maître de classe."
  },
  {
   "step": 40,
   "lignes": [
-   "Monte au niveau 12 10/12"
+   "Monter au niveau 12 10/12"
   ],
   "carte": null,
   "en_chemin": [],
@@ -151,28 +151,28 @@
  {
   "step": 46,
   "lignes": [
-   "Découvre le point de vol (Thorgrum Borrelson)",
-   "Prends le vol pour Ironforge auprès de Thorgrum Borrelson"
+   "Découvrir le point de vol (Thorgrum Borrelson)",
+   "Prendre le vol pour Ironforge auprès de Thorgrum Borrelson"
   ],
   "carte": 1432,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu pourras revenir ici en vol. Plus rapide qu'à pied."
+  "pourquoi": "Retour possible ici en vol. Plus rapide qu'à pied."
  },
  {
   "step": 47,
   "lignes": [
-   "Va voir ton maître de classe et apprends tes nouveaux sorts"
+   "Aller voir le maître de classe et apprendre les nouveaux sorts"
   ],
   "carte": 1455,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tes sorts du niveau."
+  "pourquoi": "Sorts du niveau."
  },
  {
   "step": 49,
   "lignes": [
-   "Va à Forgefer 12.2, 89.2"
+   "Aller à Forgefer 12.2, 89.2"
   ],
   "carte": 1455,
   "en_chemin": [],
@@ -182,7 +182,7 @@
  {
   "step": 59,
   "lignes": [
-   "Va à Dun Morogh 30.3, 37.5"
+   "Aller à Dun Morogh 30.3, 37.5"
   ],
   "carte": 1426,
   "en_chemin": [],
@@ -192,7 +192,7 @@
  {
   "step": 60,
   "lignes": [
-   "Va à Dun Morogh 30.9, 33.1"
+   "Aller à Dun Morogh 30.9, 33.1"
   ],
   "carte": 1426,
   "en_chemin": [],
@@ -202,7 +202,7 @@
  {
   "step": 61,
   "lignes": [
-   "Va à Dun Morogh 32.4, 29.1"
+   "Aller à Dun Morogh 32.4, 29.1"
   ],
   "carte": 1426,
   "en_chemin": [],
@@ -212,7 +212,7 @@
  {
   "step": 62,
   "lignes": [
-   "Raccourci : laisse-toi mourir et ressuscite à l'esprit gardien"
+   "Raccourci : se laisser mourir et ressusciter à l'esprit gardien"
   ],
   "carte": 1437,
   "en_chemin": [],
@@ -222,11 +222,11 @@
  {
   "step": 66,
   "lignes": [
-   "Découvre le point de vol"
+   "Découvrir le point de vol"
   ],
   "carte": 1437,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu pourras revenir ici en vol."
+  "pourquoi": "Retour possible ici en vol."
  }
 ]

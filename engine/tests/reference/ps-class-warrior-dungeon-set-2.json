@@ -2,65 +2,65 @@
  {
   "step": 5,
   "lignes": [
-   "Prends « Un objet surnaturel » auprès de Mokvar"
+   "Prendre « Un objet surnaturel » auprès de Mokvar"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
    "Mokvar : Un objet surnaturel",
-   "Apporte les échantillons, 20 po et ton Brassards de vaillance : une rare chute des monstres de Pic Rochenoire, ou l'hôtel des ventes. Il te donne un Récipient d"
+   "Apporter les échantillons, 20 po et Brassards de vaillance : une rare chute des monstres de Pic Rochenoire, ou l'hôtel des ventes. Il donne un Récipient de sang"
   ],
   "pourquoi": "Quête de niveau 60, qui ouvre « L'alambic ectoplasmique »."
  },
  {
   "step": 6,
   "lignes": [
-   "Finis d'abord : Remettez le Récipient de venin scellé à Mux Manascrambler, à Gadgetzan. (« Un objet surnaturel ») 0/1",
-   "Prends « L'alambic ectoplasmique » auprès de Mux Manascrambler"
+   "Terminer d'abord : Remettez le Récipient de venin scellé à Mux Manascrambler, à Gadgetzan. (« Un objet surnaturel ») 0/1",
+   "Prendre « L'alambic ectoplasmique » auprès de Mux Manascrambler"
   ],
   "carte": 1446,
   "en_chemin": [],
   "notes": [
    "Mux Manascrambler",
-   "Mux travaille dans la hutte du nord-est de Gadgetzan, la hutte des ingénieurs. Il construit le Alambic ectoplasmique pour 40 po et les pièces de ta liste de cou"
+   "Mux travaille dans la hutte du nord-est de Gadgetzan, la hutte des ingénieurs. Il construit le Alambic ectoplasmique pour 40 po et les pièces de la liste de cou"
   ],
-  "pourquoi": "Tu ne peux pas rendre « Un objet surnaturel » tant qu'elle n'est pas terminée. Quête de niveau 60, qui ouvre « La chasse aux ectoplasmes »."
+  "pourquoi": "Rendu impossible tant que « Un objet surnaturel » n'est pas terminée. Quête de niveau 60, qui ouvre « La chasse aux ectoplasmes »."
  },
  {
   "step": 7,
   "lignes": [
-   "Récupère : Cendre volcanique (« L'alambic ectoplasmique »)"
+   "Récupérer : Cendre volcanique (« L'alambic ectoplasmique »)"
   ],
   "carte": 1428,
   "en_chemin": [],
   "notes": [
    "Cendre volcanique",
-   "Clique sur les tas de cendres le long de la rivière de lave, à l'ouest et au centre de Steppes ardentes : chacun en donne quelques-uns. Ils ne tombent que si tu"
+   "Cliquer sur les tas de cendres le long de la rivière de lave, à l'ouest et au centre de Steppes ardentes : chacun en donne quelques-uns. Ils ne tombent que si l"
   ],
   "pourquoi": "Objectif de « L'alambic ectoplasmique »."
  },
  {
   "step": 8,
   "lignes": [
-   "Récupère : Convertisseur d'arcanite délicat (« L'alambic ectoplasmique ») 0/1",
-   "Récupère : Essence éternelle supérieure (« L'alambic ectoplasmique »)",
-   "Récupère : Huile de pierre-écaille (« L'alambic ectoplasmique »)",
-   "Finis d'abord : Récupère : Convertisseur d'arcanite délicat (« L'alambic ectoplasmique ») 0/1",
-   "Prends « La chasse aux ectoplasmes » auprès de Mux Manascrambler"
+   "Récupérer : Convertisseur d'arcanite délicat (« L'alambic ectoplasmique ») 0/1",
+   "Récupérer : Essence éternelle supérieure (« L'alambic ectoplasmique »)",
+   "Récupérer : Huile de pierre-écaille (« L'alambic ectoplasmique »)",
+   "Terminer d'abord : Récupérer : Convertisseur d'arcanite délicat (« L'alambic ectoplasmique ») 0/1",
+   "Prendre « La chasse aux ectoplasmes » auprès de Mux Manascrambler"
   ],
   "carte": 1446,
   "en_chemin": [],
   "notes": [
    "Mux Manascrambler : le Distillateur",
-   "Rends les pièces et paie 40 po : Mux te remet Marchandises premier choix de Mux, un sac contenant 8 Carburant de fusée des gobelins, et La chasse aux ectoplasme"
+   "Rendre les pièces et payer 40 po : Mux remet Marchandises premier choix de Mux, un sac contenant 8 Carburant de fusée des gobelins, et La chasse aux ectoplasmes"
   ],
-  "pourquoi": "Objectif de « L'alambic ectoplasmique ». Tu ne peux pas rendre « L'alambic ectoplasmique » tant qu'elle n'est pas terminée. Quête de niveau 60, qui ouvre « Une source d’énergie portable »."
+  "pourquoi": "Objectif de « L'alambic ectoplasmique ». Rendu impossible tant que « L'alambic ectoplasmique » n'est pas terminée. Quête de niveau 60, qui ouvre « Une source d’énergie portable »."
  },
  {
   "step": 9,
   "lignes": [
-   "Utilise Alambic ectoplasmique (« La chasse aux ectoplasmes ») 0/1",
-   "Récupère : Ectoplasme brûlé (« La chasse aux ectoplasmes ») 0/1"
+   "Utiliser Alambic ectoplasmique (« La chasse aux ectoplasmes ») 0/1",
+   "Récupérer : Ectoplasme brûlé (« La chasse aux ectoplasmes ») 0/1"
   ],
   "carte": 1451,
   "en_chemin": [],
@@ -73,7 +73,7 @@
  {
   "step": 10,
   "lignes": [
-   "Achète à Vi'el 1 × Bâtonnet élémentaire de corruption (… chez le marchand, ≈ … à l'HV) 0/1"
+   "Acheter à Vi'el 1 × Bâtonnet élémentaire de corruption (… chez le marchand, ≈ … à l'HV) 0/1"
   ],
   "carte": 1452,
   "en_chemin": [],
@@ -86,71 +86,71 @@
  {
   "step": 12,
   "lignes": [
-   "Monte au niveau 59 58/59",
-   "Rends « La chasse aux ectoplasmes » à Mux Manascrambler",
-   "Prends « Une source d’énergie portable » auprès de Mux Manascrambler"
+   "Monter au niveau 59 58/59",
+   "Rendre « La chasse aux ectoplasmes » à Mux Manascrambler",
+   "Prendre « Une source d’énergie portable » auprès de Mux Manascrambler"
   ],
   "carte": 1446,
   "en_chemin": [],
   "notes": [
    "Mux Manascrambler : Seigneur-magma Bokk",
-   "Rapporte le distillateur avec l'ectoplasme : il se rend aussi."
+   "Rapporter le distillateur avec l'ectoplasme : il se rend aussi."
   ],
   "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard. L'XP et la récompense de la quête. Quête de niveau 60, qui ouvre « Un marchand à éclipses »."
  },
  {
   "step": 13,
   "lignes": [
-   "Récupère : Coeur de magma (« Une source d’énergie portable ») 0/1",
-   "Tue : Seigneur-magma Bokk"
+   "Récupérer : Coeur de magma (« Une source d’énergie portable ») 0/1",
+   "Tuer : Seigneur-magma Bokk"
   ],
   "carte": 1428,
   "en_chemin": [],
   "notes": [
    "Seigneur-magma Bokk",
-   "Seigneur-magma Bokk (niveau 58-60, pas élite) se tient dans une mare de lave au sud-ouest de Steppes ardentes. Son Choc de terre inflige environ 600 et te repou"
+   "Seigneur-magma Bokk (niveau 58-60, pas élite) se tient dans une mare de lave au sud-ouest de Steppes ardentes. Son Choc de terre inflige environ 600 et repousse"
   ],
   "pourquoi": "Objectif de « Une source d’énergie portable »."
  },
  {
   "step": 14,
   "lignes": [
-   "Rends « Une source d’énergie portable » à Mux Manascrambler",
-   "Prends « Un marchand à éclipses » auprès de Mux Manascrambler",
-   "Rends « Un marchand à éclipses » à Mux Manascrambler"
+   "Rendre « Une source d’énergie portable » à Mux Manascrambler",
+   "Prendre « Un marchand à éclipses » auprès de Mux Manascrambler",
+   "Rendre « Un marchand à éclipses » à Mux Manascrambler"
   ],
   "carte": 1446,
   "en_chemin": [],
   "notes": [
-   "Pas encore disponible, le guide y reviendra : « Retourner voir Mokvar » (fais d'abord « Un marchand à éclipses »).",
+   "Pas encore disponible, le guide y reviendra : « Retourner voir Mokvar » (après « Un marchand à éclipses »).",
    "Mux Manascrambler : le Ghost Revealer",
-   "Mux prend le Coeur de magma, puis demande le Bâtonnet élémentaire de corruption que tu as déjà, et te donne le Révélateur de fantômes extradimensionnel. Garde l"
+   "Mux prend le Coeur de magma, puis demande le Bâtonnet élémentaire de corruption déjà en possession, et donne le Révélateur de fantômes extradimensionnel. Garder"
   ],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 60."
  },
  {
   "step": 16,
   "lignes": [
-   "Monte au niveau 60 59/60",
-   "Finis d'abord : Retournez voir Mokvar à Orgrimmar avec le Révélateur de fantômes extradimensionnel. (« Retourner voir Mokvar ») 0/1",
-   "Récupère : Ceinture de vaillance (« Une juste compensation »)",
-   "Récupère : Gantelets de vaillance (« Une juste compensation »)",
-   "Rends « Une juste compensation » à Mokvar",
-   "Prends « À la recherche d'Anthion » auprès de Mokvar"
+   "Monter au niveau 60 59/60",
+   "Terminer d'abord : Retournez voir Mokvar à Orgrimmar avec le Révélateur de fantômes extradimensionnel. (« Retourner voir Mokvar ») 0/1",
+   "Récupérer : Ceinture de vaillance (« Une juste compensation »)",
+   "Récupérer : Gantelets de vaillance (« Une juste compensation »)",
+   "Rendre « Une juste compensation » à Mokvar",
+   "Prendre « À la recherche d'Anthion » auprès de Mokvar"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
    "Mokvar : Une juste compensation",
-   "Une juste compensation demande ton Ceinture de vaillance : une rare chute des monstres de Stratholme et Pic Rochenoire, ou l'hôtel des ventes, et ton Gantelets "
+   "Une juste compensation demande Ceinture de vaillance : une rare chute des monstres de Stratholme et Pic Rochenoire, ou l'hôtel des ventes, et Gantelets de vaill"
   ],
-  "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard. Tu ne peux pas rendre « Retourner voir Mokvar » tant qu'elle n'est pas terminée. Objectif de « Une juste compensation ». L'XP et la récompense de la quête. Quête de niveau 60, qui ouvre « La supplique du mort »."
+  "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard. Rendu impossible tant que « Retourner voir Mokvar » n'est pas terminée. Objectif de « Une juste compensation ». L'XP et la récompense de la quête. Quête de niveau 60, qui ouvre « La supplique du mort »."
  },
  {
   "step": 17,
   "lignes": [
-   "Utilise Révélateur de fantômes extradimensionnel",
-   "Finis d'abord : Utilisez le Révélateur de fantômes extradimensionnel à l'entrée de Stratholme, et parlez au fantôme d'Anthion Harmon. (« À la recherche d'Anthion ») 0/1"
+   "Utiliser Révélateur de fantômes extradimensionnel",
+   "Terminer d'abord : Utilisez le Révélateur de fantômes extradimensionnel à l'entrée de Stratholme, et parlez au fantôme d'Anthion Harmon. (« À la recherche d'Anthion ») 0/1"
   ],
   "carte": 1423,
   "en_chemin": [],
@@ -158,6 +158,6 @@
    "Anthion Harmon",
    "Le fantôme d'Anthion Harmon se trouve sur le pont devant la porte principale de Stratholme, et seul le Révélateur de fantômes extradimensionnel le révèle."
   ],
-  "pourquoi": "Tu ne peux pas rendre « À la recherche d'Anthion » tant qu'elle n'est pas terminée."
+  "pourquoi": "Rendu impossible tant que « À la recherche d'Anthion » n'est pas terminée."
  }
 ]

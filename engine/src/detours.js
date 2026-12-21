@@ -16,7 +16,7 @@ export function detoursFor(charKey, plan) {
   const out = [];
   const r = resumeFor(key);
   for (const q of r.ready || []) {
-    if (q.to?.uimap && uimaps.has(q.to.uimap)) out.push({ kind: "rendre", text: `Rendre « ${q.title} » à ${q.to.name}`, why: "quête terminée, sur ton chemin", place: q.to, questId: q.id });
+    if (q.to?.uimap && uimaps.has(q.to.uimap)) out.push({ kind: "rendre", text: `Rendre « ${q.title} » à ${q.to.name}`, why: "quête terminée, sur le chemin", place: q.to, questId: q.id });
   }
   // à l'arrivée : une quête qui rapporte quelque chose
   const areas = plan.target?.uimap ? G.prepare("SELECT area_id FROM uimap_area WHERE uimap_id = ?").all(plan.target.uimap).map((x) => x.area_id) : [];

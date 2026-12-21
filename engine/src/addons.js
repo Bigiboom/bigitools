@@ -178,7 +178,7 @@ export function parseRef(input) {
   if (/^\d+$/.test(s)) return { cf: s };
   if (/^[\w-]+$/.test(s)) return { cf: s.toLowerCase() };
   if (/^[\w.-]+\/[\w.-]+$/.test(s)) return { github: s };
-  throw new Error(`Lien non reconnu : ${s}. Colle l'adresse d'une page CurseForge ou d'un dépôt GitHub.`);
+  throw new Error(`Lien non reconnu : ${s}. Coller l'adresse d'une page CurseForge ou d'un dépôt GitHub.`);
 }
 
 // Numéro de version extrait d'un texte : « Polestar-0.4.5.1.zip » -> 0.4.5.1, « DBM-Dungeons-r274 » -> r274
@@ -208,7 +208,7 @@ export async function checkUpdates({ onProgress } = {}) {
     onProgress?.(i, pkgs.length, p.title);
     const row = { key: p.key, title: p.title, installed: p.version, folders: p.folders };
     if (p.protected) { out.push({ ...row, status: "protected", note: p.protected }); continue; }
-    if (p.untracked) { out.push({ ...row, status: "untracked", note: "Source inconnue : demande à BigiTools de l'identifier." }); continue; }
+    if (p.untracked) { out.push({ ...row, status: "untracked", note: "Source inconnue : demander à BigiTools de l'identifier." }); continue; }
     try {
       let latest;
       if (p.github) latest = await githubLatest(p.github);
@@ -345,7 +345,7 @@ export async function install(ref, { fileId } = {}) {
     reg[meta.key] = { ...meta, fileId: file.id, display: file.display, fileName: file.name, folders: keep, installedAt: new Date().toISOString() };
     saveRegistry(reg);
     return { ok: true, addon: meta.title, version: file.display, folders: keep, skippedNotForever: skipped, backups, camelotTocCreated: fixes,
-      note: "Fais /reload en jeu (ou relance) pour charger la nouvelle version." };
+      note: "/reload en jeu (ou relancer le jeu) pour charger la nouvelle version." };
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
@@ -433,5 +433,5 @@ export function restoreBackup(backupPath) {
   fs.cpSync(p, tmp, { recursive: true });
   const saved = moveToBackup(folder);
   fs.renameSync(tmp, path.join(ADDONS_DIR, folder));
-  return { ok: true, folder, restored: tocVersion(path.join(ADDONS_DIR, folder)), previousSavedTo: saved, note: "Fais /reload en jeu (ou relance) pour charger cette version." };
+  return { ok: true, folder, restored: tocVersion(path.join(ADDONS_DIR, folder)), previousSavedTo: saved, note: "/reload en jeu (ou relancer le jeu) pour charger cette version." };
 }

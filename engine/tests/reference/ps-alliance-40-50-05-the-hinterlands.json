@@ -2,7 +2,7 @@
  {
   "step": 0,
   "lignes": [
-   "Rends « Obligations diplomatiques » à Tove Rougeroche"
+   "Rendre « Obligations diplomatiques » à Tove Rougeroche"
   ],
   "carte": 1425,
   "en_chemin": [],
@@ -15,29 +15,29 @@
  {
   "step": 2,
   "lignes": [
-   "Rends « Rhapsody Shindigger » à Rhapsody Shindigger"
+   "Rendre « Rhapsody Shindigger » à Rhapsody Shindigger"
   ],
   "carte": 1425,
   "en_chemin": [],
   "notes": [
    "Rhapsody Shindigger",
-   "Continue vers l'est sur la route jusqu'au camp de Rhapsody Shindigger.",
-   "Passe le Kocktail de Rhapsody Shindigger dans Kalimdor (il te renvoie à travers Kalimdor)."
+   "Continuer vers l'est sur la route jusqu'au camp de Rhapsody Shindigger.",
+   "Passer le Kocktail de Rhapsody Shindigger dans Kalimdor (il renvoie le personnage à travers Kalimdor)."
   ],
   "pourquoi": "L'XP et la récompense de la quête."
  },
  {
   "step": 5,
   "lignes": [
-   "Rends « À la rescousse des petits » à Maître des gryphons Talonaxe",
-   "Rends « Les cages Witherbark » à Maître des gryphons Talonaxe",
-   "Prends « L'autel de Zul » auprès de Maître des gryphons Talonaxe"
+   "Rendre « À la rescousse des petits » à Maître des gryphons Talonaxe",
+   "Rendre « Les cages Witherbark » à Maître des gryphons Talonaxe",
+   "Prendre « L'autel de Zul » auprès de Maître des gryphons Talonaxe"
   ],
   "carte": 1425,
   "en_chemin": [],
   "notes": [
    "Nid-de-l'Aigle",
-   "Retourne à Nid-de-l'Aigle pour rendre la boucle ouest et prendre L'autel de Zul."
+   "Retourner à Nid-de-l'Aigle pour rendre la boucle ouest et prendre L'autel de Zul."
   ],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 48, qui ouvre « Thadius Grimshade »."
  },
@@ -50,18 +50,18 @@
   "en_chemin": [],
   "notes": [
    "L'autel de Zul",
-   "Approche de L'Autel de Zul par le côté ouest, monte toucher la plateforme du sommet pour le crédit de quête, puis redescends directement par le côté ouest sans "
+   "Approcher de L'Autel de Zul par le côté ouest, monter jusqu'à la plateforme du sommet et la toucher pour le crédit de quête, puis redescendre directement par le"
   ],
   "pourquoi": "Objectif de « L'autel de Zul »."
  },
  {
   "step": 14,
   "lignes": [
-   "Rends « Chasse aux colliers trolls » à Fraggar Thundermantle",
-   "Rends « Nettoyer le rocher de l'Affût » à Fraggar Thundermantle",
-   "Rends « Reconversion de totems » à Long-voyante Maret Gardefeu",
-   "Rends « L'autel de Zul » à Maître des gryphons Talonaxe",
-   "Prends « Thadius Grimshade » auprès de Maître des gryphons Talonaxe"
+   "Rendre « Chasse aux colliers trolls » à Fraggar Thundermantle",
+   "Rendre « Nettoyer le rocher de l'Affût » à Fraggar Thundermantle",
+   "Rendre « Reconversion de totems » à Long-voyante Maret Gardefeu",
+   "Rendre « L'autel de Zul » à Maître des gryphons Talonaxe",
+   "Prendre « Thadius Grimshade » auprès de Maître des gryphons Talonaxe"
   ],
   "carte": 1425,
   "en_chemin": [],
@@ -73,57 +73,57 @@
  {
   "step": 16,
   "lignes": [
-   "Va voir ton maître de classe et apprends tes nouveaux sorts (Bilban Tosslespanner)"
+   "Aller voir le maître de classe et apprendre les nouveaux sorts (Bilban Tosslespanner)"
   ],
   "carte": 1455,
   "en_chemin": [],
   "notes": [
-   "En chemin : Vole vers Forgefer, Dun Morogh",
+   "En chemin : Voler vers Forgefer, Dun Morogh",
    "Maître de classe"
   ],
-  "pourquoi": "Tes sorts du niveau."
+  "pourquoi": "Sorts du niveau."
  },
  {
   "step": 17,
   "lignes": [
-   "Lie ta pierre de foyer à Forgefer (Firebrew l'aubergiste)"
+   "Lier la pierre de foyer à Forgefer (Firebrew l'aubergiste)"
   ],
   "carte": 1455,
   "en_chemin": [],
   "notes": [
    "Auberge de Forgefer",
-   "Mets ta pierre de foyer sur Stonefire Tavern : le guide de Gorge des Vents brûlants commence avec ta pierre de foyer ici et le griffon jusqu'à Thelsamar."
+   "Placer la pierre de foyer sur Stonefire Tavern : le guide de Gorge des Vents brûlants commence avec la pierre de foyer ici et le griffon jusqu'à Thelsamar."
   ],
-  "pourquoi": "Ton retour rapide pour la suite."
+  "pourquoi": "Retour rapide pour la suite."
  },
  {
   "step": 19,
   "lignes": [
-   "Prends « Notre homme se trouve à Theramore » auprès de Maître Mathias Shaw"
+   "Prendre « Notre homme se trouve à Theramore » auprès de Maître Mathias Shaw"
   ],
   "carte": 1453,
   "en_chemin": [],
   "notes": [
    "En chemin : Tram vers Hurlevent",
    "Hurlevent Vieille ville",
-   "Passe voir SI:7 à Vieille ville en allant au maître de vol : Maître Mathias Shaw a une petite course à faire à Theramore, où arrive le guide d'Un'Goro."
+   "Voir SI:7 à Vieille ville en allant au maître de vol : Maître Mathias Shaw a une petite course à faire à Theramore, où arrive le guide d'Un'Goro."
   ],
   "pourquoi": "Quête de niveau 53, qui ouvre « Surveillez vos arrières »."
  },
  {
   "step": 21,
   "lignes": [
-   "Rends « Livraison à MacKinley » à MacKinley \"Loup des mers\"",
-   "Prends « Gages vaudou » auprès de MacKinley \"Loup des mers\"",
-   "Prends « Les boucaniers de la Voile sanglante » (4e partie) auprès de Amiral Seahorn",
-   "Prends « De derrière les fagots » (1re partie) auprès de Corsaire Bloads",
-   "Prends « Le secret de Zanzil » auprès de Crank Fizzlebub",
-   "Rends « La bibine perdue de Whiskey Slim » à Whiskey Slim"
+   "Rendre « Livraison à MacKinley » à MacKinley \"Loup des mers\"",
+   "Prendre « Gages vaudou » auprès de MacKinley \"Loup des mers\"",
+   "Prendre « Les boucaniers de la Voile sanglante » (4e partie) auprès de Amiral Seahorn",
+   "Prendre « De derrière les fagots » (1re partie) auprès de Corsaire Bloads",
+   "Prendre « Le secret de Zanzil » auprès de Crank Fizzlebub",
+   "Rendre « La bibine perdue de Whiskey Slim » à Whiskey Slim"
   ],
   "carte": 1434,
   "en_chemin": [],
   "notes": [
-   "En chemin : Vole vers Baie-du-Butin, Strangleronce",
+   "En chemin : Voler vers Baie-du-Butin, Strangleronce",
    "Baie-du-Butin"
   ],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 44, qui ouvre « Le pied-bot de Maury ». Quête de niveau 43, qui ouvre « Les boucaniers de la Voile sanglante ». Quête de niveau 43, qui ouvre « De derrière les fagots ». Quête de niveau 44."
@@ -131,7 +131,7 @@
  {
   "step": 23,
   "lignes": [
-   "Rends « Je connais un type… » à Caravanier Ruzzgot"
+   "Rendre « Je connais un type… » à Caravanier Ruzzgot"
   ],
   "carte": 1434,
   "en_chemin": [],
@@ -143,7 +143,7 @@
  {
   "step": 24,
   "lignes": [
-   "Prends « Enlèvement de marchandise » auprès de Caravanier Ruzzgot"
+   "Prendre « Enlèvement de marchandise » auprès de Caravanier Ruzzgot"
   ],
   "carte": 1434,
   "en_chemin": [],
@@ -155,31 +155,31 @@
  {
   "step": 25,
   "lignes": [
-   "Rends « Sauvez OOX-22/FE ! » à Oglethorpe Obnoticus"
+   "Rendre « Sauvez OOX-22/FE ! » à Oglethorpe Obnoticus"
   ],
   "carte": 1434,
   "en_chemin": [],
   "notes": [
    "Oglethorpe Obnoticus",
-   "Seulement si tu as escorté le robot de Féralas : sa récompense t'attend auprès d'Oglethorpe Obnoticus ici à Baie-du-Butin."
+   "Uniquement si le robot de Féralas a été escorté : la récompense se trouve auprès d'Oglethorpe Obnoticus ici à Baie-du-Butin."
   ],
   "pourquoi": "L'XP et la récompense de la quête."
  },
  {
   "step": 27,
   "lignes": [
-   "Récupère : Cartes de la Voile sanglante (« Les boucaniers de la Voile sanglante » (4e partie))",
-   "Récupère : Ordres de la Voile sanglante (« Les boucaniers de la Voile sanglante » (4e partie))",
-   "Tue : Bretteur de la Voile sanglante (« Les boucaniers de la Voile sanglante » (4e partie)) 0/1",
-   "Récupère 1 × Parchemin mystique déchiré 0/1",
-   "Prends « Parchemin mystique déchiré » : clic droit sur « Parchemin mystique déchiré » dans ton sac",
-   "Récupère 1 × Une note soigneusement pliée 0/1",
-   "Prends « Message dans une bouteille » (1re partie) : clic droit sur « Une note soigneusement pliée » dans ton sac"
+   "Récupérer : Cartes de la Voile sanglante (« Les boucaniers de la Voile sanglante » (4e partie))",
+   "Récupérer : Ordres de la Voile sanglante (« Les boucaniers de la Voile sanglante » (4e partie))",
+   "Tuer : Bretteur de la Voile sanglante (« Les boucaniers de la Voile sanglante » (4e partie)) 0/1",
+   "Récupérer 1 × Parchemin mystique déchiré 0/1",
+   "Prendre « Parchemin mystique déchiré » : clic droit sur « Parchemin mystique déchiré » dans le sac",
+   "Récupérer 1 × Une note soigneusement pliée 0/1",
+   "Prendre « Message dans une bouteille » (1re partie) : clic droit sur « Une note soigneusement pliée » dans le sac"
   ],
   "carte": 1434,
   "en_chemin": [],
   "notes": [
-   "Le Rivage cruel : tue-les au fur et à mesure que tu les croises",
+   "Le Rivage cruel : les tuer au fur et à mesure des rencontres.",
    "Les cartes et les ordres se trouvent dans le camp pirate sur Le Rivage cruel, juste au sud de Baie-du-Butin ; ses Bretteurs patrouillent sur la plage. Les Démon"
   ],
   "pourquoi": "Objectif de « Les boucaniers de la Voile sanglante » (4e partie). Quête de niveau 43. Quête de niveau 45, qui ouvre « Message dans une bouteille »."
@@ -187,21 +187,21 @@
  {
   "step": 28,
   "lignes": [
-   "Finis d'abord : Trouver la main qui a écrit ce message lancé à la mer dans une bouteille. (« Message dans une bouteille » (1re partie)) 0/1"
+   "Terminer d'abord : Trouver la main qui a écrit ce message lancé à la mer dans une bouteille. (« Message dans une bouteille » (1re partie)) 0/1"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
    "Princesse Poobah",
-   "Nage vers l'est à travers le chenal jusqu'à Ile aux jagueros et donne la note à Princesse Poobah (passe la suite qu'elle propose avec Roi Mukla, un élite de niv"
+   "Nager vers l'est à travers le chenal jusqu'à Ile aux jagueros et donner la note à Princesse Poobah (passer la suite qu'elle propose avec Roi Mukla, un élite de "
   ],
-  "pourquoi": "Tu ne peux pas rendre « Message dans une bouteille » (1re partie) tant qu'elle n'est pas terminée."
+  "pourquoi": "Rendu impossible tant que « Message dans une bouteille » (1re partie) n'est pas terminée."
  },
  {
   "step": 29,
   "lignes": [
-   "Rends « Les boucaniers de la Voile sanglante » (4e partie) à Amiral Seahorn",
-   "Prends « Les boucaniers de la Voile sanglante » (5e partie) auprès de Amiral Seahorn"
+   "Rendre « Les boucaniers de la Voile sanglante » (4e partie) à Amiral Seahorn",
+   "Prendre « Les boucaniers de la Voile sanglante » (5e partie) auprès de Amiral Seahorn"
   ],
   "carte": 1434,
   "en_chemin": [],
@@ -213,23 +213,23 @@
  {
   "step": 30,
   "lignes": [
-   "Finis d'abord : Apportez le parchemin partiel à Dudd Sifflerouleau, à Baie-du-Butin. (« Parchemin mystique déchiré ») 0/1"
+   "Terminer d'abord : Apportez le parchemin partiel à Dudd Sifflerouleau, à Baie-du-Butin. (« Parchemin mystique déchiré ») 0/1"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
    "Dudd Sifflerouleau"
   ],
-  "pourquoi": "Tu ne peux pas rendre « Parchemin mystique déchiré » tant qu'elle n'est pas terminée."
+  "pourquoi": "Rendu impossible tant que « Parchemin mystique déchiré » n'est pas terminée."
  },
  {
   "step": 31,
   "lignes": [
-   "Tue : Capitaine Stillwater (« Les boucaniers de la Voile sanglante » (5e partie)) 0/1",
-   "Tue : Capitaine Keelhaul (« Les boucaniers de la Voile sanglante » (5e partie))",
-   "Tue : Amiral Firallon (« Les boucaniers de la Voile sanglante » (5e partie))",
-   "Récupère 1 × Devinette de Cortello 0/1",
-   "Prends « Devinette de Cortello » (1re partie) : clic droit sur « Devinette de Cortello » dans ton sac"
+   "Tuer : Capitaine Stillwater (« Les boucaniers de la Voile sanglante » (5e partie)) 0/1",
+   "Tuer : Capitaine Keelhaul (« Les boucaniers de la Voile sanglante » (5e partie))",
+   "Tuer : Amiral Firallon (« Les boucaniers de la Voile sanglante » (5e partie))",
+   "Récupérer 1 × Devinette de Cortello 0/1",
+   "Prendre « Devinette de Cortello » (1re partie) : clic droit sur « Devinette de Cortello » dans le sac"
   ],
   "carte": 1434,
   "en_chemin": [],
@@ -242,7 +242,7 @@
  {
   "step": 32,
   "lignes": [
-   "Rends « Les boucaniers de la Voile sanglante » (5e partie) à Amiral Seahorn"
+   "Rendre « Les boucaniers de la Voile sanglante » (5e partie) à Amiral Seahorn"
   ],
   "carte": 1434,
   "en_chemin": [],
@@ -260,42 +260,42 @@
   "en_chemin": [],
   "notes": [
    "Bloodsail Trunk",
-   "Juste à l'extérieur du tunnel de Baie-du-Butin, le long du sentier de la falaise, fouille le Bloodsail Trunk avant de remonter la côte vers les nagas."
+   "Juste à l'extérieur du tunnel de Baie-du-Butin, le long du sentier de la falaise, fouiller le Bloodsail Trunk avant de remonter la côte vers les nagas."
   ],
   "pourquoi": "Objectif de « Enlèvement de marchandise »."
  },
  {
   "step": 34,
   "lignes": [
-   "Récupère : Roseau akiris (« De derrière les fagots » (1re partie)) 0/1"
+   "Récupérer : Roseau akiris (« De derrière les fagots » (1re partie)) 0/1"
   ],
   "carte": 1434,
   "en_chemin": [],
   "notes": [
    "Explorateur naga",
-   "Quitte la ville par le tunnel et chevauche vers le nord le long de la côte, en passant le camp Bloodsail : les nagas ratissent les plages au-delà et font tomber"
+   "Quitter la ville par le tunnel et chevaucher vers le nord le long de la côte, en passant le camp Bloodsail : les nagas ratissent les plages au-delà et font tomb"
   ],
   "pourquoi": "Objectif de « De derrière les fagots » (1re partie)."
  },
  {
   "step": 35,
   "lignes": [
-   "Récupère : Mixture de Zanzil (« Le secret de Zanzil ») 0/1",
-   "Récupère : Grand anneau de Chucky (« Gages vaudou »)"
+   "Récupérer : Mixture de Zanzil (« Le secret de Zanzil ») 0/1",
+   "Récupérer : Grand anneau de Chucky (« Gages vaudou »)"
   ],
   "carte": 1434,
   "en_chemin": [],
   "notes": [
    "Village de Zanzil",
-   "Continue vers le nord le long de la côte jusqu'au village de Zanzil. Chaque disciple de Zanzil peut faire tomber le mélange ; Chucky \"Dix pouces\" patrouille au "
+   "Continuer vers le nord le long de la côte jusqu'au village de Zanzil. Chaque disciple de Zanzil peut faire tomber le mélange ; Chucky \"Dix pouces\" patrouille au"
   ],
   "pourquoi": "Objectif de « Le secret de Zanzil ». Objectif de « Gages vaudou »."
  },
  {
   "step": 36,
   "lignes": [
-   "Récupère : Fléau de Maury (« Gages vaudou ») 0/1",
-   "Récupère : Longue-vue dorée de Jon-Jon (« Gages vaudou »)"
+   "Récupérer : Fléau de Maury (« Gages vaudou ») 0/1",
+   "Récupérer : Longue-vue dorée de Jon-Jon (« Gages vaudou »)"
   ],
   "carte": 1434,
   "en_chemin": [],
@@ -308,25 +308,25 @@
  {
   "step": 40,
   "lignes": [
-   "Rends « De derrière les fagots » (1re partie) à Corsaire Bloads",
-   "Prends « De derrière les fagots » (2e partie) auprès de Corsaire Bloads",
-   "Rends « Le secret de Zanzil » à Crank Fizzlebub",
-   "Rends « Gages vaudou » à MacKinley \"Loup des mers\""
+   "Rendre « De derrière les fagots » (1re partie) à Corsaire Bloads",
+   "Prendre « De derrière les fagots » (2e partie) auprès de Corsaire Bloads",
+   "Rendre « Le secret de Zanzil » à Crank Fizzlebub",
+   "Rendre « Gages vaudou » à MacKinley \"Loup des mers\""
   ],
   "carte": 1434,
   "en_chemin": [],
   "notes": [
    "Baie-du-Butin",
-   "Redescends en ville à cheval.",
-   "La prochaine tâche de Crank Fizzlebub pour Zanzil commence dans Mille pointes : passe-la.",
-   "La prochaine tâche de MacKinley t'envoie chasser des ogres élites : passe-la."
+   "Redescendre en ville à cheval.",
+   "La prochaine tâche de Crank Fizzlebub pour Zanzil commence dans Mille pointes : la passer.",
+   "La prochaine tâche de MacKinley envoie chasser des ogres élites : la passer."
   ],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 43."
  },
  {
   "step": 42,
   "lignes": [
-   "Rends « Enlèvement de marchandise » à Caravanier Ruzzgot"
+   "Rendre « Enlèvement de marchandise » à Caravanier Ruzzgot"
   ],
   "carte": 1434,
   "en_chemin": [],

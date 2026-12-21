@@ -124,9 +124,9 @@ export async function dungeonMode(charKey, nameEn) {
     prep.checks.push({ ok: true, text: `groupe de ${inst.joueurs}` });
   }
   const dura = Object.values(d.durability || {}).filter((x) => Array.isArray(x) && x[1]).map((x) => x[0] / x[1]);
-  if (dura.length) { const m = Math.round(Math.min(...dura) * 100); prep.checks.push({ ok: m > 40, text: m > 40 ? `équipement à ${m} % au pire` : `équipement à ${m} % : répare avant d'entrer` }); }
+  if (dura.length) { const m = Math.round(Math.min(...dura) * 100); prep.checks.push({ ok: m > 40, text: m > 40 ? `équipement à ${m} % au pire` : `équipement à ${m} % : réparer avant d'entrer` }); }
   const bagsFree = Object.entries(d.bags || {}).filter(([k]) => Number(k) !== -2).reduce((t, [, b]) => t + (b?.size || 0) - Object.values(b?.items || {}).length, 0);
-  prep.checks.push({ ok: bagsFree >= 8, text: bagsFree >= 8 ? `${bagsFree} places libres` : `seulement ${bagsFree} places libres : vide tes sacs (onglet Sacs)` });
+  prep.checks.push({ ok: bagsFree >= 8, text: bagsFree >= 8 ? `${bagsFree} places libres` : `seulement ${bagsFree} places libres : vider les sacs (onglet Sacs)` });
   const counts = { conso: 0, reag: 0 };
   const it = G.prepare("SELECT class, subclass, req_level FROM item WHERE id = ?");
   for (const [bag, b] of Object.entries(d.bags || {})) for (const x of Object.values(b?.items || {})) {
@@ -135,7 +135,7 @@ export async function dungeonMode(charKey, nameEn) {
     if (r.class === 0 && [1, 2, 3, 5, 7].includes(r.subclass) && (r.req_level || 0) >= lvl - 15) counts.conso += x.count || 1;
     if (r.class === 15 && r.subclass === 1) counts.reag += x.count || 1;
   }
-  prep.checks.push({ ok: counts.conso >= 5, text: counts.conso >= 5 ? `${counts.conso} consommables de ton niveau (potions, nourriture…)` : `peu de consommables de ton niveau (${counts.conso}) : prends potions et nourriture` });
+  prep.checks.push({ ok: counts.conso >= 5, text: counts.conso >= 5 ? `${counts.conso} consommables adaptés au niveau (potions, nourriture…)` : `peu de consommables adaptés au niveau (${counts.conso}) : prendre potions et nourriture` });
   if (counts.reag) prep.checks.push({ ok: true, text: `${counts.reag} composants de sort` });
 
   return { key, instance: dg.name, instance_en: dg.name_en, type: inst?.type || "donjon", access, quests, bosses, bisHere, prep,

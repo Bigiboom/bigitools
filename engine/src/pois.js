@@ -258,7 +258,7 @@ export function findNearest(charKey, quoi, zoneName) {
       }
     }
   }
-  if (!cands.length) return { quoi: q, categorie: cat || null, resultats: [], note: "Rien trouvé (essaie un autre mot, ou le nom exact du PNJ)." };
+  if (!cands.length) return { quoi: q, categorie: cat || null, resultats: [], note: "Rien trouvé (essayer un autre mot, ou le nom exact du PNJ)." };
   for (const c of cands) {
     const w = toWorld({ uimap: c.uimap, x: c.x, y: c.y });
     c.zone = w?.zone;

@@ -2,7 +2,7 @@
  {
   "step": 0,
   "lignes": [
-   "Va à Donjon de Fort-Lointain"
+   "Aller à Donjon de Fort-Lointain"
   ],
   "carte": 2548,
   "en_chemin": [],
@@ -12,7 +12,7 @@
  {
   "step": 1,
   "lignes": [
-   "Prends « Des chauves-souris dans le beffroi » auprès de Soeur Rolande"
+   "Prendre « Des chauves-souris dans le beffroi » auprès de Soeur Rolande"
   ],
   "carte": 2548,
   "en_chemin": [],
@@ -22,22 +22,22 @@
  {
   "step": 4,
   "lignes": [
-   "Tue : Chauve-souris de la pénombre nichée (« Des chauves-souris dans le beffroi ») 0/1"
+   "Tuer : Chauve-souris de la pénombre nichée (« Des chauves-souris dans le beffroi ») 0/1"
   ],
   "carte": 2548,
   "en_chemin": [
-   "Tue : Chauve-souris de la pénombre nichée"
+   "Tuer : Chauve-souris de la pénombre nichée"
   ],
   "notes": [
-   "Tue Chauve-souris de la pénombre nichée."
+   "Tuer Chauve-souris de la pénombre nichée."
   ],
   "pourquoi": "Objectif de « Des chauves-souris dans le beffroi »."
  },
  {
   "step": 7,
   "lignes": [
-   "Rends « Des chauves-souris dans le beffroi » à Soeur Rolande",
-   "Prends « Lumière perpétuelle » auprès de Soeur Rolande"
+   "Rendre « Des chauves-souris dans le beffroi » à Soeur Rolande",
+   "Prendre « Lumière perpétuelle » auprès de Soeur Rolande"
   ],
   "carte": 2548,
   "en_chemin": [],
@@ -47,25 +47,25 @@
  {
   "step": 8,
   "lignes": [
-   "Récupère 5 × Bougie sanctifiée 0/5"
+   "Récupérer 5 × Bougie sanctifiée 0/5"
   ],
   "carte": 2548,
   "en_chemin": [],
   "notes": [
-   "Achète 5 Bougie sanctifiée pour 35 pa. Tu reçois 30 pa en retour quand tu rends la quête."
+   "Acheter 5 Bougie sanctifiée pour 35 pa. 30 pa reçus en retour à la remise de la quête."
   ],
   "pourquoi": ""
  },
  {
   "step": 11,
   "lignes": [
-   "Finis d'abord : Récupère : Bougie sanctifiée (« Lumière perpétuelle ») 0/1",
-   "Prends « In Memoriam » auprès de Soeur Rolande"
+   "Terminer d'abord : Récupérer : Bougie sanctifiée (« Lumière perpétuelle ») 0/1",
+   "Prendre « In Memoriam » auprès de Soeur Rolande"
   ],
   "carte": 2548,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Lumière perpétuelle » tant qu'elle n'est pas terminée. Quête de niveau 38."
+  "pourquoi": "Rendu impossible tant que « Lumière perpétuelle » n'est pas terminée. Quête de niveau 38."
  },
  {
   "step": 12,
@@ -75,14 +75,14 @@
   "carte": 2548,
   "en_chemin": [],
   "notes": [
-   "Clique sur les Candles et place-les."
+   "Cliquer sur les Candles et les placer."
   ],
   "pourquoi": "Objectif de « In Memoriam »."
  },
  {
   "step": 13,
   "lignes": [
-   "Rends « In Memoriam » à Soeur Rolande"
+   "Rendre « In Memoriam » à Soeur Rolande"
   ],
   "carte": 2548,
   "en_chemin": [],
@@ -92,17 +92,17 @@
  {
   "step": 14,
   "lignes": [
-   "Lie ta pierre de foyer à Rives Claires (Maître de caserne Harlan)"
+   "Lier la pierre de foyer à Rives Claires (Maître de caserne Harlan)"
   ],
   "carte": 2548,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Ton retour rapide pour la suite."
+  "pourquoi": "Retour rapide pour la suite."
  },
  {
   "step": 15,
   "lignes": [
-   "Prends « Âme bienveillante » auprès de Cassandra Charron"
+   "Prendre « Âme bienveillante » auprès de Cassandra Charron"
   ],
   "carte": 2548,
   "en_chemin": [],
@@ -112,8 +112,8 @@
  {
   "step": 17,
   "lignes": [
-   "Prends « De curieux bijoux » auprès de Ashe Ambrehall",
-   "Prends « Chutes d’informations » auprès de Ashe Ambrehall"
+   "Prendre « De curieux bijoux » auprès de Ashe Ambrehall",
+   "Prendre « Chutes d’informations » auprès de Ashe Ambrehall"
   ],
   "carte": 2548,
   "en_chemin": [],
@@ -123,9 +123,9 @@
  {
   "step": 18,
   "lignes": [
-   "Rends « Le rapport des rives Claires » à Demar Brant",
-   "Prends « Mon royaume pour un cheval » auprès de Demar Brant",
-   "Prends « Sauver Clairsoleil » auprès de Demar Brant"
+   "Rendre « Le rapport des rives Claires » à Demar Brant",
+   "Prendre « Mon royaume pour un cheval » auprès de Demar Brant",
+   "Prendre « Sauver Clairsoleil » auprès de Demar Brant"
   ],
   "carte": 2548,
   "en_chemin": [],
@@ -135,7 +135,7 @@
  {
   "step": 19,
   "lignes": [
-   "Évite l'entrée principale."
+   "Éviter l'entrée principale."
   ],
   "carte": 2548,
   "en_chemin": [],
@@ -145,7 +145,7 @@
  {
   "step": 20,
   "lignes": [
-   "Prends « Empaillés et embrochés » auprès de Amber Murmelame"
+   "Prendre « Empaillés et embrochés » auprès de Amber Murmelame"
   ],
   "carte": 2548,
   "en_chemin": [],
@@ -155,31 +155,31 @@
  {
   "step": 21,
   "lignes": [
-   "Prends « AVIS DE RECHERCHE : Gueule-Fantôme » sur l'objet « AVIS DE RECHERCHE »"
+   "Prendre « AVIS DE RECHERCHE : Gueule-Fantôme » sur l'objet « AVIS DE RECHERCHE »"
   ],
   "carte": 2548,
   "en_chemin": [],
   "notes": [
-   "Clique sur le Wanted Poster."
+   "Cliquer sur le Wanted Poster."
   ],
   "pourquoi": "Quête de niveau 42."
  },
  {
   "step": 22,
   "lignes": [
-   "Prends « AVIS DE RECHERCHE : maître-lame Kaijo » sur l'objet « Avis de recherche »"
+   "Prendre « AVIS DE RECHERCHE : maître-lame Kaijo » sur l'objet « Avis de recherche »"
   ],
   "carte": 2548,
   "en_chemin": [],
   "notes": [
-   "Clique sur le Wanted Poster."
+   "Cliquer sur le Wanted Poster."
   ],
   "pourquoi": "Quête de niveau 42."
  },
  {
   "step": 23,
   "lignes": [
-   "Prends « Calvaire de contremaître » auprès de Bertrand Front-de-fer"
+   "Prendre « Calvaire de contremaître » auprès de Bertrand Front-de-fer"
   ],
   "carte": 2548,
   "en_chemin": [],
@@ -189,45 +189,45 @@
  {
   "step": 24,
   "lignes": [
-   "Finis d'abord : Rendez-vous à la grange des Charron pour enquêter sur les chevaux disparus. (« Mon royaume pour un cheval ») 0/1",
-   "Prends « Sabot-age » auprès de Benjy Charron",
-   "Prends « Démons d’eau douce » auprès de Benjy Charron"
+   "Terminer d'abord : Rendez-vous à la grange des Charron pour enquêter sur les chevaux disparus. (« Mon royaume pour un cheval ») 0/1",
+   "Prendre « Sabot-age » auprès de Benjy Charron",
+   "Prendre « Démons d’eau douce » auprès de Benjy Charron"
   ],
   "carte": 2548,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Mon royaume pour un cheval » tant qu'elle n'est pas terminée. Quête de niveau 38, qui ouvre « Vils coyotes ». Quête de niveau 38."
+  "pourquoi": "Rendu impossible tant que « Mon royaume pour un cheval » n'est pas terminée. Quête de niveau 38, qui ouvre « Vils coyotes ». Quête de niveau 38."
  },
  {
   "step": 25,
   "lignes": [
-   "Récupère : Ballot de foin (« Empaillés et embrochés ») 0/1"
+   "Récupérer : Ballot de foin (« Empaillés et embrochés ») 0/1"
   ],
   "carte": 2548,
   "en_chemin": [],
   "notes": [
-   "Clique sur Ballot de foin."
+   "Cliquer sur Ballot de foin."
   ],
   "pourquoi": "Objectif de « Empaillés et embrochés »."
  },
  {
   "step": 26,
   "lignes": [
-   "Récupère : Tracé d’empreinte de patte (« Sabot-age ») 0/1"
+   "Récupérer : Tracé d’empreinte de patte (« Sabot-age ») 0/1"
   ],
   "carte": 2548,
   "en_chemin": [],
   "notes": [
-   "Clique sur le Clue."
+   "Cliquer sur le Clue."
   ],
   "pourquoi": "Objectif de « Sabot-age »."
  },
  {
   "step": 27,
   "lignes": [
-   "Rends « Sabot-age » à Benjy Charron",
-   "Prends « Vils coyotes » auprès de Benjy Charron",
-   "Prends « Les montures en fuite de Charron » auprès de Benjy Charron"
+   "Rendre « Sabot-age » à Benjy Charron",
+   "Prendre « Vils coyotes » auprès de Benjy Charron",
+   "Prendre « Les montures en fuite de Charron » auprès de Benjy Charron"
   ],
   "carte": 2548,
   "en_chemin": [],
@@ -237,8 +237,8 @@
  {
   "step": 28,
   "lignes": [
-   "Prends « Commerce de fourrure » auprès de Guetteur Cornélius",
-   "Prends « La chasse aux chasseurs » auprès de Guetteur Cornélius"
+   "Prendre « Commerce de fourrure » auprès de Guetteur Cornélius",
+   "Prendre « La chasse aux chasseurs » auprès de Guetteur Cornélius"
   ],
   "carte": 2548,
   "en_chemin": [],
@@ -248,7 +248,7 @@
  {
   "step": 29,
   "lignes": [
-   "Prends « Un festin pour les busards » auprès de Carcasse nettoyée"
+   "Prendre « Un festin pour les busards » auprès de Carcasse nettoyée"
   ],
   "carte": 2548,
   "en_chemin": [],
@@ -258,36 +258,36 @@
  {
   "step": 30,
   "lignes": [
-   "Finis d'abord : Apportez le crâne rongé au guetteur Cornélius, au guet de Terral. (« Un festin pour les busards ») 0/1",
-   "Prends « Le chant du trotteur » auprès de Guetteur Cornélius"
+   "Terminer d'abord : Apportez le crâne rongé au guetteur Cornélius, au guet de Terral. (« Un festin pour les busards ») 0/1",
+   "Prendre « Le chant du trotteur » auprès de Guetteur Cornélius"
   ],
   "carte": 2548,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Un festin pour les busards » tant qu'elle n'est pas terminée. Quête de niveau 39, qui ouvre « Le roi des plaines Sauvages »."
+  "pourquoi": "Rendu impossible tant que « Un festin pour les busards » n'est pas terminée. Quête de niveau 39, qui ouvre « Le roi des plaines Sauvages »."
  },
  {
   "step": 33,
   "lignes": [
-   "Récupère : Bec de haut-trotteur intact (« Le chant du trotteur ») 0/1"
+   "Récupérer : Bec de haut-trotteur intact (« Le chant du trotteur ») 0/1"
   ],
   "carte": 2548,
   "en_chemin": [
-   "Récupère : Peau de lion prisée (« Commerce de fourrure »)",
-   "Tue : Patriarche des plaines sauvages",
-   "Tue : Braconnier de Rog'mar (« La chasse aux chasseurs »)",
-   "Tue : Braconnier de Rog'mar"
+   "Récupérer : Peau de lion prisée (« Commerce de fourrure »)",
+   "Tuer : Patriarche des plaines sauvages",
+   "Tuer : Braconnier de Rog'mar (« La chasse aux chasseurs »)",
+   "Tuer : Braconnier de Rog'mar"
   ],
   "notes": [
-   "Tue Haut-trotteur en maraude. Ramasse leur butin pour Bec de haut-trotteur intact."
+   "Tuer Haut-trotteur en maraude. Ramasser leur butin pour Bec de haut-trotteur intact."
   ],
   "pourquoi": "Objectif de « Le chant du trotteur »."
  },
  {
   "step": 34,
   "lignes": [
-   "Rends « Le chant du trotteur » à Guetteur Cornélius",
-   "Prends « Le roi des plaines Sauvages » auprès de Guetteur Cornélius"
+   "Rendre « Le chant du trotteur » à Guetteur Cornélius",
+   "Prendre « Le roi des plaines Sauvages » auprès de Guetteur Cornélius"
   ],
   "carte": 2548,
   "en_chemin": [],
@@ -297,26 +297,26 @@
  {
   "step": 36,
   "lignes": [
-   "Récupère : Peau d’Ombassa (« Le roi des plaines Sauvages ») 0/1",
-   "Utilise Appel des hauts-trotteurs"
+   "Récupérer : Peau d’Ombassa (« Le roi des plaines Sauvages ») 0/1",
+   "Utiliser Appel des hauts-trotteurs"
   ],
   "carte": 2548,
   "en_chemin": [],
   "notes": [
-   "Tue Ombassa. Ramasse son butin pour Peau d’Ombassa."
+   "Tuer Ombassa. Ramasser son butin pour Peau d’Ombassa."
   ],
   "pourquoi": "Objectif de « Le roi des plaines Sauvages »."
  },
  {
   "step": 40,
   "lignes": [
-   "Rends « La chasse aux chasseurs » à Guetteur Cornélius",
-   "Prends « Mesures préventives » auprès de Guetteur Cornélius",
-   "Prends « Fournitures de Rog’mar » auprès de Guetteur Cornélius",
-   "Rends « Commerce de fourrure » à Guetteur Cornélius",
-   "Prends « De la fourrure pour Friz » auprès de Guetteur Cornélius",
-   "Rends « Le roi des plaines Sauvages » à Guetteur Cornélius",
-   "Prends « Besoin de repos » auprès de Guetteur Cornélius"
+   "Rendre « La chasse aux chasseurs » à Guetteur Cornélius",
+   "Prendre « Mesures préventives » auprès de Guetteur Cornélius",
+   "Prendre « Fournitures de Rog’mar » auprès de Guetteur Cornélius",
+   "Rendre « Commerce de fourrure » à Guetteur Cornélius",
+   "Prendre « De la fourrure pour Friz » auprès de Guetteur Cornélius",
+   "Rendre « Le roi des plaines Sauvages » à Guetteur Cornélius",
+   "Prendre « Besoin de repos » auprès de Guetteur Cornélius"
   ],
   "carte": 2548,
   "en_chemin": [],
@@ -326,22 +326,22 @@
  {
   "step": 42,
   "lignes": [
-   "Récupère : Caisse de contremaître (« Calvaire de contremaître ») 0/1"
+   "Récupérer : Caisse de contremaître (« Calvaire de contremaître ») 0/1"
   ],
   "carte": 2548,
   "en_chemin": [
-   "Tue : Ecumeur du Crépuscule (« Sauver Clairsoleil »)",
-   "Tue : Ecumeur du Crépuscule"
+   "Tuer : Ecumeur du Crépuscule (« Sauver Clairsoleil »)",
+   "Tuer : Ecumeur du Crépuscule"
   ],
   "notes": [
-   "Clique sur Caisse de contremaître dans la brouette cassée."
+   "Cliquer sur Caisse de contremaître dans la brouette cassée."
   ],
   "pourquoi": "Objectif de « Calvaire de contremaître »."
  },
  {
   "step": 45,
   "lignes": [
-   "Prends « Mordre la main » (1re partie) auprès de Fuzzle"
+   "Prendre « Mordre la main » (1re partie) auprès de Fuzzle"
   ],
   "carte": 2548,
   "en_chemin": [],
@@ -351,17 +351,17 @@
  {
   "step": 49,
   "lignes": [
-   "Va à Rives Claires 49.9, 46.1"
+   "Aller à Rives Claires 49.9, 46.1"
   ],
   "carte": 2548,
   "en_chemin": [
-   "Tue : Néophyte du Crépuscule",
-   "Tue : Ténébromancien du Crépuscule",
-   "Tue : Ecumeur du Crépuscule",
-   "Récupère : Charme du Crépuscule (« De curieux bijoux »)",
-   "Récupère : Os de doigt du Crépuscule (« Mordre la main » (1re partie))",
-   "Récupère 1 × Registre du grand maréchal",
-   "Récupère : Page du Crépuscule (« Chutes d’informations »)"
+   "Tuer : Néophyte du Crépuscule",
+   "Tuer : Ténébromancien du Crépuscule",
+   "Tuer : Ecumeur du Crépuscule",
+   "Récupérer : Charme du Crépuscule (« De curieux bijoux »)",
+   "Récupérer : Os de doigt du Crépuscule (« Mordre la main » (1re partie))",
+   "Récupérer 1 × Registre du grand maréchal",
+   "Récupérer : Page du Crépuscule (« Chutes d’informations »)"
   ],
   "notes": [],
   "pourquoi": ""
@@ -369,8 +369,8 @@
  {
   "step": 50,
   "lignes": [
-   "Prends « Purge indifférenciée » auprès de Apprentie Claire",
-   "Prends « Abominables magies » auprès de Apprentie Claire"
+   "Prendre « Purge indifférenciée » auprès de Apprentie Claire",
+   "Prendre « Abominables magies » auprès de Apprentie Claire"
   ],
   "carte": 2548,
   "en_chemin": [],
@@ -380,25 +380,25 @@
  {
   "step": 51,
   "lignes": [
-   "Tue : Ritualiste du Crépuscule (« Purge indifférenciée »)",
-   "Tue : Brute surpuissante (« Purge indifférenciée ») 0/1",
+   "Tuer : Ritualiste du Crépuscule (« Purge indifférenciée »)",
+   "Tuer : Brute surpuissante (« Purge indifférenciée ») 0/1",
    "Absorbez 25 échantillons dans le catalyseur de cristal auprès des sectateurs du Marteau du crépuscule et des cercles rituels du Crépuscule dans la grotte sous Clairsoleil, pour l’apprentie Claire. (« Abominables magies ») 0/1",
-   "Utilise Catalyseur de cristal"
+   "Utiliser Catalyseur de cristal"
   ],
   "carte": 2548,
   "en_chemin": [],
   "notes": [
-   "Tue Ritualiste du Crépuscule et Brute surpuissante.",
-   "Utilise Catalyseur de cristal sur Ritualiste du Crépuscule, Brute surpuissante et les Ritual Circles pour absorber leur magie."
+   "Tuer Ritualiste du Crépuscule et Brute surpuissante.",
+   "Utiliser Catalyseur de cristal sur Ritualiste du Crépuscule, Brute surpuissante et les Ritual Circles pour absorber leur magie."
   ],
   "pourquoi": "Objectif de « Purge indifférenciée ». Objectif de « Abominables magies »."
  },
  {
   "step": 52,
   "lignes": [
-   "Rends « Purge indifférenciée » à Apprentie Claire",
-   "Rends « Abominables magies » à Apprentie Claire",
-   "Prends « Des têtes à couper » auprès de Apprentie Claire"
+   "Rendre « Purge indifférenciée » à Apprentie Claire",
+   "Rendre « Abominables magies » à Apprentie Claire",
+   "Prendre « Des têtes à couper » auprès de Apprentie Claire"
   ],
   "carte": 2548,
   "en_chemin": [],
@@ -408,21 +408,21 @@
  {
   "step": 53,
   "lignes": [
-   "Récupère : Tête de Chogg (« Des têtes à couper ») 0/1",
-   "Récupère : Tête de Zac (« Des têtes à couper »)"
+   "Récupérer : Tête de Chogg (« Des têtes à couper ») 0/1",
+   "Récupérer : Tête de Zac (« Des têtes à couper »)"
   ],
   "carte": 2548,
   "en_chemin": [],
   "notes": [
-   "Tue Chogg'Zac et Zac."
+   "Tuer Chogg'Zac et Zac."
   ],
   "pourquoi": "Objectif de « Des têtes à couper »."
  },
  {
   "step": 54,
   "lignes": [
-   "Rends « Des têtes à couper » à Apprentie Claire",
-   "Prends « Une troublante découverte » auprès de Apprentie Claire"
+   "Rendre « Des têtes à couper » à Apprentie Claire",
+   "Prendre « Une troublante découverte » auprès de Apprentie Claire"
   ],
   "carte": 2548,
   "en_chemin": [],
@@ -432,7 +432,7 @@
  {
   "step": 55,
   "lignes": [
-   "Va à Rives Claires 49.9, 46"
+   "Aller à Rives Claires 49.9, 46"
   ],
   "carte": 2548,
   "en_chemin": [],
@@ -442,8 +442,8 @@
  {
   "step": 63,
   "lignes": [
-   "Rends « Mordre la main » (1re partie) à Fuzzle",
-   "Prends « Mordre la main » (2e partie) auprès de Fuzzle"
+   "Rendre « Mordre la main » (1re partie) à Fuzzle",
+   "Prendre « Mordre la main » (2e partie) auprès de Fuzzle"
   ],
   "carte": 2548,
   "en_chemin": [],
@@ -457,54 +457,54 @@
   ],
   "carte": null,
   "en_chemin": [
-   "Prends « Registre du grand maréchal » : clic droit sur « Registre du grand maréchal » dans ton sac",
-   "Utilise Registre du grand maréchal"
+   "Prendre « Registre du grand maréchal » : clic droit sur « Registre du grand maréchal » dans le sac",
+   "Utiliser Registre du grand maréchal"
   ],
   "notes": [
-   "Escorte Fuzzle jusqu'au trésor. Laisse-le prendre le premier coup."
+   "Escorter Fuzzle jusqu'au trésor. Le laisser prendre le premier coup."
   ],
   "pourquoi": "Objectif de « Mordre la main » (2e partie)."
  },
  {
   "step": 76,
   "lignes": [
-   "Rends « Mordre la main » (2e partie) sur l'objet « Trésor de Fuzzle »"
+   "Rendre « Mordre la main » (2e partie) sur l'objet « Trésor de Fuzzle »"
   ],
   "carte": 2548,
   "en_chemin": [],
   "notes": [
-   "Clique sur le Treasure."
+   "Cliquer sur le Treasure."
   ],
   "pourquoi": "L'XP et la récompense de la quête."
  },
  {
   "step": 84,
   "lignes": [
-   "Finis d'abord : Remettez les surplus de la ferme de Cassandra à Halligan Turner, au camp de bûcherons de Turner. (« Âme bienveillante ») 0/1",
-   "Prends « Engrais douteux » auprès de Halligan Turner",
-   "Prends « Scies volées » auprès de Halligan Turner"
+   "Terminer d'abord : Remettez les surplus de la ferme de Cassandra à Halligan Turner, au camp de bûcherons de Turner. (« Âme bienveillante ») 0/1",
+   "Prendre « Engrais douteux » auprès de Halligan Turner",
+   "Prendre « Scies volées » auprès de Halligan Turner"
   ],
   "carte": 2548,
   "en_chemin": [
-   "Récupère : Croc de Gueule-Fantôme (« AVIS DE RECHERCHE : Gueule-Fantôme »)",
-   "Tue : Gueule-Fantôme",
-   "Tue : Oracle aileron-fangeux (« Démons d’eau douce »)",
-   "Tue : Oracle aileron-fangeux",
-   "Tue : Guerrier aileron-fangeux (« Démons d’eau douce »)",
-   "Tue : Guerrier aileron-fangeux"
+   "Récupérer : Croc de Gueule-Fantôme (« AVIS DE RECHERCHE : Gueule-Fantôme »)",
+   "Tuer : Gueule-Fantôme",
+   "Tuer : Oracle aileron-fangeux (« Démons d’eau douce »)",
+   "Tuer : Oracle aileron-fangeux",
+   "Tuer : Guerrier aileron-fangeux (« Démons d’eau douce »)",
+   "Tuer : Guerrier aileron-fangeux"
   ],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Âme bienveillante » tant qu'elle n'est pas terminée. Quête de niveau 38, qui ouvre « De la graine à la pousse ». Quête de niveau 38."
+  "pourquoi": "Rendu impossible tant que « Âme bienveillante » n'est pas terminée. Quête de niveau 38, qui ouvre « De la graine à la pousse ». Quête de niveau 38."
  },
  {
   "step": 86,
   "lignes": [
-   "Prends « Si un arbre tombe et que personne ne l’entend… » auprès de Kurty"
+   "Prendre « Si un arbre tombe et que personne ne l’entend… » auprès de Kurty"
   ],
   "carte": 2548,
   "en_chemin": [
-   "Récupère : Carapace d’écrevisse géante (« Engrais douteux »)",
-   "Tue : Ecrevisse géante"
+   "Récupérer : Carapace d’écrevisse géante (« Engrais douteux »)",
+   "Tuer : Ecrevisse géante"
   ],
   "notes": [],
   "pourquoi": "Quête de niveau 39, qui ouvre « Mains secourables »."
@@ -512,7 +512,7 @@
  {
   "step": 87,
   "lignes": [
-   "Utilise ta pierre de foyer"
+   "Utiliser la pierre de foyer"
   ],
   "carte": null,
   "en_chemin": [],
@@ -522,34 +522,34 @@
  {
   "step": 90,
   "lignes": [
-   "Rends « De curieux bijoux » à Ashe Ambrehall",
-   "Prends « Un petit service » auprès de Ashe Ambrehall",
-   "Rends « Chutes d’informations » à Ashe Ambrehall",
-   "Finis d'abord : Apportez le catalyseur de cristal rempli à Ashe Ambrehall, au donjon de Fort-Lointain. (« Une troublante découverte ») 0/1"
+   "Rendre « De curieux bijoux » à Ashe Ambrehall",
+   "Prendre « Un petit service » auprès de Ashe Ambrehall",
+   "Rendre « Chutes d’informations » à Ashe Ambrehall",
+   "Terminer d'abord : Apportez le catalyseur de cristal rempli à Ashe Ambrehall, au donjon de Fort-Lointain. (« Une troublante découverte ») 0/1"
   ],
   "carte": 2548,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 44, qui ouvre « Tome du Crépuscule ». Tu ne peux pas rendre « Une troublante découverte » tant qu'elle n'est pas terminée."
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 44, qui ouvre « Tome du Crépuscule ». Rendu impossible tant que « Une troublante découverte » n'est pas terminée."
  },
  {
   "step": 91,
   "lignes": [
-   "Rends « Sauver Clairsoleil » à Demar Brant",
-   "Prends « Un guetteur sachant guetter… » auprès de Demar Brant",
-   "Finis d'abord : Récupère : Registre du grand maréchal 0/1",
-   "Prends « Il faut sauver le maréchal Ryan » auprès de Demar Brant",
-   "Prends « Le front ouest » auprès de Demar Brant"
+   "Rendre « Sauver Clairsoleil » à Demar Brant",
+   "Prendre « Un guetteur sachant guetter… » auprès de Demar Brant",
+   "Terminer d'abord : Récupérer : Registre du grand maréchal 0/1",
+   "Prendre « Il faut sauver le maréchal Ryan » auprès de Demar Brant",
+   "Prendre « Le front ouest » auprès de Demar Brant"
   ],
   "carte": 2548,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 38. Tu ne peux pas rendre « Registre du grand maréchal » tant qu'elle n'est pas terminée. Quête de niveau 47, qui ouvre « Les dernières volontés d’un maréchal ». Quête de niveau 44."
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 38. Rendu impossible tant que « Registre du grand maréchal » n'est pas terminée. Quête de niveau 47, qui ouvre « Les dernières volontés d’un maréchal ». Quête de niveau 44."
  },
  {
   "step": 92,
   "lignes": [
-   "Évite l'entrée principale."
+   "Éviter l'entrée principale."
   ],
   "carte": 2548,
   "en_chemin": [],
@@ -559,12 +559,12 @@
  {
   "step": 94,
   "lignes": [
-   "Rends « Empaillés et embrochés » à Amber Murmelame",
-   "Prends « Des lames des plus affûtées » auprès de Amber Murmelame"
+   "Rendre « Empaillés et embrochés » à Amber Murmelame",
+   "Prendre « Des lames des plus affûtées » auprès de Amber Murmelame"
   ],
   "carte": 2548,
   "en_chemin": [
-   "Détruis Registre du grand maréchal (inutile)"
+   "Détruire Registre du grand maréchal (inutile)"
   ],
   "notes": [],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 38."
@@ -572,15 +572,15 @@
  {
   "step": 97,
   "lignes": [
-   "Prends « Panser les plaies » auprès de Frère Lowley"
+   "Prendre « Panser les plaies » auprès de Frère Lowley"
   ],
   "carte": 2548,
   "en_chemin": [
-   "Tue : Néophyte du Crépuscule",
-   "Tue : Ténébromancien du Crépuscule",
-   "Tue : Ecumeur du Crépuscule",
-   "Récupère 1 × Registre du grand maréchal",
-   "Récupère : Pierre à aiguiser solide (« Des lames des plus affûtées »)"
+   "Tuer : Néophyte du Crépuscule",
+   "Tuer : Ténébromancien du Crépuscule",
+   "Tuer : Ecumeur du Crépuscule",
+   "Récupérer 1 × Registre du grand maréchal",
+   "Récupérer : Pierre à aiguiser solide (« Des lames des plus affûtées »)"
   ],
   "notes": [],
   "pourquoi": "Quête de niveau 40, qui ouvre « Ordres du docteur »."
@@ -588,7 +588,7 @@
  {
   "step": 99,
   "lignes": [
-   "Prends « Ordres du docteur » auprès de Frère Lowley"
+   "Prendre « Ordres du docteur » auprès de Frère Lowley"
   ],
   "carte": 2548,
   "en_chemin": [],
@@ -598,21 +598,21 @@
  {
   "step": 100,
   "lignes": [
-   "Tue : Soldat blessé (« Ordres du docteur ») 0/1",
-   "Utilise Bandage de fortune"
+   "Tuer : Soldat blessé (« Ordres du docteur ») 0/1",
+   "Utiliser Bandage de fortune"
   ],
   "carte": 2548,
   "en_chemin": [],
   "notes": [
-   "Cible Soldat blessé et utilise l'objet dans la fenêtre des objets actifs. Tu n'as pas besoin de bouger."
+   "Cibler Soldat blessé et utiliser l'objet dans la fenêtre des objets actifs. Aucun déplacement nécessaire."
   ],
   "pourquoi": "Objectif de « Ordres du docteur »."
  },
  {
   "step": 101,
   "lignes": [
-   "Rends « Ordres du docteur » à Frère Lowley",
-   "Prends « Quarantaine ecclésiastique » auprès de Frère Lowley"
+   "Rendre « Ordres du docteur » à Frère Lowley",
+   "Prendre « Quarantaine ecclésiastique » auprès de Frère Lowley"
   ],
   "carte": 2548,
   "en_chemin": [],
@@ -622,7 +622,7 @@
  {
   "step": 102,
   "lignes": [
-   "Prends « Pomme de reinette et pomme d’api » auprès de Tessa Aube-Radieuse"
+   "Prendre « Pomme de reinette et pomme d’api » auprès de Tessa Aube-Radieuse"
   ],
   "carte": 2548,
   "en_chemin": [],
@@ -632,11 +632,11 @@
  {
   "step": 104,
   "lignes": [
-   "Rends « AVIS DE RECHERCHE : Gueule-Fantôme » à Wheatley"
+   "Rendre « AVIS DE RECHERCHE : Gueule-Fantôme » à Wheatley"
   ],
   "carte": 2548,
   "en_chemin": [
-   "Récupère : Pomme fraîche (« Pomme de reinette et pomme d’api »)"
+   "Récupérer : Pomme fraîche (« Pomme de reinette et pomme d’api »)"
   ],
   "notes": [],
   "pourquoi": "L'XP et la récompense de la quête."
@@ -644,19 +644,19 @@
  {
   "step": 107,
   "lignes": [
-   "Finis d'abord : Parlez à sœur Rolande, à la chapelle du donjon de Fort-Lointain. (« Quarantaine ecclésiastique ») 0/1",
-   "Prends « Quelque chose dans l’eau » auprès de Soeur Rolande"
+   "Terminer d'abord : Parlez à sœur Rolande, à la chapelle du donjon de Fort-Lointain. (« Quarantaine ecclésiastique ») 0/1",
+   "Prendre « Quelque chose dans l’eau » auprès de Soeur Rolande"
   ],
   "carte": 2548,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Quarantaine ecclésiastique » tant qu'elle n'est pas terminée. Quête de niveau 40, qui ouvre « Contamination en amont »."
+  "pourquoi": "Rendu impossible tant que « Quarantaine ecclésiastique » n'est pas terminée. Quête de niveau 40, qui ouvre « Contamination en amont »."
  },
  {
   "step": 109,
   "lignes": [
-   "Rends « Pomme de reinette et pomme d’api » à Tessa Aube-Radieuse",
-   "Prends « Digne d’une princesse » auprès de Tessa Aube-Radieuse"
+   "Rendre « Pomme de reinette et pomme d’api » à Tessa Aube-Radieuse",
+   "Prendre « Digne d’une princesse » auprès de Tessa Aube-Radieuse"
   ],
   "carte": 2548,
   "en_chemin": [],
@@ -666,8 +666,8 @@
  {
   "step": 112,
   "lignes": [
-   "Rends « Calvaire de contremaître » à Bertrand Front-de-fer",
-   "Prends « Enjeux de taille » auprès de Bertrand Front-de-fer"
+   "Rendre « Calvaire de contremaître » à Bertrand Front-de-fer",
+   "Prendre « Enjeux de taille » auprès de Bertrand Front-de-fer"
   ],
   "carte": 2548,
   "en_chemin": [],
@@ -677,38 +677,38 @@
  {
   "step": 113,
   "lignes": [
-   "Découvre le point de vol (Gretchen Maibaie)"
+   "Découvrir le point de vol (Gretchen Maibaie)"
   ],
   "carte": 2548,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu pourras revenir ici en vol."
+  "pourquoi": "Retour possible ici en vol."
  },
  {
   "step": 116,
   "lignes": [
-   "Récupère : Fourrure de Fourre-Suie (« Vils coyotes ») 0/1"
+   "Récupérer : Fourrure de Fourre-Suie (« Vils coyotes ») 0/1"
   ],
   "carte": 2548,
   "en_chemin": [
-   "Récupère : Fourrure de coyote (« Digne d’une princesse »)",
-   "Tue : Coyote des plaines"
+   "Récupérer : Fourrure de coyote (« Digne d’une princesse »)",
+   "Tuer : Coyote des plaines"
   ],
   "notes": [
-   "Tue Fourre-Suie dans une petite grotte."
+   "Tuer Fourre-Suie dans une petite grotte."
   ],
   "pourquoi": "Objectif de « Vils coyotes »."
  },
  {
   "step": 121,
   "lignes": [
-   "Finis d'abord : Trouvez l’un des chevaux qui ont fui la grange des Charron après l’attaque des coyotes et donnez-lui un peu de fourrage. (« Les montures en fuite de Charron ») 0/1",
-   "Prends « Sauvetage et rassemblage » auprès de Cheval perdu"
+   "Terminer d'abord : Trouvez l’un des chevaux qui ont fui la grange des Charron après l’attaque des coyotes et donnez-lui un peu de fourrage. (« Les montures en fuite de Charron ») 0/1",
+   "Prendre « Sauvetage et rassemblage » auprès de Cheval perdu"
   ],
   "carte": 2548,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Les montures en fuite de Charron » tant qu'elle n'est pas terminée. Quête de niveau 38."
+  "pourquoi": "Rendu impossible tant que « Les montures en fuite de Charron » n'est pas terminée. Quête de niveau 38."
  },
  {
   "step": 122,
@@ -718,16 +718,16 @@
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Escortez Cheval perdu jusqu'à Benjy Charron."
+   "Escorter Cheval perdu jusqu'à Benjy Charron."
   ],
   "pourquoi": "Objectif de « Sauvetage et rassemblage »."
  },
  {
   "step": 123,
   "lignes": [
-   "Rends « Vils coyotes » à Benjy Charron",
-   "Rends « Démons d’eau douce » à Benjy Charron",
-   "Rends « Sauvetage et rassemblage » à Benjy Charron"
+   "Rendre « Vils coyotes » à Benjy Charron",
+   "Rendre « Démons d’eau douce » à Benjy Charron",
+   "Rendre « Sauvetage et rassemblage » à Benjy Charron"
   ],
   "carte": 2548,
   "en_chemin": [],
@@ -737,34 +737,34 @@
  {
   "step": 125,
   "lignes": [
-   "Finis d'abord : Allez chercher de l’aide au camp de bûcherons de Turner. (« Si un arbre tombe et que personne ne l’entend… ») 0/1",
-   "Prends « Mains secourables » auprès de Hurley"
+   "Terminer d'abord : Allez chercher de l’aide au camp de bûcherons de Turner. (« Si un arbre tombe et que personne ne l’entend… ») 0/1",
+   "Prendre « Mains secourables » auprès de Hurley"
   ],
   "carte": 2548,
   "en_chemin": [
-   "Récupère : Tas de bois (« Enjeux de taille »)"
+   "Récupérer : Tas de bois (« Enjeux de taille »)"
   ],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Si un arbre tombe et que personne ne l’entend… » tant qu'elle n'est pas terminée. Quête de niveau 39."
+  "pourquoi": "Rendu impossible tant que « Si un arbre tombe et que personne ne l’entend… » n'est pas terminée. Quête de niveau 39."
  },
  {
   "step": 128,
   "lignes": [
-   "Tue : Kurty (« Mains secourables ») 0/1"
+   "Tuer : Kurty (« Mains secourables ») 0/1"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Escorte Hurley pour sauver Kurty."
+   "Escorter Hurley pour sauver Kurty."
   ],
   "pourquoi": "Objectif de « Mains secourables »."
  },
  {
   "step": 130,
   "lignes": [
-   "Rends « Mains secourables » à Halligan Turner",
-   "Rends « Engrais douteux » à Halligan Turner",
-   "Prends « De la graine à la pousse » auprès de Halligan Turner"
+   "Rendre « Mains secourables » à Halligan Turner",
+   "Rendre « Engrais douteux » à Halligan Turner",
+   "Prendre « De la graine à la pousse » auprès de Halligan Turner"
   ],
   "carte": 2548,
   "en_chemin": [],
@@ -779,15 +779,15 @@
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Clique sur la terre."
+   "Cliquer sur la terre."
   ],
   "pourquoi": "Objectif de « De la graine à la pousse »."
  },
  {
   "step": 134,
   "lignes": [
-   "Prends « Infestation gnolle » auprès de Cédric Dalton",
-   "Prends « Le groin de Snargl » auprès de Cédric Dalton"
+   "Prendre « Infestation gnolle » auprès de Cédric Dalton",
+   "Prendre « Le groin de Snargl » auprès de Cédric Dalton"
   ],
   "carte": 2548,
   "en_chemin": [],
@@ -797,15 +797,15 @@
  {
   "step": 137,
   "lignes": [
-   "Prends « Nettoyage de cavité » auprès de Gélinda Resplencuivre",
-   "Prends « Preuve profitable » auprès de Gélinda Resplencuivre"
+   "Prendre « Nettoyage de cavité » auprès de Gélinda Resplencuivre",
+   "Prendre « Preuve profitable » auprès de Gélinda Resplencuivre"
   ],
   "carte": 2548,
   "en_chemin": [
-   "Tue : Mystique des Carmines (« Infestation gnolle »)",
-   "Tue : Mystique des Carmines",
-   "Tue : Trappeur des Carmines (« Infestation gnolle »)",
-   "Tue : Trappeur des Carmines"
+   "Tuer : Mystique des Carmines (« Infestation gnolle »)",
+   "Tuer : Mystique des Carmines",
+   "Tuer : Trappeur des Carmines (« Infestation gnolle »)",
+   "Tuer : Trappeur des Carmines"
   ],
   "notes": [],
   "pourquoi": "Quête de niveau 42."
@@ -813,50 +813,50 @@
  {
   "step": 139,
   "lignes": [
-   "Récupère : Draconite cubique (« Preuve profitable ») 0/1"
+   "Récupérer : Draconite cubique (« Preuve profitable ») 0/1"
   ],
   "carte": 2548,
   "en_chemin": [
-   "Tue : Guerrier cendrécaille (« Nettoyage de cavité »)",
-   "Tue : Guerrier cendrécaille",
-   "Tue : Dragonnet cendrécaille (« Nettoyage de cavité »)",
-   "Tue : Dragonnet cendrécaille"
+   "Tuer : Guerrier cendrécaille (« Nettoyage de cavité »)",
+   "Tuer : Guerrier cendrécaille",
+   "Tuer : Dragonnet cendrécaille (« Nettoyage de cavité »)",
+   "Tuer : Dragonnet cendrécaille"
   ],
   "notes": [
-   "Clique sur le cristal."
+   "Cliquer sur le cristal."
   ],
   "pourquoi": "Objectif de « Preuve profitable »."
  },
  {
   "step": 140,
   "lignes": [
-   "Récupère 1 × Tête de Scaldaron 0/1"
+   "Récupérer 1 × Tête de Scaldaron 0/1"
   ],
   "carte": 2548,
   "en_chemin": [],
   "notes": [
-   "Tue Scaldaron. Ramasse son butin pour Tête de Scaldaron afin de lancer une quête."
+   "Tuer Scaldaron. Ramasser son butin pour Tête de Scaldaron afin de lancer une quête."
   ],
   "pourquoi": ""
  },
  {
   "step": 141,
   "lignes": [
-   "Prends « Glorieux dracocide » : clic droit sur « Tête de Scaldaron » dans ton sac",
-   "Utilise Tête de Scaldaron"
+   "Prendre « Glorieux dracocide » : clic droit sur « Tête de Scaldaron » dans le sac",
+   "Utiliser Tête de Scaldaron"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Clique sur l'objet dans le cadre des Objets actifs pour accepter sa quête."
+   "Cliquer sur l'objet dans le cadre des Objets actifs pour accepter sa quête."
   ],
   "pourquoi": "Quête de niveau 43."
  },
  {
   "step": 143,
   "lignes": [
-   "Rends « Nettoyage de cavité » à Gélinda Resplencuivre",
-   "Rends « Preuve profitable » à Gélinda Resplencuivre"
+   "Rendre « Nettoyage de cavité » à Gélinda Resplencuivre",
+   "Rendre « Preuve profitable » à Gélinda Resplencuivre"
   ],
   "carte": 2548,
   "en_chemin": [],
@@ -866,7 +866,7 @@
  {
   "step": 145,
   "lignes": [
-   "Prends « L’éclaireur perdu » auprès de Eclaireur Bolain"
+   "Prendre « L’éclaireur perdu » auprès de Eclaireur Bolain"
   ],
   "carte": 2548,
   "en_chemin": [],
@@ -876,36 +876,36 @@
  {
   "step": 148,
   "lignes": [
-   "Récupère : Groin de Snargl 0/1"
+   "Récupérer : Groin de Snargl 0/1"
   ],
   "carte": 2548,
   "en_chemin": [
-   "Récupère : Lame de scie (« Scies volées »)"
+   "Récupérer : Lame de scie (« Scies volées »)"
   ],
   "notes": [
-   "Tue Snargl dans sa grotte. Ramasse son butin pour Groin de Snargl."
+   "Tuer Snargl dans sa grotte. Ramasser son butin pour Groin de Snargl."
   ],
   "pourquoi": "Objectif de « Le groin de Snargl »."
  },
  {
   "step": 153,
   "lignes": [
-   "Rends « Infestation gnolle » à Cédric Dalton",
-   "Rends « Le groin de Snargl » à Cédric Dalton",
-   "Finis d'abord : Apportez le message de Bolain au capitaine Dalton, à la garde du Sud. (« L’éclaireur perdu ») 0/1",
-   "Finis d'abord : Récupère : Tête de Scaldaron (« Glorieux dracocide ») 0/1",
-   "Prends « Rapport sur les Gnolls de la garde du Sud » auprès de Cédric Dalton"
+   "Rendre « Infestation gnolle » à Cédric Dalton",
+   "Rendre « Le groin de Snargl » à Cédric Dalton",
+   "Terminer d'abord : Apportez le message de Bolain au capitaine Dalton, à la garde du Sud. (« L’éclaireur perdu ») 0/1",
+   "Terminer d'abord : Récupérer : Tête de Scaldaron (« Glorieux dracocide ») 0/1",
+   "Prendre « Rapport sur les Gnolls de la garde du Sud » auprès de Cédric Dalton"
   ],
   "carte": 2548,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "L'XP et la récompense de la quête. Tu ne peux pas rendre « L’éclaireur perdu » tant qu'elle n'est pas terminée. Tu ne peux pas rendre « Glorieux dracocide » tant qu'elle n'est pas terminée. Quête de niveau 37."
+  "pourquoi": "L'XP et la récompense de la quête. Rendu impossible tant que « L’éclaireur perdu » n'est pas terminée. Rendu impossible tant que « Glorieux dracocide » n'est pas terminée. Quête de niveau 37."
  },
  {
   "step": 155,
   "lignes": [
-   "Rends « Scies volées » à Halligan Turner",
-   "Rends « De la graine à la pousse » à Halligan Turner"
+   "Rendre « Scies volées » à Halligan Turner",
+   "Rendre « De la graine à la pousse » à Halligan Turner"
   ],
   "carte": 2548,
   "en_chemin": [],
@@ -915,8 +915,8 @@
  {
   "step": 158,
   "lignes": [
-   "Rends « Digne d’une princesse » à Tessa Aube-Radieuse",
-   "Prends « Peur parentale » auprès de Tessa Aube-Radieuse"
+   "Rendre « Digne d’une princesse » à Tessa Aube-Radieuse",
+   "Prendre « Peur parentale » auprès de Tessa Aube-Radieuse"
   ],
   "carte": 2548,
   "en_chemin": [],
@@ -926,7 +926,7 @@
  {
   "step": 159,
   "lignes": [
-   "Rends « Enjeux de taille » à Bertrand Front-de-fer"
+   "Rendre « Enjeux de taille » à Bertrand Front-de-fer"
   ],
   "carte": 2548,
   "en_chemin": [],

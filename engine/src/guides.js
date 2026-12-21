@@ -167,11 +167,11 @@ export const progressFile = (key) => progFile(key);
 // « Étape faite » (bouton de l'app ou de l'IA) et « revenir » (annule les étapes faites à partir de celle-ci)
 export function guideMark({ key, guide: id, step }) { const s = sess(key); id ||= s.current;
   if (Number(step) === -1) { if (s.settings.shop?.[id]) s.settings.shop[id].done = true; save(key, s); return { ok: true }; } // « Achats » faits
-  complete(key, s, `${id}:${step}`); s.lastWhy = { step: Number(step), why: "tu l'as marquée faite" }; return { ok: true }; }
+  complete(key, s, `${id}:${step}`); s.lastWhy = { step: Number(step), why: "marquée faite" }; return { ok: true }; }
 export function guideSkip({ key, guide: id, step, quest }) {
   const s = sess(key); id ||= s.current;
   if (Number(step) === -1) { if (s.settings.shop?.[id]) s.settings.shop[id].done = true; save(key, s); return { ok: true }; }
-  if (quest) s.skipped.add(`q:${quest}`); else { s.skipped.add(`${id}:${step}`); s.hist.push(`${id}:${step}`); s.lastWhy = { step: Number(step), why: "tu l'as passée" }; }
+  if (quest) s.skipped.add(`q:${quest}`); else { s.skipped.add(`${id}:${step}`); s.hist.push(`${id}:${step}`); s.lastWhy = { step: Number(step), why: "passée" }; }
   save(key, s); return { ok: true };
 }
 // « Aller à l'étape N » (assistant) : les étapes d'avant sont passées (sauf celles déjà faites), N et la suite sont revues d'après
@@ -184,7 +184,7 @@ export function guideGoto({ key, guide: id, step }) {
   for (const k of [...s.completed, ...s.skipped]) { const [g, i] = k.split(":"); if (g === id && Number(i) >= n) forget(s, k); }
   for (let j = 0; j < n; j++) if (!s.completed.has(`${id}:${j}`)) s.skipped.add(`${id}:${j}`);
   planReset(s);
-  s.lastWhy = { step: n, why: `placé à l'étape ${n} à ta demande` };
+  s.lastWhy = { step: n, why: `placé à l'étape ${n} sur demande` };
   save(key, s); return { ok: true, step: n };
 }
 // keepManual (bouton « Recommencer ») : les étapes que le jeu ne peut pas confirmer (maître, marchand, pierre de foyer, vol…) et déjà
@@ -242,7 +242,7 @@ function wowheadObjs(id) {
   if (!t) return [];
   const lines = t.split("\n").slice(1).map((l) => l.trim()).filter((l) => l && !/^(Requirements|Conditions|Exigences|Prérequis)\s*:?$/i.test(l));
   // seulement ce qui est sûr : « - objet x N », ou une consigne courte (pas un texte d'ambiance)
-  const items = lines.map((l) => l.match(/^-\s*(.+?)\s+x\s*(\d+)$/)).filter(Boolean).map((m) => `Récupère ${m[2]} × ${m[1]}`);
+  const items = lines.map((l) => l.match(/^-\s*(.+?)\s+x\s*(\d+)$/)).filter(Boolean).map((m) => `Récupérer ${m[2]} × ${m[1]}`);
   if (items.length) return items;
   const l = lines.find((x) => !/^-/.test(x));
   return l && l.length <= 90 && !/[&<>:]|\bvous\b.*\bvous\b/.test(l) ? [l.replace(/\.$/, "")] : [];
@@ -630,7 +630,7 @@ const qPart = (q, field, k) => { const v = q?.d?.[field]; const x = Array.isArra
 const qWho = (q, field) => {
   const n = qPart(q, field, 0)[0]; if (n) return npcById(n);
   const o = qPart(q, field, 1)[0]; if (o) return `l'objet « ${objFr(o) || "au sol"} »`;
-  const it = qPart(q, field, 2)[0]; if (it) return `l'objet « ${itemFr(it)} » de ton sac`;
+  const it = qPart(q, field, 2)[0]; if (it) return `l'objet « ${itemFr(it)} » du sac`;
   return null;
 };
 // « 1h Swords and Staves » -> « Épées à une main et Bâtons »
@@ -644,7 +644,7 @@ function objText(t, need) {
   let kill = false;
   let s = String(t).replace(/\|4([^:;]*):([^;]*);/g, (_, one, many) => { if (/tué/i.test(one + many)) kill = true; return ""; }); // libellé du compteur : affiché à part
   s = s.replace(/\s*:?\s*\d+\s*\/\s*\d+\s*/g, " ").replace(/\|c[0-9a-f]{8}|\|r/gi, "").replace(/\s+/g, " ").replace(/\s*:\s*$/, "").trim();
-  return kill && !/^tue\b/i.test(s) ? `Tue : ${s}` : s;
+  return kill && !/^tuer?\b/i.test(s) ? `Tuer : ${s}` : s;
 }
 // quêtes d'une même chaîne qui portent le même nom (« Mécénat gobelin » ×3) : « (2e partie) » pour savoir laquelle
 let QBASE = null, QPREV = null;
@@ -687,11 +687,11 @@ function action(a, C, who, G) {
         if (C.done.size >= 5 && a.preInGuide?.length) { // quêtes rendues connues (addon), et quête préalable que le guide fait rendre avant
           const pre = a.preInGuide;
           const miss = pre.find((p) => !turnedIn(C, p) && !C.log.has(p));
-          if (miss) return { check: true, done: true, missing: a.id, notYet: `« ${q.name} » (fais d'abord « ${qInfo(miss)?.name || miss} »)`, text: "" };
+          if (miss) return { check: true, done: true, missing: a.id, notYet: `« ${q.name} » (après « ${qInfo(miss)?.name || miss} »)`, text: "" };
         }
       }
       return { check: true, done: doneA, quest: a.id,
-      text: `Prends ${qn}${npc ? (npc.startsWith("l'objet « ") && npc.endsWith(" de ton sac") ? ` : clic droit sur ${npc.slice(8, -11)} dans ton sac` : npc.startsWith("l'objet ") ? ` sur ${npc}` : ` auprès de ${npc}`) : a.item ? ` : clic droit sur « ${itemFr(a.item)} » dans ton sac` : ""}`,
+      text: `Prendre ${qn}${npc ? (npc.startsWith("l'objet « ") && npc.endsWith(" du sac") ? ` : clic droit sur ${npc.slice(8, -7)} dans le sac` : npc.startsWith("l'objet ") ? ` sur ${npc}` : ` auprès de ${npc}`) : a.item ? ` : clic droit sur « ${itemFr(a.item)} » dans le sac` : ""}`,
       why: q?.level ? `Quête de niveau ${q.level}${q.d.nextQuestInChain ? `, qui ouvre « ${qInfo(q.d.nextQuestInChain)?.name || "la suite"} »` : ""}.` : null, note }; }
     case "turnin": {
       // pas encore terminée dans ton journal (un objectif « en chemin » a été fermé avant d'être fini) : on la finit d'abord, là où
@@ -702,10 +702,10 @@ function action(a, C, who, G) {
         const src = (G?.steps || []).flatMap((st) => st.actions).find((x) => x.t === "complete" && (x.id === a.id || x.quest === a.id) && (!x.oi || x.oi === k + 1 || x.obj === k + 1) && x.map != null && x.x != null);
         const sub = action({ ...(src || {}), t: "complete", id: a.id, obj: k + 1 }, C, who, G);
         const at = src ? atOf({ map: src.map, x: src.x, y: src.y }) : objectiveAt(a.id, k);
-        return { ...sub, check: true, done: false, finish: true, quest: a.id, obj: k + 1, text: `Finis d'abord : ${sub?.text || qn}`,
-          why: `Tu ne peux pas rendre ${qn} tant qu'elle n'est pas terminée.`, ...(at ? { at: { ...at, r: 30 } } : {}) };
+        return { ...sub, check: true, done: false, finish: true, quest: a.id, obj: k + 1, text: `Terminer d'abord : ${sub?.text || qn}`,
+          why: `Rendu impossible tant que ${qn} n'est pas terminée.`, ...(at ? { at: { ...at, r: 30 } } : {}) };
       }
-      return { check: true, done: turnedIn(C, a.id) || C.s.skipped.has(`q:${a.id}`), quest: a.id, text: `Rends ${qn}${npc ? (npc.startsWith("l'objet ") ? ` sur ${npc}` : ` à ${npc}`) : ""}`, why: "L'XP et la récompense de la quête.", note }; }
+      return { check: true, done: turnedIn(C, a.id) || C.s.skipped.has(`q:${a.id}`), quest: a.id, text: `Rendre ${qn}${npc ? (npc.startsWith("l'objet ") ? ` sur ${npc}` : ` à ${npc}`) : ""}`, why: "L'XP et la récompense de la quête.", note }; }
     case "complete": {
       if (C.s.skipped.has(`q:${a.id}`)) return { check: true, done: true, text: "" };
       const lq = C.log.get(a.id), o = lq?.objectives?.[(a.obj || 1) - 1];
@@ -716,10 +716,10 @@ function action(a, C, who, G) {
       const realText = o?.text && !/^\s*\d+\s*\/\s*\d+\s*$/.test(o.text) && objText(o.text, o.need)?.trim() ? o.text : null;
       // sinon, l'objectif d'après la base du jeu (mob à tuer, objet à récupérer) : plus court que le texte de la quête
       const qo = qObjs(q?.d?.objectives), ql = [...(qo[0] || []).map((x) => ({ npc: [x[0]].flat()[0] })), ...(qo[1] || []).map(() => null), ...(qo[2] || []).map((x) => ({ item: [x[0]].flat()[0] }))];
-      const fromDb = (() => { const e = ql[(a.obj || 1) - 1]; if (!e) return null; if (e.npc) { const n = npcById(Number(e.npc)); return n ? `Tue : ${n}` : null; } if (e.item) { const n = itemFr(e.item); return n ? `Récupère : ${n}` : null; } return null; })();
-      const base = realText ? (o.kill && !/^tue\b/i.test(realText) ? `Tue : ${objText(realText, o.need)}` : objText(realText, o.need)) : fromDb || objs[(a.obj || 1) - 1] || objs[0] || (a.pst === "kill" && a.target ? `Tue ${a.count || ""} ${npcFr(a.target)}`.replace(/\s+/g, " ") : a.itemName ? `Récupère ${a.count || 1} × ${a.item ? itemFr(a.item) : a.itemName}` : "Objectif");
+      const fromDb = (() => { const e = ql[(a.obj || 1) - 1]; if (!e) return null; if (e.npc) { const n = npcById(Number(e.npc)); return n ? `Tuer : ${n}` : null; } if (e.item) { const n = itemFr(e.item); return n ? `Récupérer : ${n}` : null; } return null; })();
+      const base = realText ? (o.kill && !/^tuer?\b/i.test(realText) ? `Tuer : ${objText(realText, o.need)}` : objText(realText, o.need)) : fromDb || objs[(a.obj || 1) - 1] || objs[0] || (a.pst === "kill" && a.target ? `Tuer ${a.count || ""} ${npcFr(a.target)}`.replace(/\s+/g, " ") : a.itemName ? `Récupérer ${a.count || 1} × ${a.item ? itemFr(a.item) : a.itemName}` : "Objectif");
       // objectif qui redit le nom de la quête (« Médaillon de la Lame ardente » / « Le médaillon de la Lame ardente ») : une seule fois
-      const nrm = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/^(tue\s*:\s*)?(le|la|les|l'|un|une|des)\s+/, "").replace(/[^a-z0-9]+/g, " ").trim();
+      const nrm = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/^(tuer?\s*:\s*)?(le|la|les|l'|un|une|des)\s+/, "").replace(/[^a-z0-9]+/g, " ").trim();
       const same = q?.name && nrm(base) && (nrm(q.name).includes(nrm(base)) || nrm(base).includes(nrm(q.name)));
       return { check: true, done, quest: a.id, obj: a.obj || null, text: same ? base : `${base} (${qn})`, progress: o && o.need ? { have: o.have, need: o.need } : null, why: `Objectif de ${qn}.`, note, kill: a.pst === "kill" || !!a.mobs };
     }
@@ -730,7 +730,7 @@ function action(a, C, who, G) {
       const frac = xp < 0 ? null : xp >= 1 ? xp / max : xp;
       const done = xpReached(C, { ...a, level: lv, xp }) === !a.reverse;
       return { check: true, done,
-        text: xp < 0 ? `Monte jusqu'à ${-xp} XP du niveau ${lv}` : frac ? `Monte à ${Math.round(frac * 100)} % du niveau ${lv}` : `Monte au niveau ${lv}`,
+        text: xp < 0 ? `Monter jusqu'à ${-xp} XP du niveau ${lv}` : frac ? `Monter à ${Math.round(frac * 100)} % du niveau ${lv}` : `Monter au niveau ${lv}`,
         progress: frac ? { have: C.level === lv ? Math.round(C.xpFrac * 100) : C.level > lv ? 100 : 0, need: Math.round(frac * 100), unit: "%" } : { have: C.level, need: lv },
         why: "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard.", note };
     }
@@ -741,47 +741,47 @@ function action(a, C, who, G) {
       if (a.op === "<") return null; // condition (voir shown), pas un objectif
       const worth = C.money + C.junk;
       return { kind: "money", check: true, done: C.money >= need, ready: worth >= need,
-        text: worth >= need ? `Ton butin suffit (${money(worth)} avec ton argent) : vends-le pour avoir ${money(need)}` : `Réunis ${money(need)} : ton argent + ton butin gris à revendre`,
-        progress: worth >= need ? null : { have: money(worth), need: money(need) }, why: "Pour payer tes sorts au maître de classe." };
+        text: worth >= need ? `Butin suffisant (${money(worth)} avec l'argent) : le vendre pour obtenir ${money(need)}` : `Réunir ${money(need)} : argent + butin gris à revendre`,
+        progress: worth >= need ? null : { have: money(worth), need: money(need) }, why: "Pour payer les sorts au maître de classe." };
     }
     case "collect": {
       const have = C.bagCount.get(a.item) || 0, need = a.count || 1;
-      return { check: true, done: have >= need || (a.quest && turnedIn(C, a.quest)), text: `Récupère ${need} × ${itemFr(a.item)}${gatherTxt(a.gather)}`,
+      return { check: true, done: have >= need || (a.quest && turnedIn(C, a.quest)), text: `Récupérer ${need} × ${itemFr(a.item)}${gatherTxt(a.gather)}`,
         progress: { have, need }, note, gather: !!a.gather, collectItem: have < need ? a.item : null };
     }
-    case "train": { const k = knowsSpell(C, a.spell); return { check: k, done: k, text: `Apprends ${spellFr(a.spell)}${npc ? ` chez ${npc}` : ""}`, why: "Un nouveau sort de ta classe." }; }
+    case "train": { const k = knowsSpell(C, a.spell); return { check: k, done: k, text: `Apprendre ${spellFr(a.spell)}${npc ? ` chez ${npc}` : ""}`, why: "Nouveau sort de classe." }; }
     case "trainer": {
       if (a.skillLine) {
         const v = skillOf(C, a), max = C.d.skills?.find((x) => Number(x.id) === Number(a.skillLine))?.max, nm = skillFr(a.skillLine) || a.skill;
         const known = v >= 0, done = a.rankMax ? known && (max || 0) >= a.rankMax : known;
-        return { check: true, done, text: known ? `Apprends le rang suivant de ${nm}${npc ? ` chez ${npc}` : ""}` : `Apprends le métier ${nm}${npc ? ` chez ${npc}` : ""}`,
-          why: known ? `Ton plafond en ${nm} passe à ${a.rankMax || "plus"} : sans ça, tu ne montes plus.` : `Le maître de ${nm} te l'apprend (quelques pièces).`, note };
+        return { check: true, done, text: known ? `Apprendre le rang suivant de ${nm}${npc ? ` chez ${npc}` : ""}` : `Apprendre le métier ${nm}${npc ? ` chez ${npc}` : ""}`,
+          why: known ? `Plafond de ${nm} porté à ${a.rankMax || "plus"} : sans ce rang, la compétence ne progresse plus.` : `Appris auprès du maître de ${nm} (quelques pièces).`, note };
       }
       // pas forcément le maître de classe : maître d'armes, instructeur d'équitation… (sous-titre du PNJ dans la base)
       const nid = a.npc || (who && one("SELECT id FROM npc WHERE name_en = ? LIMIT 1", who)?.id) || (a.npcName && one("SELECT id FROM npc WHERE name_en = ? LIMIT 1", a.npcName)?.id);
       const sub = !a.class && nid ? one("SELECT subname FROM npc WHERE id = ?", nid)?.subname || "" : "";
       const wpn = /^Train (.+)$/i.exec(a.text || "")?.[1];
       if (/armes/i.test(sub) || (wpn && /sword|stave|dagger|bow|gun|mace|axe|polearm|thrown|fist|crossbow|wand/i.test(wpn)))
-        return { check: false, done: false, text: `Apprends à manier : ${wpn ? weaponFr(wpn) : "une nouvelle arme"}${npc ? ` chez ${npc}` : ""} (maître d'armes)`, why: "Pour pouvoir utiliser les armes que tu vas trouver.", note };
-      if (/quitation|monte|riding/i.test(sub)) return { check: false, done: false, text: `Apprends la monte${npc ? ` chez ${npc}` : ""}`, why: "Ta monture : bien plus rapide pour la suite.", note };
-      if (sub && !/maître des |entraîneu|trainer/i.test(sub) && !a.class) return { check: false, done: false, text: `Va voir ${npc || "le maître"} (${sub})`, note };
+        return { check: false, done: false, text: `Apprendre à manier : ${wpn ? weaponFr(wpn) : "une nouvelle arme"}${npc ? ` chez ${npc}` : ""} (maître d'armes)`, why: "Pour utiliser les armes trouvées en route.", note };
+      if (/quitation|monte|riding/i.test(sub)) return { check: false, done: false, text: `Apprendre la monte${npc ? ` chez ${npc}` : ""}`, why: "Monture : bien plus rapide pour la suite.", note };
+      if (sub && !/maître des |entraîneu|trainer/i.test(sub) && !a.class) return { check: false, done: false, text: `Aller voir ${npc || "le maître"} (${sub})`, note };
       // liste du maître relevée par l'addon (à ta dernière visite) : on sait s'il te reste des sorts à ton niveau, et lesquels
       const ct = C.d.classTrainer;
       if (ct?.services?.length && !(C.level > (ct.level || 0) && !ct.services.some((x) => x.cat === "unavailable"))) {
         const known = (x) => x.cat === "used" || C.spellNames.has(`${x.name}|${x.sub || ""}`);
         const now = (x) => (x.level != null ? x.level <= C.level : x.cat === "available");
         const pending = ct.services.filter((x) => now(x) && !known(x));
-        if (!pending.length) return { check: true, done: true, text: `Va voir ton maître de classe${npc ? ` (${npc})` : ""}`, why: "Rien de nouveau à ton niveau : tu as déjà tous tes sorts." };
-        return { check: false, done: false, text: `Apprends chez ton maître de classe${npc ? ` (${npc})` : ""} : ${pending.slice(0, 4).map((x) => `${x.name}${x.sub ? ` (${x.sub})` : ""}`).join(", ")}${pending.length > 4 ? ` et ${pending.length - 4} autre${pending.length > 5 ? "s" : ""}` : ""}`,
-          why: `${pending.length} sort${pending.length > 1 ? "s" : ""} de ton niveau pas encore appris${pending.length > 1 ? "s" : ""}.`, note };
+        if (!pending.length) return { check: true, done: true, text: `Aller voir le maître de classe${npc ? ` (${npc})` : ""}`, why: "Rien de nouveau à ce niveau : tous les sorts sont appris." };
+        return { check: false, done: false, text: `Apprendre chez le maître de classe${npc ? ` (${npc})` : ""} : ${pending.slice(0, 4).map((x) => `${x.name}${x.sub ? ` (${x.sub})` : ""}`).join(", ")}${pending.length > 4 ? ` et ${pending.length - 4} autre${pending.length > 5 ? "s" : ""}` : ""}`,
+          why: `${pending.length} sort${pending.length > 1 ? "s" : ""} de ce niveau pas encore appris${pending.length > 1 ? "s" : ""}.`, note };
       }
-      return { check: false, done: false, text: `Va voir ton maître de classe${npc ? ` (${npc})` : ""} et apprends tes nouveaux sorts`, why: "Tes sorts du niveau.", note };
+      return { check: false, done: false, text: `Aller voir le maître de classe${npc ? ` (${npc})` : ""} et apprendre les nouveaux sorts`, why: "Sorts du niveau.", note };
     }
-    case "vendor": return { check: false, done: false, text: `Vends tes objets gris${npc ? ` à ${npc}` : ""}`, why: C.free <= 4 ? `Tes sacs n'ont plus que ${C.free} places.` : "Pour payer tes sorts au maître de classe.", vendor: true };
+    case "vendor": return { check: false, done: false, text: `Vendre les objets gris${npc ? ` à ${npc}` : ""}`, why: C.free <= 4 ? `Plus que ${C.free} places dans les sacs.` : "Pour payer les sorts au maître de classe.", vendor: true };
     case "buy": case "auction": {
       const have = C.bagCount.get(a.item) || 0, need = a.count || 1;
       const pr = have < need ? priceTxt(a.item, need - have) : null;
-      return { check: true, done: have >= need, text: `${a.t === "auction" ? "Achète à l'hôtel des ventes" : `Achète${npc ? ` à ${npc}` : ""}`} ${need} × ${itemFr(a.item)}${pr ? ` (${a.t === "auction" ? pr.replace(/ à l'HV$/, "") : pr})` : ""}`, progress: { have, need }, note, optional: !!a.optional, buyItem: a.item,
+      return { check: true, done: have >= need, text: `${a.t === "auction" ? "Acheter à l'hôtel des ventes" : `Acheter${npc ? ` à ${npc}` : ""}`} ${need} × ${itemFr(a.item)}${pr ? ` (${a.t === "auction" ? pr.replace(/ à l'HV$/, "") : pr})` : ""}`, progress: { have, need }, note, optional: !!a.optional, buyItem: a.item,
         auctionItem: a.t === "auction" ? a.item : null, priceTxt: pr };
     }
     case "craft": {
@@ -797,53 +797,53 @@ function action(a, C, who, G) {
         if (!miss) continue;
         try { const p = itemPrice(rg.item), sold = (jparse(one("SELECT data FROM item WHERE id = ?", rg.item)?.data)?.vendors || []).length > 0; const u = Math.min(sold && p.vendorBuy || Infinity, p.ah?.value || Infinity); if (isFinite(u)) cost += u * miss; } catch { /* sans prix */ }
       }
-      return { check: true, done, text: `Fabrique ${a.untilSkill ? `« ${itemFr(a.item)} » jusqu'à ${a.untilSkill} en ${skillFr(a.skillLine) || "métier"}` : `${a.count || 1} × ${itemFr(a.item)}`}${a.reagents?.length ? ` — composants : ${a.reagents.map((rg) => `${rg.count * casts} ${itemFr(rg.item)}`).join(", ")}` : ""}${cost ? ` (il te manque ≈ ${money(Math.round(cost))})` : ""}`,
+      return { check: true, done, text: `Fabriquer ${a.untilSkill ? `« ${itemFr(a.item)} » jusqu'à ${a.untilSkill} en ${skillFr(a.skillLine) || "métier"}` : `${a.count || 1} × ${itemFr(a.item)}`}${a.reagents?.length ? ` — composants : ${a.reagents.map((rg) => `${rg.count * casts} ${itemFr(rg.item)}`).join(", ")}` : ""}${cost ? ` (manque ≈ ${money(Math.round(cost))})` : ""}`,
         progress: a.untilSkill ? { have: v ?? 0, need: a.untilSkill } : { have, need: a.count || 1 }, reagents: a.reagents, note, craft: true };
     }
     case "learn": { const k = C.recipes.has(a.spell) || (a.makes && C.recipes.has(-a.makes)) || C.spells.has(a.spell);
-      return { check: k, done: k, text: `Apprends la recette ${spellFr(a.spell)}${npc ? ` chez ${npc}` : a.item ? ` (${itemFr(a.item)})` : ""}`, note }; }
+      return { check: k, done: k, text: `Apprendre la recette ${spellFr(a.spell)}${npc ? ` chez ${npc}` : a.item ? ` (${itemFr(a.item)})` : ""}`, note }; }
     case "skill": {
       if (a.skipstep) return null; // « passe l'étape si » : condition (voir shown), pas un objectif
       const v = Math.max(0, skillOf(C, a)), nm = skillFr(a.skillLine || SKILL_ID[String(a.skill || "").toLowerCase()]) || a.skill;
       const ok = a.below ? v < a.value : v >= a.value;
       // le rang des métiers n'est relu qu'au /reload : l'étape attend (un /reload ou « Fait » la valide)
-      return { check: true, done: ok, text: a.text && tr(a.text) !== a.text ? `${nm} : ${fill(a.text, G)}` : `Monte ${nm} à ${a.value}`, progress: { have: v, need: a.value }, note };
+      return { check: true, done: ok, text: a.text && tr(a.text) !== a.text ? `${nm} : ${fill(a.text, G)}` : `Monter ${nm} à ${a.value}`, progress: { have: v, need: a.value }, note };
     }
-    case "rep": { const r = C.reps.get(a.faction); return { check: true, done: !!r && r.reaction >= a.standing, text: `Atteins « ${STANDING[a.standing] || a.standing} » avec ${factionFr(a.faction) || a.factionName}`, progress: r ? { have: STANDING[r.reaction], need: STANDING[a.standing] } : null, note }; }
+    case "rep": { const r = C.reps.get(a.faction); return { check: true, done: !!r && r.reaction >= a.standing, text: `Atteindre « ${STANDING[a.standing] || a.standing} » avec ${factionFr(a.faction) || a.factionName}`, progress: r ? { have: STANDING[r.reaction], need: STANDING[a.standing] } : null, note }; }
     case "fp": { const has = a.node != null && C.taxi.has(a.node); return { check: has, done: has, // pas encore dans le relevé : validée en passant sur place
- text: `Découvre le point de vol${npc ? ` (${npc})` : ""}`, why: "Tu pourras revenir ici en vol." }; }
-    case "fly": return { check: false, done: false, text: `Prends le vol pour ${taxiFr(a.dest) || "la destination"}${npc ? ` auprès de ${npc}` : ""}`, why: "Plus rapide qu'à pied." };
-    case "home": { const loc = a.area ? areaFr(a.area) : a.location || a.place; return { check: !!loc && C.bind === loc, done: !!loc && C.bind === loc, text: `Lie ta pierre de foyer${loc ? ` à ${loc}` : ""}${npc ? ` (${npc})` : ""}`, why: "Ton retour rapide pour la suite." }; }
-    case "hs": return { check: false, done: false, text: "Utilise ta pierre de foyer", hs: true };
-    case "deathskip": return { check: false, done: false, text: "Raccourci : laisse-toi mourir et ressuscite à l'esprit gardien", why: "Plus rapide que de marcher jusque-là (pas de perte d'objet, juste un peu de durabilité)." };
+ text: `Découvrir le point de vol${npc ? ` (${npc})` : ""}`, why: "Retour possible ici en vol." }; }
+    case "fly": return { check: false, done: false, text: `Prendre le vol pour ${taxiFr(a.dest) || "la destination"}${npc ? ` auprès de ${npc}` : ""}`, why: "Plus rapide qu'à pied." };
+    case "home": { const loc = a.area ? areaFr(a.area) : a.location || a.place; return { check: !!loc && C.bind === loc, done: !!loc && C.bind === loc, text: `Lier la pierre de foyer${loc ? ` à ${loc}` : ""}${npc ? ` (${npc})` : ""}`, why: "Retour rapide pour la suite." }; }
+    case "hs": return { check: false, done: false, text: "Utiliser la pierre de foyer", hs: true };
+    case "deathskip": return { check: false, done: false, text: "Raccourci : se laisser mourir et ressusciter à l'esprit gardien", why: "Plus rapide que de marcher jusque-là (pas de perte d'objet, juste un peu de durabilité)." };
     case "use": if (a.item === 6948) return null;
       if (a.id && (turnedIn(C, a.id) || C.log.get(a.id)?.complete || (a.obj && C.log.get(a.id)?.objectives?.[a.obj - 1]?.done))) return { check: true, done: true, text: "" }; // l'objectif lié est atteint : le jeu le confirme
       const lo = a.id && a.obj ? C.log.get(a.id)?.objectives?.[a.obj - 1] : null; // objectif lisible dans le journal : c'est LUI qui valide, pas le passage sur place
-      return { check: !!lo, done: false, progress: lo?.need ? { have: lo.have, need: lo.need } : null, text: `Utilise ${itemFr(a.item, a.itemName || bracket(a.text))}${a.id ? ` (${qn})` : ""}`, note };
-    case "talk": return { check: false, done: false, text: `Parle à ${npc || "le PNJ"}${a.id ? ` (${qn})` : ""}`, note };
+      return { check: !!lo, done: false, progress: lo?.need ? { have: lo.have, need: lo.need } : null, text: `Utiliser ${itemFr(a.item, a.itemName || bracket(a.text))}${a.id ? ` (${qn})` : ""}`, note };
+    case "talk": return { check: false, done: false, text: `Parler à ${npc || "le PNJ"}${a.id ? ` (${qn})` : ""}`, note };
     case "interact": if (a.id && (turnedIn(C, a.id) || C.log.get(a.id)?.complete || (a.obj && C.log.get(a.id)?.objectives?.[a.obj - 1]?.done))) return { check: true, done: true, text: "" };
       { const lo = a.id && a.obj ? C.log.get(a.id)?.objectives?.[a.obj - 1] : null; // objectif lisible : il valide, pas le passage
-        return { check: !!lo, done: false, progress: lo?.need ? { have: lo.have, need: lo.need } : null, text: `Clique sur ${(a.object && objFr(a.object)) || a.objName || "l'objet"}${a.id ? ` (${qn})` : ""}`, note }; }
-    case "goto": { const t = a.text ? simpleFr(a.text, G) : null; /* jamais une consigne restée en anglais */ return { travel: true, check: false, done: false, text: !t ? "Va à l'endroit indiqué sur la carte" : /^[A-ZÀ-Ý][^.:]{0,40}$/.test(t) && !/\s(to|the|and|à|la|le)\s/i.test(t) ? `Rends-toi à : ${t}${a.candidates?.length ? " (au plus près de toi)" : ""}` : t, note }; }
-    case "explore": return { check: false, done: false, text: `Explore ${fill(a.text, G) || "la zone"}`, note };
-    case "enter": return { check: false, done: false, text: `Entre dans ${a.area ? areaFr(a.area) || a.location : a.location}`, note };
-    case "zone": { const inZ = C.mapID != null && (a.zones || []).includes(C.mapID); return { travel: true, check: inZ, done: inZ, text: `Va en ${uimapFr(a.zones?.[0]) || a.zoneName}` }; }
-    case "subzone": { const nm = areaFr(a.area), inZ = !!nm && C.subzone === nm; return { travel: true, check: inZ, done: inZ, text: `Va à ${nm || "l'endroit indiqué"}` }; }
-    case "equip": { const on = [...C.equip.values()].includes(a.item); return { check: on, done: on, text: `Équipe ${itemFr(a.item)}`, note }; }
-    case "killfor": return { info: true, kind: "mob", free: true, text: `Tue : ${a.target ? npcFr(a.target) : "les monstres indiqués"}${a.count ? ` (${a.count})` : ""}`, note };
-    case "destroy": return { check: true, done: !(C.bagCount.get(a.item) > 0), text: `Détruis ${itemFr(a.item)} (inutile)` };
-    case "bankdeposit": return { check: false, done: false, text: `Dépose à la banque : ${(a.items || []).filter((x) => x > 100).map((x) => itemFr(x)).join(", ") || "les objets indiqués"}` };
-    case "bankwithdraw": return { check: false, done: false, text: `Retire de la banque : ${(a.items || []).map(itemFr).join(", ")}` };
-    case "stable": return { check: false, done: false, text: "Mets ton familier à l'écurie" };
-    case "abandon": return { check: true, done: !C.log.has(a.id), text: `Abandonne ${qn}`, why: "Elle ne vaut pas le détour." };
-    case "cast": return { check: false, done: false, text: `Lance ${spellFr(a.spell)}` };
-    case "buff": return { info: true, text: `Garde ${spellFr(a.spell)} actif` };
-    case "spec": return { check: C.spells.has(a.spell), done: C.spells.has(a.spell), text: `Choisis la spécialisation ${spellFr(a.spell)}${npc ? ` chez ${npc}` : ""}`, note };
+        return { check: !!lo, done: false, progress: lo?.need ? { have: lo.have, need: lo.need } : null, text: `Cliquer sur ${(a.object && objFr(a.object)) || a.objName || "l'objet"}${a.id ? ` (${qn})` : ""}`, note }; }
+    case "goto": { const t = a.text ? simpleFr(a.text, G) : null; /* jamais une consigne restée en anglais */ return { travel: true, check: false, done: false, text: !t ? "Aller à l'endroit indiqué sur la carte" : /^[A-ZÀ-Ý][^.:]{0,40}$/.test(t) && !/\s(to|the|and|à|la|le)\s/i.test(t) ? `Aller à : ${t}${a.candidates?.length ? " (le plus proche)" : ""}` : t, note }; }
+    case "explore": return { check: false, done: false, text: `Explorer ${fill(a.text, G) || "la zone"}`, note };
+    case "enter": return { check: false, done: false, text: `Entrer dans ${a.area ? areaFr(a.area) || a.location : a.location}`, note };
+    case "zone": { const inZ = C.mapID != null && (a.zones || []).includes(C.mapID); return { travel: true, check: inZ, done: inZ, text: `Aller en ${uimapFr(a.zones?.[0]) || a.zoneName}` }; }
+    case "subzone": { const nm = areaFr(a.area), inZ = !!nm && C.subzone === nm; return { travel: true, check: inZ, done: inZ, text: `Aller à ${nm || "l'endroit indiqué"}` }; }
+    case "equip": { const on = [...C.equip.values()].includes(a.item); return { check: on, done: on, text: `Équiper ${itemFr(a.item)}`, note }; }
+    case "killfor": return { info: true, kind: "mob", free: true, text: `Tuer : ${a.target ? npcFr(a.target) : "les monstres indiqués"}${a.count ? ` (${a.count})` : ""}`, note };
+    case "destroy": return { check: true, done: !(C.bagCount.get(a.item) > 0), text: `Détruire ${itemFr(a.item)} (inutile)` };
+    case "bankdeposit": return { check: false, done: false, text: `Déposer à la banque : ${(a.items || []).filter((x) => x > 100).map((x) => itemFr(x)).join(", ") || "les objets indiqués"}` };
+    case "bankwithdraw": return { check: false, done: false, text: `Retirer de la banque : ${(a.items || []).map(itemFr).join(", ")}` };
+    case "stable": return { check: false, done: false, text: "Mettre le familier à l'écurie" };
+    case "abandon": return { check: true, done: !C.log.has(a.id), text: `Abandonner ${qn}`, why: "Elle ne vaut pas le détour." };
+    case "cast": return { check: false, done: false, text: `Lancer ${spellFr(a.spell)}` };
+    case "buff": return { info: true, text: `Garder ${spellFr(a.spell)} actif` };
+    case "spec": return { check: C.spells.has(a.spell), done: C.spells.has(a.spell), text: `Choisir la spécialisation ${spellFr(a.spell)}${npc ? ` chez ${npc}` : ""}`, note };
     case "task": return { check: false, done: false, text: fill(a.text, G) || "Tâche", note, optional: !!a.optional };
     case "way": return { info: true, text: fill(a.text, G) || "Au choix", note };
-    case "timer": return { info: true, text: `Attends ${a.secs ? `${a.secs} s` : "un instant"}${a.text ? ` : ${a.text}` : ""}` };
+    case "timer": return { info: true, text: `Attendre ${a.secs ? `${a.secs} s` : "un instant"}${a.text ? ` : ${a.text}` : ""}` };
     case "group": return { info: true, text: `Quête de groupe${a.size ? ` (${a.size} joueurs conseillés)` : ""}` };
-    case "mob": return { info: true, kind: "mob", text: `Tue : ${npcFr(a.name)}` };
+    case "mob": return { info: true, kind: "mob", text: `Tuer : ${npcFr(a.name)}` };
     default: return null;
   }
 }
@@ -927,13 +927,13 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
   const C = charState(key, live);
   if (trace) { trace.C = C; trace.left = new Set(); } // plan envoyé au jeu (guideplan.js) : étapes passées sans être enregistrées
   id ||= C.s.current;
-  if (!id) return { none: true, text: "Aucun guide en cours : choisis-en un dans l'onglet Guide." };
+  if (!id) return { none: true, text: "Aucun guide en cours : en choisir un dans l'onglet Guide." };
   if (id !== C.s.current) { C.s.current = id; save(key, C.s); }
   const G = guide(id);
   // métier avec un objectif : atteint -> fini ; sinon l'étape « Achats » passe avant tout le reste
   const pTarget = C.s.settings.profTarget?.[id];
   if (pTarget && isCraftGuide(G) && skillOf(C, { skillLine: profLineOf(G) }) >= pTarget)
-    return { guideId: id, guide: titleOf(G), src: G.src, finished: true, text: `Objectif atteint : ${skillFr(profLineOf(G))} ${pTarget}. Bravo ! Pour aller plus loin, relance le guide avec un nouvel objectif.` };
+    return { guideId: id, guide: titleOf(G), src: G.src, finished: true, text: `Objectif atteint : ${skillFr(profLineOf(G))} ${pTarget}. Pour aller plus loin, relancer le guide avec un nouvel objectif.` };
   if (pTarget) { const sh = await shopStep({ key, C, G, pos, here: posWorld(pos), noRoute }); if (sh) return sh; }
   const done = [], view = [];
   let side = [], jumpTo = null;
@@ -1017,7 +1017,7 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
     if (st.emptied) continue; // vidée par le correcteur (ses quêtes ont été déplacées plus loin) : rien à y faire
     if (C.s.completed.has(`${id}:${i}`)) { if (condAll(st.cond, C.me)) done.push(i); continue; }
     const sh = shown(st, C, G);
-    if (sh === "skip") { done.push(i); complete(key, C.s, `${id}:${i}`); C.s.lastWhy = { step: i, why: "condition du guide remplie (ex. tu es déjà dans la zone, ou ton niveau / ton argent la rend inutile)" }; continue; }
+    if (sh === "skip") { done.push(i); complete(key, C.s, `${id}:${i}`); C.s.lastWhy = { step: i, why: "condition du guide remplie (ex. déjà dans la zone, ou niveau / argent suffisant)" }; continue; }
     if (!sh) continue;
     if (i < behindTo) {
       const qa = st.actions.filter((a) => qidOf(a) && ["accept", "complete", "turnin", "collect", "use", "interact"].includes(a.t) && applies(a.cond, C.me));
@@ -1082,7 +1082,7 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
         const extra = c.poly ? { loop: { map: c.map, cont: cand.at.cont, pts: c.poly.split(";").map((xy) => { const [x, y] = xy.split(",").map(Number); const w = atOf({ map: c.map, x, y }); return w ? worldToBlock(w.X, w.Y) : null; }).filter(Boolean) },
           loopInfo: [c.area && `zone : ${(c.areaId && areaFr(c.areaId)) || signFr(c.area) || c.area}`, c.count && `${c.count} nœuds`, c.lap && `boucle ≈ ${Math.round(c.lap / 60)} min`, c.gain && `≈ ${c.gain} points/boucle`].filter(Boolean).join(", ") } : {};
         const name = c.npc ? npcById(c.npc) || c.npcName : null;
-        return { ...r, act: a.t, at: { ...cand.at, r: 10 }, ...extra, text: name && !r.text.includes(name) && /^(Achète|Apprends|Va voir)/.test(r.text) ? `${r.text} (${name})` : r.text };
+        return { ...r, act: a.t, at: { ...cand.at, r: 10 }, ...extra, text: name && !r.text.includes(name) && /^(Acheter|Apprendre|Aller voir)/.test(r.text) ? `${r.text} (${name})` : r.text };
       }
       if (r.finish) return { ...r, act: "complete" }; // objectif à finir avant le rendu : traité comme un objectif (cible, zone de chasse)
       return a.at ? { ...r, at: a.z != null ? { ...a.at, z: a.z } : a.at, act: a.t } : { ...r, act: a.t };
@@ -1094,7 +1094,7 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
     // apparaît) ; seul le guide peut dire « passe si absente » pour de bon (identifiant négatif de RestedXP)
     // quête sans donneur connu mais l'étape fait utiliser un objet : c'est l'objet qui la donne
     { const useIt = raw.find((a) => a.t === "use" && a.item && a.item !== 6948);
-      if (useIt) for (const a of acts) if (a.quest && /^Prends « [^»]+»$/.test(a.text || "")) a.text += ` : clic droit sur « ${itemFr(useIt.item)} » dans ton sac`; }
+      if (useIt) for (const a of acts) if (a.quest && /^Prendre « [^»]+»$/.test(a.text || "")) a.text += ` : clic droit sur « ${itemFr(useIt.item)} » dans le sac`; }
     if (acts.length && acts.every((a) => a.missing || a.info) && acts.some((a) => a.missing)) {
       if (acts.every((a) => !a.missing || a.explicit)) { done.push(i); complete(key, C.s, `${id}:${i}`); }
       else for (const a of acts) if (a.notYet) notYetQ.add(a.notYet); else if (a.missing && !a.explicit && !a.nyDep) missingQ.push([i, a.missing]); // dit au joueur, sous l'étape
@@ -1128,7 +1128,7 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
     if (tg && pos) visit(C.s.visited, key2, tg.cont === pos.cont ? Math.hypot(pos.bx - worldToBlock(tg.X, tg.Y)[0], pos.by - worldToBlock(tg.X, tg.Y)[1]) * 533.33 : Infinity, Math.max(10, tg.r), now);
     const pureGoto = !acts.some((a) => !a.info && !a.travel);
     // pierre de foyer sans lieu dans le guide : celui de l'étape (zone de l'aubergiste)
-    if (tg) for (const a of acts) if (a.text?.startsWith("Lie ta pierre de foyer (") || a.text === "Lie ta pierre de foyer") { const z = placeOf(tg); if (z) a.text = a.text.replace("Lie ta pierre de foyer", `Lie ta pierre de foyer à ${z.zone}`); }
+    if (tg) for (const a of acts) if (a.text?.startsWith("Lier la pierre de foyer (") || a.text === "Lier la pierre de foyer") { const z = placeOf(tg); if (z) a.text = a.text.replace("Lier la pierre de foyer", `Lier la pierre de foyer à ${z.zone}`); }
     // sans point sur la carte (pierre de foyer, mort volontaire, vol…) : faite quand tu as bougé loin de là où elle t'a été montrée
     if (!tg && pos) {
       const w = posWorld(pos), at = C.s.visited.get(key2 + "@");
@@ -1144,11 +1144,11 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
       : checkable.every((a) => a.done) && nonCheck.every((a) => a.done || (a.travel && hereNow) || (!a.at && left)));
     if (allDone || vendorSkip) {
       const first = acts.find((a) => !a.info && a.text)?.text || null;
-      C.s.lastWhy = { step: i, text: first, why: vendorSkip ? "vendeur inutile : tes sacs ont de la place"
+      C.s.lastWhy = { step: i, text: first, why: vendorSkip ? "vendeur inutile : les sacs ont de la place"
         : moneyDone ? "la somme demandée est atteinte"
-        : pureGoto ? "tu es arrivé"
-        : nonCheck.length && !checkable.length ? "tu es passé sur place puis reparti (le jeu ne peut pas le confirmer)"
-        : nonCheck.length ? "le jeu a confirmé les objectifs, et tu es reparti"
+        : pureGoto ? "arrivé sur place"
+        : nonCheck.length && !checkable.length ? "passage sur place puis départ (le jeu ne peut pas le confirmer)"
+        : nonCheck.length ? "objectifs confirmés par le jeu, puis départ"
         : "le jeu l'a confirmé (journal, sacs, niveau…)" };
       for (const a of raw) if (a.t === "abandon" && a.id) { C.s.wasDone.delete(a.id); C.s.gone.delete(a.id); } // abandonnée, pas rendue
       for (const qid of stepLater) C.s.deferred.add(qid);
@@ -1195,7 +1195,7 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
         const gone = (loc) => !loc || loc.cont !== here.cont || Math.hypot(loc.X - here.X, loc.Y - here.Y) > (C.s.visited.has(bk) || C.s.behind.has(key2) ? 200 : 600);
         if (ahead && pend.every((a) => gone(a.at || tg))) {
           if (trace) trace.left.add(i);
-          for (const a of pend) { const loc = a.at || tg; leftBehind.push({ text: a.text.replace(/^Prends /, ""), where: (() => { try { const m = Number(loc?.uimap ?? loc?.map); return loc ? placeOf({ ...loc, uimap: Number.isInteger(m) && m > 0 ? m : undefined })?.zone : null; } catch { return null; } })() }); }
+          for (const a of pend) { const loc = a.at || tg; leftBehind.push({ text: a.text.replace(/^Prendre /, ""), where: (() => { try { const m = Number(loc?.uimap ?? loc?.map); return loc ? placeOf({ ...loc, uimap: Number.isInteger(m) && m > 0 ? m : undefined })?.zone : null; } catch { return null; } })() }); }
           continue;
         }
       } }
@@ -1227,24 +1227,24 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
     promoted = questFirst(G, C, cur.i, mobs);
   }
   if (groupTrip) {
-    const vendorWho = main.find((a) => a.vendor)?.text.replace(/^Vends tes objets gris à /, "") || "le vendeur";
+    const vendorWho = main.find((a) => a.vendor)?.text.replace(/^Vendre les objets gris à /, "") || "le vendeur";
     cur = { ...cur, tg: feeder.tg, side: cur.side.filter((s) => s !== feeder) };
-    main = [{ text: `Finis « ${groupTrip.name} » : tue encore des ${[...new Set(G.steps[feeder.i].actions.filter((a) => a.t === "mob").map((a) => npcFr(a.name)))].join(", ")}`, progress: groupTrip.progress,
-      why: `Ton butin suffit déjà, mais tu rends « ${groupTrip.name} » juste à côté de ${vendorWho} : un seul aller-retour au lieu de deux.` },
-      { text: `Ensuite : rends la quête et vends ton butin à ${vendorWho}` }];
+    main = [{ text: `Terminer « ${groupTrip.name} » : tuer encore des ${[...new Set(G.steps[feeder.i].actions.filter((a) => a.t === "mob").map((a) => npcFr(a.name)))].join(", ")}`, progress: groupTrip.progress,
+      why: `Butin déjà suffisant, mais « ${groupTrip.name} » se rend juste à côté de ${vendorWho} : un seul aller-retour au lieu de deux.` },
+      { text: `Ensuite : rendre la quête et vendre le butin à ${vendorWho}` }];
   } else if (promoted) {
     const st = G.steps[promoted.k], who = st.actions.find((a) => a.t === "target" && applies(a.cond, C.me))?.name;
     const acts = st.actions.filter((a) => applies(a.cond, C.me)).map((a) => action(a, C, who, G)).filter(Boolean);
     const qn = qInfo(promoted.quest)?.name;
     cur = { i: promoted.k, st, tg: targetOf(st, C), acts, side: [] };
-    main = [...acts.filter((a) => !a.info && !a.done), { text: `Ensuite, tue : ${[...promoted.mobs].map(npcFr).join(", ")}. Ils compteront pour « ${qn} » et leur butin paiera tes sorts.` }];
+    main = [...acts.filter((a) => !a.info && !a.done), { text: `Ensuite, tuer : ${[...promoted.mobs].map(npcFr).join(", ")}. Ils compteront pour « ${qn} » et leur butin paiera les sorts.` }];
     main[0] = { ...main[0], why: `D'abord la quête « ${qn} » : les monstres tués avant de l'avoir ne compteraient pas.` };
   } else if (waiting.length && feeder) {
     const next = main.filter((a) => a.kind !== "money").map((a) => ({ text: `Ensuite : ${a.text[0].toLowerCase()}${a.text.slice(1)}` }));
     const mobs = new Set(G.steps[feeder.i].actions.filter((a) => a.t === "mob").map((a) => a.name));
     const counted = questCounting(G, C, cur.i, mobs);
     cur = { ...cur, tg: feeder.tg, side: cur.side.filter((s) => s !== feeder) };
-    main = [...feeder.acts.filter((a) => a.kind === "mob").map((a) => ({ ...a, text: `${a.text} et ramasse leur butin${counted ? ` (comptent pour « ${counted.name} »)` : ""}`, progress: counted?.progress || null })), ...waiting, ...next];
+    main = [...feeder.acts.filter((a) => a.kind === "mob").map((a) => ({ ...a, text: `${a.text} et ramasser leur butin${counted ? ` (comptent pour « ${counted.name} »)` : ""}`, progress: counted?.progress || null })), ...waiting, ...next];
   }
   // « récupère X » + « achète X à l'HV » : une seule ligne (farmer OU acheter, au choix)
   {
@@ -1252,7 +1252,7 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
     main = main.filter((a) => {
       if (!a.auctionItem || !col.has(a.auctionItem)) return true;
       const c = col.get(a.auctionItem);
-      c.text += ` — ou achète-les à l'HV${a.priceTxt ? ` (${a.priceTxt.replace(/ à l'HV/, "")})` : ""}`;
+      c.text += ` — ou les acheter à l'HV${a.priceTxt ? ` (${a.priceTxt.replace(/ à l'HV/, "")})` : ""}`;
       return false;
     });
   }
@@ -1273,7 +1273,7 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
     if (now2.length) notes.unshift(`Disponible${now2.length > 1 ? "s" : ""} maintenant (laissée${now2.length > 1 ? "s" : ""} plus tôt, faute de niveau ou de quête préalable) : ${now2.slice(0, 3).join(", ")}.`);
   }
   if (notYetQ.size) notes.unshift(`Pas encore disponible${notYetQ.size > 1 ? "s" : ""}, le guide y reviendra : ${[...notYetQ].slice(0, 3).join(", ")}.`);
-  if (leftBehind.length) notes.unshift(`Laissée${leftBehind.length > 1 ? "s" : ""} en route (tu es déjà plus loin) : ${leftBehind.slice(0, 3).map((x) => `${x.text}${x.where ? ` (${x.where})` : ""}`).join(", ")}. Tu pourras ${leftBehind.length > 1 ? "les" : "la"} prendre en repassant par là.`);
+  if (leftBehind.length) notes.unshift(`Laissée${leftBehind.length > 1 ? "s" : ""} en route (étape déjà dépassée) : ${leftBehind.slice(0, 3).map((x) => `${x.text}${x.where ? ` (${x.where})` : ""}`).join(", ")}. À prendre en repassant par là.`);
   // étapes « de passage » juste avant (Polestar) : dites en chemin
   // on remonte au-delà des étapes cachées (pas pour toi) jusqu'à la dernière étape réelle ; au plus 3 indications
   for (let k = cur.i - 1, n = 0, back = 0; k >= 0 && n < 3 && back < 12; k--, back++) {
@@ -1309,9 +1309,9 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
   // dernières étapes cachées faute de quête dans ton journal (pas prise, ou journal pas encore relu)
   const lastDone = Math.max(-1, ...done.filter((d) => d < cur.i)); // seulement depuis la dernière étape validée
   const mq = [...new Set(missingQ.filter(([si]) => si > lastDone).map(([, q]) => q))].slice(-3).map((q) => `« ${qInfo(q)?.name || q} »`);
-  if (mq.length) out.missing = `Passées : ${mq.join(", ")} ${mq.length > 1 ? "ne sont pas" : "n'est pas"} dans ton journal. Si tu l'as prise, fais /reload en jeu ; sinon c'est normal.`;
+  if (mq.length) out.missing = `Passées : ${mq.join(", ")} ${mq.length > 1 ? "ne sont pas" : "n'est pas"} dans le journal de quêtes. Si la quête a été prise : /reload en jeu ; sinon, c'est normal.`;
   // l'étape attend une donnée que le jeu n'a pas encore renvoyée (quête, objet, sort, métier) et le journal date : le dire
-  if (C.age?.journal != null && C.age.journal > 600 && cur.acts.some((a) => a.check && !a.done)) out.stale = `Ton journal et tes sacs datent d'il y a ${Math.round(C.age.journal / 60)} min : si une étape faite ne se valide pas, fais /reload en jeu (ou « Fait »).`;
+  if (C.age?.journal != null && C.age.journal > 600 && cur.acts.some((a) => a.check && !a.done)) out.stale = `Journal et sacs relevés il y a ${Math.round(C.age.journal / 60)} min : si une étape faite ne se valide pas, /reload en jeu (ou « Fait »).`;
   const lp = cur.acts.find((a) => a.loop && !a.done);
   if (lp) { out.loop = lp.loop; if (lp.loopInfo) out.notes.unshift(`Boucle de récolte — ${lp.loopInfo}`); }
   // zones de chasse : pour chaque objectif de quête ouvert (tuer, ou récupérer sur des mobs), les points d'apparition des mobs
@@ -1433,14 +1433,14 @@ function placeOf(tg) {
   try { const z = toZone(tg.cont ?? contOf(tg.uimap), tg.X, tg.Y); return z?.zone ? z : null; } catch { return null; }
 }
 // tournures courtes laissées hors traduction (le moteur dit déjà la même chose) : traduites ici si elles servent de consigne
-const SIMPLE = [[/^(Talk to|Speak (to|with))\s+(an?\s+|the\s+)?/i, "Parle à "], [/^Accept\s+/i, "Prends "], [/^Turn in\s+/i, "Rends "], [/^Fly to\s+/i, "Vole vers "],
-  [/^(Travel|Go|Head|Run) to\s+(the\s+)?/i, "Va à "], [/^Enter\s+(the\s+)?/i, "Entre dans "], [/^(Back|Return) to\s+(the\s+)?/i, "Retourne à "],
+const SIMPLE = [[/^(Talk to|Speak (to|with))\s+(an?\s+|the\s+)?/i, "Parler à "], [/^Accept\s+/i, "Prendre "], [/^Turn in\s+/i, "Rendre "], [/^Fly to\s+/i, "Voler vers "],
+  [/^(Travel|Go|Head|Run) to\s+(the\s+)?/i, "Aller à "], [/^Enter\s+(the\s+)?/i, "Entrer dans "], [/^(Back|Return) to\s+(the\s+)?/i, "Retourner à "],
   [/^Hearth(stone)? to\s+/i, "Pierre de foyer vers "], [/^(Take the )?boat to\s+/i, "Bateau vers "], [/^(Take the )?zeppelin to\s+/i, "Zeppelin vers "], [/^(Take the )?tram to\s+/i, "Tram vers "]];
-const PLACE_VERBS = new Set(["Va à ", "Entre dans ", "Vole vers ", "Retourne à ", "Pierre de foyer vers ", "Bateau vers ", "Zeppelin vers ", "Tram vers "]);
+const PLACE_VERBS = new Set(["Aller à ", "Entrer dans ", "Voler vers ", "Retourner à ", "Pierre de foyer vers ", "Bateau vers ", "Zeppelin vers ", "Tram vers "]);
 function simpleFr(t, G) {
   const tt = tr(t);
   if (tt !== t) return fill(t, G);
-  if (/auctioneer/i.test(t)) return "Parle à un commissaire-priseur (hôtel des ventes)";
+  if (/auctioneer/i.test(t)) return "Parler à un commissaire-priseur (hôtel des ventes)";
   for (const [re, fr] of SIMPLE) if (re.test(t)) {
     let rest = t.replace(re, "").replace(/\s+inside$/i, "");
     const inside = rest.length !== t.replace(re, "").length;
@@ -1460,7 +1460,7 @@ function gotoText(cur, C, G) {
   const n = (cur.st.notes || []).filter((x) => applies(x.cond, C.me) && x.text).map((x) => simpleFr(x.text, G)).find((t) => t && t.length < 90);
   if (n) return n;
   const z = cur.tg && placeOf(cur.tg);
-  return z ? `Va à ${z.zone} ${z.x}, ${z.y}` : "Va au point indiqué sur la carte";
+  return z ? `Aller à ${z.zone} ${z.x}, ${z.y}` : "Aller au point indiqué sur la carte";
 }
 const labelOf = (st, C) => st.label || tag(st, "label", C.me) || null;
 // itinéraire long : gardé quelques secondes par étape et par position (à 200 m près), le calcul parcourt tous les points de vol
@@ -1706,8 +1706,8 @@ async function shopStep({ key, C, G, pos, here, noRoute }) {
   let first = null, fd = Infinity;
   for (const arr of byStop.values()) { const d = here && arr[0].at ? wdist(here, arr[0].at) : 0; if (d < fd || !first) { fd = d; first = arr; } }
   const where = (x) => (x.src === "ah" ? `à l'HV${x.map ? ` (${uimapFr(x.map)})` : ""}` : `chez ${x.npc ? npcById(x.npc) : "le marchand"}${x.map ? ` (${uimapFr(x.map)})` : ""}`);
-  const lines = todo.map((x) => ({ text: `Achète ${x.need - x.have} × ${itemFr(x.item)} ${where(x)}${x.unit ? ` (≈ ${money(Math.round(x.unit * (x.need - x.have)))})` : ""}`, progress: { have: x.have, need: x.need }, quest: null, note: null }));
-  const out = { guideId: G.id, guide: titleOf(G), src: G.src, step: -1, total: G.steps.length, doneCount: 0, lines, also: [], notes: ["D'abord tous les composants jusqu'à ton objectif : ensuite tu n'as plus qu'à crafter."],
+  const lines = todo.map((x) => ({ text: `Acheter ${x.need - x.have} × ${itemFr(x.item)} ${where(x)}${x.unit ? ` (≈ ${money(Math.round(x.unit * (x.need - x.have)))})` : ""}`, progress: { have: x.have, need: x.need }, quest: null, note: null }));
+  const out = { guideId: G.id, guide: titleOf(G), src: G.src, step: -1, total: G.steps.length, doneCount: 0, lines, also: [], notes: ["D'abord tous les composants jusqu'à l'objectif, ensuite les crafts."],
     why: "Tout acheter d'un coup : un seul passage à l'HV et chez le marchand, puis les crafts s'enchaînent sans retour en ville.", shopping: true };
   const tg = first?.[0]?.at;
   if (tg) await attachTarget(out, { ...tg, uimap: first[0].map }, first[0].npc, { key, pos, here, noRoute, label: first[0].src === "ah" ? "Hôtel des ventes" : null });

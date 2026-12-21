@@ -75,7 +75,7 @@ export function route(charKey, from, to) {
   const end = add({ ...to, name: to.name || "Destination", kind: "end" });
   // Points de vol de sa faction (connus d'après l'addon si relevés)
   const known = knownTaxi(d);
-  if (!known) warnings.push("Points de vol connus pas encore relevés (ouvre la carte d'un maître de vol en jeu, sur chaque continent, puis /reload) : l'itinéraire suppose que tu les as tous.");
+  if (!known) warnings.push("Points de vol connus pas encore relevés (ouvrir la carte d'un maître de vol en jeu, sur chaque continent, puis /reload) : l'itinéraire les suppose tous connus.");
   const taxi = new Map();
   for (const t of G.prepare("SELECT * FROM taxi_node WHERE continent_id IN (0, 1) AND (flags & 1024) != 0").all()) {
     if (!(t.flags & (horde ? 2 : 1)) || /^(zz|Quest Path|Chemin de quête|Transport)/i.test(t.name)) continue; // points de vol réels de sa faction
@@ -112,7 +112,7 @@ export function route(charKey, from, to) {
     const a = add({ cont: p.a.cont, wx: p.a.wx, wy: p.a.wy, uimap: p.a.uimap, name: p.npc ? p.npc : `Portail (${endName(p.a)})`, kind: "dock" });
     const b = add({ cont: p.b.cont, wx: p.b.wx, wy: p.b.wy, uimap: p.b.uimap, name: endName(p.b), kind: "dock" });
     edges.push([], []);
-    link(a, b, (p.seconds || 5) + 5, "portail", { line: p.npc ? `Demande à ${p.npc} de te téléporter` : `Portail vers ${endName(p.b)}` });
+    link(a, b, (p.seconds || 5) + 5, "portail", { line: p.npc ? `Téléportation par ${p.npc}` : `Portail vers ${endName(p.b)}` });
   }
   while (edges.length < nodes.length) edges.push([]);
   // pierre de foyer : vers l'auberge du lieu de rappel (recharge d'une heure : on ne sait pas si elle est prête)
@@ -213,15 +213,15 @@ export function route(charKey, from, to) {
   }
   // dernier bout à pied de quelques mètres (arrivée pile au point de vol) : inutile
   while (merged.length > 1 && merged[merged.length - 1].mode === "sol" && merged[merged.length - 1].secs < 12) merged.pop();
-  if (merged.some((l) => l.mode === "foyer")) warnings.push("Pierre de foyer : vérifie qu'elle est rechargée (1 h).");
-  if (merged.some((l) => l.mode === "sol" && l.estimated && l.secs > 600)) warnings.push("Long trajet au sol estimé à vol d'oiseau : vérifie le relief (montagnes, falaises) sur la carte.");
+  if (merged.some((l) => l.mode === "foyer")) warnings.push("Pierre de foyer : vérifier qu'elle est rechargée (1 h).");
+  if (merged.some((l) => l.mode === "sol" && l.estimated && l.secs > 600)) warnings.push("Long trajet au sol estimé à vol d'oiseau : vérifier le relief (montagnes, falaises) sur la carte.");
   const fmtPlace = (n) => { if (n.zone && n.x != null) return `${n.zone} ${n.x}, ${n.y}`; const z = toZone(n.cont, n.wx, n.wy, n.uimap); return z ? `${z.zone} ${z.x}, ${z.y}` : ""; };
   const steps = merged.map((l) => ({
     mode: l.mode, secs: Math.round(l.secs),
     from: { name: l.a.name, cont: l.a.cont, wx: l.a.wx, wy: l.a.wy, place: fmtPlace(l.a) },
     to: { name: l.b.name, cont: l.b.cont, wx: l.b.wx, wy: l.b.wy, place: fmtPlace(l.b) },
     pts: (typeof l.pts === "function" ? l.pts() : l.pts) || null, // tracé par les chemins (blocs du continent), pour la carte
-    text: l.mode === "vol" ? `Prends le vol à ${l.a.name} pour ${l.b.name}${l.via.length ? ` (correspondance${l.via.length > 1 ? "s" : ""} : ${l.via.join(", ")})` : ""}`
+    text: l.mode === "vol" ? `Prendre le vol à ${l.a.name} pour ${l.b.name}${l.via.length ? ` (correspondance${l.via.length > 1 ? "s" : ""} : ${l.via.join(", ")})` : ""}`
       : ["zeppelin", "bateau", "dirigeable", "tram"].includes(l.mode) ? `${l.line} : de ${l.a.name} à ${l.b.name}`
       : l.mode === "portail" ? `${l.line}`
       : l.mode === "foyer" ? `Pierre de foyer vers ${l.b.name}`

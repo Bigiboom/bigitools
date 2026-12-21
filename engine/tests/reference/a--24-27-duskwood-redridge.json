@@ -2,7 +2,7 @@
  {
   "step": 13,
   "lignes": [
-   "Rends « Un parchemin de Collin Mauren » à Collin Mauren"
+   "Rendre « Un parchemin de Collin Mauren » à Collin Mauren"
   ],
   "carte": 1453,
   "en_chemin": [],
@@ -12,29 +12,29 @@
  {
   "step": 21,
   "lignes": [
-   "Apprends Epées à deux mains chez Woo Ping"
+   "Apprendre Epées à deux mains chez Woo Ping"
   ],
   "carte": 1453,
   "en_chemin": [
-   "Prends « Des diables dans la marche de l'Ouest » auprès de Collin Mauren"
+   "Prendre « Des diables dans la marche de l'Ouest » auprès de Collin Mauren"
   ],
   "notes": [],
-  "pourquoi": "Un nouveau sort de ta classe."
+  "pourquoi": "Nouveau sort de classe."
  },
  {
   "step": 23,
   "lignes": [
-   "Récupère 1 × Tube en bronze 0/1",
-   "Récupère 10 × Steak de loup 0/10",
-   "Récupère 6 × Patte d'araignée fondante 0/6",
-   "Récupère 5 × Flasque d'huile 0/5"
+   "Récupérer 1 × Tube en bronze 0/1",
+   "Récupérer 10 × Steak de loup 0/10",
+   "Récupérer 6 × Patte d'araignée fondante 0/6",
+   "Récupérer 5 × Flasque d'huile 0/5"
   ],
   "carte": 1453,
   "en_chemin": [],
   "notes": [
-   "Achète les objets suivants pour pouvoir rendre les quêtes plus vite à Bois de la Pénombre peu après",
-   "Ça te fera gagner du temps, tu n'auras pas besoin de courir partout pour chercher des monstres à tuer. Saute cette étape si tu ne veux rien acheter",
-   "Remarque : tu devrais aussi monter ta [Cuisine] à 50 pour une quête facile de 2 000 XP à Bois de la Pénombre. Achète autant de Morceau de viande de sanglier ou ",
+   "Acheter les objets suivants pour pouvoir rendre les quêtes plus vite à Bois de la Pénombre peu après",
+   "Gain de temps : pas besoin de parcourir la zone pour chercher des monstres à tuer. Sauter cette étape si aucun achat n'est souhaité",
+   "Remarque : [Cuisine] doit aussi être monté à 50 pour une quête facile de 2 000 XP à Bois de la Pénombre. Acheter autant de Morceau de viande de sanglier ou Vian",
    "Tube en bronze"
   ],
   "pourquoi": ""
@@ -42,31 +42,31 @@
  {
   "step": 32,
   "lignes": [
-   "Prends « Des loups aux trousses » auprès de Lars"
+   "Prendre « Des loups aux trousses » auprès de Lars"
   ],
   "carte": 1431,
   "en_chemin": [
-   "Prends le vol pour Westfall auprès de Dungar Longdrink"
+   "Prendre le vol pour Westfall auprès de Dungar Longdrink"
   ],
   "notes": [
-   "NE accepte PAS la quête Sven's Revenge de Sven Yorgen"
+   "Ne pas accepter la quête Sven's Revenge de Sven Yorgen"
   ],
   "pourquoi": "Quête de niveau 21."
  },
  {
   "step": 39,
   "lignes": [
-   "Prends « La légende de Stalvan » (1re partie) auprès de Madame Eva",
-   "Prends « Le Totem d'affliction » auprès de Madame Eva"
+   "Prendre « La légende de Stalvan » (1re partie) auprès de Madame Eva",
+   "Prendre « Le Totem d'affliction » auprès de Madame Eva"
   ],
   "carte": 1431,
   "en_chemin": [
-   "Utilise Dague d’Ira",
-   "Prends « Dague d’Ira » : clic droit sur « Dague d’Ira » dans ton sac",
-   "Tue : Loup redoutable affamé (« Des loups aux trousses »)",
-   "Tue : Loup redoutable affamé",
-   "Tue : Loup redoutable enragé (« Des loups aux trousses »)",
-   "Tue : Loup redoutable enragé"
+   "Utiliser Dague d’Ira",
+   "Prendre « Dague d’Ira » : clic droit sur « Dague d’Ira » dans le sac",
+   "Tuer : Loup redoutable affamé (« Des loups aux trousses »)",
+   "Tuer : Loup redoutable affamé",
+   "Tuer : Loup redoutable enragé (« Des loups aux trousses »)",
+   "Tuer : Loup redoutable enragé"
   ],
   "notes": [],
   "pourquoi": "Quête de niveau 28, qui ouvre « La légende de Stalvan ». Quête de niveau 25."
@@ -74,40 +74,40 @@
  {
   "step": 40,
   "lignes": [
-   "Lie ta pierre de foyer à Bois de la Pénombre (Trelayne l'aubergiste)"
+   "Lier la pierre de foyer à Bois de la Pénombre (Trelayne l'aubergiste)"
   ],
   "carte": 1431,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Ton retour rapide pour la suite."
+  "pourquoi": "Retour rapide pour la suite."
  },
  {
   "step": 42,
   "lignes": [
-   "Prends « Les Veilleurs » (1re partie) auprès de Commandant Althea Ebonlocke"
+   "Prendre « Les Veilleurs » (1re partie) auprès de Commandant Althea Ebonlocke"
   ],
   "carte": 1431,
   "en_chemin": [],
   "notes": [
-   "Elle est peut-être morte ou occupée à combattre Balafré s'il attaque Sombre-Comté. Si ça arrive, pense à tuer des monstres près de la ville jusqu'à ce qu'elle r"
+   "Elle est peut-être morte ou occupée à combattre Balafré si celui-ci attaque Sombre-Comté. Si cela arrive, penser à tuer des monstres près de la ville jusqu'à sa"
   ],
   "pourquoi": "Quête de niveau 24, qui ouvre « Les Veilleurs »."
  },
  {
   "step": 43,
   "lignes": [
-   "Finis d'abord : Aller voir le Greffier Daltry à la mairie de Darkshire. (« La légende de Stalvan » (1re partie)) 0/1",
-   "Prends « La légende de Stalvan » (2e partie) auprès de Greffier Daltry"
+   "Terminer d'abord : Aller voir le Greffier Daltry à la mairie de Darkshire. (« La légende de Stalvan » (1re partie)) 0/1",
+   "Prendre « La légende de Stalvan » (2e partie) auprès de Greffier Daltry"
   ],
   "carte": 1431,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « La légende de Stalvan » (1re partie) tant qu'elle n'est pas terminée. Quête de niveau 28, qui ouvre « La légende de Stalvan »."
+  "pourquoi": "Rendu impossible tant que « La légende de Stalvan » (1re partie) n'est pas terminée. Quête de niveau 28, qui ouvre « La légende de Stalvan »."
  },
  {
   "step": 44,
   "lignes": [
-   "Prends « La famille Valor » auprès de Sirra Von'Indi"
+   "Prendre « La famille Valor » auprès de Sirra Von'Indi"
   ],
   "carte": 1431,
   "en_chemin": [],
@@ -117,7 +117,7 @@
  {
   "step": 45,
   "lignes": [
-   "Rends « N’oublie pas que je t’aime » (2e partie) à Avette Fellwood"
+   "Rendre « N’oublie pas que je t’aime » (2e partie) à Avette Fellwood"
   ],
   "carte": 1431,
   "en_chemin": [],
@@ -127,8 +127,8 @@
  {
   "step": 46,
   "lignes": [
-   "Prends « Colline-aux-Corbeaux » auprès de Elaine Carevin",
-   "Prends « L'ermite » auprès de Elaine Carevin"
+   "Prendre « Colline-aux-Corbeaux » auprès de Elaine Carevin",
+   "Prendre « L'ermite » auprès de Elaine Carevin"
   ],
   "carte": 1431,
   "en_chemin": [],
@@ -138,30 +138,30 @@
  {
   "step": 48,
   "lignes": [
-   "Prends « Livraison à Sven » auprès de Elaine Carevin"
+   "Prendre « Livraison à Sven » auprès de Elaine Carevin"
   ],
   "carte": 1431,
   "en_chemin": [],
   "notes": [
-   "Si tu ne peux pas prendre cette quête, tu dois abandonner Sven's Revenge depuis ton journal de quêtes"
+   "Si la quête ne peut pas être prise, abandonner Sven's Revenge depuis le journal de quêtes"
   ],
   "pourquoi": "Quête de niveau 23, qui ouvre « La vengeance de Sven »."
  },
  {
   "step": 49,
   "lignes": [
-   "Découvre le point de vol (Felicia Maline)"
+   "Découvrir le point de vol (Felicia Maline)"
   ],
   "carte": 1431,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu pourras revenir ici en vol."
+  "pourquoi": "Retour possible ici en vol."
  },
  {
   "step": 52,
   "lignes": [
-   "Prends « Les yeux dans les étoiles » (1re partie) auprès de Viktori Prism'Antras",
-   "Rends « Les yeux dans les étoiles » (1re partie) à Viktori Prism'Antras"
+   "Prendre « Les yeux dans les étoiles » (1re partie) auprès de Viktori Prism'Antras",
+   "Rendre « Les yeux dans les étoiles » (1re partie) à Viktori Prism'Antras"
   ],
   "carte": 1431,
   "en_chemin": [],
@@ -171,7 +171,7 @@
  {
   "step": 53,
   "lignes": [
-   "Prends « Les yeux dans les étoiles » (2e partie) auprès de Viktori Prism'Antras"
+   "Prendre « Les yeux dans les étoiles » (2e partie) auprès de Viktori Prism'Antras"
   ],
   "carte": 1431,
   "en_chemin": [],
@@ -181,29 +181,29 @@
  {
   "step": 54,
   "lignes": [
-   "Finis d'abord : Trouver Marie et la persuader de prêter une surface réfléchissante pour le projet de Viktori. (« Les yeux dans les étoiles » (2e partie)) 0/1",
-   "Prends « Les yeux dans les étoiles » (3e partie) auprès de Marie l'aveugle"
+   "Terminer d'abord : Trouver Marie et la persuader de prêter une surface réfléchissante pour le projet de Viktori. (« Les yeux dans les étoiles » (2e partie)) 0/1",
+   "Prendre « Les yeux dans les étoiles » (3e partie) auprès de Marie l'aveugle"
   ],
   "carte": 1431,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Les yeux dans les étoiles » (2e partie) tant qu'elle n'est pas terminée. Quête de niveau 25, qui ouvre « Les yeux dans les étoiles »."
+  "pourquoi": "Rendu impossible tant que « Les yeux dans les étoiles » (2e partie) n'est pas terminée. Quête de niveau 25, qui ouvre « Les yeux dans les étoiles »."
  },
  {
   "step": 57,
   "lignes": [
-   "Récupère : Miroir de Marie (« Les yeux dans les étoiles » (3e partie)) 0/1"
+   "Récupérer : Miroir de Marie (« Les yeux dans les étoiles » (3e partie)) 0/1"
   ],
   "carte": 1431,
   "en_chemin": [
-   "Récupère 1 × Un vieux livre d'histoire",
-   "Tue : Guerrier squelette (« Les Veilleurs » (1re partie))",
-   "Tue : Guerrier squelette",
-   "Tue : Mage squelette (« Les Veilleurs » (1re partie))",
-   "Tue : Mage squelette"
+   "Récupérer 1 × Un vieux livre d'histoire",
+   "Tuer : Guerrier squelette (« Les Veilleurs » (1re partie))",
+   "Tuer : Guerrier squelette",
+   "Tuer : Mage squelette (« Les Veilleurs » (1re partie))",
+   "Tuer : Mage squelette"
   ],
   "notes": [
-   "Tue le Goule folle. Prends son butin pour Miroir de Marie",
+   "Tuer le Goule folle. Ramasser son butin pour Miroir de Marie",
    "Le Goule folle peut être à l'intérieur de la chapelle ou se promener dehors"
   ],
   "pourquoi": "Objectif de « Les yeux dans les étoiles » (3e partie)."
@@ -211,59 +211,59 @@
  {
   "step": 67,
   "lignes": [
-   "Récupère : Tome de Colline-aux-Corbeaux (« La famille Valor ») 0/1"
+   "Récupérer : Tome de Colline-aux-Corbeaux (« La famille Valor ») 0/1"
   ],
   "carte": 1431,
   "en_chemin": [
-   "Tue : Jeune Ravageur noir (« Dague d’Ira »)",
-   "Tue : Jeune Ravageur noir",
-   "Tue : Ravageur noir (« Dague d’Ira »)",
-   "Tue : Ravageur noir",
-   "Utilise Arc de Merrick",
-   "Prends « Arc de Merrick » : clic droit sur « Arc de Merrick » dans ton sac"
+   "Tuer : Jeune Ravageur noir (« Dague d’Ira »)",
+   "Tuer : Jeune Ravageur noir",
+   "Tuer : Ravageur noir (« Dague d’Ira »)",
+   "Tuer : Ravageur noir",
+   "Utiliser Arc de Merrick",
+   "Prendre « Arc de Merrick » : clic droit sur « Arc de Merrick » dans le sac"
   ],
   "notes": [
-   "Ouvre le Souvenir des Valor. Prends son butin pour le Tome de Colline-aux-Corbeaux"
+   "Ouvrir le Souvenir des Valor. Ramasser son butin pour le Tome de Colline-aux-Corbeaux"
   ],
   "pourquoi": "Objectif de « La famille Valor »."
  },
  {
   "step": 68,
   "lignes": [
-   "Finis d'abord : Découvrir ce qui hante Colline-aux-Corbeaux. 0/1",
-   "Prends « L'estomac qui gargouille » auprès de La Tremblotte"
+   "Terminer d'abord : Découvrir ce qui hante Colline-aux-Corbeaux. 0/1",
+   "Prendre « L'estomac qui gargouille » auprès de La Tremblotte"
   ],
   "carte": 1431,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Colline-aux-Corbeaux » tant qu'elle n'est pas terminée. Quête de niveau 20, qui ouvre « Gâteaux au crabe brun »."
+  "pourquoi": "Rendu impossible tant que « Colline-aux-Corbeaux » n'est pas terminée. Quête de niveau 20, qui ouvre « Gâteaux au crabe brun »."
  },
  {
   "step": 71,
   "lignes": [
-   "Finis d'abord : Aller voir le vieil homme dans sa cabane près du cimetière de Colline-aux-Corbeaux. (« L'ermite ») 0/1",
-   "Prends « Fournitures en provenance de Darkshire » auprès de Abercrombie"
+   "Terminer d'abord : Aller voir le vieil homme dans sa cabane près du cimetière de Colline-aux-Corbeaux. (« L'ermite ») 0/1",
+   "Prendre « Fournitures en provenance de Darkshire » auprès de Abercrombie"
   ],
   "carte": 1431,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « L'ermite » tant qu'elle n'est pas terminée. Quête de niveau 24, qui ouvre « Mèche de cheveux fantômes »."
+  "pourquoi": "Rendu impossible tant que « L'ermite » n'est pas terminée. Quête de niveau 24, qui ouvre « Mèche de cheveux fantômes »."
  },
  {
   "step": 76,
   "lignes": [
-   "Finis d'abord : Ravitailler Sven. (« Livraison à Sven ») 0/1",
-   "Prends « La vengeance de Sven » auprès de Sven Yorgen"
+   "Terminer d'abord : Ravitailler Sven. (« Livraison à Sven ») 0/1",
+   "Prendre « La vengeance de Sven » auprès de Sven Yorgen"
   ],
   "carte": 1431,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Livraison à Sven » tant qu'elle n'est pas terminée. Quête de niveau 25, qui ouvre « Le camp de Sven »."
+  "pourquoi": "Rendu impossible tant que « Livraison à Sven » n'est pas terminée. Quête de niveau 25, qui ouvre « Le camp de Sven »."
  },
  {
   "step": 77,
   "lignes": [
-   "Rends « Des loups aux trousses » à Lars"
+   "Rendre « Des loups aux trousses » à Lars"
   ],
   "carte": 1431,
   "en_chemin": [],
@@ -273,45 +273,45 @@
  {
   "step": 83,
   "lignes": [
-   "Découvre le point de vol (Thor)"
+   "Découvrir le point de vol (Thor)"
   ],
   "carte": 1436,
   "en_chemin": [
-   "Récupère : Débris de Diable de poussière (« Des diables dans la marche de l'Ouest »)"
+   "Récupérer : Débris de Diable de poussière (« Des diables dans la marche de l'Ouest »)"
   ],
   "notes": [],
-  "pourquoi": "Tu pourras revenir ici en vol."
+  "pourquoi": "Retour possible ici en vol."
  },
  {
   "step": 93,
   "lignes": [
-   "Prends « … et cette note que vous avez trouvée » sur l'objet « Restes brûlés »"
+   "Prendre « … et cette note que vous avez trouvée » sur l'objet « Restes brûlés »"
   ],
   "carte": 1436,
   "en_chemin": [],
   "notes": [
-   "Clique sur les Burned-Out Remains au sol"
+   "Cliquer sur les Burned-Out Remains au sol"
   ],
   "pourquoi": "Quête de niveau 22, qui ouvre « Tort-tue »."
  },
  {
   "step": 95,
   "lignes": [
-   "Finis d'abord : Voyager jusqu'à l'école de Ruisselune et rapporter des informations récentes sur Stalvan au Greffier Daltry. (« La légende de Stalvan » (2e partie)) 0/1",
-   "Prends « La légende de Stalvan » (3e partie) sur l'objet « Vieille Cantine »"
+   "Terminer d'abord : Voyager jusqu'à l'école de Ruisselune et rapporter des informations récentes sur Stalvan au Greffier Daltry. (« La légende de Stalvan » (2e partie)) 0/1",
+   "Prendre « La légende de Stalvan » (3e partie) sur l'objet « Vieille Cantine »"
   ],
   "carte": 1436,
   "en_chemin": [],
   "notes": [
-   "Clique sur le Vieille Cantine au sol"
+   "Cliquer sur le Vieille Cantine au sol"
   ],
-  "pourquoi": "Tu ne peux pas rendre « La légende de Stalvan » (2e partie) tant qu'elle n'est pas terminée. Quête de niveau 28, qui ouvre « La légende de Stalvan »."
+  "pourquoi": "Rendu impossible tant que « La légende de Stalvan » (2e partie) n'est pas terminée. Quête de niveau 28, qui ouvre « La légende de Stalvan »."
  },
  {
   "step": 97,
   "lignes": [
-   "Prends « Menace sur la côte » auprès de Capitaine Grayson",
-   "Prends « Le gardien de la flamme » auprès de Capitaine Grayson"
+   "Prendre « Menace sur la côte » auprès de Capitaine Grayson",
+   "Prendre « Le gardien de la flamme » auprès de Capitaine Grayson"
   ],
   "carte": 1436,
   "en_chemin": [],
@@ -321,80 +321,80 @@
  {
   "step": 98,
   "lignes": [
-   "Récupère : Ecaille du Vieux Troubloeil (« Menace sur la côte ») 0/1"
+   "Récupérer : Ecaille du Vieux Troubloeil (« Menace sur la côte ») 0/1"
   ],
   "carte": 1436,
   "en_chemin": [],
   "notes": [
-   "Tue Vieux Troubloeil. Prends son Scale",
-   "Vieux Troubloeil patrouille de haut en bas le long de Longrivage. Si tu ne le vois pas le long de Longrivage, attends qu'il apparaisse dans le camp murloc le pl"
+   "Tuer Vieux Troubloeil. Ramasser son Scale",
+   "Vieux Troubloeil patrouille de haut en bas le long de Longrivage. Si non visible le long de Longrivage, attendre son apparition dans le camp murloc le plus au s"
   ],
   "pourquoi": "Objectif de « Menace sur la côte »."
  },
  {
   "step": 99,
   "lignes": [
-   "Rends « Menace sur la côte » à Capitaine Grayson",
-   "Finis d'abord : Récupère : Flasque d'huile (« Le gardien de la flamme ») 0/1"
+   "Rendre « Menace sur la côte » à Capitaine Grayson",
+   "Terminer d'abord : Récupérer : Flasque d'huile (« Le gardien de la flamme ») 0/1"
   ],
   "carte": 1436,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "L'XP et la récompense de la quête. Tu ne peux pas rendre « Le gardien de la flamme » tant qu'elle n'est pas terminée."
+  "pourquoi": "L'XP et la récompense de la quête. Rendu impossible tant que « Le gardien de la flamme » n'est pas terminée."
  },
  {
   "step": 132,
   "lignes": [
-   "Utilise ta pierre de foyer"
+   "Utiliser la pierre de foyer"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Achète de la nourriture si besoin."
+   "Acheter de la nourriture si besoin."
   ],
   "pourquoi": ""
  },
  {
   "step": 136,
   "lignes": [
-   "Finis d'abord : Parler au chef Grual. (« L'estomac qui gargouille ») 0/1",
-   "Prends « Gâteaux au crabe brun » auprès de Chef Grual"
+   "Terminer d'abord : Parler au chef Grual. (« L'estomac qui gargouille ») 0/1",
+   "Prendre « Gâteaux au crabe brun » auprès de Chef Grual"
   ],
   "carte": 1431,
   "en_chemin": [
-   "Prends le vol pour Darkshire, bois de la Pénombre auprès de Thor"
+   "Prendre le vol pour Darkshire, bois de la Pénombre auprès de Thor"
   ],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « L'estomac qui gargouille » tant qu'elle n'est pas terminée. Quête de niveau 20, qui ouvre « Retour vers la Tremblotte »."
+  "pourquoi": "Rendu impossible tant que « L'estomac qui gargouille » n'est pas terminée. Quête de niveau 20, qui ouvre « Retour vers la Tremblotte »."
  },
  {
   "step": 139,
   "lignes": [
-   "Rends « Les Veilleurs » (1re partie) à Commandant Althea Ebonlocke",
-   "Prends « Les Veilleurs » (2e partie) auprès de Commandant Althea Ebonlocke"
+   "Rendre « Les Veilleurs » (1re partie) à Commandant Althea Ebonlocke",
+   "Prendre « Les Veilleurs » (2e partie) auprès de Commandant Althea Ebonlocke"
   ],
   "carte": 1431,
   "en_chemin": [],
   "notes": [
-   "Elle est peut-être morte ou occupée à combattre Balafré s'il attaque Sombre-Comté. Si ça arrive, pense à tuer des monstres près de la ville jusqu'à ce qu'elle r"
+   "Elle est peut-être morte ou occupée à combattre Balafré si celui-ci attaque Sombre-Comté. Si cela arrive, penser à tuer des monstres près de la ville jusqu'à sa"
   ],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 26, qui ouvre « Les Veilleurs »."
  },
  {
   "step": 140,
   "lignes": [
-   "Finis d'abord : Rapporter la lettre poussiéreuse au greffier Daltry. (« La légende de Stalvan » (3e partie)) 0/1",
-   "Prends « La légende de Stalvan » (4e partie) auprès de Greffier Daltry"
+   "Terminer d'abord : Rapporter la lettre poussiéreuse au greffier Daltry. (« La légende de Stalvan » (3e partie)) 0/1",
+   "Prendre « La légende de Stalvan » (4e partie) auprès de Greffier Daltry"
   ],
   "carte": 1431,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « La légende de Stalvan » (3e partie) tant qu'elle n'est pas terminée. Quête de niveau 28, qui ouvre « La légende de Stalvan »."
+  "pourquoi": "Rendu impossible tant que « La légende de Stalvan » (3e partie) n'est pas terminée. Quête de niveau 28, qui ouvre « La légende de Stalvan »."
  },
  {
   "step": 141,
   "lignes": [
-   "Rends « La famille Valor » à Sirra Von'Indi"
+   "Rendre « La famille Valor » à Sirra Von'Indi"
   ],
   "carte": 1431,
   "en_chemin": [],
@@ -404,18 +404,18 @@
  {
   "step": 142,
   "lignes": [
-   "Finis d'abord : S’adresser à Madame Eva. (« Fournitures en provenance de Darkshire ») 0/1",
-   "Prends « Mèche de cheveux fantômes » auprès de Madame Eva"
+   "Terminer d'abord : S’adresser à Madame Eva. (« Fournitures en provenance de Darkshire ») 0/1",
+   "Prendre « Mèche de cheveux fantômes » auprès de Madame Eva"
   ],
   "carte": 1431,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Fournitures en provenance de Darkshire » tant qu'elle n'est pas terminée. Quête de niveau 24, qui ouvre « Rendre le peigne »."
+  "pourquoi": "Rendu impossible tant que « Fournitures en provenance de Darkshire » n'est pas terminée. Quête de niveau 24, qui ouvre « Rendre le peigne »."
  },
  {
   "step": 143,
   "lignes": [
-   "Rends « Les yeux dans les étoiles » (3e partie) à Viktori Prism'Antras"
+   "Rendre « Les yeux dans les étoiles » (3e partie) à Viktori Prism'Antras"
   ],
   "carte": 1431,
   "en_chemin": [],
@@ -425,11 +425,11 @@
  {
   "step": 149,
   "lignes": [
-   "Prends « La menace des Rochenoires » auprès de Maréchal Marris"
+   "Prendre « La menace des Rochenoires » auprès de Maréchal Marris"
   ],
   "carte": 1433,
   "en_chemin": [
-   "Prends le vol pour Redridge auprès de Felicia Maline"
+   "Prendre le vol pour Redridge auprès de Felicia Maline"
   ],
   "notes": [],
   "pourquoi": "Quête de niveau 21."
@@ -437,7 +437,7 @@
  {
   "step": 150,
   "lignes": [
-   "Prends « La scierie d’Alther » auprès de Contremaître Oslow"
+   "Prendre « La scierie d’Alther » auprès de Contremaître Oslow"
   ],
   "carte": 1433,
   "en_chemin": [],
@@ -447,7 +447,7 @@
  {
   "step": 151,
   "lignes": [
-   "Prends « Un indésirable » auprès de Martie Jainrose"
+   "Prendre « Un indésirable » auprès de Martie Jainrose"
   ],
   "carte": 1433,
   "en_chemin": [],
@@ -457,19 +457,19 @@
  {
   "step": 152,
   "lignes": [
-   "Récupère : Défense de Fouailleventre (« Un indésirable ») 0/1"
+   "Récupérer : Défense de Fouailleventre (« Un indésirable ») 0/1"
   ],
   "carte": 1433,
   "en_chemin": [],
   "notes": [
-   "Tue Fouailleventre. Ramasse-le pour récupérer son Tusk dans le butin"
+   "Tuer Fouailleventre. Le ramasser pour récupérer son Tusk dans le butin"
   ],
   "pourquoi": "Objectif de « Un indésirable »."
  },
  {
   "step": 153,
   "lignes": [
-   "Rends « Un indésirable » à Martie Jainrose"
+   "Rendre « Un indésirable » à Martie Jainrose"
   ],
   "carte": 1433,
   "en_chemin": [],
@@ -479,8 +479,8 @@
  {
   "step": 159,
   "lignes": [
-   "Prends « Criée aux poissons » auprès de Chef des docks Baren",
-   "Prends « Les braconniers murlocs » auprès de Chef des docks Baren"
+   "Prendre « Criée aux poissons » auprès de Chef des docks Baren",
+   "Prendre « Les braconniers murlocs » auprès de Chef des docks Baren"
   ],
   "carte": 1433,
   "en_chemin": [],
@@ -490,20 +490,20 @@
  {
   "step": 162,
   "lignes": [
-   "Récupère : Hache détériorée (« La menace des Rochenoires ») 0/1"
+   "Récupérer : Hache détériorée (« La menace des Rochenoires ») 0/1"
   ],
   "carte": 1433,
   "en_chemin": [
    "Éliminez 12 grandes tarentules et détruisez 6 œufs de tarentule à la scierie d’Alther, dans les Carmines, pour aider le contremaître Oslow.",
-   "Tue : Grande tarentule",
-   "Récupère 8 × Aileron de murloc",
-   "Récupère : Poisson-lune (« Criée aux poissons »)",
-   "Tue : Eclaireur murloc",
-   "Tue : Maître des flots murloc"
+   "Tuer : Grande tarentule",
+   "Récupérer 8 × Aileron de murloc",
+   "Récupérer : Poisson-lune (« Criée aux poissons »)",
+   "Tuer : Eclaireur murloc",
+   "Tuer : Maître des flots murloc"
   ],
   "notes": [
-   "Tue Grunt rochenoire et Estafette rochenoire. Ramasse leur butin pour récupérer leurs Haches",
-   "Attention, Estafette rochenoire va te lancer [Filet]",
+   "Tuer Grunt rochenoire et Estafette rochenoire. Ramasser leur butin pour récupérer leurs Haches",
+   "Attention : Estafette rochenoire va lancer [Filet]",
    "Alterne entre tuer les Orcs et les murlocs marqués sur la carte au sud-ouest"
   ],
   "pourquoi": "Objectif de « La menace des Rochenoires »."
@@ -511,7 +511,7 @@
  {
   "step": 182,
   "lignes": [
-   "Rends « La scierie d’Alther » à Contremaître Oslow"
+   "Rendre « La scierie d’Alther » à Contremaître Oslow"
   ],
   "carte": 1433,
   "en_chemin": [],
@@ -521,11 +521,11 @@
  {
   "step": 184,
   "lignes": [
-   "Rends « Criée aux poissons » à Chef des docks Baren"
+   "Rendre « Criée aux poissons » à Chef des docks Baren"
   ],
   "carte": 1433,
   "en_chemin": [
-   "Prends « À la recherche de Lame-chantante » auprès de Dorin Songblade"
+   "Prendre « À la recherche de Lame-chantante » auprès de Dorin Songblade"
   ],
   "notes": [],
   "pourquoi": "L'XP et la récompense de la quête."
@@ -533,7 +533,7 @@
  {
   "step": 186,
   "lignes": [
-   "Prends « Ce qui se passait ailleurs… » auprès de Garde Berton"
+   "Prendre « Ce qui se passait ailleurs… » auprès de Garde Berton"
   ],
   "carte": 1433,
   "en_chemin": [],
@@ -543,7 +543,7 @@
  {
   "step": 191,
   "lignes": [
-   "Prends « La loi de Solomon » auprès de Bailli Conacher"
+   "Prendre « La loi de Solomon » auprès de Bailli Conacher"
   ],
   "carte": 1433,
   "en_chemin": [],
@@ -553,7 +553,7 @@
  {
   "step": 193,
   "lignes": [
-   "Prends le vol pour Duskwood auprès de Ariena Stormfeather"
+   "Prendre le vol pour Duskwood auprès de Ariena Stormfeather"
   ],
   "carte": 1433,
   "en_chemin": [],
@@ -563,105 +563,105 @@
  {
   "step": 195,
   "lignes": [
-   "Finis d'abord : Apporter le Peigne spectral à Marie l'Aveugle. (« Mèche de cheveux fantômes ») 0/1",
-   "Prends « Rendre le peigne » auprès de Marie l'aveugle"
+   "Terminer d'abord : Apporter le Peigne spectral à Marie l'Aveugle. (« Mèche de cheveux fantômes ») 0/1",
+   "Prendre « Rendre le peigne » auprès de Marie l'aveugle"
   ],
   "carte": 1431,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Mèche de cheveux fantômes » tant qu'elle n'est pas terminée. Quête de niveau 24, qui ouvre « Apporter la mèche »."
+  "pourquoi": "Rendu impossible tant que « Mèche de cheveux fantômes » n'est pas terminée. Quête de niveau 24, qui ouvre « Apporter la mèche »."
  },
  {
   "step": 196,
   "lignes": [
-   "Finis d'abord : Rapporter le Peigne spectral à Madame Eva à Darkshire. (« Rendre le peigne ») 0/1",
-   "Prends « Apporter la mèche » auprès de Madame Eva"
+   "Terminer d'abord : Rapporter le Peigne spectral à Madame Eva à Darkshire. (« Rendre le peigne ») 0/1",
+   "Prendre « Apporter la mèche » auprès de Madame Eva"
   ],
   "carte": 1431,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Rendre le peigne » tant qu'elle n'est pas terminée. Quête de niveau 24, qui ouvre « Suc de zombie »."
+  "pourquoi": "Rendu impossible tant que « Rendre le peigne » n'est pas terminée. Quête de niveau 24, qui ouvre « Suc de zombie »."
  },
  {
   "step": 202,
   "lignes": [
-   "Finis d'abord : Aller à la ferme de Sven et trouver ce qui a été enterré derrière la vieille souche d'arbre. (« La vengeance de Sven ») 0/1",
-   "Prends « Le camp de Sven » sur l'objet « Monticule de poussière »"
+   "Terminer d'abord : Aller à la ferme de Sven et trouver ce qui a été enterré derrière la vieille souche d'arbre. (« La vengeance de Sven ») 0/1",
+   "Prendre « Le camp de Sven » sur l'objet « Monticule de poussière »"
   ],
   "carte": 1431,
   "en_chemin": [
-   "Utilise Épée de Silvia",
-   "Prends « L’épée de Silvia » : clic droit sur « Épée de Silvia » dans ton sac"
+   "Utiliser Épée de Silvia",
+   "Prendre « L’épée de Silvia » : clic droit sur « Épée de Silvia » dans le sac"
   ],
   "notes": [
-   "Clique sur le monticule de terre meuble au sol"
+   "Cliquer sur le monticule de terre meuble au sol"
   ],
-  "pourquoi": "Tu ne peux pas rendre « La vengeance de Sven » tant qu'elle n'est pas terminée. Quête de niveau 25, qui ouvre « L'obscure silhouette »."
+  "pourquoi": "Rendu impossible tant que « La vengeance de Sven » n'est pas terminée. Quête de niveau 25, qui ouvre « L'obscure silhouette »."
  },
  {
   "step": 208,
   "lignes": [
-   "Finis d'abord : Apporter la Mèche de cheveux fantômes à Abercrombie, dans sa cabane, au nord du cimetière de Colline-aux-Corbeaux. 0/1",
-   "Prends « Suc de zombie » auprès de Abercrombie"
+   "Terminer d'abord : Apporter la Mèche de cheveux fantômes à Abercrombie, dans sa cabane, au nord du cimetière de Colline-aux-Corbeaux. 0/1",
+   "Prendre « Suc de zombie » auprès de Abercrombie"
   ],
   "carte": 1431,
   "en_chemin": [
-   "Récupère : Fiole de venin d'araignée (« Le Totem d'affliction »)",
-   "Tue : Jeune veuve noire"
+   "Récupérer : Fiole de venin d'araignée (« Le Totem d'affliction »)",
+   "Tuer : Jeune veuve noire"
   ],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Apporter la mèche » tant qu'elle n'est pas terminée. Quête de niveau 24, qui ouvre « Cueillette de Racines pourries »."
+  "pourquoi": "Rendu impossible tant que « Apporter la mèche » n'est pas terminée. Quête de niveau 24, qui ouvre « Cueillette de Racines pourries »."
  },
  {
   "step": 209,
   "lignes": [
-   "Finis d'abord : Apporter à Sven le Livre de la ferme de Sven. (« Le camp de Sven ») 0/1",
-   "Prends « L'obscure silhouette » auprès de Sven Yorgen"
+   "Terminer d'abord : Apporter à Sven le Livre de la ferme de Sven. (« Le camp de Sven ») 0/1",
+   "Prendre « L'obscure silhouette » auprès de Sven Yorgen"
   ],
   "carte": 1431,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Le camp de Sven » tant qu'elle n'est pas terminée. Quête de niveau 25, qui ouvre « L'obscure recherche se poursuit »."
+  "pourquoi": "Rendu impossible tant que « Le camp de Sven » n'est pas terminée. Quête de niveau 25, qui ouvre « L'obscure recherche se poursuit »."
  },
  {
   "step": 210,
   "lignes": [
-   "Monte à 88 % du niveau 25 30/88"
+   "Monter à 88 % du niveau 25 30/88"
   ],
   "carte": 1431,
   "en_chemin": [],
   "notes": [
-   "Tu peux faire La Prison à la place si tu le souhaites"
+   "La Prison peut être réalisé à la place, si souhaité"
   ],
   "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard."
  },
  {
   "step": 212,
   "lignes": [
-   "Finis d'abord : Aller à l'Auberge de la Fierté du lion pour apprendre si quelqu'un a entendu parler de Stalvan. (« La légende de Stalvan » (4e partie)) 0/1",
-   "Prends « La légende de Stalvan » (5e partie) auprès de Aubergiste Farley"
+   "Terminer d'abord : Aller à l'Auberge de la Fierté du lion pour apprendre si quelqu'un a entendu parler de Stalvan. (« La légende de Stalvan » (4e partie)) 0/1",
+   "Prendre « La légende de Stalvan » (5e partie) auprès de Aubergiste Farley"
   ],
   "carte": 1429,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « La légende de Stalvan » (4e partie) tant qu'elle n'est pas terminée. Quête de niveau 28, qui ouvre « La légende de Stalvan »."
+  "pourquoi": "Rendu impossible tant que « La légende de Stalvan » (4e partie) n'est pas terminée. Quête de niveau 28, qui ouvre « La légende de Stalvan »."
  },
  {
   "step": 214,
   "lignes": [
-   "Récupère : Une vieille lettre (« La légende de Stalvan » (5e partie)) 0/1"
+   "Récupérer : Une vieille lettre (« La légende de Stalvan » (5e partie)) 0/1"
   ],
   "carte": 1429,
   "en_chemin": [],
   "notes": [
-   "Ouvre Coffre de stockage. Ramasse-le pour Une vieille lettre"
+   "Ouvrir Coffre de stockage. Ramasser l'objet pour Une vieille lettre"
   ],
   "pourquoi": "Objectif de « La légende de Stalvan » (5e partie)."
  },
  {
   "step": 218,
   "lignes": [
-   "Prends « Des retrouvailles pour Mauren » auprès de Collin Mauren"
+   "Prendre « Des retrouvailles pour Mauren » auprès de Collin Mauren"
   ],
   "carte": 1453,
   "en_chemin": [],
@@ -671,7 +671,7 @@
  {
   "step": 219,
   "lignes": [
-   "Rends « Des diables dans la marche de l'Ouest » à Collin Mauren"
+   "Rendre « Des diables dans la marche de l'Ouest » à Collin Mauren"
   ],
   "carte": 1453,
   "en_chemin": [],
@@ -681,7 +681,7 @@
  {
   "step": 222,
   "lignes": [
-   "Prends « Un noble brassage » (1re partie) auprès de Zardeth de la Griffe noire"
+   "Prendre « Un noble brassage » (1re partie) auprès de Zardeth de la Griffe noire"
   ],
   "carte": 1453,
   "en_chemin": [],
@@ -691,8 +691,8 @@
  {
   "step": 225,
   "lignes": [
-   "Rends « La légende de Stalvan » (5e partie) à Conservateur Folsom",
-   "Prends « La légende de Stalvan » (6e partie) auprès de Conservateur Folsom"
+   "Rendre « La légende de Stalvan » (5e partie) à Conservateur Folsom",
+   "Prendre « La légende de Stalvan » (6e partie) auprès de Conservateur Folsom"
   ],
   "carte": 1453,
   "en_chemin": [],
@@ -702,34 +702,34 @@
  {
   "step": 226,
   "lignes": [
-   "Finis d'abord : Rechercher un indice dans le tas d'affaires. (« La légende de Stalvan » (6e partie)) 0/1",
-   "Prends « La légende de Stalvan » (7e partie) sur l'objet « Caisse scellée »"
+   "Terminer d'abord : Rechercher un indice dans le tas d'affaires. (« La légende de Stalvan » (6e partie)) 0/1",
+   "Prendre « La légende de Stalvan » (7e partie) sur l'objet « Caisse scellée »"
   ],
   "carte": 1453,
   "en_chemin": [],
   "notes": [
-   "Clique sur Caisse scellée au sol"
+   "Cliquer sur Caisse scellée au sol"
   ],
-  "pourquoi": "Tu ne peux pas rendre « La légende de Stalvan » (6e partie) tant qu'elle n'est pas terminée. Quête de niveau 28, qui ouvre « La légende de Stalvan »."
+  "pourquoi": "Rendu impossible tant que « La légende de Stalvan » (6e partie) n'est pas terminée. Quête de niveau 28, qui ouvre « La légende de Stalvan »."
  },
  {
   "step": 233,
   "lignes": [
-   "Va voir ton maître de classe (Wu Shen) et apprends tes nouveaux sorts"
+   "Aller voir le maître de classe (Wu Shen) et apprendre les nouveaux sorts"
   ],
   "carte": 1453,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tes sorts du niveau."
+  "pourquoi": "Sorts du niveau."
  },
  {
   "step": 244,
   "lignes": [
-   "Prends « Worgens dans les bois » (1re partie) auprès de Calor"
+   "Prendre « Worgens dans les bois » (1re partie) auprès de Calor"
   ],
   "carte": 1431,
   "en_chemin": [
-   "Prends le vol pour Darkshire, bois de la Pénombre auprès de Dungar Longdrink"
+   "Prendre le vol pour Darkshire, bois de la Pénombre auprès de Dungar Longdrink"
   ],
   "notes": [],
   "pourquoi": "Quête de niveau 28, qui ouvre « Worgens dans les bois »."
@@ -737,115 +737,115 @@
  {
   "step": 245,
   "lignes": [
-   "Finis d'abord : Montrer le livre que vous avez trouvé à la ferme de Sven aux habitants de Darkshire. (« L'obscure silhouette ») 0/1",
-   "Prends « L'obscure recherche se poursuit » auprès de Madame Eva"
+   "Terminer d'abord : Montrer le livre que vous avez trouvé à la ferme de Sven aux habitants de Darkshire. (« L'obscure silhouette ») 0/1",
+   "Prendre « L'obscure recherche se poursuit » auprès de Madame Eva"
   ],
   "carte": 1431,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « L'obscure silhouette » tant qu'elle n'est pas terminée. Quête de niveau 25, qui ouvre « Une enquête à l'auberge »."
+  "pourquoi": "Rendu impossible tant que « L'obscure silhouette » n'est pas terminée. Quête de niveau 25, qui ouvre « Une enquête à l'auberge »."
  },
  {
   "step": 246,
   "lignes": [
-   "Finis d'abord : Voir si d'autres habitants ont des indices concernant l'obscure silhouette. (« L'obscure recherche se poursuit ») 0/1",
-   "Prends « Une enquête à l'auberge » auprès de Greffier Daltry"
+   "Terminer d'abord : Voir si d'autres habitants ont des indices concernant l'obscure silhouette. (« L'obscure recherche se poursuit ») 0/1",
+   "Prendre « Une enquête à l'auberge » auprès de Greffier Daltry"
   ],
   "carte": 1431,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « L'obscure recherche se poursuit » tant qu'elle n'est pas terminée. Quête de niveau 25, qui ouvre « À la recherche de l'Obscure Silhouette »."
+  "pourquoi": "Rendu impossible tant que « L'obscure recherche se poursuit » n'est pas terminée. Quête de niveau 25, qui ouvre « À la recherche de l'Obscure Silhouette »."
  },
  {
   "step": 249,
   "lignes": [
-   "Finis d'abord : S’adresser à Smitts l'aubergiste. (« Suc de zombie ») 0/1",
-   "Prends « Cueillette de Racines pourries » auprès de Smitts l'aubergiste",
-   "Finis d'abord : Chercher à l'auberge des indices concernant l'obscure silhouette. (« Une enquête à l'auberge ») 0/1",
-   "Prends « À la recherche de l'Obscure Silhouette » auprès de Smitts l'aubergiste"
+   "Terminer d'abord : S’adresser à Smitts l'aubergiste. (« Suc de zombie ») 0/1",
+   "Prendre « Cueillette de Racines pourries » auprès de Smitts l'aubergiste",
+   "Terminer d'abord : Chercher à l'auberge des indices concernant l'obscure silhouette. (« Une enquête à l'auberge ») 0/1",
+   "Prendre « À la recherche de l'Obscure Silhouette » auprès de Smitts l'aubergiste"
   ],
   "carte": 1431,
   "en_chemin": [
-   "Rends « Crime et Châtiments » à Conseiller Millstipe"
+   "Rendre « Crime et Châtiments » à Conseiller Millstipe"
   ],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Suc de zombie » tant qu'elle n'est pas terminée. Quête de niveau 24, qui ouvre « Livrer le Suc ». Tu ne peux pas rendre « Une enquête à l'auberge » tant qu'elle n'est pas terminée. Quête de niveau 25, qui ouvre « Retourner voir Sven »."
+  "pourquoi": "Rendu impossible tant que « Suc de zombie » n'est pas terminée. Quête de niveau 24, qui ouvre « Livrer le Suc ». Rendu impossible tant que « Une enquête à l'auberge » n'est pas terminée. Quête de niveau 25, qui ouvre « Retourner voir Sven »."
  },
  {
   "step": 251,
   "lignes": [
-   "Finis d'abord : Récupère : Patte d'araignée fondante (« Gâteaux au crabe brun ») 0/1",
-   "Prends « Retour vers la Tremblotte » auprès de Chef Grual"
+   "Terminer d'abord : Récupérer : Patte d'araignée fondante (« Gâteaux au crabe brun ») 0/1",
+   "Prendre « Retour vers la Tremblotte » auprès de Chef Grual"
   ],
   "carte": 1431,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Gâteaux au crabe brun » tant qu'elle n'est pas terminée. Quête de niveau 20."
+  "pourquoi": "Rendu impossible tant que « Gâteaux au crabe brun » n'est pas terminée. Quête de niveau 20."
  },
  {
   "step": 258,
   "lignes": [
-   "Finis d'abord : Retrouver l'Obscure Silhouette. Indices : (« À la recherche de l'Obscure Silhouette ») 0/1",
-   "Prends « Retourner voir Sven » auprès de La Tremblotte",
-   "Finis d'abord : Retourner voir la Tremblotte avec des Gâteaux au crabe brun. (« Retour vers la Tremblotte ») 0/1"
+   "Terminer d'abord : Retrouver l'Obscure Silhouette. Indices : (« À la recherche de l'Obscure Silhouette ») 0/1",
+   "Prendre « Retourner voir Sven » auprès de La Tremblotte",
+   "Terminer d'abord : Retourner voir la Tremblotte avec des Gâteaux au crabe brun. (« Retour vers la Tremblotte ») 0/1"
   ],
   "carte": 1431,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « À la recherche de l'Obscure Silhouette » tant qu'elle n'est pas terminée. Quête de niveau 25, qui ouvre « Prouver votre valeur ». Tu ne peux pas rendre « Retour vers la Tremblotte » tant qu'elle n'est pas terminée."
+  "pourquoi": "Rendu impossible tant que « À la recherche de l'Obscure Silhouette » n'est pas terminée. Quête de niveau 25, qui ouvre « Prouver votre valeur ». Rendu impossible tant que « Retour vers la Tremblotte » n'est pas terminée."
  },
  {
   "step": 262,
   "lignes": [
-   "Tue : Démon squelette (« Les Veilleurs » (2e partie)) 0/1",
-   "Tue : Squelette infernal (« Les Veilleurs » (2e partie))",
-   "Récupère : Racine pourrie (« Cueillette de Racines pourries ») 0/1"
+   "Tuer : Démon squelette (« Les Veilleurs » (2e partie)) 0/1",
+   "Tuer : Squelette infernal (« Les Veilleurs » (2e partie))",
+   "Récupérer : Racine pourrie (« Cueillette de Racines pourries ») 0/1"
   ],
   "carte": 1431,
   "en_chemin": [
-   "Utilise Bouclier de Grant",
-   "Prends « Bouclier de Grant » : clic droit sur « Bouclier de Grant » dans ton sac"
+   "Utiliser Bouclier de Grant",
+   "Prendre « Bouclier de Grant » : clic droit sur « Bouclier de Grant » dans le sac"
   ],
   "notes": [
-   "Tue Démon squelette et Squelette infernal. Ramasse leur Racine pourrie"
+   "Tuer Démon squelette et Squelette infernal. Ramasser leur Racine pourrie"
   ],
   "pourquoi": "Objectif de « Les Veilleurs » (2e partie). Objectif de « Cueillette de Racines pourries »."
  },
  {
   "step": 264,
   "lignes": [
-   "Finis d'abord : Retourner voir Sven avec le journal complété de la Tremblotte. 0/1",
-   "Prends « Prouver votre valeur » auprès de Sven Yorgen"
+   "Terminer d'abord : Retourner voir Sven avec le journal complété de la Tremblotte. 0/1",
+   "Prendre « Prouver votre valeur » auprès de Sven Yorgen"
   ],
   "carte": 1431,
   "en_chemin": [
-   "Récupère : Masse de Grant (« Bouclier de Grant »)",
-   "Tue : Démon squelette",
-   "Tue : Squelette infernal"
+   "Récupérer : Masse de Grant (« Bouclier de Grant »)",
+   "Tuer : Démon squelette",
+   "Tuer : Squelette infernal"
   ],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Retourner voir Sven » tant qu'elle n'est pas terminée. Quête de niveau 28, qui ouvre « À la recherche de la sagesse »."
+  "pourquoi": "Rendu impossible tant que « Retourner voir Sven » n'est pas terminée. Quête de niveau 28, qui ouvre « À la recherche de la sagesse »."
  },
  {
   "step": 265,
   "lignes": [
-   "Tue : Ecumeur squelette (« Prouver votre valeur ») 0/1",
-   "Tue : Soigneur squelette (« Prouver votre valeur »)",
-   "Tue : Gardien squelette (« Prouver votre valeur »)"
+   "Tuer : Ecumeur squelette (« Prouver votre valeur ») 0/1",
+   "Tuer : Soigneur squelette (« Prouver votre valeur »)",
+   "Tuer : Gardien squelette (« Prouver votre valeur »)"
   ],
   "carte": 1431,
   "en_chemin": [],
   "notes": [
-   "Tue Ecumeur squelette, Soigneur squelette et Gardien squelette",
-   "Mor'Ladim, un élite de niveau 35, patrouille autour du cimetière. Sois prudent avec lui"
+   "Tuer Ecumeur squelette, Soigneur squelette et Gardien squelette",
+   "Mor'Ladim, un élite de niveau 35, patrouille autour du cimetière. Prudence recommandée"
   ],
   "pourquoi": "Objectif de « Prouver votre valeur »."
  },
  {
   "step": 267,
   "lignes": [
-   "Rends « Prouver votre valeur » à Sven Yorgen",
-   "Prends « À la recherche de la sagesse » auprès de Sven Yorgen"
+   "Rendre « Prouver votre valeur » à Sven Yorgen",
+   "Prendre « À la recherche de la sagesse » auprès de Sven Yorgen"
   ],
   "carte": 1431,
   "en_chemin": [],
@@ -855,13 +855,13 @@
  {
   "step": 271,
   "lignes": [
-   "Rends « Cueillette de Racines pourries » à Smitts l'aubergiste",
-   "Prends « Livrer le Suc » auprès de Smitts l'aubergiste"
+   "Rendre « Cueillette de Racines pourries » à Smitts l'aubergiste",
+   "Prendre « Livrer le Suc » auprès de Smitts l'aubergiste"
   ],
   "carte": 1431,
   "en_chemin": [
-   "Utilise ta pierre de foyer",
-   "Prends le vol pour Duskwood"
+   "Utiliser la pierre de foyer",
+   "Prendre le vol pour Duskwood"
   ],
   "notes": [],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 24, qui ouvre « L'épouvantail à goules »."
@@ -869,36 +869,36 @@
  {
   "step": 273,
   "lignes": [
-   "Rends « Les Veilleurs » (2e partie) à Commandant Althea Ebonlocke",
-   "Prends « Les Veilleurs » (3e partie) auprès de Commandant Althea Ebonlocke"
+   "Rendre « Les Veilleurs » (2e partie) à Commandant Althea Ebonlocke",
+   "Prendre « Les Veilleurs » (3e partie) auprès de Commandant Althea Ebonlocke"
   ],
   "carte": 1431,
   "en_chemin": [],
   "notes": [
-   "Elle est peut-être morte ou occupée à combattre Balafré s'il attaque Sombre-Comté. Si ça arrive, pense à tuer des monstres près de la ville jusqu'à ce qu'elle r"
+   "Elle est peut-être morte ou occupée à combattre Balafré si celui-ci attaque Sombre-Comté. Si cela arrive, penser à tuer des monstres près de la ville jusqu'à sa"
   ],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 30."
  },
  {
   "step": 277,
   "lignes": [
-   "Lie ta pierre de foyer"
+   "Lier la pierre de foyer"
   ],
   "carte": null,
   "en_chemin": [
-   "Rends « Dague d’Ira » à Sirra Von'Indi",
-   "Rends « Bouclier de Grant » à Sirra Von'Indi",
-   "Prends le vol pour Redridge auprès de Felicia Maline"
+   "Rendre « Dague d’Ira » à Sirra Von'Indi",
+   "Rendre « Bouclier de Grant » à Sirra Von'Indi",
+   "Prendre le vol pour Redridge auprès de Felicia Maline"
   ],
   "notes": [
-   "Passe cette étape si tu l'as déjà achetée"
+   "Passer cette étape si déjà achetée"
   ],
-  "pourquoi": "Ton retour rapide pour la suite."
+  "pourquoi": "Retour rapide pour la suite."
  },
  {
   "step": 278,
   "lignes": [
-   "Prends « La prime rochenoire » auprès de Garde Howe"
+   "Prendre « La prime rochenoire » auprès de Garde Howe"
   ],
   "carte": 1433,
   "en_chemin": [],
@@ -908,7 +908,7 @@
  {
   "step": 281,
   "lignes": [
-   "Prends « Les collines aux hurlements » auprès de Verner Osgood"
+   "Prendre « Les collines aux hurlements » auprès de Verner Osgood"
   ],
   "carte": 1433,
   "en_chemin": [],
@@ -918,71 +918,71 @@
  {
   "step": 284,
   "lignes": [
-   "Prends « ON RECHERCHE : lieutenant Fangore » sur l'objet « On recherche : lieutenant Fangore »"
+   "Prendre « ON RECHERCHE : lieutenant Fangore » sur l'objet « On recherche : lieutenant Fangore »"
   ],
   "carte": 1433,
   "en_chemin": [],
   "notes": [
-   "Clique sur l'affiche de recherche"
+   "Cliquer sur l'affiche de recherche"
   ],
   "pourquoi": "Quête de niveau 26."
  },
  {
   "step": 289,
   "lignes": [
-   "Récupère : Patte de Couineur (« Les collines aux hurlements ») 0/1"
+   "Récupérer : Patte de Couineur (« Les collines aux hurlements ») 0/1"
   ],
   "carte": 1433,
   "en_chemin": [],
   "notes": [
-   "Tue Couineur. Ramasse-le pour sa patte",
-   "Ne tire que Couineur et fuis jusqu'à ce que les adds se réinitialisent si besoin pour le combattre seul"
+   "Tuer Couineur. Ramasser sa patte",
+   "Tirer uniquement sur Couineur et fuir jusqu'à la réinitialisation des adds si besoin pour le combattre seul"
   ],
   "pourquoi": "Objectif de « Les collines aux hurlements »."
  },
  {
   "step": 291,
   "lignes": [
-   "Rends « L'œil attentif » sur l'objet « Statue du vieux lion »"
+   "Rendre « L'œil attentif » sur l'objet « Statue du vieux lion »"
   ],
   "carte": 1433,
   "en_chemin": [
-   "Récupère : Patte de Fangore (« ON RECHERCHE : lieutenant Fangore »)",
-   "Tue : Lieutenant Fangore"
+   "Récupérer : Patte de Fangore (« ON RECHERCHE : lieutenant Fangore »)",
+   "Tuer : Lieutenant Fangore"
   ],
   "notes": [
-   "Clique sur Statue du vieux lion"
+   "Cliquer sur Statue du vieux lion"
   ],
   "pourquoi": "L'XP et la récompense de la quête."
  },
  {
   "step": 293,
   "lignes": [
-   "Récupère : Pendentif sombrepoil (« La loi de Solomon ») 0/1"
+   "Récupérer : Pendentif sombrepoil (« La loi de Solomon ») 0/1"
   ],
   "carte": 1433,
   "en_chemin": [],
   "notes": [
-   "Tue les Shadowhides. Prends leurs Pendants"
+   "Tuer les Shadowhides. Ramasser leurs Pendants"
   ],
   "pourquoi": "Objectif de « La loi de Solomon »."
  },
  {
   "step": 305,
   "lignes": [
-   "Tue : Champion rochenoire (« La prime rochenoire ») 0/1"
+   "Tuer : Champion rochenoire (« La prime rochenoire ») 0/1"
   ],
   "carte": 1433,
   "en_chemin": [],
   "notes": [
-   "Tue Champion rochenoire"
+   "Tuer Champion rochenoire"
   ],
   "pourquoi": "Objectif de « La prime rochenoire »."
  },
  {
   "step": 307,
   "lignes": [
-   "Prends « Porté disparu » auprès de Caporal Keeshan"
+   "Prendre « Porté disparu » auprès de Caporal Keeshan"
   ],
   "carte": 1433,
   "en_chemin": [],
@@ -997,15 +997,15 @@
   "carte": 1433,
   "en_chemin": [],
   "notes": [
-   "Escorte Caporal Keeshan jusqu'à Comté-du-Lac",
-   "Fais attention à ne pas attirer trop de monstres juste après avoir quitté la grotte"
+   "Escorter Caporal Keeshan jusqu'à Comté-du-Lac",
+   "Veiller à ne pas attirer trop de monstres juste après avoir quitté la grotte"
   ],
   "pourquoi": "Objectif de « Porté disparu »."
  },
  {
   "step": 311,
   "lignes": [
-   "Rends « Porté disparu » à Maréchal Marris"
+   "Rendre « Porté disparu » à Maréchal Marris"
   ],
   "carte": 1433,
   "en_chemin": [],
@@ -1015,7 +1015,7 @@
  {
   "step": 312,
   "lignes": [
-   "Rends « Les collines aux hurlements » à Verner Osgood"
+   "Rendre « Les collines aux hurlements » à Verner Osgood"
   ],
   "carte": 1433,
   "en_chemin": [],
@@ -1025,7 +1025,7 @@
  {
   "step": 313,
   "lignes": [
-   "Rends « La loi de Solomon » à Bailli Conacher"
+   "Rendre « La loi de Solomon » à Bailli Conacher"
   ],
   "carte": 1433,
   "en_chemin": [],
@@ -1035,7 +1035,7 @@
  {
   "step": 315,
   "lignes": [
-   "Rends « ON RECHERCHE : lieutenant Fangore » à Magistrat Solomon"
+   "Rendre « ON RECHERCHE : lieutenant Fangore » à Magistrat Solomon"
   ],
   "carte": 1433,
   "en_chemin": [],
@@ -1045,7 +1045,7 @@
  {
   "step": 316,
   "lignes": [
-   "Rends « La prime rochenoire » à Garde Howe"
+   "Rendre « La prime rochenoire » à Garde Howe"
   ],
   "carte": 1433,
   "en_chemin": [],
@@ -1055,7 +1055,7 @@
  {
   "step": 319,
   "lignes": [
-   "Prends le vol pour Stormwind auprès de Ariena Stormfeather"
+   "Prendre le vol pour Stormwind auprès de Ariena Stormfeather"
   ],
   "carte": 1433,
   "en_chemin": [],

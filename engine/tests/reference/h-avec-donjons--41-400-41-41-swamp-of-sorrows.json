@@ -2,8 +2,8 @@
  {
   "step": 3,
   "lignes": [
-   "Prends « La vérité, rien que la vérité » auprès de Traqueur noir Zraedus",
-   "Rends « La vérité, rien que la vérité » à Apothicaire Faustin"
+   "Prendre « La vérité, rien que la vérité » auprès de Traqueur noir Zraedus",
+   "Rendre « La vérité, rien que la vérité » à Apothicaire Faustin"
   ],
   "carte": 1431,
   "en_chemin": [],
@@ -13,7 +13,7 @@
  {
   "step": 5,
   "lignes": [
-   "Va en Marais des Chagrins"
+   "Aller en Marais des Chagrins"
   ],
   "carte": 1430,
   "en_chemin": [],
@@ -23,7 +23,7 @@
  {
   "step": 8,
   "lignes": [
-   "Prends « Petit bonus du soir » (1re partie) auprès de Dar"
+   "Prendre « Petit bonus du soir » (1re partie) auprès de Dar"
   ],
   "carte": 1435,
   "en_chemin": [],
@@ -33,7 +33,7 @@
  {
   "step": 10,
   "lignes": [
-   "Prends « Livraison perdue » auprès de Dar"
+   "Prendre « Livraison perdue » auprès de Dar"
   ],
   "carte": 1435,
   "en_chemin": [],
@@ -43,18 +43,18 @@
  {
   "step": 12,
   "lignes": [
-   "Découvre le point de vol (Breyk)"
+   "Découvrir le point de vol (Breyk)"
   ],
   "carte": 1435,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu pourras revenir ici en vol."
+  "pourquoi": "Retour possible ici en vol."
  },
  {
   "step": 13,
   "lignes": [
-   "Rends « Le rapport à Helgrum » à Helgrum l'Agile",
-   "Prends « Le bassin des larmes » auprès de Fel'zerul"
+   "Rendre « Le rapport à Helgrum » à Helgrum l'Agile",
+   "Prendre « Le bassin des larmes » auprès de Fel'zerul"
   ],
   "carte": 1435,
   "en_chemin": [],
@@ -64,28 +64,28 @@
  {
   "step": 26,
   "lignes": [
-   "Récupère : Cargaison de messager (« Livraison perdue ») 0/1"
+   "Récupérer : Cargaison de messager (« Livraison perdue ») 0/1"
   ],
   "carte": 1435,
   "en_chemin": [
-   "Récupère : Flanc de Dents-de-scie non préparé (« Petit bonus du soir » (1re partie))",
-   "Tue : Crocilisque Dents-de-scie",
-   "Tue : Mordeur Dents-de-scie"
+   "Récupérer : Flanc de Dents-de-scie non préparé (« Petit bonus du soir » (1re partie))",
+   "Tuer : Crocilisque Dents-de-scie",
+   "Tuer : Mordeur Dents-de-scie"
   ],
   "notes": [
-   "Clique sur le Cadavre mutilé au sol"
+   "Cliquer sur le Cadavre mutilé au sol"
   ],
   "pourquoi": "Objectif de « Livraison perdue »."
  },
  {
   "step": 29,
   "lignes": [
-   "Prends « Récupération de l’appât » auprès de Pelluk"
+   "Prendre « Récupération de l’appât » auprès de Pelluk"
   ],
   "carte": 1435,
   "en_chemin": [
-   "Rends « Livraison perdue » à Magtoor",
-   "Prends « Les cristaux de draenéthyste » auprès de Magtoor"
+   "Rendre « Livraison perdue » à Magtoor",
+   "Prendre « Les cristaux de draenéthyste » auprès de Magtoor"
   ],
   "notes": [],
   "pourquoi": "Quête de niveau 35."
@@ -93,13 +93,13 @@
  {
   "step": 30,
   "lignes": [
-   "Récupère 1 × Gourdin de Noboru 0/1",
-   "Prends « Noboru le Gourdin » : clic droit sur « Gourdin de Noboru » dans ton sac"
+   "Récupérer 1 × Gourdin de Noboru 0/1",
+   "Prendre « Noboru le Gourdin » : clic droit sur « Gourdin de Noboru » dans le sac"
   ],
   "carte": 1435,
   "en_chemin": [],
   "notes": [
-   "Tue Noboru le Gourdin. Ramasse-le pour [Gourdin de Noboru]. Utilise-le pour commencer la quête",
+   "Tuer Noboru le Gourdin. Le ramasser pour [Gourdin de Noboru]. L'utiliser pour commencer la quête",
    "Noboru le Gourdin patrouille dans la partie centre-haut de la zone"
   ],
   "pourquoi": "Quête de niveau 39."
@@ -107,16 +107,16 @@
  {
   "step": 35,
   "lignes": [
-   "Prends « L'évasion de Galen » auprès de Galen Goodward"
+   "Prendre « L'évasion de Galen » auprès de Galen Goodward"
   ],
   "carte": 1435,
   "en_chemin": [
-   "Récupère : Appât porte-bonheur (« Récupération de l’appât »)",
-   "Tue : Pêcheur Perdu",
-   "Récupère : Cristal de draenéthyste (« Les cristaux de draenéthyste »)"
+   "Récupérer : Appât porte-bonheur (« Récupération de l’appât »)",
+   "Tuer : Pêcheur Perdu",
+   "Récupérer : Cristal de draenéthyste (« Les cristaux de draenéthyste »)"
   ],
   "notes": [
-   "Avant de commencer, nettoie au mieux les monstres juste au sud-ouest de Galen"
+   "Avant de commencer, nettoyer au mieux les monstres juste au sud-ouest de Galen"
   ],
   "pourquoi": "Quête de niveau 38."
  },
@@ -128,31 +128,31 @@
   "carte": 1435,
   "en_chemin": [],
   "notes": [
-   "Escorte Galen Goodward en sécurité hors de Sanctuaire des friches"
+   "Escorter Galen Goodward en sécurité hors de Sanctuaire des friches"
   ],
   "pourquoi": "Objectif de « L'évasion de Galen »."
  },
  {
   "step": 41,
   "lignes": [
-   "Rends « L'évasion de Galen » sur l'objet « Coffre de Galen »"
+   "Rendre « L'évasion de Galen » sur l'objet « Coffre de Galen »"
   ],
   "carte": 1435,
   "en_chemin": [],
   "notes": [
-   "Clique sur Coffre de Galen"
+   "Cliquer sur Coffre de Galen"
   ],
   "pourquoi": "L'XP et la récompense de la quête."
  },
  {
   "step": 44,
   "lignes": [
-   "Rends « Petit bonus du soir » (1re partie) à Tok'Kar",
-   "Prends « Petit bonus du soir » (2e partie) auprès de Tok'Kar"
+   "Rendre « Petit bonus du soir » (1re partie) à Tok'Kar",
+   "Prendre « Petit bonus du soir » (2e partie) auprès de Tok'Kar"
   ],
   "carte": 1435,
   "en_chemin": [
-   "Récupère : Artefact atal'ai (« Le bassin des larmes »)"
+   "Récupérer : Artefact atal'ai (« Le bassin des larmes »)"
   ],
   "notes": [],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 42, qui ouvre « Le danger venu des flots »."
@@ -160,30 +160,30 @@
  {
   "step": 47,
   "lignes": [
-   "Rends « Le bassin des larmes » à Fel'zerul"
+   "Rendre « Le bassin des larmes » à Fel'zerul"
   ],
   "carte": 1435,
   "en_chemin": [],
   "notes": [
-   "Retourne voir Fel'zerul dans Pierrêche"
+   "Retourner voir Fel'zerul dans Pierrêche"
   ],
   "pourquoi": "L'XP et la récompense de la quête."
  },
  {
   "step": 48,
   "lignes": [
-   "Rends « Les cristaux de draenéthyste » à Magtoor",
-   "Finis d'abord : Apporter le Gourdin de Noboru au Chef du Havre boueux dans le marais des Chagrins. (« Noboru le Gourdin ») 0/1"
+   "Rendre « Les cristaux de draenéthyste » à Magtoor",
+   "Terminer d'abord : Apporter le Gourdin de Noboru au Chef du Havre boueux dans le marais des Chagrins. (« Noboru le Gourdin ») 0/1"
   ],
   "carte": 1435,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "L'XP et la récompense de la quête. Tu ne peux pas rendre « Noboru le Gourdin » tant qu'elle n'est pas terminée."
+  "pourquoi": "L'XP et la récompense de la quête. Rendu impossible tant que « Noboru le Gourdin » n'est pas terminée."
  },
  {
   "step": 49,
   "lignes": [
-   "Rends « Récupération de l’appât » à Pelluk"
+   "Rendre « Récupération de l’appât » à Pelluk"
   ],
   "carte": 1435,
   "en_chemin": [],
@@ -193,7 +193,7 @@
  {
   "step": 51,
   "lignes": [
-   "Utilise ta pierre de foyer"
+   "Utiliser la pierre de foyer"
   ],
   "carte": null,
   "en_chemin": [],
@@ -203,7 +203,7 @@
  {
   "step": 53,
   "lignes": [
-   "Rends « À la recherche de la cité perdue » à Kin'weelay"
+   "Rendre « À la recherche de la cité perdue » à Kin'weelay"
   ],
   "carte": 1434,
   "en_chemin": [],
@@ -213,7 +213,7 @@
  {
   "step": 54,
   "lignes": [
-   "Rends « Des adversaires sous les flots » à Commandant Aggro'gosh"
+   "Rendre « Des adversaires sous les flots » à Commandant Aggro'gosh"
   ],
   "carte": 1434,
   "en_chemin": [],
@@ -223,25 +223,25 @@
  {
   "step": 56,
   "lignes": [
-   "Prends « Mécénat gobelin » (5e partie) auprès de Baron Revilgaz"
+   "Prendre « Mécénat gobelin » (5e partie) auprès de Baron Revilgaz"
   ],
   "carte": 1434,
   "en_chemin": [
-   "Prends le vol pour Booty Bay auprès de Thysta"
+   "Prendre le vol pour Booty Bay auprès de Thysta"
   ],
   "notes": [
-   "Parle ensuite à Baron Revilgaz"
+   "Parler ensuite à Baron Revilgaz"
   ],
   "pourquoi": "Quête de niveau 37, qui ouvre « Le dix-huitième pilote »."
  },
  {
   "step": 57,
   "lignes": [
-   "Rends « Le trésor englouti » (4e partie) à Amiral Seahorn"
+   "Rendre « Le trésor englouti » (4e partie) à Amiral Seahorn"
   ],
   "carte": 1434,
   "en_chemin": [
-   "Prends le vol pour Booty Bay auprès de Thysta"
+   "Prendre le vol pour Booty Bay auprès de Thysta"
   ],
   "notes": [],
   "pourquoi": "L'XP et la récompense de la quête."
@@ -249,7 +249,7 @@
  {
   "step": 58,
   "lignes": [
-   "Rends « Les défenses Skullsplitter » à Kebok"
+   "Rendre « Les défenses Skullsplitter » à Kebok"
   ],
   "carte": 1434,
   "en_chemin": [],
@@ -259,9 +259,9 @@
  {
   "step": 59,
   "lignes": [
-   "Rends « De la Poussière de rêve dans les marécages » à Krazek",
-   "Prends « Des rumeurs pour Kravel » auprès de Krazek",
-   "Prends « Tran'rek » auprès de Krazek"
+   "Rendre « De la Poussière de rêve dans les marécages » à Krazek",
+   "Prendre « Des rumeurs pour Kravel » auprès de Krazek",
+   "Prendre « Tran'rek » auprès de Krazek"
   ],
   "carte": 1434,
   "en_chemin": [],
@@ -271,7 +271,7 @@
  {
   "step": 62,
   "lignes": [
-   "Rends « La mauvaise mine de la KapitalRisk » à Crank Fizzlebub"
+   "Rendre « La mauvaise mine de la KapitalRisk » à Crank Fizzlebub"
   ],
   "carte": 1434,
   "en_chemin": [],
@@ -281,7 +281,7 @@
  {
   "step": 65,
   "lignes": [
-   "Prends « Les dettes de Stoley » auprès de MacKinley \"Loup des mers\""
+   "Prendre « Les dettes de Stoley » auprès de MacKinley \"Loup des mers\""
   ],
   "carte": 1434,
   "en_chemin": [],
@@ -291,7 +291,7 @@
  {
   "step": 67,
   "lignes": [
-   "Rends « L’Excelsior de chez Drizzlik » à Drizzlik"
+   "Rendre « L’Excelsior de chez Drizzlik » à Drizzlik"
   ],
   "carte": 1434,
   "en_chemin": [],
@@ -301,7 +301,7 @@
  {
   "step": 70,
   "lignes": [
-   "Dépose à la banque : Les vertes collines de Strangleronce - Page 1, Les vertes collines de Strangleronce - Page 4, Les vertes collines de Strangleronce - Page 11, Les vertes collines de Strangleronce - Page 6, Les vertes collines de Strangleronce - Page 18, Les vertes collines de Strangleronce - Page 8, Les vertes collines de Strangleronce - Page 24, Les vertes collines de Strangleronce - Page 27, Les vertes collines de Strangleronce - Page 10, Les vertes collines de Strangleronce - Page 16, Les vertes collines de Strangleronce - Page 25, Les vertes collines de Strangleronce - Page 21, Les vertes collines de Strangleronce - Page 14, Les vertes collines de Strangleronce - Page 20, Les vertes collines de Strangleronce - Page 26"
+   "Déposer à la banque : Les vertes collines de Strangleronce - Page 1, Les vertes collines de Strangleronce - Page 4, Les vertes collines de Strangleronce - Page 11, Les vertes collines de Strangleronce - Page 6, Les vertes collines de Strangleronce - Page 18, Les vertes collines de Strangleronce - Page 8, Les vertes collines de Strangleronce - Page 24, Les vertes collines de Strangleronce - Page 27, Les vertes collines de Strangleronce - Page 10, Les vertes collines de Strangleronce - Page 16, Les vertes collines de Strangleronce - Page 25, Les vertes collines de Strangleronce - Page 21, Les vertes collines de Strangleronce - Page 14, Les vertes collines de Strangleronce - Page 20, Les vertes collines de Strangleronce - Page 26"
   ],
   "carte": 1434,
   "en_chemin": [],
@@ -311,7 +311,7 @@
  {
   "step": 72,
   "lignes": [
-   "Va en Les Tarides"
+   "Aller en Les Tarides"
   ],
   "carte": 1434,
   "en_chemin": [],
@@ -321,7 +321,7 @@
  {
   "step": 73,
   "lignes": [
-   "Rends « Sauvetage du Puant » à Mebok Mizzyrix"
+   "Rendre « Sauvetage du Puant » à Mebok Mizzyrix"
   ],
   "carte": 1413,
   "en_chemin": [],
@@ -331,11 +331,11 @@
  {
   "step": 82,
   "lignes": [
-   "Rends « Le Bouclier noir » à Mosarn"
+   "Rendre « Le Bouclier noir » à Mosarn"
   ],
   "carte": 1456,
   "en_chemin": [
-   "Prends le vol pour Thunder Bluff, Mulgore auprès de Bragok"
+   "Prendre le vol pour Thunder Bluff, Mulgore auprès de Bragok"
   ],
   "notes": [],
   "pourquoi": "L'XP et la récompense de la quête."
@@ -343,7 +343,7 @@
  {
   "step": 84,
   "lignes": [
-   "Prends « Mortebourbe » auprès de Melor Stonehoof"
+   "Prendre « Mortebourbe » auprès de Melor Stonehoof"
   ],
   "carte": 1456,
   "en_chemin": [],

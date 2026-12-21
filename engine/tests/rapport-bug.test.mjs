@@ -12,12 +12,12 @@ after(cleanup);
 const KEY = "Testeur-Alpha";
 
 test("Contexte : quêtes en cours, étapes affichées et actions du perso, sans nom ni royaume", () => {
-  SL.logShown({ key: KEY, d: { guideId: "ps-50-60-mount-hyjal", step: 51, lines: [{ text: "Rends la quête" }] }, pos: { cont: 1, bx: 40.2476, by: 28.9 }, mapID: 1454 });
+  SL.logShown({ key: KEY, d: { guideId: "ps-50-60-mount-hyjal", step: 51, lines: [{ text: "Rendre la quête" }] }, pos: { cont: 1, bx: 40.2476, by: 28.9 }, mapID: 1454 });
   SL.logShown({ key: "Autre-Perso", d: { guideId: "guide-autre", step: 3, lines: [{ text: "x" }] } });
   LO.liveOverlay({ key: KEY, level: 57, classFile: "MAGE", quests: [{ id: 99901, done: false, obj: [[2, 8]] }], turned: [99902] });
   const c = bugContext({ key: KEY }), t = JSON.stringify(c);
   assert.ok(c.quests.some((q) => q.includes("99901") && q.includes("2/8")), t);
-  assert.ok(c.events.some((e) => e.includes("ps-50-60-mount-hyjal étape 51 : Rends la quête [carte 1454, position 40.25 / 28.90")), t);
+  assert.ok(c.events.some((e) => e.includes("ps-50-60-mount-hyjal étape 51 : Rendre la quête [carte 1454, position 40.25 / 28.90")), t);
   assert.ok(c.events.some((e) => e.includes("rendue : quête 99902")), t);
   assert.ok(!t.includes("guide-autre") && !t.includes(KEY) && !t.includes("Alpha"), t);
 });

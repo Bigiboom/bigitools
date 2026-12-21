@@ -2,64 +2,64 @@
  {
   "step": 13,
   "lignes": [
-   "Prends « Les cimetières d'Alterac » auprès de Caporal Teeka Bloodsnarl",
-   "Prends « Tours et fortins » auprès de Caporal Teeka Bloodsnarl",
-   "Prends « Prendre une mine » auprès de Caporal Teeka Bloodsnarl"
+   "Prendre « Les cimetières d'Alterac » auprès de Caporal Teeka Bloodsnarl",
+   "Prendre « Tours et fortins » auprès de Caporal Teeka Bloodsnarl",
+   "Prendre « Prendre une mine » auprès de Caporal Teeka Bloodsnarl"
   ],
   "carte": 1416,
   "en_chemin": [],
   "notes": [
-   "Laissée en route (tu es déjà plus loin) : « La défense des Loups-de-Givre » (Orgrimmar). Tu pourras la prendre en repassant par là.",
+   "Laissée en route (étape déjà dépassée) : « La défense des Loups-de-Givre » (Orgrimmar). À prendre en repassant par là.",
    "Maître de guerre Laggrond",
-   "Le camp de Loup des glaces se trouve devant la porte de Vallée d'Alterac, dans Montagnes d'Alterac. Prends toutes les quêtes ici : elles rapportent toutes 100 o"
+   "Le camp de Loup des glaces se trouve devant la porte de Vallée d'Alterac, dans Montagnes d'Alterac. Prendre toutes les quêtes ici : elles rapportent toutes 100 "
   ],
   "pourquoi": "Quête de niveau 60."
  },
  {
   "step": 14,
   "lignes": [
-   "Rends « Parlez à notre Intendant » à Intendant Frostwolf",
-   "Prends « Pris à l'ennemi » auprès de Forgeron Regzar",
-   "Prends « Amour fraternel » auprès de Commandant Louis Philips",
-   "Prends « Les ailes brisées » auprès de Commandant Mulfort",
-   "Prends « Désarmer les mines » auprès de Expert en explosifs Frostwolf"
+   "Rendre « Parlez à notre Intendant » à Intendant Frostwolf",
+   "Prendre « Pris à l'ennemi » auprès de Forgeron Regzar",
+   "Prendre « Amour fraternel » auprès de Commandant Louis Philips",
+   "Prendre « Les ailes brisées » auprès de Commandant Mulfort",
+   "Prendre « Désarmer les mines » auprès de Expert en explosifs Frostwolf"
   ],
   "carte": 1459,
   "en_chemin": [],
   "notes": [
    "Village Loup-de-Givre (Vallée d'Alterac, champ de bataille)",
-   "Entre en file à la porte, auprès de n'importe quel maître de champ de bataille ou depuis l'écran des champs de bataille ; tu entres à Village Loup-de-Givre, au "
+   "Entrer en file à la porte, auprès de n'importe quel maître de champ de bataille ou depuis l'écran des champs de bataille ; l'entrée se fait à Village Loup-de-Gi"
   ],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 60, qui ouvre « Plus de butin ! ». Quête de niveau 60."
  },
  {
   "step": 16,
   "lignes": [
-   "Récupère : Morceaux d'armures (« Pris à l'ennemi ») 0/1",
-   "Tue : PvP Graveyard Credit Marker (« Les cimetières d'Alterac ») 0/1",
-   "Tue : PvP Tower Credit Marker (« Tours et fortins ») 0/1",
-   "Tue : PvP Mine Credit Marker (« Prendre une mine ») 0/1",
-   "Tue : Commandant Karl Philips (« Amour fraternel ») 0/1",
-   "Tue : Déclencheur Guse (« Les ailes brisées ») 0/1",
-   "Tue : Déclencheur Jeztor (« Les ailes brisées »)",
-   "Tue : Déclencheur Mulverick (« Les ailes brisées »)",
-   "Tue : Expert en explosifs Stormpike (« Désarmer les mines ») 0/1"
+   "Récupérer : Morceaux d'armures (« Pris à l'ennemi ») 0/1",
+   "Tuer : PvP Graveyard Credit Marker (« Les cimetières d'Alterac ») 0/1",
+   "Tuer : PvP Tower Credit Marker (« Tours et fortins ») 0/1",
+   "Tuer : PvP Mine Credit Marker (« Prendre une mine ») 0/1",
+   "Tuer : Commandant Karl Philips (« Amour fraternel ») 0/1",
+   "Tuer : Déclencheur Guse (« Les ailes brisées ») 0/1",
+   "Tuer : Déclencheur Jeztor (« Les ailes brisées »)",
+   "Tuer : Déclencheur Mulverick (« Les ailes brisées »)",
+   "Tuer : Expert en explosifs Stormpike (« Désarmer les mines ») 0/1"
   ],
   "carte": 1459,
   "en_chemin": [],
   "notes": [
    "La bataille (champ de bataille Vallée d'Alterac)",
-   "Une grande partie de cela se fait en chemin vers Vanndar Stormpike. Pille Morceaux d'armures sur les joueurs et les gardes de l'Alliance que tu tues. Attaque Ci"
+   "Une grande partie de cela se fait en chemin vers Vanndar Stormpike. Piller Morceaux d'armures sur les joueurs et les gardes de l'Alliance tués. Attaquer Cimetiè"
   ],
   "pourquoi": "Objectif de « Pris à l'ennemi ». Objectif de « Les cimetières d'Alterac ». Objectif de « Tours et fortins ». Objectif de « Prendre une mine ». Objectif de « Amour fraternel ». Objectif de « Les ailes brisées ». Objectif de « Désarmer les mines »."
  },
  {
   "step": 17,
   "lignes": [
-   "Rends « Pris à l'ennemi » à Forgeron Regzar",
-   "Rends « Amour fraternel » à Commandant Louis Philips",
-   "Rends « Les ailes brisées » à Commandant Mulfort",
-   "Rends « Désarmer les mines » à Expert en explosifs Frostwolf"
+   "Rendre « Pris à l'ennemi » à Forgeron Regzar",
+   "Rendre « Amour fraternel » à Commandant Louis Philips",
+   "Rendre « Les ailes brisées » à Commandant Mulfort",
+   "Rendre « Désarmer les mines » à Expert en explosifs Frostwolf"
   ],
   "carte": 1459,
   "en_chemin": [],
@@ -71,56 +71,56 @@
  {
   "step": 18,
   "lignes": [
-   "Rends « Les cimetières d'Alterac » à Caporal Teeka Bloodsnarl",
-   "Rends « Tours et fortins » à Caporal Teeka Bloodsnarl",
-   "Rends « Prendre une mine » à Caporal Teeka Bloodsnarl",
-   "Prends « Les envahisseurs de la vallée d'Alterac » auprès de Porteguerre de la Horde",
-   "Récupère : Marque d'honneur de la vallée d'Alterac (« Les envahisseurs de la vallée d'Alterac »)",
-   "Rends « Les envahisseurs de la vallée d'Alterac » à Porteguerre de la Horde"
+   "Rendre « Les cimetières d'Alterac » à Caporal Teeka Bloodsnarl",
+   "Rendre « Tours et fortins » à Caporal Teeka Bloodsnarl",
+   "Rendre « Prendre une mine » à Caporal Teeka Bloodsnarl",
+   "Prendre « Les envahisseurs de la vallée d'Alterac » auprès de Porteguerre de la Horde",
+   "Récupérer : Marque d'honneur de la vallée d'Alterac (« Les envahisseurs de la vallée d'Alterac »)",
+   "Rendre « Les envahisseurs de la vallée d'Alterac » à Porteguerre de la Horde"
   ],
   "carte": 1416,
   "en_chemin": [],
   "notes": [
    "Retour à la porte",
-   "Tes premières marques d'honneur de Vallée d'Alterac vont à Porteguerre de la Horde, près de la porte : 150 la première fois (Les envahisseurs de la vallée d'Alt"
+   "Les premières marques d'honneur de Vallée d'Alterac vont à Porteguerre de la Horde, près de la porte : 150 la première fois (Les envahisseurs de la vallée d'Alt"
   ],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 60. Objectif de « Les envahisseurs de la vallée d'Alterac »."
  },
  {
   "step": 19,
   "lignes": [
-   "Rends « Héros des Loups-de-Givre » à Voggah Deathgrip",
-   "Atteins « Amical » avec Clan Loup-de-Givre"
+   "Rendre « Héros des Loups-de-Givre » à Voggah Deathgrip",
+   "Atteindre « Amical » avec Clan Loup-de-Givre"
   ],
   "carte": 1416,
   "en_chemin": [],
   "notes": [
    "Clan Loup-de-Givre vers Amical",
-   "Voggah Deathgrip, près de la porte, veut la mort de Vanndar Stormpike : gagne une partie dans laquelle ton équipe le tue. Il te laisse ensuite choisir une arme "
+   "Voggah Deathgrip, près de la porte, veut la mort de Vanndar Stormpike : gagner une partie dans laquelle l'équipe le tue. Il laisse ensuite choisir une arme (Hér"
   ],
   "pourquoi": "L'XP et la récompense de la quête."
  },
  {
   "step": 20,
   "lignes": [
-   "Achète à Jekyll Flandring 1 × Tabard de bataille loup-de-givre (… chez le marchand) 0/1",
-   "Parle à Porteguerre de la Horde",
-   "Atteins « Honoré » avec Clan Loup-de-Givre Amical/Honoré"
+   "Acheter à Jekyll Flandring 1 × Tabard de bataille loup-de-givre (… chez le marchand) 0/1",
+   "Parler à Porteguerre de la Horde",
+   "Atteindre « Honoré » avec Clan Loup-de-Givre Amical/Honoré"
   ],
   "carte": 1416,
   "en_chemin": [],
   "notes": [
    "Ascension et reconnaissance",
-   "Amical permet à Maître de guerre Laggrond d'améliorer ton insigne : 100 réputation. D'Amical à Honoré, il faut 6000 réputation. En Classic, une victoire complèt"
+   "Amical permet à Maître de guerre Laggrond d'améliorer l'insigne : 100 réputation. D'Amical à Honoré, il faut 6000 réputation. En Classic, une victoire complète "
   ],
   "pourquoi": ""
  },
  {
   "step": 21,
   "lignes": [
-   "Parle à Jekyll Flandring",
-   "Parle à Porteguerre de la Horde",
-   "Atteins « Révéré » avec Clan Loup-de-Givre Honoré/Révéré"
+   "Parler à Jekyll Flandring",
+   "Parler à Porteguerre de la Horde",
+   "Atteindre « Révéré » avec Clan Loup-de-Givre Honoré/Révéré"
   ],
   "carte": 1416,
   "en_chemin": [],
@@ -133,9 +133,9 @@
  {
   "step": 22,
   "lignes": [
-   "Parle à Porteguerre de la Horde",
-   "Parle à Jekyll Flandring",
-   "Atteins « Exalté » avec Clan Loup-de-Givre Révéré/Exalté"
+   "Parler à Porteguerre de la Horde",
+   "Parler à Jekyll Flandring",
+   "Atteindre « Exalté » avec Clan Loup-de-Givre Révéré/Exalté"
   ],
   "carte": 1416,
   "en_chemin": [],
@@ -148,8 +148,8 @@
  {
   "step": 23,
   "lignes": [
-   "Rends « L'Œil du commandement » à Maître de guerre Laggrond",
-   "Parle à Jekyll Flandring"
+   "Rendre « L'Œil du commandement » à Maître de guerre Laggrond",
+   "Parler à Jekyll Flandring"
   ],
   "carte": 1416,
   "en_chemin": [],
@@ -162,7 +162,7 @@
  {
   "step": 23,
   "lignes": [
-   "Parle à Jekyll Flandring"
+   "Parler à Jekyll Flandring"
   ],
   "carte": 1416,
   "en_chemin": [],

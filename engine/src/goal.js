@@ -46,7 +46,7 @@ export function goalStatus(charKey) {
       const h = howToGet(Number(g.target), key);
       h.sources ||= [];
       const mine = (h.held || []).filter((x) => x.char === key);
-      if (mine.length) st = { done: true, progress: null, next: { text: `tu l'as (${mine.map((x) => x.where).join(", ")})${mine.some((x) => x.where !== "équipé") ? " : à équiper" : ""}` }, label: g.label || h.name };
+      if (mine.length) st = { done: true, progress: null, next: { text: `possédé (${mine.map((x) => x.where).join(", ")})${mine.some((x) => x.where !== "équipé") ? " : à équiper" : ""}` }, label: g.label || h.name };
       else {
         const pick = h.sources.find((s) => s.type === "quête" && s.next?.status && s.next.status !== "niveau trop bas") || h.sources.find((s) => s.type === "hv" && s.min && s.min <= (d.money || 0))
           || h.sources.find((s) => s.type === "fabrication" && s.known) || h.sources.find((s) => s.type === "donjon") || h.sources.find((s) => s.type === "marchand") || h.sources[0];
@@ -69,7 +69,7 @@ export function goalStatus(charKey) {
         const s = stockToSell(), c = crafts({ key, mode: "known", limit: 3 });
         const best = s.rows[0], cr = c.rows?.[0];
         st = { done: false, progress: `${po(have)} / ${po(target)}`, label: g.label || `${po(target)}`,
-          next: { text: best ? `vendre ${best.count} × ${best.name} à l'HV (≈ ${po(best.total)}) ; tout ton stock vaut ≈ ${po(s.total)}${cr && cr.margin > 0 ? ` ; recette rentable : ${cr.name} (+${po(cr.margin)})` : ""}` : "rien à vendre : regarde les bonnes affaires de l'HV" } };
+          next: { text: best ? `vendre ${best.count} × ${best.name} à l'HV (≈ ${po(best.total)}) ; stock total ≈ ${po(s.total)}${cr && cr.margin > 0 ? ` ; recette rentable : ${cr.name} (+${po(cr.margin)})` : ""}` : "rien à vendre : voir les bonnes affaires de l'HV" } };
       }
     } else if (g.kind === "niveau") {
       const target = Number(g.target) || 60;
@@ -77,7 +77,7 @@ export function goalStatus(charKey) {
       else {
         const r = resumeFor(key);
         const n = r.ready[0] ? { text: `rendre « ${r.ready[0].title} »`, place: r.ready[0].to } : r.almost[0] ? { text: `finir « ${r.almost[0].title} » (${r.almost[0].pct} %)` }
-          : r.here[0] ? { text: `prendre « ${r.here[0].name} »`, place: r.here[0].from } : { text: "demande un plan au Conseiller" };
+          : r.here[0] ? { text: `prendre « ${r.here[0].name} »`, place: r.here[0].from } : { text: "demander un plan au Conseiller" };
         st = { done: false, progress: `${d.level} (${d.xp?.max ? Math.round((d.xp.cur / d.xp.max) * 100) : "?"} %) / ${target}`, next: n, label: g.label || `niveau ${target}` };
       }
     }

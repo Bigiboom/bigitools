@@ -2,22 +2,22 @@
  {
   "step": 1,
   "lignes": [
-   "Prends « Grand sorcier Andromath » auprès de Jennea Cannon"
+   "Prendre « Grand sorcier Andromath » auprès de Jennea Cannon"
   ],
   "carte": 1453,
   "en_chemin": [],
   "notes": [
    "Jennea Cannon (Hurlevent)",
-   "Jennea Cannon se tient au sommet du Wizard's Sanctum, la tour violette du Quartier des Mages ; le portail près du sommet de la rampe en spirale t'y emmène."
+   "Jennea Cannon se tient au sommet du Wizard's Sanctum, la tour violette du Quartier des Mages ; le portail près du sommet de la rampe en spirale y mène."
   ],
   "pourquoi": "Quête de niveau 26, qui ouvre « Traité d'Ur sur la Magie des Ombres »."
  },
  {
   "step": 3,
   "lignes": [
-   "Monte au niveau 27 26/27",
-   "Finis d'abord : Aller voir le Grand Sorcier Andromath. 0/1",
-   "Prends « Traité d'Ur sur la Magie des Ombres » auprès de Grand sorcier Andromath"
+   "Monter au niveau 27 26/27",
+   "Terminer d'abord : Aller voir le Grand Sorcier Andromath. 0/1",
+   "Prendre « Traité d'Ur sur la Magie des Ombres » auprès de Grand sorcier Andromath"
   ],
   "carte": 1453,
   "en_chemin": [],
@@ -25,27 +25,27 @@
    "Grand sorcier Andromath",
    "Grand sorcier Andromath attend sur la passerelle en spirale du Wizard's Sanctum, juste après la porte de la salle des portails, en redescendant depuis les maîtr"
   ],
-  "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard. Tu ne peux pas rendre « Grand sorcier Andromath » tant qu'elle n'est pas terminée. Quête de niveau 28, qui ouvre « Soie d'araignée en parfait état »."
+  "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard. Rendu impossible tant que « Grand sorcier Andromath » n'est pas terminée. Quête de niveau 28, qui ouvre « Soie d'araignée en parfait état »."
  },
  {
   "step": 4,
   "lignes": [
-   "Monte au niveau 28 27/28",
-   "Récupère : Traité d'Ur sur la Magie des Ombres 0/1"
+   "Monter au niveau 28 27/28",
+   "Récupérer : Traité d'Ur sur la Magie des Ombres 0/1"
   ],
   "carte": 1433,
   "en_chemin": [],
   "notes": [
    "Le Tour d'Ilgalar",
-   "Va vers l'est à travers Forêt d'Elwynn jusqu'à Redridge, ou vole jusqu'à Comté-du-Lac. Le Tour d'Ilgalar se dresse seul à l'est de la zone. Monte jusqu'au tout "
+   "Aller vers l'est à travers Forêt d'Elwynn jusqu'à Redridge, ou voler jusqu'à Comté-du-Lac. Le Tour d'Ilgalar se dresse seul à l'est de la zone. Monter jusqu'au "
   ],
   "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard. Objectif de « Traité d'Ur sur la Magie des Ombres »."
  },
  {
   "step": 5,
   "lignes": [
-   "Rends « Traité d'Ur sur la Magie des Ombres » à Grand sorcier Andromath",
-   "Prends « Soie d'araignée en parfait état » auprès de Grand sorcier Andromath"
+   "Rendre « Traité d'Ur sur la Magie des Ombres » à Grand sorcier Andromath",
+   "Prendre « Soie d'araignée en parfait état » auprès de Grand sorcier Andromath"
   ],
   "carte": 1453,
   "en_chemin": [],
@@ -57,7 +57,7 @@
  {
   "step": 6,
   "lignes": [
-   "Récupère : Soie d'araignée en parfait état 0/1"
+   "Récupérer : Soie d'araignée en parfait état 0/1"
   ],
   "carte": 1431,
   "en_chemin": [],
@@ -70,9 +70,9 @@
  {
   "step": 7,
   "lignes": [
-   "Rends « Soie d'araignée en parfait état » à Wynne Larson",
-   "Prends « L'Habit du noeud astral » auprès de Wynne Larson",
-   "Rends « L'Habit du noeud astral » à Wynne Larson"
+   "Rendre « Soie d'araignée en parfait état » à Wynne Larson",
+   "Prendre « L'Habit du noeud astral » auprès de Wynne Larson",
+   "Rendre « L'Habit du noeud astral » à Wynne Larson"
   ],
   "carte": 1453,
   "en_chemin": [],

@@ -2,23 +2,23 @@
  {
   "step": 1,
   "lignes": [
-   "Lie ta pierre de foyer à Orgrimmar (Gryshka l'aubergiste)",
-   "Rends « Le tome d’invocation sin’dorei » (2e partie) à Zevrost",
-   "Rends « Livraison pour Jes'rimon » à Jes'rimon",
-   "Prends « Le Paiement de Jes'rimon à Jediga » auprès de Jes'rimon"
+   "Lier la pierre de foyer à Orgrimmar (Gryshka l'aubergiste)",
+   "Rendre « Le tome d’invocation sin’dorei » (2e partie) à Zevrost",
+   "Rendre « Livraison pour Jes'rimon » à Jes'rimon",
+   "Prendre « Le Paiement de Jes'rimon à Jediga » auprès de Jes'rimon"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
    "Belgrom Rockmaul",
-   "Rentre à Orgrimmar avec ta pierre de foyer (liée sur le guide de Gangrebois), ou prends le vol depuis Thunder Bluff si ta pierre de foyer est en recharge. Zevro"
+   "Rentrer à Orgrimmar avec la pierre de foyer (liée sur le guide de Gangrebois), ou prendre le vol depuis Thunder Bluff si la pierre de foyer est en recharge. Zev"
   ],
-  "pourquoi": "Ton retour rapide pour la suite. L'XP et la récompense de la quête. Quête de niveau 52."
+  "pourquoi": "Retour rapide pour la suite. L'XP et la récompense de la quête. Quête de niveau 52."
  },
  {
   "step": 3,
   "lignes": [
-   "Rends « Les armes aux lames d'os » à Jes'rimon"
+   "Rendre « Les armes aux lames d'os » à Jes'rimon"
   ],
   "carte": 1454,
   "en_chemin": [],
@@ -30,19 +30,19 @@
  {
   "step": 4,
   "lignes": [
-   "Va voir ton maître de classe et apprends tes nouveaux sorts (Grezz Ragefist)"
+   "Aller voir le maître de classe et apprendre les nouveaux sorts (Grezz Ragefist)"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
    "Orgrimmar"
   ],
-  "pourquoi": "Tes sorts du niveau."
+  "pourquoi": "Sorts du niveau."
  },
  {
   "step": 5,
   "lignes": [
-   "Rends « L'ascension des silithides » à Zilzibin Drumlore"
+   "Rendre « L'ascension des silithides » à Zilzibin Drumlore"
   ],
   "carte": 1454,
   "en_chemin": [],
@@ -55,7 +55,7 @@
  {
   "step": 6,
   "lignes": [
-   "Prends « La marche des silithides » auprès de Zilzibin Drumlore"
+   "Prendre « La marche des silithides » auprès de Zilzibin Drumlore"
   ],
   "carte": 1454,
   "en_chemin": [],
@@ -68,71 +68,71 @@
  {
   "step": 7,
   "lignes": [
-   "Rends « Un don de laine » à Vehena",
-   "Rends « Un don de soie » à Vehena",
-   "Rends « Un don de tisse-mage » à Vehena"
+   "Rendre « Un don de laine » à Vehena",
+   "Rendre « Un don de soie » à Vehena",
+   "Rendre « Un don de tisse-mage » à Vehena"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
    "Vehena",
-   "Dans Vallée des Esprits. Chaque don prend soixante Laine, Soie ou Tissumage dans tes sacs : rends ce que tu portes, ignore le reste."
+   "Dans Vallée des Esprits. Chaque don prend soixante Laine, Soie ou Tissumage dans les sacs : rendre ce qui est porté, ignorer le reste."
   ],
   "pourquoi": "L'XP et la récompense de la quête."
  },
  {
   "step": 8,
   "lignes": [
-   "Rends « Un don de laine » à Rashona Straglash",
-   "Rends « Un don de soie » à Rashona Straglash",
-   "Rends « Un don de tisse-mage » à Rashona Straglash"
+   "Rendre « Un don de laine » à Rashona Straglash",
+   "Rendre « Un don de soie » à Rashona Straglash",
+   "Rendre « Un don de tisse-mage » à Rashona Straglash"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [
    "Rashona Straglash",
    "Dans Vallée de l'Honneur.",
-   "Les deux dons d'Etoffe runique se rendent plus loin dans le parcours : garde soixante Etoffe runique pour chacun si tu veux les faire."
+   "Les deux dons d'Etoffe runique se rendent plus loin dans le parcours : garder soixante Etoffe runique pour chacun si ces dons sont souhaités."
   ],
   "pourquoi": "L'XP et la récompense de la quête."
  },
  {
   "step": 11,
   "lignes": [
-   "Rends « Le Paiement de Magatha à Jediga » à Jediga",
-   "Finis d'abord : Apporter la Note de Jes'rimon à Jediga dans Azshara. (« Le Paiement de Jes'rimon à Jediga ») 0/1"
+   "Rendre « Le Paiement de Magatha à Jediga » à Jediga",
+   "Terminer d'abord : Apporter la Note de Jes'rimon à Jediga dans Azshara. (« Le Paiement de Jes'rimon à Jediga ») 0/1"
   ],
   "carte": 1447,
   "en_chemin": [],
   "notes": [
-   "En chemin : Vole vers Valormok",
+   "En chemin : Voler vers Valormok",
    "Jediga : Paiements",
-   "Rends les paiements de Magatha et de Jes'rimon à Jediga à Valormok, puis termine Magus Rimtori à l'est, à Camp de base thalassien, avant de chevaucher vers l'ou"
+   "Rendre les paiements de Magatha et de Jes'rimon à Jediga à Valormok, puis terminer Magus Rimtori à l'est, à Camp de base thalassien, avant de chevaucher vers l'"
   ],
-  "pourquoi": "L'XP et la récompense de la quête. Tu ne peux pas rendre « Le Paiement de Jes'rimon à Jediga » tant qu'elle n'est pas terminée."
+  "pourquoi": "L'XP et la récompense de la quête. Rendu impossible tant que « Le Paiement de Jes'rimon à Jediga » n'est pas terminée."
  },
  {
   "step": 13,
   "lignes": [
-   "Rends « Un stratagème explosif » à Ag'tor Bloodfist"
+   "Rendre « Un stratagème explosif » à Ag'tor Bloodfist"
   ],
   "carte": 1447,
   "en_chemin": [],
   "notes": [
    "Ag'tor Bloodfist",
-   "Chevauche vers l'ouest jusqu'à Valormok pour rendre la tête de Rimtori, puis chevauche vers l'ouest dans Gangrebois."
+   "Chevaucher vers l'ouest jusqu'à Valormok pour rendre la tête de Rimtori, puis chevaucher vers l'ouest dans Gangrebois."
   ],
   "pourquoi": "L'XP et la récompense de la quête."
  },
  {
   "step": 14,
   "lignes": [
-   "Prends « Vengeance accomplie » auprès de Ag'tor Bloodfist"
+   "Prendre « Vengeance accomplie » auprès de Ag'tor Bloodfist"
   ],
   "carte": 1447,
   "en_chemin": [],
   "notes": [
-   "En chemin : Vole vers Valormok",
+   "En chemin : Voler vers Valormok",
    "Ag'tor Bloodfist : Vengeance accomplie"
   ],
   "pourquoi": "Quête de niveau 55."
@@ -140,31 +140,31 @@
  {
   "step": 15,
   "lignes": [
-   "Rends « L'eau purifiée retourne à Gangrebois » à Greta Mosshoof",
-   "Prends « En calmant les flammes de protection » auprès de Greta Mosshoof"
+   "Rendre « L'eau purifiée retourne à Gangrebois » à Greta Mosshoof",
+   "Prendre « En calmant les flammes de protection » auprès de Greta Mosshoof"
   ],
   "carte": 1448,
   "en_chemin": [],
   "notes": [
-   "En chemin : Vole vers Valormok",
+   "En chemin : Voler vers Valormok",
    "Le Sanctuaire d'émeraude",
-   "Chevauche vers l'ouest hors d'Azshara, par le nord d'Orneval, puis remonte dans Gangrebois. Le Sanctuaire d'émeraude est le camp des druides juste après la fron"
+   "Chevaucher vers l'ouest hors d'Azshara, par le nord d'Orneval, puis remonter dans Gangrebois. Le Sanctuaire d'émeraude est le camp des druides juste après la fr"
   ],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 55, qui ouvre « Un coup final »."
  },
  {
   "step": 17,
   "lignes": [
-   "Utilise Eau de Puits de lune purifiée (« En calmant les flammes de protection »)",
-   "Clique sur Brasero de la Malice (« En calmant les flammes de protection »)",
-   "Clique sur Brasero de la Souffrance (« En calmant les flammes de protection »)",
-   "Clique sur Brasero de la Douleur (« En calmant les flammes de protection ») 0/1",
-   "Clique sur Brasero de la Haine (« En calmant les flammes de protection »)"
+   "Utiliser Eau de Puits de lune purifiée (« En calmant les flammes de protection »)",
+   "Cliquer sur Brasero de la Malice (« En calmant les flammes de protection »)",
+   "Cliquer sur Brasero de la Souffrance (« En calmant les flammes de protection »)",
+   "Cliquer sur Brasero de la Douleur (« En calmant les flammes de protection ») 0/1",
+   "Cliquer sur Brasero de la Haine (« En calmant les flammes de protection »)"
   ],
   "carte": 1448,
   "en_chemin": [],
   "notes": [
-   "En chemin : Vole vers Valormok",
+   "En chemin : Voler vers Valormok",
    "En calmant les flammes de protection",
    "Fort des ombres grouille de monstres du Shadow Council de niveau 53-55, souvent en groupes liés, et beaucoup peuvent étourdir. Les braseros prennent le Eau de P"
   ],
@@ -173,110 +173,110 @@
  {
   "step": 18,
   "lignes": [
-   "Rends « En calmant les flammes de protection » à Greta Mosshoof",
-   "Prends « Un coup final » auprès de Greta Mosshoof"
+   "Rendre « En calmant les flammes de protection » à Greta Mosshoof",
+   "Prendre « Un coup final » auprès de Greta Mosshoof"
   ],
   "carte": 1448,
   "en_chemin": [],
   "notes": [
    "Greta Mosshoof",
-   "Retourne au sud vers le Sanctuary, c'est un court trajet à monture ; garde Un coup final pour le nettoyage de Fort des ombres au prochain guide, à 56+."
+   "Retourner au sud vers le Sanctuary, c'est un court trajet à monture ; garder Un coup final pour le nettoyage de Fort des ombres au prochain guide, à 56+."
   ],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 58."
  },
  {
   "step": 19,
   "lignes": [
-   "Rends « La dernière bataille d'un mari » à Dreka'Sur"
+   "Rendre « La dernière bataille d'un mari » à Dreka'Sur"
   ],
   "carte": 1448,
   "en_chemin": [],
   "notes": [
-   "En chemin : Vole vers Valormok",
+   "En chemin : Voler vers Valormok",
    "Dreka'Sur",
-   "Chevauche vers le nord en passant Poste de la Vénéneuse : rends les défenses de Seigneur Ror à Dreka'Sur avant de continuer vers Reflet-de-Lune et Berceau-de-l’"
+   "Chevaucher vers le nord en passant Poste de la Vénéneuse : rendre les défenses de Seigneur Ror à Dreka'Sur avant de continuer vers Reflet-de-Lune et Berceau-de-"
   ],
   "pourquoi": "L'XP et la récompense de la quête."
  },
  {
   "step": 23,
   "lignes": [
-   "Rends « Rabine Saturna » à Rabine Saturna",
-   "Prends « La dévastation » auprès de Rabine Saturna"
+   "Rendre « Rabine Saturna » à Rabine Saturna",
+   "Prendre « La dévastation » auprès de Rabine Saturna"
   ],
   "carte": 1450,
   "en_chemin": [],
   "notes": [
    "En chemin : Reflet-de-Lune",
    "Rabine Saturna",
-   "Les deux quêtes mènent à Silithus : garde-les."
+   "Les deux quêtes mènent à Silithus : les garder."
   ],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 55, qui ouvre « Les esprits de Sudevent »."
  },
  {
   "step": 25,
   "lignes": [
-   "Découvre le point de vol (Faustron)"
+   "Découvrir le point de vol (Faustron)"
   ],
   "carte": 1450,
   "en_chemin": [],
   "notes": [
    "En chemin : Reflet-de-Lune",
    "Faustron",
-   "Avant de quitter Reflet-de-Lune, chevauche jusqu'à la lisière sud-ouest de Lac Elune'ara et apprends le point de vol auprès de Faustron pour que Mont Hyjal puis"
+   "Avant de quitter Reflet-de-Lune, chevaucher jusqu'à la lisière sud-ouest de Lac Elune'ara et apprendre le point de vol auprès de Faustron pour que Mont Hyjal pu"
   ],
-  "pourquoi": "Tu pourras revenir ici en vol."
+  "pourquoi": "Retour possible ici en vol."
  },
  {
   "step": 27,
   "lignes": [
-   "Rends « L'élixir de Videre » à Donova Snowden"
+   "Rendre « L'élixir de Videre » à Donova Snowden"
   ],
   "carte": 1452,
   "en_chemin": [],
   "notes": [
    "En chemin : Berceau-de-l’Hiver",
    "Donova Snowden",
-   "Depuis la sortie Berceau-de-l’Hiver du tunnel, chevauche vers le sud jusqu'à Sources de Givrefeu. Garde Rendez-vous à la tombe pour ton retour auprès de Donova "
+   "Depuis la sortie Berceau-de-l’Hiver du tunnel, chevaucher vers le sud jusqu'à Sources de Givrefeu. Garder Rendez-vous à la tombe pour le retour auprès de Donova"
   ],
   "pourquoi": "L'XP et la récompense de la quête."
  },
  {
   "step": 28,
   "lignes": [
-   "Récupère 1 × Flacon d'eau de feu vide 0/1",
-   "Prends « L'eau de feu de Tombe-hiver » : clic droit sur « Flacon d'eau de feu vide » dans ton sac",
-   "Récupère 1 × Totem rituel tombe-hiver 0/1",
-   "Prends « Le totem rituel des Tombe-hiver » : clic droit sur « Totem rituel tombe-hiver » dans ton sac"
+   "Récupérer 1 × Flacon d'eau de feu vide 0/1",
+   "Prendre « L'eau de feu de Tombe-hiver » : clic droit sur « Flacon d'eau de feu vide » dans le sac",
+   "Récupérer 1 × Totem rituel tombe-hiver 0/1",
+   "Prendre « Le totem rituel des Tombe-hiver » : clic droit sur « Totem rituel tombe-hiver » dans le sac"
   ],
   "carte": 1452,
   "en_chemin": [],
   "notes": [
    "En chemin : Berceau-de-l’Hiver",
-   "Sources de Givrefeu : tue-les au fil de tes rencontres.",
-   "Les Pathfinders et les Totemics se partagent les camps de furbolgs autour des sources chaudes. Tue d'abord les Totemics et garde chaque Etoffe runique que tu ra"
+   "Sources de Givrefeu : les tuer au fil des rencontres.",
+   "Les Pathfinders et les Totemics se partagent les camps de furbolgs autour des sources chaudes. Tuer d'abord les Totemics et garder chaque Etoffe runique ramassé"
   ],
   "pourquoi": "Quête de niveau 56, qui ouvre « Corrompu ». Quête de niveau 56."
  },
  {
   "step": 29,
   "lignes": [
-   "Finis d'abord : Apporter le Flacon d'eau de feu vide à Donova Snowden du Berceau-de-l'Hiver. (« L'eau de feu de Tombe-hiver ») 0/1",
-   "Prends « Corrompu » auprès de Donova Snowden"
+   "Terminer d'abord : Apporter le Flacon d'eau de feu vide à Donova Snowden du Berceau-de-l'Hiver. (« L'eau de feu de Tombe-hiver ») 0/1",
+   "Prendre « Corrompu » auprès de Donova Snowden"
   ],
   "carte": 1452,
   "en_chemin": [],
   "notes": [
    "Donova Snowden : L'eau de feu de Tombe-hiver",
-   "Rends Flacon d'eau de feu vide à Donova Snowden juste à côté des sources chaudes, puis plonge à travers Repaire des Grumegueules jusqu'à Chaudron des Mort-bois "
+   "Rendre Flacon d'eau de feu vide à Donova Snowden juste à côté des sources chaudes, puis plonger à travers Repaire des Grumegueules jusqu'à Chaudron des Mort-boi"
   ],
-  "pourquoi": "Tu ne peux pas rendre « L'eau de feu de Tombe-hiver » tant qu'elle n'est pas terminée. Quête de niveau 56, qui ouvre « Gelée mystère »."
+  "pourquoi": "Rendu impossible tant que « L'eau de feu de Tombe-hiver » n'est pas terminée. Quête de niveau 56, qui ouvre « Gelée mystère »."
  },
  {
   "step": 30,
   "lignes": [
-   "Finis d'abord : Chercher un indice dans le camp des furbolgs Mort-bois, dans le nord de Gangrebois. (« Corrompu ») 0/1",
-   "Prends « Gelée mystère » sur l'objet « Chaudron des Mort-bois »"
+   "Terminer d'abord : Chercher un indice dans le camp des furbolgs Mort-bois, dans le nord de Gangrebois. (« Corrompu ») 0/1",
+   "Prendre « Gelée mystère » sur l'objet « Chaudron des Mort-bois »"
   ],
   "carte": 1448,
   "en_chemin": [],
@@ -284,27 +284,27 @@
    "Chaudron des Mort-bois",
    "Petit détour vers l'ouest par Repaire des Grumegueules jusqu'à Chaudron des Mort-bois dans Village de Gangrepatte, juste hors de l'entrée de Gangrebois ; les fu"
   ],
-  "pourquoi": "Tu ne peux pas rendre « Corrompu » tant qu'elle n'est pas terminée. Quête de niveau 56, qui ouvre « Horreurs toxiques »."
+  "pourquoi": "Rendu impossible tant que « Corrompu » n'est pas terminée. Quête de niveau 56, qui ouvre « Horreurs toxiques »."
  },
  {
   "step": 36,
   "lignes": [
-   "Finis d'abord : Aller faire un rapport de vos trouvailles à Donova Snowden. (« Gelée mystère ») 0/1",
-   "Prends « Horreurs toxiques » auprès de Donova Snowden"
+   "Terminer d'abord : Aller faire un rapport de vos trouvailles à Donova Snowden. (« Gelée mystère ») 0/1",
+   "Prendre « Horreurs toxiques » auprès de Donova Snowden"
   ],
   "carte": 1452,
   "en_chemin": [],
   "notes": [
    "Donova Snowden : Gelée mystère",
-   "Repasse par le tunnel jusqu'à Donova Snowden à Sources de Givrefeu.",
-   "Horreurs toxiques se trouvent dans Gangrebois, lors d'un prochain passage : garde-la."
+   "Repasser par le tunnel jusqu'à Donova Snowden à Sources de Givrefeu.",
+   "Horreurs toxiques se trouvent dans Gangrebois, lors d'un prochain passage : la garder."
   ],
-  "pourquoi": "Tu ne peux pas rendre « Gelée mystère » tant qu'elle n'est pas terminée. Quête de niveau 56, qui ouvre « Les messagers des Tombe-hiver »."
+  "pourquoi": "Rendu impossible tant que « Gelée mystère » n'est pas terminée. Quête de niveau 56, qui ouvre « Les messagers des Tombe-hiver »."
  },
  {
   "step": 38,
   "lignes": [
-   "Rends « La menace des Tombe-hiver » à Donova Snowden"
+   "Rendre « La menace des Tombe-hiver » à Donova Snowden"
   ],
   "carte": 1452,
   "en_chemin": [],
@@ -316,27 +316,27 @@
  {
   "step": 40,
   "lignes": [
-   "Finis d'abord : Apportez la tête du magus Rimtori à Belgrom Cogneroche à Orgrimmar. (« Vengeance accomplie ») 0/1"
+   "Terminer d'abord : Apportez la tête du magus Rimtori à Belgrom Cogneroche à Orgrimmar. (« Vengeance accomplie ») 0/1"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "En chemin : Retourne à Orgrimmar",
-   "Belgrom Rockmaul : Retourne à Orgrimmar",
+   "En chemin : Retourner à Orgrimmar",
+   "Belgrom Rockmaul : Retourner à Orgrimmar",
    "Turn in Vengeance accomplie to Belgrom Rockmaul in the Vallée de l'Honneur before taking the Grom'gol zeppelin."
   ],
-  "pourquoi": "Tu ne peux pas rendre « Vengeance accomplie » tant qu'elle n'est pas terminée."
+  "pourquoi": "Rendu impossible tant que « Vengeance accomplie » n'est pas terminée."
  },
  {
   "step": 44,
   "lignes": [
-   "Prends « Le Rocher des Cognepeurs » auprès de Thal'trak Proudtusk",
-   "Prends « La révolte des machines » (1re partie) auprès de Hiérophante Theodora Mulvadania"
+   "Prendre « Le Rocher des Cognepeurs » auprès de Thal'trak Proudtusk",
+   "Prendre « La révolte des machines » (1re partie) auprès de Hiérophante Theodora Mulvadania"
   ],
   "carte": 1418,
   "en_chemin": [],
   "notes": [
-   "En chemin : Retourne à Orgrimmar",
+   "En chemin : Retourner à Orgrimmar",
    "En chemin : Dans Durotar",
    "En chemin : Zeppelin vers Grom'gol",
    "Kargath"
@@ -346,20 +346,20 @@
  {
   "step": 45,
   "lignes": [
-   "Prends « TUER A VUE : nains Sombrefer » sur l'objet « RECHERCHE »"
+   "Prendre « TUER A VUE : nains Sombrefer » sur l'objet « RECHERCHE »"
   ],
   "carte": 1418,
   "en_chemin": [],
   "notes": [
    "Affiche de Kargath",
-   "Pour ton run de Profondeurs de Rochenoire, ensuite, sur le chemin à travers Mont Rochenoire : l'affiche WANTED dans Kargath veut qu'on éclaircisse les nains Anv"
+   "Pour le run de Profondeurs de Rochenoire, ensuite, sur le chemin à travers Mont Rochenoire : l'affiche WANTED dans Kargath demande d'éclaircir les nains Anvilra"
   ],
   "pourquoi": "Quête de niveau 52, qui ouvre « TUER A VUE : Officiers de haut rang Sombrefer »."
  },
  {
   "step": 48,
   "lignes": [
-   "Prends « L'enveloppe de la flamme » auprès de Velarok Lamevent"
+   "Prendre « L'enveloppe de la flamme » auprès de Velarok Lamevent"
   ],
   "carte": 1427,
   "en_chemin": [],
@@ -372,20 +372,20 @@
  {
   "step": 49,
   "lignes": [
-   "Récupère : Symbole de Ragnaros (« L'enveloppe de la flamme ») 0/1"
+   "Récupérer : Symbole de Ragnaros (« L'enveloppe de la flamme ») 0/1"
   ],
   "carte": 1427,
   "en_chemin": [],
   "notes": [
    "L'enveloppe de la flamme",
-   "Tue des Gardefeu du crépuscule (48-49) et des Géomanciens (49-50) au bord nord-est des camps du Crépuscule, bien en dessous de ton niveau maintenant, à l'écart "
+   "Tuer des Gardefeu du crépuscule (48-49) et des Géomanciens (49-50) au bord nord-est des camps du Crépuscule, bien en dessous du niveau actuel, à l'écart des éli"
   ],
   "pourquoi": "Objectif de « L'enveloppe de la flamme »."
  },
  {
   "step": 50,
   "lignes": [
-   "Prends « La créature ardente » sur l'objet « Gravure dégradée par les intempéries »"
+   "Prendre « La créature ardente » sur l'objet « Gravure dégradée par les intempéries »"
   ],
   "carte": 1427,
   "en_chemin": [],
@@ -398,8 +398,8 @@
  {
   "step": 51,
   "lignes": [
-   "Rends « L'enveloppe de la flamme » à Velarok Lamevent",
-   "Prends « La Torche de vindicte » (1re partie) auprès de Velarok Lamevent"
+   "Rendre « L'enveloppe de la flamme » à Velarok Lamevent",
+   "Prendre « La Torche de vindicte » (1re partie) auprès de Velarok Lamevent"
   ],
   "carte": 1427,
   "en_chemin": [],
@@ -411,52 +411,52 @@
  {
   "step": 52,
   "lignes": [
-   "Parle à Velarok Lamevent (« La Torche de vindicte » (1re partie))"
+   "Parler à Velarok Lamevent (« La Torche de vindicte » (1re partie))"
   ],
   "carte": 1427,
   "en_chemin": [],
   "notes": [
    "La Torche de vindicte",
-   "Écoute encore une fois l'histoire de Velarok Lamevent."
+   "Écouter encore une fois l'histoire de Velarok Lamevent."
   ],
   "pourquoi": ""
  },
  {
   "step": 53,
   "lignes": [
-   "Finis d'abord : Tue : Velarok Lamevent (« La Torche de vindicte » (1re partie)) 0/1",
-   "Prends « La Torche de vindicte » (2e partie) auprès de Velarok Lamevent",
-   "Rends « La Torche de vindicte » (2e partie) sur l'objet « Torche de vindicte »"
+   "Terminer d'abord : Tuer : Velarok Lamevent (« La Torche de vindicte » (1re partie)) 0/1",
+   "Prendre « La Torche de vindicte » (2e partie) auprès de Velarok Lamevent",
+   "Rendre « La Torche de vindicte » (2e partie) sur l'objet « Torche de vindicte »"
   ],
   "carte": 1427,
   "en_chemin": [],
   "notes": [
-   "Pas encore disponibles, le guide y reviendra : « L'écuyer Maltrake » (fais d'abord « La Torche de vindicte »), « Allumer le feu ! » (fais d'abord « L'écuyer Mal",
+   "Pas encore disponibles, le guide y reviendra : « L'écuyer Maltrake » (après « La Torche de vindicte »), « Allumer le feu ! » (après « L'écuyer Maltrake »).",
    "Velarok Lamevent",
    "La Torche de vindicte gît au sol aux pieds de Velarok Lamevent ; L'écuyer Maltrake se tient à côté de lui."
   ],
-  "pourquoi": "Tu ne peux pas rendre « La Torche de vindicte » (1re partie) tant qu'elle n'est pas terminée. Quête de niveau 50, qui ouvre « L'écuyer Maltrake ». L'XP et la récompense de la quête."
+  "pourquoi": "Rendu impossible tant que « La Torche de vindicte » (1re partie) n'est pas terminée. Quête de niveau 50, qui ouvre « L'écuyer Maltrake ». L'XP et la récompense de la quête."
  },
  {
   "step": 22,
   "lignes": [
-   "Prends « Un reliquaire de pureté » auprès de Rabine Saturna"
+   "Prendre « Un reliquaire de pureté » auprès de Rabine Saturna"
   ],
   "carte": 1450,
   "en_chemin": [],
   "notes": [
-   "En chemin : Vole vers Reflet-de-Lune",
+   "En chemin : Voler vers Reflet-de-Lune",
    "En chemin : Reflet-de-Lune",
    "Rabine Saturna",
-   "Prends la branche de Reflet-de-Lune de Repaire des Grumegueules. Rabine Saturna est dans Havrenuit.\nRabine Saturna propose Un reliquaire de pureté à partir du n"
+   "Prendre la branche de Reflet-de-Lune de Repaire des Grumegueules. Rabine Saturna est dans Havrenuit.\nRabine Saturna propose Un reliquaire de pureté à partir du "
   ],
   "pourquoi": "Quête de niveau 60, qui ouvre « Fragment de la Gangrevigne »."
  },
  {
   "step": 54,
   "lignes": [
-   "Utilise Torche de vindicte (« Allumer le feu ! »)",
-   "Clique sur Brasero de sentinelle (« Allumer le feu ! »)"
+   "Utiliser Torche de vindicte (« Allumer le feu ! »)",
+   "Cliquer sur Brasero de sentinelle (« Allumer le feu ! »)"
   ],
   "carte": 1427,
   "en_chemin": [],
@@ -468,23 +468,23 @@
  {
   "step": 55,
   "lignes": [
-   "Rends « Allumer le feu ! » à Ecuyer Maltrake",
-   "Prends « Bibelots... » sur l'objet « Trésor du Vol noir »",
-   "Rends « Bibelots... » sur l'objet « Trésor du Vol noir »"
+   "Rendre « Allumer le feu ! » à Ecuyer Maltrake",
+   "Prendre « Bibelots... » sur l'objet « Trésor du Vol noir »",
+   "Rendre « Bibelots... » sur l'objet « Trésor du Vol noir »"
   ],
   "carte": 1427,
   "en_chemin": [],
   "notes": [
    "Ecuyer Maltrake",
-   "Reviens au nord vers Ecuyer Maltrake, à côté de Velarok Lamevent."
+   "Revenir au nord vers Ecuyer Maltrake, à côté de Velarok Lamevent."
   ],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 50, qui ouvre « Un goût de flammes »."
  },
  {
   "step": 58,
   "lignes": [
-   "Entre dans Profondeurs de Rochenoire",
-   "Tue : Garde Ragenclume (« TUER A VUE : nains Sombrefer ») 0/1"
+   "Entrer dans Profondeurs de Rochenoire",
+   "Tuer : Garde Ragenclume (« TUER A VUE : nains Sombrefer ») 0/1"
   ],
   "carte": 1427,
   "en_chemin": [],
@@ -498,7 +498,7 @@
  {
   "step": 58,
   "lignes": [
-   "Entre dans Profondeurs de Rochenoire"
+   "Entrer dans Profondeurs de Rochenoire"
   ],
   "carte": 1427,
   "en_chemin": [],
@@ -512,42 +512,42 @@
  {
   "step": 59,
   "lignes": [
-   "Découvre le point de vol (Vahgruk)",
-   "Prends « Tablette des Sept » auprès de Maxwort Uberglint",
-   "Prends « L'essence de rejeton » auprès de Tinkee Steamboil"
+   "Découvrir le point de vol (Vahgruk)",
+   "Prendre « Tablette des Sept » auprès de Maxwort Uberglint",
+   "Prendre « L'essence de rejeton » auprès de Tinkee Steamboil"
   ],
   "carte": 1428,
   "en_chemin": [],
   "notes": [
    "Corniche des flammes",
-   "La montagne te fait sortir à côté de Bastion Rochenoire, plein d'orcs de niveau 55-57. Suis la route vers l'est le long des falaises nord jusqu'au camp de la Ho"
+   "La sortie de la montagne mène à côté de Bastion Rochenoire, plein d'orcs de niveau 55-57. Suivre la route vers l'est le long des falaises nord jusqu'au camp de "
   ],
-  "pourquoi": "Tu pourras revenir ici en vol. Quête de niveau 50. Quête de niveau 52, qui ouvre « Felnok Steelspring »."
+  "pourquoi": "Retour possible ici en vol. Quête de niveau 50. Quête de niveau 52, qui ouvre « Felnok Steelspring »."
  },
  {
   "step": 60,
   "lignes": [
-   "Finis d'abord : S'aventurer dans les Steppes ardentes et découvrir ce qu'il est advenu de Sha'ni Proudtusk. (« Le Rocher des Cognepeurs ») 0/1",
-   "Prends « Krom'Grul » auprès de Sha'ni Proudtusk"
+   "Terminer d'abord : S'aventurer dans les Steppes ardentes et découvrir ce qu'il est advenu de Sha'ni Proudtusk. (« Le Rocher des Cognepeurs ») 0/1",
+   "Prendre « Krom'Grul » auprès de Sha'ni Proudtusk"
   ],
   "carte": 1428,
   "en_chemin": [],
   "notes": [
    "Sha'ni Proudtusk",
-   "Suis les falaises vers le sud jusqu'à Le Rocher des Cognepeurs, la colline des ogres Ventrefeu. Les restes de Sha'ni Proudtusk gisent à son pied."
+   "Suivre les falaises vers le sud jusqu'à Le Rocher des Cognepeurs, la colline des ogres Ventrefeu. Les restes de Sha'ni Proudtusk gisent à son pied."
   ],
-  "pourquoi": "Tu ne peux pas rendre « Le Rocher des Cognepeurs » tant qu'elle n'est pas terminée. Quête de niveau 53."
+  "pourquoi": "Rendu impossible tant que « Le Rocher des Cognepeurs » n'est pas terminée. Quête de niveau 53."
  },
  {
   "step": 61,
   "lignes": [
-   "Récupère : Anneau de nez de Sha'ni (« Krom'Grul ») 0/1"
+   "Récupérer : Anneau de nez de Sha'ni (« Krom'Grul ») 0/1"
   ],
   "carte": 1428,
   "en_chemin": [],
   "notes": [
    "Krom'Grul",
-   "Krom'Grul (54) arpente les grottes et les galeries de mine de Le Rocher des Cognepeurs, pas la colline au-dessus : entre par l'entrée de grotte sur son côté nor",
+   "Krom'Grul (54) arpente les grottes et les galeries de mine de Le Rocher des Cognepeurs, pas la colline au-dessus : entrer par l'entrée de grotte sur son côté no",
    "Grotte de Le Rocher des Cognepeurs"
   ],
   "pourquoi": "Objectif de « Krom'Grul »."
@@ -555,39 +555,39 @@
  {
   "step": 62,
   "lignes": [
-   "Prends « Un goût de flammes » (1re partie) auprès de Cyrus Therepentous",
-   "Récupère : Cuir de dragon noir (« Un goût de flammes » (1re partie))",
-   "Parle à Cyrus Therepentous (« Un goût de flammes » (1re partie))",
-   "Rends « Un goût de flammes » (1re partie) à Cyrus Therepentous"
+   "Prendre « Un goût de flammes » (1re partie) auprès de Cyrus Therepentous",
+   "Récupérer : Cuir de dragon noir (« Un goût de flammes » (1re partie))",
+   "Parler à Cyrus Therepentous (« Un goût de flammes » (1re partie))",
+   "Rendre « Un goût de flammes » (1re partie) à Cyrus Therepentous"
   ],
   "carte": 1428,
   "en_chemin": [],
   "notes": [
    "Cyrus Therepentous",
-   "Chevauche vers le nord-est depuis Le Rocher des Cognepeurs jusqu'à la petite grotte à l'extrême est de Steppes ardentes. Glisse-toi dans la grotte de Cyrus Ther",
-   "La prochaine mission de Cyrus Therepentous se trouve dans Profondeurs de Rochenoire : laisse-la."
+   "Chevaucher vers le nord-est depuis Le Rocher des Cognepeurs jusqu'à la petite grotte à l'extrême est de Steppes ardentes. Se glisser dans la grotte de Cyrus The",
+   "La prochaine mission de Cyrus Therepentous se trouve dans Profondeurs de Rochenoire : la laisser."
   ],
   "pourquoi": "Quête de niveau 54, qui ouvre « Un goût de flammes ». Objectif de « Un goût de flammes » (1re partie). L'XP et la récompense de la quête."
  },
  {
   "step": 62,
   "lignes": [
-   "Parle à Cyrus Therepentous (« Un goût de flammes » (1re partie))"
+   "Parler à Cyrus Therepentous (« Un goût de flammes » (1re partie))"
   ],
   "carte": 1428,
   "en_chemin": [],
   "notes": [
    "Cyrus Therepentous",
-   "Chevauche vers le nord-est depuis Le Rocher des Cognepeurs jusqu'à la petite grotte à l'extrême est de Steppes ardentes. Glisse-toi dans la grotte de Cyrus Ther",
-   "La prochaine mission de Cyrus Therepentous se trouve dans Profondeurs de Rochenoire : laisse-la."
+   "Chevaucher vers le nord-est depuis Le Rocher des Cognepeurs jusqu'à la petite grotte à l'extrême est de Steppes ardentes. Se glisser dans la grotte de Cyrus The",
+   "La prochaine mission de Cyrus Therepentous se trouve dans Profondeurs de Rochenoire : la laisser."
   ],
   "pourquoi": ""
  },
  {
   "step": 63,
   "lignes": [
-   "Récupère : Essence de Rejeton (« L'essence de rejeton ») 0/1",
-   "Utilise Draco-Incarcinatrix 900 (« L'essence de rejeton ») 0/1"
+   "Récupérer : Essence de Rejeton (« L'essence de rejeton ») 0/1",
+   "Utiliser Draco-Incarcinatrix 900 (« L'essence de rejeton ») 0/1"
   ],
   "carte": 1428,
   "en_chemin": [],
@@ -600,48 +600,48 @@
  {
   "step": 64,
   "lignes": [
-   "Récupère : Fragment d'élémentaire fracturé (« La révolte des machines » (1re partie)) 0/1"
+   "Récupérer : Fragment d'élémentaire fracturé (« La révolte des machines » (1re partie)) 0/1"
   ],
   "carte": 1428,
   "en_chemin": [],
   "notes": [
    "Ravageur de guerre",
-   "Chevauche vers l'ouest jusqu'aux plaines à l'est de Ruines de Thaurissan (65.9,36.6 à 66.7,36.3) : tue des Ravageur de guerre (53-55) ici, à l'écart de Thauris "
+   "Chevaucher vers l'ouest jusqu'aux plaines à l'est de Ruines de Thaurissan (65.9,36.6 à 66.7,36.3) : tuer des Ravageur de guerre (53-55) ici, à l'écart de Thauri"
   ],
   "pourquoi": "Objectif de « La révolte des machines » (1re partie)."
  },
  {
   "step": 65,
   "lignes": [
-   "Récupère : Transcription de la tablette (« Tablette des Sept ») 0/1"
+   "Récupérer : Transcription de la tablette (« Tablette des Sept ») 0/1"
   ],
   "carte": 1428,
   "en_chemin": [],
   "notes": [
    "Tablette des Sept",
-   "Chevauche vers l'ouest dans Ruines de Thaurissan pour Tablette des Sept."
+   "Chevaucher vers l'ouest dans Ruines de Thaurissan pour Tablette des Sept."
   ],
   "pourquoi": "Objectif de « Tablette des Sept »."
  },
  {
   "step": 66,
   "lignes": [
-   "Rends « Tablette des Sept » à Maxwort Uberglint",
-   "Rends « L'essence de rejeton » à Tinkee Steamboil",
-   "Prends « Felnok Steelspring » auprès de Tinkee Steamboil"
+   "Rendre « Tablette des Sept » à Maxwort Uberglint",
+   "Rendre « L'essence de rejeton » à Tinkee Steamboil",
+   "Prendre « Felnok Steelspring » auprès de Tinkee Steamboil"
   ],
   "carte": 1428,
   "en_chemin": [],
   "notes": [
    "Corniche des flammes",
-   "Reviens au nord-est vers Corniche des flammes."
+   "Revenir au nord-est vers Corniche des flammes."
   ],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 54, qui ouvre « Cornes de Noroît »."
  },
  {
   "step": 68,
   "lignes": [
-   "Rends « Krom'Grul » à Thal'trak Proudtusk"
+   "Rendre « Krom'Grul » à Thal'trak Proudtusk"
   ],
   "carte": 1418,
   "en_chemin": [],
@@ -654,27 +654,27 @@
  {
   "step": 74,
   "lignes": [
-   "Découvre le point de vol (Breyk)"
+   "Découvrir le point de vol (Breyk)"
   ],
   "carte": 1435,
   "en_chemin": [],
   "notes": [
    "En chemin : Kargath",
    "Vers Pierrêche",
-   "Pas encore de point de vol vers Pierrêche : prends le vol Grom'gol et chevauche vers l'est à travers Bois de la Pénombre et Défilé de Deuillevent. Apprends le p"
+   "Pas encore de point de vol vers Pierrêche : prendre le vol Grom'gol et chevaucher vers l'est à travers Bois de la Pénombre et Défilé de Deuillevent. Apprendre l"
   ],
-  "pourquoi": "Tu pourras revenir ici en vol."
+  "pourquoi": "Retour possible ici en vol."
  },
  {
   "step": 75,
   "lignes": [
-   "Rends « De retour vers Fel’Zerul » à Fel'zerul"
+   "Rendre « De retour vers Fel’Zerul » à Fel'zerul"
   ],
   "carte": 1435,
   "en_chemin": [],
   "notes": [
    "En chemin : Kargath",
-   "En chemin : Vole vers Pierrêche, marais des Chagrins",
+   "En chemin : Voler vers Pierrêche, marais des Chagrins",
    "Fel'zerul"
   ],
   "pourquoi": "L'XP et la récompense de la quête."
@@ -682,28 +682,28 @@
  {
   "step": 76,
   "lignes": [
-   "Prends « Perte d'honneur » auprès de Héros déchu de la Horde"
+   "Prendre « Perte d'honneur » auprès de Héros déchu de la Horde"
   ],
   "carte": 1435,
   "en_chemin": [],
   "notes": [
    "En chemin : Kargath",
-   "En chemin : Vole vers Pierrêche, marais des Chagrins",
+   "En chemin : Voler vers Pierrêche, marais des Chagrins",
    "Héros déchu de la Horde",
-   "L'orc fantomatique se tient au bord de la route là où le marais rejoint le canyon menant à Terres foudroyées. Écoute son histoire."
+   "L'orc fantomatique se tient au bord de la route là où le marais rejoint le canyon menant à Terres foudroyées. Écouter son histoire."
   ],
   "pourquoi": "Quête de niveau 50, qui ouvre « Le déshonoré »."
  },
  {
   "step": 77,
   "lignes": [
-   "Parle à Héros déchu de la Horde (« Perte d'honneur »)"
+   "Parler à Héros déchu de la Horde (« Perte d'honneur »)"
   ],
   "carte": 1435,
   "en_chemin": [],
   "notes": [
    "En chemin : Kargath",
-   "En chemin : Vole vers Pierrêche, marais des Chagrins",
+   "En chemin : Voler vers Pierrêche, marais des Chagrins",
    "Perte d'honneur"
   ],
   "pourquoi": ""
@@ -711,133 +711,133 @@
  {
   "step": 78,
   "lignes": [
-   "Finis d'abord : Tue : Héros déchu de la Horde (« Perte d'honneur ») 0/1",
-   "Prends « Le déshonoré » auprès de Héros déchu de la Horde"
+   "Terminer d'abord : Tuer : Héros déchu de la Horde (« Perte d'honneur ») 0/1",
+   "Prendre « Le déshonoré » auprès de Héros déchu de la Horde"
   ],
   "carte": 1435,
   "en_chemin": [],
   "notes": [
    "Héros déchu de la Horde"
   ],
-  "pourquoi": "Tu ne peux pas rendre « Perte d'honneur » tant qu'elle n'est pas terminée. Quête de niveau 50, qui ouvre « Les ordres disparus »."
+  "pourquoi": "Rendu impossible tant que « Perte d'honneur » n'est pas terminée. Quête de niveau 50, qui ouvre « Les ordres disparus »."
  },
  {
   "step": 79,
   "lignes": [
-   "Finis d'abord : Aller voir le commandant d'ordonnance Ruag dans Pierrêche. (« Le déshonoré ») 0/1",
-   "Prends « Les ordres disparus » auprès de Commandant d'ordonnance Ruag",
-   "Rends « Les ordres disparus » à Bengor"
+   "Terminer d'abord : Aller voir le commandant d'ordonnance Ruag dans Pierrêche. (« Le déshonoré ») 0/1",
+   "Prendre « Les ordres disparus » auprès de Commandant d'ordonnance Ruag",
+   "Rendre « Les ordres disparus » à Bengor"
   ],
   "carte": 1435,
   "en_chemin": [],
   "notes": [
    "En chemin : Kargath",
-   "En chemin : Vole vers Pierrêche, marais des Chagrins",
-   "Pas encore disponible, le guide y reviendra : « Le Parleur des marécages » (fais d'abord « Les ordres disparus »).",
+   "En chemin : Voler vers Pierrêche, marais des Chagrins",
+   "Pas encore disponible, le guide y reviendra : « Le Parleur des marécages » (après « Les ordres disparus »).",
    "Pierrêche"
   ],
-  "pourquoi": "Tu ne peux pas rendre « Le déshonoré » tant qu'elle n'est pas terminée. Quête de niveau 50, qui ouvre « Le Parleur des marécages ». L'XP et la récompense de la quête."
+  "pourquoi": "Rendu impossible tant que « Le déshonoré » n'est pas terminée. Quête de niveau 50, qui ouvre « Le Parleur des marécages ». L'XP et la récompense de la quête."
  },
  {
   "step": 80,
   "lignes": [
-   "Récupère : Ordres du chef de guerre (« Le Parleur des marécages ») 0/1"
+   "Récupérer : Ordres du chef de guerre (« Le Parleur des marécages ») 0/1"
   ],
   "carte": 1435,
   "en_chemin": [],
   "notes": [
-   "En chemin : Vole vers Pierrêche, marais des Chagrins",
+   "En chemin : Voler vers Pierrêche, marais des Chagrins",
    "Le Parleur des marécages",
-   "Va à cheval vers le sud-est, dans le marais, pour trouver Parleur des marécages (niveau 50, non élite) et récupère le Ordres du chef de guerre."
+   "Aller à cheval vers le sud-est, dans le marais, pour trouver Parleur des marécages (niveau 50, non élite) et récupérer le Ordres du chef de guerre."
   ],
   "pourquoi": "Objectif de « Le Parleur des marécages »."
  },
  {
   "step": 81,
   "lignes": [
-   "Rends « Le Parleur des marécages » à Héros déchu de la Horde",
-   "Prends « Une histoire de chagrin » auprès de Héros déchu de la Horde",
-   "Parle à Héros déchu de la Horde (« Une histoire de chagrin »)",
-   "Rends « Une histoire de chagrin » à Héros déchu de la Horde"
+   "Rendre « Le Parleur des marécages » à Héros déchu de la Horde",
+   "Prendre « Une histoire de chagrin » auprès de Héros déchu de la Horde",
+   "Parler à Héros déchu de la Horde (« Une histoire de chagrin »)",
+   "Rendre « Une histoire de chagrin » à Héros déchu de la Horde"
   ],
   "carte": 1435,
   "en_chemin": [],
   "notes": [
    "Héros déchu de la Horde",
-   "Retourne à cheval vers l'ouest jusqu'à Héros déchu, près du canyon, dans Terres foudroyées, et écoute la suite de son histoire."
+   "Retourner à cheval vers l'ouest jusqu'à Héros déchu, près du canyon, dans Terres foudroyées, et écouter la suite de son histoire."
   ],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 57, qui ouvre « Les pierres qui nous lient »."
  },
  {
   "step": 82,
   "lignes": [
-   "Finis d'abord : Trouvez un expert en créatures des terres Foudroyées. (« La créature ardente ») 0/1",
-   "Prends « Les chaînes du joug » auprès de Mage de sang Lynnore"
+   "Terminer d'abord : Trouvez un expert en créatures des terres Foudroyées. (« La créature ardente ») 0/1",
+   "Prendre « Les chaînes du joug » auprès de Mage de sang Lynnore"
   ],
   "carte": 1419,
   "en_chemin": [],
   "notes": [
-   "En chemin : Vole vers Pierrêche, marais des Chagrins",
+   "En chemin : Voler vers Pierrêche, marais des Chagrins",
    "Mage de sang Lynnore",
-   "Traverse le canyon vers le sud pour entrer dans Terres foudroyées : Mage de sang Lynnore se tient au bord de la route, juste après l'entrée."
+   "Traverser le canyon vers le sud pour entrer dans Terres foudroyées : Mage de sang Lynnore se tient au bord de la route, juste après l'entrée."
   ],
-  "pourquoi": "Tu ne peux pas rendre « La créature ardente » tant qu'elle n'est pas terminée. Quête de niveau 54, qui ouvre « Au pied »."
+  "pourquoi": "Rendu impossible tant que « La créature ardente » n'est pas terminée. Quête de niveau 54, qui ouvre « Au pied »."
  },
  {
   "step": 84,
   "lignes": [
-   "Prends « La vitalité du sanglier » auprès de Mage de sang Drazial",
-   "Prends « Le coup décisif » auprès de Mage de sang Drazial",
-   "Prends « Joues de Raillecroc » auprès de Mage de sang Drazial",
-   "Prends « La morsure du basilic » auprès de Mage de sang Lynnore",
-   "Prends « La vigueur du vautour » auprès de Mage de sang Lynnore"
+   "Prendre « La vitalité du sanglier » auprès de Mage de sang Drazial",
+   "Prendre « Le coup décisif » auprès de Mage de sang Drazial",
+   "Prendre « Joues de Raillecroc » auprès de Mage de sang Drazial",
+   "Prendre « La morsure du basilic » auprès de Mage de sang Lynnore",
+   "Prendre « La vigueur du vautour » auprès de Mage de sang Lynnore"
   ],
   "carte": 1419,
   "en_chemin": [],
   "notes": [
-   "En chemin : Vole vers Pierrêche, marais des Chagrins",
+   "En chemin : Voler vers Pierrêche, marais des Chagrins",
    "Les hémomages",
-   "Prends les cinq quêtes de parties de bêtes auprès de Mage de sang Drazial et Mage de sang Lynnore : à partir du niveau 54-55, toutes les bêtes ici sont de ton n"
+   "Prendre les cinq quêtes de parties de bêtes auprès de Mage de sang Drazial et Mage de sang Lynnore : à partir du niveau 54-55, toutes les bêtes ici sont de nive"
   ],
   "pourquoi": "Quête de niveau 50, qui ouvre « L'esprit du sanglier ». Quête de niveau 50, qui ouvre « Le sel de scorpok ». Quête de niveau 50, qui ouvre « La colère des âges ». Quête de niveau 50, qui ouvre « Un esprit infaillible ». Quête de niveau 50, qui ouvre « Domination spirituelle »."
  },
  {
   "step": 85,
   "lignes": [
-   "Récupère : Gésier de vautour (« La morsure du basilic »)",
-   "Récupère : Gésier de vautour (« Le coup décisif »)",
-   "Récupère : Gésier de vautour (« La vigueur du vautour ») 0/1",
-   "Récupère : Cerveau de basilic (« La morsure du basilic ») 0/1",
-   "Récupère : Cerveau de basilic (« La vitalité du sanglier »)"
+   "Récupérer : Gésier de vautour (« La morsure du basilic »)",
+   "Récupérer : Gésier de vautour (« Le coup décisif »)",
+   "Récupérer : Gésier de vautour (« La vigueur du vautour ») 0/1",
+   "Récupérer : Cerveau de basilic (« La morsure du basilic ») 0/1",
+   "Récupérer : Cerveau de basilic (« La vitalité du sanglier »)"
   ],
   "carte": 1419,
   "en_chemin": [],
   "notes": [
-   "En chemin : Vole vers Pierrêche, marais des Chagrins",
-   "Anneaux du serpent : tue ces monstres au fur et à mesure que tu les croises.",
-   "Tue des basilics et des vautours dans le nord de Terres foudroyées, autour d'Anneaux du serpent."
+   "En chemin : Voler vers Pierrêche, marais des Chagrins",
+   "Anneaux du serpent : tuer ces monstres au fur et à mesure de leur rencontre.",
+   "Tuer des basilics et des vautours dans le nord de Terres foudroyées, autour d'Anneaux du serpent."
   ],
   "pourquoi": "Objectif de « La morsure du basilic ». Objectif de « Le coup décisif ». Objectif de « La vigueur du vautour ». Objectif de « La vitalité du sanglier »."
  },
  {
   "step": 86,
   "lignes": [
-   "Récupère : Poumon de sanglier éclaté (« La vitalité du sanglier ») 0/1",
-   "Récupère : Poumon de sanglier éclaté (« Le coup décisif »)",
-   "Récupère : Poumon de sanglier éclaté (« Joues de Raillecroc »)"
+   "Récupérer : Poumon de sanglier éclaté (« La vitalité du sanglier ») 0/1",
+   "Récupérer : Poumon de sanglier éclaté (« Le coup décisif »)",
+   "Récupérer : Poumon de sanglier éclaté (« Joues de Raillecroc »)"
   ],
   "carte": 1419,
   "en_chemin": [],
   "notes": [
    "Terres foudroyées : Sanglier cendré",
-   "Tue des Sanglier cendré (niveau 48-49) sur la crête nord-est (58.2,27.3 à 62.9,27.8) pour obtenir Poumon de sanglier éclaté, en restant bien au nord du Matriarc"
+   "Tuer des Sanglier cendré (niveau 48-49) sur la crête nord-est (58.2,27.3 à 62.9,27.8) pour obtenir Poumon de sanglier éclaté, en restant bien au nord du Matriar"
   ],
   "pourquoi": "Objectif de « La vitalité du sanglier ». Objectif de « Le coup décisif ». Objectif de « Joues de Raillecroc »."
  },
  {
   "step": 87,
   "lignes": [
-   "Récupère : Mailles infernales (« Les chaînes du joug ») 0/1"
+   "Récupérer : Mailles infernales (« Les chaînes du joug ») 0/1"
   ],
   "carte": 1419,
   "en_chemin": [],
@@ -850,38 +850,38 @@
  {
   "step": 88,
   "lignes": [
-   "Récupère : Pince de scorpok (« Joues de Raillecroc »)",
-   "Récupère : Pince de scorpok (« Le coup décisif ») 0/1"
+   "Récupérer : Pince de scorpok (« Joues de Raillecroc »)",
+   "Récupérer : Pince de scorpok (« Le coup décisif ») 0/1"
   ],
   "carte": 1419,
   "en_chemin": [],
   "notes": [
    "Terres foudroyées : Aiguillonneur scorpok",
-   "Tue des Aiguillonneur scorpok (niveau 50-51) sur les plaines de l'ouest (44.2,19.8 à 48.8,23.8), en restant à l'ouest du Matriarche raillecroc de niveau 60, à l"
+   "Tuer des Aiguillonneur scorpok (niveau 50-51) sur les plaines de l'ouest (44.2,19.8 à 48.8,23.8), en restant à l'ouest du Matriarche raillecroc de niveau 60, à "
   ],
   "pourquoi": "Objectif de « Joues de Raillecroc ». Objectif de « Le coup décisif »."
  },
  {
   "step": 89,
   "lignes": [
-   "Récupère : Joues de Raillecroc 0/1"
+   "Récupérer : Joues de Raillecroc 0/1"
   ],
   "carte": 1419,
   "en_chemin": [],
   "notes": [
    "Terres foudroyées : Hyène Raillecroc",
-   "Tue des Hyène Raillecroc (niveau 49-50) sur les plaines centrales, à l'ouest de la route (49.1,36.6 à 51.0,36.5), en restant à l'ouest du Matriarche raillecroc "
+   "Tuer des Hyène Raillecroc (niveau 49-50) sur les plaines centrales, à l'ouest de la route (49.1,36.6 à 51.0,36.5), en restant à l'ouest du Matriarche raillecroc"
   ],
   "pourquoi": "Objectif de « Joues de Raillecroc »."
  },
  {
   "step": 90,
   "lignes": [
-   "Rends « La vitalité du sanglier » à Mage de sang Drazial",
-   "Rends « Le coup décisif » à Mage de sang Drazial",
-   "Rends « Joues de Raillecroc » à Mage de sang Drazial",
-   "Rends « La morsure du basilic » à Mage de sang Lynnore",
-   "Rends « La vigueur du vautour » à Mage de sang Lynnore"
+   "Rendre « La vitalité du sanglier » à Mage de sang Drazial",
+   "Rendre « Le coup décisif » à Mage de sang Drazial",
+   "Rendre « Joues de Raillecroc » à Mage de sang Drazial",
+   "Rendre « La morsure du basilic » à Mage de sang Lynnore",
+   "Rendre « La vigueur du vautour » à Mage de sang Lynnore"
   ],
   "carte": 1419,
   "en_chemin": [],
@@ -893,7 +893,7 @@
  {
   "step": 91,
   "lignes": [
-   "Rends « Les chaînes du joug » à Mage de sang Lynnore"
+   "Rendre « Les chaînes du joug » à Mage de sang Lynnore"
   ],
   "carte": 1419,
   "en_chemin": [],
@@ -905,12 +905,12 @@
  {
   "step": 93,
   "lignes": [
-   "Prends « Un appel aux armes : les Maleterres » auprès de Messager Balthazad"
+   "Prendre « Un appel aux armes : les Maleterres » auprès de Messager Balthazad"
   ],
   "carte": 1458,
   "en_chemin": [],
   "notes": [
-   "En chemin : Vole vers Fossoyeuse, Tirisfal",
+   "En chemin : Voler vers Fossoyeuse, Tirisfal",
    "Messager Balthazad"
   ],
   "pourquoi": "Quête de niveau 50, qui ouvre « Diversions écarlates »."
@@ -918,20 +918,20 @@
  {
   "step": 94,
   "lignes": [
-   "Rends « Le voleur volé » à Genavie Callow"
+   "Rendre « Le voleur volé » à Genavie Callow"
   ],
   "carte": 1458,
   "en_chemin": [],
   "notes": [
    "Genavie Callow",
-   "Seulement si tu as encore Le voleur volé d'Arathi : Genavie Callow se tient à côté du maître de vol."
+   "Seulement si Le voleur volé d'Arathi est encore en cours : Genavie Callow se tient à côté du maître de vol."
   ],
   "pourquoi": "L'XP et la récompense de la quête."
  },
  {
   "step": 96,
   "lignes": [
-   "Rends « Lignes de communication » à Oran Snakewrithe"
+   "Rendre « Lignes de communication » à Oran Snakewrithe"
   ],
   "carte": 1458,
   "en_chemin": [],
@@ -943,20 +943,20 @@
  {
   "step": 97,
   "lignes": [
-   "Rends « De retour vers l'Apothicaire Zinge » à Apothicaire Zinge"
+   "Rendre « De retour vers l'Apothicaire Zinge » à Apothicaire Zinge"
   ],
   "carte": 1458,
   "en_chemin": [],
   "notes": [
    "Apothicaire Zinge",
-   "Seulement si tu as encore De retour vers l'Apothicaire Zinge venant de Les échantillons du désert de Tanaris."
+   "Seulement si De retour vers l'Apothicaire Zinge venant de Les échantillons du désert de Tanaris est encore en cours."
   ],
   "pourquoi": "L'XP et la récompense de la quête."
  },
  {
   "step": 98,
   "lignes": [
-   "Rends « Corruption Suintante » (1re partie) à Chimiste Cuely"
+   "Rendre « Corruption Suintante » (1re partie) à Chimiste Cuely"
   ],
   "carte": 1458,
   "en_chemin": [],
@@ -969,35 +969,35 @@
  {
   "step": 100,
   "lignes": [
-   "Rends « Livraison à Andron Gant » à Andron Gant",
-   "Prends « Le Paiement d'Andron à Jediga » auprès de Andron Gant"
+   "Rendre « Livraison à Andron Gant » à Andron Gant",
+   "Prendre « Le Paiement d'Andron à Jediga » auprès de Andron Gant"
   ],
   "carte": 1458,
   "en_chemin": [],
   "notes": [
    "Andron Gant",
-   "Andron Gant se tient juste devant l'Apothicarium, sur le chemin de Quartier Royal : ramène son paiement à Jediga dans Azshara (rends la quête à l'étape Valormok"
+   "Andron Gant se tient juste devant l'Apothicarium, sur le chemin de Quartier Royal : ramener son paiement à Jediga dans Azshara (rendre la quête à l'étape Valorm"
   ],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 52."
  },
  {
   "step": 102,
   "lignes": [
-   "Rends « Un échantillon de Limon... » à Chimiste Fuely",
-   "Rends « ... et un échantillon de Limon » à Chimiste Fuely"
+   "Rendre « Un échantillon de Limon... » à Chimiste Fuely",
+   "Rendre « ... et un échantillon de Limon » à Chimiste Fuely"
   ],
   "carte": 1458,
   "en_chemin": [],
   "notes": [
    "Chimiste Fuely",
-   "À l'intérieur de l'Apothicarium : teste ton Gangrebois et Echantillon de Limon d'Un'Goro sur Equipement de test, juste à côté de Chimiste Fuely, avec cinq Echan"
+   "À l'intérieur de l'Apothicarium : tester le Gangrebois et Echantillon de Limon d'Un'Goro sur Equipement de test, juste à côté de Chimiste Fuely, avec cinq Echan"
   ],
   "pourquoi": "L'XP et la récompense de la quête."
  },
  {
   "step": 103,
   "lignes": [
-   "Prends « Le champion de la reine banshee » auprès de Dame Sylvanas Windrunner"
+   "Prendre « Le champion de la reine banshee » auprès de Dame Sylvanas Windrunner"
   ],
   "carte": 1458,
   "en_chemin": [],
@@ -1010,42 +1010,42 @@
  {
   "step": 104,
   "lignes": [
-   "Va voir ton maître de classe et apprends tes nouveaux sorts (Baltus Fowler)"
+   "Aller voir le maître de classe et apprendre les nouveaux sorts (Baltus Fowler)"
   ],
   "carte": 1458,
   "en_chemin": [],
   "notes": [
    "Fossoyeuse : entraînement"
   ],
-  "pourquoi": "Tes sorts du niveau."
+  "pourquoi": "Sorts du niveau."
  },
  {
   "step": 106,
   "lignes": [
-   "Finis d'abord : Partir à la recherche du Grand exécuteur Derrington. Son camp de base se trouve à la Barricade, à l’est des Clairières de Tirisfal et de Fossoyeuse. (« Un appel aux armes : les Maleterres ») 0/1",
-   "Prends « Diversions écarlates » auprès de Grand exécuteur Derrington",
-   "Récupère 1 × Flammes en bouteille 0/1",
-   "Rends « Brevet de l'Aube d'argent » à Officier de l'Aube d'argent Garush",
-   "Équipe Brevet de l'Aube d'argent",
-   "Rends « Le rapport de Long-guet » à Officier de l'Aube d'argent Garush",
-   "Prends « Une Plaie sur la Croisade » (1re partie) auprès de Mickey Levine"
+   "Terminer d'abord : Partir à la recherche du Grand exécuteur Derrington. Son camp de base se trouve à la Barricade, à l’est des Clairières de Tirisfal et de Fossoyeuse. (« Un appel aux armes : les Maleterres ») 0/1",
+   "Prendre « Diversions écarlates » auprès de Grand exécuteur Derrington",
+   "Récupérer 1 × Flammes en bouteille 0/1",
+   "Rendre « Brevet de l'Aube d'argent » à Officier de l'Aube d'argent Garush",
+   "Équiper Brevet de l'Aube d'argent",
+   "Rendre « Le rapport de Long-guet » à Officier de l'Aube d'argent Garush",
+   "Prendre « Une Plaie sur la Croisade » (1re partie) auprès de Mickey Levine"
   ],
   "carte": 1420,
   "en_chemin": [],
   "notes": [
    "En chemin : Clairières de Tirisfal",
    "La Barricade",
-   "Quitte Fossoyeuse et va à cheval vers l'est sur la route, à travers Clairières de Tirisfal, jusqu'à La Barricade, le fort des Réprouvés à la frontière.",
-   "Équipe Brevet de l'Aube d'argent : les Pierres du Fléau ne tombent que tant que tu l'équipes."
+   "Quitter Fossoyeuse et aller à cheval vers l'est sur la route, à travers Clairières de Tirisfal, jusqu'à La Barricade, le fort des Réprouvés à la frontière.",
+   "Équiper Brevet de l'Aube d'argent : les Pierres du Fléau ne tombent que tant que l'objet est équipé."
   ],
-  "pourquoi": "Tu ne peux pas rendre « Un appel aux armes : les Maleterres » tant qu'elle n'est pas terminée. Quête de niveau 53, qui ouvre « Tout au long des tours de guet ». L'XP et la récompense de la quête. Quête de niveau 55, qui ouvre « Une Plaie sur la Croisade »."
+  "pourquoi": "Rendu impossible tant que « Un appel aux armes : les Maleterres » n'est pas terminée. Quête de niveau 53, qui ouvre « Tout au long des tours de guet ». L'XP et la récompense de la quête. Quête de niveau 55, qui ouvre « Une Plaie sur la Croisade »."
  },
  {
   "step": 107,
   "lignes": [
-   "Clique sur Scarlet Crusade Forward Camp",
-   "Utilise Flammes en bouteille (« Diversions écarlates ») 0/1",
-   "Utilise Bannière du Fléau (« Diversions écarlates ») 0/1",
+   "Cliquer sur Scarlet Crusade Forward Camp",
+   "Utiliser Flammes en bouteille (« Diversions écarlates ») 0/1",
+   "Utiliser Bannière du Fléau (« Diversions écarlates ») 0/1",
    "Se rendre au camp de base de la Croisade écarlate situé entre le Champ de Felstone et les Larmes de Dalson et détruire leur tente d’état-major. (« Diversions écarlates ») 0/1"
   ],
   "carte": 1422,
@@ -1059,7 +1059,7 @@
  {
   "step": 107,
   "lignes": [
-   "Clique sur Scarlet Crusade Forward Camp"
+   "Cliquer sur Scarlet Crusade Forward Camp"
   ],
   "carte": 1422,
   "en_chemin": [],
@@ -1072,35 +1072,35 @@
  {
   "step": 108,
   "lignes": [
-   "Prends « Mieux vaut tard que jamais » auprès de Janice Felstone",
-   "Rends « Mieux vaut tard que jamais » sur l'objet « Colis de Janice »"
+   "Prendre « Mieux vaut tard que jamais » auprès de Janice Felstone",
+   "Rendre « Mieux vaut tard que jamais » sur l'objet « Colis de Janice »"
   ],
   "carte": 1422,
   "en_chemin": [],
   "notes": [
-   "Pas encore disponible, le guide y reviendra : « Mieux vaut tard que jamais » (fais d'abord « Mieux vaut tard que jamais »).",
+   "Pas encore disponible, le guide y reviendra : « Mieux vaut tard que jamais » (après « Mieux vaut tard que jamais »).",
    "Janice Felstone",
-   "Reviens de quelques pas vers l'ouest jusqu'à la ferme de Felstone, la première ferme le long de la route ; Janice Felstone t'attend dans la maison."
+   "Revenir de quelques pas vers l'ouest jusqu'à la ferme de Felstone, la première ferme le long de la route ; Janice Felstone attend dans la maison."
   ],
   "pourquoi": "Quête de niveau 52. L'XP et la récompense de la quête."
  },
  {
   "step": 109,
   "lignes": [
-   "Prends « La faune et la flore souffrent aussi » auprès de Mulgris Deepriver"
+   "Prendre « La faune et la flore souffrent aussi » auprès de Mulgris Deepriver"
   ],
   "carte": 1422,
   "en_chemin": [],
   "notes": [
    "Mulgris Deepriver",
-   "Va à cheval vers l'est en passant Larmes de Dalson jusqu'à Le Repaire putride : Mulgris Deepriver campe à l'intérieur de la ferme."
+   "Aller à cheval vers l'est en passant Larmes de Dalson jusqu'à Le Repaire putride : Mulgris Deepriver campe à l'intérieur de la ferme."
   ],
   "pourquoi": "Quête de niveau 54, qui ouvre « La faune et la flore en souffrent aussi »."
  },
  {
   "step": 110,
   "lignes": [
-   "Tue : Loup malade (« La faune et la flore souffrent aussi ») 0/1"
+   "Tuer : Loup malade (« La faune et la flore souffrent aussi ») 0/1"
   ],
   "carte": 1422,
   "en_chemin": [],
@@ -1113,7 +1113,7 @@
  {
   "step": 111,
   "lignes": [
-   "Rends « La faune et la flore souffrent aussi » à Mulgris Deepriver"
+   "Rendre « La faune et la flore souffrent aussi » à Mulgris Deepriver"
   ],
   "carte": 1422,
   "en_chemin": [],
@@ -1126,31 +1126,31 @@
  {
   "step": 112,
   "lignes": [
-   "Rends « Pierres du Fléau des envahisseurs » à Officier de l'Aube d'argent Garush",
-   "Rends « Pierres du Fléau des serviteurs » à Officier de l'Aube d'argent Garush",
-   "Finis d'abord : Se rendre au camp de base de la Croisade écarlate situé entre le Champ de Felstone et les Larmes de Dalson et détruire leur tente d’état-major. (« Diversions écarlates ») 0/1",
-   "Prends « Tout au long des tours de guet » auprès de Grand exécuteur Derrington",
-   "Prends « Les chaudrons du Fléau » auprès de Grand exécuteur Derrington",
-   "Rends « Les chaudrons du Fléau » à Prêtresse des ombres Vandis"
+   "Rendre « Pierres du Fléau des envahisseurs » à Officier de l'Aube d'argent Garush",
+   "Rendre « Pierres du Fléau des serviteurs » à Officier de l'Aube d'argent Garush",
+   "Terminer d'abord : Se rendre au camp de base de la Croisade écarlate situé entre le Champ de Felstone et les Larmes de Dalson et détruire leur tente d’état-major. (« Diversions écarlates ») 0/1",
+   "Prendre « Tout au long des tours de guet » auprès de Grand exécuteur Derrington",
+   "Prendre « Les chaudrons du Fléau » auprès de Grand exécuteur Derrington",
+   "Rendre « Les chaudrons du Fléau » à Prêtresse des ombres Vandis"
   ],
   "carte": 1420,
   "en_chemin": [],
   "notes": [
-   "Pas encore disponible, le guide y reviendra : « Cible : le Champ de Felstone » (fais d'abord « Les chaudrons du Fléau »).",
+   "Pas encore disponible, le guide y reviendra : « Cible : le Champ de Felstone » (après « Les chaudrons du Fléau »).",
    "La Barricade",
-   "Retourne à cheval vers l'ouest jusqu'à La Barricade pour rendre la quête Diversions écarlates et prendre les tours de guet et le premier chaudron."
+   "Retourner à cheval vers l'ouest jusqu'à La Barricade pour rendre la quête Diversions écarlates et prendre les tours de guet et le premier chaudron."
   ],
-  "pourquoi": "L'XP et la récompense de la quête. Tu ne peux pas rendre « Diversions écarlates » tant qu'elle n'est pas terminée. Quête de niveau 56, qui ouvre « Scholomance ». Quête de niveau 53, qui ouvre « Cible : le Champ de Felstone »."
+  "pourquoi": "L'XP et la récompense de la quête. Rendu impossible tant que « Diversions écarlates » n'est pas terminée. Quête de niveau 56, qui ouvre « Scholomance ». Quête de niveau 53, qui ouvre « Cible : le Champ de Felstone »."
  },
  {
   "step": 113,
   "lignes": [
-   "Finis d'abord : Se renseigner auprès des Surveillants royaux de Fossoyeuse pour apprendre l’adresse d’un certain Jeremiah Felstone. En général, il y a un officier du recensement près du bureau d’inscription des guildes et tabards. (« Mieux vaut tard que jamais ») 0/1",
-   "Prends « Le blues de Jeremiah » auprès de Surveillant royal Bauhaus",
-   "Rends « Le blues de Jeremiah » à Jeremiah Payson",
-   "Prends « Charme porte-bonheur » auprès de Jeremiah Payson",
-   "Prends « L’Abécédaire métaphysique de l’apothicaire » auprès de Owen Thadd",
-   "Rends « L’Abécédaire métaphysique de l’apothicaire » à Owen Thadd"
+   "Terminer d'abord : Se renseigner auprès des Surveillants royaux de Fossoyeuse pour apprendre l’adresse d’un certain Jeremiah Felstone. En général, il y a un officier du recensement près du bureau d’inscription des guildes et tabards. (« Mieux vaut tard que jamais ») 0/1",
+   "Prendre « Le blues de Jeremiah » auprès de Surveillant royal Bauhaus",
+   "Rendre « Le blues de Jeremiah » à Jeremiah Payson",
+   "Prendre « Charme porte-bonheur » auprès de Jeremiah Payson",
+   "Prendre « L’Abécédaire métaphysique de l’apothicaire » auprès de Owen Thadd",
+   "Rendre « L’Abécédaire métaphysique de l’apothicaire » à Owen Thadd"
   ],
   "carte": 1458,
   "en_chemin": [],
@@ -1158,43 +1158,43 @@
    "Quartier Royal",
    "Court trajet à cheval vers l'ouest jusqu'à Fossoyeuse pour Colis de Janice : Surveillant royal Bauhaus se tient dans le Quartier des marchands, à côté des enreg"
   ],
-  "pourquoi": "Tu ne peux pas rendre « Mieux vaut tard que jamais » tant qu'elle n'est pas terminée. Quête de niveau 52, qui ouvre « Charme porte-bonheur ». L'XP et la récompense de la quête. Quête de niveau 52, qui ouvre « Deux moitiés deviennent Une ». Quête de niveau 20."
+  "pourquoi": "Rendu impossible tant que « Mieux vaut tard que jamais » n'est pas terminée. Quête de niveau 52, qui ouvre « Charme porte-bonheur ». L'XP et la récompense de la quête. Quête de niveau 52, qui ouvre « Deux moitiés deviennent Une ». Quête de niveau 20."
  },
  {
   "step": 114,
   "lignes": [
-   "Récupère : Clé du chaudron du Champ de Felstone (« Cible : le Champ de Felstone ») 0/1",
-   "Finis d'abord : Récupère : Clé du chaudron du Champ de Felstone (« Cible : le Champ de Felstone ») 0/1",
-   "Prends « Retour à la Barricade » sur l'objet « Chaudron du Fléau »"
+   "Récupérer : Clé du chaudron du Champ de Felstone (« Cible : le Champ de Felstone ») 0/1",
+   "Terminer d'abord : Récupérer : Clé du chaudron du Champ de Felstone (« Cible : le Champ de Felstone ») 0/1",
+   "Prendre « Retour à la Barricade » sur l'objet « Chaudron du Fléau »"
   ],
   "carte": 1422,
   "en_chemin": [],
   "notes": [
    "Champ de Felstone",
-   "Retourne à cheval vers l'est en passant La Barricade, jusqu'à la ferme de Felstone. Seigneur du Chaudron Bilegueule garde le chaudron dans le champ. Attention :"
+   "Retourner à cheval vers l'est en passant La Barricade, jusqu'à la ferme de Felstone. Seigneur du Chaudron Bilegueule garde le chaudron dans le champ. Attention "
   ],
-  "pourquoi": "Objectif de « Cible : le Champ de Felstone ». Tu ne peux pas rendre « Cible : le Champ de Felstone » tant qu'elle n'est pas terminée. Quête de niveau 53, qui ouvre « Cible : les Larmes de Dalson »."
+  "pourquoi": "Objectif de « Cible : le Champ de Felstone ». Rendu impossible tant que « Cible : le Champ de Felstone » n'est pas terminée. Quête de niveau 53, qui ouvre « Cible : les Larmes de Dalson »."
  },
  {
   "step": 115,
   "lignes": [
-   "Finis d'abord : Rapporter son Demi-charme porte-bonheur à Janice Felstone dans les Maleterres de l’ouest. 0/1",
-   "Prends « Deux moitiés deviennent Une » auprès de Janice Felstone"
+   "Terminer d'abord : Rapporter son Demi-charme porte-bonheur à Janice Felstone dans les Maleterres de l’ouest. 0/1",
+   "Prendre « Deux moitiés deviennent Une » auprès de Janice Felstone"
   ],
   "carte": 1422,
   "en_chemin": [],
   "notes": [
    "Janice Felstone"
   ],
-  "pourquoi": "Tu ne peux pas rendre « Charme porte-bonheur » tant qu'elle n'est pas terminée. Quête de niveau 54."
+  "pourquoi": "Rendu impossible tant que « Charme porte-bonheur » n'est pas terminée. Quête de niveau 54."
  },
  {
   "step": 116,
   "lignes": [
-   "Récupère 1 × Autre demi-charme porte-bonheur 0/1",
-   "Utilise Autre demi-charme porte-bonheur (« Deux moitiés deviennent Une ») 0/1",
-   "Récupère : Charme porte-bonheur (« Deux moitiés deviennent Une ») 0/1",
-   "Finis d'abord : Récupère : Charme porte-bonheur (« Deux moitiés deviennent Une ») 0/1"
+   "Récupérer 1 × Autre demi-charme porte-bonheur 0/1",
+   "Utiliser Autre demi-charme porte-bonheur (« Deux moitiés deviennent Une ») 0/1",
+   "Récupérer : Charme porte-bonheur (« Deux moitiés deviennent Une ») 0/1",
+   "Terminer d'abord : Récupérer : Charme porte-bonheur (« Deux moitiés deviennent Une ») 0/1"
   ],
   "carte": 1422,
   "en_chemin": [],
@@ -1202,6 +1202,6 @@
    "Autre demi-charme porte-bonheur",
    "Goule jacassante à la ferme de Felstone possède le Autre demi-charme porte-bonheur. Janice Felstone est à l'étage."
   ],
-  "pourquoi": "Objectif de « Deux moitiés deviennent Une ». Tu ne peux pas rendre « Deux moitiés deviennent Une » tant qu'elle n'est pas terminée."
+  "pourquoi": "Objectif de « Deux moitiés deviennent Une ». Rendu impossible tant que « Deux moitiés deviennent Une » n'est pas terminée."
  }
 ]

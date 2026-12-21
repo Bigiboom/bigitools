@@ -54,7 +54,7 @@ function guide(cls, title, list) {
       gotos: [{ map: s.w.map, cont: s.w.cont, X: s.w.X, Y: s.w.Y, r: 40, pass: false, cond: null }],
       actions: [
         { t: "maxlevel", level: s.hi, cond: null, args: [] }, // au-delà du niveau du spot : on passe au suivant
-        { t: "xp", level: s.hi, xp: 0, reverse: false, cond: null, args: [], note: `Tue en AoE : ${s.mobs}` },
+        { t: "xp", level: s.hi, xp: 0, reverse: false, cond: null, args: [], note: `Tuer en AoE : ${s.mobs}` },
         ...s.mobsEn.map((n) => ({ t: "mob", name: n, names: [n], cond: null, args: [] })),
       ],
       notes: [{ text: `Monstres : ${s.mobs}`, cond: null }, { text: s.notes, cond: null }, ...(s.alt.length ? [{ text: `Autres groupes : ${s.alt.map(([a, b]) => `${a}, ${b}`).join(" ; ")}`, cond: null }] : [])],

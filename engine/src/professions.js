@@ -103,7 +103,7 @@ export function skillPlan(key, prof, to) {
   const skill = (d.skills || []).filter((s) => s.name === name).sort((a, b) => b.rank - a.rank)[0];
   if (!skill) return { error: `${key} n'a pas ${name}.` };
   const from = skill.rank, target = Math.min(Number(to) || skill.max, 300);
-  if (from >= target) return { prof: name, from, to: target, steps: [], note: `Déjà ${from}/${skill.max} : apprends le rang suivant chez le maître pour continuer.` };
+  if (from >= target) return { prof: name, from, to: target, steps: [], note: `Déjà ${from}/${skill.max} : apprendre le rang suivant chez le maître pour continuer.` };
   const rec = (d.professions || {})[name];
   const known = new Set((rec?.recipes || []).map((r) => r.id));
   // Couleur vue en jeu au moment de l'enregistrement (Enum.TradeskillRelativeDifficulty : 0 orange, 1 jaune, 2 vert, 3 gris)
@@ -148,7 +148,7 @@ export function skillPlan(key, prof, to) {
   const shop = new Map();
   let total = 0;
   const out = steps.map((s) => {
-    if (s.none) return { from: s.from, to: s.to, recipe: null, note: "Aucune recette connue du jeu ne fait monter ici : vérifie le maître ou une recette à acheter." };
+    if (s.none) return { from: s.from, to: s.to, recipe: null, note: "Aucune recette connue du jeu ne fait monter ici : voir le maître ou une recette à acheter." };
     const crafts = Math.ceil(s.crafts);
     for (const p of s.r.parts) {
       const e = shop.get(p.id) || { ...p, n: 0 };
@@ -165,7 +165,7 @@ export function skillPlan(key, prof, to) {
     prof: name, from, to: target, max: skill.max, ah, knownListed,
     totalCost: money(total), totalCopper: total, steps: out, shopping: list,
     notes: [
-      knownListed ? null : `Recettes connues pas encore enregistrées : ouvre la fenêtre ${name} en jeu puis /reload (le plan suppose que tu peux toutes les apprendre).`,
+      knownListed ? null : `Recettes connues pas encore enregistrées : ouvrir la fenêtre ${name} en jeu puis /reload (le plan les suppose toutes apprenables).`,
       list.some((p) => p.unit == null) ? "Certains composants n'ont aucun prix (ni marchand ni HV récent) : leur coût n'est pas compté." : null,
       "Coût estimé : prix marchand si un PNJ vend le composant, sinon médiane HV des 14 derniers jours. Les points en jaune/vert peuvent demander plus d'essais.",
     ].filter(Boolean),

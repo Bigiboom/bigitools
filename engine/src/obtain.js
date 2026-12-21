@@ -129,7 +129,7 @@ export function howToGet(itemId, charKey) {
     const parts = r.reagents.map((x) => { const p = itemPrice(x.id, { market: fac ? `PvP ${fac}` : undefined }); return { id: x.id, name: G.prepare("SELECT name FROM item WHERE id = ?").get(x.id)?.name, n: x.n, unit: p.tsm?.recent || p.tsm?.market || p.ah?.value || null }; });
     out.sources.push({ type: "fabrication", profession: prof, minSkill: r.min, known, yourRank: mine?.rank ?? null, reagents: parts,
       cost: parts.every((x) => x.unit) ? parts.reduce((s, x) => s + x.unit * x.n, 0) : null, recipeItems: (r.items || []).map((id) => ({ id, name: G.prepare("SELECT name FROM item WHERE id = ?").get(id)?.name })),
-      summary: `${prof} (dès ${r.min} environ)${known ? " : tu connais la recette" : mine ? ` : tu es à ${mine.rank}, recette à apprendre` : ""}` });
+      summary: `${prof} (dès ${r.min} environ)${known ? " : recette connue" : mine ? ` : rang actuel ${mine.rank}, recette à apprendre` : ""}` });
   }
 
   // coffres et objets au sol, contenants

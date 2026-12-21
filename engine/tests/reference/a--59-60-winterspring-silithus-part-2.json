@@ -2,11 +2,11 @@
  {
   "step": 3,
   "lignes": [
-   "Rends « C'est dangereux d'y aller seul » à Linken"
+   "Rendre « C'est dangereux d'y aller seul » à Linken"
   ],
   "carte": 1449,
   "en_chemin": [
-   "Prends le vol pour Refuge des Marshal, cratère d'Un'Goro auprès de Cloud Skydancer"
+   "Prendre le vol pour Refuge des Marshal, cratère d'Un'Goro auprès de Cloud Skydancer"
   ],
   "notes": [],
   "pourquoi": "L'XP et la récompense de la quête."
@@ -14,12 +14,12 @@
  {
   "step": 6,
   "lignes": [
-   "Rends « Le pion prend la reine » à Alchimiste Pestlezugg",
-   "Prends « Le calme avant la tempête » (1re partie) auprès de Alchimiste Pestlezugg"
+   "Rendre « Le pion prend la reine » à Alchimiste Pestlezugg",
+   "Prendre « Le calme avant la tempête » (1re partie) auprès de Alchimiste Pestlezugg"
   ],
   "carte": 1446,
   "en_chemin": [
-   "Prends le vol pour Gadgetzan, Tanaris auprès de Cloud Skydancer"
+   "Prendre le vol pour Gadgetzan, Tanaris auprès de Cloud Skydancer"
   ],
   "notes": [],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 54, qui ouvre « Le calme avant la tempête »."
@@ -27,11 +27,11 @@
  {
   "step": 8,
   "lignes": [
-   "Rends « Ultra collant » à Tran'rek"
+   "Rendre « Ultra collant » à Tran'rek"
   ],
   "carte": 1446,
   "en_chemin": [
-   "Prends le vol pour Gadgetzan, Tanaris auprès de Cloud Skydancer"
+   "Prendre le vol pour Gadgetzan, Tanaris auprès de Cloud Skydancer"
   ],
   "notes": [],
   "pourquoi": "L'XP et la récompense de la quête."
@@ -39,19 +39,19 @@
  {
   "step": 9,
   "lignes": [
-   "Utilise ta pierre de foyer"
+   "Utiliser la pierre de foyer"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Achète de la nourriture si besoin."
+   "Acheter de la nourriture si besoin."
   ],
   "pourquoi": ""
  },
  {
   "step": 10,
   "lignes": [
-   "Rends « Cornes de Noroît » à Felnok Steelspring"
+   "Rendre « Cornes de Noroît » à Felnok Steelspring"
   ],
   "carte": 1452,
   "en_chemin": [],
@@ -61,7 +61,7 @@
  {
   "step": 11,
   "lignes": [
-   "Rends « Yéti ? Y es-tu ? » (3e partie) à Umi Rumplesnicker"
+   "Rendre « Yéti ? Y es-tu ? » (3e partie) à Umi Rumplesnicker"
   ],
   "carte": 1452,
   "en_chemin": [],
@@ -71,13 +71,13 @@
  {
   "step": 13,
   "lignes": [
-   "Rends « Trouver Ranshalla » à Ranshalla",
-   "Prends « Les gardiens de l'autel » auprès de Ranshalla"
+   "Rendre « Trouver Ranshalla » à Ranshalla",
+   "Prendre « Les gardiens de l'autel » auprès de Ranshalla"
   ],
   "carte": 1452,
   "en_chemin": [],
   "notes": [
-   "Les gardiens de l'autel lance une quête d'escorte. Si tu es en groupe, assure-toi que tout le monde a rendu Trouver Ranshalla avant. L'acceptation automatique a"
+   "Les gardiens de l'autel lance une quête d'escorte. En groupe, vérifier que tous les membres ont rendu Trouver Ranshalla avant. L'acceptation automatique a été d"
   ],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 59, qui ouvre « Les Indomptables d'Elune »."
  },
@@ -89,15 +89,15 @@
   "carte": 1452,
   "en_chemin": [],
   "notes": [
-   "Escorte Ranshalla à travers Fourré de l'Aile de la chouette",
-   "Clique sur les torches Feu d'Elune dans les grottes quand Ranshalla commence à canaliser son sort dessus, puis sur Autel d'Elune à la fin"
+   "Escorter Ranshalla à travers Fourré de l'Aile de la chouette",
+   "Cliquer sur les torches Feu d'Elune dans les grottes quand Ranshalla commence à canaliser son sort dessus, puis sur Autel d'Elune à la fin"
   ],
   "pourquoi": "Objectif de « Les gardiens de l'autel »."
  },
  {
   "step": 20,
   "lignes": [
-   "Prends le vol pour Moonglade auprès de Maethrya"
+   "Prendre le vol pour Moonglade auprès de Maethrya"
   ],
   "carte": 1452,
   "en_chemin": [],
@@ -107,8 +107,8 @@
  {
   "step": 21,
   "lignes": [
-   "Rends « Umber, Archiviste » à Umber",
-   "Prends « Les secrets du passé » auprès de Umber"
+   "Rendre « Umber, Archiviste » à Umber",
+   "Prendre « Les secrets du passé » auprès de Umber"
   ],
   "carte": 1450,
   "en_chemin": [],
@@ -120,7 +120,7 @@
  {
   "step": 114,
   "lignes": [
-   "Prends le vol pour Felwood auprès de Sindrayl"
+   "Prendre le vol pour Felwood auprès de Sindrayl"
   ],
   "carte": 1450,
   "en_chemin": [],
@@ -130,7 +130,7 @@
  {
   "step": 115,
   "lignes": [
-   "Prends le vol pour Felwood auprès de Maethrya"
+   "Prendre le vol pour Felwood auprès de Maethrya"
   ],
   "carte": 1452,
   "en_chemin": [],
@@ -140,9 +140,9 @@
  {
   "step": 116,
   "lignes": [
-   "Tue : Chaman Mort-bois",
-   "Tue : Protecteur Mort-bois",
-   "Tue : Vengeur Mort-bois"
+   "Tuer : Chaman Mort-bois",
+   "Tuer : Protecteur Mort-bois",
+   "Tuer : Vengeur Mort-bois"
   ],
   "carte": 1448,
   "en_chemin": [],
@@ -152,7 +152,7 @@
  {
   "step": 118,
   "lignes": [
-   "Prends le vol pour Rut'theran, Teldrassil auprès de Mishellena"
+   "Prendre le vol pour Rut'theran, Teldrassil auprès de Mishellena"
   ],
   "carte": 1448,
   "en_chemin": [],
@@ -162,7 +162,7 @@
  {
   "step": 121,
   "lignes": [
-   "Rends « Les gardiens de l'autel » à Erelas Ambersky"
+   "Rendre « Les gardiens de l'autel » à Erelas Ambersky"
   ],
   "carte": 1438,
   "en_chemin": [],
@@ -172,7 +172,7 @@
  {
   "step": 122,
   "lignes": [
-   "Prends « Les Indomptables d'Elune » auprès de Erelas Ambersky"
+   "Prendre « Les Indomptables d'Elune » auprès de Erelas Ambersky"
   ],
   "carte": 1438,
   "en_chemin": [],
@@ -182,7 +182,7 @@
  {
   "step": 123,
   "lignes": [
-   "Va en Darnassus"
+   "Aller en Darnassus"
   ],
   "carte": 1438,
   "en_chemin": [],
@@ -192,7 +192,7 @@
  {
   "step": 124,
   "lignes": [
-   "Rends « Prière à Elune » (2e partie) à Astarii Starseeker"
+   "Rendre « Prière à Elune » (2e partie) à Astarii Starseeker"
   ],
   "carte": 1457,
   "en_chemin": [],
@@ -202,28 +202,28 @@
  {
   "step": 125,
   "lignes": [
-   "Finis d'abord : Apporter le Rapport de Pestlezugg sur Un'Goro à Gracina Spiritmight, à Darnassus. (« Le calme avant la tempête » (1re partie)) 0/1",
-   "Prends « Le calme avant la tempête » (2e partie) auprès de Gracina Spiritmight"
+   "Terminer d'abord : Apporter le Rapport de Pestlezugg sur Un'Goro à Gracina Spiritmight, à Darnassus. (« Le calme avant la tempête » (1re partie)) 0/1",
+   "Prendre « Le calme avant la tempête » (2e partie) auprès de Gracina Spiritmight"
   ],
   "carte": 1457,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Le calme avant la tempête » (1re partie) tant qu'elle n'est pas terminée. Quête de niveau 54."
+  "pourquoi": "Rendu impossible tant que « Le calme avant la tempête » (1re partie) n'est pas terminée. Quête de niveau 54."
  },
  {
   "step": 126,
   "lignes": [
-   "Finis d'abord : Apporter le Reçu bancaire à Idriana, à la banque de Darnassus. (« Le calme avant la tempête » (2e partie)) 0/1"
+   "Terminer d'abord : Apporter le Reçu bancaire à Idriana, à la banque de Darnassus. (« Le calme avant la tempête » (2e partie)) 0/1"
   ],
   "carte": 1457,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Le calme avant la tempête » (2e partie) tant qu'elle n'est pas terminée."
+  "pourquoi": "Rendu impossible tant que « Le calme avant la tempête » (2e partie) n'est pas terminée."
  },
  {
   "step": 132,
   "lignes": [
-   "Rends « La branche de chêne à glyphes » à Mathrengyl Bearwalker"
+   "Rendre « La branche de chêne à glyphes » à Mathrengyl Bearwalker"
   ],
   "carte": 1457,
   "en_chemin": [],
@@ -233,11 +233,11 @@
  {
   "step": 133,
   "lignes": [
-   "Finis d'abord : Parler à l’archidruide Fandral Staghelm, à Darnassus. (« Les Indomptables d'Elune ») 0/1"
+   "Terminer d'abord : Parler à l’archidruide Fandral Staghelm, à Darnassus. (« Les Indomptables d'Elune ») 0/1"
   ],
   "carte": 1457,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Les Indomptables d'Elune » tant qu'elle n'est pas terminée."
+  "pourquoi": "Rendu impossible tant que « Les Indomptables d'Elune » n'est pas terminée."
  }
 ]

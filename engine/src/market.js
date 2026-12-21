@@ -32,7 +32,7 @@ function realmRows(market) {
 export function opportunities({ key, kind = "deals", limit = 60, minProfit = 10000 } = {}) {
   const { market } = charOf(key);
   const R = realmRows(market);
-  if (!R) return { error: "Les prix TSM ne sont pas disponibles : installe l'appli TSM (ou fais des scans Auctionator)." };
+  if (!R) return { error: "Les prix TSM ne sont pas disponibles : installer l'appli TSM (ou faire des scans Auctionator)." };
   const { G } = dbs();
   // les objets que TSM connaît sur le serveur
   const ids = G.prepare("SELECT id FROM item WHERE bonding IS NULL OR bonding NOT IN (1, 4)").all().map((r) => r.id);
@@ -45,7 +45,7 @@ export function opportunities({ key, kind = "deals", limit = 60, minProfit = 100
       const gain = p.vendorSell - t.min;
       if (gain < Math.max(50, minProfit / 20)) continue;
       // un écart énorme sur un objet très présent à l'HV est suspect : les autres joueurs l'auraient déjà raflé
-      const risk = t.auctions >= 20 && p.vendorSell > 2 * t.min ? ["trop beau : vends 1 exemplaire au PNJ pour vérifier le prix avant d'en acheter plus"] : [];
+      const risk = t.auctions >= 20 && p.vendorSell > 2 * t.min ? ["trop beau : vendre 1 exemplaire au PNJ pour vérifier le prix avant d'en acheter plus"] : [];
       out.push(row(p, { buy: t.min, value: p.vendorSell, gain, why: "moins cher à l'HV que ce que le PNJ en donne", risk }));
       continue;
     }
@@ -188,7 +188,7 @@ export function stockToSell() {
     const min = p.tsm?.min || null;
     let price, note;
     if (min && market && min >= market * 0.8) { price = Math.max(1, min - 1); note = "1 pc sous la moins chère"; }
-    else if (min && market) { price = market; note = `quelqu'un brade à ${Math.round((min / market) * 100)} % : vends à la valeur, ou attends`; }
+    else if (min && market) { price = market; note = `quelqu'un brade à ${Math.round((min / market) * 100)} % : vendre à la valeur, ou attendre`; }
     else { price = market || e.ah?.value || 0; note = "pas d'enchère en cours : prix habituel"; }
     if (price < e.vendor * 1.1) continue; // plus intéressant au PNJ au bout du compte
     out.push({ ...e, price, total: Math.round(price * e.count * 0.95), note, auctions: p.tsm?.auctions ?? null });

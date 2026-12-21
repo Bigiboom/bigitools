@@ -2,7 +2,7 @@
  {
   "step": 8,
   "lignes": [
-   "Prends « Une leçon à apprendre » auprès de Turak Runetotem"
+   "Prendre « Une leçon à apprendre » auprès de Turak Runetotem"
   ],
   "carte": 1456,
   "en_chemin": [],
@@ -15,48 +15,48 @@
  {
   "step": 9,
   "lignes": [
-   "Finis d'abord : Parler à Dendrite Starblaze, au village de Havrenuit, à Reflet-de-Lune. (« Une leçon à apprendre ») 0/1",
-   "Prends « L'épreuve du lac » auprès de Dendrite Starblaze",
-   "Récupère 1 × Colifichet du sanctuaire 0/1",
-   "Utilise Colifichet du sanctuaire",
+   "Terminer d'abord : Parler à Dendrite Starblaze, au village de Havrenuit, à Reflet-de-Lune. (« Une leçon à apprendre ») 0/1",
+   "Prendre « L'épreuve du lac » auprès de Dendrite Starblaze",
+   "Récupérer 1 × Colifichet du sanctuaire 0/1",
+   "Utiliser Colifichet du sanctuaire",
    "Trouver un Colifichet du sanctuaire dans le Lac Elune'ara, et l’apporter au sanctuaire de Remulos, au nord-ouest de Reflet-de-Lune. Une fois sur place, utiliser le Colifichet du sanctuaire. (« L'épreuve du lac »)",
-   "Rends « L'épreuve du lac » à Tajarri",
-   "Prends « L'épreuve du lion de mer » auprès de Tajarri"
+   "Rendre « L'épreuve du lac » à Tajarri",
+   "Prendre « L'épreuve du lion de mer » auprès de Tajarri"
   ],
   "carte": 1450,
   "en_chemin": [],
   "notes": [
    "L'épreuve du lac",
-   "Lance Téléportation : Reflet-de-Lune pour arriver ici : Dendrite Starblaze se tient à l'étage du bâtiment à côté de là où tu atterris. L'épreuve du lac a un min"
+   "Lancer Téléportation : Reflet-de-Lune pour arriver ici : Dendrite Starblaze se tient à l'étage du bâtiment voisin du point d'atterrissage. L'épreuve du lac a un"
   ],
-  "pourquoi": "Tu ne peux pas rendre « Une leçon à apprendre » tant qu'elle n'est pas terminée. Quête de niveau 16, qui ouvre « L'épreuve du lion de mer ». Objectif de « L'épreuve du lac ». L'XP et la récompense de la quête. Quête de niveau 16, qui ouvre « Forme aquatique »."
+  "pourquoi": "Rendu impossible tant que « Une leçon à apprendre » n'est pas terminée. Quête de niveau 16, qui ouvre « L'épreuve du lion de mer ». Objectif de « L'épreuve du lac ». L'XP et la récompense de la quête. Quête de niveau 16, qui ouvre « Forme aquatique »."
  },
  {
   "step": 10,
   "lignes": [
-   "Prends le vol pour Thunder Bluff, Mulgore",
-   "Prends le vol pour Orgrimmar, Durotar",
-   "Récupère 1 × Demi-pendentif d'agilité aquatique 0/1"
+   "Prendre le vol pour Thunder Bluff, Mulgore",
+   "Prendre le vol pour Orgrimmar, Durotar",
+   "Récupérer 1 × Demi-pendentif d'agilité aquatique 0/1"
   ],
   "carte": 1413,
   "en_chemin": [],
   "notes": [
    "Demi-pendentif d'agilité aquatique",
-   "Prends le vol de Bunthen Plainswind vers Thunder Bluff puis continue vers Orgrimmar. Le Etrange coffret se trouve sous l'eau dans l'étang de La Videfange, à cou"
+   "Prendre le vol de Bunthen Plainswind vers Thunder Bluff puis continuer vers Orgrimmar. Le Etrange coffret se trouve sous l'eau dans l'étang de La Videfange, à c"
   ],
   "pourquoi": "Plus rapide qu'à pied."
  },
  {
   "step": 10,
   "lignes": [
-   "Prends le vol pour Thunder Bluff, Mulgore",
-   "Prends le vol pour Orgrimmar, Durotar"
+   "Prendre le vol pour Thunder Bluff, Mulgore",
+   "Prendre le vol pour Orgrimmar, Durotar"
   ],
   "carte": 1413,
   "en_chemin": [],
   "notes": [
    "Demi-pendentif d'agilité aquatique",
-   "Prends le vol de Bunthen Plainswind vers Thunder Bluff puis continue vers Orgrimmar. Le Etrange coffret se trouve sous l'eau dans l'étang de La Videfange, à cou"
+   "Prendre le vol de Bunthen Plainswind vers Thunder Bluff puis continuer vers Orgrimmar. Le Etrange coffret se trouve sous l'eau dans l'étang de La Videfange, à c"
   ],
   "pourquoi": "Plus rapide qu'à pied."
  },
@@ -69,7 +69,7 @@
   "en_chemin": [],
   "notes": [
    "Zeppelin vers Fossoyeuse",
-   "Repasse par Orgrimmar jusqu'aux tours des zeppelins devant sa porte principale : le zeppelin vers Fossoyeuse atterrit à Clairières de Tirisfal, et Forêt des Pin",
+   "Repasser par Orgrimmar jusqu'aux tours des zeppelins devant sa porte principale : le zeppelin vers Fossoyeuse atterrit à Clairières de Tirisfal, et Forêt des Pi",
    "Zeppelin vers Fossoyeuse"
   ],
   "pourquoi": ""
@@ -77,24 +77,24 @@
  {
   "step": 12,
   "lignes": [
-   "Récupère 1 × Demi-pendentif d'endurance aquatique 0/1"
+   "Récupérer 1 × Demi-pendentif d'endurance aquatique 0/1"
   ],
   "carte": 1421,
   "en_chemin": [],
   "notes": [
    "Demi-pendentif d'endurance aquatique",
-   "Le Etrange coffret repose au fond d'une eau très profonde au large de la côte nord-ouest de Le Sépulcre, à côté d'une fissure d'air où tu peux respirer : survei"
+   "Le Etrange coffret repose au fond d'une eau très profonde au large de la côte nord-ouest de Le Sépulcre, à côté d'une fissure d'air où il est possible de respir"
   ],
   "pourquoi": ""
  },
  {
   "step": 13,
   "lignes": [
-   "Utilise Demi-pendentif d'agilité aquatique (« L'épreuve du lion de mer ») 0/1",
-   "Récupère : Pendentif du lion de mer (« L'épreuve du lion de mer ») 0/1",
-   "Finis d'abord : Récupère : Pendentif du lion de mer (« L'épreuve du lion de mer ») 0/1",
-   "Prends « Forme aquatique » auprès de Dendrite Starblaze",
-   "Prends le vol pour Thunder Bluff, Mulgore"
+   "Utiliser Demi-pendentif d'agilité aquatique (« L'épreuve du lion de mer ») 0/1",
+   "Récupérer : Pendentif du lion de mer (« L'épreuve du lion de mer ») 0/1",
+   "Terminer d'abord : Récupérer : Pendentif du lion de mer (« L'épreuve du lion de mer ») 0/1",
+   "Prendre « Forme aquatique » auprès de Dendrite Starblaze",
+   "Prendre le vol pour Thunder Bluff, Mulgore"
   ],
   "carte": 1450,
   "en_chemin": [],
@@ -102,12 +102,12 @@
    "Pendentif du lion de mer",
    "Téléportation : Reflet-de-Lune fonctionne aussi dans Reflet-de-Lune et atterrit près de Dendrite Starblaze, qui est à l'étage de son bâtiment, et la flèche ne f"
   ],
-  "pourquoi": "Objectif de « L'épreuve du lion de mer ». Tu ne peux pas rendre « L'épreuve du lion de mer » tant qu'elle n'est pas terminée. Quête de niveau 16. Plus rapide qu'à pied."
+  "pourquoi": "Objectif de « L'épreuve du lion de mer ». Rendu impossible tant que « L'épreuve du lion de mer » n'est pas terminée. Quête de niveau 16. Plus rapide qu'à pied."
  },
  {
   "step": 13,
   "lignes": [
-   "Prends le vol pour Thunder Bluff, Mulgore"
+   "Prendre le vol pour Thunder Bluff, Mulgore"
   ],
   "carte": 1450,
   "en_chemin": [],
@@ -120,13 +120,13 @@
  {
   "step": 14,
   "lignes": [
-   "Finis d'abord : Retourner à Thunder Bluff et montrer le Pendentif du lion de mer à Turak Runetotem. (« Forme aquatique ») 0/1"
+   "Terminer d'abord : Retourner à Thunder Bluff et montrer le Pendentif du lion de mer à Turak Runetotem. (« Forme aquatique ») 0/1"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
    "Forme aquatique"
   ],
-  "pourquoi": "Tu ne peux pas rendre « Forme aquatique » tant qu'elle n'est pas terminée."
+  "pourquoi": "Rendu impossible tant que « Forme aquatique » n'est pas terminée."
  }
 ]

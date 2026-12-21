@@ -2,45 +2,45 @@
  {
   "step": 2,
   "lignes": [
-   "Prends « Des empreintes de sabots suspectes » sur l'objet « Traces de sabot »"
+   "Prendre « Des empreintes de sabots suspectes » sur l'objet « Traces de sabot »"
   ],
   "carte": 1445,
   "en_chemin": [
-   "Prends le vol pour Brackenwall Village auprès de Doras"
+   "Prendre le vol pour Brackenwall Village auprès de Doras"
   ],
   "notes": [
-   "Clique sur les empreintes de sabots au sol."
+   "Cliquer sur les empreintes de sabots au sol."
   ],
   "pourquoi": "Quête de niveau 35."
  },
  {
   "step": 3,
   "lignes": [
-   "Prends « Lieutenant Paval Reethe » sur l'objet « Insigne de la garde de Theramore »"
+   "Prendre « Lieutenant Paval Reethe » sur l'objet « Insigne de la garde de Theramore »"
   ],
   "carte": 1445,
   "en_chemin": [],
   "notes": [
-   "Clique sur le Insigne de la garde de Theramore sur la planche de bois"
+   "Cliquer sur le Insigne de la garde de Theramore sur la planche de bois"
   ],
   "pourquoi": "Quête de niveau 37, qui ouvre « Questionner Reethe »."
  },
  {
   "step": 4,
   "lignes": [
-   "Prends « Le bouclier noir » sur l'objet « Bouclier noir »"
+   "Prendre « Le bouclier noir » sur l'objet « Bouclier noir »"
   ],
   "carte": 1445,
   "en_chemin": [],
   "notes": [
-   "Clique sur le Bouclier noir au-dessus de la cheminée"
+   "Cliquer sur le Bouclier noir au-dessus de la cheminée"
   ],
   "pourquoi": "Quête de niveau 35, qui ouvre « Le Bouclier noir »."
  },
  {
   "step": 5,
   "lignes": [
-   "Prends « Faim ! » auprès de Pilebou Piessale"
+   "Prendre « Faim ! » auprès de Pilebou Piessale"
   ],
   "carte": 1445,
   "en_chemin": [],
@@ -50,7 +50,7 @@
  {
   "step": 6,
   "lignes": [
-   "Prends « Les espions de Theramore » auprès de Nazeer Bloodpike"
+   "Prendre « Les espions de Theramore » auprès de Nazeer Bloodpike"
   ],
   "carte": 1445,
   "en_chemin": [],
@@ -60,70 +60,70 @@
  {
   "step": 8,
   "lignes": [
-   "Finis d'abord : Faire votre rapport sur les empreintes suspectes de l'auberge du repos ombragé à Krog, au village de Mur-de-Fougères. (« Des empreintes de sabots suspectes ») 0/1",
-   "Finis d'abord : Rapporter le Badge de Reethe à Krog à Mur-de-Fougères. (« Lieutenant Paval Reethe ») 0/1",
-   "Finis d'abord : Rapporter le Bouclier en fer noirci à Krog, à Mur-de-Fougères. (« Le bouclier noir ») 0/1",
-   "Prends « Le Bouclier noir » (1re partie) auprès de Krog"
+   "Terminer d'abord : Faire votre rapport sur les empreintes suspectes de l'auberge du repos ombragé à Krog, au village de Mur-de-Fougères. (« Des empreintes de sabots suspectes ») 0/1",
+   "Terminer d'abord : Rapporter le Badge de Reethe à Krog à Mur-de-Fougères. (« Lieutenant Paval Reethe ») 0/1",
+   "Terminer d'abord : Rapporter le Bouclier en fer noirci à Krog, à Mur-de-Fougères. (« Le bouclier noir ») 0/1",
+   "Prendre « Le Bouclier noir » (1re partie) auprès de Krog"
   ],
   "carte": 1445,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Des empreintes de sabots suspectes » tant qu'elle n'est pas terminée. Tu ne peux pas rendre « Lieutenant Paval Reethe » tant qu'elle n'est pas terminée. Tu ne peux pas rendre « Le bouclier noir » tant qu'elle n'est pas terminée. Quête de niveau 35, qui ouvre « Le Bouclier noir »."
+  "pourquoi": "Rendu impossible tant que « Des empreintes de sabots suspectes » n'est pas terminée. Rendu impossible tant que « Lieutenant Paval Reethe » n'est pas terminée. Rendu impossible tant que « Le bouclier noir » n'est pas terminée. Quête de niveau 35, qui ouvre « Le Bouclier noir »."
  },
  {
   "step": 9,
   "lignes": [
-   "Finis d'abord : Montrer le Bouclier en fer noirci à Do'gol au village de Mur-de-Fougères. (« Le Bouclier noir » (1re partie)) 0/1",
-   "Prends « Le Bouclier noir » (2e partie) auprès de Do'gol"
+   "Terminer d'abord : Montrer le Bouclier en fer noirci à Do'gol au village de Mur-de-Fougères. (« Le Bouclier noir » (1re partie)) 0/1",
+   "Prendre « Le Bouclier noir » (2e partie) auprès de Do'gol"
   ],
   "carte": 1445,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Le Bouclier noir » (1re partie) tant qu'elle n'est pas terminée. Quête de niveau 37, qui ouvre « Le Bouclier noir »."
+  "pourquoi": "Rendu impossible tant que « Le Bouclier noir » (1re partie) n'est pas terminée. Quête de niveau 37, qui ouvre « Le Bouclier noir »."
  },
  {
   "step": 11,
   "lignes": [
-   "Prends « Questionner Reethe » auprès de Ogron"
+   "Prendre « Questionner Reethe » auprès de Ogron"
   ],
   "carte": 1445,
   "en_chemin": [
-   "Récupère : Sac de venin acide (« Le Bouclier noir » (2e partie))",
-   "Tue : Rôdeuse Sombrecroc",
-   "Tue : Rampant Sombrecroc",
-   "Tue : Araignée Sombrecroc",
-   "Tue : Crache-venin Sombrecroc"
+   "Récupérer : Sac de venin acide (« Le Bouclier noir » (2e partie))",
+   "Tuer : Rôdeuse Sombrecroc",
+   "Tuer : Rampant Sombrecroc",
+   "Tuer : Araignée Sombrecroc",
+   "Tuer : Crache-venin Sombrecroc"
   ],
   "notes": [
    "Cela lance une quête d'escorte !",
-   "Attention, cette quête est difficile car tu dois tuer quatre monstres simultanément. Trouve un groupe si besoin, ou passe cette quête"
+   "Attention, cette quête est difficile car elle impose de tuer quatre monstres simultanément. Trouver un groupe si besoin, ou passer cette quête"
   ],
   "pourquoi": "Quête de niveau 37."
  },
  {
   "step": 12,
   "lignes": [
-   "Tue : Paval Reethe (« Questionner Reethe ») 0/1"
+   "Tuer : Paval Reethe (« Questionner Reethe ») 0/1"
   ],
   "carte": 1445,
   "en_chemin": [],
   "notes": [
-   "Quatre monstres apparaîtront quand tu atteindras le campement. Ils attaqueront après leur jeu de rôle",
-   "Laisse Ogron attirer l'aggro d'un et utilise tes temps de recharge pour tuer les trois autres"
+   "Quatre monstres apparaîtront à l'arrivée au campement. Ils attaqueront après leur jeu de rôle",
+   "Laisser Ogron attirer l'aggro d'un et utiliser les temps de recharge pour tuer les trois autres"
   ],
   "pourquoi": "Objectif de « Questionner Reethe »."
  },
  {
   "step": 14,
   "lignes": [
-   "Prends « Sauvetage du Puant » auprès de Ignatz \"Puant\""
+   "Prendre « Sauvetage du Puant » auprès de Ignatz \"Puant\""
   ],
   "carte": 1445,
   "en_chemin": [
-   "Tue : Infiltrateur de Theramore (« Les espions de Theramore »)"
+   "Tuer : Infiltrateur de Theramore (« Les espions de Theramore »)"
   ],
   "notes": [
-   "Parle à \"Stinky\" Ignatz, then start his escort"
+   "Parler à \"Stinky\" Ignatz, then start his escort"
   ],
   "pourquoi": "Quête de niveau 37."
  },
@@ -135,7 +135,7 @@
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "Escorte Stinky",
+   "Escorter Stinky",
    "Attention ! Hurleur Rougefange appelle à l'aide à 33 % de vie"
   ],
   "pourquoi": "Objectif de « Sauvetage du Puant »."
@@ -143,69 +143,69 @@
  {
   "step": 16,
   "lignes": [
-   "Prends « Epices apaisantes » auprès de Jarl \"Oeil-des-marais\"",
-   "Rends « Epices apaisantes » à Jarl \"Oeil-des-marais\""
+   "Prendre « Epices apaisantes » auprès de Jarl \"Oeil-des-marais\"",
+   "Rendre « Epices apaisantes » à Jarl \"Oeil-des-marais\""
   ],
   "carte": 1445,
   "en_chemin": [],
   "notes": [
-   "Pas encore disponible, le guide y reviendra : « Jarl a besoin d’yeux » (fais d'abord « Epices apaisantes »)."
+   "Pas encore disponible, le guide y reviendra : « Jarl a besoin d’yeux » (après « Epices apaisantes »)."
   ],
   "pourquoi": "Quête de niveau 35, qui ouvre « Jarl a besoin d’yeux ». L'XP et la récompense de la quête."
  },
  {
   "step": 17,
   "lignes": [
-   "Prends « Le rapport perdu » sur l'objet « Poussière libre »"
+   "Prendre « Le rapport perdu » sur l'objet « Poussière libre »"
   ],
   "carte": 1445,
   "en_chemin": [],
   "notes": [
-   "Clique sur Poussière libre à l'ouest de la maison du jarl \"Swamp Eye\""
+   "Cliquer sur Poussière libre à l'ouest de la maison du jarl \"Swamp Eye\""
   ],
   "pourquoi": "Quête de niveau 35, qui ouvre « La tête coupée »."
  },
  {
   "step": 18,
   "lignes": [
-   "Récupère : Tête d'Aileron boueux (« Faim ! ») 0/1"
+   "Récupérer : Tête d'Aileron boueux (« Faim ! ») 0/1"
   ],
   "carte": 1445,
   "en_chemin": [],
   "notes": [
-   "Tue Murloc Aileron boueux. Ramasse-les pour avoir leurs têtes"
+   "Tuer Murloc Aileron boueux. Les ramasser pour obtenir leurs têtes"
   ],
   "pourquoi": "Objectif de « Faim ! »."
  },
  {
   "step": 20,
   "lignes": [
-   "Récupère : Oeil de Sombrebrume (« Jarl a besoin d’yeux ») 0/1"
+   "Récupérer : Oeil de Sombrebrume (« Jarl a besoin d’yeux ») 0/1"
   ],
   "carte": 1445,
   "en_chemin": [],
   "notes": [
-   "Tue tous les Araignée de Sombrebrume. Ramasse-les pour leurs yeux"
+   "Tuer tous les Araignée de Sombrebrume. Les ramasser pour obtenir leurs yeux"
   ],
   "pourquoi": "Objectif de « Jarl a besoin d’yeux »."
  },
  {
   "step": 24,
   "lignes": [
-   "Rends « Les espions de Theramore » à Nazeer Bloodpike",
-   "Finis d'abord : Apporter le Rapport de l'espion à Nazeer Bloodpike à Mur-de-Fougères. (« Le rapport perdu ») 0/1",
-   "Prends « Les docks de Theramore » auprès de Nazeer Bloodpike"
+   "Rendre « Les espions de Theramore » à Nazeer Bloodpike",
+   "Terminer d'abord : Apporter le Rapport de l'espion à Nazeer Bloodpike à Mur-de-Fougères. (« Le rapport perdu ») 0/1",
+   "Prendre « Les docks de Theramore » auprès de Nazeer Bloodpike"
   ],
   "carte": 1445,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "L'XP et la récompense de la quête. Tu ne peux pas rendre « Le rapport perdu » tant qu'elle n'est pas terminée. Quête de niveau 35."
+  "pourquoi": "L'XP et la récompense de la quête. Rendu impossible tant que « Le rapport perdu » n'est pas terminée. Quête de niveau 35."
  },
  {
   "step": 26,
   "lignes": [
-   "Rends « Le Bouclier noir » (2e partie) à Do'gol",
-   "Prends « Le Bouclier noir » (3e partie) auprès de Do'gol"
+   "Rendre « Le Bouclier noir » (2e partie) à Do'gol",
+   "Prendre « Le Bouclier noir » (3e partie) auprès de Do'gol"
   ],
   "carte": 1445,
   "en_chemin": [],
@@ -215,19 +215,19 @@
  {
   "step": 27,
   "lignes": [
-   "Finis d'abord : Parler à Krog au village de Mur-de-Fougères. (« Le Bouclier noir » (3e partie)) 0/1",
-   "Rends « Questionner Reethe » à Krog",
-   "Prends « Le Bouclier noir » auprès de Krog"
+   "Terminer d'abord : Parler à Krog au village de Mur-de-Fougères. (« Le Bouclier noir » (3e partie)) 0/1",
+   "Rendre « Questionner Reethe » à Krog",
+   "Prendre « Le Bouclier noir » auprès de Krog"
   ],
   "carte": 1445,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Le Bouclier noir » (3e partie) tant qu'elle n'est pas terminée. L'XP et la récompense de la quête. Quête de niveau 37."
+  "pourquoi": "Rendu impossible tant que « Le Bouclier noir » (3e partie) n'est pas terminée. L'XP et la récompense de la quête. Quête de niveau 37."
  },
  {
   "step": 29,
   "lignes": [
-   "Rends « Faim ! » à Pilebou Piessale"
+   "Rendre « Faim ! » à Pilebou Piessale"
   ],
   "carte": 1445,
   "en_chemin": [],
@@ -237,19 +237,19 @@
  {
   "step": 30,
   "lignes": [
-   "Prends « La tête coupée » sur l'objet « Poussière libre »"
+   "Prendre « La tête coupée » sur l'objet « Poussière libre »"
   ],
   "carte": 1445,
   "en_chemin": [],
   "notes": [
-   "Clique sur Poussière libre à l'ouest de la maison du jarl \"Swamp Eye\""
+   "Cliquer sur Poussière libre à l'ouest de la maison du jarl \"Swamp Eye\""
   ],
   "pourquoi": "Quête de niveau 35, qui ouvre « Le Sorcier-docteur troll »."
  },
  {
   "step": 31,
   "lignes": [
-   "Rends « Jarl a besoin d’yeux » à Jarl \"Oeil-des-marais\""
+   "Rendre « Jarl a besoin d’yeux » à Jarl \"Oeil-des-marais\""
   ],
   "carte": 1445,
   "en_chemin": [],
@@ -259,7 +259,7 @@
  {
   "step": 35,
   "lignes": [
-   "Monte à 94 % du niveau 37 41/94"
+   "Monter à 94 % du niveau 37 41/94"
   ],
   "carte": 1445,
   "en_chemin": [],
@@ -269,35 +269,35 @@
  {
   "step": 40,
   "lignes": [
-   "Récupère : Documents du capitaine (« Les docks de Theramore ») 0/1"
+   "Récupérer : Documents du capitaine (« Les docks de Theramore ») 0/1"
   ],
   "carte": 1445,
   "en_chemin": [],
   "notes": [
-   "Nage le long du côté est de Theramore. Ouvre Cantine du capitaine pour obtenir Documents du capitaine",
-   "Fais attention à Requin du corail (élite de niveau 47) qui patrouille autour du coffre",
-   "Fais TRÈS attention à Garde de Theramore ! Ils ont une portée d'aggro énorme"
+   "Nager le long du côté est de Theramore. Ouvrir Cantine du capitaine pour obtenir Documents du capitaine",
+   "Prudence avec Requin du corail (élite de niveau 47) qui patrouille autour du coffre",
+   "Prudence EXTRÊME avec Garde de Theramore : portée d'aggro très étendue"
   ],
   "pourquoi": "Objectif de « Les docks de Theramore »."
  },
  {
   "step": 42,
   "lignes": [
-   "Finis d'abord : Apporter la Tête d'orc défiant à Nazeer Bloodpike à Mur-de-Fougères. (« La tête coupée ») 0/1",
-   "Prends « Le Sorcier-docteur troll » auprès de Nazeer Bloodpike",
-   "Rends « Les docks de Theramore » à Nazeer Bloodpike"
+   "Terminer d'abord : Apporter la Tête d'orc défiant à Nazeer Bloodpike à Mur-de-Fougères. (« La tête coupée ») 0/1",
+   "Prendre « Le Sorcier-docteur troll » auprès de Nazeer Bloodpike",
+   "Rendre « Les docks de Theramore » à Nazeer Bloodpike"
   ],
   "carte": 1445,
   "en_chemin": [
-   "Raccourci : laisse-toi mourir et ressuscite à l'esprit gardien"
+   "Raccourci : se laisser mourir et ressusciter à l'esprit gardien"
   ],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « La tête coupée » tant qu'elle n'est pas terminée. Quête de niveau 35, qui ouvre « Marg parle ». L'XP et la récompense de la quête."
+  "pourquoi": "Rendu impossible tant que « La tête coupée » n'est pas terminée. Quête de niveau 35, qui ouvre « Marg parle ». L'XP et la récompense de la quête."
  },
  {
   "step": 65,
   "lignes": [
-   "Utilise ta pierre de foyer"
+   "Utiliser la pierre de foyer"
   ],
   "carte": null,
   "en_chemin": [],
@@ -307,17 +307,17 @@
  {
   "step": 72,
   "lignes": [
-   "Apprends Heurtoir chez Grezz Ragefist"
+   "Apprendre Heurtoir chez Grezz Ragefist"
   ],
   "carte": 1454,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Un nouveau sort de ta classe."
+  "pourquoi": "Nouveau sort de classe."
  },
  {
   "step": 99,
   "lignes": [
-   "Va en Clairières de Tirisfal"
+   "Aller en Clairières de Tirisfal"
   ],
   "carte": 1411,
   "en_chemin": [],

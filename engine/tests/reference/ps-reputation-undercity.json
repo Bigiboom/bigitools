@@ -16,10 +16,10 @@
  {
   "step": 1,
   "lignes": [
-   "Prends « Les Maudits » auprès de Novice Elreth",
-   "Récupère : Patte de charognard (« Les Maudits »)",
-   "Récupère : Aile de chauve-souris du crépuscule (« Les Maudits »)",
-   "Rends « Les Maudits » à Novice Elreth"
+   "Prendre « Les Maudits » auprès de Novice Elreth",
+   "Récupérer : Patte de charognard (« Les Maudits »)",
+   "Récupérer : Aile de chauve-souris du crépuscule (« Les Maudits »)",
+   "Rendre « Les Maudits » à Novice Elreth"
   ],
   "carte": 1420,
   "en_chemin": [],
@@ -32,13 +32,13 @@
  {
   "step": 12,
   "lignes": [
-   "Récupère 60 × Etoffe de laine 0/60"
+   "Récupérer 60 × Etoffe de laine 0/60"
   ],
   "carte": 1440,
   "en_chemin": [],
   "notes": [
-   "Laissées en route (tu es déjà plus loin) : « La chasse aux trésors » (Clairières de Tirisfal), « Les grottes des Tisse-nuit » (Clairières de Tirisfal), « La der",
-   "Pas encore disponibles, le guide y reviendra : « La Croisade écarlate » (fais d'abord « Les grottes des Tisse-nuit »), « Le messager rouge » (fais d'abord « La ",
+   "Laissées en route (étape déjà dépassée) : « La chasse aux trésors » (Clairières de Tirisfal), « Les grottes des Tisse-nuit » (Clairières de Tirisfal), « La dern",
+   "Pas encore disponibles, le guide y reviendra : « La Croisade écarlate » (après « Les grottes des Tisse-nuit »), « Le messager rouge » (après « La Croisade écarl",
    "Ralston Farnsley : Un don de laine",
    "À partir d'ici, c'est du tissu. Laine, Soie et Tissu de mage doivent tous être rendus avant que Ralston Farnsley propose le don d'Etoffe runique, et Encore de l"
   ],
@@ -47,46 +47,46 @@
  {
   "step": 13,
   "lignes": [
-   "Monte au niveau 26 14/26",
-   "Récupère 60 × Etoffe de soie 0/60"
+   "Monter au niveau 26 14/26",
+   "Récupérer 60 × Etoffe de soie 0/60"
   ],
   "carte": 1416,
   "en_chemin": [],
   "notes": [
-   "Laissées en route (tu es déjà plus loin) : « La chasse aux trésors » (Clairières de Tirisfal), « Les grottes des Tisse-nuit » (Clairières de Tirisfal), « La der",
-   "Pas encore disponibles, le guide y reviendra : « La Croisade écarlate » (fais d'abord « Les grottes des Tisse-nuit »), « Le messager rouge » (fais d'abord « La ",
+   "Laissées en route (étape déjà dépassée) : « La chasse aux trésors » (Clairières de Tirisfal), « Les grottes des Tisse-nuit » (Clairières de Tirisfal), « La dern",
+   "Pas encore disponibles, le guide y reviendra : « La Croisade écarlate » (après « Les grottes des Tisse-nuit »), « Le messager rouge » (après « La Croisade écarl",
    "Un don de soie",
-   "Soie : le Syndicat à Hautebrande et en Alterac le lâchent environ un monstre sur trois, ou achète-la."
+   "Soie : le Syndicat à Hautebrande et en Alterac le lâchent environ un monstre sur trois, ou l'acheter."
   ],
   "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard."
  },
  {
   "step": 14,
   "lignes": [
-   "Monte au niveau 40 26/40",
-   "Récupère 60 × Etoffe de tisse-mage 0/60"
+   "Monter au niveau 40 26/40",
+   "Récupérer 60 × Etoffe de tisse-mage 0/60"
   ],
   "carte": 1448,
   "en_chemin": [],
   "notes": [
-   "Laissées en route (tu es déjà plus loin) : « La chasse aux trésors » (Clairières de Tirisfal), « Les grottes des Tisse-nuit » (Clairières de Tirisfal), « La der",
-   "Pas encore disponibles, le guide y reviendra : « La Croisade écarlate » (fais d'abord « Les grottes des Tisse-nuit »), « Le messager rouge » (fais d'abord « La ",
+   "Laissées en route (étape déjà dépassée) : « La chasse aux trésors » (Clairières de Tirisfal), « Les grottes des Tisse-nuit » (Clairières de Tirisfal), « La dern",
+   "Pas encore disponibles, le guide y reviendra : « La Croisade écarlate » (après « Les grottes des Tisse-nuit »), « Le messager rouge » (après « La Croisade écarl",
    "Un don de tisse-mage",
-   "Tisse-mage : les satyres Feu-de-jade du sud de Gangrebois et les ogres Dunemaul de Tanaris le lâchent environ un monstre sur trois, ou achète-le."
+   "Tisse-mage : les satyres Feu-de-jade du sud de Gangrebois et les ogres Dunemaul de Tanaris le lâchent environ un monstre sur trois, ou l'acheter."
   ],
   "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard."
  },
  {
   "step": 15,
   "lignes": [
-   "Monte au niveau 50 40/50",
-   "Récupère 60 × Etoffe runique 0/60"
+   "Monter au niveau 50 40/50",
+   "Récupérer 60 × Etoffe runique 0/60"
   ],
   "carte": 1423,
   "en_chemin": [],
   "notes": [
-   "Laissées en route (tu es déjà plus loin) : « La chasse aux trésors » (Clairières de Tirisfal), « Les grottes des Tisse-nuit » (Clairières de Tirisfal), « La der",
-   "Pas encore disponibles, le guide y reviendra : « La Croisade écarlate » (fais d'abord « Les grottes des Tisse-nuit »), « Le messager rouge » (fais d'abord « La ",
+   "Laissées en route (étape déjà dépassée) : « La chasse aux trésors » (Clairières de Tirisfal), « Les grottes des Tisse-nuit » (Clairières de Tirisfal), « La dern",
+   "Pas encore disponibles, le guide y reviendra : « La Croisade écarlate » (après « Les grottes des Tisse-nuit »), « Le messager rouge » (après « La Croisade écarl",
    "Un don d'étoffe runique",
    "Etoffe runique : les Écarlates à Main de Tyr dans Maleterres de l'est, les ogres Gordok devant Hache-tripes dans Féralas et les camps du Crépuscule de Silithus "
   ],
@@ -95,26 +95,26 @@
  {
   "step": 16,
   "lignes": [
-   "Monte au niveau 55 50/55",
-   "Prends « Un appel aux armes : les Maleterres » auprès de Messager Balthazad"
+   "Monter au niveau 55 50/55",
+   "Prendre « Un appel aux armes : les Maleterres » auprès de Messager Balthazad"
   ],
   "carte": 1458,
   "en_chemin": [],
   "notes": [
-   "Laissées en route (tu es déjà plus loin) : « La chasse aux trésors » (Clairières de Tirisfal), « Les grottes des Tisse-nuit » (Clairières de Tirisfal), « La der",
-   "Pas encore disponibles, le guide y reviendra : « La Croisade écarlate » (fais d'abord « Les grottes des Tisse-nuit »), « Le messager rouge » (fais d'abord « La ",
+   "Laissées en route (étape déjà dépassée) : « La chasse aux trésors » (Clairières de Tirisfal), « Les grottes des Tisse-nuit » (Clairières de Tirisfal), « La dern",
+   "Pas encore disponibles, le guide y reviendra : « La Croisade écarlate » (après « Les grottes des Tisse-nuit »), « Le messager rouge » (après « La Croisade écarl",
    "Fossoyeuse : Messager Balthazad",
-   "Les quêtes de niveau 55 à 60 rapportent en entier. D'abord La Barricade : Messager Balthazad, près des ascenseurs de Fossoyeuse, t'y envoie. Dame Sylvanas dans "
+   "Les quêtes de niveau 55 à 60 rapportent en entier. D'abord La Barricade : Messager Balthazad, près des ascenseurs de Fossoyeuse, y envoie. Dame Sylvanas dans Qu"
   ],
   "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard. Quête de niveau 50, qui ouvre « Diversions écarlates »."
  },
  {
   "step": 2,
   "lignes": [
-   "Prends « La chasse aux trésors » auprès de Garde noir Saltain",
-   "Prends « Les grottes des Tisse-nuit » auprès de Exécuteur Arren",
-   "Prends « La dernière volonté de Marla » auprès de Novice Elreth",
-   "Prends « Une lumière dans les ténèbres » auprès de Aramis Mainmartel"
+   "Prendre « La chasse aux trésors » auprès de Garde noir Saltain",
+   "Prendre « Les grottes des Tisse-nuit » auprès de Exécuteur Arren",
+   "Prendre « La dernière volonté de Marla » auprès de Novice Elreth",
+   "Prendre « Une lumière dans les ténèbres » auprès de Aramis Mainmartel"
   ],
   "carte": 1420,
   "en_chemin": [],
@@ -126,12 +126,12 @@
  {
   "step": 3,
   "lignes": [
-   "Récupère : Fournitures de récupération (« La chasse aux trésors ») 0/1",
-   "Tue : Jeune Tisse-nuit (« Les grottes des Tisse-nuit ») 0/1",
-   "Tue : Araignée Tisse-nuit (« Les grottes des Tisse-nuit »)",
+   "Récupérer : Fournitures de récupération (« La chasse aux trésors ») 0/1",
+   "Tuer : Jeune Tisse-nuit (« Les grottes des Tisse-nuit ») 0/1",
+   "Tuer : Araignée Tisse-nuit (« Les grottes des Tisse-nuit »)",
    "Libérez 6 victimes entoilées dans la grotte des tisse-nuit pour Aramis Mainmartel, au Glas. (« Une lumière dans les ténèbres ») 0/1",
-   "Utilise Cadavre de Samuel (« La dernière volonté de Marla ») 0/1",
-   "Clique sur Tombe de Marla (« La dernière volonté de Marla ») 0/1"
+   "Utiliser Cadavre de Samuel (« La dernière volonté de Marla ») 0/1",
+   "Cliquer sur Tombe de Marla (« La dernière volonté de Marla ») 0/1"
   ],
   "carte": 1420,
   "en_chemin": [],
@@ -144,11 +144,11 @@
  {
   "step": 4,
   "lignes": [
-   "Rends « La chasse aux trésors » à Garde noir Saltain",
-   "Rends « Les grottes des Tisse-nuit » à Exécuteur Arren",
-   "Prends « La Croisade écarlate » auprès de Exécuteur Arren",
-   "Rends « La dernière volonté de Marla » à Novice Elreth",
-   "Rends « Une lumière dans les ténèbres » à Aramis Mainmartel"
+   "Rendre « La chasse aux trésors » à Garde noir Saltain",
+   "Rendre « Les grottes des Tisse-nuit » à Exécuteur Arren",
+   "Prendre « La Croisade écarlate » auprès de Exécuteur Arren",
+   "Rendre « La dernière volonté de Marla » à Novice Elreth",
+   "Rendre « Une lumière dans les ténèbres » à Aramis Mainmartel"
   ],
   "carte": 1420,
   "en_chemin": [],
@@ -160,44 +160,44 @@
  {
   "step": 5,
   "lignes": [
-   "Récupère : Bracelets écarlates (« La Croisade écarlate ») 0/1",
-   "Finis d'abord : Récupère : Bracelets écarlates (« La Croisade écarlate ») 0/1",
-   "Prends « Le messager rouge » auprès de Exécuteur Arren",
-   "Récupère : Documents de la Croisade écarlate (« Le messager rouge »)",
-   "Rends « Le messager rouge » à Exécuteur Arren"
+   "Récupérer : Bracelets écarlates (« La Croisade écarlate ») 0/1",
+   "Terminer d'abord : Récupérer : Bracelets écarlates (« La Croisade écarlate ») 0/1",
+   "Prendre « Le messager rouge » auprès de Exécuteur Arren",
+   "Récupérer : Documents de la Croisade écarlate (« Le messager rouge »)",
+   "Rendre « Le messager rouge » à Exécuteur Arren"
   ],
   "carte": 1420,
   "en_chemin": [],
   "notes": [
-   "Pas encore disponible, le guide y reviendra : « Informations décisives » (fais d'abord « Le messager rouge »).",
+   "Pas encore disponible, le guide y reviendra : « Informations décisives » (après « Le messager rouge »).",
    "Le camp écarlate",
    "Le camp Scarlet est au sud-est de Le Glas. Meven Korgal le dirige."
   ],
-  "pourquoi": "Objectif de « La Croisade écarlate ». Tu ne peux pas rendre « La Croisade écarlate » tant qu'elle n'est pas terminée. Quête de niveau 5, qui ouvre « Informations décisives ». Objectif de « Le messager rouge ». L'XP et la récompense de la quête."
+  "pourquoi": "Objectif de « La Croisade écarlate ». Rendu impossible tant que « La Croisade écarlate » n'est pas terminée. Quête de niveau 5, qui ouvre « Informations décisives ». Objectif de « Le messager rouge ». L'XP et la récompense de la quête."
  },
  {
   "step": 6,
   "lignes": [
-   "Finis d'abord : Livrer les documents de la Croisade écarlate à l'Exécuteur Zygand à Brill. (« Informations décisives ») 0/1"
+   "Terminer d'abord : Livrer les documents de la Croisade écarlate à l'Exécuteur Zygand à Brill. (« Informations décisives ») 0/1"
   ],
   "carte": null,
   "en_chemin": [],
   "notes": [
    "Brill : Exécuteur Zygand"
   ],
-  "pourquoi": "Tu ne peux pas rendre « Informations décisives » tant qu'elle n'est pas terminée."
+  "pourquoi": "Rendu impossible tant que « Informations décisives » n'est pas terminée."
  },
  {
   "step": 7,
   "lignes": [
-   "Prends « Discipline » auprès de Exécuteur Zygand",
-   "Prends « Patience » auprès de Exécuteur Zygand",
-   "Prends « Les Profanateurs » auprès de Magistrat Sevren",
-   "Prends « Une Peste nouvelle » (1re partie) auprès de Apothicaire Johaan",
-   "Prends « Une tâche putride » auprès de Garde noir Dillinger",
-   "Prends « Les Moulins Hantés » auprès de Coleman Farthing",
-   "Prends « Morts dans la Famille » auprès de Coleman Farthing",
-   "Prends « Brindilles et ossements » auprès de Garde noir Bartholomew"
+   "Prendre « Discipline » auprès de Exécuteur Zygand",
+   "Prendre « Patience » auprès de Exécuteur Zygand",
+   "Prendre « Les Profanateurs » auprès de Magistrat Sevren",
+   "Prendre « Une Peste nouvelle » (1re partie) auprès de Apothicaire Johaan",
+   "Prendre « Une tâche putride » auprès de Garde noir Dillinger",
+   "Prendre « Les Moulins Hantés » auprès de Coleman Farthing",
+   "Prendre « Morts dans la Famille » auprès de Coleman Farthing",
+   "Prendre « Brindilles et ossements » auprès de Garde noir Bartholomew"
   ],
   "carte": 1420,
   "en_chemin": [],
@@ -210,17 +210,17 @@
  {
   "step": 8,
   "lignes": [
-   "Utilise Motivateur d’exécuteur (« Discipline ») 0/1",
+   "Utiliser Motivateur d’exécuteur (« Discipline ») 0/1",
    "Punissez 5 nécrogardes pour l’exécuteur Zygand. (« Discipline ») 0/1",
-   "Récupère : Rapport de Dillinger (« Patience ») 0/1",
-   "Récupère : Rapport de Kristof (« Patience »)",
-   "Récupère : Rapport de Gordo (« Patience »)",
-   "Tue : Profanateur Poil-Putride (« Les Profanateurs ») 0/1",
-   "Tue : Bâtard Poil-Putride (« Les Profanateurs ») 0/1",
-   "Récupère : Ichor d'embaumement (« Les Profanateurs ») 0/1",
-   "Récupère : Sang de sombredogue (« Une Peste nouvelle » (1re partie)) 0/1",
-   "Récupère : Griffe putride (« Une tâche putride ») 0/1",
-   "Récupère : Branche sèche (« Brindilles et ossements ») 0/1"
+   "Récupérer : Rapport de Dillinger (« Patience ») 0/1",
+   "Récupérer : Rapport de Kristof (« Patience »)",
+   "Récupérer : Rapport de Gordo (« Patience »)",
+   "Tuer : Profanateur Poil-Putride (« Les Profanateurs ») 0/1",
+   "Tuer : Bâtard Poil-Putride (« Les Profanateurs ») 0/1",
+   "Récupérer : Ichor d'embaumement (« Les Profanateurs ») 0/1",
+   "Récupérer : Sang de sombredogue (« Une Peste nouvelle » (1re partie)) 0/1",
+   "Récupérer : Griffe putride (« Une tâche putride ») 0/1",
+   "Récupérer : Branche sèche (« Brindilles et ossements ») 0/1"
   ],
   "carte": 1420,
   "en_chemin": [],
@@ -233,10 +233,10 @@
  {
   "step": 9,
   "lignes": [
-   "Récupère : Cadavre de Devlin (« Les Moulins Hantés ») 0/1",
-   "Récupère : Cadavre de Gregor (« Morts dans la Famille ») 0/1",
-   "Récupère : Cadavre de Nissa (« Morts dans la Famille »)",
-   "Récupère : Cadavre de Thurman (« Morts dans la Famille »)"
+   "Récupérer : Cadavre de Devlin (« Les Moulins Hantés ») 0/1",
+   "Récupérer : Cadavre de Gregor (« Morts dans la Famille ») 0/1",
+   "Récupérer : Cadavre de Nissa (« Morts dans la Famille »)",
+   "Récupérer : Cadavre de Thurman (« Morts dans la Famille »)"
   ],
   "carte": 1420,
   "en_chemin": [],
@@ -249,15 +249,15 @@
  {
   "step": 10,
   "lignes": [
-   "Rends « Discipline » à Exécuteur Zygand",
-   "Rends « Patience » à Exécuteur Zygand",
-   "Rends « Les Profanateurs » à Magistrat Sevren",
-   "Rends « Une Peste nouvelle » (1re partie) à Apothicaire Johaan",
-   "Rends « Une tâche putride » à Garde noir Dillinger",
-   "Prends « La chute des moulins » auprès de Garde noir Dillinger",
-   "Rends « Les Moulins Hantés » à Coleman Farthing",
-   "Rends « Morts dans la Famille » à Coleman Farthing",
-   "Rends « Brindilles et ossements » à Eleanor Shackleton"
+   "Rendre « Discipline » à Exécuteur Zygand",
+   "Rendre « Patience » à Exécuteur Zygand",
+   "Rendre « Les Profanateurs » à Magistrat Sevren",
+   "Rendre « Une Peste nouvelle » (1re partie) à Apothicaire Johaan",
+   "Rendre « Une tâche putride » à Garde noir Dillinger",
+   "Prendre « La chute des moulins » auprès de Garde noir Dillinger",
+   "Rendre « Les Moulins Hantés » à Coleman Farthing",
+   "Rendre « Morts dans la Famille » à Coleman Farthing",
+   "Rendre « Brindilles et ossements » à Eleanor Shackleton"
   ],
   "carte": 1420,
   "en_chemin": [],
@@ -269,9 +269,9 @@
  {
   "step": 11,
   "lignes": [
-   "Récupère : Côtes ébréchées (« La chute des moulins ») 0/1",
-   "Récupère : Crâne noirci (« La chute des moulins »)",
-   "Finis d'abord : Récupère : Côtes ébréchées (« La chute des moulins ») 0/1"
+   "Récupérer : Côtes ébréchées (« La chute des moulins ») 0/1",
+   "Récupérer : Crâne noirci (« La chute des moulins »)",
+   "Terminer d'abord : Récupérer : Côtes ébréchées (« La chute des moulins ») 0/1"
   ],
   "carte": 1420,
   "en_chemin": [],
@@ -279,15 +279,15 @@
    "Moulins d'Agamand à nouveau",
    "Les squelettes de Moulins d'Agamand lâchent les côtes ; les Ossomancien Sombroeil lâchent les crânes."
   ],
-  "pourquoi": "Objectif de « La chute des moulins ». Tu ne peux pas rendre « La chute des moulins » tant qu'elle n'est pas terminée."
+  "pourquoi": "Objectif de « La chute des moulins ». Rendu impossible tant que « La chute des moulins » n'est pas terminée."
  },
  {
   "step": 17,
   "lignes": [
-   "Finis d'abord : Partir à la recherche du Grand exécuteur Derrington. Son camp de base se trouve à la Barricade, à l’est des Clairières de Tirisfal et de Fossoyeuse. (« Un appel aux armes : les Maleterres ») 0/1",
-   "Prends « Diversions écarlates » auprès de Grand exécuteur Derrington",
-   "Utilise Flammes en bouteille (« Diversions écarlates »)",
-   "Utilise Bannière du Fléau (« Diversions écarlates »)",
+   "Terminer d'abord : Partir à la recherche du Grand exécuteur Derrington. Son camp de base se trouve à la Barricade, à l’est des Clairières de Tirisfal et de Fossoyeuse. (« Un appel aux armes : les Maleterres ») 0/1",
+   "Prendre « Diversions écarlates » auprès de Grand exécuteur Derrington",
+   "Utiliser Flammes en bouteille (« Diversions écarlates »)",
+   "Utiliser Bannière du Fléau (« Diversions écarlates »)",
    "Se rendre au camp de base de la Croisade écarlate situé entre le Champ de Felstone et les Larmes de Dalson et détruire leur tente d’état-major. (« Diversions écarlates »)"
   ],
   "carte": 1420,
@@ -296,35 +296,35 @@
    "La Barricade : Diversions écarlates",
    "La Barricade est le camp des Réprouvés sur la route de Tirisfal vers Maleterres de l’ouest. La chaîne de Grand exécuteur Derrington contre les chaudrons du Fléa"
   ],
-  "pourquoi": "Tu ne peux pas rendre « Un appel aux armes : les Maleterres » tant qu'elle n'est pas terminée. Quête de niveau 53, qui ouvre « Tout au long des tours de guet ». Objectif de « Diversions écarlates »."
+  "pourquoi": "Rendu impossible tant que « Un appel aux armes : les Maleterres » n'est pas terminée. Quête de niveau 53, qui ouvre « Tout au long des tours de guet ». Objectif de « Diversions écarlates »."
  },
  {
   "step": 18,
   "lignes": [
-   "Finis d'abord : Se rendre au camp de base de la Croisade écarlate situé entre le Champ de Felstone et les Larmes de Dalson et détruire leur tente d’état-major. (« Diversions écarlates ») 0/1",
-   "Prends « Les chaudrons du Fléau » auprès de Grand exécuteur Derrington",
-   "Prends « Tout au long des tours de guet » auprès de Grand exécuteur Derrington",
-   "Rends « Les chaudrons du Fléau » à Prêtresse des ombres Vandis"
+   "Terminer d'abord : Se rendre au camp de base de la Croisade écarlate situé entre le Champ de Felstone et les Larmes de Dalson et détruire leur tente d’état-major. (« Diversions écarlates ») 0/1",
+   "Prendre « Les chaudrons du Fléau » auprès de Grand exécuteur Derrington",
+   "Prendre « Tout au long des tours de guet » auprès de Grand exécuteur Derrington",
+   "Rendre « Les chaudrons du Fléau » à Prêtresse des ombres Vandis"
   ],
   "carte": 1420,
   "en_chemin": [],
   "notes": [
-   "Pas encore disponible, le guide y reviendra : « Cible : le Champ de Felstone » (fais d'abord « Les chaudrons du Fléau »).",
+   "Pas encore disponible, le guide y reviendra : « Cible : le Champ de Felstone » (après « Les chaudrons du Fléau »).",
    "La Barricade : les chaudrons"
   ],
-  "pourquoi": "Tu ne peux pas rendre « Diversions écarlates » tant qu'elle n'est pas terminée. Quête de niveau 53, qui ouvre « Cible : le Champ de Felstone ». Quête de niveau 56, qui ouvre « Scholomance ». L'XP et la récompense de la quête."
+  "pourquoi": "Rendu impossible tant que « Diversions écarlates » n'est pas terminée. Quête de niveau 53, qui ouvre « Cible : le Champ de Felstone ». Quête de niveau 56, qui ouvre « Scholomance ». L'XP et la récompense de la quête."
  },
  {
   "step": 19,
   "lignes": [
-   "Récupère : Clé du chaudron du Champ de Felstone (« Cible : le Champ de Felstone ») 0/1",
-   "Finis d'abord : Récupère : Clé du chaudron du Champ de Felstone (« Cible : le Champ de Felstone ») 0/1",
-   "Prends « Retour à la Barricade » sur l'objet « Chaudron du Fléau »",
-   "Utilise Torche-balise (« Tout au long des tours de guet ») 0/1",
-   "Tue : Andorhal Tour un (« Tout au long des tours de guet ») 0/1",
-   "Tue : Andorhal Tour deux (« Tout au long des tours de guet ») 0/1",
-   "Tue : Andorhal Tour trois (« Tout au long des tours de guet ») 0/1",
-   "Tue : Andorhal Tour quatre (« Tout au long des tours de guet »)"
+   "Récupérer : Clé du chaudron du Champ de Felstone (« Cible : le Champ de Felstone ») 0/1",
+   "Terminer d'abord : Récupérer : Clé du chaudron du Champ de Felstone (« Cible : le Champ de Felstone ») 0/1",
+   "Prendre « Retour à la Barricade » sur l'objet « Chaudron du Fléau »",
+   "Utiliser Torche-balise (« Tout au long des tours de guet ») 0/1",
+   "Tuer : Andorhal Tour un (« Tout au long des tours de guet ») 0/1",
+   "Tuer : Andorhal Tour deux (« Tout au long des tours de guet ») 0/1",
+   "Tuer : Andorhal Tour trois (« Tout au long des tours de guet ») 0/1",
+   "Tuer : Andorhal Tour quatre (« Tout au long des tours de guet »)"
   ],
   "carte": 1422,
   "en_chemin": [],
@@ -332,28 +332,28 @@
    "Champ de Felstone et les tours d'Andorhal",
    "Seigneur du Chaudron Bilegueule garde le chaudron près de Champ de Felstone."
   ],
-  "pourquoi": "Objectif de « Cible : le Champ de Felstone ». Tu ne peux pas rendre « Cible : le Champ de Felstone » tant qu'elle n'est pas terminée. Quête de niveau 53, qui ouvre « Cible : les Larmes de Dalson ». Objectif de « Tout au long des tours de guet »."
+  "pourquoi": "Objectif de « Cible : le Champ de Felstone ». Rendu impossible tant que « Cible : le Champ de Felstone » n'est pas terminée. Quête de niveau 53, qui ouvre « Cible : les Larmes de Dalson ». Objectif de « Tout au long des tours de guet »."
  },
  {
   "step": 20,
   "lignes": [
-   "Finis d'abord : Apporter la Bouteille du Champ de Felstone remplie à la prêtresse des ombres Vandis à la Barricade, dans les Maleterres de l’ouest. (« Retour à la Barricade ») 0/1",
-   "Prends « Cible : les Larmes de Dalson » auprès de Prêtresse des ombres Vandis",
-   "Rends « Tout au long des tours de guet » à Grand exécuteur Derrington"
+   "Terminer d'abord : Apporter la Bouteille du Champ de Felstone remplie à la prêtresse des ombres Vandis à la Barricade, dans les Maleterres de l’ouest. (« Retour à la Barricade ») 0/1",
+   "Prendre « Cible : les Larmes de Dalson » auprès de Prêtresse des ombres Vandis",
+   "Rendre « Tout au long des tours de guet » à Grand exécuteur Derrington"
   ],
   "carte": 1420,
   "en_chemin": [],
   "notes": [
    "La Barricade : Larmes de Dalson"
   ],
-  "pourquoi": "Tu ne peux pas rendre « Retour à la Barricade » tant qu'elle n'est pas terminée. Quête de niveau 55, qui ouvre « Retour à la Barricade ». L'XP et la récompense de la quête."
+  "pourquoi": "Rendu impossible tant que « Retour à la Barricade » n'est pas terminée. Quête de niveau 55, qui ouvre « Retour à la Barricade ». L'XP et la récompense de la quête."
  },
  {
   "step": 21,
   "lignes": [
-   "Récupère : Clé du chaudron des Larmes de Dalson (« Cible : les Larmes de Dalson ») 0/1",
-   "Finis d'abord : Récupère : Clé du chaudron des Larmes de Dalson (« Cible : les Larmes de Dalson ») 0/1",
-   "Prends « Retour à la Barricade » sur l'objet « Chaudron du Fléau »"
+   "Récupérer : Clé du chaudron des Larmes de Dalson (« Cible : les Larmes de Dalson ») 0/1",
+   "Terminer d'abord : Récupérer : Clé du chaudron des Larmes de Dalson (« Cible : les Larmes de Dalson ») 0/1",
+   "Prendre « Retour à la Barricade » sur l'objet « Chaudron du Fléau »"
   ],
   "carte": 1422,
   "en_chemin": [],
@@ -361,27 +361,27 @@
    "Larmes de Dalson",
    "Seigneur du Chaudron Malvinious garde le chaudron près de Larmes de Dalson."
   ],
-  "pourquoi": "Objectif de « Cible : les Larmes de Dalson ». Tu ne peux pas rendre « Cible : les Larmes de Dalson » tant qu'elle n'est pas terminée. Quête de niveau 55, qui ouvre « Cible : le Repaire putride »."
+  "pourquoi": "Objectif de « Cible : les Larmes de Dalson ». Rendu impossible tant que « Cible : les Larmes de Dalson » n'est pas terminée. Quête de niveau 55, qui ouvre « Cible : le Repaire putride »."
  },
  {
   "step": 22,
   "lignes": [
-   "Finis d'abord : Apporter la Bouteille des Larmes de Dalson remplie à la prêtresse des ombres Vandis à la Barricade, dans les Maleterres de l’ouest. (« Retour à la Barricade ») 0/1",
-   "Prends « Cible : le Repaire putride » auprès de Prêtresse des ombres Vandis"
+   "Terminer d'abord : Apporter la Bouteille des Larmes de Dalson remplie à la prêtresse des ombres Vandis à la Barricade, dans les Maleterres de l’ouest. (« Retour à la Barricade ») 0/1",
+   "Prendre « Cible : le Repaire putride » auprès de Prêtresse des ombres Vandis"
   ],
   "carte": 1420,
   "en_chemin": [],
   "notes": [
    "La Barricade : Le Repaire putride"
   ],
-  "pourquoi": "Tu ne peux pas rendre « Retour à la Barricade » tant qu'elle n'est pas terminée. Quête de niveau 55, qui ouvre « Retour à la Barricade »."
+  "pourquoi": "Rendu impossible tant que « Retour à la Barricade » n'est pas terminée. Quête de niveau 55, qui ouvre « Retour à la Barricade »."
  },
  {
   "step": 23,
   "lignes": [
-   "Récupère : Clé du chaudron du Repaire putride (« Cible : le Repaire putride ») 0/1",
-   "Finis d'abord : Récupère : Clé du chaudron du Repaire putride (« Cible : le Repaire putride ») 0/1",
-   "Prends « Retour à la Barricade » sur l'objet « Chaudron du Fléau »"
+   "Récupérer : Clé du chaudron du Repaire putride (« Cible : le Repaire putride ») 0/1",
+   "Terminer d'abord : Récupérer : Clé du chaudron du Repaire putride (« Cible : le Repaire putride ») 0/1",
+   "Prendre « Retour à la Barricade » sur l'objet « Chaudron du Fléau »"
   ],
   "carte": 1422,
   "en_chemin": [],
@@ -389,28 +389,28 @@
    "Le Repaire putride",
    "Seigneur du Chaudron Razarch garde le chaudron près de Le Repaire putride."
   ],
-  "pourquoi": "Objectif de « Cible : le Repaire putride ». Tu ne peux pas rendre « Cible : le Repaire putride » tant qu'elle n'est pas terminée. Quête de niveau 55, qui ouvre « Cible : la Flétrissure de Gahrron »."
+  "pourquoi": "Objectif de « Cible : le Repaire putride ». Rendu impossible tant que « Cible : le Repaire putride » n'est pas terminée. Quête de niveau 55, qui ouvre « Cible : la Flétrissure de Gahrron »."
  },
  {
   "step": 24,
   "lignes": [
-   "Finis d'abord : Ramener la Bouteille du Repaire putride remplie à la prêtresse des ombres Vandis à la Barricade, dans les Maleterres de l’ouest. (« Retour à la Barricade ») 0/1",
-   "Prends « Cible : la Flétrissure de Gahrron » auprès de Prêtresse des ombres Vandis"
+   "Terminer d'abord : Ramener la Bouteille du Repaire putride remplie à la prêtresse des ombres Vandis à la Barricade, dans les Maleterres de l’ouest. (« Retour à la Barricade ») 0/1",
+   "Prendre « Cible : la Flétrissure de Gahrron » auprès de Prêtresse des ombres Vandis"
   ],
   "carte": 1420,
   "en_chemin": [],
   "notes": [
    "La Barricade : La Flétrissure de Gahrron"
   ],
-  "pourquoi": "Tu ne peux pas rendre « Retour à la Barricade » tant qu'elle n'est pas terminée. Quête de niveau 58, qui ouvre « Retour à la Barricade »."
+  "pourquoi": "Rendu impossible tant que « Retour à la Barricade » n'est pas terminée. Quête de niveau 58, qui ouvre « Retour à la Barricade »."
  },
  {
   "step": 25,
   "lignes": [
-   "Monte au niveau 57 55/57",
-   "Récupère : Clé du chaudron de la Flétrissure de Gahrron (« Cible : la Flétrissure de Gahrron ») 0/1",
-   "Finis d'abord : Récupère : Clé du chaudron de la Flétrissure de Gahrron (« Cible : la Flétrissure de Gahrron ») 0/1",
-   "Prends « Retour à la Barricade » sur l'objet « Chaudron du Fléau »"
+   "Monter au niveau 57 55/57",
+   "Récupérer : Clé du chaudron de la Flétrissure de Gahrron (« Cible : la Flétrissure de Gahrron ») 0/1",
+   "Terminer d'abord : Récupérer : Clé du chaudron de la Flétrissure de Gahrron (« Cible : la Flétrissure de Gahrron ») 0/1",
+   "Prendre « Retour à la Barricade » sur l'objet « Chaudron du Fléau »"
   ],
   "carte": 1422,
   "en_chemin": [],
@@ -418,12 +418,12 @@
    "La Flétrissure de Gahrron",
    "Seigneur du Chaudron Irâme garde le chaudron près de La Flétrissure de Gahrron."
   ],
-  "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard. Objectif de « Cible : la Flétrissure de Gahrron ». Tu ne peux pas rendre « Cible : la Flétrissure de Gahrron » tant qu'elle n'est pas terminée. Quête de niveau 58, qui ouvre « Mission accomplie ! »."
+  "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard. Objectif de « Cible : la Flétrissure de Gahrron ». Rendu impossible tant que « Cible : la Flétrissure de Gahrron » n'est pas terminée. Quête de niveau 58, qui ouvre « Mission accomplie ! »."
  },
  {
   "step": 26,
   "lignes": [
-   "Finis d'abord : Apporter la Bouteille de la Flétrissure de Gahrron remplie à la prêtresse des ombres Vandis à la Barricade, dans les Maleterres de l’ouest. (« Retour à la Barricade ») 0/1"
+   "Terminer d'abord : Apporter la Bouteille de la Flétrissure de Gahrron remplie à la prêtresse des ombres Vandis à la Barricade, dans les Maleterres de l’ouest. (« Retour à la Barricade ») 0/1"
   ],
   "carte": null,
   "en_chemin": [],
@@ -431,15 +431,15 @@
    "La Barricade : terminé",
    "La Barricade est aussi l'endroit où se termine La Clé de Scholomance (200), après une chaîne plus longue. Chimiste Fuely de l'Apothecarium de Fossoyeuse rapport"
   ],
-  "pourquoi": "Tu ne peux pas rendre « Retour à la Barricade » tant qu'elle n'est pas terminée."
+  "pourquoi": "Rendu impossible tant que « Retour à la Barricade » n'est pas terminée."
  },
  {
   "step": 27,
   "lignes": [
-   "Finis d'abord : Parler à Nathanos le Flétrisseur, dans les Maleterres de l’est. Il se trouve actuellement à la ferme des Marris. (« Le champion de la reine banshee ») 0/1",
-   "Prends « Les petits soucis de la non-vie » auprès de Nathanos le Flétrisseur",
-   "Prends « Tuer utile » auprès de Nathanos le Flétrisseur",
-   "Prends « L'ordre du seigneur forestier » auprès de Nathanos le Flétrisseur"
+   "Terminer d'abord : Parler à Nathanos le Flétrisseur, dans les Maleterres de l’est. Il se trouve actuellement à la ferme des Marris. (« Le champion de la reine banshee ») 0/1",
+   "Prendre « Les petits soucis de la non-vie » auprès de Nathanos le Flétrisseur",
+   "Prendre « Tuer utile » auprès de Nathanos le Flétrisseur",
+   "Prendre « L'ordre du seigneur forestier » auprès de Nathanos le Flétrisseur"
   ],
   "carte": 1423,
   "en_chemin": [],
@@ -447,20 +447,20 @@
    "Nathanos le Flétrisseur",
    "Nathanos le Flétrisseur, le Seigneur Forestier, tient son camp à la lisière ouest de Maleterres de l'est. Ses quêtes sont de niveau 58 à 60 et rapportent pleine"
   ],
-  "pourquoi": "Tu ne peux pas rendre « Le champion de la reine banshee » tant qu'elle n'est pas terminée. Quête de niveau 58. Quête de niveau 60."
+  "pourquoi": "Rendu impossible tant que « Le champion de la reine banshee » n'est pas terminée. Quête de niveau 58. Quête de niveau 60."
  },
  {
   "step": 28,
   "lignes": [
-   "Tue : Chauve-souris pestiférée nuisible (« Les petits soucis de la non-vie ») 0/1",
-   "Tue : Chauve-souris pestiférée monstrueuse (« Les petits soucis de la non-vie »)",
-   "Tue : Forestier (« L'ordre du seigneur forestier ») 0/1",
-   "Tue : Eclaireur (« L'ordre du seigneur forestier ») 0/1",
-   "Tue : Bûcheron (« L'ordre du seigneur forestier ») 0/1",
-   "Récupère : Registre de Quel'Thalas (« L'ordre du seigneur forestier »)",
-   "Récupère 7 × Pourriture vivante 0/7",
-   "Utilise Mortier et pilon (« Tuer utile ») 0/1",
-   "Récupère : Pourriture coagulée (« Tuer utile ») 0/1"
+   "Tuer : Chauve-souris pestiférée nuisible (« Les petits soucis de la non-vie ») 0/1",
+   "Tuer : Chauve-souris pestiférée monstrueuse (« Les petits soucis de la non-vie »)",
+   "Tuer : Forestier (« L'ordre du seigneur forestier ») 0/1",
+   "Tuer : Eclaireur (« L'ordre du seigneur forestier ») 0/1",
+   "Tuer : Bûcheron (« L'ordre du seigneur forestier ») 0/1",
+   "Récupérer : Registre de Quel'Thalas (« L'ordre du seigneur forestier »)",
+   "Récupérer 7 × Pourriture vivante 0/7",
+   "Utiliser Mortier et pilon (« Tuer utile ») 0/1",
+   "Récupérer : Pourriture coagulée (« Tuer utile ») 0/1"
   ],
   "carte": 1423,
   "en_chemin": [],
@@ -473,27 +473,27 @@
  {
   "step": 29,
   "lignes": [
-   "Rends « Les petits soucis de la non-vie » à Nathanos le Flétrisseur",
-   "Rends « Tuer utile » à Nathanos le Flétrisseur",
-   "Rends « L'ordre du seigneur forestier » à Nathanos le Flétrisseur",
-   "Prends « Crépuscaile, oh comme je te hais ! » auprès de Nathanos le Flétrisseur",
-   "Prends « Le corpulent » auprès de Nathanos le Flétrisseur"
+   "Rendre « Les petits soucis de la non-vie » à Nathanos le Flétrisseur",
+   "Rendre « Tuer utile » à Nathanos le Flétrisseur",
+   "Rendre « L'ordre du seigneur forestier » à Nathanos le Flétrisseur",
+   "Prendre « Crépuscaile, oh comme je te hais ! » auprès de Nathanos le Flétrisseur",
+   "Prendre « Le corpulent » auprès de Nathanos le Flétrisseur"
   ],
   "carte": 1423,
   "en_chemin": [],
   "notes": [
-   "Nathanos le Flétrisseur : rends la quête"
+   "Nathanos le Flétrisseur : rendre la quête"
   ],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 60."
  },
  {
   "step": 30,
   "lignes": [
-   "Monte au niveau 59 57/59",
-   "Récupère : Touffe de fourrure de Crépuscaile (« Crépuscaile, oh comme je te hais ! ») 0/1",
-   "Tue : Creusechair (« Le corpulent ») 0/1",
-   "Finis d'abord : Récupère : Touffe de fourrure de Crépuscaile (« Crépuscaile, oh comme je te hais ! ») 0/1",
-   "Finis d'abord : Tue : Creusechair (« Le corpulent ») 0/1"
+   "Monter au niveau 59 57/59",
+   "Récupérer : Touffe de fourrure de Crépuscaile (« Crépuscaile, oh comme je te hais ! ») 0/1",
+   "Tuer : Creusechair (« Le corpulent ») 0/1",
+   "Terminer d'abord : Récupérer : Touffe de fourrure de Crépuscaile (« Crépuscaile, oh comme je te hais ! ») 0/1",
+   "Terminer d'abord : Tuer : Creusechair (« Le corpulent ») 0/1"
   ],
   "carte": 1423,
   "en_chemin": [],
@@ -502,12 +502,12 @@
    "Crépuscaile, une chauve-souris élite, patrouille dans les champs au nord de La ferme des Marris. Creusechair arpente une longue vallée à l'ouest de Valnord.",
    "Nathanos le Flétrisseur : 525 de réputation avec Fossoyeuse grâce à l'introduction de Sylvanas. Ses quêtes de Stratholme (Le Messager cramoisi, L'Oracle écarlat"
   ],
-  "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard. Objectif de « Crépuscaile, oh comme je te hais ! ». Objectif de « Le corpulent ». Tu ne peux pas rendre « Crépuscaile, oh comme je te hais ! » tant qu'elle n'est pas terminée. Tu ne peux pas rendre « Le corpulent » tant qu'elle n'est pas terminée."
+  "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard. Objectif de « Crépuscaile, oh comme je te hais ! ». Objectif de « Le corpulent ». Rendu impossible tant que « Crépuscaile, oh comme je te hais ! » n'est pas terminée. Rendu impossible tant que « Le corpulent » n'est pas terminée."
  },
  {
   "step": 31,
   "lignes": [
-   "Prends « Bouteilles de venin » sur l'objet « Bouteille de venin »"
+   "Prendre « Bouteilles de venin » sur l'objet « Bouteille de venin »"
   ],
   "carte": 1425,
   "en_chemin": [],
@@ -520,20 +520,20 @@
  {
   "step": 32,
   "lignes": [
-   "Finis d'abord : Apporter une Bouteille de venin à un apothicaire, au Moulin-de-Tarren. (« Bouteilles de venin ») 0/1",
-   "Prends « Glande à venin intacte » auprès de Apothicaire Lydon"
+   "Terminer d'abord : Apporter une Bouteille de venin à un apothicaire, au Moulin-de-Tarren. (« Bouteilles de venin ») 0/1",
+   "Prendre « Glande à venin intacte » auprès de Apothicaire Lydon"
   ],
   "carte": 1424,
   "en_chemin": [],
   "notes": [
    "Moulin-de-Tarren : Apothicaire Lydon"
   ],
-  "pourquoi": "Tu ne peux pas rendre « Bouteilles de venin » tant qu'elle n'est pas terminée. Quête de niveau 45, qui ouvre « Consulter Maître Gadrin »."
+  "pourquoi": "Rendu impossible tant que « Bouteilles de venin » n'est pas terminée. Quête de niveau 45, qui ouvre « Consulter Maître Gadrin »."
  },
  {
   "step": 33,
   "lignes": [
-   "Récupère : Glande à venin intacte 0/1"
+   "Récupérer : Glande à venin intacte 0/1"
   ],
   "carte": 1425,
   "en_chemin": [],
@@ -546,14 +546,14 @@
  {
   "step": 34,
   "lignes": [
-   "Rends « Glande à venin intacte » à Apothicaire Lydon",
-   "Prends « Consulter Maître Gadrin » auprès de Apothicaire Lydon",
-   "Rends « Consulter Maître Gadrin » à Maître Gadrin"
+   "Rendre « Glande à venin intacte » à Apothicaire Lydon",
+   "Prendre « Consulter Maître Gadrin » auprès de Apothicaire Lydon",
+   "Rendre « Consulter Maître Gadrin » à Maître Gadrin"
   ],
   "carte": 1424,
   "en_chemin": [],
   "notes": [
-   "Pas encore disponible, le guide y reviendra : « Le dieu-araignée » (fais d'abord « Consulter Maître Gadrin »).",
+   "Pas encore disponible, le guide y reviendra : « Le dieu-araignée » (après « Consulter Maître Gadrin »).",
    "Moulin-de-Tarren, puis Village de Sen'jin"
   ],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 45, qui ouvre « Le dieu-araignée »."
@@ -561,7 +561,7 @@
  {
   "step": 35,
   "lignes": [
-   "Clique sur Tablette de Theka",
+   "Cliquer sur Tablette de Theka",
    "Lire la Tablette de Theka pour connaître le véritable nom du dieu-araignée des Witherbark, puis retourner voir Maître Gadrin. 0/1"
   ],
   "carte": 1446,
@@ -575,8 +575,8 @@
  {
   "step": 36,
   "lignes": [
-   "Rends « Le dieu-araignée » à Maître Gadrin",
-   "Prends « L'invocation de Shadra » auprès de Maître Gadrin"
+   "Rendre « Le dieu-araignée » à Maître Gadrin",
+   "Prendre « L'invocation de Shadra » auprès de Maître Gadrin"
   ],
   "carte": 1411,
   "en_chemin": [],
@@ -588,8 +588,8 @@
  {
   "step": 37,
   "lignes": [
-   "Utilise Parchemin de Gadrin (« L'invocation de Shadra ») 0/1",
-   "Récupère : Venin de Shadra (« L'invocation de Shadra ») 0/1"
+   "Utiliser Parchemin de Gadrin (« L'invocation de Shadra ») 0/1",
+   "Récupérer : Venin de Shadra (« L'invocation de Shadra ») 0/1"
   ],
   "carte": 1425,
   "en_chemin": [],
@@ -602,9 +602,9 @@
  {
   "step": 38,
   "lignes": [
-   "Rends « L'invocation de Shadra » à Apothicaire Lydon",
-   "Prends « Du venin pour Fossoyeuse » auprès de Apothicaire Lydon",
-   "Rends « Du venin pour Fossoyeuse » à Maître apothicaire Faranell"
+   "Rendre « L'invocation de Shadra » à Apothicaire Lydon",
+   "Prendre « Du venin pour Fossoyeuse » auprès de Apothicaire Lydon",
+   "Rendre « Du venin pour Fossoyeuse » à Maître apothicaire Faranell"
   ],
   "carte": 1424,
   "en_chemin": [],
@@ -616,21 +616,21 @@
  {
   "step": 39,
   "lignes": [
-   "Rends « Encore de l'étoffe runique » à Ralston Farnsley",
-   "Atteins « Honoré » avec Fossoyeuse"
+   "Rendre « Encore de l'étoffe runique » à Ralston Farnsley",
+   "Atteindre « Honoré » avec Fossoyeuse"
   ],
   "carte": 1458,
   "en_chemin": [],
   "notes": [
    "Encore de l'étoffe runique jusqu'à Honoré",
-   "Encore de l'étoffe runique : 20 Etoffe runique pour 50 de réputation, autant de fois que tu veux. Amical à Honoré, c'est 6 000 : 120 remises, 2 400 Etoffe runiq"
+   "Encore de l'étoffe runique : 20 Etoffe runique pour 50 de réputation, autant de fois que souhaité. Amical à Honoré, c'est 6 000 : 120 remises, 2 400 Etoffe runi"
   ],
   "pourquoi": "L'XP et la récompense de la quête."
  },
  {
   "step": 40,
   "lignes": [
-   "Atteins « Révéré » avec Fossoyeuse Honoré/Révéré"
+   "Atteindre « Révéré » avec Fossoyeuse Honoré/Révéré"
   ],
   "carte": 1423,
   "en_chemin": [],
@@ -643,8 +643,8 @@
  {
   "step": 41,
   "lignes": [
-   "Atteins « Exalté » avec Fossoyeuse Révéré/Exalté",
-   "Parle à Zachariah Post"
+   "Atteindre « Exalté » avec Fossoyeuse Révéré/Exalté",
+   "Parler à Zachariah Post"
   ],
   "carte": 1420,
   "en_chemin": [],
@@ -657,7 +657,7 @@
  {
   "step": 41,
   "lignes": [
-   "Parle à Zachariah Post"
+   "Parler à Zachariah Post"
   ],
   "carte": 1420,
   "en_chemin": [],

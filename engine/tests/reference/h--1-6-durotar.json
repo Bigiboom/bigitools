@@ -2,7 +2,7 @@
  {
   "step": 1,
   "lignes": [
-   "Prends « Votre place en ce monde » auprès de Kaltunk"
+   "Prendre « Votre place en ce monde » auprès de Kaltunk"
   ],
   "carte": 1411,
   "en_chemin": [],
@@ -13,9 +13,9 @@
  {
   "step": 5,
   "lignes": [
-   "Finis d'abord : Parler à Gornek. Souvenez-vous que Kaltunk vous a indiqué où il se trouvait sur votre carte et vous a dit que Gornek résidait dans l'Antre, un bâtiment vers l'ouest. (« Votre place en ce monde ») 0/1",
-   "Prends « La dent tranchante » auprès de Gornek",
-   "Ensuite, tue : Sanglier tacheté. Ils compteront pour « La dent tranchante » et leur butin paiera tes sorts."
+   "Terminer d'abord : Parler à Gornek. Souvenez-vous que Kaltunk vous a indiqué où il se trouvait sur votre carte et vous a dit que Gornek résidait dans l'Antre, un bâtiment vers l'ouest. (« Votre place en ce monde ») 0/1",
+   "Prendre « La dent tranchante » auprès de Gornek",
+   "Ensuite, tuer : Sanglier tacheté. Ils compteront pour « La dent tranchante » et leur butin paiera les sorts."
   ],
   "carte": 1411,
   "en_chemin": [],
@@ -26,36 +26,36 @@
  {
   "step": 4,
   "lignes": [
-   "Tue : Sanglier tacheté et ramasse leur butin (comptent pour « La dent tranchante ») 0/1",
-   "Réunis … : ton argent + ton butin gris à revendre 0 pc/10 pc",
-   "Ensuite : vends tes objets gris à Duokna"
+   "Tuer : Sanglier tacheté et ramasser leur butin (comptent pour « La dent tranchante ») 0/1",
+   "Réunir … : argent + butin gris à revendre 0 pc/10 pc",
+   "Ensuite : vendre les objets gris à Duokna"
   ],
   "carte": 1411,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Pour payer tes sorts au maître de classe.",
+  "pourquoi": "Pour payer les sorts au maître de classe.",
   "trajet": null
  },
  {
   "step": 6,
   "lignes": [
-   "Apprends Cri de guerre chez Frang"
+   "Apprendre Cri de guerre chez Frang"
   ],
   "carte": 1411,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Un nouveau sort de ta classe.",
+  "pourquoi": "Nouveau sort de classe.",
   "trajet": null
  },
  {
   "step": 20,
   "lignes": [
-   "Prends « Sarkoth » (1re partie) auprès de Hana'zua"
+   "Prendre « Sarkoth » (1re partie) auprès de Hana'zua"
   ],
   "carte": 1411,
   "en_chemin": [
-   "Tue : Sanglier tacheté (« La dent tranchante »)",
-   "Tue : Sanglier tacheté"
+   "Tuer : Sanglier tacheté (« La dent tranchante »)",
+   "Tuer : Sanglier tacheté"
   ],
   "notes": [],
   "pourquoi": "Quête de niveau 5, qui ouvre « Sarkoth ».",
@@ -64,12 +64,12 @@
  {
   "step": 21,
   "lignes": [
-   "Récupère : Pince abîmée de Sarkoth 0/1"
+   "Récupérer : Pince abîmée de Sarkoth 0/1"
   ],
   "carte": 1411,
   "en_chemin": [],
   "notes": [
-   "Tue Sarkoth. Pille-le pour Pince abîmée de Sarkoth."
+   "Tuer Sarkoth. Le piller pour Pince abîmée de Sarkoth."
   ],
   "pourquoi": "Objectif de « Sarkoth » (1re partie).",
   "trajet": null
@@ -77,8 +77,8 @@
  {
   "step": 22,
   "lignes": [
-   "Rends « Sarkoth » (1re partie) à Hana'zua",
-   "Prends « Sarkoth » (2e partie) auprès de Hana'zua"
+   "Rendre « Sarkoth » (1re partie) à Hana'zua",
+   "Prendre « Sarkoth » (2e partie) auprès de Hana'zua"
   ],
   "carte": 1411,
   "en_chemin": [],
@@ -89,39 +89,39 @@
  {
   "step": 32,
   "lignes": [
-   "Rends « La dent tranchante » à Gornek",
-   "Prends « L'aiguillon du scorpide » auprès de Gornek",
-   "Prends « Parchemin simple » auprès de Gornek",
-   "Finis d'abord : Informer Gornek, à l'Antre, de la situation critique dans laquelle se trouve Hana'zua. (« Sarkoth » (2e partie)) 0/1"
+   "Rendre « La dent tranchante » à Gornek",
+   "Prendre « L'aiguillon du scorpide » auprès de Gornek",
+   "Prendre « Parchemin simple » auprès de Gornek",
+   "Terminer d'abord : Informer Gornek, à l'Antre, de la situation critique dans laquelle se trouve Hana'zua. (« Sarkoth » (2e partie)) 0/1"
   ],
   "carte": 1411,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 3. Quête de niveau 1. Tu ne peux pas rendre « Sarkoth » (2e partie) tant qu'elle n'est pas terminée.",
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 3. Quête de niveau 1. Rendu impossible tant que « Sarkoth » (2e partie) n'est pas terminée.",
   "trajet": null
  },
  {
   "step": 40,
   "lignes": [
-   "Apprends Minage chez Norzsh",
-   "Récupère 1 × Pioche de mineur 0/1"
+   "Apprendre Minage chez Norzsh",
+   "Récupérer 1 × Pioche de mineur 0/1"
   ],
   "carte": 1411,
   "en_chemin": [
-   "Rends « Armes égarées » à Kzan Thornslash",
-   "Abandonne « Armes égarées »"
+   "Rendre « Armes égarées » à Kzan Thornslash",
+   "Abandonner « Armes égarées »"
   ],
   "notes": [
-   "Achète un Pioche de mineur auprès de lui.",
-   "Cela te permettra de trouver Pierre brute sur les nœuds de récolte pour fabriquer [Sharpening Stones] (+2 dégâts d'arme pendant 30 minutes)."
+   "Acheter un Pioche de mineur auprès de lui.",
+   "Permet de trouver Pierre brute sur les nœuds de récolte pour fabriquer [Sharpening Stones] (+2 dégâts d'arme pendant 30 minutes)."
   ],
-  "pourquoi": "Un nouveau sort de ta classe.",
+  "pourquoi": "Nouveau sort de classe.",
   "trajet": null
  },
  {
   "step": 43,
   "lignes": [
-   "Prends « Surprise aux pommes de cactus de Galgar » auprès de Galgar"
+   "Prendre « Surprise aux pommes de cactus de Galgar » auprès de Galgar"
   ],
   "carte": 1411,
   "en_chemin": [],
@@ -132,19 +132,19 @@
  {
   "step": 44,
   "lignes": [
-   "Vends tes objets gris à Duokna",
-   "Réunis … : ton argent + ton butin gris à revendre 6 pa/10 pa"
+   "Vendre les objets gris à Duokna",
+   "Réunir … : argent + butin gris à revendre 6 pa/10 pa"
   ],
   "carte": 1411,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Pour payer tes sorts au maître de classe.",
+  "pourquoi": "Pour payer les sorts au maître de classe.",
   "trajet": null
  },
  {
   "step": 47,
   "lignes": [
-   "Prends « Les vils quasits » auprès de Zureetha Fargaze"
+   "Prendre « Les vils quasits » auprès de Zureetha Fargaze"
   ],
   "carte": 1411,
   "en_chemin": [],
@@ -155,18 +155,18 @@
  {
   "step": 49,
   "lignes": [
-   "Finis d'abord : Lire le Simple parchemin, et parler à Frang, dans la Vallée des épreuves. (« Parchemin simple ») 0/1"
+   "Terminer d'abord : Lire le Simple parchemin, et parler à Frang, dans la Vallée des épreuves. (« Parchemin simple ») 0/1"
   ],
   "carte": 1411,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Parchemin simple » tant qu'elle n'est pas terminée.",
+  "pourquoi": "Rendu impossible tant que « Parchemin simple » n'est pas terminée.",
   "trajet": null
  },
  {
   "step": 50,
   "lignes": [
-   "Prends « Les péons paresseux » auprès de Contremaître Thazz'ril"
+   "Prendre « Les péons paresseux » auprès de Contremaître Thazz'ril"
   ],
   "carte": 1411,
   "en_chemin": [],
@@ -177,18 +177,18 @@
  {
   "step": 54,
   "lignes": [
-   "Tue : Vil quasit (« Les vils quasits ») 0/1"
+   "Tuer : Vil quasit (« Les vils quasits ») 0/1"
   ],
   "carte": 1411,
   "en_chemin": [
-   "Récupère : Pomme de cactus (« Surprise aux pommes de cactus de Galgar »)",
-   "Tue : Péon fainéant (« Les péons paresseux »)",
-   "Utilise Masse de contremaître",
-   "Récupère : Queue de scorpide ouvrier (« L'aiguillon du scorpide »)",
-   "Tue : Scorpide ouvrier"
+   "Récupérer : Pomme de cactus (« Surprise aux pommes de cactus de Galgar »)",
+   "Tuer : Péon fainéant (« Les péons paresseux »)",
+   "Utiliser Masse de contremaître",
+   "Récupérer : Queue de scorpide ouvrier (« L'aiguillon du scorpide »)",
+   "Tuer : Scorpide ouvrier"
   ],
   "notes": [
-   "Tue Vil quasit."
+   "Tuer Vil quasit."
   ],
   "pourquoi": "Objectif de « Les vils quasits ».",
   "trajet": null
@@ -196,7 +196,7 @@
  {
   "step": 57,
   "lignes": [
-   "Monte au niveau 4 3/4"
+   "Monter au niveau 4 3/4"
   ],
   "carte": 1411,
   "en_chemin": [],
@@ -207,7 +207,7 @@
  {
   "step": 58,
   "lignes": [
-   "Rends « Surprise aux pommes de cactus de Galgar » à Galgar"
+   "Rendre « Surprise aux pommes de cactus de Galgar » à Galgar"
   ],
   "carte": 1411,
   "en_chemin": [],
@@ -218,7 +218,7 @@
  {
   "step": 60,
   "lignes": [
-   "Rends « L'aiguillon du scorpide » à Gornek"
+   "Rendre « L'aiguillon du scorpide » à Gornek"
   ],
   "carte": 1411,
   "en_chemin": [],
@@ -229,32 +229,32 @@
  {
   "step": 68,
   "lignes": [
-   "Finis d'abord : Tuer 12 Vils quasits. 0/1",
-   "Prends « Le médaillon de la Lame ardente » auprès de Zureetha Fargaze"
+   "Terminer d'abord : Tuer 12 Vils quasits. 0/1",
+   "Prendre « Le médaillon de la Lame ardente » auprès de Zureetha Fargaze"
   ],
   "carte": 1411,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Tu ne peux pas rendre « Les vils quasits » tant qu'elle n'est pas terminée. Quête de niveau 5, qui ouvre « Faire un rapport au Village de Sen'jin ».",
+  "pourquoi": "Rendu impossible tant que « Les vils quasits » n'est pas terminée. Quête de niveau 5, qui ouvre « Faire un rapport au Village de Sen'jin ».",
   "trajet": null
  },
  {
   "step": 70,
   "lignes": [
-   "Apprends Charge chez Frang",
-   "Apprends Pourfendre chez Frang"
+   "Apprendre Charge chez Frang",
+   "Apprendre Pourfendre chez Frang"
   ],
   "carte": 1411,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Un nouveau sort de ta classe.",
+  "pourquoi": "Nouveau sort de classe.",
   "trajet": null
  },
  {
   "step": 73,
   "lignes": [
-   "Rends « Les péons paresseux » à Contremaître Thazz'ril",
-   "Prends « La pioche de Thazz'ril » auprès de Contremaître Thazz'ril"
+   "Rendre « Les péons paresseux » à Contremaître Thazz'ril",
+   "Prendre « La pioche de Thazz'ril » auprès de Contremaître Thazz'ril"
   ],
   "carte": 1411,
   "en_chemin": [],
@@ -265,12 +265,12 @@
  {
   "step": 81,
   "lignes": [
-   "Récupère : Pioche de Thazz'ril 0/1"
+   "Récupérer : Pioche de Thazz'ril 0/1"
   ],
   "carte": 1411,
   "en_chemin": [],
   "notes": [
-   "Pille Pioche de Thazz'ril contre le mur."
+   "Piller Pioche de Thazz'ril contre le mur."
   ],
   "pourquoi": "Objectif de « La pioche de Thazz'ril ».",
   "trajet": null
@@ -278,12 +278,12 @@
  {
   "step": 82,
   "lignes": [
-   "Récupère : Médaillon de la Lame ardente 0/1"
+   "Récupérer : Médaillon de la Lame ardente 0/1"
   ],
   "carte": 1411,
   "en_chemin": [],
   "notes": [
-   "Tue Yarrog Baneshadow. Pille-le pour Médaillon de la Lame ardente."
+   "Tuer Yarrog Baneshadow. Le piller pour Médaillon de la Lame ardente."
   ],
   "pourquoi": "Objectif de « Le médaillon de la Lame ardente ».",
   "trajet": null
@@ -291,15 +291,15 @@
  {
   "step": 88,
   "lignes": [
-   "Prends « Vaincre les traîtres » auprès de Gar'Thok"
+   "Prendre « Vaincre les traîtres » auprès de Gar'Thok"
   ],
   "carte": 1411,
   "en_chemin": [
-   "Monte à 60 % du niveau 5",
-   "Raccourci : laisse-toi mourir et ressuscite à l'esprit gardien"
+   "Monter à 60 % du niveau 5",
+   "Raccourci : se laisser mourir et ressusciter à l'esprit gardien"
   ],
   "notes": [
-   "Tu peux lui parler depuis l'extérieur ou au-dessus du bunker."
+   "Possibilité de lui parler depuis l'extérieur ou au-dessus du bunker."
   ],
   "pourquoi": "Quête de niveau 7, qui ouvre « Des épaves ».",
   "trajet": null
@@ -307,11 +307,11 @@
  {
   "step": 89,
   "lignes": [
-   "Prends « Ces fruits pourraient se défendre » auprès de Cuisinier Torka"
+   "Prendre « Ces fruits pourraient se défendre » auprès de Cuisinier Torka"
   ],
   "carte": 1411,
   "en_chemin": [
-   "Raccourci : laisse-toi mourir et ressuscite à l'esprit gardien"
+   "Raccourci : se laisser mourir et ressusciter à l'esprit gardien"
   ],
   "notes": [],
   "pourquoi": "Quête de niveau 6.",
@@ -320,7 +320,7 @@
  {
   "step": 92,
   "lignes": [
-   "Prends « Assumer ses responsabilités » auprès de Furl Scornbrow"
+   "Prendre « Assumer ses responsabilités » auprès de Furl Scornbrow"
   ],
   "carte": 1411,
   "en_chemin": [],
@@ -331,18 +331,18 @@
  {
   "step": 95,
   "lignes": [
-   "Apprends Forge chez Dwukk"
+   "Apprendre Forge chez Dwukk"
   ],
   "carte": 1411,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Un nouveau sort de ta classe.",
+  "pourquoi": "Nouveau sort de classe.",
   "trajet": null
  },
  {
   "step": 96,
   "lignes": [
-   "Prends « Pour l’honneur » auprès de Turroc"
+   "Prendre « Pour l’honneur » auprès de Turroc"
   ],
   "carte": 1411,
   "en_chemin": [],
@@ -353,11 +353,11 @@
  {
   "step": 98,
   "lignes": [
-   "Rends « La pioche de Thazz'ril » à Contremaître Thazz'ril"
+   "Rendre « La pioche de Thazz'ril » à Contremaître Thazz'ril"
   ],
   "carte": 1411,
   "en_chemin": [
-   "Utilise ta pierre de foyer"
+   "Utiliser la pierre de foyer"
   ],
   "notes": [],
   "pourquoi": "L'XP et la récompense de la quête.",
@@ -366,8 +366,8 @@
  {
   "step": 103,
   "lignes": [
-   "Rends « Le médaillon de la Lame ardente » à Zureetha Fargaze",
-   "Prends « Faire un rapport au Village de Sen'jin » auprès de Zureetha Fargaze"
+   "Rendre « Le médaillon de la Lame ardente » à Zureetha Fargaze",
+   "Prendre « Faire un rapport au Village de Sen'jin » auprès de Zureetha Fargaze"
   ],
   "carte": 1411,
   "en_chemin": [],
@@ -378,12 +378,12 @@
  {
   "step": 104,
   "lignes": [
-   "Prends « L’aventurier » sur l'objet « Journal perdu »"
+   "Prendre « L’aventurier » sur l'objet « Journal perdu »"
   ],
   "carte": 1411,
   "en_chemin": [],
   "notes": [
-   "Clique sur Journal perdu au-dessus du tonneau."
+   "Cliquer sur Journal perdu au-dessus du tonneau."
   ],
   "pourquoi": "Quête de niveau 6, qui ouvre « Les grands espaces sauvages ».",
   "trajet": null
@@ -391,19 +391,19 @@
  {
   "step": 109,
   "lignes": [
-   "Apprends Parade chez Frang",
-   "Apprends Coup de tonnerre chez Frang"
+   "Apprendre Parade chez Frang",
+   "Apprendre Coup de tonnerre chez Frang"
   ],
   "carte": 1411,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Un nouveau sort de ta classe.",
+  "pourquoi": "Nouveau sort de classe.",
   "trajet": null
  },
  {
   "step": 123,
   "lignes": [
-   "Va à Durotar 49.9, 68.4"
+   "Aller à Durotar 49.9, 68.4"
   ],
   "carte": 1411,
   "en_chemin": [],
