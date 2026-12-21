@@ -151,7 +151,7 @@ function who(charKey) {
   if (!charKey) return {};
   const row = dbs().P.prepare("SELECT data FROM character WHERE key = ?").get(charKey);
   const d = jparse(row?.data) || {};
-  return { horde: HORDE_RACES.has(d.raceFile), classFile: d.classFile };
+  return { horde: d.faction ? d.faction === "Horde" : HORDE_RACES.has(d.raceFile), classFile: d.classFile };
 }
 const friendlyOK = (fr, horde) => !fr || fr === "AH" || horde == null || (horde ? fr.includes("H") : fr.includes("A"));
 

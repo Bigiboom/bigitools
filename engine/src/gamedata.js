@@ -12,6 +12,7 @@ import { bakedAvailable, loadBaked } from "./questiedb-baked.js";
 // QuestieDB installée dans le jeu (plus récente que GitHub, avec le contenu neuf de Forever) : prioritaire si présente
 const QDB_DIR = path.join(WOW_DIR, "Interface", "AddOns", "QuestieDB");
 import { tx } from "./db.js";
+import { fetchT, saveFile } from "./files.js";
 import { SPELL_TABLES, buildSpellInfo } from "./spelldata.js";
 
 const QUESTIE_BASE = "https://raw.githubusercontent.com/Questie/QuestieDB/HEAD/";
@@ -47,9 +48,12 @@ const qDir = path.join(RAW_DIR, "questie");
 const wDir = path.join(RAW_DIR, "wago");
 
 async function download(url, file) {
-  const res = await fetch(url, { headers: { "User-Agent": "bigitools-local/0.1" } });
+  const res = await fetchT(url, { headers: { "User-Agent": "bigitools-local/0.1" } }, 180000);
   if (!res.ok) throw new Error(`${res.status} ${url}`);
-  fs.writeFileSync(file, Buffer.from(await res.arrayBuffer()));
+  const buf = Buffer.from(await res.arrayBuffer());
+  const head = buf.subarray(0, 4000).toString("utf8");
+  if (!buf.length || /^\s*</.test(head) || (file.endsWith(".csv") && !/\bID\b/.test(head.split("\n")[0]))) throw new Error(`Réponse inattendue : ${url}`); // page d'erreur : l'ancienne table reste
+  saveFile(file, buf);
 }
 
 export async function downloadSources(log = console.log) {
@@ -169,10 +173,30 @@ export function fillUiMapArea(db) {
   return n;
 }
 
+// met la base neuve en place ; l'ancienne n'est supprimée qu'après. Échec (fichier occupé) : l'ancienne reste, erreur marquée « swap ».
+export function swapGameDB(tmp = GAME_DB + ".tmp") {
+  const old = GAME_DB + ".old", had = fs.existsSync(GAME_DB);
+  try {
+    if (had) { fs.rmSync(old, { force: true }); fs.renameSync(GAME_DB, old); }
+    try { fs.renameSync(tmp, GAME_DB); } catch (e) { if (had) fs.renameSync(old, GAME_DB); throw e; }
+  } catch (e) { e.swap = true; throw e; }
+  fs.rmSync(old, { force: true });
+}
 export function buildGameDB(log = console.log) {
   const tmp = GAME_DB + ".tmp";
-  if (fs.existsSync(tmp)) fs.unlinkSync(tmp);
+  for (const f of [tmp, tmp + "-journal"]) fs.rmSync(f, { force: true });
   const db = new DatabaseSync(tmp);
+  try { fillGameDB(db, log); }
+  catch (e) { // base incomplète : jetée, sinon l'essai suivant la trouverait occupée
+    try { db.close(); } catch { /* déjà fermée */ }
+    for (const f of [tmp, tmp + "-journal"]) try { fs.rmSync(f, { force: true }); } catch { /* au prochain essai */ }
+    throw e;
+  }
+  db.close();
+  swapGameDB(tmp);
+  log?.("[gamedata] game.db prête");
+}
+function fillGameDB(db, log) {
   db.exec(SCHEMA);
   const searchIns = db.prepare("INSERT INTO search (kind, id, name, name_en) VALUES (?, ?, ?, ?)");
   const J = (o) => JSON.stringify(o);
@@ -315,8 +339,4 @@ export function buildGameDB(log = console.log) {
     meta.run("built_at", new Date().toISOString());
     meta.run("sources", `QuestieDB (Forever${baked ? `, addon installé ${baked.version?.slice(0, 8) || ""}` : ", GitHub"}) + wago.tools wowf frFR`);
   });
-  db.close();
-  if (fs.existsSync(GAME_DB)) fs.unlinkSync(GAME_DB);
-  fs.renameSync(tmp, GAME_DB);
-  log?.("[gamedata] game.db prête");
 }

@@ -8,6 +8,7 @@ import path from "node:path";
 import { DATA_DIR, RAW_DIR } from "./paths.js";
 import { decodeBLP, encodePNG } from "../tools/blp2png.js";
 import { fetchCasc } from "./maps.js";
+import { saveFile } from "./files.js";
 
 const OUT = path.join(DATA_DIR, "dungeon-minimap");
 const YARDS_PER_TILE = 1600 / 3; // une case de terrain : 533,33 mètres (yards) de côté
@@ -50,7 +51,7 @@ async function build(instId, meta, png) {
   fs.mkdirSync(OUT, { recursive: true });
   const wdtId = wdtOf(instId);
   const tiles = wdtId ? minimapTiles(await fetchCasc(wdtId)) : [];
-  if (!tiles.length) { fs.writeFileSync(meta, JSON.stringify({ tiles: 0 })); return; }
+  if (!tiles.length) { saveFile(meta, JSON.stringify({ tiles: 0 })); return; }
   const xs = tiles.map((t) => t.x), ys = tiles.map((t) => t.y);
   const x0 = Math.min(...xs), y0 = Math.min(...ys), nx = Math.max(...xs) - x0 + 1, ny = Math.max(...ys) - y0 + 1;
   // taille d'une case dans l'image : 256 px (128 pour les très grands donjons, l'image reste raisonnable)
@@ -70,6 +71,6 @@ async function build(instId, meta, png) {
       out[d] = r / n; out[d + 1] = g / n; out[d + 2] = b / n; out[d + 3] = 255;
     }
   }
-  fs.writeFileSync(png, encodePNG(W, H, out));
-  fs.writeFileSync(meta, JSON.stringify({ tiles: tiles.length, w: W, h: H, tile: T, x0, y0, yardsPerPx: YARDS_PER_TILE / T }));
+  saveFile(png, encodePNG(W, H, out));
+  saveFile(meta, JSON.stringify({ tiles: tiles.length, w: W, h: H, tile: T, x0, y0, yardsPerPx: YARDS_PER_TILE / T }));
 }

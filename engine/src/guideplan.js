@@ -11,7 +11,7 @@ import { DATA_DIR, WOW_DIR } from "./paths.js";
 import { worldToBlock } from "./pathing.js";
 import { pathJob } from "./pathjobs.js";
 import { getPath, setPath, savePaths } from "./pathcache.js";
-import { itemPrice } from "./prices.js";
+import { itemPrice, marketOf } from "./prices.js";
 import { network, targetGround, saveTargetCache } from "./travel.js";
 import * as GUIDES from "./guides.js";
 
@@ -226,7 +226,7 @@ async function compile({ key, G, C, trace, routes = true, funnels = 12, net = nu
     let raw = st.actions.filter((a) => applies(a.cond, me));
     { // farmer ou acheter : même choix que l'app
       const both = new Set(raw.filter((a) => a.t === "auction" && raw.some((b) => b.t === "collect" && b.item === a.item)).map((a) => a.item));
-      if (both.size) { const ch = C.s.settings.reagents || ([...both].some((it) => itemPrice(it)?.ah?.value) ? "hv" : "farm"); raw = raw.filter((a) => !(both.has(a.item) && (ch === "hv" ? a.t === "collect" : a.t === "auction"))); }
+      if (both.size) { const ch = C.s.settings.reagents || ([...both].some((it) => itemPrice(it, { market: marketOf(C.d.faction) })?.ah?.value) ? "hv" : "farm"); raw = raw.filter((a) => !(both.has(a.item) && (ch === "hv" ? a.t === "collect" : a.t === "auction"))); }
     }
     const accepts = new Set(raw.filter((a) => a.t === "accept").map((a) => a.id));
     const pairs = raw.map((a) => [a, actionRec(a, st, i, { C, V, G, who, accepts, quests })]).filter(([, r]) => r);

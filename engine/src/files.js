@@ -1,0 +1,21 @@
+// Écritures et téléchargements sûrs, communs au moteur.
+import fs from "node:fs";
+
+const nap = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+// écrit à côté puis renomme : jamais de fichier tronqué après une coupure. Renommage refusé un instant (antivirus) : quelques essais.
+export function saveFile(file, data) {
+  const tmp = `${file}.${process.pid}.tmp`;
+  try { fs.writeFileSync(tmp, data); } catch (e) { fs.rmSync(tmp, { force: true }); throw e; }
+  for (let i = 0; ; i++) {
+    try { fs.renameSync(tmp, file); return; }
+    catch {
+      if (i < 5) { nap(40); continue; }
+      try { fs.writeFileSync(file, data); } finally { fs.rmSync(tmp, { force: true }); }
+      return;
+    }
+  }
+}
+// un fichier vide (disque plein, coupure) compte comme absent
+export const hasFile = (file) => { try { return fs.statSync(file).size > 0; } catch { return false; } };
+// un serveur qui accepte sans répondre ne bloque pas l'appelant (délai corps compris)
+export const fetchT = (url, opts = {}, ms = 15000) => fetch(url, { ...opts, signal: AbortSignal.timeout(ms) });

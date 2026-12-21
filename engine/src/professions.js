@@ -8,6 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { RAW_DIR } from "./paths.js";
 import { dbs, money, today } from "./knowledge.js";
+import { itemPrice, marketOf } from "./prices.js";
 
 const WAGO = path.join(RAW_DIR, "wago");
 const jparse = (s) => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
@@ -85,7 +86,7 @@ function priceOf(itemId, ah, cache) {
   const it = G.prepare("SELECT name, buy_price, data FROM item WHERE id = ?").get(itemId);
   const vendor = it && it.buy_price > 0 && (jparse(it.data)?.vendors || []).length ? it.buy_price : null;
   const lows = ah ? P.prepare("SELECT low FROM ah_price WHERE item_id = ? AND ah = ? AND day >= ? AND low > 0").all(itemId, ah, today() - 14).map((r) => r.low).sort((a, b) => a - b) : [];
-  const auction = lows.length ? lows[Math.floor(lows.length / 2)] : null;
+  const auction = lows.length ? lows[Math.floor(lows.length / 2)] : itemPrice(itemId, { market: ah || undefined }).ah?.value ?? null; // pas scanné : TSM
   const best = vendor != null && (auction == null || vendor <= auction) ? { copper: vendor, from: "marchand" } : auction != null ? { copper: auction, from: "HV" } : { copper: null, from: "aucun prix" };
   const out = { id: itemId, name: it?.name || `#${itemId}`, ...best };
   cache.set(itemId, out);
@@ -109,7 +110,8 @@ export function skillPlan(key, prof, to) {
   // Couleur vue en jeu au moment de l'enregistrement (Enum.TradeskillRelativeDifficulty : 0 orange, 1 jaune, 2 vert, 3 gris)
   const seenColor = new Map((rec?.recipes || []).map((r) => [r.id, r.difficulty]));
   const knownListed = known.size > 0;
-  const ah = P.prepare("SELECT ah FROM ah_price GROUP BY ah ORDER BY MAX(day) DESC LIMIT 1").get()?.ah ?? null;
+  const ah = marketOf(d.faction) ?? P.prepare("SELECT ah FROM ah_price GROUP BY ah ORDER BY MAX(day) DESC LIMIT 1").get()?.ah ?? null;
+  const side = d.faction === "Horde" ? "H" : d.faction === "Alliance" ? "A" : null;
   const cache = new Map();
   const recipes = data().recipes.filter((r) => r.line === line).map((r) => {
     const parts = r.reagents.map((x) => ({ ...priceOf(x.id, ah, cache), n: x.n }));
@@ -133,7 +135,7 @@ export function skillPlan(key, prof, to) {
       if (chance <= 0.05) continue;
       const crafts = 1 / chance / r.skillUps;
       // Recette à obtenir par objet : un peu plus chère (vendue), nettement (source inconnue : quête, butin rare)
-      if (!r.known && r.items?.length && !r.src) r.src = recipeSource(r);
+      if (!r.known && r.items?.length && !r.src) r.src = recipeSource(r, side);
       const hard = r.known ? 1 : r.src?.type === "objet" ? (r.src.vendors.length ? 1.15 : 1.6) : 1;
       const score = (r.missing ? r.cost * 4 + 1e6 : r.cost) * crafts * (knownListed && !r.known ? 1.25 : 1) * hard;
       if (!best || score < best.score) best = { r, crafts, score };
@@ -157,7 +159,7 @@ export function skillPlan(key, prof, to) {
     }
     total += s.r.cost * crafts;
     return { from: s.from, to: s.to, crafts, recipe: { spell: s.r.spell, name: s.r.name, item: s.r.creates || null, known: knownListed ? s.r.known : null,
-      colors: [s.r.min, s.r.yellow, s.r.green, s.r.grey], source: s.r.known ? null : (s.r.src || recipeSource(s.r)) }, costEach: money(s.r.cost), missingPrices: s.r.missing };
+      colors: [s.r.min, s.r.yellow, s.r.green, s.r.grey], source: s.r.known ? null : (s.r.src || recipeSource(s.r, side)) }, costEach: money(s.r.cost), missingPrices: s.r.missing };
   });
   const list = [...shop.values()].sort((a, b) => (b.copper ?? 0) * b.n - (a.copper ?? 0) * a.n)
     .map((p) => ({ id: p.id, name: p.name, n: p.n, unit: p.copper != null ? money(p.copper) : null, total: p.copper != null ? money(p.copper * p.n) : null, from: p.from }));
@@ -167,19 +169,19 @@ export function skillPlan(key, prof, to) {
     notes: [
       knownListed ? null : `Recettes connues pas encore enregistrées : ouvrir la fenêtre ${name} en jeu puis /reload (le plan les suppose toutes apprenables).`,
       list.some((p) => p.unit == null) ? "Certains composants n'ont aucun prix (ni marchand ni HV récent) : leur coût n'est pas compté." : null,
-      "Coût estimé : prix marchand si un PNJ vend le composant, sinon médiane HV des 14 derniers jours. Les points en jaune/vert peuvent demander plus d'essais.",
+      "Coût estimé : prix marchand si un PNJ vend le composant, sinon médiane HV des 14 derniers jours, ou prix TSM. Les points en jaune/vert peuvent demander plus d'essais.",
     ].filter(Boolean),
   };
 }
 
 // D'où vient une recette : objet-recette (vendu par tel PNJ, ou butin) sinon maître de métier
-function recipeSource(r) {
+function recipeSource(r, side) {
   if (!r.items?.length) return { type: "maître", text: r.auto ? "apprise avec le métier" : "maître de métier" };
   const { G } = dbs();
   const it = G.prepare("SELECT id, name, buy_price, data FROM item WHERE id = ?").get(r.items[0]);
   const d = jparse(it?.data) || {};
-  const vendors = (d.vendors || []).slice(0, 40).map((id) => G.prepare("SELECT id, name, friendly, data FROM npc WHERE id = ?").get(id)).filter(Boolean)
-    .filter((n) => !n.friendly || n.friendly.includes("H"))
+  const vendors = (d.vendors || []).map((id) => G.prepare("SELECT id, name, friendly, data FROM npc WHERE id = ?").get(id)).filter(Boolean)
+    .filter((n) => !side || !n.friendly || n.friendly.includes(side))
     .slice(0, 3).map((n) => {
       const sp = jparse(n.data)?.spawns || {};
       const z = Object.keys(sp)[0], p = z && sp[z]?.[0];

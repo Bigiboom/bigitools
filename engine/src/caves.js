@@ -9,13 +9,14 @@ import path from "node:path";
 import { DATA_DIR } from "./paths.js";
 import { decodeBLP, encodePNG } from "../tools/blp2png.js";
 import { fetchCasc } from "./maps.js";
+import { hasFile, saveFile } from "./files.js";
 
 const DATA = JSON.parse(fs.readFileSync(new URL("../data/caves.json", import.meta.url), "utf8"));
 const OUT = path.join(DATA_DIR, "caves");
 const LOCAL = path.join(OUT, "blp"); // images lues dans le jeu installé par l'app (instantané), au démarrage
 async function gameFile(fd) {
   const f = path.join(LOCAL, `${fd}.blp`);
-  if (fs.existsSync(f)) return fs.readFileSync(f);
+  if (hasFile(f)) return fs.readFileSync(f);
   return fetchCasc(fd); // pas encore lue dans le jeu : téléchargée (plus lent)
 }
 // tous les fichiers du jeu dont les grottes ont besoin (l'app les lit dans le jeu installé et les range dans data\caves\blp)
@@ -101,11 +102,11 @@ export async function caveImage(id) {
   const c = DATA.caves.find((x) => x.id === id) || (DATA.mini || []).find((x) => x.id === id);
   if (!c) throw new Error(`Grotte inconnue : ${id}`);
   const file = path.join(OUT, `${id}.png`);
-  if (!fs.existsSync(file)) {
+  if (!hasFile(file)) {
     if (!building.has(file)) building.set(file, (async () => {
       const { W, H, out } = c.pics ? await miniCave(c) : await drawnCave(c);
       fs.mkdirSync(OUT, { recursive: true });
-      fs.writeFileSync(file, encodePNG(W, H, out));
+      saveFile(file, encodePNG(W, H, out));
     })().finally(() => building.delete(file)));
     await building.get(file);
   }

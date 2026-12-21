@@ -59,7 +59,7 @@ export function parseLink(link) {
 }
 
 const SCAN_DAY_0 = new Date(2020, 0, 1, 0, 0, 0).getTime() / 1000; // comme Auctionator (heure locale)
-export const dayToDate = (d) => new Date((d * 86400 + SCAN_DAY_0) * 1000).toISOString().slice(0, 10);
+export const dayToDate = (d) => { const t = new Date((d * 86400 + SCAN_DAY_0 + 43200) * 1000); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; }; // jour local, comme le scan
 export const today = () => Math.floor((Date.now() / 1000 - SCAN_DAY_0) / 86400);
 
 const areaName = (id) => (id ? dbs().G.prepare("SELECT name FROM area WHERE id = ?").get(id)?.name : null) ?? null;
@@ -227,15 +227,15 @@ export function findItem(query) {
   const hits = [];
   for (const c of dbs().P.prepare("SELECT key, data FROM character").all()) {
     const d = jparse(c.data) || {};
-    const check = (link, place, count = 1) => {
-      const p = parseLink(link);
-      if (p && (p.id === id || p.name.toLowerCase().includes(needle))) hits.push({ character: c.key, place, id: p.id, name: p.name, count });
+    const check = (link, place, count = 1, itemId) => {
+      const p = parseLink(link) || (itemId ? { id: itemId, name: nameOf("item", itemId) || "" } : null);
+      if (p && (p.id === id || (id == null && p.name.toLowerCase().includes(needle)))) hits.push({ character: c.key, place, id: p.id, name: p.name, count });
     };
     for (const [slot, link] of Object.entries(d.equipment || {})) check(link, `équipé (${SLOT_NAMES[slot]})`);
-    for (const [src, label] of [[d.bags, "sacs"], [d.bank, "banque"]]) {
-      for (const b of Object.values(src || {})) for (const it of Object.values(b?.items || {})) check(it.link, label, it.count);
+    for (const [src, label] of [[d.bags, "sacs"], [Object.fromEntries(Object.entries(d.bank || {}).filter(([b]) => b !== "-1")), "banque"]]) {
+      for (const b of Object.values(src || {})) for (const it of Object.values(b?.items || {})) check(it.link, label, it.count, it.id);
     }
-    for (const m of Array.isArray(d.mail) ? d.mail : []) for (const it of m.items || []) check(it.link, `courrier (${m.sender})`, it.count);
+    for (const m of Array.isArray(d.mail) ? d.mail : []) for (const it of m.items || []) check(it.link, `courrier (${m.sender})`, it.count, it.id);
   }
   const total = hits.reduce((s, h) => s + (h.count || 1), 0);
   return { query, total, hits };
@@ -294,15 +294,27 @@ export function npcInfo(id) {
     endsQuests: listNames("quest", d.questEnds), sells: vendorItems(id), drops: npcDrops(id) };
 }
 
+// PNJ -> objets vendus et butin, en une lecture de la base (elle ne range que l'inverse)
+let NPC_ITEMS = null, npcItemsG = null;
+function npcItems() {
+  const { G } = dbs();
+  if (NPC_ITEMS && npcItemsG === G) return NPC_ITEMS;
+  const sells = new Map(), drops = new Map();
+  const put = (m, list, id) => { for (const n of Array.isArray(list) ? list : []) { const a = m.get(n); if (!a) m.set(n, [id]); else if (a.length < 40) a.push(id); } };
+  for (const r of G.prepare("SELECT id, data FROM item WHERE data LIKE '%\"vendors\"%' OR data LIKE '%\"npcDrops\"%' ORDER BY id").iterate()) {
+    const d = jparse(r.data) || {};
+    put(sells, d.vendors, r.id); put(drops, d.npcDrops, r.id);
+  }
+  npcItemsG = G;
+  return (NPC_ITEMS = { sells, drops });
+}
+const namesOf = (ids) => (ids || []).map((id) => ({ id, name: nameOf("item", id) }));
 function vendorItems(npcId) {
-  return dbs().G.prepare("SELECT id, name FROM item WHERE data LIKE ? LIMIT 400").all(`%${npcId}%`)
-    .filter((r) => (jparse(dbs().G.prepare("SELECT data FROM item WHERE id = ?").get(r.id).data)?.vendors || []).includes(npcId))
-    .slice(0, 40).map((r) => ({ id: r.id, name: r.name }));
+  return namesOf(npcItems().sells.get(npcId));
 }
 
 function npcDrops(npcId) {
-  return dbs().G.prepare("SELECT id, name, data FROM item WHERE data LIKE ? LIMIT 2000").all(`%${npcId}%`)
-    .filter((r) => (jparse(r.data)?.npcDrops || []).includes(npcId)).slice(0, 40).map((r) => ({ id: r.id, name: r.name }));
+  return namesOf(npcItems().drops.get(npcId));
 }
 
 export function objectInfo(id) {
@@ -371,7 +383,7 @@ export function priceSummary(itemId, { days = 60, ah } = {}) {
     const m7 = median(lows(7)), m30 = median(lows(30));
     return { ah: a, variants: [...new Set(list.map((r) => r.item_key))].length,
       latest: { date: dayToDate(latest.day), price: money(latest.low), copper: latest.low, available: latest.available },
-      median7d: money(m7), median30d: money(m30), min30d: money(Math.min(...lows(30))), max30d: money(Math.max(...lows(30))),
+      median7d: money(m7), median30d: money(m30), min30d: lows(30).length ? money(Math.min(...lows(30))) : null, max30d: lows(30).length ? money(Math.max(...lows(30))) : null,
       vsMedian30d: m30 ? `${Math.round(((latest.low - m30) / m30) * 100)} %` : null,
       history: list.slice(-30).map((r) => ({ date: dayToDate(r.day), low: r.low, high: r.high, available: r.available })) };
   });
@@ -386,6 +398,7 @@ export function priceLookup(query, opts) {
 export function deals({ ah, minDrop = 30, limit = 25 } = {}) {
   const { P } = dbs();
   const market = ah || ahList()[0]?.ah;
+  if (!market) return { ah: null, deals: [], note: "Aucun relevé de l'hôtel des ventes (Auctionator) sur ce poste." };
   const t = today();
   const rows = P.prepare(`SELECT l.item_id, l.item_key, l.price, l.last_day,
       (SELECT COUNT(*) FROM ah_price p WHERE p.ah = l.ah AND p.item_key = l.item_key AND p.day >= ?) n
@@ -570,7 +583,7 @@ export function brief(key) {
   for (const q of c.quests) {
     const obj = q.complete ? "TERMINÉE" : q.objectives.map((o) => o.replace(/^[•✔] /, "").replace(/\|4([^:;]*):([^;]*);/g, "$2")).join(" ; ") || "—";
     const turn = q.turnIn?.[0]?.name ? ` → rendre à ${q.turnIn[0].name}${q.turnIn[0].where ? ` (${q.turnIn[0].where.zone} ${q.turnIn[0].where.coords[0] || ""})` : ""}` : "";
-    out.push(`- [${q.id}] ${q.title} (niv ${q.level}, ${q.zone}) : ${obj}${turn}${q.note ? " (hors base Questie)" : ""}`);
+    out.push(`- [${q.id}] ${q.title} (niv ${q.niveau_quete ?? "?"}, ${q.zone}) : ${obj}${turn}${q.note ? " (hors base Questie)" : ""}`);
   }
   return [fiche, "", ...out].join("\n");
 }

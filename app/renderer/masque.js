@@ -9,6 +9,12 @@ export function nameMask(names) {
   return (t, by = HIDDEN) => { const s = String(t ?? ""); return exact.has(s.trim()) ? s.replace(s.trim(), () => by) : re ? s.replace(re, () => by) : s; };
 }
 
+// dossier du compte de l'ordinateur (espaces compris) et numéro du compte WoW, dans les chemins écrits en clair ou en JSON
+export const pathMask = (t) => String(t ?? "")
+  .replace(/[A-Z]:[\\/]+Users[\\/]+[^\\/"'<>|\r\n]+/gi, "%USERPROFILE%")
+  .replace(/\/(Users|home)\/[^/"'<>\r\n]+/g, "~")
+  .replace(/(WTF[\\/]+Account[\\/]+)[^\\/"'<>|\r\n]+/gi, "$1<compte>");
+
 // blur : sélecteurs floutés en entier (messages privés, screens du jeu collés). Renvoie la fonction qui remet tout.
 export function maskPage(root, mask, blur) {
   const done = new Map(), fields = new Set(), doc = root.ownerDocument;

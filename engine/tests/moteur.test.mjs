@@ -1,0 +1,117 @@
+// Fiabilité du moteur : écritures, addons, prix, races, dates, listes d'achats. Personnages et prix inventés.
+import { test, after } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { TMP, loadChars, cleanup } from "./env.mjs";
+
+const WOW = path.join(TMP, "wow-moteur"), AD = path.join(WOW, "Interface", "AddOns"), BK = path.join(TMP, "sauvegardes");
+fs.mkdirSync(path.join(AD, "TradeSkillMaster_AppHelper"), { recursive: true });
+fs.mkdirSync(BK, { recursive: true });
+process.env.BIGITOOLS_WOW_DIR = WOW;
+process.env.BIGITOOLS_BACKUPS = BK;
+const b32 = (n) => n.toString(32).toUpperCase();
+const set = (kind, scope, fields, rows) => `select(2, ...).LoadData("${kind}","${scope}",[[return {downloadTime=1700000000,fields={${fields.map((f) => `"${f}"`).join(",")}},data={${rows.map((r) => `{${r[0]},${r.slice(1).map(b32).join(",")}}`).join(",")}}}]])`;
+// 2589 : prix isolé (1 enchère à 100 fois la région) ; 2592 : prix normal. Horde seulement.
+fs.writeFileSync(path.join(AD, "TradeSkillMaster_AppHelper", "AppData.lua"), [
+  set("AUCTIONDB_NON_COMMODITY_DATA", "PvP-Horde", ["itemString", "minBuyout", "numAuctions", "marketValueRecent"], [[2589, 100000, 1, 100000], [2592, 900, 40, 1000]]),
+  set("AUCTIONDB_REGION_STAT", "Forever-EU", ["itemString", "regionMarketValue"], [[2589, 1000], [2592, 1100]]),
+].join("\n"));
+
+await loadChars("persos-2026-12-18.json", {
+  "Testeur-Alpha": (d) => { d.skills = [{ id: 197, name: "Couture", rank: 1, max: 75 }]; d.professions = {}; d.bags = {}; d.bank = { "-1": { size: 32, items: [{ id: 5175, count: 1 }] } }; return d; },
+});
+const [G, D, P, K, INV, A, F, L, S, PF] = await Promise.all(["guides", "dungeons", "prices", "knowledge", "inventory", "addons", "files", "logs", "savoir", "professions"].map((m) => import(`../src/${m}.js`)));
+after(cleanup);
+
+test("Races : Skyborne reconnus par faction, races classiques inchangées", () => {
+  const H = 8589934592, AL = 4294967296, sky = (side) => ({ skyborne: true, side, race: 0 });
+  assert.equal(D.raceOK({ requiredRaces: H + 178 }, sky("H")), true);
+  assert.equal(D.raceOK({ requiredRaces: H + 178 }, sky("A")), false);
+  assert.equal(D.raceOK({ requiredRaces: AL + 77 }, sky("A")), true);
+  assert.equal(D.raceOK({ requiredRaces: 178 }, sky("H")), false);
+  assert.equal(D.raceOK({ requiredRaces: 178 }, { race: 2 }), true);
+  assert.equal(D.raceOK({ requiredRaces: 178 }, { race: 1 }), false);
+  assert.equal(D.raceOK({}, { race: 1 }), true);
+});
+
+test("Prix : jamais ceux de l'autre faction, enchère isolée remplacée par la région", () => {
+  assert.equal(P.marketOf("Horde"), "PvP Horde");
+  assert.equal(P.itemPrice(2592, { market: "PvP Horde" }).tsm.recent, 1000);
+  assert.equal(P.itemPrice(2592, { market: "PvP Alliance" }).tsm, null);
+  assert.equal(P.itemPrice(2592, { market: "PvP Alliance" }).ah.value, 1100);
+  assert.equal(P.itemPrice(2589, { market: "PvP Horde" }).ah.value, 1000);
+  assert.equal(P.itemPrice(2589, { market: "PvP Horde" }).listAt, 1000);
+});
+
+test("Étape « Achats » d'un guide de métier : liste affichée sans erreur, avec sa cible", async () => {
+  const list = G.guideList({ key: "Testeur-Alpha" }), all = JSON.stringify(list);
+  const ids = [...new Set([...all.matchAll(/"id":"([^"]+)"/g)].map((m) => m[1]))];
+  const id = ids.find((x) => { const p = G.profPlan({ key: "Testeur-Alpha", guide: x }); return p?.craft && p.skillLine === 197 && p.buy.some((l) => l.src !== "unknown" && l.at); });
+  assert.ok(id, "aucun guide de couture avec achats");
+  G.guideProfStart({ key: "Testeur-Alpha", guide: id });
+  const st = await G.guideState({ key: "Testeur-Alpha", pos: { cont: 1, bx: 40.2, by: 28.9 } });
+  assert.ok(st.shopping, JSON.stringify(st).slice(0, 300));
+  assert.ok(st.target, "pas de cible");
+});
+
+test("Plan de métier : prix TSM quand Auctionator n'a rien relevé", () => {
+  const p = PF.skillPlan("Testeur-Alpha", "Couture", 40);
+  assert.equal(p.ah, "PvP Horde");
+  assert.equal(p.shopping.find((x) => x.id === 2589)?.unit, K.money(1000));
+});
+
+test("Banque : un trousseau enregistré à la place ne compte pas", () => {
+  assert.deepEqual(INV.bankOf({ bank: { "-1": { items: [] } } }), {});
+  assert.deepEqual(Object.keys(INV.bankOf({ bank: { "-1": {}, 6: {} } })), ["6"]);
+  assert.equal(INV.inventoryView("Testeur-Alpha", "bank").rows.length, 0);
+});
+
+test("Dates : jour de scan en heure locale, bonnes affaires sans relevé", () => {
+  const n = new Date(), iso = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
+  assert.equal(K.dayToDate(K.today()), iso);
+  assert.deepEqual(K.deals().deals, []);
+});
+
+test("Journal de chat : au Nouvel An, les lignes de décembre restent dans l'année d'avant", () => {
+  const r = L.parseChat("12/31 23:59:58.000  Ami-Royaume chuchote : bonne année\n1/1 00:00:05.000  Ami-Royaume chuchote : à toi", new Date(2027, 0, 1, 0, 1).getTime());
+  assert.deepEqual(r.whispers.map((w) => new Date(w.t).getFullYear()), [2026, 2027]);
+});
+
+test("Fichiers : remplacement complet, pas de reste, vide = absent", () => {
+  const f = path.join(TMP, "essai.json");
+  F.saveFile(f, "un"); F.saveFile(f, "deux");
+  assert.equal(fs.readFileSync(f, "utf8"), "deux");
+  assert.equal(fs.readdirSync(TMP).filter((x) => x.startsWith("essai.json")).length, 1);
+  fs.writeFileSync(f, ""); assert.equal(F.hasFile(f), false);
+});
+
+test("Fiches : sections ajoutées sur le poste gardées après une mise à jour, sans doublon", () => {
+  const main = "# Titre\n## 0. Règles\nx\n## 12 décembre\na", extra = "# Titre\n## 0. Règles\ny\n## 20 décembre\nneuf\n## 12 décembre\nvieux";
+  const m = S.mergeFiche(main, extra);
+  assert.equal(m.match(/^## /gm).length, 3);
+  assert.ok(m.includes("neuf") && !m.includes("vieux") && !m.includes("\ny\n"));
+});
+
+const addon = (dir, v) => { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, "Essai.toc"), `## Interface: 16001\n## Title: Essai\n## Version: ${v}\n`); };
+test("Addons : restauration avec sauvegarde de la version en place, puis nettoyage", () => {
+  addon(path.join(AD, "Essai"), "2.0");
+  for (const [i, v] of ["1.0", "1.1", "1.2", "1.3"].entries()) addon(path.join(BK, `WoW-addons-backup-2026-01-0${i + 1}`, "Essai"), v);
+  const r = A.restoreBackup(path.join(BK, "WoW-addons-backup-2026-01-02", "Essai"));
+  assert.equal(r.folder, "Essai");
+  assert.match(fs.readFileSync(path.join(AD, "Essai", "Essai.toc"), "utf8"), /Version: 1\.1/);
+  assert.equal(fs.readdirSync(AD).filter((x) => x !== "TradeSkillMaster_AppHelper").join(), "Essai");
+  const n = A.listBackups().filter((b) => b.folder === "Essai").length;
+  assert.equal(n, 5);
+  assert.equal(A.cleanBackups({ dry: true }).count, 2);
+  assert.equal(A.listBackups().length, n);
+  A.cleanBackups({ dry: false });
+  assert.equal(A.listBackups().filter((b) => b.folder === "Essai").length, 3);
+});
+
+test("Addons : jamais de retour à une version plus ancienne", () => {
+  const pkg = { tocVersion: "1.10.2", installedAt: "2026-12-01T00:00:00Z" };
+  assert.equal(A.sameVersion(pkg, { display: "1.9.0", uploaded: "2026-11-01T00:00:00Z" }), true);
+  assert.equal(A.sameVersion(pkg, { display: "1.11.0", uploaded: "2026-12-10T00:00:00Z" }), false);
+  assert.equal(A.sameVersion(pkg, { display: "1.10.2", uploaded: "2026-12-10T00:00:00Z" }), true);
+});

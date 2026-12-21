@@ -19,7 +19,7 @@ contextBridge.exposeInMainWorld("bigitools", {
   conv: { load: () => ipcRenderer.invoke("conv:load"), save: (d) => ipcRenderer.invoke("conv:save", d) },
   settings: { get: () => ipcRenderer.invoke("settings:get"), set: (s) => ipcRenderer.invoke("settings:set", s) },
   openExternal: (url) => ipcRenderer.invoke("open:external", url),
-  win: (a) => ipcRenderer.invoke("win:action", a),
+  win: (a) => ipcRenderer.invoke("win:action", a), onWinState: on("win:state"),
   onScreen: on("screen:new"),
   saveImage: (bytes) => ipcRenderer.invoke("img:save", bytes),
   char3d: { info: () => ipcRenderer.invoke("char3d:info") },

@@ -10,7 +10,7 @@ import fs from "node:fs";
 import { dbs, resolveChar, currentProfessions } from "./knowledge.js";
 import { charState, questInfo, statusOf, placeOf, chainOf, raceOK, classOK, by, dungeonList } from "./dungeons.js";
 import { accountHoldings } from "./inventory.js";
-import { itemPrice } from "./prices.js";
+import { itemPrice, marketOf } from "./prices.js";
 import { recipesData } from "./professions.js";
 import { accessFor } from "./acces.js";
 import { toWorld } from "./travel.js";
@@ -116,7 +116,8 @@ export function howToGet(itemId, charKey) {
 
   // marchands de sa faction (ou neutres) seulement
   const side = fac === "Horde" ? "H" : fac === "Alliance" ? "A" : null;
-  const vendors = (d.vendors || []).slice(0, 12).map((n) => whereIs("npc", n)).filter((v) => v && (!side || !v.friendly || !/^(A|H|AH)$/.test(v.friendly) || v.friendly.includes(side)));
+  const vendors = (d.vendors || []).filter((n) => { const f = side && G.prepare("SELECT friendly FROM npc WHERE id = ?").get(n)?.friendly; return !f || !/^(A|H|AH)$/.test(f) || f.includes(side); })
+    .slice(0, 12).map((n) => whereIs("npc", n)).filter(Boolean);
   if (vendors.length) out.sources.push({ type: "marchand", price: it.buy_price || null, vendors: vendors.map((v) => ({ id: v.id, name: v.name, place: v.place, zone: v.zone })),
     summary: `vendu par ${vendors.map((v) => v.name).slice(0, 3).join(", ")}${it.buy_price ? ` (${Math.round(it.buy_price / 100) / 100} po)` : ""}` });
 
@@ -126,7 +127,7 @@ export function howToGet(itemId, charKey) {
     const prof = PROF_NAMES[r.line];
     const mine = currentProfessions(charD)[prof];
     const known = (mine?.recipes || []).some((x) => x.id === r.spell);
-    const parts = r.reagents.map((x) => { const p = itemPrice(x.id, { market: fac ? `PvP ${fac}` : undefined }); return { id: x.id, name: G.prepare("SELECT name FROM item WHERE id = ?").get(x.id)?.name, n: x.n, unit: p.tsm?.recent || p.tsm?.market || p.ah?.value || null }; });
+    const parts = r.reagents.map((x) => { const p = itemPrice(x.id, { market: marketOf(fac) }); return { id: x.id, name: G.prepare("SELECT name FROM item WHERE id = ?").get(x.id)?.name, n: x.n, unit: p.tsm?.recent || p.tsm?.market || p.ah?.value || null }; });
     out.sources.push({ type: "fabrication", profession: prof, minSkill: r.min, known, yourRank: mine?.rank ?? null, reagents: parts,
       cost: parts.every((x) => x.unit) ? parts.reduce((s, x) => s + x.unit * x.n, 0) : null, recipeItems: (r.items || []).map((id) => ({ id, name: G.prepare("SELECT name FROM item WHERE id = ?").get(id)?.name })),
       summary: `${prof} (dès ${r.min} environ)${known ? " : recette connue" : mine ? ` : rang actuel ${mine.rank}, recette à apprendre` : ""}` });
@@ -143,7 +144,7 @@ export function howToGet(itemId, charKey) {
 
   // hôtel des ventes
   if (!out.bound) {
-    const p = itemPrice(itemId, { market: fac ? `PvP ${fac}` : undefined });
+    const p = itemPrice(itemId, { market: marketOf(fac) });
     if (p.tsm?.min || p.ah) out.sources.push({ type: "hv", min: p.tsm?.min || null, auctions: p.tsm?.auctions || 0, value: p.ah?.value || null, at: p.ah?.at || p.tsm?.at || null,
       summary: p.tsm?.min ? `en vente à l'HV dès ${Math.round(p.tsm.min / 100) / 100} po (${p.tsm.auctions} enchères)` : `prix HV connu : ${Math.round((p.ah?.value || 0) / 100) / 100} po` });
   }

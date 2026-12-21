@@ -4,6 +4,7 @@ import fs from "node:fs";
 import { dbs, parseLink, listCharacters } from "./knowledge.js";
 import { charState, placeOf, questInfo, statusOf, dungeonList, dungeonQuests, by } from "./dungeons.js";
 import { toWorld } from "./travel.js";
+import { bankOf } from "./inventory.js";
 
 const DATA = JSON.parse(fs.readFileSync(new URL("../data/acces.json", import.meta.url), "utf8"));
 const jparse = (s) => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
@@ -18,7 +19,7 @@ const instOf = (key) => DATA.instances.find((i) => i.key === key);
 // entrée de chaque instance (QuestieDB), pour le GPS
 let ENTRANCES = null;
 function entranceOf(inst) {
-  if (!ENTRANCES) {
+  if (!ENTRANCES?.size) {
     ENTRANCES = new Map();
     try {
       for (const d of dungeonList()) {
@@ -34,11 +35,11 @@ function entranceOf(inst) {
 // tout ce que le perso possède : id -> lieux (équipé, sacs, trousseau, banque, courrier)
 function owned(d) {
   const m = new Map();
-  const add = (link, place) => { const p = parseLink(link); if (p) m.set(p.id, [...(m.get(p.id) || []), place]); };
+  const add = (link, place, itemId) => { const id = parseLink(link)?.id || itemId; if (id) m.set(id, [...(m.get(id) || []), place]); }; // relevé sans lien : l'identifiant suffit
   for (const link of Object.values(d.equipment || {})) add(link, "équipé");
-  for (const [bag, b] of Object.entries(d.bags || {})) for (const it of Object.values(b?.items || {})) add(it.link, Number(bag) === -2 ? "trousseau" : "sacs");
-  for (const b of Object.values(d.bank || {})) for (const it of Object.values(b?.items || {})) add(it.link, "banque");
-  for (const ml of Array.isArray(d.mail) ? d.mail : []) for (const it of ml.items || []) add(it.link, "courrier");
+  for (const [bag, b] of Object.entries(d.bags || {})) for (const it of Object.values(b?.items || {})) add(it.link, Number(bag) === -2 ? "trousseau" : "sacs", it.id);
+  for (const b of Object.values(bankOf(d))) for (const it of Object.values(b?.items || {})) add(it.link, "banque", it.id);
+  for (const ml of Array.isArray(d.mail) ? d.mail : []) for (const it of ml.items || []) add(it.link, "courrier", it.id);
   return m;
 }
 
@@ -48,7 +49,7 @@ export function charData(key) {
   const d = jparse(row.data) || {};
   const reps = new Map((Array.isArray(d.reputations) ? d.reputations : Object.values(d.reputations || {})).map((r) => [r.id, r]));
   return { key, name: row.name, cls: row.class, side: SIDE[row.faction] || null, level: row.level || d.level || 1,
-    st: charState(key), own: owned(d), reps, bankSeen: !!d.bank && Object.keys(d.bank).length > 0 };
+    st: charState(key), own: owned(d), reps, bankSeen: Object.keys(bankOf(d)).length > 0 };
 }
 
 // lieu d'une quête : donneur (à prendre) ou destinataire (à rendre) ; dans une instance : son entrée

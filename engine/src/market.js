@@ -5,7 +5,7 @@
 //  - learn   : recettes des métiers du perso qu'il ne connaît pas encore, classées par marge ;
 //  - item    : fiche complète d'un objet.
 import { dbs, resolveChar, priceSummary, currentProfessions } from "./knowledge.js";
-import { itemPrice, tsmRealm, tsmStatus } from "./prices.js";
+import { itemPrice, marketOf, tsmRealm, tsmStatus } from "./prices.js";
 import { recipesData } from "./professions.js";
 import { accountHoldings, inventoryView } from "./inventory.js";
 import fs from "node:fs";
@@ -18,7 +18,7 @@ const PROFS = { Alchimie: 171, Forge: 164, Enchantement: 333, "Ingénierie": 202
 function charOf(key) {
   const k = resolveChar(key);
   const d = k ? jparse(dbs().P.prepare("SELECT data FROM character WHERE key = ?").get(k)?.data) || {} : {};
-  return { key: k, d, market: d.faction ? `PvP ${d.faction}` : undefined };
+  return { key: k, d, market: marketOf(d.faction) };
 }
 
 // toutes les lignes TSM du serveur du perso (id -> données) ; la fraîcheur va avec
@@ -33,6 +33,9 @@ export function opportunities({ key, kind = "deals", limit = 60, minProfit = 100
   const { market } = charOf(key);
   const R = realmRows(market);
   if (!R) return { error: "Les prix TSM ne sont pas disponibles : installer l'appli TSM (ou faire des scans Auctionator)." };
+  const at = R.status.realms.find((x) => x.name === R.realm)?.at || null, ck = `${kind}|${market}|${minProfit}|${at}`;
+  const view = (rows) => ({ kind, realm: R.realm, at, count: rows.length, rows: rows.slice(0, limit) });
+  if (OPP.has(ck) && Date.now() - OPP.get(ck).t < 5 * 60e3) return view(OPP.get(ck).rows); // tous les objets du jeu : gardé tant que TSM n'a pas bougé
   const { G } = dbs();
   // les objets que TSM connaît sur le serveur
   const ids = G.prepare("SELECT id FROM item WHERE bonding IS NULL OR bonding NOT IN (1, 4)").all().map((r) => r.id);
@@ -65,10 +68,13 @@ export function opportunities({ key, kind = "deals", limit = 60, minProfit = 100
     out.push(row(p, { buy: t.min, value: Math.round(ref * 0.95), gain, why: `en vente à ${pct(t.min, ref)} de sa valeur habituelle`, risk, perDay }));
   }
   // classement : gain pondéré par la facilité de revente
-  const score = (r) => r.gain * Math.min(1, Math.log10(1 + (r.perDay ?? 100)) / 2) * (r.risk.length ? 0.5 : 1);
+  const score = (r) => r.gain * Math.min(1, Math.log10(1 + (kind === "vendor" ? 100 : r.perDay ?? 0)) / 2) * (r.risk.length ? 0.5 : 1);
   out.sort((a, b) => score(b) - score(a));
-  return { kind, realm: R.realm, at: R.status.realms.find((x) => x.name === R.realm)?.at || null, count: out.length, rows: out.slice(0, limit) };
+  if (OPP.size > 8) OPP.clear();
+  OPP.set(ck, { t: Date.now(), rows: out });
+  return view(out);
 }
+const OPP = new Map();
 const pct = (a, b) => `${Math.round((a / b) * 100)} %`;
 function row(p, extra) {
   return { id: p.id, name: p.name, quality: p.quality, auctions: p.tsm?.auctions ?? 0, perDay: p.region?.soldPerDay ?? null,
@@ -91,7 +97,7 @@ function reagentCost(id, market, cache) {
 
 export function crafts({ key, mode = "known", limit = 80 } = {}) {
   const { key: k, d, market } = charOf(key);
-  if (!k) return { error: "Perso introuvable." };
+  if (!k) return { error: "Personnage introuvable." };
   const profs = Object.entries(currentProfessions(d));
   const known = new Set(profs.flatMap(([, p]) => (p.recipes || []).map((r) => r.id)));
   const lines = new Set(profs.map(([n]) => PROFS[n]).filter(Boolean));
@@ -133,7 +139,7 @@ export function crafts({ key, mode = "known", limit = 80 } = {}) {
     out.push(entry);
   }
   // recette hors de portée (rouge : compétence trop basse) : reléguée, sans être cachée
-  const score = (e) => e.margin * Math.min(1, Math.log10(1 + (e.perDay ?? 0)) / 2) * (e.color === "rouge" ? 0.25 : 1);
+  const score = (e) => (e.margin <= 0 ? e.margin : e.margin * Math.min(1, Math.log10(1 + (e.perDay ?? 0)) / 2) * (e.color === "rouge" ? 0.25 : 1)); // à perte : du moins mauvais au pire, sans pondération
   out.sort((a, b) => score(b) - score(a));
   return { key: k, mode, count: out.length, rows: out.slice(0, limit), professions: profs.map(([n, p]) => ({ name: n, rank: p.rank, max: p.max })) };
 }
@@ -174,7 +180,7 @@ export function stockToSell() {
       if (r.verdict === "garder") { keepIds.add(r.id); continue; }
       if (r.verdict === "pnj") { pnj += r.vendorTotal; pnjCount += r.count; continue; }
       if (r.verdict !== "hv") continue;
-      const e = rows.get(r.id) || { id: r.id, name: r.name, quality: r.quality, count: 0, where: [], ah: r.ah, perDay: r.soldPerDay, saleRate: r.saleRate, vendor: r.vendor, market: fac ? `PvP ${fac}` : undefined };
+      const e = rows.get(r.id) || { id: r.id, name: r.name, quality: r.quality, count: 0, where: [], ah: r.ah, perDay: r.soldPerDay, saleRate: r.saleRate, vendor: r.vendor, market: marketOf(fac) };
       e.count += r.count;
       e.where.push({ char: c.key, count: r.count, places: r.places });
       rows.set(r.id, e);

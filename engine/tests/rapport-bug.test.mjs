@@ -67,3 +67,10 @@ test("Masque des pseudos : mots entiers seulement, noms courts seulement seuls, 
   assert.equal(m("Toi → Éloïse : salut", "X"), "Toi → X : salut"); assert.equal(m("a.b+c aXb+c", "X"), "X aXb+c");
   assert.equal(nameMask([])("rien à cacher"), "rien à cacher");
 });
+
+test("Chemins : dossier du compte (espaces compris) et compte WoW masqués, en clair comme en JSON", async () => {
+  const { pathMask } = await import("../../app/renderer/masque.js");
+  for (const t of ["C:\\Users\\Jean Test\\AppData\\x.log", "\"C:\\\\Users\\\\Jean Test\\\\AppData\"", "C:/Users/Jean Test/AppData/x", "/Users/jean test/Library/x", "/home/jean/x"])
+    assert.ok(!/jean/i.test(pathMask(t)) && !/test/i.test(pathMask(t).replace(/^"|"$/g, "")), pathMask(t));
+  assert.equal(pathMask("C:\\Jeu\\WTF\\Account\\1234567#1\\SavedVariables\\BigiTools.lua"), "C:\\Jeu\\WTF\\Account\\<compte>\\SavedVariables\\BigiTools.lua");
+});

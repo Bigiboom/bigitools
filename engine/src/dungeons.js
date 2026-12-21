@@ -42,6 +42,7 @@ function baseList() {
   const { G } = dbs();
   const file = path.join(WOW_DIR, "Interface", "AddOns", "QuestieDB", "support", "Forever", "Zones", "dungeons.lua");
   const src = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
+  if (!src) return [];
   const areaName = G.prepare("SELECT name FROM area WHERE id = ?");
   // quêtes par zone en une lecture : nombre, niveaux (au-dessus de 5)
   const byZone = new Map(G.prepare("SELECT zone_id z, count(*) c, min(CASE WHEN level > 5 THEN level END) a, max(CASE WHEN level > 5 THEN level END) b FROM quest GROUP BY zone_id").all().map((r) => [r.z, r]));
@@ -60,7 +61,7 @@ function baseList() {
     out.push({ area, name_en: m[2], name: areaName.get(area)?.name || m[2], zones, parent: Number(m[4]), entrances, quests, levels: lv?.a ? [lv.a, lv.b] : null });
   }
   // un même donjon peut avoir plusieurs entrées (Hache-tripes Est/Ouest/Nord) : on garde chaque aile
-  DUNGEONS = out;
+  if (out.length) DUNGEONS = out; // QuestieDB absente ou en cours de mise à jour : relu au prochain appel
   return out;
 }
 
@@ -78,12 +79,18 @@ export function charState(charKey) {
   const { P } = dbs();
   const d = jparse(P.prepare("SELECT data FROM character WHERE key = ?").get(charKey)?.data) || {};
   return {
-    level: d.level || 1, side: d.faction === "Horde" ? "H" : d.faction === "Alliance" ? "A" : null, race: RACE_IDS[d.raceFile] || 0, cls: CLASS_IDS[d.classFile] || 0,
+    level: d.level || 1, side: d.faction === "Horde" ? "H" : d.faction === "Alliance" ? "A" : null, race: RACE_IDS[d.raceFile] || 0, skyborne: /Skyborne/.test(d.raceFile || ""), cls: CLASS_IDS[d.classFile] || 0,
     done: new Set(Array.isArray(d.completedQuests) ? d.completedQuests : Object.values(d.completedQuests || {})),
     log: new Map((d.quests || []).map((q) => [q.id, q])),
   };
 }
-export const raceOK = (qd, st) => !qd.requiredRaces || !st.race || !!(qd.requiredRaces & (1 << (st.race - 1)));
+// masque de races Questie : bits 0-10, et 32 / 33 pour les Skyborne de l'Alliance / de la Horde (hors des 32 bits de « & »)
+export const raceOK = (qd, st) => {
+  const m = Number(qd.requiredRaces) || 0;
+  if (!m) return true;
+  if (st.skyborne) return !st.side || !!(Math.floor(m / 4294967296) & (st.side === "H" ? 2 : 1));
+  return !st.race || !!(m & (1 << (st.race - 1)));
+};
 export const classOK = (qd, st) => !qd.requiredClasses || !st.cls || !!(qd.requiredClasses & (1 << (st.cls - 1)));
 
 // ---- où se fait une étape : le PNJ/objet (premier point connu), avec la zone en clair
@@ -106,8 +113,17 @@ export function placeOf(kind, ids) {
 }
 
 // ---- une quête, avec ses infos utiles
+const QUESTS = new Map(); let questsG = null; // relues des milliers de fois par la page des accès
 export function questInfo(id) {
   const { G } = dbs();
+  if (questsG !== G) { QUESTS.clear(); questsG = G; }
+  if (QUESTS.has(id)) return QUESTS.get(id);
+  if (QUESTS.size > 3000) QUESTS.clear();
+  const q = readQuest(G, id);
+  QUESTS.set(id, q);
+  return q;
+}
+function readQuest(G, id) {
   const r = G.prepare("SELECT id, name, level, req_level, zone_id, objectives_fr, data FROM quest WHERE id = ?").get(id);
   if (!r) return null;
   const qd = jparse(r.data) || {};

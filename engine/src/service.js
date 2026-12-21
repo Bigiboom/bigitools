@@ -111,10 +111,10 @@ function planCheck(p) {
 let navPacked = false;
 function navPack() {
   if (navPacked) return;
-  navPacked = true;
   const dir = path.join(WOW_DIR, "Interface", "AddOns");
-  if (!fs.existsSync(path.join(dir, "BigiTools", "Nav.lua"))) return; // addon d'avant le calcul en jeu
-  setTimeout(() => { try { NAVPACK.packAll(dir); } catch (e) { send({ event: "error", data: `cartes de la flèche : ${e.message || e}` }); } }, 4000);
+  if (!fs.existsSync(path.join(dir, "BigiTools", "Nav.lua"))) return; // addon absent, ou d'avant le calcul en jeu
+  navPacked = true;
+  setTimeout(() => { try { NAVPACK.packAll(dir); } catch (e) { navPacked = false; send({ event: "error", data: `cartes de la flèche : ${e.message || e}` }); } }, 4000);
 }
 function planAll() {
   navPack();
@@ -206,8 +206,14 @@ const METHODS = {
   ingest: ({ force } = {}) => runIngest(!!force),
   characters: () => K.listCharacters(),
   continent: ({ mapID }) => K.continentOf(mapID),
-  rebuildGame: async () => { await runUpdates(true); return status(); }, // même chemin que la mise à jour automatique (progression, état enregistré)
-  gameCheck: async () => { const r = await runUpdates(false); return { ...r, status: status() }; }, // « Vérifier maintenant »
+  ping: () => true, // surveillance du moteur par l'app
+  rebuildGame: async () => { // même chemin que la mise à jour automatique (progression, état enregistré)
+    const r = await runGame(true);
+    if (r.gameDataError) throw new Error(r.gameDataError);
+    if (!fs.existsSync(GAME_DB)) throw new Error("Base du jeu non construite.");
+    return status();
+  },
+  gameCheck: async () => { const r = await runGame(false); if (!r.gameData?.installed) runHotfixes(); return { ...r, status: status() }; }, // « Vérifier maintenant »
   character: ({ key, sections } = {}) => K.getCharacter(key, sections),
   rawCharacter: ({ key } = {}) => {
     const k = K.resolveChar(key);
@@ -321,28 +327,32 @@ function runAddonCheck() {
   }
   return checking;
 }
+// une opération sur les addons à la fois : le registre et les dossiers du jeu sont partagés
+let addonChain = Promise.resolve();
+const addonJob = (fn) => (p) => (addonChain = addonChain.catch(() => {}).then(() => fn(p || {})));
 Object.assign(METHODS, {
   addonsInstalled: () => A.installed(),
   addonBackups: () => A.listBackups(),
-  addonRestore: ({ path: p }) => { const r = A.restoreBackup(p); runAddonCheck(); return r; },
+  addonRestore: addonJob(({ path: p }) => { const r = A.restoreBackup(p); runAddonCheck(); return r; }),
+  addonBackupsClean: addonJob(({ dry }) => A.cleanBackups({ dry })),
   addonsLast: () => A.lastCheck(),
   addonsCheck: () => runAddonCheck(),
   addonsTop: () => A.top(),
   addonTopDetails: ({ slug }) => A.topDetails(slug),
-  addonInstall: async ({ ref, fileId }) => { const r = await A.install(ref, fileId ? { fileId } : undefined); runAddonCheck(); return r; },
-  addonUpdate: async ({ key }) => { const r = await A.update(key); runAddonCheck(); return r; },
-  addonUpdateAll: async () => { const r = await A.updateAll(); send({ event: "addons", data: A.lastCheck() }); return r; },
+  addonInstall: addonJob(async ({ ref, fileId }) => { const r = await A.install(ref, fileId ? { fileId } : undefined); runAddonCheck(); return r; }),
+  addonUpdate: addonJob(async ({ key }) => { const r = await A.update(key); runAddonCheck(); return r; }),
+  addonUpdateAll: addonJob(async () => { const r = await A.updateAll(); send({ event: "addons", data: A.lastCheck() }); return r; }),
   // Cycle lancé par l'app au démarrage puis toutes les 6 h : vérifie, et met à jour si l'option est cochée
   addonsCycle: async ({ auto } = {}) => {
     const check = await runAddonCheck();
     if (!auto || !check.updates) return { check, updated: [] };
-    const r = await A.updateAll({ check, auto: true });
+    const r = await addonJob(() => A.updateAll({ check, auto: true }))();
     const after = A.lastCheck();
     send({ event: "addons", data: after });
     send({ event: "addons-auto", data: r });
     return { check: after, updated: r.updated };
   },
-  addonUninstall: ({ key }) => { const r = A.uninstall(key); runAddonCheck(); return r; },
+  addonUninstall: addonJob(({ key }) => { const r = A.uninstall(key); runAddonCheck(); return r; }),
 });
 
 const rl = readline.createInterface({ input: process.stdin });
@@ -364,7 +374,7 @@ try { runIngest(); } catch (e) { send({ event: "error", data: String(e.message |
 send({ event: "ready" });
 
 // ---- mises à jour : notes de hotfix (fil officiel) puis données du jeu ; 90 s après le démarrage, puis toutes les 6 h
-let updating = null;
+let gameRun = null, hotRun = null; // une seule passe de chaque à la fois
 // listes BiS Wowhead relevées dans Chrome par Claude (data/bis-raw) : aucune collecte automatique, rien ne passe par ChatGPT
 function bisStatus() {
   // listes livrées avec BigiTools + copies locales plus récentes, comptées une fois par spé
@@ -377,15 +387,13 @@ function bisStatus() {
 // reconstruction de la base du jeu : état suivi pour l'app (barre d'état, panneau « État de BigiTools »)
 let gameJob = { state: "idle" };
 const jobSet = (j) => { gameJob = { ...j, at: Date.now() }; send({ event: "gamedata-progress", data: gameJob }); };
-function runUpdates(force = false) {
-  if (updating) return updating;
-  const log = (m) => process.stderr.write(m + "\n");
-  updating = (async () => {
+const upLog = (m) => process.stderr.write(m + "\n");
+// données du jeu ; force pendant une simple vérification : la construction demandée suit
+function runGame(force = false) {
+  if (gameRun) return force && !gameRun.force ? gameRun.then((o) => (o.gameData?.changed ? o : runGame(true))) : gameRun;
+  const log = upLog;
+  const run = (async () => {
     const out = {};
-    try {
-      out.hotfixes = await UP.checkHotfixes({ log });
-      if (out.hotfixes.fresh?.length) send({ event: "patch", data: out.hotfixes });
-    } catch (e) { out.hotfixesError = String(e.message || e); }
     try {
       let got = 0;
       out.gameData = await UP.checkGameData({ log, force, progress: (p) => {
@@ -401,9 +409,21 @@ function runUpdates(force = false) {
       }
     } catch (e) { out.gameDataError = String(e.message || e); jobSet({ state: "error", error: out.gameDataError }); }
     return out;
-  })().finally(() => { updating = null; });
-  return updating;
+  })().finally(() => { gameRun = null; });
+  gameRun = run;
+  gameRun.force = force;
+  return run;
 }
-setTimeout(runUpdates, 15 * 1000); // tôt : une base à mettre à jour (nouvelle version) se voit dès le lancement
-setInterval(runUpdates, 6 * 3600 * 1000);
+function runHotfixes() { // peut durer plusieurs minutes (Claude) : jamais attendu par la base du jeu
+  return (hotRun ||= UP.checkHotfixes({ log: upLog })
+    .then((r) => { if (r.fresh?.length) send({ event: "patch", data: r }); return { hotfixes: r }; })
+    .catch((e) => ({ hotfixesError: String(e.message || e) }))
+    .finally(() => { hotRun = null; }));
+}
+async function runUpdates() {
+  const g = await runGame();
+  return g.gameData?.changed && g.gameData.installed ? g : { ...g, ...await runHotfixes() }; // base installée : le service redémarre, les hotfixes suivront
+}
+setTimeout(() => runUpdates(), 15 * 1000); // tôt : une base à mettre à jour (nouvelle version) se voit dès le lancement
+setInterval(() => runUpdates(), 6 * 3600 * 1000);
 // La vérification des addons est lancée par l'app (méthode addonsCycle) : au démarrage puis toutes les 6 h

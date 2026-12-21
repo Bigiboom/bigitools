@@ -13,7 +13,7 @@ import { dbs, knownTaxi, npcIdByEn, npcIdByName } from "./knowledge.js";
 import { fixGuide } from "./guidefix.js";
 import { DATA_DIR, WOW_DIR } from "./paths.js";
 import { walkPath, worldToBlock } from "./pathing.js";
-import { itemPrice } from "./prices.js";
+import { itemPrice, marketOf } from "./prices.js";
 import { route as travelRoute, toZone } from "./travel.js";
 import { tooltip } from "./wowhead.js";
 import { FR_OBJ } from "./pois.js";
@@ -589,9 +589,9 @@ function atOf(c) {
 const GATHER = { Mining: "minage", Herbalism: "herboristerie", Skinning: "dépeçage", Fishing: "pêche" };
 const gatherTxt = (g) => (!g ? "" : g.skill ? ` (${GATHER[g.skill] || "récolte"})` : g.min ? ` (butin des monstres de niveau ${g.min}${g.max && g.max !== g.min ? `-${g.max}` : ""})` : "");
 // prix : HV (TSM, sinon Auctionator) et marchand (seulement si un marchand le vend vraiment : prix catalogue sinon)
-function priceTxt(item, n = 1) {
+function priceTxt(C, item, n = 1) {
   try {
-    const p = itemPrice(item);
+    const p = itemPrice(item, { market: marketOf(C.d.faction) });
     const sold = (jparse(one("SELECT data FROM item WHERE id = ?", item)?.data)?.vendors || []).length > 0;
     const hv = p.ah?.value, pnj = sold ? p.vendorBuy : 0;
     const parts = [];
@@ -768,7 +768,7 @@ function action(a, C, who, G) {
       if (sub && !/maître des |entraîneu|trainer/i.test(sub) && !a.class) return { check: false, done: false, text: `Aller voir ${npc || "le maître"} (${sub})`, note };
       // liste du maître relevée par l'addon (à ta dernière visite) : on sait s'il te reste des sorts à ton niveau, et lesquels
       const ct = C.d.classTrainer;
-      if (ct?.services?.length && !(C.level > (ct.level || 0) && !ct.services.some((x) => x.cat === "unavailable"))) {
+      if (ct?.services?.length && ct.services.every((x) => typeof x.cat === "string") && !(C.level > (ct.level || 0) && !ct.services.some((x) => x.cat === "unavailable"))) {
         const known = (x) => x.cat === "used" || C.spellNames.has(`${x.name}|${x.sub || ""}`);
         const now = (x) => (x.level != null ? x.level <= C.level : x.cat === "available");
         const pending = ct.services.filter((x) => now(x) && !known(x));
@@ -781,7 +781,7 @@ function action(a, C, who, G) {
     case "vendor": return { check: false, done: false, text: `Vendre les objets gris${npc ? ` à ${npc}` : ""}`, why: C.free <= 4 ? `Plus que ${C.free} places dans les sacs.` : "Pour payer les sorts au maître de classe.", vendor: true };
     case "buy": case "auction": {
       const have = C.bagCount.get(a.item) || 0, need = a.count || 1;
-      const pr = have < need ? priceTxt(a.item, need - have) : null;
+      const pr = have < need ? priceTxt(C, a.item, need - have) : null;
       return { check: true, done: have >= need, text: `${a.t === "auction" ? "Acheter à l'hôtel des ventes" : `Acheter${npc ? ` à ${npc}` : ""}`} ${need} × ${itemFr(a.item)}${pr ? ` (${a.t === "auction" ? pr.replace(/ à l'HV$/, "") : pr})` : ""}`, progress: { have, need }, note, optional: !!a.optional, buyItem: a.item,
         auctionItem: a.t === "auction" ? a.item : null, priceTxt: pr };
     }
@@ -796,7 +796,7 @@ function action(a, C, who, G) {
       for (const rg of a.reagents || []) {
         const miss = Math.max(0, rg.count * casts - (C.bagCount.get(rg.item) || 0));
         if (!miss) continue;
-        try { const p = itemPrice(rg.item), sold = (jparse(one("SELECT data FROM item WHERE id = ?", rg.item)?.data)?.vendors || []).length > 0; const u = Math.min(sold && p.vendorBuy || Infinity, p.ah?.value || Infinity); if (isFinite(u)) cost += u * miss; } catch { /* sans prix */ }
+        try { const p = itemPrice(rg.item, { market: marketOf(C.d.faction) }), sold = (jparse(one("SELECT data FROM item WHERE id = ?", rg.item)?.data)?.vendors || []).length > 0; const u = Math.min(sold && p.vendorBuy || Infinity, p.ah?.value || Infinity); if (isFinite(u)) cost += u * miss; } catch { /* sans prix */ }
       }
       return { check: true, done, text: `Fabriquer ${a.untilSkill ? `« ${itemFr(a.item)} » jusqu'à ${a.untilSkill} en ${skillFr(a.skillLine) || "métier"}` : `${a.count || 1} × ${itemFr(a.item)}`}${a.reagents?.length ? ` — composants : ${a.reagents.map((rg) => `${rg.count * casts} ${itemFr(rg.item)}`).join(", ")}` : ""}${cost ? ` (manque ≈ ${money(Math.round(cost))})` : ""}`,
         progress: a.untilSkill ? { have: v ?? 0, need: a.untilSkill } : { have, need: a.count || 1 }, reagents: a.reagents, note, craft: true };
@@ -1046,7 +1046,7 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
     // sans choix : l'HV si son prix est connu (rapide), sinon le farm. Toujours UNE seule option active : sinon la cible (et la carte)
     // basculerait entre le spot de farm et le commissaire-priseur à chaque pas.
     { const both = new Set(raw.filter((a) => a.t === "auction" && raw.some((b) => b.t === "collect" && b.item === a.item)).map((a) => a.item));
-      if (both.size) { const ch = C.s.settings.reagents || ([...both].some((it) => itemPrice(it)?.ah?.value) ? "hv" : "farm");
+      if (both.size) { const ch = C.s.settings.reagents || ([...both].some((it) => itemPrice(it, { market: marketOf(C.d.faction) })?.ah?.value) ? "hv" : "farm");
         raw = raw.filter((a) => !(both.has(a.item) && (ch === "hv" ? a.t === "collect" : a.t === "auction"))); } }
     const accepts = new Set(raw.filter((a) => a.t === "accept").map((a) => a.id));
     // quête ni dans ton journal ni rendue (pas prise : objet de départ absent, prérequis manquant, sautée) : ses objectifs (tuer, ramasser,
@@ -1303,8 +1303,8 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
       const a = acts0.find((x) => x.t === "auction" && acts0.some((b) => b.t === "collect" && b.item === x.item));
       if (!a) return null;
       const have = C.bagCount.get(a.item) || 0, need = a.count || 1;
-      const auto = !C.s.settings.reagents, hvOk = !!itemPrice(a.item)?.ah?.value;
-      return { current: C.s.settings.reagents || (hvOk ? "hv" : "farm"), auto, item: itemFr(a.item), need, have, hv: have < need ? priceTxt(a.item, need - have) : null };
+      const auto = !C.s.settings.reagents, hvOk = !!itemPrice(a.item, { market: marketOf(C.d.faction) })?.ah?.value;
+      return { current: C.s.settings.reagents || (hvOk ? "hv" : "farm"), auto, item: itemFr(a.item), need, have, hv: have < need ? priceTxt(C, a.item, need - have) : null };
     })(),
   };
   // dernières étapes cachées faute de quête dans ton journal (pas prise, ou journal pas encore relu)
@@ -1633,7 +1633,7 @@ export function profPlan({ key, guide: id, target, pos }) {
   let tAh = 0, tVendor = 0;
   const unknown = [];
   for (const [item, n] of buy) {
-    const p = (() => { try { return itemPrice(item); } catch { return {}; } })();
+    const p = (() => { try { return itemPrice(item, { market: marketOf(C.d.faction) }); } catch { return {}; } })();
     // marchand : seulement s'il est localisé (le guide le donne) et pas plus cher que l'HV ; sinon l'HV
     const sold = vendorCands.has(item) && p.vendorBuy && (!p.ah?.value || p.vendorBuy <= p.ah.value * 1.15);
     if (sold) {
@@ -1722,11 +1722,11 @@ async function shopStep({ key, C, G, pos, here, noRoute }) {
   const out = { guideId: G.id, guide: titleOf(G), src: G.src, step: -1, total: G.steps.length, doneCount: 0, lines, also: [], notes: ["D'abord tous les composants jusqu'à l'objectif, ensuite les crafts."],
     why: "Tout acheter d'un coup : un seul passage à l'HV et chez le marchand, puis les crafts s'enchaînent sans retour en ville.", shopping: true };
   const tg = first?.[0]?.at;
-  if (tg) await attachTarget(out, { ...tg, uimap: first[0].map }, first[0].npc, { key, pos, here, noRoute, label: first[0].src === "ah" ? "Hôtel des ventes" : null });
+  if (tg) await attachTarget(out, { ...tg, uimap: first[0].map }, first[0].npc, { key, C, pos, here, noRoute, label: first[0].src === "ah" ? "Hôtel des ventes" : null });
   return out;
 }
 // cible, GPS et trajet d'une étape (partagé par l'étape « Achats »)
-async function attachTarget(out, tg, npcId, { key, pos, here, noRoute, label }) {
+async function attachTarget(out, tg, npcId, { key, C, pos, here, noRoute, label }) {
   const cont = tg.cont;
   const [bx, by] = worldToBlock(tg.X, tg.Y);
   out.target = { cont, bx, by, uimap: tg.uimap, X: tg.X, Y: tg.Y };

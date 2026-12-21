@@ -24,7 +24,7 @@ function luaParse(t, start = 0) {
   };
   function str() {
     const q = t[i]; let out = ""; i++;
-    while (t[i] !== q) { if (t[i] === "\\") { i++; out += t[i] === "n" ? "\n" : t[i]; } else out += t[i]; i++; }
+    while (t[i] !== q) { if (i >= t.length) throw new Error("Lua : texte non fermé"); if (t[i] === "\\") { i++; out += t[i] === "n" ? "\n" : t[i]; } else out += t[i]; i++; }
     i++; return out;
   }
   function val() {

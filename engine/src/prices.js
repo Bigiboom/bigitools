@@ -68,7 +68,19 @@ export function tsmRealm(hint) {
   if (!t) return null;
   const names = Object.keys(t.realms);
   const h = String(hint || "").replace(/\s+/g, "-").toLowerCase();
-  return names.find((n) => n.toLowerCase() === h) || names.find((n) => h && n.toLowerCase().endsWith(h.split("-").pop())) || names[0] || null;
+  if (!h) return names[0] || null;
+  return names.find((n) => n.toLowerCase() === h) || names.find((n) => n.toLowerCase().endsWith(h.split("-").pop())) || null; // jamais les prix de l'autre faction
+}
+// nom de marché d'une faction (« PvP Horde »), d'après les marchés connus sur ce poste (Auctionator, TSM)
+let AHS = null, ahsAt = 0;
+export function marketOf(faction) {
+  if (!faction) return undefined;
+  if (!AHS || Date.now() - ahsAt > 60000) {
+    AHS = dbs().P.prepare("SELECT ah FROM ah_latest GROUP BY ah ORDER BY max(last_day) DESC").all().map((r) => r.ah);
+    ahsAt = Date.now();
+  }
+  const known = [...AHS, ...Object.keys(loadTSM()?.realms || {}).map((n) => n.replace(/-/g, " "))].filter((n) => n.toLowerCase().endsWith(faction.toLowerCase()));
+  return known.includes(`PvP ${faction}`) ? `PvP ${faction}` : known[0] || `PvP ${faction}`;
 }
 
 export function tsmStatus() {
@@ -126,7 +138,10 @@ export function itemPrice(id, { market } = {}) {
   })();
   if (a) out.auctionator = { ah: a.ah, price: a.price, date: dayToDate(a.last_day), ageDays: today() - a.last_day };
   // valeur retenue : TSM d'abord (mis à jour toutes les heures par l'appli TSM, sans passer à l'HV), Auctionator en dernier recours
+  // une ou deux enchères très au-dessus de la région : prix isolé, pas une valeur
+  const alone = out.tsm && out.tsm.auctions <= 2 && out.region?.market > 0 && Math.max(out.tsm.recent || 0, out.tsm.market || 0, out.tsm.min || 0) > out.region.market * 5;
   const pick = [
+    [alone ? out.region.market : null, "TSM région", out.region?.at],
     [out.tsm?.recent, "TSM serveur", out.tsm?.at],
     [out.tsm?.market, "TSM serveur (moyenne)", out.tsm?.at],
     [out.region?.market, "TSM région", out.region?.at],
@@ -138,7 +153,7 @@ export function itemPrice(id, { market } = {}) {
   out.liquidity = out.region?.soldPerDay == null ? "inconnue" : out.region.soldPerDay >= 50 ? "forte" : out.region.soldPerDay >= 5 ? "moyenne" : out.region.soldPerDay >= 0.5 ? "faible" : "très faible";
   // meilleure façon de s'en défaire : PNJ si l'HV ne rapporte pas nettement plus (commission de 5 %, risque d'invendu)
   // ce que tu touches vraiment : tu te mets sous la moins chère en vente (TSM) si elle existe, commission de 5 % déduite
-  out.listAt = out.tsm?.min && out.tsm.auctions > 0 ? out.tsm.min : out.ah?.value || null;
+  out.listAt = !alone && out.tsm?.min && out.tsm.auctions > 0 ? out.tsm.min : out.ah?.value || null;
   const net = out.listAt ? Math.round(out.listAt * 0.95) : 0;
   // sans prix HV : PNJ pour les objets blancs ou gris ; à partir des verts, valeur inconnue (on ne conseille pas de brader)
   out.verdict = out.bound ? (out.vendorSell ? "pnj" : "aucune valeur")

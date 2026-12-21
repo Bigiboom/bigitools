@@ -8,18 +8,19 @@ import path from "node:path";
 import os from "node:os";
 import { spawn } from "node:child_process";
 import { DatabaseSync } from "node:sqlite";
-import { DATA_DIR, WOW_DIR, GAME_DB, ROOT } from "./paths.js";
-import { downloadSources, buildGameDB, GAMEDATA_SCHEMA } from "./gamedata.js";
+import { DATA_DIR, WOW_DIR, GAME_DB, KNOW_DIR, KNOW_LOCAL } from "./paths.js";
+import { downloadSources, buildGameDB, swapGameDB, GAMEDATA_SCHEMA } from "./gamedata.js";
+import { fetchT, saveFile } from "./files.js";
 import { closeGameDB } from "./knowledge.js";
 
 const STATE_FILE = path.join(DATA_DIR, "updates.json");
-const KNOW = process.env.BIGITOOLS_KNOW || path.join(ROOT, "knowledge"); // dossier remplaçable pour les tests
+const KNOW = process.env.BIGITOOLS_KNOW || KNOW_LOCAL || KNOW_DIR; // dossier remplaçable pour les tests
 const RAW_DIR = path.join(KNOW, "_hotfixes-bruts"); // textes officiels (anglais), ignorés par `savoir`
 const UA = { "User-Agent": "bigitools-local/0.1" };
 const FORUM = "https://us.forums.blizzard.com/en/wow";
 
 const load = () => { try { return JSON.parse(fs.readFileSync(STATE_FILE, "utf8")); } catch { return {}; } };
-const save = (s) => fs.writeFileSync(STATE_FILE, JSON.stringify(s, null, 1));
+const save = (s) => saveFile(STATE_FILE, JSON.stringify(s, null, 1));
 
 // ---------------------------------------------------------------- 1. données du jeu
 export function sourcesSignature() {
@@ -41,16 +42,19 @@ export function sourcesSignature() {
 
 // Base construite à côté (.tmp) mais pas encore installée (fichier occupé) : on l'installe avant d'ouvrir la base
 export function swapPendingGameDB() {
-  const tmp = GAME_DB + ".tmp";
+  const tmp = GAME_DB + ".tmp", old = GAME_DB + ".old";
+  try { if (!fs.existsSync(GAME_DB) && fs.existsSync(old)) fs.renameSync(old, GAME_DB); } catch { /* au prochain démarrage */ } // échange interrompu
   try {
     if (!fs.existsSync(tmp) || fs.statSync(tmp).size < 1e6) return false;
     // construction interrompue (app fermée en cours) : journal orphelin ou base incomplète -> on jette le .tmp
     let ok = !fs.existsSync(tmp + "-journal");
-    if (ok) { try { const t = new DatabaseSync(tmp, { readOnly: true }); ok = !!t.prepare("SELECT value FROM meta WHERE key = 'built_at'").get(); t.close(); } catch { ok = false; } }
+    if (ok) {
+      let t = null;
+      try { t = new DatabaseSync(tmp, { readOnly: true }); ok = !!t.prepare("SELECT v FROM meta WHERE k = 'built_at'").get(); } catch { ok = false; } finally { try { t?.close(); } catch { /* jamais ouverte */ } }
+    }
     if (!ok) { for (const f of [tmp, tmp + "-journal"]) try { fs.unlinkSync(f); } catch {} return false; }
     closeGameDB();
-    if (fs.existsSync(GAME_DB)) fs.unlinkSync(GAME_DB);
-    fs.renameSync(tmp, GAME_DB);
+    swapGameDB(tmp);
     return true;
   } catch { return false; }
 }
@@ -62,10 +66,11 @@ export function gameDataState() {
 }
 export async function checkGameData({ force = false, log, progress } = {}) {
   const st = load(), sig = sourcesSignature();
-  const prev = st.sources || null;
-  if (!prev) { st.sources = sig; save(st); return { changed: false, first: true, sig }; } // première fois : la base actuelle sert de référence
-  if (!force && prev.client === sig.client && prev.questiedb === sig.questiedb && prev.schema === sig.schema) return { changed: false, sig };
-  log?.(`[maj] données du jeu : client ${prev.client} -> ${sig.client}, QuestieDB ${prev.questiedb} -> ${sig.questiedb}, schéma ${prev.schema ?? 1} -> ${sig.schema}`);
+  const prev = st.sources || null, absent = !fs.existsSync(GAME_DB);
+  if (!force && !prev && absent) return { changed: false, absent: true, sig }; // première installation : construite par l'assistant
+  if (!force && !prev) { st.sources = sig; save(st); return { changed: false, first: true, sig }; } // première fois : la base actuelle sert de référence
+  if (!force && !absent && prev.client === sig.client && prev.questiedb === sig.questiedb && prev.schema === sig.schema) return { changed: false, sig };
+  log?.(`[maj] données du jeu : client ${prev?.client} -> ${sig.client}, QuestieDB ${prev?.questiedb} -> ${sig.questiedb}, schéma ${prev?.schema ?? 1} -> ${sig.schema}`);
   let downloaded = true;
   try { await downloadSources((m) => progress?.({ stage: "download", msg: m })); } catch (e) { downloaded = false; log?.(`[maj] téléchargement des tables impossible (${e.message}) : on reconstruit avec les fichiers déjà là, nouvel essai au prochain contrôle`); }
   closeGameDB();
@@ -73,7 +78,8 @@ export async function checkGameData({ force = false, log, progress } = {}) {
   progress?.({ stage: "build" });
   await new Promise((r) => setTimeout(r, 100)); // la construction bloque le service ~20 s : « construction en cours » part avant
   try { buildGameDB((m) => progress?.({ stage: "build", msg: m })); } catch (e) {
-    if (e.code !== "EBUSY" && e.code !== "EPERM") throw e;
+    if (!downloaded && !e.swap && absent) throw new Error("Téléchargement des données du jeu impossible : vérifier la connexion internet, puis réessayer.");
+    if (!e.swap) throw e;
     installed = false; // base occupée (un chat est ouvert) : la nouvelle attend en .tmp, installée au prochain démarrage du service
   }
   if (downloaded) st.sources = sig; // sinon on retentera (tables neuves pas encore là)
@@ -90,7 +96,7 @@ const plain = (html) => String(html || "")
   .replace(/<\/(h\d|p|li|ul|ol|div|blockquote)>/gi, "\n").replace(/<br\s*\/?>/gi, "\n").replace(/<li>/gi, "- ")
   .replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;|&rsquo;/g, "’").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ")
   .replace(/[ \t]+/g, " ").replace(/\n\s*\n+/g, "\n").trim();
-const getJSON = async (url) => { const r = await fetch(url, { headers: UA }); if (!r.ok) throw new Error(`${r.status} ${url}`); return r.json(); };
+const getJSON = async (url) => { const r = await fetchT(url, { headers: UA }); if (!r.ok) throw new Error(`${r.status} ${url}`); return r.json(); };
 
 // Fils officiels : « Forever Hotfixes » et « Forever Patch Notes » ouverts par le community manager
 async function officialTopics() {
@@ -136,7 +142,7 @@ async function hotfixSections(topicIds) {
 const MOIS_FR = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 export function journalDates() {
   try {
-    const t = fs.readFileSync(path.join(KNOW, "hotfixes.md"), "utf8");
+    const t = [...new Set([KNOW_DIR, KNOW])].map((d) => { try { return fs.readFileSync(path.join(d, "hotfixes.md"), "utf8"); } catch { return ""; } }).join("\n");
     return new Set([...t.matchAll(/^## (\d{1,2})(?:er)? (\S+) (20\d\d)\b/gm)].map((m) => { const k = MOIS_FR.indexOf(m[2].toLowerCase()); return k < 0 ? null : `${m[3]}-${String(k + 1).padStart(2, "0")}-${String(m[1]).padStart(2, "0")}`; }).filter(Boolean));
   } catch { return new Set(); }
 }
@@ -164,6 +170,9 @@ export async function checkHotfixes({ log, integrate = true } = {}) {
   for (const d of dates) if (!st.hotfixLen[d]) st.hotfixLen[d] = sections[d].length;
   save(st);
   if (!fresh.length) return { fresh: [] };
+  if (process.env.BIGITOOLS_HOTFIX === "0") return { fresh: [], off: true }; // réglage : pas d'intégration automatique
+  const lot = fresh.join(",");
+  if (st.hotfixFail?.lot === lot && Date.now() - st.hotfixFail.at < 24 * 3600e3) return { fresh: [], waiting: true }; // échec récent : un essai par jour
   fs.mkdirSync(RAW_DIR, { recursive: true });
   for (const d of fresh) fs.writeFileSync(path.join(RAW_DIR, `${d}.txt`), sections[d]);
   log?.(`[maj] nouveaux hotfixes : ${fresh.join(", ")}`);
@@ -174,19 +183,22 @@ export async function checkHotfixes({ log, integrate = true } = {}) {
     st2.seenHotfixes = [...new Set([...(st2.seenHotfixes || []), ...fresh])];
     for (const d of fresh) st2.hotfixLen[d] = sections[d].length;
     st2.lastPatch = { dates: fresh, at: Date.now(), summary: r.summary };
+    delete st2.hotfixFail;
     save(st2);
-  }
+  } else save({ ...load(), hotfixFail: { lot, at: Date.now() } });
   return { fresh, integrated: r.ok, summary: r.summary, error: r.error };
 }
 
 // ---------------------------------------------------------------- 3. intégration dans les fiches (Claude Sonnet, sans web)
-function findClaude() {
-  const dirs = [path.join(os.homedir(), ".local", "bin"), ...(process.env.PATH || "").split(path.delimiter)];
-  for (const d of dirs) for (const ext of ["", ".exe", ".cmd"]) { const p = path.join(d, "claude" + ext); try { if (fs.statSync(p).isFile()) return p; } catch { /* suivant */ } }
+function findClaude() { // trouvé par l'app (claudeCmd, main.js) ; sinon programme natif, puis « .cmd » de npm
+  if (process.env.BIGITOOLS_CLAUDE && fs.existsSync(process.env.BIGITOOLS_CLAUDE)) return process.env.BIGITOOLS_CLAUDE;
+  const dirs = [path.join(os.homedir(), ".local", "bin"), ...(process.env.PATH || "").split(path.delimiter)].filter(Boolean);
+  for (const ext of process.platform === "win32" ? [".exe", ".cmd"] : [""]) for (const d of dirs) { const p = path.join(d, "claude" + ext); try { if (fs.statSync(p).isFile()) return p; } catch { /* suivant */ } }
   return null;
 }
 function ensureHotfixFile() {
   const f = path.join(KNOW, "hotfixes.md");
+  fs.mkdirSync(KNOW, { recursive: true });
   if (!fs.existsSync(f)) fs.writeFileSync(f, `# Hotfixes et patchs : WoW Forever : journal tenu à jour automatiquement
 
 > **Consigne pour l'assistant** : la section la plus récente est en haut. Un changement listé ici l'emporte sur les fiches s'il les contredit (les fiches portent aussi des lignes « ⚠ Hotfix du … »). Source : fil officiel Blizzard « WoW: Forever Hotfixes », lu par BigiTools ; textes bruts dans knowledge\\_hotfixes-bruts.
@@ -220,6 +232,8 @@ ${block}
     const args = ["-p", "--model", "sonnet", "--tools", "Read,Edit,Grep,Glob", "--allowedTools", "Read,Edit,Grep,Glob",
       "--permission-mode", "acceptEdits", "--output-format", "json"];
     const child = spawn(claude, args, { cwd: KNOW, windowsHide: true, shell: /\.cmd$/i.test(claude) }); // arguments fixes : sans danger même via le shell du .cmd
+    child.on("error", (e) => resolve({ ok: false, error: String(e.message || e) }));
+    child.stdin.on("error", () => {}); // Claude arrêté pendant l'envoi : « close » donne le résultat
     child.stdin.end(prompt);
     let out = "", err = "";
     child.stdout.on("data", (d) => { out += d; });

@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { decodeBLP, encodePNG } from "./tools/blp2png.js";
+import { hasFile, saveFile } from "./src/files.js";
 
 // FileDataID (listfile communautaire wowdev) -> fichier de l'app
 export const FONTS = { "FRIZQT__.TTF": 615960, "SKURRI.TTF": 615961, "MORPHEUS.TTF": 615962 };
@@ -23,8 +24,8 @@ const texPath = (dir, n) => path.join(dir, "ui", n + ".png");
 
 export function missingAssets(dir) {
   return [
-    ...Object.keys(FONTS).filter((f) => !fs.existsSync(fontPath(dir, f))).map((f) => ({ kind: "font", name: f, id: FONTS[f] })),
-    ...Object.keys(TEXTURES).filter((n) => !fs.existsSync(texPath(dir, n))).map((n) => ({ kind: "tex", name: n, id: TEXTURES[n] })),
+    ...Object.keys(FONTS).filter((f) => !hasFile(fontPath(dir, f))).map((f) => ({ kind: "font", name: f, id: FONTS[f] })),
+    ...Object.keys(TEXTURES).filter((n) => !hasFile(texPath(dir, n))).map((n) => ({ kind: "tex", name: n, id: TEXTURES[n] })),
   ];
 }
 
@@ -41,11 +42,11 @@ export async function extractAssets(dir, gameFiles) {
     const b = bufs[i];
     if (!b?.length) { failed.push(t.name); return; }
     try {
-      if (t.kind === "font") fs.writeFileSync(fontPath(dir, t.name), b);
+      if (t.kind === "font") saveFile(fontPath(dir, t.name), b);
       else {
         let { w, h, rgba } = decodeBLP(b);
         if (t.name.startsWith("bg-")) ({ h, rgba } = cropLetterbox(w, h, rgba));
-        fs.writeFileSync(texPath(dir, t.name), encodePNG(w, h, rgba));
+        saveFile(texPath(dir, t.name), encodePNG(w, h, rgba));
       }
       written++;
     } catch { failed.push(t.name); }

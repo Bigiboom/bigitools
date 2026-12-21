@@ -14,6 +14,7 @@ import { LuaReader } from "./lua.js";
 import { dbs } from "./knowledge.js";
 import { dungeonList, } from "./dungeons.js";
 import { fetchCasc } from "./maps.js";
+import { fetchT, hasFile, saveFile } from "./files.js";
 
 const DJ_DIR = path.join(WOW_DIR, "Interface", "AddOns", "ForeverDungeonJournal");
 const JOURNAL = path.join(DJ_DIR, "Core", "Journal.lua");
@@ -142,7 +143,7 @@ const FDID = new Map();
 async function tileIds(prefix) {
   const p = String(prefix).replace(/\\/g, "/").toLowerCase();
   if (!FDID.has(p)) {
-    const res = await fetch(`https://wago.tools/api/files?search=${encodeURIComponent(p)}&product=wowf`, { headers: { "User-Agent": "bigitools-local/0.1" } });
+    const res = await fetchT(`https://wago.tools/api/files?search=${encodeURIComponent(p)}&product=wowf`, { headers: { "User-Agent": "bigitools-local/0.1" } });
     if (!res.ok) throw new Error(`wago.tools ${res.status} (index des fichiers)`);
     const j = await res.json();
     FDID.set(p, new Map(Object.entries(j).map(([id, f]) => [String(f).toLowerCase(), Number(id)])));
@@ -181,11 +182,11 @@ export async function dungeonMapImage(key, floor = 1) {
   if (!f) throw new Error(`Pas d'étage ${floor} pour ${key}`);
   const st = fs.statSync(JOURNAL);
   const file = path.join(OUT_DIR, `${slug(key)}-${floor}-${Math.round(st.mtimeMs / 1000)}.png`); // refait si l'addon change
-  if (!fs.existsSync(file)) {
+  if (!hasFile(file)) {
     if (!building.has(file)) building.set(file, (async () => {
       const { W, H, out } = await buildFloor(f);
       fs.mkdirSync(OUT_DIR, { recursive: true });
-      fs.writeFileSync(file, encodePNG(W, H, out));
+      saveFile(file, encodePNG(W, H, out));
     })().finally(() => building.delete(file)));
     await building.get(file);
   }

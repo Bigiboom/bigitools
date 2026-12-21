@@ -7,6 +7,7 @@ import crypto from "node:crypto";
 import { parseSavedVariables, LuaReader, asList } from "./lua.js";
 import { decodeCBOR } from "./cbor.js";
 import { openPlayerDB, tx } from "./db.js";
+import { saveFile } from "./files.js";
 import { savedVariablesDirs, DATA_DIR } from "./paths.js";
 
 // JSON à clés triées : même contenu => même empreinte, quel que soit l'ordre Lua
@@ -63,12 +64,14 @@ function ingestBigiTools(db, file) {
     try {
       const f = path.join(DATA_DIR, "trainer-costs.json");
       const old = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : {};
-      for (const [k, v] of Object.entries(g.trainer)) if (v && typeof v.cost === "number" && (!old[k] || (v.at || 0) >= (old[k].at || 0))) old[k] = v;
-      fs.writeFileSync(f, JSON.stringify(old));
+      const bad = /\|(available|unavailable|used)$/; // relevés de l'addon jusqu'à 0.16 : l'état lu à la place du rang
+      for (const k of Object.keys(old)) if (bad.test(k)) delete old[k];
+      for (const [k, v] of Object.entries(g.trainer)) if (v && !bad.test(k) && typeof v.cost === "number" && (!old[k] || (v.at || 0) >= (old[k].at || 0))) old[k] = v;
+      saveFile(f, JSON.stringify(old));
     } catch { /* fichier occupé : au prochain passage */ }
   }
   // position et format de la bande de pixels (menu de l'addon) : l'app sait où la lire après le /reload
-  if (g.liveGeo && typeof g.liveGeo === "object") { try { fs.writeFileSync(path.join(DATA_DIR, "live-geo.json"), JSON.stringify({ ...g.liveGeo, readAt: Date.now() })); } catch {} }
+  if (g.liveGeo && typeof g.liveGeo === "object") { try { saveFile(path.join(DATA_DIR, "live-geo.json"), JSON.stringify({ ...g.liveGeo, readAt: Date.now() })); } catch {} }
   const lastHash = db.prepare("SELECT hash FROM section_history WHERE char_key = ? AND section = ? ORDER BY t DESC LIMIT 1");
   const insHist = db.prepare("INSERT OR IGNORE INTO section_history VALUES (?, ?, ?, ?, ?)");
   const insEv = db.prepare("INSERT OR IGNORE INTO char_event VALUES (?, ?, ?, ?)");
@@ -224,7 +227,8 @@ function ingestWim(db, file) {
 // ---------------------------------------------------------------- Tout
 const HANDLERS = { "BigiTools.lua": ingestBigiTools, "Grimoire.lua": ingestBigiTools, "Auctionator.lua": ingestAuctionator, "WIM.lua": ingestWim };
 
-export function ingestAll({ force = false, db = openPlayerDB(), log = console.log } = {}) {
+export function ingestAll({ force = false, db = null, log = console.log } = {}) {
+  if (!db) { const own = openPlayerDB(); try { return ingestAll({ force, db: own, log }); } finally { own.close(); } }
   const report = {};
   for (const dir of savedVariablesDirs()) {
     for (const [name, fn] of Object.entries(HANDLERS)) {

@@ -9,6 +9,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { decodeBLP } from "./tools/blp2png.js";
+import { fetchT, hasFile, saveFile } from "./src/files.js";
 
 const LEVELS = 6;
 const PX = 512;
@@ -76,7 +77,7 @@ function sortQueue() {
 // Fichier d'une tuile de la mosaïque (null si elle n'existe pas encore)
 export function tilePath(c, L, x, y) {
   const f = tileFile(c, L, x, y);
-  return fs.existsSync(f) ? f : null;
+  return hasFile(f) ? f : null;
 }
 
 // ---------------------------------------------------------------- source : les fichiers du jeu installé
@@ -137,7 +138,7 @@ async function worker() {
     const t = queue.shift();
     active++;
     try {
-      const res = await fetch(`https://wago.tools/api/casc/${t.fdid}?download&product=wowf`);
+      const res = await fetchT(`https://wago.tools/api/casc/${t.fdid}?download&product=wowf`, {}, 60000);
       if (res.status === 429 || res.status >= 500) { queue.unshift(t); await sleep(2500 + Math.random() * 2000); continue; }
       if (!res.ok) { state.failed[t.fdid] = res.status; state.ready++; saveState(); continue; }
       writeLevel0(t, Buffer.from(await res.arrayBuffer()));
@@ -175,7 +176,7 @@ function writeLevel0(t, blp) {
 function save(c, L, x, y, jpg) {
   const f = tileFile(c, L, x, y);
   fs.mkdirSync(path.dirname(f), { recursive: true });
-  fs.writeFileSync(f, jpg);
+  saveFile(f, jpg);
   fresh.add(`${c}/${L}/${x}_${y}`);
 }
 function markParent(c, L, x, y) {

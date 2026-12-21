@@ -1,12 +1,10 @@
 // Radar des patchs : dans le journal des hotfixes (knowledge/hotfixes.md, tenu à jour tout seul par updates.js),
 // seulement ce qui touche CHAQUE perso : sa classe, ses talents et sorts, son équipement et sa BiS, ses métiers,
 // les donjons et raids où il a à faire.
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { readFiche } from "./savoir.js";
 import { dbs, listCharacters, parseLink } from "./knowledge.js";
 
-const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "knowledge", "hotfixes.md");
+
 const jparse = (s) => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
 const norm = (s) => String(s || "").replace(/[’‘]/g, "'").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const CLASS = { WARRIOR: ["guerrier", "warrior"], PALADIN: ["paladin"], HUNTER: ["chasseur", "hunter"], ROGUE: ["voleur", "rogue"], PRIEST: ["pretre", "priest"],
@@ -14,8 +12,7 @@ const CLASS = { WARRIOR: ["guerrier", "warrior"], PALADIN: ["paladin"], HUNTER: 
 
 // sections du journal : [{ date, groups: [{ title, lines }] }]
 function readHotfixes() {
-  let src;
-  try { src = fs.readFileSync(FILE, "utf8"); } catch { return []; }
+  const src = readFiche("hotfixes.md");
   const out = [];
   let cur = null, grp = null;
   for (const l of src.split(/\r?\n/)) {

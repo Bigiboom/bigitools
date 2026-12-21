@@ -49,7 +49,7 @@ CREATE TABLE IF NOT EXISTS loot (char_key TEXT, t INTEGER, item_id INTEGER, name
 `;
 
 export function openPlayerDB() {
-  const db = new DatabaseSync(PLAYER_DB);
+  const db = new DatabaseSync(PLAYER_DB, { timeout: 8000 });
   db.exec(PLAYER_SCHEMA);
   // migrations : colonnes ajoutées après coup (une base plus ancienne les reçoit ici)
   const cols = (t) => db.prepare(`PRAGMA table_info(${t})`).all().map((c) => c.name);
@@ -73,7 +73,7 @@ export function tx(db, fn) {
     db.exec("COMMIT");
     return r;
   } catch (e) {
-    db.exec("ROLLBACK");
+    try { db.exec("ROLLBACK"); } catch { /* déjà annulée par SQLite : l'erreur d'origine compte */ }
     throw e;
   }
 }

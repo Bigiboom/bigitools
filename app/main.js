@@ -24,13 +24,34 @@ const APP_DIR = fs.existsSync(path.join(ROOT, "app", "renderer", "index.html")) 
 const AGENT_DIR = path.join(ROOT, "agent");
 // Tests : BIGITOOLS_USERDATA=<dossier> isole conversations et réglages (ne jamais tester sur ceux du joueur)
 if (process.env.BIGITOOLS_USERDATA) app.setPath("userData", process.env.BIGITOOLS_USERDATA);
+// une seule fenêtre par dossier de réglages : deux instances écraseraient leurs conversations et écriraient deux fois dans le jeu
+if (!app.requestSingleInstanceLock()) { app.exit(0); return; }
+app.on("second-instance", () => { if (!win || win.isDestroyed()) return; if (win.isMinimized()) win.restore(); win.show(); win.focus(); });
 const USER = app.getPath("userData");
 const ICON_CACHE = path.join(USER, "icons");
 const CONV_FILE = path.join(USER, "conversations.json");
 const SETTINGS_FILE = path.join(USER, "settings.json");
 const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
-const writeJSON = (f, v) => fs.writeFileSync(f, JSON.stringify(v, null, 1));
-let settings = { model: "", ...readJSON(SETTINGS_FILE, {}) };
+// écrit à côté puis renomme : une coupure ne laisse jamais de fichier tronqué. Renommage refusé un instant (antivirus) : quelques essais.
+function saveFile(f, data) {
+  const tmp = `${f}.${process.pid}.tmp`;
+  fs.writeFileSync(tmp, data);
+  for (let i = 0; ; i++) {
+    try { fs.renameSync(tmp, f); return; }
+    catch (e) {
+      if (i < 5) { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 40); continue; }
+      try { fs.writeFileSync(f, data); } finally { fs.rmSync(tmp, { force: true }); }
+      return;
+    }
+  }
+}
+const writeJSON = (f, v) => saveFile(f, JSON.stringify(v, null, 1));
+const hasFile = (f) => { try { return fs.statSync(f).size > 0; } catch { return false; } }; // un fichier vide compte comme absent
+// copie de secours, relue si le fichier principal est illisible
+const readSafe = (f, d) => readJSON(f, null) || readJSON(f + ".bak", d);
+const backup = (f) => { try { if (readJSON(f, null)) fs.copyFileSync(f, f + ".bak"); } catch { /* disque plein : la copie précédente reste */ } };
+let settings = { model: "", ...readSafe(SETTINGS_FILE, {}) };
+backup(SETTINGS_FILE);
 
 // Dossier du jeu (…\World of Warcraft\_forever_) : variable d'environnement, sinon choix fait à l'installation, sinon
 // emplacements habituels. Vide : l'assistant de premier lancement le demande.
@@ -53,21 +74,30 @@ fs.mkdirSync(SCREENS_DIR, { recursive: true });
 
 let win;
 
-function findExe(name, extra = []) {
-  const dirs = [...extra, ...(process.env.PATH || "").split(path.delimiter)];
-  for (const d of dirs) {
-    for (const ext of ["", ".exe", ".cmd"]) {
-      const p = path.join(d, name + ext);
-      if (fs.existsSync(p) && fs.statSync(p).isFile()) return p;
-    }
-  }
-  return name;
-}
 const MAC_BINS = ["/opt/homebrew/bin", "/usr/local/bin"];
 // Le moteur tourne avec le Node.js intégré à l'appli (Electron en mode Node) : rien à installer pour le joueur.
 const NODE = process.execPath;
 const NODE_ENV = { ELECTRON_RUN_AS_NODE: "1" };
-const CLAUDE = findExe("claude", [path.join(os.homedir(), ".local", "bin"), ...MAC_BINS]);
+// Claude Code : programme natif d'abord ; installé par npm sous Windows, « claude.cmd » n'est pas lançable sans shell : sa vraie cible l'est.
+// Cherché à chaque fois tant qu'il est absent : l'installer ne demande pas de relancer l'app.
+let claudeFound = null;
+function claudeCmd() {
+  if (claudeFound && fs.existsSync(claudeFound.file)) return claudeFound;
+  claudeFound = null;
+  const isFile = (p) => { try { return fs.statSync(p).isFile(); } catch { return false; } };
+  const dirs = [path.join(os.homedir(), ".local", "bin"), ...MAC_BINS, ...(process.env.PATH || "").split(path.delimiter)].filter(Boolean);
+  if (process.platform !== "win32") { const f = dirs.map((d) => path.join(d, "claude")).find(isFile); return (claudeFound = f ? { file: f, exe: f, pre: [], env: {} } : null); }
+  if (process.env.APPDATA) dirs.push(path.join(process.env.APPDATA, "npm"));
+  for (const d of dirs) { const f = path.join(d, "claude.exe"); if (isFile(f)) return (claudeFound = { file: f, exe: f, pre: [], env: {} }); }
+  for (const d of dirs) {
+    if (!isFile(path.join(d, "claude.cmd"))) continue;
+    const pkg = path.join(d, "node_modules", "@anthropic-ai", "claude-code");
+    const exe = path.join(pkg, "bin", "claude.exe"), js = path.join(pkg, "cli.js");
+    if (isFile(exe)) return (claudeFound = { file: exe, exe, pre: [], env: {} });
+    if (isFile(js)) return (claudeFound = { file: js, exe: NODE, pre: [js], env: NODE_ENV });
+  }
+  return null;
+}
 // Configuration MCP du Conseiller, écrite au lancement avec les vrais chemins de cette installation
 const MCP_FILE = path.join(USER, "mcp.json");
 // perso affiché dans l'app : lu par les outils de l'assistant quand il ne précise pas le perso
@@ -76,37 +106,64 @@ writeJSON(MCP_FILE, { mcpServers: { bigitools: { command: NODE, args: ["--no-war
   env: { ...NODE_ENV, BIGITOOLS_DATA: DATA, BIGITOOLS_SHOWN: SHOWN_FILE, ...(WOW_DIR ? { BIGITOOLS_WOW_DIR: WOW_DIR } : {}) } } } });
 
 // ---------------------------------------------------------------- service de données (node système)
-let svc, svcSeq = 0;
+let svc = null, svcSeq = 0, svcFails = 0, svcTicks = 0;
 const pending = new Map();
+let waiting = []; // demandes faites pendant que le moteur redémarre : envoyées dès qu'il est relancé
+const failAll = (msg) => { for (const { reject } of pending.values()) reject(new Error(msg)); pending.clear(); waiting = []; };
 function startService() {
-  svc = spawn(NODE, ["--no-warnings", path.join(ENGINE, "service.js")], { cwd: ENGINE, windowsHide: true, env: { ...process.env, ...NODE_ENV } });
+  const born = Date.now(), c = claudeCmd();
+  let ended = false, lastErr = "";
+  const proc = svc = spawn(NODE, ["--no-warnings", path.join(ENGINE, "service.js")], { cwd: fs.existsSync(ENGINE) ? ENGINE : ROOT, windowsHide: true,
+    env: { ...process.env, ...NODE_ENV, ...(c && !c.pre.length ? { BIGITOOLS_CLAUDE: c.exe } : {}) } });
+  svcTicks = 0;
+  const end = (code) => {
+    if (ended) return;
+    ended = true;
+    if (svc === proc) svc = null;
+    const late = new Set(waiting.map((l) => l.id)); // jamais envoyées : elles attendent le moteur suivant
+    for (const [id, { reject }] of pending) if (!late.has(id)) { pending.delete(id); reject(new Error("Moteur redémarré : réessayer.")); }
+    if (app.isQuitting) return;
+    console.error("[service] arrêt", code);
+    svcFails = Date.now() - born > 60000 ? 0 : svcFails + 1; // redémarrage voulu (base reconstruite) ou panne isolée : relance immédiate
+    if (svcFails >= 3) { failAll("Moteur arrêté."); send("svc:event", { event: "down", data: { fails: svcFails, error: lastErr.slice(-400) } }); }
+    setTimeout(startService, Math.min(60000, 1500 * 2 ** Math.max(0, svcFails - 1)));
+  };
+  proc.on("error", (e) => { lastErr = String(e.message || e); end(-1); });
+  proc.stdin.on("error", () => {}); // moteur arrêté pendant l'écriture : « exit » s'occupe des demandes
   readline.createInterface({ input: svc.stdout }).on("line", (line) => {
     let m;
     try { m = JSON.parse(line); } catch { return; }
+    svcTicks = 0;
     if (m.id !== undefined && pending.has(m.id)) {
       const { resolve, reject } = pending.get(m.id);
       pending.delete(m.id);
       m.error ? reject(new Error(m.error)) : resolve(m.result);
     } else if (m.event) {
       if (m.event === "ready") addonsCycle();
-      win?.webContents.send("svc:event", m);
+      send("svc:event", m);
     }
   });
-  svc.stderr.on("data", (d) => console.error("[service]", String(d)));
-  svc.on("exit", (code) => {
-    for (const { reject } of pending.values()) reject(new Error("Service arrêté."));
-    pending.clear();
-    if (!app.isQuitting) setTimeout(startService, 1500);
-    console.error("[service] arrêt", code);
-  });
+  proc.stderr.on("data", (d) => { lastErr = (lastErr + d).slice(-2000); console.error("[service]", String(d)); });
+  proc.on("exit", end);
+  const late = waiting;
+  waiting = [];
+  for (const l of late) proc.stdin.write(l.line);
 }
 function call(method, params) {
   return new Promise((resolve, reject) => {
-    const id = ++svcSeq;
+    const id = ++svcSeq, line = JSON.stringify({ id, method, params }) + "\n";
     pending.set(id, { resolve, reject });
-    svc.stdin.write(JSON.stringify({ id, method, params }) + "\n");
+    if (svc?.stdin.writable && svc.exitCode === null) svc.stdin.write(line);
+    else if (svcFails >= 3) { pending.delete(id); reject(new Error("Moteur arrêté.")); }
+    else waiting.push({ id, line });
   });
 }
+// Moteur figé (calcul sans fin) : relancé après 4 min sans une seule réponse. Compté en passages, pas en heure : la mise en veille ne compte pas.
+setInterval(() => {
+  if (!svc || app.isQuitting) return;
+  if (++svcTicks > 8) { console.error("[service] sans réponse : relancé"); svcTicks = 0; svc.kill(); return; }
+  call("ping").catch(() => {});
+}, 30000).unref();
 ipcMain.handle("svc:call", (_, method, params) => call(method, params));
 
 // ---------------------------------------------------------------- addons : vérification au démarrage puis toutes les 6 h, sans IA
@@ -160,7 +217,7 @@ async function routeMode(question) {
 }
 
 const pool = {}; // canal -> { proc, session, mode, busy, stderr, idleTimer }
-const send = (ch, data) => win?.webContents.send(ch, data);
+const send = (ch, data) => { if (win && !win.isDestroyed() && !win.webContents.isDestroyed()) win.webContents.send(ch, data); };
 
 const WEB_DOMAINS = ["wowhead.com", "*.wowhead.com", "icy-veins.com", "*.icy-veins.com", "method.gg", "*.method.gg", "warcraft.wiki.gg",
   "warcrafttavern.com", "*.warcrafttavern.com", "curseforge.com", "*.curseforge.com", "github.com", "*.github.com", "raw.githubusercontent.com",
@@ -194,7 +251,10 @@ function worker(ch, sessionId, mode) {
   const w = pool[ch];
   if (w && !w.busy && w.mode === mode && w.session === (sessionId || null)) return w;
   killWorker(ch);
-  const proc = spawn(CLAUDE, claudeArgs(sessionId, mode), { cwd: AGENT_DIR, windowsHide: true, env: { ...process.env } });
+  const c = claudeCmd();
+  if (!c) return null;
+  const proc = spawn(c.exe, [...c.pre, ...claudeArgs(sessionId, mode)], { cwd: AGENT_DIR, windowsHide: true, env: { ...process.env, ...c.env } });
+  proc.stdin.on("error", () => {}); // Claude arrêté pendant l'envoi : « exit » prévient l'interface
   const nw = { proc, session: sessionId || null, mode, busy: false, stderr: "", ctx: 0 };
   pool[ch] = nw;
   readline.createInterface({ input: proc.stdout }).on("line", (line) => {
@@ -240,18 +300,19 @@ function worker(ch, sessionId, mode) {
 ipcMain.handle("chat:prewarm", (_, { ch = "main", sessionId, mode = "approfondi" } = {}) => {
   const w = pool[ch];
   if (w?.busy) return false;
-  worker(ch, sessionId, mode === "auto" ? "rapide" : mode); // en Auto, la plupart des questions sont rapides
-  return true;
+  return !!worker(ch, sessionId, mode === "auto" ? "rapide" : mode); // en Auto, la plupart des questions sont rapides
 });
 
-let sending = false;
+let sending = false, stops = 0;
 ipcMain.handle("chat:send", async (_, { ch = "main", prompt, sessionId, context, screen, screens, mode = "approfondi", question, charKey }) => {
   if (sending || Object.values(pool).some((w) => w.busy)) return { error: "Une réponse est déjà en cours." };
   if (charKey) { try { writeJSON(SHOWN_FILE, { key: charKey, t: Date.now() }); } catch { /* disque : l'outil retombe sur le dernier perso */ } }
   let route = null;
+  const stop0 = stops;
   if (mode === "auto") {
     sending = true;
     try { route = await routeMode(question || prompt); } finally { sending = false; }
+    if (stops !== stop0) return { error: "Arrêté." }; // arrêt demandé pendant le tri
     mode = route.mode;
     send("chat:route", route);
   }
@@ -261,18 +322,26 @@ ipcMain.handle("chat:send", async (_, { ch = "main", prompt, sessionId, context,
   const content = [...images.map((b) => ({ type: "image", source: { type: "base64", media_type: "image/jpeg", data: b.toString("base64") } })),
     { type: "text", text: full }];
   const w = worker(ch, sessionId, mode);
+  if (!w) return { error: "Claude Code introuvable. Installation : Réglages > Vérifier l'installation." };
   w.busy = true;
   clearTimeout(w.idleTimer);
   w.proc.stdin.write(JSON.stringify({ type: "user", message: { role: "user", content } }) + "\n");
   return { ok: true };
 });
-ipcMain.handle("chat:stop", () => {
-  for (const [ch, w] of Object.entries(pool)) if (w.busy) killWorker(ch); // la sortie du processus prévient l'interface
-  return true;
+ipcMain.handle("chat:stop", () => { // nombre de réponses coupées ; la sortie du processus prévient l'interface
+  let n = 0;
+  stops++;
+  for (const [ch, w] of Object.entries(pool)) if (w.busy) { killWorker(ch); n++; }
+  return n;
 });
 
-ipcMain.handle("conv:load", () => readJSON(CONV_FILE, { current: null, list: [] }));
-ipcMain.handle("conv:save", (_, data) => { writeJSON(CONV_FILE, data); return true; });
+let convBak = 0;
+ipcMain.handle("conv:load", () => readSafe(CONV_FILE, { current: null, list: [] }));
+ipcMain.handle("conv:save", (_, data) => {
+  if (Date.now() - convBak > 10 * 60e3) { convBak = Date.now(); backup(CONV_FILE); }
+  writeJSON(CONV_FILE, data);
+  return true;
+});
 ipcMain.handle("settings:get", () => settings);
 ipcMain.handle("settings:set", (_, s) => {
   const turnedOn = s.addonsAuto && !settings.addonsAuto;
@@ -409,7 +478,7 @@ async function handleShot(f) {
   const name = `${Date.now()}-${f.replace(/\.[^.]+$/, "")}.jpg`;
   fs.writeFileSync(path.join(SCREENS_DIR, name), img.toJPEG(90));
   pruneScreens();
-  win?.webContents.send("screen:new", { name, original: f, at: Date.now(), facts });
+  send("screen:new", { name, original: f, at: Date.now(), facts });
 }
 // On ne garde que les 120 derniers (screens du bouton + images collées)
 function pruneScreens() {
@@ -463,7 +532,7 @@ let terrain = null;
 async function startTerrain() {
   try {
     terrain = await import(require("node:url").pathToFileURL(path.join(ROOT, "engine", "terrain.mjs")).href);
-    terrain.init({ nativeImage, dataDir: DATA, onEvent: (ch, d) => win?.webContents.send(ch, d) });
+    terrain.init({ nativeImage, dataDir: DATA, onEvent: send });
     // Les tuiles se lisent dans les fichiers du jeu installé, avec le moteur de wow.export (comme la vue 3D)
     const info = char3dInfo();
     if (info.src && terrain.useGameFiles) terrain.useGameFiles({ BrowserWindow, src: info.src, shim: path.join(WEX_DIR, "bigitools-shim.js"), installPath: info.installPath, product: info.product });
@@ -489,10 +558,10 @@ function ensureSounds() {
   if (soundJob) return soundJob;
   soundJob = (async () => {
     fs.mkdirSync(SOUND_DIR, { recursive: true });
-    const missing = soundCatalog().filter((id) => !fs.existsSync(path.join(SOUND_DIR, `${id}.ogg`)));
+    const missing = soundCatalog().filter((id) => !hasFile(path.join(SOUND_DIR, `${id}.ogg`)));
     if (!missing.length || !terrain?.gameFiles) return;
     const bufs = await terrain.gameFiles(missing);
-    bufs.forEach((b, i) => { if (b?.length) fs.writeFileSync(path.join(SOUND_DIR, `${missing[i]}.ogg`), b); });
+    bufs.forEach((b, i) => { if (b?.length) saveFile(path.join(SOUND_DIR, `${missing[i]}.ogg`), b); });
   })().catch((e) => console.error("[sons]", e)).finally(() => { soundJob = null; });
   return soundJob;
 }
@@ -502,12 +571,12 @@ async function ensureCaveFiles() {
   try {
     const { dir, ids } = await call("caveFiles");
     fs.mkdirSync(dir, { recursive: true });
-    const missing = ids.filter((id) => !fs.existsSync(path.join(dir, `${id}.blp`)));
+    const missing = ids.filter((id) => !hasFile(path.join(dir, `${id}.blp`)));
     if (missing.length && terrain?.gameFiles) {
       for (let i = 0; i < missing.length; i += 400) { // par lots : une fenêtre cachée de lecture par lot
         const part = missing.slice(i, i + 400);
         const bufs = await terrain.gameFiles(part);
-        bufs.forEach((b, k) => { if (b?.length) fs.writeFileSync(path.join(dir, `${part[k]}.blp`), b); });
+        bufs.forEach((b, k) => { if (b?.length) saveFile(path.join(dir, `${part[k]}.blp`), b); });
       }
     }
     await call("cavesPrebuild");
@@ -518,8 +587,8 @@ function registerSoundProtocol() {
     const id = Number(new URL(req.url).pathname.replace(/\D/g, ""));
     if (!id || !soundCatalog().includes(id)) return new Response("", { status: 404 });
     const f = path.join(SOUND_DIR, `${id}.ogg`);
-    if (!fs.existsSync(f)) await ensureSounds();
-    if (!fs.existsSync(f)) return new Response("", { status: 404 });
+    if (!hasFile(f)) await ensureSounds();
+    if (!hasFile(f)) return new Response("", { status: 404 });
     return new Response(fs.readFileSync(f), { headers: { "content-type": "audio/ogg", "cache-control": "max-age=31536000" } });
   });
 }
@@ -567,11 +636,11 @@ function registerIconProtocol() {
     const id = Number(u.pathname.replace(/^\//, "")) || 0;
     if (u.hostname !== "npc" || !id) return new Response("", { status: 404 });
     const file = path.join(ICON_CACHE, `model-npc-${id}.png`);
-    if (!fs.existsSync(file)) {
+    if (!hasFile(file)) {
       try {
-        const res = await net.fetch(`https://wow.zamimg.com/modelviewer/classic/webthumbs/npc/${id & 255}/${id}.png`);
+        const res = await net.fetch(`https://wow.zamimg.com/modelviewer/classic/webthumbs/npc/${id & 255}/${id}.png`, { signal: AbortSignal.timeout(15000) });
         if (!res.ok) throw new Error(String(res.status));
-        fs.writeFileSync(file, Buffer.from(await res.arrayBuffer()));
+        saveFile(file, Buffer.from(await res.arrayBuffer()));
       } catch { return new Response("", { status: 404 }); }
     }
     return new Response(fs.readFileSync(file), { headers: { "content-type": "image/png", "cache-control": "max-age=31536000" } });
@@ -581,13 +650,15 @@ function registerIconProtocol() {
     const size = ["small", "medium", "large"].includes(u.hostname) ? u.hostname : "large";
     const name = u.pathname.replace(/^\//, "").replace(/[^a-z0-9_\-]/gi, "").toLowerCase() || "inv_misc_questionmark";
     const file = path.join(ICON_CACHE, `${size}-${name}.jpg`);
-    if (!fs.existsSync(file)) {
+    if (!hasFile(file)) {
       try {
-        const res = await net.fetch(`https://wow.zamimg.com/images/wow/icons/${size}/${name}.jpg`);
+        const res = await net.fetch(`https://wow.zamimg.com/images/wow/icons/${size}/${name}.jpg`, { signal: AbortSignal.timeout(15000) });
         if (!res.ok) throw new Error(String(res.status));
-        fs.writeFileSync(file, Buffer.from(await res.arrayBuffer()));
-      } catch {
-        return net.fetch(`https://wow.zamimg.com/images/wow/icons/${size}/inv_misc_questionmark.jpg`);
+        saveFile(file, Buffer.from(await res.arrayBuffer()));
+      } catch { // icône inconnue ou hors ligne : point d'interrogation, depuis le cache si possible
+        const q = path.join(ICON_CACHE, `${size}-inv_misc_questionmark.jpg`);
+        if (hasFile(q)) return new Response(fs.readFileSync(q), { headers: { "content-type": "image/jpeg", "cache-control": "no-store" } });
+        return net.fetch(`https://wow.zamimg.com/images/wow/icons/${size}/inv_misc_questionmark.jpg`, { signal: AbortSignal.timeout(15000) }).catch(() => new Response("", { status: 404 }));
       }
     }
     return new Response(fs.readFileSync(file), { headers: { "content-type": "image/jpeg", "cache-control": "max-age=31536000" } });
@@ -603,6 +674,12 @@ function createWindow() {
     webPreferences: { preload: path.join(APP_DIR, "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: true, webviewTag: true,
       backgroundThrottling: false }, // la liaison en direct doit tourner même cachée derrière le jeu
   });
+  // Fenêtre fermée = programme fermé : les fenêtres cachées qui lisent les fichiers du jeu le garderaient en vie sans rien à l'écran
+  win.on("closed", () => { win = null; app.quit(); });
+  // état de la fenêtre : l'interface ne dessine rien quand elle est réduite, et moins souvent derrière le jeu
+  const winState = () => send("win:state", { min: win.isMinimized(), focus: win.isFocused() });
+  for (const ev of ["minimize", "restore", "focus", "blur", "show"]) win.on(ev, winState);
+  win.webContents.on("did-finish-load", winState);
   // Seul <webview> autorisé : wow.export (vue 3D du perso). Il a besoin de Node (lecture des fichiers du jeu) ;
   // tout autre contenu est refusé.
   win.webContents.on("will-attach-webview", (e, prefs, params) => {
@@ -725,6 +802,13 @@ ipcMain.handle("app:update:install", () => {
 });
 app.on("before-quit", () => { app.isQuitting = true; svc?.kill(); for (const ch of Object.keys(pool)) killWorker(ch); });
 app.on("window-all-closed", () => app.quit());
+// une erreur isolée est notée sans fermer l'app ; avant l'ouverture de la fenêtre, elle est affichée
+let opened = false;
+app.whenReady().then(() => { opened = !!win; });
+process.on("uncaughtException", (e) => {
+  console.error("[principal]", e);
+  if (!opened && !app.isQuitting) { dialog.showErrorBox("BigiTools", `Démarrage impossible : ${e?.message || e}`); app.exit(1); }
+});
 
 // ---------------------------------------------------------------- polices et textures du jeu : btasset://a/<fonts|ui>/<fichier>
 // Extraites du jeu du joueur dans <userData>\assets (premier lancement) ; en dev, repli sur app\renderer\assets.
@@ -740,7 +824,7 @@ function registerAssetProtocol() {
 }
 
 // ---------------------------------------------------------------- assistant de premier lancement
-// Chaque étape est vérifiable et rejouable : dossier du jeu, Node.js, Claude Code, addon, polices/textures, base du jeu.
+// Chaque étape est vérifiable et rejouable : dossier du jeu, Claude Code, addon, polices/textures, base du jeu.
 let assetsMod = null;
 const loadAssetsMod = async () => (assetsMod ||= await import(require("node:url").pathToFileURL(path.join(ROOT, "engine", "assets.mjs")).href));
 async function extractNewAssets() {
@@ -750,14 +834,24 @@ async function extractNewAssets() {
     if (!A.missingAssets(ASSET_DIR).length) return;
     const r = await A.extractAssets(ASSET_DIR, terrain.gameFiles);
     if (r.failed.length) console.error("[images du jeu] non extraites :", r.failed.join(", "));
-    if (r.written) win?.webContents.send("assets:updated", r);
+    if (r.written) send("assets:updated", r);
   } catch (e) { console.error("[images du jeu]", e); }
 }
-const versionOf = (exe) => { try { return require("node:child_process").execFileSync(exe, ["--version"], { timeout: 15000, windowsHide: true, shell: /\.cmd$/i.test(exe) }).toString().trim(); } catch { return null; } };
+// version de Claude Code, sans bloquer la fenêtre ; gardée 10 min
+let claudeVer = null; // { file, at, p }
+function claudeVersion() {
+  const c = claudeCmd();
+  if (!c) return Promise.resolve(null);
+  if (claudeVer?.file === c.file && Date.now() - claudeVer.at < 10 * 60e3) return claudeVer.p;
+  const p = new Promise((ok) => require("node:child_process").execFile(c.exe, [...c.pre, "--version"], { timeout: 15000, windowsHide: true, env: { ...process.env, ...c.env } },
+    (e, out) => { if (e) claudeVer = null; ok(e ? null : String(out).trim()); }));
+  claudeVer = { file: c.file, at: Date.now(), p };
+  return p;
+}
 const tocVersion = (f) => { try { return /## Version:\s*(\S+)/.exec(fs.readFileSync(f, "utf8"))?.[1] || null; } catch { return null; } };
 ipcMain.handle("setup:status", async () => {
   const nodeV = `v${process.versions.node} (intégré)`, nodeOk = true; // plus de Node.js à installer
-  const claudeV = versionOf(CLAUDE);
+  const claudeV = await claudeVersion();
   const addonSrc = tocVersion(path.join(ROOT, "addon", "BigiTools", "BigiTools.toc"));
   const addonDst = WOW_DIR ? tocVersion(path.join(WOW_DIR, "Interface", "AddOns", "BigiTools", "BigiTools.toc")) : null;
   let missing = null;
@@ -802,9 +896,20 @@ ipcMain.handle("setup:buildDb", async () => {
 const BUG_RELAY = process.env.BIGITOOLS_RELAY || (process.env.BIGITOOLS_USERDATA ? null : "https://rapports.bigitools.workers.dev/rapport"); // tests : jamais le vrai relais
 const BUG_QUEUE = path.join(USER, "bugs", "attente");
 let bugFlushing = Promise.resolve();
+// dernier filtre avant l'envoi ou la copie d'un rapport : dossier et nom du compte Windows, même écrits autrement que prévu
+function bugScrub(text) {
+  let s = String(text ?? "");
+  const home = os.homedir();
+  for (const h of new Set([home.replace(/\\/g, "\\\\"), home, home.replace(/\\/g, "/")])) if (h.length > 3) s = s.replaceAll(h, "%USERPROFILE%");
+  let user = "";
+  try { user = os.userInfo().username; } catch { /* compte sans nom */ }
+  if (user.length >= 3) s = s.replace(new RegExp(`(?<![\\p{L}\\p{N}])${user.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`, "giu"), "<compte>");
+  return s;
+}
 async function bugFlushNow() {
   let files = [];
   try { files = fs.readdirSync(BUG_QUEUE).filter((f) => f.endsWith(".json")); } catch { return; } // rien en attente
+  let last = null;
   for (const f of files) {
     const file = path.join(BUG_QUEUE, f), r = readJSON(file, null);
     if (!r) { fs.renameSync(file, file + ".illisible"); continue; }
@@ -814,8 +919,10 @@ async function bugFlushNow() {
     if (res.ok) { fs.rmSync(file, { force: true }); continue; }
     const msg = `relais : ${res.status} ${(await res.text()).slice(0, 200)}`;
     if (res.status === 400 || res.status === 413) { console.error("[rapport de bug] refusé,", msg); fs.renameSync(file, file + ".refuse"); continue; } // ne passera jamais : gardé, plus renvoyé
-    throw new Error(msg);
+    last = new Error(msg);
+    if (res.status < 500) throw last; // trop d'envois : on s'arrête là
   }
+  if (last) throw last; // refus propre à un rapport : les autres sont partis
 }
 const bugFlush = () => (bugFlushing = bugFlushing.catch(() => {}).then(bugFlushNow)); // un seul envoi à la fois
 ipcMain.handle("bug:send", async (_, { title, body, withShot } = {}) => {
@@ -824,7 +931,7 @@ ipcMain.handle("bug:send", async (_, { title, body, withShot } = {}) => {
     let shot = null;
     if (withShot && bugShot) { const { width } = bugShot.img.getSize(); shot = (width > 1600 ? bugShot.img.resize({ width: 1600 }) : bugShot.img).toJPEG(75).toString("base64"); }
     fs.mkdirSync(BUG_QUEUE, { recursive: true });
-    writeJSON(file, { id, title: String(title).slice(0, 200), body: String(body).slice(0, 60000), shot });
+    writeJSON(file, { id, title: bugScrub(title).slice(0, 200), body: bugScrub(body).slice(0, 60000), shot });
   } catch (e) { return { ok: false, error: String(e.message || e) }; }
   try { await bugFlush(); } catch (e) { console.error("[rapport de bug] en attente :", e.message || e); }
   if (fs.existsSync(file + ".refuse")) return { ok: false, error: "Rapport refusé par le serveur." };
@@ -842,12 +949,14 @@ ipcMain.handle("bug:capture", async () => { // l'interface a masqué les pseudos
     const dir = path.join(USER, "bugs"); fs.mkdirSync(dir, { recursive: true });
     const file = path.join(dir, `bug-${new Date().toISOString().replace(/[:.]/g, "-")}.png`);
     fs.writeFileSync(file, img.toPNG());
+    const shots = fs.readdirSync(dir).filter((f) => /^bug-.*\.png$/.test(f)).sort(); // les 10 dernières captures
+    for (const old of shots.slice(0, -10)) fs.rmSync(path.join(dir, old), { force: true });
     bugShot = { img, file };
     return { ok: true, masked: true, thumb: `data:image/jpeg;base64,${img.resize({ width: 1000 }).toJPEG(70).toString("base64")}` };
   } catch (e) { return { ok: false, error: String(e.message || e) }; }
 });
 ipcMain.handle("bug:info", () => ({ version: currentVersion(), installed: INSTALLED, platform: process.platform, os: require("node:os").release(), arch: process.arch, electron: process.versions.electron }));
-ipcMain.handle("bug:copy", (_, text) => { clipboard.writeText(String(text || "")); return true; });
+ipcMain.handle("bug:copy", (_, text) => { clipboard.writeText(bugScrub(text || "")); return true; });
 ipcMain.handle("bug:showShot", () => { if (bugShot) shell.showItemInFolder(bugShot.file); return !!bugShot; });
 ipcMain.handle("setup:done", () => { settings.setupDone = true; writeJSON(SETTINGS_FILE, settings); return true; });
 ipcMain.handle("setup:open", (_, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return true; });

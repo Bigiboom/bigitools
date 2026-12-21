@@ -115,7 +115,7 @@ async function wowheadItem(id) {
       const nm = String(t.name).replace(/^\[|\]$/g, "");
       v = { id, name: nm, name_en: nm, quality: t.quality ?? null, ilvl: Number(/Niveau d.objet (\d+)/.exec(t.text || "")?.[1]) || null, wowhead: true };
     }
-  } catch { /* hors ligne */ }
+  } catch { return null; } // hors ligne : retenté à la prochaine demande
   WH.set(id, v);
   return v;
 }

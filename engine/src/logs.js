@@ -11,7 +11,7 @@ import readline from "node:readline";
 import { WOW_DIR } from "./paths.js";
 import { dbs } from "./knowledge.js";
 import { tx } from "./db.js";
-import { itemPrice } from "./prices.js";
+import { itemPrice, marketOf } from "./prices.js";
 
 const LOGS = path.join(WOW_DIR, "Logs");
 const CHAT = path.join(LOGS, "WoWChatLog.txt");
@@ -142,12 +142,14 @@ async function parseCombatFile(file) {
 // ---------------------------------------------------------------- journal de chat : MP et butin
 // Le client français met une espace insécable (U+00A0) avant « : » ; \s la couvre.
 const CHAT_RE = /^(\d+)\/(\d+) (\d+):(\d+):(\d+)\.(\d+)\s+(.*)$/;
-function parseChat(text, year) {
+export function parseChat(text, fileTime) { // les lignes n'ont pas d'année : celle du fichier, ou l'année d'avant si la date le dépasse
+  const year = new Date(fileTime).getFullYear();
   const out = { whispers: [], loot: [] };
   for (const line of text.split(/\r?\n/)) {
     const m = CHAT_RE.exec(line);
     if (!m) continue;
-    const t = new Date(year, +m[1] - 1, +m[2], +m[3], +m[4], +m[5], Number(m[6].slice(0, 3))).getTime();
+    const at = (y) => new Date(y, +m[1] - 1, +m[2], +m[3], +m[4], +m[5], Number(m[6].slice(0, 3))).getTime();
+    const t = at(year) > fileTime + 86400e3 ? at(year - 1) : at(year);
     const msg = m[7];
     let w;
     if ((w = /^(?:\[[^\]]*\]\s*)?([^:\[\]]+?) chuchote\s*:\s(.*)$/.exec(msg))) out.whispers.push({ t, contact: w[1].trim(), inbound: 1, msg: w[2] });
@@ -194,7 +196,7 @@ export async function ingestLogs({ log } = {}) {
       fs.readSync(fd, buf, 0, buf.length, offset); fs.closeSync(fd);
       const cutB = buf.lastIndexOf(0x0a) + 1; // on ne garde que les lignes complètes (coupé en octets, pas en caractères)
       const text = buf.subarray(0, cutB).toString("utf8"), cut = text.length;
-      const parsed = parseChat(text.slice(0, cut), new Date(st.mtimeMs).getFullYear());
+      const parsed = parseChat(text.slice(0, cut), st.mtimeMs);
       const wim = P.prepare("SELECT 1 FROM whisper WHERE contact LIKE ? AND msg = ? AND abs(t - ?) <= 3 LIMIT 1");
       const insW = P.prepare("INSERT OR IGNORE INTO whisper (realm, character, contact, t, inbound, sender, msg, char_key) VALUES (?, ?, ?, ?, ?, ?, ?, NULL)");
       const insL = P.prepare("INSERT OR IGNORE INTO loot VALUES (?, ?, ?, ?, ?)");
@@ -292,7 +294,7 @@ function sessionsRaw(charKey, { limit = 30 } = {}) {
   return rows.map((r) => {
     const d = jparse(r.data) || {};
     const loot = P.prepare("SELECT item_id, name, SUM(count) n FROM loot WHERE char_key = ? AND t BETWEEN ? AND ? GROUP BY name ORDER BY n DESC").all(charKey, r.start - 60, r.end + 60)
-      .map((l) => { const p = l.item_id ? itemPrice(l.item_id, { market: fac ? `PvP ${fac}` : undefined }) : null;
+      .map((l) => { const p = l.item_id ? itemPrice(l.item_id, { market: marketOf(fac) }) : null;
         const unit = p ? (p.bound ? p.vendorSell : Math.max(p.vendorSell, p.ah ? Math.round(p.ah.value * 0.95) : 0)) : 0;
         return { id: l.item_id, name: l.name, count: l.n, value: unit * l.n }; });
     // XP et or : premiers et derniers instantanés de l'addon dans la session

@@ -9,22 +9,25 @@ import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { WOW_DIR, DATA_DIR } from "./paths.js";
+import { fetchT, saveFile } from "./files.js";
 
 export const ADDONS_DIR = path.join(WOW_DIR, "Interface", "AddOns");
 const REGISTRY_FILE = path.join(DATA_DIR, "addons-registry.json");
 const CHECK_FILE = path.join(DATA_DIR, "addons-check.json");
-const BACKUP_BASE = path.join(os.homedir(), "Documents");
+const BACKUP_BASE = process.env.BIGITOOLS_BACKUPS || path.join(os.homedir(), "Documents"); // remplaçable pour les tests
 const TOP = JSON.parse(fs.readFileSync(new URL("./addons-top.json", import.meta.url), "utf8"));
 
+// exceptions propres à ce poste : { protected: { dossier: raison }, warn: { clé: avertissement }, noAuto: { clé: raison } }
+const LOCAL = (() => { try { return JSON.parse(fs.readFileSync(path.join(DATA_DIR, "addons-local.json"), "utf8")); } catch { return {}; } })();
 export const PROTECTED = {
-  RXPGuides: "Version complète payante installée par le joueur : ne jamais la mettre à jour ni la remplacer (la version publique écrase ses guides).",
+  ...LOCAL.protected,
   BigiTools: "Addon maison de l'app BigiTools : géré par l'app elle-même.",
   Grimoire: "Ancien nom de l'addon BigiTools : retiré au passage à BigiTools.",
 };
 
 // Avertissements avant mise à jour
 export const WARN = {
-  "wooty-portals": "Core.lua a été patché à la main (pub sur Commerce seul, pas de /yell à chaque portail, pas de pub pour l'addon, canal communautaire désactivé). Une mise à jour efface le patch : sans effet sur les persos déjà initialisés, mais à repatcher pour un nouveau perso.",
+  ...LOCAL.warn,
   "questie": "Questie et QuestieDB vont ensemble : mettre à jour les deux en même temps.",
   "questiedb": "Questie et QuestieDB vont ensemble : mettre à jour les deux en même temps.",
 };
@@ -50,7 +53,7 @@ const KNOWN = [
 ];
 
 const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
-const writeJSON = (f, v) => fs.writeFileSync(f, JSON.stringify(v, null, 1));
+const writeJSON = (f, v) => saveFile(f, JSON.stringify(v, null, 1));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const stripColors = (s) => String(s || "").replace(/\|T[^|]*\|t/g, "").replace(/\|c[0-9a-fA-F]{8}/g, "").replace(/\|r/g, "").replace(/\s+/g, " ").trim();
 
@@ -102,7 +105,7 @@ export function installed() {
     const mtime = Math.max(...p.folders.map((f) => { try { return fs.statSync(path.join(ADDONS_DIR, f)).mtimeMs; } catch { return 0; } }));
     const reg2 = reg[p.key];
     return { ...p, title: p.title || main.title, version: reg2?.display || main.version, tocVersion: main.version, notes: main.notes,
-      fileId: reg2?.fileId ?? null, installedAt: reg2?.installedAt ?? (mtime ? new Date(mtime).toISOString() : null), folders: p.folders.sort() };
+      fileId: reg2?.toc && reg2.toc !== main.version ? null : reg2?.fileId ?? null, installedAt: reg2?.installedAt ?? (mtime ? new Date(mtime).toISOString() : null), folders: p.folders.sort() };
   }).sort((a, b) => a.title.localeCompare(b.title));
 }
 
@@ -113,7 +116,7 @@ export async function cfProject(ref) {
   const hit = cfCache.get(key);
   if (hit && Date.now() - hit.t < 30 * 60e3) return hit.v;
   const url = /^\d+$/.test(key) ? `https://api.cfwidget.com/${key}` : `https://api.cfwidget.com/wow/addons/${key.replace(/^.*\/wow\/addons\//, "").replace(/[/?#].*$/, "")}`;
-  const res = await fetch(url, { headers: { "User-Agent": "bigitools-local" } });
+  const res = await fetchT(url, { headers: { "User-Agent": "bigitools-local" } });
   if (!res.ok) throw new Error(res.status === 404 ? `Projet introuvable sur cfwidget : ${key}` : `cfwidget ${res.status} pour ${key}`);
   const d = await res.json();
   const v = { id: d.id, title: d.title, summary: d.summary, thumbnail: d.thumbnail, downloads: d.downloads?.total ?? null,
@@ -141,7 +144,7 @@ const GITHUB_DEFAULT_ASSET = "(forever|camelot).*\\.zip$";
 const serialGithub = (g) => ({ repo: g.repo, asset: assetRegExp(g.asset).source });
 
 async function githubRelease(repo) {
-  const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, { headers: { "User-Agent": "bigitools-local", Accept: "application/vnd.github+json" } });
+  const res = await fetchT(`https://api.github.com/repos/${repo}/releases/latest`, { headers: { "User-Agent": "bigitools-local", Accept: "application/vnd.github+json" } });
   if (res.status === 404) throw new Error(`GitHub : aucune version publiée pour ${repo} (ou dépôt introuvable).`);
   if (!res.ok) throw new Error(`GitHub ${res.status} pour ${repo}`);
   return res.json();
@@ -189,10 +192,17 @@ function versionToken(s) {
   const r = t.match(/\br?\d{2,}\b/);
   return r ? r[0] : null;
 }
+// a plus récente que b ? (« 1.10.2 » après « 1.9 », « r274 » après « r270 »)
+function newerVersion(a, b) {
+  const p = (v) => v.replace(/^r/, "").split(".").map(Number), x = p(a), y = p(b);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+  return false;
+}
 // true = à jour, false = mise à jour, null = impossible à dire
-function sameVersion(pkg, file) {
+export function sameVersion(pkg, file) {
   const a = versionToken(pkg.tocVersion), b = versionToken(file.display) || versionToken(file.name);
-  if (a && b) return a === b;
+  // version installée plus récente que la fiche (fiche en retard) : jamais remplacée par l'ancienne
+  if (a && b) return a === b || (newerVersion(a, b) && !!pkg.installedAt && !!file.uploaded && new Date(pkg.installedAt) >= new Date(file.uploaded));
   // Pas de numéro lisible : on compare la date d'installation à la date de publication
   if (pkg.installedAt && file.uploaded) return new Date(pkg.installedAt) >= new Date(file.uploaded);
   return null;
@@ -224,7 +234,8 @@ export async function checkUpdates({ onProgress } = {}) {
       const same = p.fileId ? p.fileId === latest.id : sameVersion(p, latest);
       row.status = same === null ? "unknown" : same ? "ok" : "update";
       const warnKey = p.key === "cf-334372" ? "questie" : p.key;
-      if (WARN[warnKey]) row.warning = WARN[warnKey];
+      const warn = WARN[warnKey] || p.folders.map((f) => NO_AUTO_FOLDERS[f]).find(Boolean);
+      if (warn) row.warning = warn;
       if (row.status === "unknown") row.note = "Version installée illisible : une mise à jour la rendra suivie.";
     } catch (e) {
       row.status = "error";
@@ -248,7 +259,7 @@ export function writeReminder(result) {
   const ups = (result?.addons || []).filter((r) => r.status === "update");
   const lua = `-- Écrit par l'app BigiTools à chaque vérification. Ne pas modifier.\nBigiToolsReminder = {\n  t = ${Math.floor(Date.now() / 1000)},\n  updates = {\n${
     ups.map((u) => `    { name = ${q(u.title)}, from = ${q(u.installed)}, to = ${q(u.latest)} },`).join("\n")}\n  },\n}\n`;
-  fs.writeFileSync(path.join(dir, "Reminder.lua"), lua, "utf8");
+  saveFile(path.join(dir, "Reminder.lua"), lua);
 }
 
 // ------------------------------------------------------------------ installation
@@ -264,8 +275,34 @@ function moveToBackup(folder) {
   if (!fs.existsSync(src)) return null;
   let dst = path.join(backupDir(), folder);
   if (fs.existsSync(dst)) dst = `${dst}-${Date.now()}`;
-  try { fs.renameSync(src, dst); } catch { fs.cpSync(src, dst, { recursive: true }); fs.rmSync(src, { recursive: true, force: true }); }
+  try { fs.renameSync(src, dst); } catch { // autre disque, ou fichier tenu par le jeu
+    fs.cpSync(src, dst, { recursive: true });
+    try { fs.rmSync(src, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 }); }
+    catch (e) { fs.cpSync(dst, src, { recursive: true }); throw new Error(`${folder} : dossier utilisé par un autre programme (${e.code || e.message}). Fermer le jeu et réessayer.`); }
+  }
   return dst;
+}
+// met les dossiers préparés en place, tous ou aucun : stage = Map(dossier -> chemin préparé dans AddOns)
+function swapIn(stage) {
+  const done = [];
+  try {
+    for (const [f, ready] of stage) {
+      const step = { f, backup: moveToBackup(f), placed: false };
+      done.push(step);
+      fs.renameSync(ready, path.join(ADDONS_DIR, f));
+      step.placed = true;
+    }
+  } catch (e) {
+    for (const { f, backup, placed } of done.reverse()) {
+      const dst = path.join(ADDONS_DIR, f);
+      try {
+        if (placed) fs.rmSync(dst, { recursive: true, force: true });
+        if (backup) { try { fs.renameSync(backup, dst); } catch { fs.cpSync(backup, dst, { recursive: true }); } }
+      } catch (e2) { e.message += ` ; ${f} non remis en place (copie : ${backup}) : ${e2.message}`; }
+    }
+    throw e;
+  }
+  return done.map((x) => x.backup).filter(Boolean);
 }
 
 function isForeverFolder(dir) {
@@ -282,16 +319,15 @@ function fixCamelotToc(dir) {
   return null;
 }
 
-async function downloadZip(url, name) {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "bigitools-addon-"));
-  const res = await fetch(url, { headers: { "User-Agent": "bigitools-local" }, redirect: "follow" });
+async function downloadZip(tmp, url, name) {
+  const res = await fetchT(url, { headers: { "User-Agent": "bigitools-local" }, redirect: "follow" }, 10 * 60e3);
   if (!res.ok) throw new Error(`Téléchargement ${res.status} : ${name}`);
   const zip = path.join(tmp, "addon.zip");
   fs.writeFileSync(zip, Buffer.from(await res.arrayBuffer()));
   const out = path.join(tmp, "x");
   fs.mkdirSync(out);
   execFileSync(process.env.SystemRoot ? path.join(process.env.SystemRoot, "System32", "tar.exe") : "tar", ["-xf", zip, "-C", out], { windowsHide: true });
-  return { tmp, out };
+  return out;
 }
 
 export async function install(ref, { fileId } = {}) {
@@ -320,8 +356,9 @@ export async function install(ref, { fileId } = {}) {
     const existingKey = Object.keys(reg).find((k) => reg[k].projectId === cf.id) || installed().find((p) => p.projectId === cf.id || p.slug === cf.slug)?.key;
     meta = { key: existingKey || cf.slug, slug: cf.slug, projectId: cf.id, title: cf.title, url: cf.url };
   }
-  const { tmp, out } = await downloadZip(file.url, file.name);
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "bigitools-addon-")), stage = new Map();
   try {
+    const out = await downloadZip(tmp, file.url, file.name);
     let roots = fs.readdirSync(out, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
     // zip avec un seul dossier parent qui contient les vrais dossiers d'addon
     if (roots.length === 1 && !fs.readdirSync(path.join(out, roots[0])).some((f) => f.toLowerCase().endsWith(".toc"))) {
@@ -334,20 +371,27 @@ export async function install(ref, { fileId } = {}) {
     if (!keep.length) throw new Error(`${meta.title} : le fichier ${file.name} ne contient aucun dossier compatible Forever.`);
     const blocked = keep.filter((f) => PROTECTED[f]);
     if (blocked.length) throw new Error(`Refusé : ${blocked.join(", ")} est protégé (${PROTECTED[blocked[0]]})`);
-    const backups = [];
-    for (const f of keep) { const b = moveToBackup(f); if (b) backups.push(b); }
+    // copie complète à côté d'abord : un disque plein ou une coupure ne touche pas l'addon en place
+    fs.mkdirSync(ADDONS_DIR, { recursive: true });
     const fixes = [];
     for (const f of keep) {
-      fs.cpSync(path.join(out, f), path.join(ADDONS_DIR, f), { recursive: true });
-      const cam = fixCamelotToc(path.join(ADDONS_DIR, f));
+      const ready = path.join(ADDONS_DIR, `.${f}.installation`);
+      stage.set(f, ready);
+      fs.rmSync(ready, { recursive: true, force: true });
+      fs.cpSync(path.join(out, f), ready, { recursive: true });
+      const cam = fixCamelotToc(ready);
       if (cam) fixes.push(`${f}/${cam}`);
     }
-    reg[meta.key] = { ...meta, fileId: file.id, display: file.display, fileName: file.name, folders: keep, installedAt: new Date().toISOString() };
-    saveRegistry(reg);
+    const backups = swapIn(stage);
+    const now = registry(); // relu : il a pu changer pendant le téléchargement
+    now[meta.key] = { ...meta, fileId: file.id, display: file.display, fileName: file.name, folders: keep, installedAt: new Date().toISOString() };
+    saveRegistry(now);
+    const toc = installed().find((p) => p.key === meta.key)?.tocVersion;
+    if (toc) { now[meta.key].toc = toc; saveRegistry(now); }
     return { ok: true, addon: meta.title, version: file.display, folders: keep, skippedNotForever: skipped, backups, camelotTocCreated: fixes,
       note: "/reload en jeu (ou relancer le jeu) pour charger la nouvelle version." };
   } finally {
-    fs.rmSync(tmp, { recursive: true, force: true });
+    for (const d of [tmp, ...stage.values()]) try { fs.rmSync(d, { recursive: true, force: true }); } catch { /* dossier temporaire occupé */ }
   }
 }
 
@@ -360,13 +404,16 @@ export async function update(key) {
 }
 
 // Jamais mis à jour automatiquement (seulement par un clic ou à la demande)
-export const NO_AUTO = { "wooty-portals": "patch fait à la main dans Core.lua" };
+const NO_AUTO = { ...LOCAL.noAuto };
+const NO_AUTO_FOLDERS = { RXPGuides: "la version publique remplace les guides d'une version payante" };
+const noAuto = (row) => NO_AUTO[row.key] || (row.folders || []).map((f) => NO_AUTO_FOLDERS[f]).find(Boolean) || null;
 
 export async function updateAll({ check, auto = false } = {}) {
   check ||= await checkUpdates();
   const results = [];
   for (const r of check.addons.filter((x) => x.status === "update")) {
-    if (auto && NO_AUTO[r.key]) { results.push({ ok: false, skipped: true, addon: r.title, error: `pas en automatique (${NO_AUTO[r.key]})` }); continue; }
+    const why = auto && noAuto(r);
+    if (why) { results.push({ ok: false, skipped: true, addon: r.title, error: `pas en automatique (${why})` }); continue; }
     try { results.push(await update(r.key)); } catch (e) { results.push({ ok: false, addon: r.title, error: String(e.message || e) }); }
   }
   const after = await checkUpdates();
@@ -418,6 +465,20 @@ export function listBackups() {
   }
   return out;
 }
+// garde les 3 sauvegardes les plus récentes de chaque dossier ; dry = compte seulement
+export function cleanBackups({ keep = 3, dry = true } = {}) {
+  const size = (d) => { let n = 0; for (const e of fs.readdirSync(d, { withFileTypes: true, recursive: true })) if (e.isFile()) try { n += fs.statSync(path.join(e.parentPath, e.name)).size; } catch { /* disparu */ } return n; };
+  const seen = new Map();
+  let count = 0, bytes = 0;
+  for (const b of listBackups()) { // de la plus récente à la plus ancienne
+    const n = (seen.get(b.folder) || 0) + 1;
+    seen.set(b.folder, n);
+    if (n <= keep) continue;
+    try { bytes += size(b.path); if (!dry) fs.rmSync(b.path, { recursive: true, force: true }); count++; } catch { /* dossier occupé : gardé */ }
+  }
+  if (!dry) for (const d of fs.readdirSync(BACKUP_BASE).filter((x) => /^WoW-addons-backup-\d{4}-\d{2}-\d{2}$/.test(x))) try { fs.rmdirSync(path.join(BACKUP_BASE, d)); } catch { /* pas vide */ }
+  return { count, bytes, keep };
+}
 // remet une sauvegarde en place ; la version installée est d'abord sauvegardée à son tour (rien n'est perdu)
 export function restoreBackup(backupPath) {
   const p = path.resolve(String(backupPath || ""));
@@ -430,8 +491,8 @@ export function restoreBackup(backupPath) {
   // copie d'abord à côté, puis échange : si la copie échoue, l'addon en place n'est pas touché
   const tmp = path.join(ADDONS_DIR, `.${folder}.restauration`);
   fs.rmSync(tmp, { recursive: true, force: true });
-  fs.cpSync(p, tmp, { recursive: true });
-  const saved = moveToBackup(folder);
-  fs.renameSync(tmp, path.join(ADDONS_DIR, folder));
+  let saved;
+  try { fs.cpSync(p, tmp, { recursive: true }); [saved = null] = swapIn(new Map([[folder, tmp]])); }
+  finally { fs.rmSync(tmp, { recursive: true, force: true }); }
   return { ok: true, folder, restored: tocVersion(path.join(ADDONS_DIR, folder)), previousSavedTo: saved, note: "/reload en jeu (ou relancer le jeu) pour charger cette version." };
 }

@@ -2,7 +2,7 @@
 // ventes par jour, et un conseil (garder, vendre au PNJ, vendre à l'HV) toujours accompagné de sa raison.
 import fs from "node:fs";
 import { dbs, parseLink, resolveChar, currentProfessions } from "./knowledge.js";
-import { itemPrice } from "./prices.js";
+import { itemPrice, marketOf } from "./prices.js";
 import { questObjectives } from "./lua.js";
 import { recipesData } from "./professions.js";
 
@@ -20,12 +20,14 @@ const ACCESS = (() => {
 })();
 const PLACE = { bags: "sacs", bank: "banque", mail: "courrier" };
 
+// addon jusqu'à 0.16 : le trousseau (sac -1) était enregistré à la place de la banque
+export const bankOf = (d) => Object.fromEntries(Object.entries(d.bank || {}).filter(([bag]) => Number(bag) !== -1));
 // contenu d'un perso : [{ id, count, where, link }]
 function contents(d) {
   const out = [];
   const push = (it, where) => { const p = parseLink(it?.link); const id = it?.id || p?.id; if (id) out.push({ id, count: it.count || 1, where, link: it.link }); };
   for (const [bag, b] of Object.entries(d.bags || {})) for (const it of Object.values(b?.items || {})) push(it, Number(bag) === -2 ? "trousseau" : "sacs");
-  for (const b of Object.values(d.bank || {})) for (const it of Object.values(b?.items || {})) push(it, "banque");
+  for (const b of Object.values(bankOf(d))) for (const it of Object.values(b?.items || {})) push(it, "banque");
   for (const ml of Array.isArray(d.mail) ? d.mail : []) for (const it of ml.items || []) push(it, "courrier");
   return out;
 }
@@ -102,11 +104,11 @@ function staticReason(it, level) {
 export function inventoryView(charKey, where = "bags") {
   const key = resolveChar(charKey);
   const row = key && dbs().P.prepare("SELECT key, data FROM character WHERE key = ?").get(key);
-  if (!row) return { error: "Perso introuvable." };
+  if (!row) return { error: "Personnage introuvable." };
   const d = jparse(row.data) || {};
   const { G } = dbs();
   const itemRow = G.prepare("SELECT id, name, quality, class, subclass, inv_type, bonding, ilvl, req_level FROM item WHERE id = ?");
-  const market = (d.faction && `PvP ${d.faction}`) || undefined; // nom de marché Auctionator (« PvP Horde »)
+  const market = marketOf(d.faction); // nom de marché Auctionator (« PvP Horde »)
   const holdings = accountHoldings();
   const reasons = keepReasons(d);
   const wanted = where === "all" ? null : where === "bags" ? new Set(["sacs", "trousseau"]) : new Set([PLACE[where]]);
@@ -145,7 +147,7 @@ export function inventoryView(charKey, where = "bags") {
   rows.sort((x, y) => Math.max(y.ahTotal, y.vendorTotal) - Math.max(x.ahTotal, x.vendorTotal));
   const ts = d.ts || {};
   return { key, where, rows, totals,
-    space: { bags: slots(d.bags), bank: d.bank && Object.keys(d.bank).length ? slots(d.bank) : null },
+    space: { bags: slots(d.bags), bank: Object.keys(bankOf(d)).length ? slots(bankOf(d)) : null },
     recorded: { bags: ts.bags ? new Date(ts.bags * 1000).toISOString() : null, bank: ts.bank ? new Date(ts.bank * 1000).toISOString() : null, mail: ts.mail ? new Date(ts.mail * 1000).toISOString() : null } };
 }
 
@@ -153,7 +155,7 @@ export function inventoryView(charKey, where = "bags") {
 export function itemMarket(id, charKey) {
   const key = resolveChar(charKey);
   const fac = key && dbs().P.prepare("SELECT faction FROM character WHERE key = ?").get(key)?.faction;
-  const p = itemPrice(Number(id), { market: fac ? `PvP ${fac}` : undefined });
+  const p = itemPrice(Number(id), { market: marketOf(fac) });
   const held = accountHoldingsCached().get(Number(id)) || [];
   return { ...p, held };
 }
@@ -171,7 +173,7 @@ export function accountOverview() {
   const out = [];
   for (const c of dbs().P.prepare("SELECT key, name, class, level, faction, updated, data FROM character ORDER BY level DESC").all()) {
     const d = jparse(c.data) || {};
-    const market = d.faction ? `PvP ${d.faction}` : undefined;
+    const market = marketOf(d.faction);
     let bags = 0, bank = 0;
     for (const it of contents(d)) {
       const p = itemPrice(it.id, { market });
@@ -179,7 +181,7 @@ export function accountOverview() {
       if (it.where === "banque") bank += unit * it.count; else bags += unit * it.count;
     }
     out.push({ key: c.key, name: c.name, cls: c.class, level: c.level, money: d.money || 0, bags, bank,
-      space: { bags: slots(d.bags), bank: d.bank && Object.keys(d.bank).length ? slots(d.bank) : null },
+      space: { bags: slots(d.bags), bank: Object.keys(bankOf(d)).length ? slots(bankOf(d)) : null },
       updated: c.updated ? new Date(c.updated * 1000).toISOString() : null, bankSeen: d.ts?.bank ? new Date(d.ts.bank * 1000).toISOString() : null });
   }
   return { chars: out, total: out.reduce((s, c) => s + c.money + c.bags + c.bank, 0), money: out.reduce((s, c) => s + c.money, 0) };

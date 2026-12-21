@@ -2,9 +2,8 @@
 // fouille toutes les fiches. Les fiches sont découpées en sections « ## » ; l'assistant lit le sommaire, puis les sections utiles.
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { KNOW_DIR as DIR, KNOW_LOCAL } from "./paths.js";
 
-const DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "knowledge");
 const norm = (s) => String(s || "").replace(/[’‘`´]/g, "'").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 // sujet (mots, sans accents) -> fiches (chemins relatifs, motif accepté : « donjons/* »)
@@ -38,9 +37,24 @@ function allFiles() {
   if (fs.existsSync(DIR)) walk(DIR);
   return out;
 }
-const read = (rel) => fs.readFileSync(path.join(DIR, rel), "utf8");
 const sections = (text) => text.split(/\n(?=## )/);
 const titleOf = (p) => p.split("\n")[0].replace(/^#+ /, "");
+// fiche livrée, complétée par les sections ajoutées sur ce poste (journal des hotfixes) qui n'y sont pas encore
+export function readFiche(rel) {
+  let main = "", extra = "";
+  try { main = fs.readFileSync(path.join(DIR, rel), "utf8"); } catch { /* absente de cette version */ }
+  if (KNOW_LOCAL) try { extra = fs.readFileSync(path.join(KNOW_LOCAL, rel), "utf8"); } catch { /* aucun ajout */ }
+  return mergeFiche(main, extra);
+}
+export function mergeFiche(main, extra) {
+  if (!extra) return main;
+  if (!main) return extra;
+  const known = new Set(sections(main).map((p) => titleOf(p).trim()));
+  const add = sections(extra).slice(1).filter((p) => !/^0\. /.test(titleOf(p)) && !known.has(titleOf(p).trim()));
+  const [head, ...rest] = sections(main);
+  return [head, ...add, ...rest].join("\n");
+}
+const read = readFiche;
 
 function resolve(sujet) {
   const s = norm(sujet).trim();

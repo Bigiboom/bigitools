@@ -16,7 +16,7 @@
  {"rank": 15, "slug": "layer-swap", "name": "Layer-Swap", "cat": "Divers", "desc": "Change de couche (layer) en un clic.", "folders": ["LayerSwap"]},
  {"rank": 16, "slug": "baganator", "name": "Baganator", "cat": "Sacs", "desc": "Sacs modernes par catégories ou en vue unique.", "folders": ["Baganator"]},
  {"rank": 17, "slug": "syndicator", "name": "Syndicator", "cat": "Sacs", "desc": "Suit et cherche tes objets sur tous les persos (sacs, banque, courrier).", "folders": ["Syndicator"]},
- {"rank": 18, "slug": "restedxp-guide", "name": "RestedXP Guide", "cat": "Quêtes", "desc": "Guides de leveling (ta version payante est protégée).", "folders": ["RXPGuides"]},
+ {"rank": 18, "slug": "restedxp-guide", "name": "RestedXP Guide", "cat": "Quêtes", "desc": "Guides de leveling.", "folders": ["RXPGuides"]},
  {"rank": 19, "slug": "spoken", "name": "Spoken", "cat": "Audio", "desc": "Voix IA pour les quêtes, dialogues et livres.", "folders": ["Spoken"], "id": 1700375},
  {"rank": 20, "slug": "gearquest-forever", "name": "GearQuest Forever", "cat": "Stuff", "desc": "Meilleurs upgrades par emplacement pour ta classe et ton niveau, et où les trouver.", "folders": ["GearQuest"]},
  {"rank": 21, "slug": "forever-loot-sparkles", "name": "Forever Loot Sparkles", "cat": "Quêtes", "desc": "Garde l'effet brillant sur les objets de quête.", "folders": ["ForeverLootSparkles"]},

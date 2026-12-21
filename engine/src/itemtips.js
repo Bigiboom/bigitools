@@ -6,7 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { WOW_DIR } from "./paths.js";
 import { dbs } from "./knowledge.js";
-import { itemPrice, pricedItemIds } from "./prices.js";
+import { itemPrice, marketOf, pricedItemIds } from "./prices.js";
 import { accountHoldings, inventoryView, keepReasons } from "./inventory.js";
 import { bisForChar, SLOT_FR } from "./bis.js";
 
@@ -24,7 +24,7 @@ export async function computeItemTips() {
   const out = { markets: {}, held: new Map(), chars: {} };
 
   // prix : un tableau par marché utilisé par au moins un perso (« PvP Horde »…)
-  const markets = [...new Set(chars.map((c) => (c.d.faction ? `PvP ${c.d.faction}` : null)).filter(Boolean))];
+  const markets = [...new Set(chars.map((c) => marketOf(c.d.faction)).filter(Boolean))];
   for (const m of markets.length ? markets : [undefined]) {
     const rows = new Map();
     for (const id of pricedItemIds(m)) {
@@ -71,7 +71,7 @@ export async function computeItemTips() {
         }
       } catch { /* liste BiS indisponible */ }
     }
-    out.chars[c.key] = { market: c.d.faction ? `PvP ${c.d.faction}` : null, v, bis };
+    out.chars[c.key] = { market: marketOf(c.d.faction) || null, v, bis };
   }
   return out;
 }

@@ -9,6 +9,8 @@ import { DATA_DIR, RAW_DIR } from "./paths.js";
 import { decodeBLP, encodePNG } from "../tools/blp2png.js";
 import { dbs, knownTaxi } from "./knowledge.js";
 import { questObjectives } from "./lua.js";
+import { fetchT, hasFile, saveFile } from "./files.js";
+import { raceOK } from "./dungeons.js";
 // startedBy / finishedBy : tableau [pnj, objets, objets du sac], ou table Lua clairsemée ({"3": [...]})
 // Points de vol : zone d'après le nom du point. Les noms du client sont courts, parfois en anglais (« Tarides », « Hillsbrad »).
 const CITY_MAPS = new Set([1453, 1454, 1455, 1456, 1457, 1458]); // Hurlevent, Orgrimmar, Forgefer, Thunder Bluff, Darnassus, Fossoyeuse
@@ -92,7 +94,7 @@ const building = new Map();
 export async function mapImage(uimapID) {
   uimapID = Number(uimapID);
   const file = path.join(MAPS_DIR, `${uimapID}.png`);
-  if (!fs.existsSync(file)) {
+  if (!hasFile(file)) {
     if (!building.has(uimapID)) building.set(uimapID, buildImage(uimapID, file).finally(() => building.delete(uimapID)));
     await building.get(uimapID);
   }
@@ -118,7 +120,7 @@ async function buildImage(uimapID, file) {
     }
   }
   fs.mkdirSync(MAPS_DIR, { recursive: true });
-  fs.writeFileSync(file, encodePNG(W, H, out));
+  saveFile(file, encodePNG(W, H, out));
 }
 
 // Fichier du client via wago.tools (débit limité : on espace les requêtes et on réessaie sur 429)
@@ -128,7 +130,7 @@ export async function fetchCasc(fdid) {
     const wait = lastFetch + 900 - Date.now();
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
     lastFetch = Date.now();
-    const res = await fetch(`https://wago.tools/api/casc/${fdid}?download&product=wowf`);
+    const res = await fetchT(`https://wago.tools/api/casc/${fdid}?download&product=wowf`, {}, 60000);
     if (res.ok) return Buffer.from(await res.arrayBuffer());
     if (res.status !== 429 && res.status < 500) throw new Error(`wago.tools ${res.status} pour le fichier ${fdid}`);
     await new Promise((r) => setTimeout(r, 2000 * (attempt + 1)));
@@ -176,7 +178,8 @@ export function mapMarkers(uimapID, charKey) {
   const d = jparse(row?.data) || {};
   const level = d.level || 1;
   const raceID = RACE_IDS[d.raceFile] || 0, classID = CLASS_IDS[d.classFile] || 0;
-  const horde = HORDE_RACES.has(raceID);
+  const horde = d.faction ? d.faction === "Horde" : HORDE_RACES.has(raceID); // Skyborne : la faction, pas la race
+  const who = { race: raceID, skyborne: /Skyborne/.test(d.raceFile || ""), side: d.faction === "Horde" ? "H" : d.faction === "Alliance" ? "A" : null };
   const done = new Set(Array.isArray(d.completedQuests) ? d.completedQuests : Object.values(d.completedQuests || {}));
   const inLog = new Map((d.quests || []).map((q) => [q.id, q]));
 
@@ -232,7 +235,7 @@ export function mapMarkers(uimapID, charKey) {
         if (!qd) continue;
         const ql = qd.questLevel > 0 ? qd.questLevel : qr.level || level;
         if ((qd.requiredLevel || 0) > level || isGrey(ql, level)) continue;
-        if (qd.requiredRaces && raceID && !(qd.requiredRaces & (1 << (raceID - 1)))) continue;
+        if (!raceOK(qd, who)) continue;
         if (qd.requiredClasses && classID && !(qd.requiredClasses & (1 << (classID - 1)))) continue;
         if (Array.isArray(qd.preQuestSingle) && qd.preQuestSingle.length && !qd.preQuestSingle.some((p) => done.has(p))) continue;
         if (Array.isArray(qd.preQuestGroup) && qd.preQuestGroup.length && !qd.preQuestGroup.every((p) => done.has(p))) continue;
