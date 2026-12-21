@@ -232,7 +232,8 @@ async function compile({ key, G, C, trace, routes = true, funnels = 12, net = nu
       if (both.size) { const ch = C.s.settings.reagents || ([...both].some((it) => itemPrice(it)?.ah?.value) ? "hv" : "farm"); raw = raw.filter((a) => !(both.has(a.item) && (ch === "hv" ? a.t === "collect" : a.t === "auction"))); }
     }
     const accepts = new Set(raw.filter((a) => a.t === "accept").map((a) => a.id));
-    const acts = raw.map((a) => actionRec(a, st, i, { C, V, G, who, accepts, quests })).filter(Boolean);
+    const pairs = raw.map((a) => [a, actionRec(a, st, i, { C, V, G, who, accepts, quests })]).filter(([, r]) => r);
+    const acts = pairs.map(([, r]) => r);
     const useIt = raw.find((a) => a.t === "use" && a.item && a.item !== 6948);
     if (useIt) for (const a of acts) if (a.q && /^Prendre « [^»]+»$/.test(a.x)) a.x += ` : clic droit sur « ${P.itemFr(useIt.item)} » dans le sac`;
     const tg = P.targetOf(st, C), where = tg || acts.map((a) => a.at || a.cs?.[0]).find(Boolean);
@@ -255,6 +256,13 @@ async function compile({ key, G, C, trace, routes = true, funnels = 12, net = nu
       if (ahead < funnels) {
         ahead++;
         rec.fx = (await funnelTo(to, { horde: me.faction === "Horde", radius: dPrev < 400 ? 700 : 1200, from: prev })) || undefined;
+        // zones de chasse : points d'apparition des mobs de chaque objectif « tuer / ramasser sur eux » (la flèche vise le plus proche)
+        for (const [a, r] of pairs) {
+          if (a.t !== "complete" || !a.id) continue;
+          let z = [];
+          try { z = P.mobSpawns(a.id, a.obj, { cont: to.c, X: to.X, Y: to.Y }, { perMob: 60, maxMobs: 4 }); } catch { z = []; }
+          if (z.length) r.mz = z.map((m) => ({ n: P.npcById(m.npc) || m.name, p: m.pts.flatMap(([X, Y]) => [Math.round(X), Math.round(Y)]) }));
+        }
         // vrais trajets au sol entre la cible et les maîtres de vol, quais… (S.Via en jeu)
         if (net) { await new Promise((ok) => setImmediate(ok)); rec.nt = targetGround(net, { c: to.c, X: to.X, Y: to.Y }, me.faction === "Horde") || undefined; }
       }

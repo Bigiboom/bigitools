@@ -316,6 +316,24 @@ local function place(a, key)
     return best
 end
 
+-- zone de chasse (a.mz : points d'apparition des mobs de l'objectif, calculés par l'app) : le point le plus proche de toi,
+-- gardé tant qu'un autre n'est pas deux fois plus près (la flèche ne saute pas d'un mob à l'autre)
+local function huntSpot(a, key, c)
+    if not pos or pos.c ~= c or not a.mz then return nil end
+    local best, bd, bn
+    for _, m in ipairs(a.mz) do
+        local p = m.p
+        for k = 1, #p - 1, 2 do
+            local d = sqrt((p[k] - pos.X) ^ 2 + (p[k + 1] - pos.Y) ^ 2)
+            if not best or d < bd then best, bd, bn = { c = c, X = p[k], Y = p[k + 1], r = 30 }, d, m.n end
+        end
+    end
+    local kept = visited[key]
+    if kept and kept.pick and not (bd <= dist(kept.pick) / 2) then best, bn = kept.pick, kept.hn end
+    visited[key] = { pick = best, hn = bn }
+    return best, bn
+end
+
 local function evalAct(st, a, n)
     local t, q, e = a.t, a.q, { a = a, act = a.t, text = a.x, quest = a.q, info = a.info, travel = a.tr, opt = a.opt, kind = a.kd }
     e.at = place(a, st.i .. "#" .. n .. "=c")
@@ -350,6 +368,11 @@ local function evalAct(st, a, n)
         local o = obj(q, a.o or 1)
         done(turned(q) or complete(q) or (o and o.done))
         if o and o.need > 0 then e.prog = o end
+        if not e.done and a.mz then
+            local c = (e.at and e.at.c) or (st.g and st.g.c)
+            local spot, mob = huntSpot(a, st.i .. "#" .. n .. "=h", c)
+            if spot then e.at, e.hunt = spot, mob end
+        end
     elseif t == "xp" then
         done(xpReached(a.l, a.xp or 0) == not a.rev)
         if a.xp and a.xp > 0 and a.xp < 1 then e.prog = { have = level() == a.l and floor(xp() / max(1, xpMax()) * 100) or 0, need = floor(a.xp * 100 + 0.5), unit = " %" }
@@ -741,6 +764,11 @@ function S.Tick(now, p)
     if #out.lines == 0 then out.lines[1] = { text = st.gx or (st.z and "Aller au point indiqué : " .. st.z) or "Aller au point indiqué", act = "goto" } end
     for _, e in ipairs(cur.acts) do if e.a and e.a.free then add(out.also, e) end end
     for _, s in ipairs(cur.side) do if s ~= feeder and not (cur.noMobs and any(s.acts, function(e) return e.kind == "mob" end)) then for _, e in ipairs(s.acts) do if not e.done then add(out.also, e) end end end end
+    -- objectif de chasse en tête : la flèche vise le point d'apparition le plus proche, et la minicarte montre la zone
+    if not feeder then
+        local hb = firstOpen(cur.acts)
+        if hb and hb.hunt then tg, out.hunt, out.mz, out.route, out.funnel = hb.at, hb.hunt, hb.a.mz, nil, nil end
+    end
     if tg then out.target = { c = tg.c, X = tg.X, Y = tg.Y, r = tg.r or 8 } end
     -- quêtes laissées plus tôt faute de niveau ou de quête préalable, prenables maintenant
     for q in pairs(deferred) do

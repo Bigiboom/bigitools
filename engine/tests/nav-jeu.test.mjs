@@ -125,9 +125,26 @@ test("la flèche calcule son chemin en jeu depuis ta position, le suit, et dit l
   const meX = ((416.67 - -818) / (416.67 + 3883.33)) * 1000, meY = -((3366.67 - 1719) / (3366.67 - 500)) * 667;
   assert.ok(Math.hypot(ml[0][0] - meX, ml[0][1] - meY) < 0.5, `le tracé de la carte part de toi (${ml[0]} / ${meX.toFixed(1)},${meY.toFixed(1)})`);
   for (let i = 1; i < ml.length; i++) assert.ok(Math.hypot(ml[i][0] - ml[i - 1][2], ml[i][1] - ml[i - 1][3]) < 0.01, "traits bout à bout");
+  // OpenMap (carte assemblée) : ses images couvrent la toile au niveau 3000 ; le tracé passe au-dessus, placé par son API
+  U.run(`OpenMapAPI = { IsStitched = function() return true end, ArtTopLevel = function() return 3000 end,
+    CanvasFromWorldPos = function(c, x, y) return (100000 - y) / 200000, (100000 - x) / 200000 end }`);
+  U.run("BigiToolsArrowWorldMap()");
+  assert.ok(U.run(`for _, f in ipairs(FRAMES) do if f.kind == "Line" and f.parent and rawget(f.parent, "level") and rawget(f.parent, "level") > 3000 then return 1 end end return 0`) === 1, "tracé au-dessus des images d'OpenMap");
+  const om = JSON.parse(U.run(`local o = {} for _, f in ipairs(FRAMES) do if f.kind == "Line" and f.shown and f.a and f.parent ~= Minimap then o[#o + 1] = string.format("[%.2f,%.2f]", f.a[1], f.a[2]) end end return "[" .. table.concat(o, ",") .. "]"`));
+  assert.ok(Math.abs(om[0][0] - ((100000 + 818) / 200000) * 1000) < 0.5, "position donnée par OpenMap");
+  U.run("OpenMapAPI = nil");
   const [tx, ty] = toW(app.points.find((q) => Math.hypot(toW(q)[0] - 1719, toW(q)[1] + 818) > 15)); // premier virage de l'app
   const want = Math.atan2(tx - 1719, -(ty + 818)), got = Math.atan2(lines[0][3] - lines[0][1], lines[0][2] - lines[0][0]);
   assert.ok(Math.abs(Math.atan2(Math.sin(want - got), Math.cos(want - got))) < 0.1, `tracé vers le premier virage (${want.toFixed(2)} / ${got.toFixed(2)})`);
   const shown = Number(/(\d+),(\d) km/.exec(U.texts())?.slice(1).join("."));
   assert.ok(Math.abs(shown * 1000 - len(app.points.map(toW))) < 100, `distance affichée ${shown} km, chemin de l'app ${len(app.points.map(toW)).toFixed(0)} m`);
+});
+
+test("au-delà de 3,2 km : en jeu, même longueur de trajet que l'app (réseau des points de passage)", { skip }, async () => {
+  for (const [c, a, b] of [[0, [1719, -818], [2300, -5300]], [1, [339, -4706], [-2350, -1900]]]) {
+    const r = S.run(`local r, why = BigiToolsNav.far(${c}, ${a[0]}, ${a[1]}, ${b[0]}, ${b[1]}, { horde = true }) if not r then return "nil:" .. tostring(why) end return r.yards`);
+    assert.equal(typeof r, "number", `pas de trajet en jeu (${r})`);
+    const app = P.groundDists(c, P.worldToBlock(...a), [P.worldToBlock(...b)], { horde: true })[0].yards;
+    assert.ok(Math.abs(r - app) < app * 0.02, `${Math.round(r)} m en jeu, ${Math.round(app)} m dans l'app`);
+  }
 });

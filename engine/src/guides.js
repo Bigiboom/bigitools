@@ -1384,42 +1384,53 @@ function objectiveAt(qid, k) {
 // objectifs d'une quête (base Questie) : liste [mobs, objets du décor, objets] si complète, sinon table aux index du Lua (« 1 », « 2 », « 3 »)
 const qObjs = (o) => (Array.isArray(o) ? [o[0], o[1], o[2]] : o && typeof o === "object" ? [o["1"], o["2"], o["3"]] : []).map((x) => (Array.isArray(x) ? x : []));
 const areaRect = new Map();
+// points d'apparition des mobs d'un objectif de quête (tuer, ou récupérer sur eux), dans le monde, à moins de 3 000 m de ref :
+// [{ npc, name, pts: [[X, Y]…] }] ; sert à la carte de l'app (mobZones) et à la flèche en jeu (guideplan.js)
+function mobSpawns(quest, objIdx, ref, { perMob = 200, maxMobs = 6 } = {}) {
+  const obj = qObjs(jparse(one("SELECT data FROM quest WHERE id = ?", quest)?.data)?.objectives);
+  const list = [...(obj[0] || []).map((o) => ({ npc: o[0] })), ...(obj[1] || []).map(() => null), ...(obj[2] || []).map((o) => ({ item: o[0] }))];
+  const pick = objIdx && list[objIdx - 1] !== undefined ? [list[objIdx - 1]] : list;
+  const npcs = [];
+  for (const o of pick) {
+    if (!o) continue;
+    const ids = [o.npc ?? []].flat().map(Number).filter(Boolean);
+    if (o.item) for (const it of [o.item].flat()) ids.push(...(jparse(one("SELECT data FROM item WHERE id = ?", Number(it))?.data)?.npcDrops || []).slice(0, 12).map(Number));
+    npcs.push(...ids);
+  }
+  const out = [], seen = new Set();
+  for (const npc of npcs) {
+    if (seen.has(npc)) continue;
+    seen.add(npc);
+    const r = one("SELECT name, data FROM npc WHERE id = ?", npc);
+    const sp = jparse(r?.data)?.spawns || {};
+    const pts = [];
+    for (const [area, list2] of Object.entries(sp)) {
+      if (!areaRect.has(area)) areaRect.set(area, one("SELECT * FROM uimap_area WHERE area_id = ?", Number(area)) || null);
+      const rc = areaRect.get(area);
+      if (!rc || rc.map_id !== ref.cont) continue;
+      for (const p of list2 || []) {
+        if (!(p?.[0] >= 0)) continue;
+        const X = rc.max_x - (p[1] / 100) * (rc.max_x - rc.min_x), Y = rc.max_y - (p[0] / 100) * (rc.max_y - rc.min_y);
+        if (Math.hypot(X - ref.X, Y - ref.Y) > 3000) continue;
+        pts.push([X, Y]);
+        if (pts.length >= perMob) break;
+      }
+    }
+    if (pts.length) out.push({ npc, name: r?.name || `PNJ ${npc}`, pts });
+    if (out.length >= maxMobs) break;
+  }
+  return out;
+}
 function mobZones(cur, here) {
   const ref = here || (cur.tg ? { cont: cur.tg.cont ?? contOf(cur.tg.uimap), X: cur.tg.X, Y: cur.tg.Y } : null);
   if (!ref) return [];
   const out = [], seen = new Set();
   for (const a of cur.acts) {
     if (a.done || a.act !== "complete" || !a.quest) continue;
-    const obj = qObjs(jparse(one("SELECT data FROM quest WHERE id = ?", a.quest)?.data)?.objectives);
-    // ordre du jeu : mobs, objets du décor, objets ; « obj » = rang de l'objectif dans cette liste (sinon tous)
-    const list = [...(obj[0] || []).map((o) => ({ npc: o[0] })), ...(obj[1] || []).map(() => null), ...(obj[2] || []).map((o) => ({ item: o[0] }))];
-    const pick = a.obj && list[a.obj - 1] !== undefined ? [list[a.obj - 1]] : list;
-    const npcs = [];
-    for (const o of pick) {
-      if (!o) continue;
-      const ids = [o.npc ?? []].flat().map(Number).filter(Boolean);
-      if (o.item) for (const it of [o.item].flat()) ids.push(...(jparse(one("SELECT data FROM item WHERE id = ?", Number(it))?.data)?.npcDrops || []).slice(0, 12).map(Number));
-      npcs.push(...ids);
-    }
-    for (const npc of npcs) {
-      if (seen.has(npc)) continue;
-      seen.add(npc);
-      const r = one("SELECT name, data FROM npc WHERE id = ?", npc);
-      const sp = jparse(r?.data)?.spawns || {};
-      const pts = [];
-      for (const [area, list2] of Object.entries(sp)) {
-        if (!areaRect.has(area)) areaRect.set(area, one("SELECT * FROM uimap_area WHERE area_id = ?", Number(area)) || null);
-        const rc = areaRect.get(area);
-        if (!rc || rc.map_id !== ref.cont) continue;
-        for (const p of list2 || []) {
-          if (!(p?.[0] >= 0)) continue;
-          const X = rc.max_x - (p[1] / 100) * (rc.max_x - rc.min_x), Y = rc.max_y - (p[0] / 100) * (rc.max_y - rc.min_y);
-          if (Math.hypot(X - ref.X, Y - ref.Y) > 3000) continue;
-          pts.push(worldToBlock(X, Y).map((v) => +v.toFixed(4)));
-          if (pts.length >= 200) break;
-        }
-      }
-      if (pts.length) out.push({ npc, name: r?.name || `PNJ ${npc}`, cont: ref.cont, pts, quest: a.quest });
+    for (const z of mobSpawns(a.quest, a.obj, ref)) {
+      if (seen.has(z.npc)) continue;
+      seen.add(z.npc);
+      out.push({ npc: z.npc, name: z.name, cont: ref.cont, pts: z.pts.map(([X, Y]) => worldToBlock(X, Y).map((v) => +v.toFixed(4))), quest: a.quest });
       if (out.length >= 6) return out;
     }
   }
@@ -1741,5 +1752,5 @@ export { mobZones as _mobZonesTest }; // tests
 
 // pour les tests unitaires des conditions (tests/conditions.test.mjs) : rien d'autre ne s'en sert
 // pour le plan envoyé à l'addon (guideplan.js) : mêmes guides, mêmes conditions et mêmes textes que l'app
-export const __plan = { guide, condAll, tag, action, atOf, targetOf, placeOf, titleOf, nextFor, qInfo, areaFr, itemFr, npcById, npcFr, fill, simpleFr, gotoText, labelOf, uimapOfArea, itemStat, objectiveAt, firstAccept, startItems, skillOf, profLineOf, turnedIn, one, CHECKED, REDUNDANT, STANDING, SKILL_ID, XP_TO_LEVEL, psWhen };
+export const __plan = { mobSpawns, guide, condAll, tag, action, atOf, targetOf, placeOf, titleOf, nextFor, qInfo, areaFr, itemFr, npcById, npcFr, fill, simpleFr, gotoText, labelOf, uimapOfArea, itemStat, objectiveAt, firstAccept, startItems, skillOf, profLineOf, turnedIn, one, CHECKED, REDUNDANT, STANDING, SKILL_ID, XP_TO_LEVEL, psWhen };
 export const __test = { psWhen, charState, action, shown, xpReached };

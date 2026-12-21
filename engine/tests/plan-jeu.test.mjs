@@ -112,6 +112,29 @@ test("trajet le plus rapide en jeu : vol plutôt qu'une longue chevauchée, bate
   assert.equal(U.arrow().shown, true);
 });
 
+test("zone de chasse : la flèche vise le point d'apparition le plus proche, la minicarte montre la zone", async () => {
+  const p = player("F3", "h--1-6-durotar"), U = new AddonUI();
+  U.sync(p, p.clock);
+  // guide d'une étape : « tuer » pour une quête en cours ; point du guide T, zone de chasse de 3 points (calculée par l'app d'habitude)
+  const T = { c: 1, X: 300, Y: -4700 }, Q = 99950;
+  const plan = { v: 1, key: "F3", t: 1, cur: { id: "test-chasse", title: "Test", quests: {}, ek: [], steps: [
+    { i: 1, a: [{ t: "complete", x: "Tuer : Mob test", q: Q, at: { ...T }, mz: [{ n: "Mob test", p: [T.X + 300, T.Y, T.X + 600, T.Y, T.X, T.Y + 900] }] }], g: { ...T }, z: "Durotar" }] } };
+  U.run(`BigiToolsPlans = { F3 = function() return ${P.toLua(plan)} end }
+    SIM.log[${Q}] = { complete = false, objectives = { { text = "Mob test : 0/8", finished = false, numFulfilled = 0, numRequired = 8 } } }
+    Minimap = CreateFrame("Frame", "Minimap") Minimap.GetZoom = function() return 0 end Minimap.GetWidth = function() return 140 end Minimap.IsVisible = function() return true end
+    function GetCVar() return "0" end`);
+  U.at({ cont: T.c, X: T.X + 280, Y: T.Y }); U.run('Fire("PLAYER_LOGIN")'); U.frame(0.6); U.frame(0.5);
+  assert.match(U.texts(), /Zone de chasse(\|r)? · Mob test/, U.texts());
+  // plus loin : la flèche vise le point d'apparition le plus proche (à 600 m du point du guide), pas le point du guide
+  U.at({ cont: T.c, X: T.X + 700, Y: T.Y + 5 }); U.frame(0.6); U.frame(0.5);
+  const tg = U.run("local s = BigiToolsSteps.Tick(SIM.now, { c = SIM.cont, X = SIM.X, Y = SIM.Y }) return s.target.X .. ':' .. s.target.Y");
+  assert.equal(tg, `${T.X + 600}:${T.Y}`);
+  assert.ok(U.run(`local n = 0 for _, f in ipairs(FRAMES) do if f.kind == "Texture" and f.parent == Minimap and f.shown then n = n + 1 end end return n`) === 1, "le point de la zone à portée de la minicarte");
+  // objectif fini : retour au point du guide
+  U.run(`SIM.log[${Q}].objectives[1].finished = true SIM.log[${Q}].objectives[1].numFulfilled = 8 SIM.log[${Q}].complete = true`); U.frame(0.6);
+  assert.doesNotMatch(U.texts(), /Zone de chasse/);
+});
+
 test("sur place, autre continent, donjon : la flèche ne ment pas", async () => {
   const { U, T, plan } = await scene();
   U.at({ cont: T.cont, X: T.X + 2, Y: T.Y }); U.run('Fire("PLAYER_LOGIN")'); U.frame();

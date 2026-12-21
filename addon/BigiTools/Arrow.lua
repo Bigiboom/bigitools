@@ -207,7 +207,7 @@ local function Drive(x, y, c, t)
             Log("chemin", stats.yards, "m", stats.turns, "virages", stats.nodes, "cases", stats.cpu, "ms", ("%.1f s"):format(stats.secs))
             local pts = {}
             for i = 1, #w.pts - 1 do pts[i] = w.pts[i] end -- sans la cible : la flèche la vise au bout du chemin
-            live.rt, live.job = S.Route(pts), nil
+            live.rt, live.job, live.refine = S.Route(pts), nil, w.refine -- longue distance : recalcul en approchant de refine
             return
         end
         if why ~= "busy" then stats = { fail = why, at = time() } Log("échec", tostring(why)) live.job, live.failAt, live.fx, live.fy = nil, now, x, y return end
@@ -240,6 +240,7 @@ end
 local MM_OUT = { [0] = 466 + 2 / 3, 400, 333 + 1 / 3, 266 + 2 / 3, 200, 133 + 1 / 3 }
 local MM_IN = { [0] = 300, 240, 180, 120, 80, 50 }
 local trail, mmLines, mmAt, mmErr = nil, {}, 0, false
+local mmDots = {} -- points d'apparition de la zone de chasse
 local function MiniLine(i)
     local l = mmLines[i]
     if not l then
@@ -292,6 +293,30 @@ function BigiToolsArrowMinimap()
             if bx * bx + by * by > lim * lim * 4 then break end -- le reste est hors de la minicarte
             ax, ay = bx, by
         end
+        -- zone de chasse : un point par lieu d'apparition des mobs de l'objectif
+        local nd = 0
+        for _, m in ipairs(state and state.mz or {}) do
+            local p = m.p
+            for k = 1, #p - 1, 2 do
+                local sx, sy = scr(p[k], p[k + 1])
+                if sx * sx + sy * sy <= lim * lim and nd < 150 then
+                    nd = nd + 1
+                    local dot = mmDots[nd]
+                    if not dot then
+                        dot = Minimap:CreateTexture(nil, "OVERLAY", nil, 6)
+                        dot:SetSize(5, 5)
+                        dot:SetColorTexture(1, 0.35, 0.3, 0.9)
+                        mmDots[nd] = dot
+                    end
+                    dot:ClearAllPoints()
+                    dot:SetPoint("CENTER", Minimap, "CENTER", sx, sy)
+                    dot:Show()
+                end
+            end
+        end
+        for i = nd + 1, #mmDots do mmDots[i]:Hide() end
+    else
+        for i = 1, #mmDots do mmDots[i]:Hide() end
     end
     for i = n + 1, #mmLines do mmLines[i]:Hide() end
     return n
@@ -303,7 +328,20 @@ end
 -- Nav/MapCanvas.lua). Ses lignes sont en unités de la toile : leur épaisseur est corrigée du zoom.
 local wmLayer, wmLines, wmAt, wmVec, wmErr = nil, {}, 0, nil, false
 local lastTrail -- dernier chemin suivi (la flèche peut être cachée pendant que la carte est ouverte)
-local function MapPos(c, X, Y, mapID)
+-- OpenMap (carte assemblée de tout Azeroth) : ses images recouvrent la toile ; on place les points avec son API et on passe au-dessus
+-- de ses images (OpenMapAPI.CanvasFromWorldPos, ArtTopLevel ; voir OpenMap\API.lua)
+local function Stitched()
+    local A = OpenMapAPI
+    if not (A and A.IsStitched) then return false end
+    local ok, on = pcall(A.IsStitched)
+    return ok and on and true or false
+end
+local function MapPos(c, X, Y, mapID, stitched)
+    if stitched then
+        local ok, x, y = pcall(OpenMapAPI.CanvasFromWorldPos, c, X, Y)
+        if ok and x and y then return x, y end
+        return nil
+    end
     wmVec = wmVec or (CreateVector2D and CreateVector2D(0, 0)) or {}
     wmVec.x, wmVec.y = X, Y
     local ok, m, pos = pcall(C_Map.GetMapPosFromWorldPos, c, wmVec, mapID)
@@ -330,10 +368,15 @@ function BigiToolsArrowWorldMap()
         local w, h = canvas:GetWidth(), canvas:GetHeight()
         local scale = W.GetCanvasScale and W:GetCanvasScale() or 1
         local thick = 4 / max(0.05, scale)
+        local om = Stitched()
+        if om and OpenMapAPI.ArtTopLevel and not (InCombatLockdown and InCombatLockdown()) then
+            local ok, top = pcall(OpenMapAPI.ArtTopLevel)
+            if ok and type(top) == "number" and wmLayer:GetFrameLevel() <= top then wmLayer:SetFrameLevel(top + 5) end
+        end
         local pts = S.Trail(tr.p, tr.t, tr.rt)
-        local ax, ay = MapPos(tr.t.c, pts[1][1], pts[1][2], mapID)
+        local ax, ay = MapPos(tr.t.c, pts[1][1], pts[1][2], mapID, om)
         for i = 2, #pts do
-            local bx, by = MapPos(tr.t.c, pts[i][1], pts[i][2], mapID)
+            local bx, by = MapPos(tr.t.c, pts[i][1], pts[i][2], mapID, om)
             if ax and bx then
                 n = n + 1
                 local l = MapLine(n)
@@ -397,6 +440,8 @@ local function Paint()
         local rt = mine and live.rt or route
         ax, ay, d, off = S.Aim({ c = c, X = x, Y = y }, t, rt)
         -- hors du chemin assez longtemps (pas un virage coupé) : on en recalcule un depuis ici
+        -- longue distance : fin de la partie détaillée en vue, on recalcule la suite depuis ici
+        if mine and live.refine and (x - live.refine[1]) ^ 2 + (y - live.refine[2]) ^ 2 < 400 * 400 then live.off, live.refine = true, nil end
         if mine and off and off > OFF then
             live.offSince = live.offSince or GetTime()
             if GetTime() - live.offSince > OFF_SECS then live.off = true end
@@ -407,8 +452,10 @@ local function Paint()
         lastTrail = trail
         lastTrail.at = GetTime()
         if not wmLayer then MapLayer() end
-        if d <= max(6, min(t.r or 8, 15)) then text = "|cff55ff55Sur place|r"
+        if state.hunt and not via and d <= 40 then text = "|cff55ff55Zone de chasse|r · " .. state.hunt
+        elseif d <= max(6, min(t.r or 8, 15)) then text = "|cff55ff55Sur place|r"
         else text = d >= 1000 and ("%.1f km"):format(d / 1000):gsub("%.", ",") or ("%d m"):format(floor(d + 0.5)) end
+        if state.hunt and not via and d > 40 then text = text .. " |cffffd100" .. state.hunt .. "|r" end
         if via then text = text .. " |cffffd100" .. via.text .. "|r"
         elseif d > 1000 and state.zone then text = text .. " |cffaaaaaa(" .. state.zone .. ")|r" end
         if face then

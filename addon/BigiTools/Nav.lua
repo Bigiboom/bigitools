@@ -609,6 +609,155 @@ end
 Nav.straighten = straighten
 
 ---------------------------------------------------------------------------
+-- Longues distances (au-delà de 3,2 km) : réseau des points de passage entre grappes (pages « graph »), comme far() dans navgrid.js.
+-- Calcul dans une coroutine qui rend la main régulièrement (jamais d'à-coup).
+---------------------------------------------------------------------------
+local function pause() if coroutine.isyieldable == nil or coroutine.isyieldable() then coroutine.yield() end end
+-- points de passage de la grappe k : list[i] = { case, couche }, edges[i] = { { to = "k:i", a, h, n (coûts par faction), y (mètres) } }
+function Map:gates(k)
+    self.GT = self.GT or {}
+    local g = self.GT[k]
+    if g ~= nil then return g or nil end
+    local page = self:page("graph", k)
+    if not page then self.GT[k] = false return nil end
+    local r = reader(page)
+    local n = r.num(2)
+    local list, deg, edges, ny = {}, {}, {}, self.m.ny
+    for i = 0, n - 1 do
+        local cell = r.num(3)
+        local layer = r.sym()
+        r.num(2)
+        deg[i] = r.sym()
+        list[i] = { cell, layer }
+    end
+    for i = 0, n - 1 do
+        local e = {}
+        for j = 1, deg[i] do
+            local o = r.sym()
+            local v, a, h, c, y = r.num(2), r.num(3), r.num(3), r.num(3), r.num(2)
+            e[j] = { to = (k + (floor(o / 3) - 1) * ny + (o % 3) - 1) .. ":" .. v, a = a, h = h, n = c, y = y }
+        end
+        edges[i] = e
+    end
+    g = { list = list, edges = edges, n = n }
+    self.GT[k] = g
+    return g
+end
+local function splitKey(key) local k, i = key:match("^(%-?%d+):(%d+)$") return tonumber(k), tonumber(i) end
+function Map:gateNode(key)
+    local k, i = splitKey(key)
+    local g = self:gates(k)
+    local e = g and g.list[i]
+    local c = e and self:cluster(k)
+    local u = c and self:surface(c, e[1], e[2], 0) or -1
+    if u < 0 then return nil end
+    return k * NODE + u
+end
+local function yardsOf(M, p)
+    local y = 0
+    for i = 2, #p do local ax, ay = M:pos(p[i - 1]) local bx, by = M:pos(p[i]) y = y + hypot(ax - bx, ay - by) end
+    return y
+end
+-- depuis des nœuds : coût jusqu'aux points de passage de leur grappe, case par case
+local function ends(M, roots, horde)
+    local ks, order = {}, {}
+    for _, r in ipairs(roots) do local k = floor(r / NODE) if not ks[k] then ks[k] = true order[#order + 1] = k end end
+    local list = {}
+    for _, k in ipairs(order) do
+        local g = M:gates(k)
+        if g then for i = 0, g.n - 1 do local id = M:gateNode(k .. ":" .. i) if id then list[#list + 1] = { k .. ":" .. i, id } end end end
+    end
+    local tree = Nav.tree(M, roots, horde, function(id) return ks[floor(id / NODE)] == true end)
+    local goals = {}
+    for i, x in ipairs(list) do goals[i] = x[2] end
+    while true do
+        local _, busy = tree:run(goals, true, 400)
+        if not busy then break end
+        pause()
+    end
+    local out = {}
+    for _, x in ipairs(list) do
+        if tree:isDone(x[2]) then local p = tree:path(x[2]) out[#out + 1] = { e = x[1], c = tree:cost(x[2]), y = yardsOf(M, p) } end
+    end
+    return out, tree
+end
+-- ascenseurs : reliés aux points de passage de leur grappe, en bas et en haut
+function Map:liftLinks()
+    if self.LL then return self.LL end
+    local LL = {}
+    for _, l in ipairs(self:lifts()) do
+        local a, b = ends(self, { l.a }, nil), ends(self, { l.b }, nil)
+        for _, pq in ipairs({ { a, b }, { b, a } }) do
+            for _, x in ipairs(pq[1]) do
+                for _, q in ipairs(pq[2]) do
+                    LL[x.e] = LL[x.e] or {}
+                    table.insert(LL[x.e], { to = q.e, c = x.c + q.c + l.yards, y = x.y + q.y + l.yards })
+                end
+            end
+        end
+    end
+    self.LL = LL
+    return LL
+end
+-- trajet sur le réseau : { gates = { {X, Y}… } (du départ vers la cible), yards } ; nil, raison
+local function farSearch(M, fx, fy, tx, ty, o)
+    local S0, R0 = M:snap(fx, fy, { map = o.mapFrom }), M:snap(tx, ty, { map = o.mapTo, z = o.z })
+    if #S0 == 0 or #R0 == 0 then return nil, "hors des cartes" end
+    local S, R = {}, {}
+    for i = 1, min(4, #S0) do S[i] = S0[i] end
+    for i = 1, min(4, #R0) do R[i] = R0[i] end
+    local w = o.horde == true and "h" or o.horde == false and "a" or "n"
+    local A = ends(M, S, o.horde)
+    local B, Btree = ends(M, R, o.horde)
+    local LL = M:liftLinks()
+    local want = {}
+    for _, x in ipairs(B) do want[x.e] = x end
+    local dist, yards, prev, done, H = {}, {}, {}, {}, heapNew()
+    for _, x in ipairs(A) do if x.c < (dist[x.e] or huge) then dist[x.e], yards[x.e] = x.c, x.y heapPush(H, x.c, x.e) end end
+    local best, bestCost, cnt = nil, huge, 0
+    while H.n > 0 do
+        local u = heapPop(H)
+        if not done[u] then
+            done[u] = true
+            local du = dist[u]
+            if du >= bestCost then break end
+            local bx = want[u]
+            if bx and du + bx.c < bestCost then best, bestCost = u, du + bx.c end
+            local k, i = splitKey(u)
+            local g = M:gates(k)
+            local function relax(v, c, y)
+                if not done[v] and du + c < (dist[v] or huge) then dist[v], yards[v], prev[v] = du + c, yards[u] + y, u heapPush(H, du + c, v) end
+            end
+            if g and g.edges[i] then for _, e in ipairs(g.edges[i]) do relax(e.to, e[w], e.y) end end
+            for _, e in ipairs(LL[u] or {}) do relax(e.to, e.c, e.y) end
+            cnt = cnt + 1
+            if cnt % 300 == 0 then pause() end
+        end
+    end
+    for _, s0 in ipairs(S) do -- même grappe que la cible : chemin direct
+        if Btree:isDone(s0) and Btree:cost(s0) <= bestCost then return { gates = {}, yards = yardsOf(M, Btree:path(s0)), direct = true } end
+    end
+    if not best then return nil, "pas de chemin à pied" end
+    local keys = {}
+    local v = best
+    while v do table.insert(keys, 1, v) v = prev[v] end
+    local gates = {}
+    for _, key in ipairs(keys) do local id = M:gateNode(key) if id then local x, y = M:pos(id) gates[#gates + 1] = { x, y } end end
+    return { gates = gates, yards = yards[best] + want[best].y }
+end
+-- d'un trait (tests, outils) : trajet sur le réseau
+function Nav.far(cont, fx, fy, tx, ty, o)
+    local M = Nav.map(cont)
+    if not M then return nil, "pas de cartes" end
+    local co = coroutine.create(function() return farSearch(M, fx, fy, tx, ty, o or {}) end)
+    while true do
+        local ok, a, b = coroutine.resume(co)
+        if not ok then return nil, tostring(a) end
+        if coroutine.status(co) == "dead" then return a, b end
+    end
+end
+
+---------------------------------------------------------------------------
 -- Chemin à pied d'un point du monde à un autre (même carte). Travail gardé par cible : seule la recherche manquante est faite.
 -- Nav.job(...) prépare le calcul ; job:step(budget) l'avance de `budget` nœuds au plus et renvoie :
 -- le chemin { pts = { {X, Y}, ... }, yards } ; ou nil, "busy" (pas fini, rappeler) ; ou nil, raison.
@@ -621,7 +770,7 @@ function Nav.job(cont, fx, fy, tx, ty, o)
     local M = Nav.map(cont)
     if not M then return nil, "pas de cartes" end
     local d = hypot(fx - tx, fy - ty)
-    if d > 3200 then return nil, "trop loin" end
+    if d > 3200 then return setmetatable({ M = M, cont = cont, fx = fx, fy = fy, tx = tx, ty = ty, o = o }, Nav.FarJob) end
     local key = floor(tx + 0.5) .. ":" .. floor(ty + 0.5) .. ":" .. tostring(o.horde)
     local t
     for _, x in ipairs(M.trees) do if x.key == key and hypot(x.fx - fx, x.fy - fy) < 400 then t = x break end end
@@ -656,6 +805,43 @@ function Job:step(budget)
     local yards = 0
     for i = 2, #pts do yards = yards + hypot(pts[i][1] - pts[i - 1][1], pts[i][2] - pts[i - 1][2]) end
     return { pts = pts, yards = yards }
+end
+-- Longue distance : trajet sur le réseau, puis vrai chemin jusqu'au point de passage le plus loin à moins de 2 500 m ;
+-- le reste suit les points de passage. refine = ce point : la flèche recalcule en l'approchant.
+local FarJob = {}
+FarJob.__index = FarJob
+Nav.FarJob = FarJob
+function FarJob:step(budget)
+    if self.res == nil then
+        self.co = self.co or coroutine.create(function() return farSearch(self.M, self.fx, self.fy, self.tx, self.ty, self.o) end)
+        local ok, a, b = coroutine.resume(self.co)
+        if not ok then self.res = false return nil, tostring(a) end
+        if coroutine.status(self.co) ~= "dead" then return nil, "busy" end
+        self.res, self.why = a or false, b
+    end
+    if not self.res then return nil, self.why or "pas de chemin à pied" end
+    local G = self.res.gates
+    if not self.near then
+        local j = 0
+        for i = 1, #G do if hypot(G[i][1] - self.fx, G[i][2] - self.fy) <= 2500 then j = i end end
+        self.j = j
+        if j == 0 then self.near = false else
+            local job = Nav.job(self.cont, self.fx, self.fy, G[j][1], G[j][2], { horde = self.o.horde, mapFrom = self.o.mapFrom })
+            self.near = job or false
+        end
+    end
+    local pts = {}
+    if self.near then
+        local w, why = self.near:step(budget)
+        if why == "busy" then return nil, "busy" end
+        if w then for i = 1, #w.pts do pts[i] = w.pts[i] end end
+    end
+    if #pts == 0 then pts[1] = { self.fx, self.fy } end
+    for i = self.j + 1, #G do pts[#pts + 1] = G[i] end
+    pts[#pts + 1] = { self.tx, self.ty }
+    local yards = 0
+    for i = 2, #pts do yards = yards + hypot(pts[i][1] - pts[i - 1][1], pts[i][2] - pts[i - 1][2]) end
+    return { pts = pts, yards = yards, refine = self.j > 0 and self.j < #G and { G[self.j][1], G[self.j][2] } or nil }
 end
 -- d'un trait (tests, outils)
 function Nav.walk(cont, fx, fy, tx, ty, o)

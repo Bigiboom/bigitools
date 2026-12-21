@@ -34,7 +34,7 @@ export function addNav(t) {
     const lifts = LIFTS.filter((l) => l.cont === cont).map((l) => `{ X = ${l.X}, Y = ${l.Y}, bas = ${l.bas}, haut = ${l.haut}, secs = ${l.secs} }`).join(",");
     const under = Object.entries(UNDER).filter(([, u]) => u.cont === cont).map(([id, u]) => `[${id}] = { monde = { ${u.monde.join(",")} }, hauteur = { ${u.hauteur.join(",")} } }`).join(",");
     t.run(`local pages = {}
-      for _, f in ipairs({ "grid", "height", "floor", "class", "trail" }) do
+      for _, f in ipairs({ "grid", "height", "floor", "class", "graph", "trail" }) do
         pages[f] = setmetatable({}, { __index = function(tt, k) local s = "${cont}:" .. f .. ":" .. k rawset(tt, k, s) return s end })
       end
       BigiToolsNavData[${cont}] = { cont = ${cont}, cx0 = ${m.cx0}, cy0 = ${m.cy0}, nx = ${m.nx}, ny = ${m.ny}, zstep = ${m.zstep}, lifts = { ${lifts} }, under = { ${under} }, pages = pages }`);

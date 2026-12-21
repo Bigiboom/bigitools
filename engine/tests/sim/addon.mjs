@@ -92,6 +92,8 @@ function M:CreateLine() return obj("Line", nil, self) end
 function M:SetStartPoint(_, _, x, y) self.a = { x, y } end
 function M:SetEndPoint(_, _, x, y) self.b = { x, y } end
 function M:SetParent(p) self.parent = p end
+function M:SetFrameLevel(l) self.level = l end
+function M:GetFrameLevel() return rawget(self, "level") or 1 end
 function M:SetShown(v) self.shown = v and true or false end
 function M:Show() self.shown = true end
 function M:Hide() self.shown = false end

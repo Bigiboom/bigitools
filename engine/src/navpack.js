@@ -12,7 +12,7 @@ const { ascenseurs: LIFTS, sousterre: UNDER } = JSON.parse(fs.readFileSync(new U
 
 export const NAV_ADDONS = { 0: "BigiTools_Nav_EK", 1: "BigiTools_Nav_Kalimdor", 2991: "BigiTools_Nav_Zephras" };
 const TITLES = { 0: "Royaumes de l'Est", 1: "Kalimdor", 2991: "île de Zéphras" };
-const FIELDS = ["grid", "height", "floor", "class"];
+const FIELDS = ["grid", "height", "floor", "class", "graph"]; // graph : points de passage entre grappes (longues distances)
 const FILE_MAX = 2 * 1024 * 1024; // octets de données par fichier Lua
 
 // chaîne Lua pour des octets quelconques : seuls \0, retour à la ligne, guillemet et barre oblique sont échappés
@@ -86,7 +86,7 @@ export function packMap(cont, addonsDir) {
   const under = Object.entries(UNDER).filter(([, u]) => u.cont === cont).map(([id, u]) => `[${id}] = { monde = { ${u.monde.join(", ")} }, hauteur = { ${u.hauteur.join(", ")} } }`);
   fs.writeFileSync(path.join(tmp, "Meta.lua"), `-- Écrit par BigiTools (engine\\src\\navpack.js) : cartes de marche de la flèche. Ne pas modifier.\n`
     + `-- Cartes de navigation de Leffe, via Polestar_Nav (GPL-3.0-or-later, github.com/fitzforge/polestar) ; sentiers relevés par BigiTools.\n`
-    + `BigiToolsNavData = BigiToolsNavData or {}\nBigiToolsNavData[${cont}] = { ${Object.entries(m).map(([k, v]) => `${k} = ${typeof v === "string" ? JSON.stringify(v) : v}`).join(", ")},\n  lifts = { ${lifts.join(", ")} },\n  under = { ${under.join(", ")} },\n  pages = { grid = {}, height = {}, floor = {}, class = {}, trail = {} } }\n`);
+    + `BigiToolsNavData = BigiToolsNavData or {}\nBigiToolsNavData[${cont}] = { ${Object.entries(m).map(([k, v]) => `${k} = ${typeof v === "string" ? JSON.stringify(v) : v}`).join(", ")},\n  lifts = { ${lifts.join(", ")} },\n  under = { ${under.join(", ")} },\n  pages = { grid = {}, height = {}, floor = {}, class = {}, graph = {}, trail = {} } }\n`);
   fs.writeFileSync(path.join(tmp, `${name}.toc`), ["## Interface: 16001", `## Title: BigiTools - cartes de marche (${TITLES[cont]})`,
     `## Notes: Cartes de marche de la flèche BigiTools, chargées sur ce continent. Cartes de Leffe via Polestar_Nav (GPL-3).`,
     "## Author: BigiTools", `## Version: ${meta.ver}`, "## LoadOnDemand: 1", "## Dependencies: BigiTools", "", "Meta.lua", ...names, ""].join("\n"));
@@ -103,7 +103,7 @@ export function packAll(addonsDir, { force = false } = {}) {
     if (!M) { out[cont] = null; continue; }
     const meta = path.join(addonsDir, NAV_ADDONS[cont], "Meta.lua");
     let same = false;
-    try { same = fs.readFileSync(meta, "utf8").includes(`ver = ${JSON.stringify(M.m.ver)}`); } catch { /* pas encore écrit */ }
+    try { const t = fs.readFileSync(meta, "utf8"); same = t.includes(`ver = ${JSON.stringify(M.m.ver)}`) && t.includes("graph = {}"); } catch { /* pas encore écrit */ }
     out[cont] = !force && same ? { same: true } : packMap(cont, addonsDir);
   }
   return out;
