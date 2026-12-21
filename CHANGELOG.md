@@ -1,5 +1,9 @@
 # Journal des changements
 
+## 0.14.3 (21 décembre 2026)
+- Interface, addon, consignes des guides et messages : ton neutre, textes courts, consignes à l'infinitif.
+- Explications regroupées dans des bulles d'aide « ? ».
+
 ## 0.14.2 (21 décembre 2026)
 - README, journal des versions et commentaires du code raccourcis.
 
