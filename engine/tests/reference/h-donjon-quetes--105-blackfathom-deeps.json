@@ -1,0 +1,163 @@
+[
+ {
+  "step": 2,
+  "lignes": [
+   "Prends « Problèmes dans les profondeurs » auprès de Tsunaman"
+  ],
+  "carte": 1442,
+  "en_chemin": [],
+  "notes": [
+   "C'est une quête préalable pour Profondeurs de Brassenoire"
+  ],
+  "pourquoi": "Quête de niveau 22, qui ouvre « L'Essence d'Aku'Mai »."
+ },
+ {
+  "step": 4,
+  "lignes": [
+   "Finis d'abord : Parler à Je'neu Sancrea, à Ashenvale. (« Problèmes dans les profondeurs ») 0/1"
+  ],
+  "carte": 1440,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Problèmes dans les profondeurs » tant qu'elle n'est pas terminée."
+ },
+ {
+  "step": 5,
+  "lignes": [
+   "Prends « L'Essence d'Aku'Mai » auprès de Je'neu Sancrea"
+  ],
+  "carte": 1440,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 22."
+ },
+ {
+  "step": 6,
+  "lignes": [
+   "Prends « Parmi les ruines » auprès de Je'neu Sancrea"
+  ],
+  "carte": 1440,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 27."
+ },
+ {
+  "step": 10,
+  "lignes": [
+   "Récupère 1 × Note humide 0/1",
+   "Prends « Allégeance aux Dieux très anciens » (1re partie) : clic droit sur « Note humide » dans ton sac",
+   "Utilise Note humide"
+  ],
+  "carte": 1414,
+  "en_chemin": [
+   "Récupère : Saphir d'Aku'Mai (« L'Essence d'Aku'Mai »)"
+  ],
+  "notes": [
+   "Tue Prêtresse des marées de Brassenoire. Ramasse un Note humide sur eux et utilise-le pour prendre la quête"
+  ],
+  "pourquoi": "Quête de niveau 22, qui ouvre « Allégeance aux Dieux très anciens »."
+ },
+ {
+  "step": 12,
+  "lignes": [
+   "Finis d'abord : Apporter la Note humide à Je'neu Sancrea, à Ashenvale. (« Allégeance aux Dieux très anciens » (1re partie)) 0/1",
+   "Prends « Allégeance aux Dieux très anciens » (2e partie) auprès de Je'neu Sancrea"
+  ],
+  "carte": 1440,
+  "en_chemin": [],
+  "notes": [
+   "Passe cette étape si tu ne veux pas retourner à Avant-poste de Zoram'gar tout de suite"
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Allégeance aux Dieux très anciens » (1re partie) tant qu'elle n'est pas terminée. Quête de niveau 26."
+ },
+ {
+  "step": 14,
+  "lignes": [
+   "Va à Profondeurs de Brassenoire"
+  ],
+  "carte": 1414,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": ""
+ },
+ {
+  "step": 15,
+  "lignes": [
+   "Prends « L'infamie de Brassenoire » auprès de Garde d’argent Thaelrid"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 27."
+ },
+ {
+  "step": 16,
+  "lignes": [
+   "Tue : Lorgus Jett (« Allégeance aux Dieux très anciens » (2e partie)) 0/1"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Tue Lorgus Jett"
+  ],
+  "pourquoi": "Objectif de « Allégeance aux Dieux très anciens » (2e partie)."
+ },
+ {
+  "step": 18,
+  "lignes": [
+   "Récupère 1 × Globe d'eau étrange 0/1",
+   "Prends « Baron Aquanis » : clic droit sur « Globe d'eau étrange » dans ton sac",
+   "Utilise Globe d'eau étrange"
+  ],
+  "carte": null,
+  "en_chemin": [
+   "Récupère : Noyau de la Brasse (« Parmi les ruines »)"
+  ],
+  "notes": [
+   "Tue Baron Aquanis. Ramasse un Globe d'eau étrange sur lui. Utilise-le pour accepter la quête"
+  ],
+  "pourquoi": "Quête de niveau 30."
+ },
+ {
+  "step": 20,
+  "lignes": [
+   "Récupère : Tête de Kelris (« L'infamie de Brassenoire ») 0/1"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Tue Seigneur du crépuscule Kelris. Ramasse sa tête"
+  ],
+  "pourquoi": "Objectif de « L'infamie de Brassenoire »."
+ },
+ {
+  "step": 23,
+  "lignes": [
+   "Rends « Allégeance aux Dieux très anciens » (2e partie) à Je'neu Sancrea"
+  ],
+  "carte": 1440,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 24,
+  "lignes": [
+   "Rends « L'Essence d'Aku'Mai » à Je'neu Sancrea"
+  ],
+  "carte": 1440,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 28,
+  "lignes": [
+   "Rends « L'infamie de Brassenoire » à Bashana Runetotem"
+  ],
+  "carte": 1456,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ }
+]

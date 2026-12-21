@@ -1,0 +1,386 @@
+[
+ {
+  "step": 2,
+  "lignes": [
+   "Prends « Fragments d'Ombréclat » auprès de Uthel'nay"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 42."
+ },
+ {
+  "step": 4,
+  "lignes": [
+   "Prends « La corruption de Vylelangue » auprès de Vark Battlescar"
+  ],
+  "carte": 1443,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 47."
+ },
+ {
+  "step": 5,
+  "lignes": [
+   "Lie ta pierre de foyer à Désolace (Aubergiste Sikewa)"
+  ],
+  "carte": 1443,
+  "en_chemin": [],
+  "notes": [
+   "C'est pour pouvoir rentrer à la pierre de foyer après le donjon"
+  ],
+  "pourquoi": "Ton retour rapide pour la suite."
+ },
+ {
+  "step": 6,
+  "lignes": [
+   "Prends « Corruption de la terre et de la graine » auprès de Selendra"
+  ],
+  "carte": 1443,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 51."
+ },
+ {
+  "step": 7,
+  "lignes": [
+   "Prends « Les instructions du paria » auprès de Paria centaure"
+  ],
+  "carte": 1443,
+  "en_chemin": [],
+  "notes": [
+   "Paria centaure patrouille légèrement autour du sud de Désolace"
+  ],
+  "pourquoi": "Quête de niveau 48."
+ },
+ {
+  "step": 8,
+  "lignes": [
+   "Prends « Forces maléfiques retorses » auprès de Saule"
+  ],
+  "carte": 1443,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 47."
+ },
+ {
+  "step": 9,
+  "lignes": [
+   "Va en Kalimdor"
+  ],
+  "carte": 1414,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": ""
+ },
+ {
+  "step": 11,
+  "lignes": [
+   "Récupère 1 × Amulette des esprits 0/1"
+  ],
+  "carte": null,
+  "en_chemin": [
+   "Récupère : Gravure de cristal théradrique (« Forces maléfiques retorses »)"
+  ],
+  "notes": [
+   "Tue Le Prophète sans nom. Ramasse-le pour obtenir Amulette des esprits",
+   "Ceci se fait à l'EXTÉRIEUR de l'instance. Le Prophète sans nom peut patrouiller"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 13,
+  "lignes": [
+   "Récupère 1 × Gemme du deuxième khan 0/1",
+   "Utilise Amulette des esprits"
+  ],
+  "carte": 1414,
+  "en_chemin": [
+   "Récupère : Fragment Ombréclat (« Fragments d'Ombréclat »)",
+   "Tue : Fracasseur Ombréclat",
+   "Tue : Grondeur Ombréclat"
+  ],
+  "notes": [
+   "Utilise Amulette des esprits sur Gelk",
+   "Tue Gelk. Ramasse-le pour obtenir Gemme du deuxième khan",
+   "Ceci se fait à l'EXTÉRIEUR de l'instance"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 13,
+  "lignes": [
+   "Utilise Amulette des esprits"
+  ],
+  "carte": 1414,
+  "en_chemin": [],
+  "notes": [
+   "Utilise Amulette des esprits sur Gelk",
+   "Tue Gelk. Ramasse-le pour obtenir Gemme du deuxième khan",
+   "Ceci se fait à l'EXTÉRIEUR de l'instance"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 15,
+  "lignes": [
+   "Récupère 1 × Gemme du premier khan 0/1",
+   "Utilise Amulette des esprits"
+  ],
+  "carte": 1414,
+  "en_chemin": [],
+  "notes": [
+   "Utilise Amulette des esprits sur Kolk",
+   "Tue Kolk. Ramasse-le pour obtenir Gemme du premier khan",
+   "Ceci se fait à l'EXTÉRIEUR de l'instance"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 15,
+  "lignes": [
+   "Utilise Amulette des esprits"
+  ],
+  "carte": 1414,
+  "en_chemin": [],
+  "notes": [
+   "Utilise Amulette des esprits sur Kolk",
+   "Tue Kolk. Ramasse-le pour obtenir Gemme du premier khan",
+   "Ceci se fait à l'EXTÉRIEUR de l'instance"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 16,
+  "lignes": [
+   "Prends « Légendes de Maraudon » auprès de Cavindra"
+  ],
+  "carte": 1414,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 49, qui ouvre « Le sceptre de Celebras »."
+ },
+ {
+  "step": 17,
+  "lignes": [
+   "Récupère : Fiole céruléenne remplie (« La corruption de Vylelangue ») 0/1",
+   "Utilise Fiole céruléenne renforcée"
+  ],
+  "carte": 1414,
+  "en_chemin": [],
+  "notes": [
+   "Utilise Fiole céruléenne renforcée dans la mare orange"
+  ],
+  "pourquoi": "Objectif de « La corruption de Vylelangue »."
+ },
+ {
+  "step": 18,
+  "lignes": [
+   "Récupère 1 × Gemme du troisième khan 0/1",
+   "Utilise Amulette des esprits"
+  ],
+  "carte": 1414,
+  "en_chemin": [],
+  "notes": [
+   "Utilise Amulette des esprits sur Magra",
+   "Tue Magra. Ramasse-le pour obtenir Gemme du troisième khan",
+   "Ceci se fait à l'EXTÉRIEUR de l'instance"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 18,
+  "lignes": [
+   "Utilise Amulette des esprits"
+  ],
+  "carte": 1414,
+  "en_chemin": [],
+  "notes": [
+   "Utilise Amulette des esprits sur Magra",
+   "Tue Magra. Ramasse-le pour obtenir Gemme du troisième khan",
+   "Ceci se fait à l'EXTÉRIEUR de l'instance"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 19,
+  "lignes": [
+   "Va à Maraudon"
+  ],
+  "carte": 1414,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": ""
+ },
+ {
+  "step": 22,
+  "lignes": [
+   "Récupère 1 × Gemme du cinquième khan 0/1",
+   "Utilise Amulette des esprits"
+  ],
+  "carte": null,
+  "en_chemin": [
+   "Tue : Engeance de Noxxious (« La corruption de Vylelangue »)",
+   "Utilise Fiole céruléenne remplie"
+  ],
+  "notes": [
+   "Utilise Amulette des esprits sur Esprit de Veng",
+   "Tue Veng. Ramasse-le pour obtenir Gemme du cinquième khan",
+   "Veng patrouille à L'INTÉRIEUR de l'instance Maraudon Orange"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 22,
+  "lignes": [
+   "Utilise Amulette des esprits"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Utilise Amulette des esprits sur Esprit de Veng",
+   "Tue Veng. Ramasse-le pour obtenir Gemme du cinquième khan",
+   "Veng patrouille à L'INTÉRIEUR de l'instance Maraudon Orange"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 24,
+  "lignes": [
+   "Récupère : Bâtonnet de Celebras (« Légendes de Maraudon ») 0/1",
+   "Récupère : Diamant de Celebras (« Légendes de Maraudon ») 0/1"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Tue Noxxion. Ramasse-lui le Bâtonnet de Celebras",
+   "Tue Seigneur Vylelangue. Ramasse-lui le Diamant de Celebras",
+   "Noxxion est dans la section orange et Seigneur Vylelangue dans la violette"
+  ],
+  "pourquoi": "Objectif de « Légendes de Maraudon »."
+ },
+ {
+  "step": 25,
+  "lignes": [
+   "Récupère 1 × Gemme du quatrième khan 0/1",
+   "Utilise Amulette des esprits"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Utilise le Amulette des esprits sur Esprit de Maraudos",
+   "Tue Maraudos. Ramasse-lui le Gemme du quatrième khan",
+   "Maraudos patrouille à l'INTÉRIEUR de l'instance violette Maraudon"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 25,
+  "lignes": [
+   "Utilise Amulette des esprits"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Utilise le Amulette des esprits sur Esprit de Maraudos",
+   "Tue Maraudos. Ramasse-lui le Gemme du quatrième khan",
+   "Maraudos patrouille à l'INTÉRIEUR de l'instance violette Maraudon"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 26,
+  "lignes": [
+   "Récupère : Amulette d'union (« Les instructions du paria ») 0/1",
+   "Utilise Gemme du premier khan",
+   "Utilise Gemme du deuxième khan",
+   "Utilise Gemme du troisième khan",
+   "Utilise Gemme du quatrième khan",
+   "Utilise Gemme du cinquième khan"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Canalise n'importe quelle [Gemme des Khans] pour créer le Amulette d'union"
+  ],
+  "pourquoi": "Objectif de « Les instructions du paria »."
+ },
+ {
+  "step": 32,
+  "lignes": [
+   "Tue : Princesse Theradras (« Corruption de la terre et de la graine ») 0/1"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Tue Princesse Theradras"
+  ],
+  "pourquoi": "Objectif de « Corruption de la terre et de la graine »."
+ },
+ {
+  "step": 33,
+  "lignes": [
+   "Prends « Graine de vie » auprès de Esprit de Zaetar"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 51."
+ },
+ {
+  "step": 38,
+  "lignes": [
+   "Rends « Corruption de la terre et de la graine » à Selendra"
+  ],
+  "carte": 1443,
+  "en_chemin": [
+   "Utilise ta pierre de foyer"
+  ],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 39,
+  "lignes": [
+   "Rends « Les instructions du paria » à Paria centaure"
+  ],
+  "carte": 1443,
+  "en_chemin": [],
+  "notes": [
+   "Paria centaure patrouille légèrement autour du sud de Désolace"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 40,
+  "lignes": [
+   "Rends « Forces maléfiques retorses » à Saule"
+  ],
+  "carte": 1443,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 42,
+  "lignes": [
+   "Rends « Fragments d'Ombréclat » à Uthel'nay"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 46,
+  "lignes": [
+   "Finis d'abord : Chercher Remulos à Reflet-de-Lune, et lui donner la Graine de vie. 0/1"
+  ],
+  "carte": 1450,
+  "en_chemin": [
+   "Va en Reflet-de-Lune"
+  ],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Graine de vie » tant qu'elle n'est pas terminée."
+ }
+]

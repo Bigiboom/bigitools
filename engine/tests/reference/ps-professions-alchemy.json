@@ -1,0 +1,686 @@
+[
+ {
+  "step": 0,
+  "lignes": [
+   "Apprends le métier Alchimie (Whuut)"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [
+   "Apprends Alchimie",
+   "Aucun niveau de personnage requis."
+  ],
+  "pourquoi": "Le maître de Alchimie te l'apprend (quelques pièces)."
+ },
+ {
+  "step": 1,
+  "lignes": [
+   "Achète 54 × Fiole vide (… chez le marchand, ≈ … à l'HV) (Kor'geld) 0/54"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [
+   "Achète 54 Fiole vide",
+   "Pour les fabrications jusqu'à 55."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 2,
+  "lignes": [
+   "Achète à l'hôtel des ventes 9 × Feuillargent (… chez le marchand, ≈ … ) (Commissaire-priseur Wabang) 0/9"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [
+   "Récupère 9 Feuillargent",
+   "Pour 9 Élixirs de force mineure."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 3,
+  "lignes": [
+   "Fabrique « Élixir de Force mineure » jusqu'à 10 en Alchimie — composants : 9 Feuillargent, 9 Fiole vide 1/10"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Fabrique 9 Élixirs de force mineure jusqu'à 10."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 5,
+  "lignes": [
+   "Achète à l'hôtel des ventes 45 × Feuillargent (… chez le marchand, ≈ … ) (Commissaire-priseur Wabang) 9/45"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [
+   "Récupère 45 Feuillargent",
+   "Pour 45 Élixirs de défense mineure."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 6,
+  "lignes": [
+   "Achète à l'hôtel des ventes 45 × Pacifique (… chez le marchand, ≈ … ) (Commissaire-priseur Wabang) 0/45"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [
+   "Récupère 45 Pacifique",
+   "Pour 45 Élixirs de défense mineure."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 7,
+  "lignes": [
+   "Fabrique « Elixir de défense mineure » jusqu'à 55 en Alchimie — composants : 45 Feuillargent, 45 Pacifique, 45 Fiole vide 10/55"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Fabrique 45 Élixirs de défense mineure jusqu'à 55."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 8,
+  "lignes": [
+   "Achète 98 × Fiole vide (… chez le marchand, ≈ … à l'HV) (Felika) 54/98"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [
+   "Achète 98 Fiole vide",
+   "Pour les fabrications jusqu'à 150."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 9,
+  "lignes": [
+   "Achète à l'hôtel des ventes 10 × Mage royal (… chez le marchand, ≈ … ) (Commissaire-priseur Wabang) 0/10"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [
+   "Récupère 10 Mage royal",
+   "Pour 10 Potion de mana mineure."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 11,
+  "lignes": [
+   "Monte au niveau 10 5/10",
+   "Apprends le rang suivant de Alchimie (Yelmak)"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [
+   "Apprends le rang Compagnon d'Alchimie"
+  ],
+  "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard. Ton plafond en Alchimie passe à 150 : sans ça, tu ne montes plus."
+ },
+ {
+  "step": 12,
+  "lignes": [
+   "Apprends la recette Potion de mana mineure (Yelmak)"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [
+   "Apprends Potion de mana mineure"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 14,
+  "lignes": [
+   "Fabrique « Potion de mana mineure » jusqu'à 65 en Alchimie — composants : 10 Mage royal, 10 Pacifique, 10 Fiole vide 55/65"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Fabrique 10 Potion de mana mineure jusqu'à 65."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 17,
+  "lignes": [
+   "Achète à l'hôtel des ventes 56 × Terrestrine (… chez le marchand, ≈ … ) (Commissaire-priseur Wabang) 0/56"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [
+   "Récupère 56 Terrestrine",
+   "Pour 28 Élixirs de robustesse mineure."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 18,
+  "lignes": [
+   "Apprends la recette Elixir de Robustesse mineure (Yelmak)"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [
+   "Apprends Elixir de Robustesse mineure",
+   "Appris au niveau 55, plus tôt dans le guide."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 19,
+  "lignes": [
+   "Fabrique « Elixir de Robustesse mineure » jusqu'à 90 en Alchimie — composants : 56 Terrestrine, 28 Pacifique, 28 Fiole vide 65/90"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Fabrique 28 Élixirs de robustesse mineure jusqu'à 90.",
+   "Pas de points au-delà de 75 tant que le rang Compagnon n'est pas appris."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 21,
+  "lignes": [
+   "Achète à l'hôtel des ventes 30 × Mage royal (… chez le marchand, ≈ … ) (Commissaire-priseur Wabang) 10/30"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [
+   "Récupère 30 Mage royal",
+   "Pour 30 Élixirs de sagesse."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 22,
+  "lignes": [
+   "Achète à l'hôtel des ventes 60 × Eglantine (≈ … ) (Commissaire-priseur Wabang) 0/60"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [
+   "Récupère 60 Eglantine",
+   "Pour 30 Élixirs de sagesse."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 23,
+  "lignes": [
+   "Apprends la recette Elixir de Sagesse (Yelmak)"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [
+   "Apprends Elixir de Sagesse"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 24,
+  "lignes": [
+   "Fabrique « Elixir de Sagesse » jusqu'à 120 en Alchimie — composants : 30 Mage royal, 60 Eglantine, 30 Fiole vide 90/120"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Fabrique 30 Élixirs de sagesse jusqu'à 120."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 27,
+  "lignes": [
+   "Achète à l'hôtel des ventes 10 × Etouffante (≈ … ) (Commissaire-priseur Wabang) 0/10"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [
+   "Récupère 10 Etouffante",
+   "Pour 10 Potion de mana inférieure."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 28,
+  "lignes": [
+   "Apprends la recette Potion de mana inférieure (Yelmak)"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [
+   "Apprends Potion de mana inférieure"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 29,
+  "lignes": [
+   "Fabrique « Potion de mana inférieure » jusqu'à 130 en Alchimie — composants : 10 Mage royal, 10 Etouffante, 10 Fiole vide 120/130"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Fabrique 10 Potion de mana inférieure jusqu'à 130."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 31,
+  "lignes": [
+   "Achète à l'hôtel des ventes 40 × Lutjan de nagefeu (≈ … ) (Commissaire-priseur Wabang) 0/40"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [
+   "Récupère 40 Lutjan de nagefeu",
+   "Pour 20 Huile de feu."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 32,
+  "lignes": [
+   "Apprends la recette Huile de feu (Yelmak)"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [
+   "Apprends Huile de feu"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 33,
+  "lignes": [
+   "Fabrique 40 × Huile de feu — composants : 40 Lutjan de nagefeu, 20 Fiole vide 0/40"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Fabrique 20 Huile de feu · garde-en 30 pour les Élixirs de puissance du feu",
+   "Chaque fabrication donne 2 huiles."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 34,
+  "lignes": [
+   "Achète 87 × Fiole plombée (… chez le marchand, ≈ … à l'HV) (Zeal'aya) 0/87"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [
+   "Achète 87 Fiole plombée",
+   "Pour les fabrications jusqu'à 225."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 35,
+  "lignes": [
+   "Achète à l'hôtel des ventes 15 × Sang-royal (… chez le marchand, ≈ … ) (Commissaire-priseur Wabang) 0/15"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [
+   "Récupère 15 Sang-royal",
+   "Pour 15 Élixirs de puissance du feu."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 36,
+  "lignes": [
+   "Monte au niveau 20 10/20",
+   "Apprends le rang suivant de Alchimie (Docteur Herbert Halsey)"
+  ],
+  "carte": 1458,
+  "en_chemin": [],
+  "notes": [
+   "Forme-toi : Expert Alchimie"
+  ],
+  "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard. Ton plafond en Alchimie passe à 225 : sans ça, tu ne montes plus."
+ },
+ {
+  "step": 37,
+  "lignes": [
+   "Apprends la recette Élixir de puissance du feu (Docteur Herbert Halsey)"
+  ],
+  "carte": 1458,
+  "en_chemin": [],
+  "notes": [
+   "Apprends Élixir de puissance du feu"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 42,
+  "lignes": [
+   "Fabrique « Élixir de puissance du feu » jusqu'à 165 en Alchimie — composants : 30 Huile de feu, 15 Sang-royal, 15 Fiole plombée 130/165"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Fabrique 15 Élixirs de puissance du feu jusqu'à 165"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 44,
+  "lignes": [
+   "Achète à l'hôtel des ventes 36 × Sang-royal (… chez le marchand, ≈ … ) (Commissaire-priseur Leeka) 15/36"
+  ],
+  "carte": 1458,
+  "en_chemin": [],
+  "notes": [
+   "Récupère 36 Sang-royal",
+   "Pour 36 Potion de mana."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 45,
+  "lignes": [
+   "Achète à l'hôtel des ventes 36 × Etouffante (≈ … ) (Commissaire-priseur Leeka) 10/36"
+  ],
+  "carte": 1458,
+  "en_chemin": [],
+  "notes": [
+   "Récupère 36 Etouffante",
+   "Pour 36 Potion de mana."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 46,
+  "lignes": [
+   "Apprends la recette Potion de mana (Docteur Herbert Halsey)"
+  ],
+  "carte": 1458,
+  "en_chemin": [],
+  "notes": [
+   "Apprends Potion de mana"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 47,
+  "lignes": [
+   "Fabrique « Potion de mana » jusqu'à 195 en Alchimie — composants : 36 Etouffante, 36 Sang-royal, 36 Fiole plombée 165/195"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Fabrique 36 Potion de mana jusqu'à 195"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 49,
+  "lignes": [
+   "Achète à l'hôtel des ventes 36 × Vietérule (… chez le marchand, ≈ … ) (Commissaire-priseur Leeka) 0/36"
+  ],
+  "carte": 1458,
+  "en_chemin": [],
+  "notes": [
+   "Récupère 36 Vietérule",
+   "Pour 36 Potion de protection contre la Nature."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 52,
+  "lignes": [
+   "Achète 1 × Recette : Potion de protection contre la Nature (… chez le marchand) (Glyx Brewright) 0/1"
+  ],
+  "carte": 1434,
+  "en_chemin": [],
+  "notes": [
+   "Achète Recette : Potion de protection contre la Nature · chez Alchimiste Pestlezugg, Glyx Brewright ou Bronk",
+   "Il se lie quand tu le ramasses."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 53,
+  "lignes": [
+   "Utilise Recette : Potion de protection contre la Nature"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Utilise Recette : Potion de protection contre la Nature",
+   "Il apprend Potion de protection contre la Nature."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 54,
+  "lignes": [
+   "Fabrique « Potion de protection contre la Nature » jusqu'à 225 en Alchimie — composants : 36 Vietérule, 36 Etouffante, 36 Fiole plombée 195/225"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Fabrique 36 Potion de protection contre la Nature jusqu'à 225"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 56,
+  "lignes": [
+   "Achète 69 × Fiole de cristal (… chez le marchand, ≈ … à l'HV) (Garrett le Matois) 0/69"
+  ],
+  "carte": 1434,
+  "en_chemin": [],
+  "notes": [
+   "Achète 69 Fiole de cristal",
+   "Pour les fabrications jusqu'à 300."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 59,
+  "lignes": [
+   "Monte au niveau 35 20/35",
+   "Apprends le rang suivant de Alchimie (Rogvar)"
+  ],
+  "carte": 1435,
+  "en_chemin": [],
+  "notes": [
+   "Forme-toi : Artisan Alchimie"
+  ],
+  "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard. Ton plafond en Alchimie passe à 300 : sans ça, tu ne montes plus."
+ },
+ {
+  "step": 62,
+  "lignes": [
+   "Utilise Recette : Potion de protection contre la Nature"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Utilise Recette : Potion de protection contre la Nature",
+   "Appris à 195, plus haut dans le guide."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 63,
+  "lignes": [
+   "Fabrique « Potion de protection contre la Nature » jusqu'à 235 en Alchimie — composants : 26 Vietérule, 26 Etouffante, 26 Fiole plombée 225/235"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Fabrique 26 Potion de protection contre la Nature jusqu'à 235",
+   "Vert pour les 5 derniers points : il faudra peut-être quelques objets en plus."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 65,
+  "lignes": [
+   "Achète à l'hôtel des ventes 15 × Moustache de Khadgar (… chez le marchand, ≈ … ) (Commissaire-priseur Leeka) 0/15"
+  ],
+  "carte": 1458,
+  "en_chemin": [],
+  "notes": [
+   "Récupère 15 Moustache de Khadgar",
+   "Pour 15 Élixirs d'intelligence supérieure."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 66,
+  "lignes": [
+   "Achète à l'hôtel des ventes 15 × Aveuglette (≈ … ) (Commissaire-priseur Leeka) 0/15"
+  ],
+  "carte": 1458,
+  "en_chemin": [],
+  "notes": [
+   "Récupère 15 Aveuglette",
+   "Pour 15 Élixirs d'intelligence supérieure."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 67,
+  "lignes": [
+   "Apprends la recette Elixir d'Intelligence supérieure (Rogvar)"
+  ],
+  "carte": 1435,
+  "en_chemin": [],
+  "notes": [
+   "Apprends Elixir d'Intelligence supérieure"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 68,
+  "lignes": [
+   "Fabrique « Elixir d'Intelligence supérieure » jusqu'à 250 en Alchimie — composants : 15 Aveuglette, 15 Moustache de Khadgar, 15 Fiole de cristal 235/250"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Fabrique 15 Élixirs d'intelligence supérieure jusqu'à 250"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 70,
+  "lignes": [
+   "Achète à l'hôtel des ventes 47 × Anguille pierre-écaille (≈ … ) (Commissaire-priseur Leeka) 0/47"
+  ],
+  "carte": 1458,
+  "en_chemin": [],
+  "notes": [
+   "Récupère 47 Anguille pierre-écaille",
+   "Pour 47 Huile de pierre-écaille."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 71,
+  "lignes": [
+   "Apprends la recette Huile de pierre-écaille (Rogvar)"
+  ],
+  "carte": 1435,
+  "en_chemin": [],
+  "notes": [
+   "Apprends Huile de pierre-écaille"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 72,
+  "lignes": [
+   "Fabrique 94 × Huile de pierre-écaille — composants : 47 Anguille pierre-écaille, 47 Fiole plombée 0/94"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Fabrique 47 Huile de pierre-écaille · garde-les tous pour les élixirs à 265",
+   "Chaque fabrication donne 2 huiles."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 77,
+  "lignes": [
+   "Fabrique « Elixir d'Intelligence supérieure » jusqu'à 265 en Alchimie — composants : 10 Aveuglette, 10 Moustache de Khadgar, 10 Fiole de cristal 250/265"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Fabrique 10 Élixirs d'intelligence supérieure jusqu'à 265"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 79,
+  "lignes": [
+   "Achète à l'hôtel des ventes 44 × Soleillette (≈ … ) (Commissaire-priseur Leeka) 0/44"
+  ],
+  "carte": 1458,
+  "en_chemin": [],
+  "notes": [
+   "Prends 44 Soleillette",
+   "Pour 44 Élixirs de défense supérieure."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 85,
+  "lignes": [
+   "Achète à Kor'geld 1 × Recette : Elixir de Défense excellente (… chez le marchand, ≈ … à l'HV) 0/1"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [
+   "Achète Recette : Elixir de Défense excellente · Kor'geld",
+   "Malgré son nom, il enseigne la défense supérieure."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 86,
+  "lignes": [
+   "Utilise Recette : Elixir de Défense excellente"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Utilise Recette : Elixir de Défense excellente",
+   "Il enseigne Élixir de défense supérieure."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 87,
+  "lignes": [
+   "Fabrique « Élixir de défense supérieure » jusqu'à 300 en Alchimie — composants : 88 Huile de pierre-écaille, 44 Soleillette, 44 Fiole de cristal 265/300"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Fabrique 44 Élixirs de défense supérieure jusqu'à 300",
+   "Jaune à partir de 280 : il te manque des points pour 300 ? Quelques-uns de plus suffisent."
+  ],
+  "pourquoi": ""
+ }
+]

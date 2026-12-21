@@ -1,0 +1,506 @@
+-- BigiTools : flèche et consignes du guide en jeu (l'étape vient de Steps.lua, le guide de Plan.lua, écrit par l'app).
+--   flèche : direction à chaque image (position et orientation lues dans le jeu : aucun délai), verte dans l'axe, rouge à l'opposé
+--   dessous : distance, ce qu'il y a à faire (compteurs en direct), et la suite
+--   souris dessus : tout le détail, boutons « Fait » et « Retour » ; glisser = déplacer
+--   /bt guide : afficher / cacher ; réglages dans /bigitools
+-- Donjons : le jeu n'y donne pas la position, il reste les consignes sans la flèche.
+
+local S = BigiToolsSteps
+local issecret = (type(issecretvalue) == "function") and issecretvalue or function() return false end
+local atan2 = math.atan2 or function(y, x) return math.atan(y, x) end
+local pi, floor, sqrt, min, max, abs, cos, sin = math.pi, math.floor, math.sqrt, math.min, math.max, math.abs, math.cos, math.sin
+local function DB() BigiToolsDB = BigiToolsDB or {} return BigiToolsDB end
+local function say(msg) print("|cff9f7fffBigiTools|r " .. msg) end
+
+-- position du joueur : continent, nord, ouest (yards) ; nil si le jeu la cache
+local function Where()
+    if type(UnitPosition) ~= "function" then return end
+    local ok, x, y, _, c = pcall(UnitPosition, "player")
+    if not ok or issecret(x) or issecret(y) or issecret(c) or type(x) ~= "number" or type(y) ~= "number" or not c then return end
+    return x, y, c
+end
+local function Facing()
+    if type(GetPlayerFacing) ~= "function" then return end
+    local ok, f = pcall(GetPlayerFacing)
+    if ok and not issecret(f) and type(f) == "number" then return f end
+end
+
+---------------------------------------------------------------------------
+-- Cadre
+---------------------------------------------------------------------------
+local WIDTH = 270
+local f = CreateFrame("Frame", "BigiToolsGuideFrame", UIParent)
+f:SetSize(WIDTH, 120)
+f:SetPoint("TOP", UIParent, "TOP", 0, -150)
+f:SetFrameStrata("MEDIUM")
+f:SetClampedToScreen(true)
+f:SetMovable(true)
+f:EnableMouse(true)
+f:RegisterForDrag("LeftButton")
+f:Hide()
+-- Flèche « Anneau » (images : engine\tools\make-arrow.mjs) : anneau fixe et discret ; ce qui tourne (arc sur l'anneau, pointe
+-- dehors, chevron au centre) prend la couleur de la direction (vert = droit devant, rouge = derrière) ; son halo forcit dans l'axe.
+local SIZE = 64
+local arrow = f:CreateTexture(nil, "ARTWORK", nil, 1) -- partie qui tourne
+arrow:SetTexture("Interface\\AddOns\\BigiTools\\Arrow")
+arrow:SetSize(SIZE, SIZE)
+arrow:SetPoint("TOP", 0, 0)
+local parts = {} -- calques autour ; absents (jeu pas relancé) : la partie qui tourne seule
+local function Part(file, sub)
+    local t = f:CreateTexture(nil, "ARTWORK", nil, sub)
+    if t:SetTexture("Interface\\AddOns\\BigiTools\\" .. file) == false then t:Hide() return nil end
+    t:SetSize(SIZE, SIZE)
+    t:SetPoint("CENTER", arrow, "CENTER")
+    parts[#parts + 1] = { t = t }
+    return t
+end
+Part("ArrowRing", -2)
+local glow = Part("ArrowGlow", -1)
+local function ShowCompass(v) arrow:SetShown(v) for _, p in ipairs(parts) do p.t:SetShown(v) end end
+local function Text(font, r, g, b)
+    local t = f:CreateFontString(nil, "ARTWORK", font)
+    t:SetWidth(WIDTH)
+    t:SetJustifyH("CENTER")
+    t:SetTextColor(r, g, b)
+    t:SetShadowOffset(1, -1)
+    t:SetShadowColor(0, 0, 0, 1)
+    return t
+end
+local dist = Text("GameFontHighlight", 1, 1, 1)
+dist:SetPoint("TOP", arrow, "BOTTOM", 0, -2)
+local LINES = 4
+local lines = {}
+for i = 1, LINES do
+    lines[i] = Text(i == 1 and "GameFontNormal" or "GameFontHighlightSmall", 1, i == 1 and 0.82 or 1, i == 1 and 0 or 1)
+    if lines[i].SetMaxLines then lines[i]:SetMaxLines(2) end
+end
+local nextLine = Text("GameFontHighlightSmall", 0.7, 0.7, 0.7)
+if nextLine.SetMaxLines then nextLine:SetMaxLines(2) end
+
+local function Button(label, w)
+    local b = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+    b:SetSize(w, 20)
+    b:SetText(label)
+    b:SetAlpha(0)
+    return b
+end
+local bBack, bDone = Button("Retour", 70), Button("Fait", 70)
+bBack:SetPoint("TOPLEFT", 0, -4)
+bDone:SetPoint("TOPRIGHT", 0, -4)
+
+---------------------------------------------------------------------------
+-- Contenu
+---------------------------------------------------------------------------
+local state, lastKey, route, dirty, lastTick = nil, nil, nil, true, 0
+local function Say(l)
+    local t = l.text
+    if l.need and l.have and l.need ~= 0 and not t:find("%d+%s*/%s*%d+") then
+        t = ("%s |cff%s%s/%s%s|r"):format(t, l.have >= l.need and "55ff55" or "ffffff", l.have, l.need, l.unit or "")
+    end
+    return t
+end
+local function Layout()
+    local arrowOnly = DB().guideArrowOnly
+    local prev, y = dist, 0
+    if arrow:IsShown() then dist:ClearAllPoints() dist:SetPoint("TOP", arrow, "BOTTOM", 0, -2) else dist:ClearAllPoints() dist:SetPoint("TOP", 0, -26) end
+    local shown = {}
+    if state and state.finished then
+        lines[1]:SetText(("Guide « %s » terminé."):format(state.guide))
+        shown[1] = lines[1]
+        nextLine:SetText("Choisis la suite dans BigiTools, puis /reload.")
+        shown[2] = nextLine
+    elseif state and not arrowOnly then
+        local all = {}
+        for _, l in ipairs(state.lines) do all[#all + 1] = Say(l) end
+        for _, l in ipairs(state.also) do all[#all + 1] = "|cffaaaaaaEn chemin :|r " .. Say(l) end
+        local n = min(#all, LINES)
+        for i = 1, n do
+            lines[i]:SetText(i == LINES and #all > LINES and ("|cffaaaaaa… et %d autres (souris dessus)|r"):format(#all - LINES + 1) or all[i])
+            shown[#shown + 1] = lines[i]
+        end
+        if state.next and state.next ~= state.lines[1].text then nextLine:SetText("Ensuite : " .. state.next) shown[#shown + 1] = nextLine end
+    end
+    for i = 1, LINES do lines[i]:SetShown(false) end
+    nextLine:SetShown(false)
+    for _, t in ipairs(shown) do
+        t:ClearAllPoints()
+        t:SetPoint("TOP", prev, "BOTTOM", 0, -3)
+        t:SetShown(true)
+        y = y + (t:GetStringHeight() or 12) + 3
+        prev = t
+    end
+    f:SetHeight((arrow:IsShown() and SIZE + 2 or 26) + 16 + y)
+end
+
+-- bouton « Cibler » (Guide.lua) : le PNJ de l'étape, quand tu arrives près de lui
+local function Target(d)
+    if not BigiToolsTarget then return end
+    local npc = state and state.lines and state.lines[1] and state.lines[1].npc
+    if npc and d and d < 80 and not DB().guideNoTarget then BigiToolsTarget.Set(npc) else BigiToolsTarget.Clear() end
+end
+
+local function Refresh()
+    lastTick, dirty = GetTime(), false
+    local x, y, c = Where()
+    local ok, r = pcall(S.Tick, GetTime(), x and { c = c, X = x, Y = y } or nil)
+    if not ok then DB().guideError = { t = time(), err = tostring(r) } return end
+    state = r
+    local on = r and not DB().noGuide
+    f:SetShown(on and true or false)
+    if not on then Target(nil) return end
+    local t = r.target
+    local key = (r.i or "fin") .. (t and (":" .. floor(t.X) .. ":" .. floor(t.Y)) or "")
+    if key ~= lastKey then lastKey = key route = S.Route(r.route, r.funnel) end
+    Layout()
+end
+
+-- Chemin calculé ici même, depuis ta position (Nav.lua) : il remplace celui de l'app dès qu'il est prêt.
+-- Recalculé si tu t'écartes de plus de 20 m (au plus une fois par seconde) : la recherche déjà faite resservant, c'est rapide.
+-- Le calcul avance par tranches de quelques millisecondes à chaque image, et s'arrête en combat.
+local OFF, OFF_SECS, SLICE = 35, 1.5, 3 -- hors du chemin : mètres et secondes avant d'en recalculer un ; millisecondes de calcul par image
+local live = {}
+local stats = {} -- dernier calcul : « /bigitools chemin »
+-- journal de la flèche, gardé dans la sauvegarde (BigiToolsDB.navLog, 80 lignes) : ce qu'elle a calculé, suivi, raté
+local function Log(ev, ...)
+    local db = DB()
+    local l = db.navLog or {}
+    db.navLog = l
+    local parts = { date("%H:%M:%S"), ev }
+    for i = 1, select("#", ...) do local v = select(i, ...) parts[#parts + 1] = type(v) == "number" and ("%.0f"):format(v) or tostring(v) end
+    l[#l + 1] = table.concat(parts, " ")
+    while #l > 80 do table.remove(l, 1) end
+end
+local function Drive(x, y, c, t)
+    local N = BigiToolsNav
+    if not N or not t or not x or c ~= t.c or DB().guideNoLivePath then return end
+    if InCombatLockdown and InCombatLockdown() then return end
+    local key = floor(t.X) .. ":" .. floor(t.Y)
+    if live.key ~= key then live = { key = key } end
+    local now = GetTime()
+    if not live.job then
+        if live.rt and not live.off then return end
+        if live.at and now - live.at < 1 then return end
+        if live.failAt and now - live.failAt < 5 and live.fx and sqrt((x - live.fx) ^ 2 + (y - live.fy) ^ 2) < 50 then return end
+        if not N.ensure(c) then
+            if not live.noMaps then live.noMaps = true Log("cartes absentes", c, N.loadError or "") end
+            return
+        end
+        if live.off then Log("hors du chemin, recalcul", floor(x), floor(y)) end
+        live.at, live.off, live.offSince = now, false, nil
+        local mapID = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+        local ok, job, why = pcall(N.job, c, x, y, t.X, t.Y, { horde = UnitFactionGroup("player") == "Horde", mapFrom = mapID })
+        if not ok or not job then
+            Log("pas de calcul", floor(x), floor(y), "->", floor(t.X), floor(t.Y), ok and tostring(why) or tostring(job))
+            live.failAt, live.fx, live.fy = now, x, y
+            return
+        end
+        Log("calcul", floor(x), floor(y), "->", floor(t.X), floor(t.Y), sqrt((x - t.X) ^ 2 + (y - t.Y) ^ 2), "m")
+        live.job, live.cpu, live.t0 = job, 0, now
+    end
+    local clock = debugprofilestop
+    local start = clock and clock()
+    repeat
+        local ok, w, why = pcall(live.job.step, live.job, 300)
+        if not ok then live.job, live.failAt, live.fx, live.fy = nil, now, x, y DB().guideError = { t = time(), err = "chemin : " .. tostring(w) } Log("erreur", tostring(w)) return end
+        if w then
+            stats = { cpu = live.cpu + (clock and clock() - start or 0), secs = now - live.t0, nodes = live.job.t.tree.n, yards = w.yards, turns = #w.pts - 2, at = time() }
+            Log("chemin", stats.yards, "m", stats.turns, "virages", stats.nodes, "cases", stats.cpu, "ms", ("%.1f s"):format(stats.secs))
+            local pts = {}
+            for i = 1, #w.pts - 1 do pts[i] = w.pts[i] end -- sans la cible : la flèche la vise au bout du chemin
+            live.rt, live.job = S.Route(pts), nil
+            return
+        end
+        if why ~= "busy" then stats = { fail = why, at = time() } Log("échec", tostring(why)) live.job, live.failAt, live.fx, live.fy = nil, now, x, y return end
+    until not clock or clock() - start > SLICE
+    if clock then live.cpu = live.cpu + clock() - start end
+end
+-- « /bigitools chemin » : où en est le calcul en jeu, ce qu'il a coûté
+function BigiToolsArrowNav()
+    local N = BigiToolsNav
+    local out = {}
+    local c = select(4, UnitPosition("player"))
+    out[#out + 1] = ("cartes de ce continent : %s"):format(N and c and BigiToolsNavData and BigiToolsNavData[c] and "chargées" or "absentes (l'app doit les écrire : BigiTools_Nav_*)")
+    if live.job then out[#out + 1] = ("calcul en cours : %d cases explorées, %.0f ms de calcul"):format(floor(live.job.t.tree.n), live.cpu or 0) end
+    if stats.fail then out[#out + 1] = "dernier calcul : échec (" .. tostring(stats.fail) .. ")"
+    elseif stats.at then out[#out + 1] = ("dernier calcul : %d m, %d virages ; %d cases explorées en %.0f ms de calcul, sur %.1f s"):format(floor(stats.yards), stats.turns, stats.nodes, stats.cpu, stats.secs) end
+    out[#out + 1] = ("chemin suivi : %s"):format(live.rt and "calculé en jeu" or route and "préparé par l'app" or "aucun (tout droit)")
+    local upd = UpdateAddOnMemoryUsage or (C_AddOns and C_AddOns.UpdateAddOnMemoryUsage)
+    local get = GetAddOnMemoryUsage or (C_AddOns and C_AddOns.GetAddOnMemoryUsage)
+    if upd and get then
+        pcall(upd)
+        local ok, a = pcall(get, "BigiTools")
+        local ok2, b = pcall(get, N and c and N.ADDONS[c] or "")
+        out[#out + 1] = ("mémoire : BigiTools %.1f Mo, cartes %.1f Mo"):format((ok and a or 0) / 1024, (ok2 and b or 0) / 1024)
+    end
+    return out
+end
+
+-- Tracé sur la minicarte : le chemin que suit la flèche, de toi à la cible (« /bigitools minicarte » pour le couper)
+-- Largeur de la minicarte en mètres selon le zoom (dehors / dedans), comme les addons de repères du jeu.
+local MM_OUT = { [0] = 466 + 2 / 3, 400, 333 + 1 / 3, 266 + 2 / 3, 200, 133 + 1 / 3 }
+local MM_IN = { [0] = 300, 240, 180, 120, 80, 50 }
+local trail, mmLines, mmAt, mmErr = nil, {}, 0, false
+local function MiniLine(i)
+    local l = mmLines[i]
+    if not l then
+        l = Minimap:CreateLine(nil, "OVERLAY", nil, 7)
+        l:SetThickness(3)
+        l:SetColorTexture(1, 0.82, 0.2, 0.9)
+        mmLines[i] = l
+    end
+    return l
+end
+-- morceau du segment a-b dans le disque de rayon r (centre 0, 0), ou nil
+local function Clip(ax, ay, bx, by, r)
+    local inA, inB = ax * ax + ay * ay <= r * r, bx * bx + by * by <= r * r
+    if inA and inB then return ax, ay, bx, by end
+    local dx, dy = bx - ax, by - ay
+    local A = dx * dx + dy * dy
+    if A < 1e-6 then return nil end
+    local B, Cc = 2 * (ax * dx + ay * dy), ax * ax + ay * ay - r * r
+    local disc = B * B - 4 * A * Cc
+    if disc <= 0 then return nil end
+    local q = sqrt(disc)
+    local s0, s1 = max(0, (-B - q) / (2 * A)), min(1, (-B + q) / (2 * A))
+    if s0 >= s1 then return nil end
+    return ax + dx * s0, ay + dy * s0, ax + dx * s1, ay + dy * s1
+end
+function BigiToolsArrowMinimap()
+    local n = 0
+    if trail and Minimap and Minimap.CreateLine and Minimap:IsVisible() and not DB().guideNoMinimapPath then
+        local pts = S.Trail(trail.p, trail.t, trail.rt)
+        local yards = ((IsIndoors and IsIndoors()) and MM_IN or MM_OUT)[Minimap:GetZoom() or 0] or MM_OUT[0]
+        local R = Minimap:GetWidth() / 2
+        local k = R / (yards / 2)
+        local f = (GetCVar and GetCVar("rotateMinimap") == "1") and Facing() or 0
+        local cs, sn = cos(-f), sin(-f)
+        local px, py = trail.p.X, trail.p.Y
+        -- monde -> minicarte : nord en haut, ouest à gauche ; minicarte qui tourne : ton regard en haut
+        local function scr(X, Y) local sx, sy = -(Y - py) * k, (X - px) * k return sx * cs - sy * sn, sx * sn + sy * cs end
+        local lim = R - 3
+        local ax, ay = scr(pts[1][1], pts[1][2])
+        for i = 2, #pts do
+            local bx, by = scr(pts[i][1], pts[i][2])
+            local x1, y1, x2, y2 = Clip(ax, ay, bx, by, lim)
+            if x1 then
+                n = n + 1
+                local l = MiniLine(n)
+                l:SetStartPoint("CENTER", Minimap, x1, y1)
+                l:SetEndPoint("CENTER", Minimap, x2, y2)
+                l:Show()
+            end
+            if bx * bx + by * by > lim * lim * 4 then break end -- le reste est hors de la minicarte
+            ax, ay = bx, by
+        end
+    end
+    for i = n + 1, #mmLines do mmLines[i]:Hide() end
+    return n
+end
+
+-- Tracé sur la grande carte : le même chemin (« /bigitools carte » pour le couper).
+-- Un cadre à nous, créé sans parent puis posé sur la toile de la carte : il s'affiche et se cache avec elle, et rien n'est écrit
+-- dans la carte de Blizzard (l'interface manette de Forever la lit ; une valeur d'addon y ferait bloquer ses actions, cf. Polestar,
+-- Nav/MapCanvas.lua). Ses lignes sont en unités de la toile : leur épaisseur est corrigée du zoom.
+local wmLayer, wmLines, wmAt, wmVec, wmErr = nil, {}, 0, nil, false
+local lastTrail -- dernier chemin suivi (la flèche peut être cachée pendant que la carte est ouverte)
+local function MapPos(c, X, Y, mapID)
+    wmVec = wmVec or (CreateVector2D and CreateVector2D(0, 0)) or {}
+    wmVec.x, wmVec.y = X, Y
+    local ok, m, pos = pcall(C_Map.GetMapPosFromWorldPos, c, wmVec, mapID)
+    if not ok or m ~= mapID or not pos then return nil end
+    if pos.GetXY then return pos:GetXY() end
+    return pos.x, pos.y
+end
+local function MapLine(i)
+    local l = wmLines[i]
+    if not l then
+        l = wmLayer:CreateLine(nil, "OVERLAY", nil, 7)
+        l:SetColorTexture(1, 0.82, 0.2, 0.95)
+        wmLines[i] = l
+    end
+    return l
+end
+function BigiToolsArrowWorldMap()
+    local n = 0
+    local W = WorldMapFrame
+    local tr = lastTrail and GetTime() - lastTrail.at < 5 and lastTrail
+    if wmLayer and W and W:IsShown() and tr and C_Map and C_Map.GetMapPosFromWorldPos and not DB().guideNoMapPath then
+        local mapID = W:GetMapID()
+        local canvas = W:GetCanvas()
+        local w, h = canvas:GetWidth(), canvas:GetHeight()
+        local scale = W.GetCanvasScale and W:GetCanvasScale() or 1
+        local thick = 4 / max(0.05, scale)
+        local pts = S.Trail(tr.p, tr.t, tr.rt)
+        local ax, ay = MapPos(tr.t.c, pts[1][1], pts[1][2], mapID)
+        for i = 2, #pts do
+            local bx, by = MapPos(tr.t.c, pts[i][1], pts[i][2], mapID)
+            if ax and bx then
+                n = n + 1
+                local l = MapLine(n)
+                l:SetThickness(thick)
+                l:SetStartPoint("TOPLEFT", wmLayer, ax * w, -ay * h)
+                l:SetEndPoint("TOPLEFT", wmLayer, bx * w, -by * h)
+                l:Show()
+            end
+            ax, ay = bx, by
+        end
+    end
+    for i = n + 1, #wmLines do wmLines[i]:Hide() end
+    return n
+end
+local function MapLayer()
+    if wmLayer or not WorldMapFrame or not WorldMapFrame.GetCanvas then return end
+    local canvas = WorldMapFrame:GetCanvas()
+    if not canvas then return end
+    wmLayer = CreateFrame("Frame")
+    wmLayer:SetParent(canvas)
+    wmLayer:SetAllPoints(canvas)
+    wmLayer:SetFrameLevel((canvas:GetFrameLevel() or 0) + 500)
+    wmLayer:SetScript("OnUpdate", function() -- seulement carte ouverte (cadre enfant de la toile)
+        if GetTime() - wmAt < 0.15 then return end
+        wmAt = GetTime()
+        local ok, err = pcall(BigiToolsArrowWorldMap)
+        if not ok and not wmErr then wmErr = true DB().guideError = { t = time(), err = "carte : " .. tostring(err) } Log("erreur carte", tostring(err)) end
+    end)
+end
+
+-- à chaque image : direction et distance seulement (le reste deux fois par seconde)
+local shownText, shownA, shownAt
+local function Paint()
+    trail = nil
+    local t = state and state.target
+    local x, y, c = Where()
+    local face = Facing()
+    local text, visible, d = "", false, nil
+    if state and state.finished then text = ""
+    elseif not t then text = ""
+    elseif not x then text = "|cffaaaaaaPas de position ici (donjon)|r"
+    elseif c ~= t.c then text = "|cffffaa33Autre continent|r" .. (state.zone and (" : " .. state.zone) or "")
+    else
+        local ax, ay, off
+        local mine = live.rt and live.key == floor(t.X) .. ":" .. floor(t.Y)
+        local rt = mine and live.rt or route
+        ax, ay, d, off = S.Aim({ c = c, X = x, Y = y }, t, rt)
+        -- hors du chemin assez longtemps (pas un virage coupé) : on en recalcule un depuis ici
+        if mine and off and off > OFF then
+            live.offSince = live.offSince or GetTime()
+            if GetTime() - live.offSince > OFF_SECS then live.off = true end
+        else live.offSince = nil end
+        local src = mine and "calculé en jeu" or route and "préparé par l'app" or "tout droit"
+        if src ~= live.src then live.src = src Log("suit", src, floor(x), floor(y), "->", floor(t.X), floor(t.Y)) end
+        trail = { rt = rt, p = { X = x, Y = y }, t = t }
+        lastTrail = trail
+        lastTrail.at = GetTime()
+        if not wmLayer then MapLayer() end
+        if d <= max(6, min(t.r or 8, 15)) then text = "|cff55ff55Sur place|r"
+        else text = d >= 1000 and ("%.1f km"):format(d / 1000):gsub("%.", ",") or ("%d m"):format(floor(d + 0.5)) end
+        if d > 1000 and state.zone then text = text .. " |cffaaaaaa(" .. state.zone .. ")|r" end
+        if face then
+            visible = true
+            local a = atan2(ay - y, ax - x) - face -- nord = 0, sens inverse des aiguilles d'une montre, comme l'orientation du jeu
+            a = (a + pi) % (2 * pi) - pi
+            -- l'aiguille rejoint la direction en douceur (un dixième de seconde environ) : pas de saut quand le chemin tourne
+            local now = GetTime()
+            local dt = shownAt and now - shownAt or 1
+            shownAt = now
+            if not shownA then shownA = a
+            else
+                local diff = (a - shownA + pi) % (2 * pi) - pi
+                shownA = shownA + diff * min(1, dt * 12)
+                shownA = (shownA + pi) % (2 * pi) - pi
+            end
+            arrow:SetRotation(shownA)
+            if glow then glow:SetRotation(shownA) end
+            local off = abs(shownA) / pi -- 0 = dans l'axe, 1 = dans le dos
+            local r, g, b
+            if off < 0.5 then r, g, b = 0.2 + off * 1.6, 1, 0.25 - off * 0.3 else r, g, b = 1, 1 - (off - 0.5) * 1.6, 0.1 end
+            arrow:SetVertexColor(r, g, b)
+            if glow then glow:SetVertexColor(r, g, b) glow:SetAlpha(0.45 + 0.55 * max(0, 1 - abs(shownA) / 0.3)) end
+        end
+    end
+    if arrow:IsShown() ~= visible then ShowCompass(visible) Layout() end
+    if not visible then shownA = nil end
+    if text ~= shownText then shownText = text dist:SetText(text) end
+    return d
+end
+
+f:SetScript("OnUpdate", function()
+    local d = Paint()
+    if state and state.target and not state.finished then local x, y, c = Where() Drive(x, y, c, state.target) end
+    if GetTime() - mmAt > 0.1 or not trail then
+        mmAt = GetTime()
+        local ok, err = pcall(BigiToolsArrowMinimap)
+        if not ok and not mmErr then mmErr = true DB().guideError = { t = time(), err = "minicarte : " .. tostring(err) } Log("erreur minicarte", tostring(err)) end
+    end
+    local now = GetTime()
+    if dirty or now - lastTick >= 0.5 then Refresh() Target(d) end
+end)
+
+---------------------------------------------------------------------------
+-- Souris : détail, boutons, déplacement
+---------------------------------------------------------------------------
+local function Tip()
+    if not state then return end
+    GameTooltip:SetOwner(f, "ANCHOR_LEFT")
+    GameTooltip:AddLine(state.guide or "Guide", 1, 0.82, 0, true)
+    if state.lines then
+        GameTooltip:AddLine(("Étape %d sur %d%s"):format(state.index, state.total, state.zone and (" — " .. state.zone) or ""), 0.6, 0.6, 0.6)
+        for _, l in ipairs(state.lines) do GameTooltip:AddLine("• " .. Say(l), 1, 1, 1, true) end
+        for _, l in ipairs(state.also) do GameTooltip:AddLine("• En chemin : " .. Say(l), 0.8, 0.8, 0.8, true) end
+        for _, n in ipairs(state.notes) do GameTooltip:AddLine(n, 0.6, 0.8, 1, true) end
+    end
+    GameTooltip:AddLine("Glisser : déplacer. Réglages : /bigitools.", 0.5, 0.5, 0.5, true)
+    GameTooltip:Show()
+end
+local function Over()
+    local on = f:IsMouseOver()
+    bBack:SetAlpha(on and 1 or 0)
+    bDone:SetAlpha(on and 1 or 0)
+end
+f:SetScript("OnEnter", function() Over() Tip() end)
+f:SetScript("OnLeave", function() GameTooltip:Hide() Over() end)
+for _, b in ipairs({ bBack, bDone }) do b:SetScript("OnEnter", Over) b:SetScript("OnLeave", Over) end
+bDone:SetScript("OnClick", function() S.Done() dirty = true end)
+bBack:SetScript("OnClick", function() if not S.Back() then say("rien à annuler : tu es au début du guide.") end dirty = true end)
+f:SetScript("OnDragStart", f.StartMoving)
+f:SetScript("OnDragStop", function(self)
+    self:StopMovingOrSizing()
+    -- haut du cadre gardé : il grandit vers le bas quand les consignes changent
+    local x, top = self:GetCenter(), self:GetTop()
+    if not x or not top then return end
+    DB().guidePos = { x = x, top = top }
+    self:ClearAllPoints()
+    self:SetPoint("TOP", UIParent, "BOTTOMLEFT", x, top)
+end)
+
+---------------------------------------------------------------------------
+-- Événements
+---------------------------------------------------------------------------
+local ev = CreateFrame("Frame")
+for _, e in ipairs({ "PLAYER_LOGIN", "QUEST_ACCEPTED", "QUEST_TURNED_IN", "QUEST_REMOVED", "QUEST_LOG_UPDATE", "BAG_UPDATE_DELAYED", "PLAYER_LEVEL_UP", "PLAYER_MONEY",
+    "ZONE_CHANGED", "ZONE_CHANGED_NEW_AREA", "PLAYER_ENTERING_WORLD", "SPELLS_CHANGED", "SKILL_LINES_CHANGED", "TAXIMAP_OPENED" }) do pcall(ev.RegisterEvent, ev, e) end
+ev:SetScript("OnEvent", function(_, e, a)
+    if e == "PLAYER_LOGIN" then
+        local p = DB().guidePos
+        if p and p.x and p.top then f:ClearAllPoints() f:SetPoint("TOP", UIParent, "BOTTOMLEFT", p.x, p.top) end
+        if S.Load() then
+            if not DB().noGuide then say(("guide chargé : |cffffd100%s|r (/bt guide pour cacher la flèche)."):format(S.Plan().title)) end
+            C_Timer.After(1, Refresh) -- le journal de quêtes arrive juste après la connexion
+        end
+        return
+    end
+    if e == "QUEST_TURNED_IN" then S.TurnedIn(a) end
+    dirty = true
+end)
+
+BigiToolsGuide = {
+    Toggle = function(on)
+        if on == nil then on = DB().noGuide and true or false end
+        DB().noGuide = (not on) or nil
+        if on and not S.Plan() then say("aucun guide chargé : choisis-en un dans l'app BigiTools, puis /reload.") return end
+        Refresh()
+    end,
+    ArrowOnly = function(on) DB().guideArrowOnly = on or nil if S.Plan() then Refresh() end end,
+    Refresh = function() if S.Plan() then Refresh() end end,
+    ResetPosition = function() DB().guidePos = nil f:ClearAllPoints() f:SetPoint("TOP", UIParent, "TOP", 0, -150) end,
+}

@@ -1,0 +1,208 @@
+{
+ "_": "Ce que le terrain ne dit pas. murs : murailles que les cartes de marche laissent traverser (lignes en blocs du continent ; les portails sont les trous entre deux lignes). sousterre : villes sous terre (carte du jeu) : ascenseurs, puis passage obligé jusqu'au portail. Relevé sur la carte en relief du jeu, 20/12/2026. ascenseurs : pied et sommet (hauteur en yards), attente moyenne + trajet en secondes. monde, hauteur : emprise de la ville sous terre.",
+ "murs": {
+  "0": [
+   [
+    [
+     31.575,
+     28.51
+    ],
+    [
+     31.7,
+     28.515
+    ],
+    [
+     31.835,
+     28.535
+    ],
+    [
+     31.97,
+     28.56
+    ],
+    [
+     31.965,
+     28.7
+    ],
+    [
+     31.96,
+     28.97
+    ],
+    [
+     31.94,
+     29.1
+    ],
+    [
+     31.905,
+     29.22
+    ],
+    [
+     31.825,
+     29.32
+    ],
+    [
+     31.715,
+     29.41
+    ],
+    [
+     31.6,
+     29.46
+    ],
+    [
+     31.485,
+     29.46
+    ],
+    [
+     31.365,
+     29.405
+    ],
+    [
+     31.265,
+     29.32
+    ],
+    [
+     31.185,
+     29.22
+    ],
+    [
+     31.155,
+     29.09
+    ],
+    [
+     31.137,
+     28.96
+    ],
+    [
+     31.137,
+     28.56
+    ],
+    [
+     31.265,
+     28.535
+    ],
+    [
+     31.4,
+     28.51
+    ],
+    [
+     31.531,
+     28.51
+    ]
+   ]
+  ]
+ },
+ "sousterre": {
+  "1458": {
+   "cont": 0,
+   "nom": "Fossoyeuse",
+   "zone": [
+    31.13,
+    28.51,
+    31.97,
+    29.46
+   ],
+   "ascenseurs": [
+    [
+     31.646,
+     29.009
+    ],
+    [
+     31.549,
+     29.105
+    ],
+    [
+     31.453,
+     29.007
+    ]
+   ],
+   "passage": [
+    [
+     31.553,
+     28.97
+    ],
+    [
+     31.553,
+     28.76
+    ],
+    [
+     31.553,
+     28.5
+    ]
+   ],
+   "monde": [
+    1355,
+    16,
+    1861,
+    464
+   ],
+   "hauteur": [
+    -200,
+    0
+   ]
+  }
+ },
+ "ascenseurs": [
+  {
+   "nom": "Fossoyeuse est",
+   "cont": 0,
+   "X": 1595.3,
+   "Y": 188.6,
+   "bas": -40.8,
+   "haut": 55.7,
+   "secs": 9
+  },
+  {
+   "nom": "Fossoyeuse sud",
+   "cont": 0,
+   "X": 1544.2,
+   "Y": 240.8,
+   "bas": -40.8,
+   "haut": 55.7,
+   "secs": 9
+  },
+  {
+   "nom": "Fossoyeuse ouest",
+   "cont": 0,
+   "X": 1596.2,
+   "Y": 291.8,
+   "bas": -40.8,
+   "haut": 55.7,
+   "secs": 9
+  },
+  {
+   "nom": "Thunder Bluff nord",
+   "cont": 1,
+   "X": -1032.7,
+   "Y": -38.8,
+   "bas": 69.1,
+   "haut": 140.5,
+   "secs": 16
+  },
+  {
+   "nom": "Thunder Bluff ouest",
+   "cont": 1,
+   "X": -1297.3,
+   "Y": 187.5,
+   "bas": 68.7,
+   "haut": 130.1,
+   "secs": 16
+  },
+  {
+   "nom": "Poste de Librevent",
+   "cont": 1,
+   "X": -5390.8,
+   "Y": -2497,
+   "bas": -40.4,
+   "haut": 89,
+   "secs": 15
+  },
+  {
+   "nom": "Grand ascenseur",
+   "cont": 1,
+   "X": -4668.1,
+   "Y": -1838.6,
+   "bas": -44,
+   "haut": 85.4,
+   "secs": 15
+  }
+ ]
+}

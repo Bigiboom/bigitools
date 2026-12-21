@@ -1,0 +1,394 @@
+// Service local pour l'app : requêtes JSON ligne par ligne sur stdin/stdout + surveillance des fichiers du jeu.
+// Entrée  : {"id":1,"method":"character","params":{...}}
+// Sortie  : {"id":1,"result":...} | {"id":1,"error":"..."} | {"event":"updated","data":...}
+import fs from "node:fs";
+import { spawn } from "node:child_process";
+import path from "node:path";
+import readline from "node:readline";
+import * as K from "./knowledge.js";
+import { tooltip } from "./wowhead.js";
+import { ingestAll } from "./ingest.js";
+import { savedVariablesDirs, GAME_DB, ROOT, DATA_DIR } from "./paths.js";
+import { downloadSources, buildGameDB, SOURCE_COUNT } from "./gamedata.js";
+import * as A from "./addons.js";
+import * as MAP from "./maps.js";
+import * as DMAP from "./dungeonmaps.js";
+import * as DMM from "./dungeonminimap.js";
+import * as CAVES from "./caves.js";
+import * as GUIDES from "./guides.js";
+import * as PLAN from "./guideplan.js";
+import * as NAVPACK from "./navpack.js";
+import * as POI from "./pois.js";
+import * as DG from "./dungeons.js";
+import * as AC from "./acces.js";
+import * as INV from "./inventory.js";
+import * as PR from "./prices.js";
+import * as MK from "./market.js";
+import * as BIS from "./bis.js";
+import * as OB from "./obtain.js";
+import * as PRO from "./professions.js";
+import * as TR from "./travel.js";
+import * as UP from "./updates.js";
+import * as LOGS from "./logs.js";
+import * as ACC from "./account.js";
+import * as QR from "./questrewards.js";
+import * as NEEDS from "./needs.js";
+import * as TIPS from "./itemtips.js";
+import * as LIVEO from "./liveoverlay.js";
+import * as RES from "./resume.js";
+import * as DM from "./dungeonmode.js";
+import * as GOAL from "./goal.js";
+import * as DET from "./detours.js";
+import { WOW_DIR } from "./paths.js";
+
+const send = (o) => process.stdout.write(JSON.stringify(o) + "\n");
+// base du jeu reconstruite mais pas encore installée (fichier occupé à ce moment-là) : installée avant toute lecture
+UP.swapPendingGameDB();
+
+// ---------------------------------------------------------------- ingestion + surveillance
+let lastIngestAt = null;
+function runIngest(force = false) {
+  const report = ingestAll({ force, log: null });
+  lastIngestAt = Date.now();
+  if (Object.keys(report).length) { INV.invalidateHoldings(); send({ event: "updated", data: report }); }
+  runLogs();
+  if (Object.keys(report).length || !needsDone) runNeeds();
+  if (report["BigiTools.lua"]) { for (const [k, g] of planGuide) { gameGuide.set(k, g); planNotice(k); } } // /reload : le jeu a relu le plan
+  if (report["BigiTools.lua"] || !planMark.size) planAll();
+  return report;
+}
+// guide en cours -> addon (Plan.lua, lu par le jeu à la connexion ou au /reload) : refait quand le guide ou sa progression change,
+// et après chaque /reload (étapes validées en jeu reprises d'abord). Un seul calcul à la fois, les demandes suivantes attendent.
+let planChain = Promise.resolve();
+const planMark = new Map(); // perso -> état du fichier de progression au dernier plan
+const mtimeOf = (f) => { try { return fs.statSync(f).mtimeMs; } catch { return 0; } };
+const planState = (key) => `${mtimeOf(GUIDES.progressFile(key))}|${mtimeOf(PLAN.planFile())}`;
+// Le jeu ne lit Plan.lua qu'au /reload : on retient le guide écrit pour chaque perso, et celui que le jeu avait à son dernier
+// /reload. Différents = l'app affiche « fais /reload » (événement « plan »).
+const planGuide = new Map(), gameGuide = new Map();
+const planNotice = (key) => send({ event: "plan", data: { key, guide: planGuide.get(key) ?? null, game: gameGuide.get(key) ?? null, reload: gameGuide.has(key) && planGuide.get(key) !== gameGuide.get(key) } });
+function planWrite(p) {
+  const job = async () => {
+    const r = await PLAN.writePlan(p);
+    planMark.set(p.key, planState(p.key));
+    if (r?.ok) { planGuide.set(p.key, r.guide || null); if (!gameGuide.has(p.key)) gameGuide.set(p.key, r.guide || null); planNotice(p.key); }
+    return r;
+  };
+  const run = planChain.then(job, job);
+  planChain = run.catch(() => {});
+  return run;
+}
+const planTimers = new Map();
+function planSoon(p, ms = 1500) {
+  if (!p?.key) return;
+  clearTimeout(planTimers.get(p.key));
+  planTimers.set(p.key, setTimeout(() => { planTimers.delete(p.key); planWrite(p).catch((e) => send({ event: "error", data: `guide en jeu : ${e.message || e}` })); }, ms));
+}
+// progression changée ailleurs (assistant IA), addon réinstallé : vu pendant le suivi, au plus une fois toutes les 20 s
+let planSeenAt = 0;
+function planCheck(p) {
+  if (Date.now() - planSeenAt < 20000 || planTimers.has(p.key)) return;
+  planSeenAt = Date.now();
+  if (planMark.get(p.key) !== planState(p.key)) planSoon(p, 500);
+}
+// cartes de marche de la flèche (addons BigiTools_Nav_*, navpack.js) : écrites une fois par lancement, refaites seulement si les
+// cartes de Polestar ont changé. Prises en compte au prochain lancement du jeu (nouvel addon) ou /reload (mise à jour).
+let navPacked = false;
+function navPack() {
+  if (navPacked) return;
+  navPacked = true;
+  const dir = path.join(WOW_DIR, "Interface", "AddOns");
+  if (!fs.existsSync(path.join(dir, "BigiTools", "Nav.lua"))) return; // addon d'avant le calcul en jeu
+  setTimeout(() => { try { NAVPACK.packAll(dir); } catch (e) { send({ event: "error", data: `cartes de la flèche : ${e.message || e}` }); } }, 4000);
+}
+function planAll() {
+  navPack();
+  for (const { key, data } of K.dbs().P.prepare("SELECT key, data FROM character").all()) {
+    try {
+      GUIDES.guideSyncGame({ key, runs: JSON.parse(data || "{}").guideRuns });
+      if (GUIDES.guideCurrent(key)) planSoon({ key }, 3000);
+    } catch (e) { send({ event: "error", data: `guide en jeu : ${e.message || e}` }); }
+  }
+}
+const guideDo = (fn) => (p) => { const r = fn(p); planSoon(p); return r; };
+// besoins de chaque perso pour le radar de groupes de l'addon (Needs.lua, lu au prochain /reload)
+let needsBusy = false, needsDone = false;
+async function runNeeds() {
+  if (needsBusy) return;
+  needsBusy = true;
+  try { await NEEDS.writeNeeds(); needsDone = true; } catch (e) { send({ event: "error", data: `radar : ${e.message || e}` }); }
+  try { await TIPS.writeItemTips(); } catch (e) { send({ event: "error", data: `infobulle : ${e.message || e}` }); }
+  finally { needsBusy = false; }
+}
+// journaux du jeu (écrits à la fermeture du jeu) : lus en tâche de fond, puis MP et butin rangés par perso
+let logsBusy = false;
+async function runLogs() {
+  if (logsBusy) return;
+  logsBusy = true;
+  try {
+    const r = await LOGS.ingestLogs();
+    if (r.sessions || r.whispers || r.loot) send({ event: "updated", data: { logs: r } });
+  } catch (e) { send({ event: "error", data: `journaux : ${e.message || e}` }); }
+  finally { logsBusy = false; }
+}
+try {
+  let lt = null;
+  fs.watch(path.join(WOW_DIR, "Logs"), (_, file) => {
+    if (!/^WoW(Combat|Chat)Log/i.test(String(file || ""))) return;
+    clearTimeout(lt); lt = setTimeout(runLogs, 5000);
+  });
+} catch { /* pas de dossier Logs */ }
+
+const WATCHED = new Set(["BigiTools.lua", "Grimoire.lua", "Auctionator.lua", "WIM.lua"]);
+let timer = null;
+for (const dir of savedVariablesDirs()) {
+  try {
+    fs.watch(dir, (_, file) => {
+      if (file && !WATCHED.has(path.basename(String(file)))) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => { try { runIngest(); } catch (e) { send({ event: "error", data: String(e.message || e) }); } }, 2000);
+    });
+  } catch { /* dossier inaccessible */ }
+}
+
+// ---------------------------------------------------------------- infobulles en file d'attente (4 en parallèle)
+const queue = [];
+let active = 0;
+function tooltipQueued(kind, id) {
+  return new Promise((resolve, reject) => {
+    queue.push({ kind, id, resolve, reject });
+    pump();
+  });
+}
+function pump() {
+  while (active < 4 && queue.length) {
+    const job = queue.shift();
+    active++;
+    tooltip(job.kind, job.id).then(job.resolve, job.reject).finally(() => { active--; pump(); });
+  }
+}
+
+function status() {
+  const files = [];
+  for (const dir of savedVariablesDirs()) {
+    for (const f of WATCHED) {
+      const p = path.join(dir, f);
+      if (fs.existsSync(p)) files.push({ file: f, modified: fs.statSync(p).mtime.toISOString() });
+    }
+  }
+  return { files, lastIngestAt: lastIngestAt && new Date(lastIngestAt).toISOString(),
+    gameDbBuilt: fs.existsSync(GAME_DB) ? fs.statSync(GAME_DB).mtime.toISOString() : null, markets: K.ahList(),
+    game: { ...UP.gameDataState(), job: gameJob, ...gameCounts() } };
+}
+// contenu de la base : quêtes et sorts détaillés (0 sorts = base d'avant la 0.13.8)
+function gameCounts() {
+  try { const { G } = K.dbs(); return { quests: G.prepare("SELECT count(*) n FROM quest").get().n, spells: G.prepare("SELECT 1 FROM sqlite_master WHERE name = 'spell_info'").get() ? G.prepare("SELECT count(*) n FROM spell_info").get().n : 0 }; }
+  catch { return {}; }
+}
+
+const METHODS = {
+  status,
+  ingest: ({ force } = {}) => runIngest(!!force),
+  characters: () => K.listCharacters(),
+  continent: ({ mapID }) => K.continentOf(mapID),
+  rebuildGame: async () => { await runUpdates(true); return status(); }, // même chemin que la mise à jour automatique (progression, état enregistré)
+  gameCheck: async () => { const r = await runUpdates(false); return { ...r, status: status() }; }, // « Vérifier maintenant »
+  character: ({ key, sections } = {}) => K.getCharacter(key, sections),
+  rawCharacter: ({ key } = {}) => {
+    const k = K.resolveChar(key);
+    const r = k && K.dbs().P.prepare("SELECT data FROM character WHERE key = ?").get(k);
+    return r ? JSON.parse(r.data) : null;
+  },
+  history: ({ key, section, days }) => K.characterHistory(key, section, days ?? 30),
+  events: ({ key, days }) => K.charEvents(key, days ?? 30),
+  findItem: ({ query }) => K.findItem(query),
+  accountDashboard: () => ACC.accountDashboard(),
+  questRewards: ({ id }) => QR.questRewards(id),
+  resumeFor: ({ key }) => RES.resumeFor(key),
+  goalStatus: ({ key }) => GOAL.goalStatus(key),
+  setGoal: ({ key, kind, target, label }) => GOAL.setGoal(key, { kind, target, label }),
+  clearGoal: ({ key }) => GOAL.clearGoal(key),
+  dungeonForInstance: ({ map }) => DM.dungeonForInstance(map),
+  dungeonMode: ({ key, nameEn }) => DM.dungeonMode(key, nameEn),
+  whoKnows: ({ query }) => ACC.whoKnows(query),
+  sessions: ({ key, limit }) => LOGS.sessions(K.resolveChar(key), { limit }),
+  inventoryView: ({ key, where }) => INV.inventoryView(key, where),
+  itemMarket: ({ id, key }) => INV.itemMarket(id, key),
+  tsmStatus: () => PR.tsmStatus(),
+  // bande de pixels : où la lire (menu de l'addon), et sacs / quêtes reçus en direct
+  liveGeo: () => { try { return JSON.parse(fs.readFileSync(path.join(DATA_DIR, "live-geo.json"), "utf8")); } catch { return null; } },
+  liveOverlay: (p) => LIVEO.liveOverlay(p),
+  marketOpps: ({ key, kind }) => MK.opportunities({ key, kind }),
+  marketCrafts: ({ key, mode }) => MK.crafts({ key, mode }),
+  stockToSell: () => MK.stockToSell(),
+  itemCard: ({ id, key }) => MK.itemCard(id, { key }),
+  bisForChar: ({ key, spec, phase }) => BIS.bisForChar(key, { spec, phase }),
+  upgradesForChar: ({ key, spec }) => BIS.upgradesForChar(key, { spec }),
+  howToGet: ({ id, key }) => OB.howToGet(id, key),
+  accountOverview: () => INV.accountOverview(),
+  search: ({ text, kind, limit }) => K.search(text, kind, limit ?? 15),
+  quest: ({ id }) => K.questInfo(id),
+  npc: ({ id }) => K.npcInfo(id),
+  item: ({ id }) => K.itemInfo(id),
+  object: ({ id }) => K.objectInfo(id),
+  flights: ({ query }) => K.flights(query),
+  markets: () => K.ahList(),
+  price: ({ query, days, ah }) => K.priceLookup(query, { days: days ?? 60, ah }),
+  deals: ({ ah, minDrop, limit } = {}) => K.deals({ ah, minDrop, limit }),
+  whispers: (p = {}) => K.whispers(p),
+  contacts: ({ key } = {}) => K.whisperContacts({ charKey: key ? K.resolveChar(key) : null }),
+  tooltip: ({ kind, id }) => tooltipQueued(kind, id),
+  screenFacts: ({ facts, key }) => K.screenFacts(facts, K.resolveChar(key)),
+  zoneName: ({ mapID }) => K.mapZone(mapID).name,
+  mapZones: () => MAP.mapZones(),
+  mapWorld: () => MAP.mapWorld(),
+  mapImage: ({ id }) => MAP.mapImage(id),
+  // cartes de donjon (lues dans l'addon Dungeon Journal installé)
+  dungeonMaps: () => DMAP.dungeonMaps(),
+  dungeonMap: ({ key }) => DMAP.dungeonMap(key),
+  dungeonMapImage: ({ key, floor }) => DMAP.dungeonMapImage(key, floor),
+  dungeonMinimap: ({ inst }) => DMM.dungeonMinimap(inst),
+  caves: () => CAVES.caves(),
+  // suiveur de quêtes (guides RestedXP corrigés, état réel du perso, itinéraire qui suit les routes)
+  guideList: (p) => GUIDES.guideList(p || {}),
+  guideSuggest: (p) => GUIDES.guideSuggest(p),
+  profPlan: (p) => GUIDES.profPlan(p),
+  guideProfStart: guideDo(GUIDES.guideProfStart),
+  guideStart: guideDo(GUIDES.guideStart),
+  guideSkip: guideDo(GUIDES.guideSkip),
+  guideBack: guideDo(GUIDES.guideBack),
+  guideSettings: (p) => { const r = GUIDES.guideSettings(p); if (p.settings) planSoon(p); return r; },
+  guideState: async (p) => { const r = await GUIDES.guideState(p); if (!r.none) planCheck({ key: p.key }); return r; },
+  // envoi immédiat au jeu : sans les chemins d'abord (tout de suite), puis avec (quelques secondes la première fois)
+  guidePlan: async (p) => { clearTimeout(planTimers.get(p.key)); planTimers.delete(p.key); const r = await planWrite({ key: p.key, routes: false }); if (r.ok) planSoon({ key: p.key }, 50); return r; },
+  guideJournal: async (p) => (await import("./sessionlog.js")).logShown(p), // journal local de tes parties (tests/rejouer-sessions.mjs)
+  bugContext: async (p) => (await import("./bugcontext.js")).bugContext(p), // joint à « Signaler un bug »
+  guideMark: guideDo(GUIDES.guideMark),
+  guideReset: guideDo(GUIDES.guideReset),
+  caveImage: ({ id }) => CAVES.caveImage(id),
+  // trajet à pied entre deux points (blocs du continent) : surface jusqu'à l'entrée d'une grotte, par exemple
+  walkPath: async ({ cont, from, to }) => { const P = await import("./pathing.js"); return P.walkPath(cont, from, to); },
+  caveFiles: () => CAVES.caveFiles(),
+  cavesPrebuild: () => CAVES.cavesPrebuild(),
+  dungeonMapForInstance: ({ map }) => { const d = DM.dungeonForInstance(map); return d ? DMAP.dungeonMapFor(d.name_en || d.name) : null; },
+  mapMarkers: ({ id, key }) => MAP.mapMarkers(id, K.resolveChar(key)),
+  mapPois: ({ id, key }) => POI.mapPois(id, K.resolveChar(key)),
+  mapSearch: ({ q, key }) => POI.mapSearch(q, K.resolveChar(key)),
+  mapCats: () => POI.CATS,
+  updatesStatus: () => ({ ...UP.updatesState(), now: UP.sourcesSignature() }),
+  updatesCheck: () => runUpdates(),
+  bisStatus: () => bisStatus(),
+  accessOverview: () => AC.accessOverview(),
+  accessDetail: ({ key, id }) => AC.accessDetail(K.resolveChar(key), id),
+  dungeonList: () => DG.dungeonList().map(({ zones, ...d }) => d),
+  dungeonQuests: ({ key, donjon }) => DG.dungeonQuests(K.resolveChar(key), donjon),
+  soundCatalog: () => JSON.parse(fs.readFileSync(path.join(ROOT, "engine", "data", "sounds.json"), "utf8")),
+  findNearest: ({ key, quoi, zone }) => POI.findNearest(K.resolveChar(key), quoi, zone),
+  questMap: ({ id }) => MAP.questMap(id),
+  skillPlan: ({ key, prof, to }) => PRO.skillPlan(K.resolveChar(key), prof, to),
+  mapPlan: ({ key, req }) => { const k = K.resolveChar(key); const p = TR.mapPlan(k, req || {}); try { if (p.route) p.detours = DET.detoursFor(k, p); } catch { /* détours facultatifs */ } return p; },
+  brief: ({ key }) => K.brief(key),
+  notes: () => K.notes(null),
+  addNote: ({ text, kind, perso }) => K.addNote({ text, kind, perso, source: "joueur" }),
+  removeNote: ({ id }) => K.removeNote(id),
+  itemQuality: ({ ids }) => Object.fromEntries((ids || []).map((id) => [id,
+    K.dbs().G.prepare("SELECT quality FROM item WHERE id = ?").get(id)?.quality ?? null])),
+};
+
+// ---------------------------------------------------------------- addons
+let checking = null;
+function runAddonCheck() {
+  if (!checking) {
+    checking = A.checkUpdates({ onProgress: (i, n, title) => send({ event: "addons-progress", data: { i, n, title } }) })
+      .then((r) => { send({ event: "addons", data: r }); return r; })
+      .catch((e) => ({ error: String(e.message || e) }))
+      .finally(() => { checking = null; });
+  }
+  return checking;
+}
+Object.assign(METHODS, {
+  addonsInstalled: () => A.installed(),
+  addonBackups: () => A.listBackups(),
+  addonRestore: ({ path: p }) => { const r = A.restoreBackup(p); runAddonCheck(); return r; },
+  addonsLast: () => A.lastCheck(),
+  addonsCheck: () => runAddonCheck(),
+  addonsTop: () => A.top(),
+  addonTopDetails: ({ slug }) => A.topDetails(slug),
+  addonInstall: async ({ ref, fileId }) => { const r = await A.install(ref, fileId ? { fileId } : undefined); runAddonCheck(); return r; },
+  addonUpdate: async ({ key }) => { const r = await A.update(key); runAddonCheck(); return r; },
+  addonUpdateAll: async () => { const r = await A.updateAll(); send({ event: "addons", data: A.lastCheck() }); return r; },
+  // Cycle lancé par l'app au démarrage puis toutes les 6 h : vérifie, et met à jour si l'option est cochée
+  addonsCycle: async ({ auto } = {}) => {
+    const check = await runAddonCheck();
+    if (!auto || !check.updates) return { check, updated: [] };
+    const r = await A.updateAll({ check, auto: true });
+    const after = A.lastCheck();
+    send({ event: "addons", data: after });
+    send({ event: "addons-auto", data: r });
+    return { check: after, updated: r.updated };
+  },
+  addonUninstall: ({ key }) => { const r = A.uninstall(key); runAddonCheck(); return r; },
+});
+
+const rl = readline.createInterface({ input: process.stdin });
+rl.on("close", () => process.exit(0)); // l'app s'est fermée (ou a planté) : pas de service orphelin qui garde la base ouverte
+rl.on("line", async (line) => {
+  let msg;
+  try { msg = JSON.parse(line); } catch { return; }
+  const fn = METHODS[msg.method];
+  if (!fn) return send({ id: msg.id, error: "Méthode inconnue : " + msg.method });
+  try {
+    send({ id: msg.id, result: await fn(msg.params || {}) });
+  } catch (e) {
+    process.stderr.write(`${msg.method} : ${String(e.stack || e.message || e).split("\n").slice(0, 4).join(" | ")}\n`); // journal de l'app : quelle méthode a échoué
+    send({ id: msg.id, error: String(e.message || e) });
+  }
+});
+
+try { runIngest(); } catch (e) { send({ event: "error", data: String(e.message || e) }); }
+send({ event: "ready" });
+
+// ---- mises à jour : notes de hotfix (fil officiel) puis données du jeu ; 90 s après le démarrage, puis toutes les 6 h
+let updating = null;
+// listes BiS Wowhead relevées dans Chrome par Claude (data/bis-raw) : aucune collecte automatique, rien ne passe par ChatGPT
+function bisStatus() {
+  // listes livrées avec BigiTools + copies locales plus récentes, comptées une fois par spé
+  const specs = new Set(); let newest = 0;
+  for (const dir of [path.join(ROOT, "engine", "data", "bis"), path.join(DATA_DIR, "bis-raw")]) {
+    try { for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".json"))) { specs.add(f); newest = Math.max(newest, fs.statSync(path.join(dir, f)).mtimeMs); } } catch {}
+  }
+  return { specs: specs.size, newest: newest ? new Date(newest).toISOString() : null };
+}
+// reconstruction de la base du jeu : état suivi pour l'app (barre d'état, panneau « État de BigiTools »)
+let gameJob = { state: "idle" };
+const jobSet = (j) => { gameJob = { ...j, at: Date.now() }; send({ event: "gamedata-progress", data: gameJob }); };
+function runUpdates(force = false) {
+  if (updating) return updating;
+  const log = (m) => process.stderr.write(m + "\n");
+  updating = (async () => {
+    const out = {};
+    try {
+      out.hotfixes = await UP.checkHotfixes({ log });
+      if (out.hotfixes.fresh?.length) send({ event: "patch", data: out.hotfixes });
+    } catch (e) { out.hotfixesError = String(e.message || e); }
+    try {
+      let got = 0;
+      out.gameData = await UP.checkGameData({ log, force, progress: (p) => {
+        if (p.stage === "download") jobSet({ state: "download", i: ++got, n: SOURCE_COUNT });
+        else if (gameJob.state !== "build") jobSet({ state: "build" });
+      } });
+      if (out.gameData.changed) jobSet({ state: "done", changed: true, installed: out.gameData.installed });
+      else if (gameJob.state !== "idle") jobSet({ state: "idle" });
+      if (out.gameData.changed) {
+        send({ event: "gamedata", data: out.gameData });
+        // nouvelle base installée : on repart à neuf (l'app relance le service), pour vider les caches
+        if (out.gameData.installed) setTimeout(() => process.exit(0), 1500);
+      }
+    } catch (e) { out.gameDataError = String(e.message || e); jobSet({ state: "error", error: out.gameDataError }); }
+    return out;
+  })().finally(() => { updating = null; });
+  return updating;
+}
+setTimeout(runUpdates, 15 * 1000); // tôt : une base à mettre à jour (nouvelle version) se voit dès le lancement
+setInterval(runUpdates, 6 * 3600 * 1000);
+// La vérification des addons est lancée par l'app (méthode addonsCycle) : au démarrage puis toutes les 6 h

@@ -1,0 +1,135 @@
+// Chemins calculés EN JEU par la flèche (addon\BigiTools\Nav.lua, port de navgrid.js) : mêmes chemins que l'app.
+// 21/12/2026 : la flèche ne suivait que des chemins préparés d'avance par l'app, depuis l'étape d'avant (« à travers la map »
+// depuis La Barricade). Elle calcule maintenant depuis ta position, avec les mêmes cartes.
+// Cartes de navigation de Polestar lues sur ce PC (navgrid.js) ; tests sautés s'il n'y en a pas.
+import { test, after } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import zlib from "node:zlib";
+import { createRequire } from "node:module";
+import { TMP, loadChars, cleanup } from "./env.mjs";
+
+await loadChars();
+after(cleanup);
+const P = await import("../src/pathing.js");
+const { nav } = await import("../src/navgrid.js");
+const { NavSim } = await import("./sim/nav.mjs");
+const PACK = await import("../src/navpack.js");
+const skip = !(nav(0) && nav(1)) && "pas de cartes de navigation ici";
+
+const toW = ([bx, by]) => [(32 - by) * 533.33333, (32 - bx) * 533.33333];
+const len = (l) => l.reduce((s, p, i) => (i ? s + Math.hypot(p[0] - l[i - 1][0], p[1] - l[i - 1][1]) : 0), 0);
+const near = (pts, [x, y]) => Math.min(...pts.slice(1).map(([bx, by], i) => { const [ax, ay] = pts[i], vx = bx - ax, vy = by - ay, k = Math.max(0, Math.min(1, ((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy || 1))); return Math.hypot(x - ax - k * vx, y - ay - k * vy); }));
+// même chemin : chaque virage de l'un à moins de 10 m du tracé de l'autre, longueurs à 2 % près
+// (l'app range ses coûts en simple précision, le jeu en double : entre deux chemins de même coût, ils peuvent prendre l'autre)
+function same(lua, js, what) {
+  assert.ok(!lua.error, `${what} : l'addon ne trouve pas de chemin (${lua.error})`);
+  const a = lua.points, b = js.points.map(toW);
+  const off = Math.max(...a.map((p) => near(b, p)), ...b.map((p) => near(a, p)));
+  assert.ok(off < 10, `${what} : tracés écartés de ${off.toFixed(0)} m`);
+  assert.ok(Math.abs(len(a) - len(b)) < len(b) * 0.02 + 5, `${what} : ${len(a).toFixed(0)} m en jeu, ${len(b).toFixed(0)} m dans l'app`);
+}
+
+const S = skip ? null : new NavSim();
+if (S) { S.load(0); S.load(1); }
+
+test("en jeu comme dans l'app : de La Barricade aux bûcherons écarlates (Maleterres de l'ouest)", { skip }, async () => {
+  const a = [1719, -818], b = [2443.6, -1582.8];
+  same(S.walk(0, a, b), await P.walkPath(0, P.worldToBlock(...a), P.worldToBlock(...b), { horde: true }), "La Barricade");
+  // tu avances : la recherche déjà faite resservant, le nouveau chemin est le même que celui de l'app depuis là
+  const c = [1900, -1000];
+  same(S.walk(0, c, b), await P.walkPath(0, P.worldToBlock(...c), P.worldToBlock(...b), { horde: true }), "300 m plus loin");
+});
+
+test("en jeu comme dans l'app : sortie de Fossoyeuse (ascenseur, souterrain, portail)", { skip }, async () => {
+  const from = toW([31.77, 28.66]), to = toW([31.553, 28.45]);
+  same(S.walk(0, from, to, { mapFrom: 1458 }), await P.walkPath(0, [31.77, 28.66], [31.553, 28.45], { from: 1458, to: null, horde: true }), "Fossoyeuse");
+});
+
+test("en jeu comme dans l'app : Kalimdor, alliance et horde", { skip }, async () => {
+  for (const [a, b] of [[[-618, -4251], [-397, -4119]], [[339, -4706], [272, -4398]]]) for (const horde of [true, false]) {
+    same(S.walk(1, a, b, { horde }), await P.walkPath(1, P.worldToBlock(...a), P.worldToBlock(...b), { horde }), `Durotar ${a} -> ${b} (${horde ? "horde" : "alliance"})`);
+  }
+});
+
+test("fichiers de cartes de l'addon : relus par le jeu, mêmes pages que l'app (île de Zéphras, de bout en bout)", { skip: !nav(2991) && "pas de carte de Zéphras" }, async () => {
+  const dir = path.join(TMP, "AddOns");
+  fs.mkdirSync(dir, { recursive: true });
+  const r = PACK.packMap(2991, dir);
+  assert.ok(r && r.files >= 1);
+  // un Lua neuf, qui lit les vrais fichiers de l'addon de cartes, avec la vraie décompression zlib (comme C_EncodingUtil)
+  const Z = new NavSim();
+  const { lua, to_luastring } = createRequire(import.meta.url)("fengari");
+  lua.lua_pushjsfunction(Z.L, (L) => { const s = lua.lua_tostring(L, 1); lua.lua_pushstring(L, new Uint8Array(zlib.inflateSync(Buffer.from(s)))); return 1; });
+  lua.lua_setglobal(Z.L, to_luastring("ZINFLATE"));
+  Z.run("BigiToolsNav.inflate = function(s) return ZINFLATE(s) end BigiToolsNavData = nil");
+  const toc = fs.readFileSync(path.join(r.dir, "BigiTools_Nav_Zephras.toc"), "utf8").split("\n").filter((l) => l.endsWith(".lua"));
+  for (const f of toc) Z.run(fs.readFileSync(path.join(r.dir, f)), f);
+  // chaque page relue = la page de l'app
+  const M = nav(2991);
+  for (const f of ["grid", "height", "floor", "class"]) for (const key of Object.keys(M.m.pages[f] || {})) {
+    const k = Number(key) - 1, want = M.page(f, k);
+    // longueur et somme des octets, comptées côté Lua (en virgule flottante : les entiers de fengari font 32 bits)
+    const got = Z.run(`local s = BigiToolsNav.inflate(BigiToolsNavData[2991].pages.${f}[${k}]) local t = 0.0 for i = 1, #s do t = (t * 31 + s:byte(i)) % 1000000007 end return #s .. ":" .. string.format("%d", t)`);
+    let t = 0; for (const x of want) t = (t * 31 + x) % 1000000007;
+    assert.equal(got, `${want.length}:${t}`, `page ${f} ${k}`);
+  }
+  // et un chemin sur l'île, identique à celui de l'app
+  const pts = []; for (let k = 0; k < M.K && pts.length < 2; k++) { const c = M.cluster(k); if (!c) continue; for (let u = 0; u < 16384; u += 4099) if (c.V[u] === 1) { pts.push(M.pos(k * 131072 + u)); break; } }
+  assert.equal(pts.length, 2, "deux points sur l'île");
+  same(Z.walk(2991, pts[0], pts[1]), await P.walkPath(2991, P.worldToBlock(...pts[0]), P.worldToBlock(...pts[1]), { horde: true }), "Zéphras");
+});
+
+test("la flèche calcule son chemin en jeu depuis ta position, le suit, et dit la distance par le chemin", { skip }, async () => {
+  const { AddonUI } = await import("./sim/addon.mjs");
+  const { addNav } = await import("./sim/nav.mjs");
+  const U = addNav(new AddonUI());
+  U.loadMap(0);
+  // une étape quelconque : la flèche vise les bûcherons écarlates, toi à La Barricade
+  const T = { c: 0, X: 2443.6, Y: -1582.8 };
+  U.run(`SIM = { now = 1000, map = 1422 } BigiToolsDB = { chars = {} }
+    function debugprofilestop() return 0 end -- hors du jeu : le calcul se fait d'un coup
+    function UnitFactionGroup() return "Horde" end
+    -- minicarte de 140 px, zoom 0 (466 m de large), nord en haut : retient les traits qu'on y dessine
+    Minimap = CreateFrame("Frame", "Minimap") Minimap.GetZoom = function() return 0 end Minimap.GetWidth = function() return 140 end
+    Minimap.IsVisible = function() return true end
+    Minimap.CreateLine = function(self) local l = CreateFrame("Line", nil, self) l.SetStartPoint = function(o, _, _, x, y) o.a = { x, y } end
+      l.SetEndPoint = function(o, _, _, x, y) o.b = { x, y } end return l end
+    function GetCVar() return "0" end
+    -- grande carte ouverte sur les Maleterres de l'ouest (carte 1422, bornes du jeu), toile de 1000 × 667
+    local B = { minX = 500, maxX = 3366.67, minY = -3883.33, maxY = 416.67 }
+    C_Map = { GetBestMapForUnit = function() return 1422 end,
+      GetMapPosFromWorldPos = function(c, v, map) return map, { x = (B.maxY - v.y) / (B.maxY - B.minY), y = (B.maxX - v.x) / (B.maxX - B.minX) } end }
+    function CreateVector2D(x, y) return { x = x, y = y } end
+    local canvas = CreateFrame("Frame", "Canvas") canvas.GetWidth = function() return 1000 end canvas.GetHeight = function() return 667 end canvas.GetFrameLevel = function() return 1 end
+    WorldMapFrame = CreateFrame("Frame", "WorldMapFrame") WorldMapFrame.GetCanvas = function() return canvas end
+    WorldMapFrame.GetMapID = function() return 1422 end WorldMapFrame.GetCanvasScale = function() return 1 end
+    BigiToolsSteps.Tick = function() return { i = 1, guide = "test", total = 1, index = 1, lines = { { text = "Va voir les bûcherons" } }, also = {}, notes = {},
+      target = { c = ${T.c}, X = ${T.X}, Y = ${T.Y}, r = 8 } } end`);
+  U.at({ cont: 0, X: 1719, Y: -818 });
+  U.run('Fire("PLAYER_LOGIN")');
+  U.frame(); U.frame(0.016);
+  const info = U.run("return table.concat(BigiToolsArrowNav(), ' | ')");
+  assert.match(info, /chemin suivi : calculé en jeu/, info);
+  assert.equal(U.run("return BigiToolsDB.guideError and BigiToolsDB.guideError.err"), null);
+  const app = await P.walkPath(0, P.worldToBlock(1719, -818), P.worldToBlock(T.X, T.Y), { horde: true });
+  // minicarte : un trait part de toi (centre) vers le premier virage du chemin de l'app, et rien ne déborde du disque
+  U.frame(0.2);
+  const lines = JSON.parse(U.run(`local o = {} for _, f in ipairs(FRAMES) do if f.kind == "Line" and f.shown and f.a then o[#o + 1] = string.format("[%.1f,%.1f,%.1f,%.1f]", f.a[1], f.a[2], f.b[1], f.b[2]) end end return "[" .. table.concat(o, ",") .. "]"`));
+  assert.ok(lines.length >= 1, "chemin tracé sur la minicarte");
+  assert.ok(Math.hypot(lines[0][0], lines[0][1]) < 0.5, "le tracé part de toi");
+  assert.ok(lines.every(([a, b, c, d]) => Math.hypot(a, b) <= 70 && Math.hypot(c, d) <= 70), "dans la minicarte");
+  // grande carte : le même chemin, parti de toi (coordonnées de la carte × taille de la toile)
+  U.run("BigiToolsArrowWorldMap()");
+  const ml = JSON.parse(U.run(`local o = {} for _, f in ipairs(FRAMES) do if f.kind == "Line" and f.shown and f.a and f.parent ~= Minimap then o[#o + 1] = string.format("[%.2f,%.2f,%.2f,%.2f]", f.a[1], f.a[2], f.b[1], f.b[2]) end end return "[" .. table.concat(o, ",") .. "]"`));
+  assert.ok(ml.length >= 2, "chemin tracé sur la grande carte");
+  const meX = ((416.67 - -818) / (416.67 + 3883.33)) * 1000, meY = -((3366.67 - 1719) / (3366.67 - 500)) * 667;
+  assert.ok(Math.hypot(ml[0][0] - meX, ml[0][1] - meY) < 0.5, `le tracé de la carte part de toi (${ml[0]} / ${meX.toFixed(1)},${meY.toFixed(1)})`);
+  for (let i = 1; i < ml.length; i++) assert.ok(Math.hypot(ml[i][0] - ml[i - 1][2], ml[i][1] - ml[i - 1][3]) < 0.01, "traits bout à bout");
+  const [tx, ty] = toW(app.points.find((q) => Math.hypot(toW(q)[0] - 1719, toW(q)[1] + 818) > 15)); // premier virage de l'app
+  const want = Math.atan2(tx - 1719, -(ty + 818)), got = Math.atan2(lines[0][3] - lines[0][1], lines[0][2] - lines[0][0]);
+  assert.ok(Math.abs(Math.atan2(Math.sin(want - got), Math.cos(want - got))) < 0.1, `tracé vers le premier virage (${want.toFixed(2)} / ${got.toFixed(2)})`);
+  const shown = Number(/(\d+),(\d) km/.exec(U.texts())?.slice(1).join("."));
+  assert.ok(Math.abs(shown * 1000 - len(app.points.map(toW))) < 100, `distance affichée ${shown} km, chemin de l'app ${len(app.points.map(toW)).toFixed(0)} m`);
+});

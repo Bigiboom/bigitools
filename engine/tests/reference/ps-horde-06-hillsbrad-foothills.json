@@ -1,0 +1,315 @@
+[
+ {
+  "step": 0,
+  "lignes": [
+   "Découvre le point de vol (Zarise)",
+   "Prends « L'élixir de douleur » (1re partie) auprès de Apothicaire Lydon",
+   "Prends « L'élixir de souffrance » (1re partie) auprès de Apothicaire Lydon",
+   "Rends « Voyage jusqu’aux contreforts d'Hillsbrad » à Apothicaire Lydon",
+   "Rends « Prêts à frapper » à Grande exécutrice Darthalia",
+   "Prends « La bataille d'Hillsbrad » (1re partie) auprès de Grande exécutrice Darthalia",
+   "Prends « ON RECHERCHE : Personnel du Syndicat » sur l'objet « ON RECHERCHE »",
+   "Prends « Sauvetage » auprès de Krusk"
+  ],
+  "carte": 1424,
+  "en_chemin": [],
+  "notes": [
+   "Moulin-de-Tarren",
+   "Moulin-de-Tarren est la base de ce guide, avec un retour ici entre chaque boucle. Tout le monde se tient autour de la place du village."
+  ],
+  "pourquoi": "Tu pourras revenir ici en vol. Quête de niveau 24, qui ouvre « L'élixir de douleur ». Quête de niveau 22, qui ouvre « L'élixir de souffrance ». L'XP et la récompense de la quête. Quête de niveau 24, qui ouvre « La bataille d'Hillsbrad ». Quête de niveau 22, qui ouvre « ON RECHERCHE : baron Vardus ». Quête de niveau 22, qui ouvre « Infiltration »."
+ },
+ {
+  "step": 2,
+  "lignes": [
+   "Récupère : Langue d'ours gris (« L'élixir de souffrance » (1re partie)) 0/1",
+   "Récupère : Ichor de Rampant (« L'élixir de souffrance » (1re partie))"
+  ],
+  "carte": 1424,
+  "en_chemin": [],
+  "notes": [
+   "Ours, rampants et lions",
+   "À l'ouest de Moulin-de-Tarren, Ours gris, Rampemousse forestière et Lion des montagnes affamé rôdent sur les collines en descendant vers les fermes. Les rampant"
+  ],
+  "pourquoi": "Objectif de « L'élixir de souffrance » (1re partie)."
+ },
+ {
+  "step": 3,
+  "lignes": [
+   "Tue : Fermier d'Hillsbrad (« La bataille d'Hillsbrad » (1re partie)) 0/1",
+   "Tue : Ouvrier agricole d'Hillsbrad (« La bataille d'Hillsbrad » (1re partie))",
+   "Tue : Ray le fermier (« La bataille d'Hillsbrad » (1re partie))",
+   "Tue : Getz le fermier (« La bataille d'Hillsbrad » (1re partie))"
+  ],
+  "carte": 1424,
+  "en_chemin": [],
+  "notes": [
+   "Champs de Hautebrande",
+   "Les fermes à l'est de la ville de Hautebrande. Ray le fermier travaille le champ près de la ferme du nord, Getz le fermier celui plus au sud-est ; des Ouvriers "
+  ],
+  "pourquoi": "Objectif de « La bataille d'Hillsbrad » (1re partie)."
+ },
+ {
+  "step": 4,
+  "lignes": [
+   "Récupère : Sang de lion des montagnes (« L'élixir de douleur » (1re partie)) 0/1"
+  ],
+  "carte": 1424,
+  "en_chemin": [],
+  "notes": [
+   "Sang de lion des montagnes",
+   "Attention : quand un lion est attaqué, les lions voisins viennent à son aide, et le Vicieux Ours noir qui partage ces champs peut aussi rejoindre le combat."
+  ],
+  "pourquoi": "Objectif de « L'élixir de douleur » (1re partie)."
+ },
+ {
+  "step": 5,
+  "lignes": [
+   "Rends « La bataille d'Hillsbrad » (1re partie) à Grande exécutrice Darthalia",
+   "Prends « La bataille d'Hillsbrad » (2e partie) auprès de Grande exécutrice Darthalia",
+   "Rends « L'élixir de douleur » (1re partie) à Apothicaire Lydon",
+   "Prends « L'élixir de douleur » (2e partie) auprès de Apothicaire Lydon",
+   "Rends « L'élixir de souffrance » (1re partie) à Apothicaire Lydon",
+   "Prends « L'élixir de souffrance » (2e partie) auprès de Apothicaire Lydon",
+   "Rends « L'élixir de souffrance » (2e partie) à Umpi"
+  ],
+  "carte": 1424,
+  "en_chemin": [],
+  "notes": [
+   "Moulin-de-Tarren"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 25, qui ouvre « La bataille d'Hillsbrad ». Quête de niveau 24. Quête de niveau 22."
+ },
+ {
+  "step": 6,
+  "lignes": [
+   "Tue : Voleur du Syndicat (« ON RECHERCHE : Personnel du Syndicat ») 0/1",
+   "Tue : Sentinelle du Syndicat (« ON RECHERCHE : Personnel du Syndicat »)",
+   "Récupère 1 × Clé en fer terne 0/1",
+   "Récupère 1 × Clé en or bruni 0/1",
+   "Clique sur Boulet et chaîne verrouillés (« Sauvetage »)"
+  ],
+  "carte": 1424,
+  "en_chemin": [],
+  "notes": [
+   "Donjon de Fort-de-Durn : tue-les au fur et à mesure que tu les croises.",
+   "Drull et Tog'thar sont enchaînés dans les bâtiments de la cour de Donjon de Fort-de-Durn. Leurs serrures ont besoin de clés : Geôlier Eston porte Clé en fer ter"
+  ],
+  "pourquoi": "Objectif de « ON RECHERCHE : Personnel du Syndicat »."
+ },
+ {
+  "step": 7,
+  "lignes": [
+   "Rends « Sauvetage » à Krusk",
+   "Rends « ON RECHERCHE : Personnel du Syndicat » à Grande exécutrice Darthalia"
+  ],
+  "carte": 1424,
+  "en_chemin": [],
+  "notes": [
+   "Moulin-de-Tarren"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 8,
+  "lignes": [
+   "Finis d'abord : Donner l’Elixir de douleur à Stanley. 0/1"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Stanley",
+   "Stanley est le chien de Ray le fermier, à la ferme du nord de Champs de Hautebrande."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « L'élixir de douleur » (2e partie) tant qu'elle n'est pas terminée."
+ },
+ {
+  "step": 9,
+  "lignes": [
+   "Tue : Paysan d'Hillsbrad (« La bataille d'Hillsbrad » (2e partie)) 0/1"
+  ],
+  "carte": 1424,
+  "en_chemin": [],
+  "notes": [
+   "Champs de Hautebrande : tue-les au fur et à mesure que tu les croises.",
+   "Farme les champs de l'est au nord de la route, loin de la mairie de Hautebrande où se tient Magistrat Burnside (30).\nAttention : un paysan qui fuit et atteint l"
+  ],
+  "pourquoi": "Objectif de « La bataille d'Hillsbrad » (2e partie)."
+ },
+ {
+  "step": 10,
+  "lignes": [
+   "Rends « La bataille d'Hillsbrad » (2e partie) à Grande exécutrice Darthalia"
+  ],
+  "carte": 1424,
+  "en_chemin": [],
+  "notes": [
+   "Moulin-de-Tarren",
+   "La prochaine La bataille d'Hillsbrad de Darthalia, Samsa's Souvenirs of Death et L'élixir d'agonie de Lydon sont pour la prochaine visite, vers le niveau 30."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 12,
+  "lignes": [
+   "Rends « Routes sous surveillance » à Prêtre des ombres Allister"
+  ],
+  "carte": 1421,
+  "en_chemin": [],
+  "notes": [
+   "En chemin : Le Sépulcre",
+   "Prêtre des ombres Allister"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 13,
+  "lignes": [
+   "Rends « Enquête à Moulin-de-l'Ambre » à Prêtre des ombres Allister"
+  ],
+  "carte": 1421,
+  "en_chemin": [],
+  "notes": [
+   "En chemin : Le Sépulcre",
+   "Prêtre des ombres Allister"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 14,
+  "lignes": [
+   "Rends « Le Péril de Beren » à Prêtre des ombres Allister"
+  ],
+  "carte": 1421,
+  "en_chemin": [],
+  "notes": [
+   "En chemin : Le Sépulcre",
+   "Prêtre des ombres Allister"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 15,
+  "lignes": [
+   "Prends « Des Traqueurs noirs à Ombrecroc » auprès de Grand exécuteur Hadrec",
+   "Prends « Arugal doit mourir » auprès de Dalar Dawnweaver"
+  ],
+  "carte": 1421,
+  "en_chemin": [],
+  "notes": [
+   "En chemin : Le Sépulcre",
+   "Hadrec et Dalar Dawnweaver",
+   "Pour ton run de Donjon d'Ombrecroc : Grand exécuteur Hadrec se tient sous terre, dans la crypte ; Dalar Dawnweaver juste au nord d'Allister."
+  ],
+  "pourquoi": "Quête de niveau 25. Quête de niveau 27."
+ },
+ {
+  "step": 16,
+  "lignes": [
+   "Entre dans Donjon d'Ombrecroc",
+   "Finis d'abord : Trouver les Traqueurs noirs Adamant et Vincent. (« Des Traqueurs noirs à Ombrecroc ») 0/1",
+   "Récupère : Tête d'Arugal (« Arugal doit mourir ») 0/1"
+  ],
+  "carte": 1421,
+  "en_chemin": [],
+  "notes": [
+   "Donjon d'Ombrecroc",
+   "Donjon d'Ombrecroc est un donjon pour un groupe de cinq, niveaux 20 à 30 environ, et un run complet prend environ une heure. Suis la route au sud depuis Le Sépu"
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Des Traqueurs noirs à Ombrecroc » tant qu'elle n'est pas terminée. Objectif de « Arugal doit mourir »."
+ },
+ {
+  "step": 16,
+  "lignes": [
+   "Entre dans Donjon d'Ombrecroc"
+  ],
+  "carte": 1421,
+  "en_chemin": [],
+  "notes": [
+   "Donjon d'Ombrecroc",
+   "Donjon d'Ombrecroc est un donjon pour un groupe de cinq, niveaux 20 à 30 environ, et un run complet prend environ une heure. Suis la route au sud depuis Le Sépu"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 17,
+  "lignes": [
+   "Rends « Arugal doit mourir » à Dalar Dawnweaver"
+  ],
+  "carte": 1421,
+  "en_chemin": [],
+  "notes": [
+   "Dalar Dawnweaver",
+   "Retourne au nord par la route jusqu'à Le Sépulcre : Dalar Dawnweaver se tient juste au nord d'Allister."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 20,
+  "lignes": [
+   "Va voir ton maître de classe et apprends tes nouveaux sorts (Dannal Stern)",
+   "Vends tes objets gris"
+  ],
+  "carte": 1421,
+  "en_chemin": [],
+  "notes": [
+   "En chemin : Fly to the Fossoyeuse",
+   "Fossoyeuse",
+   "Entraîne-toi et refais tes provisions dans Fossoyeuse avant le zeppelin."
+  ],
+  "pourquoi": "Tes sorts du niveau. Pour payer tes sorts au maître de classe."
+ },
+ {
+  "step": 20,
+  "lignes": [
+   "Va voir ton maître de classe et apprends tes nouveaux sorts (Dannal Stern)"
+  ],
+  "carte": 1420,
+  "en_chemin": [],
+  "notes": [
+   "En chemin : Fly to the Fossoyeuse",
+   "Fossoyeuse",
+   "Entraîne-toi et refais tes provisions dans Fossoyeuse avant le zeppelin."
+  ],
+  "pourquoi": "Tes sorts du niveau."
+ },
+ {
+  "step": 21,
+  "lignes": [
+   "Rends « Tourment interminable » (1re partie) à Maître apothicaire Faranell"
+  ],
+  "carte": 1458,
+  "en_chemin": [],
+  "notes": [
+   "Maître apothicaire Faranell",
+   "Le Tête abominable de Ruines de Lordaeron : Faranell le prend ici."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 22,
+  "lignes": [
+   "Rends « Justice de la Lumière » à Morbin Plaie-lumineuse"
+  ],
+  "carte": 1458,
+  "en_chemin": [],
+  "notes": [
+   "Morbin Plaie-lumineuse",
+   "Tes membres de Ruines de Lordaeron : Morbin Plaie-lumineuse se tient dans Quartier Royal, juste après l'Apothécarium."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 23,
+  "lignes": [
+   "Rends « Écu de Lordaeron » à Oran Snakewrithe"
+  ],
+  "carte": 1458,
+  "en_chemin": [],
+  "notes": [
+   "Oran Snakewrithe",
+   "La Écu de Lordaeron de ton run de Ruines de Lordaeron : Oran Snakewrithe la prend."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ }
+]

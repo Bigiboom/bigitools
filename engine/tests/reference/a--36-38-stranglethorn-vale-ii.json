@@ -1,0 +1,548 @@
+[
+ {
+  "step": 1,
+  "lignes": [
+   "Dépose à la banque : Caisse de Leftwitch, Lettre décodée, Lettre de recommandation, Sacoche de Karnitol, Lettre de Fizzle Brassbolts, Aile de busard"
+  ],
+  "carte": 1434,
+  "en_chemin": [],
+  "notes": [
+   "Sacoche de Karnitol",
+   "Lettre décodée",
+   "Lettre de recommandation",
+   "Lettre de Fizzle Brassbolts"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 2,
+  "lignes": [
+   "Retire de la banque : Petite clé en cuivre, Breuvage de respiration aquatique"
+  ],
+  "carte": 1434,
+  "en_chemin": [],
+  "notes": [
+   "Retire Breuvage de respiration aquatique de ta banque (si tu en as)",
+   "Si tu n'as pas l'un ou l'autre des objets, passe cette étape"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 4,
+  "lignes": [
+   "Récupère 1 × Breuvage de respiration aquatique 0/1"
+  ],
+  "carte": 1434,
+  "en_chemin": [],
+  "notes": [
+   "Si tu n'as aucun Breuvage de respiration aquatique dans ta banque, essaie d'en acheter à l'Hôtel des ventes. Passe cette étape si tu n'en trouves pas."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 5,
+  "lignes": [
+   "Lie ta pierre de foyer à Vallée de Strangleronce (Skindle l'aubergiste)"
+  ],
+  "carte": 1434,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Ton retour rapide pour la suite."
+ },
+ {
+  "step": 7,
+  "lignes": [
+   "Rends « Le marchand de rumeurs » à Krazek"
+  ],
+  "carte": 1434,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 8,
+  "lignes": [
+   "Prends « Oreilles de Bloodscalp » auprès de Kebok"
+  ],
+  "carte": 1434,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 35, qui ouvre « Les défenses Skullsplitter »."
+ },
+ {
+  "step": 9,
+  "lignes": [
+   "Prends « Les élémentaires d'eau » auprès de Baron Revilgaz"
+  ],
+  "carte": 1434,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 37, qui ouvre « Analyse magique »."
+ },
+ {
+  "step": 10,
+  "lignes": [
+   "Prends « Un peu d'assemblage est nécessaire » auprès de Drizzlik"
+  ],
+  "carte": 1434,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 36, qui ouvre « L’Excelsior de chez Drizzlik »."
+ },
+ {
+  "step": 12,
+  "lignes": [
+   "Prends le vol pour Westfall auprès de Gyll"
+  ],
+  "carte": 1434,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Plus rapide qu'à pied."
+ },
+ {
+  "step": 13,
+  "lignes": [
+   "Rends « En armes et prêt » à Sven Yorgen",
+   "Prends « Morbent Fel » auprès de Sven Yorgen"
+  ],
+  "carte": 1431,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 32."
+ },
+ {
+  "step": 17,
+  "lignes": [
+   "Tue : Morbent Fel 0/1",
+   "Utilise Fléau de Morbent"
+  ],
+  "carte": 1431,
+  "en_chemin": [
+   "Lance Purification sacrée"
+  ],
+  "notes": [
+   "Tue Morbent Fel",
+   "Cette quête peut être difficile. Si tu n'es pas sûr de toi, tu peux passer cette étape"
+  ],
+  "pourquoi": "Objectif de « Morbent Fel »."
+ },
+ {
+  "step": 18,
+  "lignes": [
+   "Rends « Morbent Fel » à Sven Yorgen"
+  ],
+  "carte": 1431,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 21,
+  "lignes": [
+   "Prends « Forces spéciales » auprès de Sergent Yohwa",
+   "Prends « Le mystère de Kurzen » auprès de Frère Nimetz"
+  ],
+  "carte": 1434,
+  "en_chemin": [
+   "Va à Camp rebelle"
+  ],
+  "notes": [],
+  "pourquoi": "Quête de niveau 38, qui ouvre « Le colonel Kurzen ». Quête de niveau 38, qui ouvre « Sorcellerie troll »."
+ },
+ {
+  "step": 22,
+  "lignes": [
+   "Prends « Herod la Paperasse » auprès de Lieutenant Doren"
+  ],
+  "carte": 1434,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 35, qui ouvre « La clé cachée »."
+ },
+ {
+  "step": 25,
+  "lignes": [
+   "Prends « Contrôler la population des raptors » (2e partie) auprès de Hemet Nesingwary",
+   "Prends « Maîtrise de la chasse au tigre » (4e partie) auprès de Ajeck Rouack",
+   "Prends « Maîtrise de la chasse à la panthère » (3e partie) auprès de Sire S. J. Erlgadin"
+  ],
+  "carte": 1434,
+  "en_chemin": [
+   "Rends « La cocotte du caporal Kaleb » à Caporal Kaleb"
+  ],
+  "notes": [],
+  "pourquoi": "Quête de niveau 36, qui ouvre « Contrôler la population des raptors ». Quête de niveau 37. Quête de niveau 38, qui ouvre « Maîtrise de la chasse à la panthère »."
+ },
+ {
+  "step": 29,
+  "lignes": [
+   "Finis d'abord : Trouver les registres de Herod la Paperasse. 0/1",
+   "Prends « La clé cachée » sur l'objet « Archives d'Herod la Paperasse »"
+  ],
+  "carte": 1434,
+  "en_chemin": [],
+  "notes": [
+   "Clique sur Archives d'Herod la Paperasse à l'étage, dans la maison"
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Herod la Paperasse » tant qu'elle n'est pas terminée. Quête de niveau 37, qui ouvre « L'espion découvert ! »."
+ },
+ {
+  "step": 30,
+  "lignes": [
+   "Prends « Un cuistot en cage » auprès de Wendel Mathers"
+  ],
+  "carte": 1434,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 38, qui ouvre « Retour à bon port »."
+ },
+ {
+  "step": 34,
+  "lignes": [
+   "Récupère : Uniforme de combat de Kurzen (« Un cuistot en cage »)"
+  ],
+  "carte": 1434,
+  "en_chemin": [
+   "Récupère 15 × Etoffe de soie",
+   "Tue : Commando de Kurzen (« Forces spéciales »)",
+   "Tue : Commando de Kurzen",
+   "Tue : Réducteur de tête de Kurzen (« Forces spéciales »)",
+   "Tue : Réducteur de tête de Kurzen",
+   "Récupère : Clé de cage de la base (« Un cuistot en cage »)",
+   "Tue : Troupe d'élite de Kurzen",
+   "Tue : Lieutenant de Kurzen"
+  ],
+  "notes": [
+   "Ouvre le Caisse de fournitures de Kurzen. Ramasse-le pour le Uniforme de combat de Kurzen"
+  ],
+  "pourquoi": "Objectif de « Un cuistot en cage »."
+ },
+ {
+  "step": 35,
+  "lignes": [
+   "Finis d'abord : Utiliser la Petite Clé en cuivre pour ouvrir le Coffre-fort de Herod la Paperasse. (« La clé cachée ») 0/1",
+   "Prends « L'espion découvert ! » sur l'objet « Coffre-fort d'Herod la Paperasse »"
+  ],
+  "carte": 1434,
+  "en_chemin": [],
+  "notes": [
+   "Clique sur Coffre-fort d'Herod la Paperasse au sol"
+  ],
+  "pourquoi": "Tu ne peux pas rendre « La clé cachée » tant qu'elle n'est pas terminée. Quête de niveau 37, qui ouvre « Composition des patrouilles »."
+ },
+ {
+  "step": 38,
+  "lignes": [
+   "Rends « Un cuistot en cage » à Wendel Mathers",
+   "Prends « Retour à bon port » auprès de Wendel Mathers"
+  ],
+  "carte": 1434,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 38."
+ },
+ {
+  "step": 42,
+  "lignes": [
+   "Tue : Panthère Ombregueule (« Maîtrise de la chasse à la panthère » (3e partie)) 0/1"
+  ],
+  "carte": 1434,
+  "en_chemin": [],
+  "notes": [
+   "Tue Panthère Ombregueule",
+   "Panthère Ombregueule sont en [Camouflage]",
+   "Tu peux en trouver d'autres plus au sud-ouest si besoin. L'emplacement est indiqué sur ta carte",
+   "Ils partagent aussi leurs points d'apparition avec Tigresse de Strangleronce. Donc si tu vois une zone vide sans Tigresses, il y a probablement une panthère"
+  ],
+  "pourquoi": "Objectif de « Maîtrise de la chasse à la panthère » (3e partie)."
+ },
+ {
+  "step": 44,
+  "lignes": [
+   "Récupère : Peau de Gueule d'acier (« Un peu d'assemblage est nécessaire ») 0/1"
+  ],
+  "carte": 1434,
+  "en_chemin": [
+   "Tue : Raptor flagellant (« Contrôler la population des raptors » (2e partie))",
+   "Tue : Raptor flagellant"
+  ],
+  "notes": [
+   "Tue Crocilisque Gueule d'acier. Ramasse leur Peau"
+  ],
+  "pourquoi": "Objectif de « Un peu d'assemblage est nécessaire »."
+ },
+ {
+  "step": 46,
+  "lignes": [
+   "Récupère : Patte de Sin'Dall (« Maîtrise de la chasse au tigre » (4e partie)) 0/1"
+  ],
+  "carte": 1434,
+  "en_chemin": [],
+  "notes": [
+   "Tue Sin'Dall. Ramasse sa Patte",
+   "Sin'Dall peut être au sommet du plateau, ou patrouiller autour"
+  ],
+  "pourquoi": "Objectif de « Maîtrise de la chasse au tigre » (4e partie)."
+ },
+ {
+  "step": 50,
+  "lignes": [
+   "Récupère : La première légende des trolls (« Le mystère de Kurzen ») 0/1"
+  ],
+  "carte": 1434,
+  "en_chemin": [
+   "Récupère : Oreille de Bloodscalp (« Oreilles de Bloodscalp »)",
+   "Tue : Belluaire Bloodscalp",
+   "Tue : Berserker Bloodscalp",
+   "Tue : Chasseur de tête Bloodscalp",
+   "Tue : Chasseur Bloodscalp",
+   "Tue : Mystique Bloodscalp",
+   "Tue : Eclaireur Bloodscalp",
+   "Tue : Sorcier-docteur Bloodscalp"
+  ],
+  "notes": [
+   "Ouvre le Lune surplombant la Vallée. Ramasse-le pour le La première légende des trolls"
+  ],
+  "pourquoi": "Objectif de « Le mystère de Kurzen »."
+ },
+ {
+  "step": 53,
+  "lignes": [
+   "Prends « Où est la clé ? » auprès de Zimmix Krachétincelle"
+  ],
+  "carte": 1434,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 35, qui ouvre « La grande évasion de Zimmix »."
+ },
+ {
+  "step": 59,
+  "lignes": [
+   "Récupère : Clé primitive (« Où est la clé ? ») 0/1"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Tue les Trolls dans la Ruines de Zul'Kunda. Ramasse-leur le Clé primitive"
+  ],
+  "pourquoi": "Objectif de « Où est la clé ? »."
+ },
+ {
+  "step": 60,
+  "lignes": [
+   "Rends « Où est la clé ? » à Zimmix Krachétincelle",
+   "Prends « La grande évasion de Zimmix » auprès de Zimmix Krachétincelle"
+  ],
+  "carte": 1434,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 35."
+ },
+ {
+  "step": 61,
+  "lignes": [
+   "Conduisez Zimmix Krachétincelle hors des ruines de Zul’Kunda, puis informez le maître des quais Lozouïe de votre sauvetage. (« La grande évasion de Zimmix ») 0/1"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Escorte Zimmix Krachétincelle hors de Ruines de Zul'Kunda"
+  ],
+  "pourquoi": "Objectif de « La grande évasion de Zimmix »."
+ },
+ {
+  "step": 63,
+  "lignes": [
+   "Récupère : Bracelets d'élémentaire d'eau (« Les élémentaires d'eau ») 0/1"
+  ],
+  "carte": 1434,
+  "en_chemin": [],
+  "notes": [
+   "Tue Elémentaire d'eau mineur. Ramasse-les pour leurs Brassards"
+  ],
+  "pourquoi": "Objectif de « Les élémentaires d'eau »."
+ },
+ {
+  "step": 73,
+  "lignes": [
+   "Utilise Breuvage de respiration aquatique",
+   "Récupère 9 × Perle bleue 0/9"
+  ],
+  "carte": 1434,
+  "en_chemin": [],
+  "notes": [
+   "Ouvre Palourde géante. Ramasse-les pour Perle bleue. Tu peux aussi les acheter à l'Hôtel des ventes",
+   "Saute cette étape si tu n'as pas de Breuvage de respiration aquatique, de chaman ou de démoniste dans ton groupe"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 73,
+  "lignes": [
+   "Utilise Breuvage de respiration aquatique"
+  ],
+  "carte": 1434,
+  "en_chemin": [],
+  "notes": [
+   "Ouvre Palourde géante. Ramasse-les pour Perle bleue. Tu peux aussi les acheter à l'Hôtel des ventes",
+   "Saute cette étape si tu n'as pas de Breuvage de respiration aquatique, de chaman ou de démoniste dans ton groupe"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 82,
+  "lignes": [
+   "Rends « Le mystère de Kurzen » à Frère Nimetz",
+   "Prends « Sorcellerie troll » auprès de Frère Nimetz"
+  ],
+  "carte": 1434,
+  "en_chemin": [
+   "Raccourci : laisse-toi mourir et ressuscite à l'esprit gardien"
+  ],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 40, qui ouvre « Une connaissance d’Austrivage »."
+ },
+ {
+  "step": 83,
+  "lignes": [
+   "Rends « Forces spéciales » à Lieutenant Doren",
+   "Prends « Le colonel Kurzen » auprès de Lieutenant Doren",
+   "Finis d'abord : Apporter la Note maculée de boue au lieutenant Doren, au camp rebelle. (« L'espion découvert ! ») 0/1",
+   "Prends « Composition des patrouilles » auprès de Lieutenant Doren"
+  ],
+  "carte": 1434,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 40. Tu ne peux pas rendre « L'espion découvert ! » tant qu'elle n'est pas terminée. Quête de niveau 37, qui ouvre « Rapport au Lieutenant Doren »."
+ },
+ {
+  "step": 86,
+  "lignes": [
+   "Finis d'abord : Parler au caporal Sethman. (« Composition des patrouilles ») 0/1",
+   "Prends « Rapport au Lieutenant Doren » auprès de Caporal Sethman"
+  ],
+  "carte": 1434,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Composition des patrouilles » tant qu'elle n'est pas terminée. Quête de niveau 37."
+ },
+ {
+  "step": 87,
+  "lignes": [
+   "Finis d'abord : Parler au Lieutenant Doren. (« Rapport au Lieutenant Doren ») 0/1"
+  ],
+  "carte": 1434,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Rapport au Lieutenant Doren » tant qu'elle n'est pas terminée."
+ },
+ {
+  "step": 89,
+  "lignes": [
+   "Rends « Contrôler la population des raptors » (2e partie) à Hemet Nesingwary",
+   "Prends « Contrôler la population des raptors » (3e partie) auprès de Hemet Nesingwary",
+   "Rends « Maîtrise de la chasse au tigre » (4e partie) à Ajeck Rouack",
+   "Rends « Maîtrise de la chasse à la panthère » (3e partie) à Sire S. J. Erlgadin",
+   "Prends « Maîtrise de la chasse à la panthère » (4e partie) auprès de Sire S. J. Erlgadin"
+  ],
+  "carte": 1434,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 41, qui ouvre « Contrôler la population des raptors ». Quête de niveau 40."
+ },
+ {
+  "step": 106,
+  "lignes": [
+   "Rends « Oreilles de Bloodscalp » à Kebok"
+  ],
+  "carte": 1434,
+  "en_chemin": [
+   "Utilise ta pierre de foyer"
+  ],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 108,
+  "lignes": [
+   "Rends « Les élémentaires d'eau » à Baron Revilgaz",
+   "Prends « Analyse magique » auprès de Baron Revilgaz"
+  ],
+  "carte": 1434,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 37, qui ouvre « La Clé d'Ansirem »."
+ },
+ {
+  "step": 109,
+  "lignes": [
+   "Rends « Un peu d'assemblage est nécessaire » à Drizzlik"
+  ],
+  "carte": 1434,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 110,
+  "lignes": [
+   "Finis d'abord : Allez voir la capitaine Aransas à Baie-du-Butin. (« Retour à bon port ») 0/1"
+  ],
+  "carte": 1434,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Retour à bon port » tant qu'elle n'est pas terminée."
+ },
+ {
+  "step": 112,
+  "lignes": [
+   "Rends « Tout ce qui vaut cher » à Maître Lozgil"
+  ],
+  "carte": 1434,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 113,
+  "lignes": [
+   "Rends « La grande évasion de Zimmix » à Maître Lozgil"
+  ],
+  "carte": 1434,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 115,
+  "lignes": [
+   "Monte au niveau 38 37/38"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard."
+ },
+ {
+  "step": 116,
+  "lignes": [
+   "Prends le vol pour Stormwind auprès de Gyll"
+  ],
+  "carte": 1434,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Plus rapide qu'à pied."
+ },
+ {
+  "step": 117,
+  "lignes": [
+   "Récupère 1 × Dague de lancer corrompue 0/1"
+  ],
+  "carte": 1453,
+  "en_chemin": [],
+  "notes": [
+   "Achète un Dague de lancer corrompue"
+  ],
+  "pourquoi": ""
+ }
+]

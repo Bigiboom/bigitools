@@ -1,0 +1,385 @@
+[
+ {
+  "step": 11,
+  "lignes": [
+   "Découvre le point de vol (Felicia Maline)",
+   "Prends « Le Totem d'affliction » auprès de Madame Eva",
+   "Prends « La légende de Stalvan » (1re partie) auprès de Madame Eva",
+   "Lie ta pierre de foyer à Sombre-Comté (Trelayne l'aubergiste)",
+   "Rends « La légende de Stalvan » (1re partie) à Greffier Daltry",
+   "Prends « Les Veilleurs » (1re partie) auprès de Commandant Althea Ebonlocke",
+   "Prends « La famille Valor » auprès de Sirra Von'Indi",
+   "Prends « Livraison à Sven » auprès de Elaine Carevin",
+   "Prends « L'ermite » auprès de Elaine Carevin",
+   "Prends « Colline-aux-Corbeaux » auprès de Elaine Carevin"
+  ],
+  "carte": 1431,
+  "en_chemin": [],
+  "notes": [
+   "En chemin : Trois chemins",
+   "En chemin : Bois de la Pénombre",
+   "Pas encore disponible, le guide y reviendra : « La légende de Stalvan » (fais d'abord « La légende de Stalvan »).",
+   "Sombre-Comté"
+  ],
+  "pourquoi": "Tu pourras revenir ici en vol. Quête de niveau 25. Quête de niveau 28, qui ouvre « La légende de Stalvan ». Ton retour rapide pour la suite. L'XP et la récompense de la quête. Quête de niveau 24, qui ouvre « Les Veilleurs ». Quête de niveau 23. Quête de niveau 23, qui ouvre « La vengeance de Sven ». Quête de niveau 25, qui ouvre « Fournitures en provenance de Darkshire ». Quête de niveau 20, qui ouvre « L'estomac qui gargouille »."
+ },
+ {
+  "step": 14,
+  "lignes": [
+   "Prends « Crime et Châtiments » auprès de Conseiller Millstipe"
+  ],
+  "carte": 1431,
+  "en_chemin": [],
+  "notes": [
+   "Conseiller Millstipe",
+   "Pour ta course à La Prison, dans Hurlevent vers le niveau 29 : Conseiller Millstipe est à la mairie. Garde-la jusque-là."
+  ],
+  "pourquoi": "Quête de niveau 26."
+ },
+ {
+  "step": 15,
+  "lignes": [
+   "Récupère : Doigt de squelette (« Le Totem d'affliction »)",
+   "Tue : Mage squelette (« Les Veilleurs » (1re partie))",
+   "Tue : Guerrier squelette (« Les Veilleurs » (1re partie)) 0/1"
+  ],
+  "carte": 1431,
+  "en_chemin": [],
+  "notes": [
+   "Cimetière des jardins paisibles : tue-les au fur et à mesure que tu les croises",
+   "Guerrier squelette et Mage squelette rôdent parmi les tombes au sud-est de Sombre-Comté, sous la maison de Marie l'aveugle sur la colline. Chaque squelette de B"
+  ],
+  "pourquoi": "Objectif de « Le Totem d'affliction ». Objectif de « Les Veilleurs » (1re partie)."
+ },
+ {
+  "step": 16,
+  "lignes": [
+   "Prends « Les plaies à huit pattes » auprès de Gardien Dodds"
+  ],
+  "carte": 1431,
+  "en_chemin": [],
+  "notes": [
+   "Gardien Dodds",
+   "Gardien Dodds se tient au sud de la route, à La ferme des Yorgen."
+  ],
+  "pourquoi": "Quête de niveau 21."
+ },
+ {
+  "step": 17,
+  "lignes": [
+   "Récupère : Tome de Colline-aux-Corbeaux (« La famille Valor ») 0/1",
+   "Finis d'abord : Découvrir ce qui hante Colline-aux-Corbeaux. 0/1",
+   "Prends « L'estomac qui gargouille » auprès de La Tremblotte"
+  ],
+  "carte": 1431,
+  "en_chemin": [],
+  "notes": [
+   "Colline-aux-Corbeaux",
+   "Continue vers l'ouest jusqu'à Colline-aux-Corbeaux. Souvenir des Valor luit près de la maison en ruine au sud de la route ; La Tremblotte se cache dans la maiso"
+  ],
+  "pourquoi": "Objectif de « La famille Valor ». Tu ne peux pas rendre « Colline-aux-Corbeaux » tant qu'elle n'est pas terminée. Quête de niveau 20, qui ouvre « Gâteaux au crabe brun »."
+ },
+ {
+  "step": 18,
+  "lignes": [
+   "Finis d'abord : Ravitailler Sven. (« Livraison à Sven ») 0/1",
+   "Prends « La vengeance de Sven » auprès de Sven Yorgen",
+   "Prends « Des loups aux trousses » auprès de Lars"
+  ],
+  "carte": 1431,
+  "en_chemin": [],
+  "notes": [
+   "Le camp de Sven",
+   "Suis la route au nord-ouest en passant le cimetière jusqu'au camp de Sven Yorgen, à l'extrême ouest de la forêt. Lars se tient à côté de Sven Yorgen."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Livraison à Sven » tant qu'elle n'est pas terminée. Quête de niveau 25, qui ouvre « Le camp de Sven ». Quête de niveau 21."
+ },
+ {
+  "step": 19,
+  "lignes": [
+   "Tue : Loup redoutable enragé (« Des loups aux trousses »)",
+   "Tue : Loup redoutable affamé (« Des loups aux trousses ») 0/1",
+   "Tue : Araignée Tisse-venin pygmée (« Les plaies à huit pattes ») 0/1",
+   "Récupère : Fiole de venin d'araignée (« Le Totem d'affliction »)",
+   "Récupère 6 × Patte d'araignée fondante 0/6"
+  ],
+  "carte": 1431,
+  "en_chemin": [],
+  "notes": [
+   "La Rive silencieuse : tue-les au fur et à mesure que tu les croises",
+   "Loup redoutable enragé rôdent dans les bois autour du cimetière et Abercrombie, Loup redoutable affamé sur les collines au nord-est de lui. Araignée Tisse-venin"
+  ],
+  "pourquoi": "Objectif de « Des loups aux trousses ». Objectif de « Les plaies à huit pattes ». Objectif de « Le Totem d'affliction »."
+ },
+ {
+  "step": 20,
+  "lignes": [
+   "Finis d'abord : Aller voir le vieil homme dans sa cabane près du cimetière de Colline-aux-Corbeaux. (« L'ermite ») 0/1",
+   "Prends « Fournitures en provenance de Darkshire » auprès de Abercrombie"
+  ],
+  "carte": 1431,
+  "en_chemin": [],
+  "notes": [
+   "Abercrombie",
+   "La cabane de l'ermite se trouve dans les bois au nord-est de Cimetière de Colline-aux-Corbeaux. Laisse les goules et squelettes du cimetière pour le prochain gu"
+  ],
+  "pourquoi": "Tu ne peux pas rendre « L'ermite » tant qu'elle n'est pas terminée. Quête de niveau 24, qui ouvre « Mèche de cheveux fantômes »."
+ },
+ {
+  "step": 21,
+  "lignes": [
+   "Rends « Les plaies à huit pattes » à Gardien Dodds"
+  ],
+  "carte": 1431,
+  "en_chemin": [],
+  "notes": [
+   "Gardien Dodds",
+   "Reviens vers l'est par la route jusqu'à La ferme des Yorgen."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 22,
+  "lignes": [
+   "Finis d'abord : Aller à la ferme de Sven et trouver ce qui a été enterré derrière la vieille souche d'arbre. (« La vengeance de Sven ») 0/1",
+   "Prends « Le camp de Sven » sur l'objet « Monticule de poussière »"
+  ],
+  "carte": 1431,
+  "en_chemin": [],
+  "notes": [
+   "La ferme des Yorgen",
+   "Le monticule de terre meuble se trouve au sud de la ferme, près de la vieille souche."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « La vengeance de Sven » tant qu'elle n'est pas terminée. Quête de niveau 25, qui ouvre « L'obscure silhouette »."
+ },
+ {
+  "step": 23,
+  "lignes": [
+   "Rends « La famille Valor » à Sirra Von'Indi",
+   "Finis d'abord : Parler au chef Grual. (« L'estomac qui gargouille ») 0/1",
+   "Prends « Gâteaux au crabe brun » auprès de Chef Grual",
+   "Rends « Gâteaux au crabe brun » à Chef Grual",
+   "Rends « Les Veilleurs » (1re partie) à Commandant Althea Ebonlocke",
+   "Prends « Les Veilleurs » (2e partie) auprès de Commandant Althea Ebonlocke"
+  ],
+  "carte": 1431,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Retour vers la Tremblotte » (fais d'abord « Gâteaux au crabe brun »).",
+   "Sombre-Comté"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Tu ne peux pas rendre « L'estomac qui gargouille » tant qu'elle n'est pas terminée. Quête de niveau 20, qui ouvre « Retour vers la Tremblotte ». Quête de niveau 26, qui ouvre « Les Veilleurs »."
+ },
+ {
+  "step": 24,
+  "lignes": [
+   "Finis d'abord : S’adresser à Madame Eva. (« Fournitures en provenance de Darkshire ») 0/1",
+   "Prends « Mèche de cheveux fantômes » auprès de Madame Eva",
+   "Vends tes objets gris"
+  ],
+  "carte": 1431,
+  "en_chemin": [],
+  "notes": [
+   "Madame Eva"
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Fournitures en provenance de Darkshire » tant qu'elle n'est pas terminée. Quête de niveau 24, qui ouvre « Rendre le peigne ». Pour payer tes sorts au maître de classe."
+ },
+ {
+  "step": 26,
+  "lignes": [
+   "Découvre le point de vol (Ariena Stormfeather)",
+   "Prends « La prime rochenoire » auprès de Garde Howe"
+  ],
+  "carte": 1433,
+  "en_chemin": [],
+  "notes": [
+   "En chemin : Les Carmines",
+   "Grand-route de la Crête du lac",
+   "Suis la route le long de la rive sud de Lac placide jusqu'au maître des griffons. Garde Howe se tient au bord de la route, à côté d'elle."
+  ],
+  "pourquoi": "Tu pourras revenir ici en vol. Quête de niveau 25."
+ },
+ {
+  "step": 28,
+  "lignes": [
+   "Prends « Les collines aux hurlements » auprès de Verner Osgood",
+   "Prends « La menace des Rochenoires » auprès de Maréchal Marris",
+   "Prends « Barricade rochenoire » auprès de Maréchal Marris",
+   "Prends « La scierie d’Alther » auprès de Contremaître Oslow",
+   "Rends « Les braconniers murlocs » à Chef des docks Baren",
+   "Prends « La loi de Solomon » auprès de Bailli Conacher",
+   "Prends « ON RECHERCHE : lieutenant Fangore » sur l'objet « On recherche : lieutenant Fangore »",
+   "Prends « Un indésirable » auprès de Martie Jainrose"
+  ],
+  "carte": 1433,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Minerai de rethban » (fais d'abord « Provisions d'encre »).",
+   "Comté-du-Lac",
+   "Traverse le long pont vers le nord jusqu'en ville : Chef des docks Baren sur les quais, Bailli Conacher à la mairie, Martie Jainrose dans son jardin à l'extrémi"
+  ],
+  "pourquoi": "Quête de niveau 25. Quête de niveau 21. L'XP et la récompense de la quête. Quête de niveau 23. Quête de niveau 26. Quête de niveau 24."
+ },
+ {
+  "step": 29,
+  "lignes": [
+   "Récupère : Défense de Fouailleventre (« Un indésirable ») 0/1"
+  ],
+  "carte": 1433,
+  "en_chemin": [],
+  "notes": [
+   "Fouailleventre",
+   "Fouailleventre (niveau 24) fouille l'enclos juste à l'ouest de Comté-du-Lac, à côté du jardin de Martie Jainrose. Attire-le loin des autres sangliers et combats"
+  ],
+  "pourquoi": "Objectif de « Un indésirable »."
+ },
+ {
+  "step": 30,
+  "lignes": [
+   "Rends « Un indésirable » à Martie Jainrose"
+  ],
+  "carte": 1433,
+  "en_chemin": [],
+  "notes": [
+   "Martie Jainrose",
+   "Le jardin de Martie Jainrose se trouve à l'extrémité ouest de la ville."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 31,
+  "lignes": [
+   "Récupère : Minerai de rethban 0/1"
+  ],
+  "carte": 1433,
+  "en_chemin": [],
+  "notes": [
+   "Cavernes de Rethban",
+   "Suis la route au nord-ouest du jardin de Martie Jainrose jusqu'à Cavernes de Rethban : les gnolls de Redridge (niveau 20-21) à l'intérieur lâchent Minerai de re"
+  ],
+  "pourquoi": "Objectif de « Minerai de rethban »."
+ },
+ {
+  "step": 32,
+  "lignes": [
+   "Prends « Avis de recherche : Gath’Ilzogg » sur l'objet « Recherché : Gath'Ilzogg »",
+   "Prends « AVIS DE RECHERCHE : incinérateur Gar’im » sur l'objet « Avis de recherche : incinérateur Gar’im »",
+   "Vends tes objets gris"
+  ],
+  "carte": 1433,
+  "en_chemin": [],
+  "notes": [
+   "Comté-du-Lac",
+   "Retourne vers l'est à travers la ville depuis le jardin de Martie Jainrose : deux avis de recherche sont accrochés à l'entrée de la mairie."
+  ],
+  "pourquoi": "Quête de niveau 26. Quête de niveau 25. Pour payer tes sorts au maître de classe."
+ },
+ {
+  "step": 33,
+  "lignes": [
+   "Éliminez 12 grandes tarentules et détruisez 6 œufs de tarentule à la scierie d’Alther, dans les Carmines, pour aider le contremaître Oslow. 0/1",
+   "Clique sur Œuf de tarentule (« La scierie d’Alther »)"
+  ],
+  "carte": 1433,
+  "en_chemin": [],
+  "notes": [
+   "La scierie d’Alther",
+   "Grande tarentule rampent sur les pentes autour de La scierie d’Alther, au nord-est du lac ; leurs Œuf de tarentule gisent au sol parmi eux : clique-en six."
+  ],
+  "pourquoi": "Objectif de « La scierie d’Alther »."
+ },
+ {
+  "step": 34,
+  "lignes": [
+   "Récupère : Hache détériorée (« La menace des Rochenoires ») 0/1",
+   "Récupère : Arme volée (« Barricade rochenoire ») 0/1",
+   "Récupère : Fournitures de Rochenoire (« Barricade rochenoire »)"
+  ],
+  "carte": 1433,
+  "en_chemin": [],
+  "notes": [
+   "Blackrock camps",
+   "Au sud-est du moulin, à l'ouest des gnolls de Vallée de Galardell, jusqu'aux Blackrock camps à l'est de Donjon de Guet-de-Pierre. Renegades, Grunts et Outrunner"
+  ],
+  "pourquoi": "Objectif de « La menace des Rochenoires ». Objectif de « Barricade rochenoire »."
+ },
+ {
+  "step": 36,
+  "lignes": [
+   "Récupère : Pendentif sombrepoil (« La loi de Solomon ») 0/1",
+   "Récupère : Patte de Fangore (« ON RECHERCHE : lieutenant Fangore ») 0/1"
+  ],
+  "carte": 1433,
+  "en_chemin": [],
+  "notes": [
+   "Vallée de Galardell",
+   "Remonte vers le nord par le côté est de la vallée. Les gnolls Shadowhide la remplissent ; Lieutenant Fangore (niveau 26) et ses deux gardes se tiennent à son ex"
+  ],
+  "pourquoi": "Objectif de « La loi de Solomon ». Objectif de « ON RECHERCHE : lieutenant Fangore »."
+ },
+ {
+  "step": 40,
+  "lignes": [
+   "Récupère : Patte de Couineur (« Les collines aux hurlements ») 0/1"
+  ],
+  "carte": 1433,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « En regardant plus loin » (fais d'abord « L'œil attentif »).",
+   "Couineur",
+   "Depuis le donjon, repars vers l'ouest le long de la rive nord du lac, puis remonte vers le nord par Canyons des Carmines. Juste au sud de Vallée des Etripeurs, "
+  ],
+  "pourquoi": "Objectif de « Les collines aux hurlements »."
+ },
+ {
+  "step": 41,
+  "lignes": [
+   "Tue : Champion rochenoire (« La prime rochenoire ») 0/1"
+  ],
+  "carte": 1433,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « En regardant plus loin » (fais d'abord « L'œil attentif »).",
+   "Vallée des Etripeurs",
+   "Depuis le donjon, repars vers l'ouest le long de la rive nord du lac, puis remonte vers le nord par Canyons des Carmines jusqu'à Vallée des Etripeurs ; les rend"
+  ],
+  "pourquoi": "Objectif de « La prime rochenoire »."
+ },
+ {
+  "step": 42,
+  "lignes": [
+   "Prends « Porté disparu » auprès de Caporal Keeshan",
+   "Protéger le caporal Keeshan sur le chemin des Carmines. (« Porté disparu »)"
+  ],
+  "carte": 1433,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « En regardant plus loin » (fais d'abord « L'œil attentif »).",
+   "Caporal Keeshan",
+   "Keeshan se cache tout au nord de la vallée, près de la frontière de Steppes ardentes. Escorte-le jusqu'à Comté-du-Lac ; des orcs Blackrock t'embuscadent en chem"
+  ],
+  "pourquoi": "Quête de niveau 25. Objectif de « Porté disparu »."
+ },
+ {
+  "step": 45,
+  "lignes": [
+   "Rends « La loi de Solomon » à Bailli Conacher",
+   "Rends « ON RECHERCHE : lieutenant Fangore » à Magistrat Solomon",
+   "Rends « Les collines aux hurlements » à Verner Osgood",
+   "Rends « Porté disparu » à Maréchal Marris",
+   "Rends « La menace des Rochenoires » à Maréchal Marris",
+   "Rends « Barricade rochenoire » à Maréchal Marris",
+   "Rends « La scierie d’Alther » à Contremaître Oslow",
+   "Rends « La prime rochenoire » à Garde Howe"
+  ],
+  "carte": 1433,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « En regardant plus loin » (fais d'abord « L'œil attentif »).",
+   "Retour à Comté-du-Lac",
+   "Entre dans Comté-du-Lac par le nord avec Keeshan : Bailli Conacher et Magistrat Solomon sont à la mairie, Maréchal Marris et Contremaître Oslow à l'extrémité no",
+   "Ensuite : le griffon vers Sombre-Comté pour la deuxième boucle de Bois de la Pénombre (le guide de Bois de la Pénombre)."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ }
+]

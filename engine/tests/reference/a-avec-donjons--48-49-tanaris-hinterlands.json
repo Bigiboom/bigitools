@@ -1,0 +1,260 @@
+[
+ {
+  "step": 0,
+  "lignes": [
+   "Retire de la banque : Gésier de Roc"
+  ],
+  "carte": 1446,
+  "en_chemin": [],
+  "notes": [
+   "Gésier de Roc (si tu en as)"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 2,
+  "lignes": [
+   "Lie ta pierre de foyer à Tanaris (Aubergiste Fizzgrimble)"
+  ],
+  "carte": 1446,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Ton retour rapide pour la suite."
+ },
+ {
+  "step": 5,
+  "lignes": [
+   "Rends « Le prêt » à Curgle Cranklehop",
+   "Prends « Le Preneur d'images FX » auprès de Curgle Cranklehop"
+  ],
+  "carte": 1446,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 48, qui ouvre « Troyas »."
+ },
+ {
+  "step": 14,
+  "lignes": [
+   "Prends « Étude des eaux de Gadgetzan » auprès de Grand Géomètre Fizzledowser"
+  ],
+  "carte": 1446,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 46, qui ouvre « Enquête au Repaire nuisible »."
+ },
+ {
+  "step": 16,
+  "lignes": [
+   "Utilise Fiole de sourcier vide",
+   "Récupère : Fiole de sourcier pleine (« Étude des eaux de Gadgetzan ») 0/1"
+  ],
+  "carte": 1446,
+  "en_chemin": [],
+  "notes": [
+   "Deux Tunnelière centipaar de niveau 47/48 apparaîtront une fois que tu auras rempli le Fiole de sourcier vide. Tu peux les tuer ou t'enfuir pour les réinitialis"
+  ],
+  "pourquoi": "Objectif de « Étude des eaux de Gadgetzan »."
+ },
+ {
+  "step": 17,
+  "lignes": [
+   "Rends « Étude des eaux de Gadgetzan » à Grand Géomètre Fizzledowser",
+   "Prends « Enquête au Repaire nuisible » auprès de Grand Géomètre Fizzledowser"
+  ],
+  "carte": 1446,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 47, qui ouvre « La rédemption de Scrimshank »."
+ },
+ {
+  "step": 18,
+  "lignes": [
+   "Récupère : Morceaux d'insecte Centipaar (« Enquête au Repaire nuisible ») 0/1"
+  ],
+  "carte": 1446,
+  "en_chemin": [],
+  "notes": [
+   "Tue Ravageur des sables Centipaar, Traînard Centipaar, Dard Centipaar, Tunnelière centipaar et Guêpe Centipaar. Récupère leur butin pour Morceaux d'insecte Cent",
+   "Attention, tous les Centipaar lancent [Thrash] (Inflige 2 attaques supplémentaires toutes les 10 secondes), Ravageur des sables Centipaar lance [Arcing Smash] ("
+  ],
+  "pourquoi": "Objectif de « Enquête au Repaire nuisible »."
+ },
+ {
+  "step": 25,
+  "lignes": [
+   "Rends « Enquête au Repaire nuisible » à Alchimiste Pestlezugg"
+  ],
+  "carte": 1446,
+  "en_chemin": [
+   "Raccourci : laisse-toi mourir et ressuscite à l'esprit gardien"
+  ],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 27,
+  "lignes": [
+   "Prends le vol pour Theramore, marécage d'Âprefange auprès de Bera Stonehammer"
+  ],
+  "carte": 1446,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Plus rapide qu'à pied."
+ },
+ {
+  "step": 28,
+  "lignes": [
+   "Rends « La tiare des abysses » à Tabetha"
+  ],
+  "carte": 1445,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 29,
+  "lignes": [
+   "Va en Les Paluns"
+  ],
+  "carte": 1445,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": ""
+ },
+ {
+  "step": 31,
+  "lignes": [
+   "Prends « Les cages Witherbark » auprès de Maître des gryphons Talonaxe"
+  ],
+  "carte": 1425,
+  "en_chemin": [
+   "Prends le vol pour Nid-de-l'Aigle, Les Hinterlands auprès de Shellei Brondir"
+  ],
+  "notes": [],
+  "pourquoi": "Quête de niveau 45, qui ouvre « L'autel de Zul »."
+ },
+ {
+  "step": 34,
+  "lignes": [
+   "Rends « Le Kocktail Kalimdor de Rhapsody » à Rhapsody Shindigger",
+   "Prends « L'histoire de Rhapsody » auprès de Rhapsody Shindigger"
+  ],
+  "carte": 1425,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 43, qui ouvre « Dans le temple d'Atal'Hakkar »."
+ },
+ {
+  "step": 37,
+  "lignes": [
+   "Inspecter les cages dans les deux villages Witherbark, puis retourner auprès du Maître des gryphons Talonaxe. (« Les cages Witherbark »)"
+  ],
+  "carte": 1425,
+  "en_chemin": [
+   "Récupère 5 × Collier tribal troll",
+   "Tue : Venimeux Witherbark",
+   "Tue : Ecorcheur Witherbark",
+   "Tue : Zélote Witherbark",
+   "Tue : Scalpeur Witherbark"
+  ],
+  "notes": [
+   "Clique sur la troisième cage des Sombrecorce"
+  ],
+  "pourquoi": "Objectif de « Les cages Witherbark »."
+ },
+ {
+  "step": 38,
+  "lignes": [
+   "Inspecter les cages dans les deux villages Witherbark, puis retourner auprès du Maître des gryphons Talonaxe. (« Les cages Witherbark ») 0/1"
+  ],
+  "carte": 1425,
+  "en_chemin": [],
+  "notes": [
+   "Clique sur la première cage des Sombrecorce et la deuxième cage des Sombrecorce"
+  ],
+  "pourquoi": "Objectif de « Les cages Witherbark »."
+ },
+ {
+  "step": 40,
+  "lignes": [
+   "Prends « Chasse au collier troll » auprès de Fraggar Thundermantle",
+   "Rends « Chasse au collier troll » à Fraggar Thundermantle",
+   "Prends « Nettoyer le rocher de l'Affût » auprès de Fraggar Thundermantle"
+  ],
+  "carte": 1425,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 45, qui ouvre « Chasse aux colliers trolls ». L'XP et la récompense de la quête. Quête de niveau 48."
+ },
+ {
+  "step": 41,
+  "lignes": [
+   "Rends « Les cages Witherbark » à Maître des gryphons Talonaxe",
+   "Prends « L'autel de Zul » auprès de Maître des gryphons Talonaxe"
+  ],
+  "carte": 1425,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 48, qui ouvre « Thadius Grimshade »."
+ },
+ {
+  "step": 43,
+  "lignes": [
+   "Regarder sur le dessus de l'autel de Zul, puis retourner auprès du Maître des gryphons Talonaxe. 0/1"
+  ],
+  "carte": 1425,
+  "en_chemin": [],
+  "notes": [
+   "Dégage le chemin jusqu'au sommet de L'Autel de Zul. Assure-toi d'être à pleine vie avant d'atteindre le sommet !"
+  ],
+  "pourquoi": "Objectif de « L'autel de Zul »."
+ },
+ {
+  "step": 44,
+  "lignes": [
+   "Tue : Limace verte (« Nettoyer le rocher de l'Affût ») 0/1",
+   "Tue : Limon de jade (« Nettoyer le rocher de l'Affût »)"
+  ],
+  "carte": 1425,
+  "en_chemin": [],
+  "notes": [
+   "Tue Limace verte et Limon de jade"
+  ],
+  "pourquoi": "Objectif de « Nettoyer le rocher de l'Affût »."
+ },
+ {
+  "step": 52,
+  "lignes": [
+   "Utilise Le Preneur d'images FX",
+   "Récupère : Photo de Gammerita (« Le Preneur d'images FX ») 0/1"
+  ],
+  "carte": 1425,
+  "en_chemin": [],
+  "notes": [
+   "Cela va faire attaquer Gammerita. Sois prêt à fuir après l'avoir utilisé"
+  ],
+  "pourquoi": "Objectif de « Le Preneur d'images FX »."
+ },
+ {
+  "step": 54,
+  "lignes": [
+   "Rends « Devinette de Cortello » (3e partie) sur l'objet « Trésor de Cortello »"
+  ],
+  "carte": 1425,
+  "en_chemin": [],
+  "notes": [
+   "Clique sur le Trésor de Cortello sous l'eau"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 56,
+  "lignes": [
+   "Utilise ta pierre de foyer"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": ""
+ }
+]

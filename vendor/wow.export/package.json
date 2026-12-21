@@ -1,0 +1,26 @@
+{
+	"name": "wow.export",
+	"description": "Export Toolkit for World of Warcraft",
+	"license": "MIT",
+	"version": "0.2.21",
+	"contributors": [
+		"Kruithne <kruithne@gmail.com> (https://kruithne.net/)",
+		"Marlamin <marlamin@marlamin.com> (https://marlamin.com/)"
+	],
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/Kruithne/wow.export.git"
+	},
+	"bugs": {
+		"url": "https://github.com/Kruithne/wow.export/issues"
+	},
+	"homepage": "https://github.com/Kruithne/wow.export#readme",
+	"engines": {
+		"bun": ">=1.2.0"
+	},
+	"dependencies": {
+		"vue": "^3.5.21",
+		"webp-wasm": "^1.0.6"
+	},
+	"//bigitools": "Dépendances réduites à celles utilisées à l'exécution (vue, webp-wasm) : adm-zip (git), rcedit et bun-types ne servent qu'au build de wow.export."
+}

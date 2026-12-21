@@ -1,0 +1,1280 @@
+[
+ {
+  "step": 0,
+  "lignes": [
+   "Prends « Tailleur chez les nains » auprès de Sten Stoutarm"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Sten Stoutarm",
+   "Tu commences devant Courbenclume, la salle de pierre à l'extrémité nord de la vallée. Sten Stoutarm attend devant la porte."
+  ],
+  "pourquoi": "Quête de niveau 1."
+ },
+ {
+  "step": 1,
+  "lignes": [
+   "Récupère : Viande de loup coriace (« Tailleur chez les nains ») 0/1"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Jeunes loups",
+   "Jeune loup décharné rôdent dans la neige juste au sud de Courbenclume."
+  ],
+  "pourquoi": "Objectif de « Tailleur chez les nains »."
+ },
+ {
+  "step": 2,
+  "lignes": [
+   "Rends « Tailleur chez les nains » à Sten Stoutarm",
+   "Prends « La distribution du courrier de la Vallée des Frigères » (1re partie) auprès de Sten Stoutarm",
+   "Prends « Note de service simple » auprès de Sten Stoutarm",
+   "Prends « Une nouvelle menace » auprès de Balir Frosthammer",
+   "Rends « Note de service simple » à Thran Khorman",
+   "Va voir ton maître de classe et apprends tes nouveaux sorts (Thran Khorman)"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Courbenclume"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 3, qui ouvre « La distribution du courrier de la Vallée des Frigères ». Quête de niveau 1. Quête de niveau 2. Tes sorts du niveau."
+ },
+ {
+  "step": 2,
+  "lignes": [
+   "Va voir ton maître de classe et apprends tes nouveaux sorts (Thran Khorman)"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Courbenclume"
+  ],
+  "pourquoi": "Tes sorts du niveau."
+ },
+ {
+  "step": 3,
+  "lignes": [
+   "Tue : Trogg Mâcheroc (« Une nouvelle menace ») 0/1",
+   "Tue : Trogg Mâcheroc forcené (« Une nouvelle menace »)"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Les troggs",
+   "Trogg Mâcheroc et Trogg Mâcheroc forcené creusent partout dans le fond de la vallée au sud de Courbenclume."
+  ],
+  "pourquoi": "Objectif de « Une nouvelle menace »."
+ },
+ {
+  "step": 4,
+  "lignes": [
+   "Rends « Une nouvelle menace » à Balir Frosthammer"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Les malheurs d'un réfugié » (niveau 3).",
+   "Retour à Courbenclume"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 5,
+  "lignes": [
+   "Finis d'abord : Apporter la pile de lettres à Talin Keeneye. (« La distribution du courrier de la Vallée des Frigères » (1re partie)) 0/1",
+   "Prends « Chasseur de sangliers » auprès de Talin Keeneye",
+   "Prends « La distribution du courrier de la Vallée des Frigères » (2e partie) auprès de Talin Keeneye"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Talin Keeneye",
+   "Le camp de Talin Keeneye est à l'extrémité ouest de la vallée. Boîte de Felix gît dans la neige au sud, son Coffre près de la grotte des trolls et son Seau de b"
+  ],
+  "pourquoi": "Tu ne peux pas rendre « La distribution du courrier de la Vallée des Frigères » (1re partie) tant qu'elle n'est pas terminée. Quête de niveau 3. Quête de niveau 4."
+ },
+ {
+  "step": 6,
+  "lignes": [
+   "Tue : Petit sanglier des rochers (« Chasseur de sangliers ») 0/1"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Les sangliers",
+   "Petit sanglier des rochers broutent autour du camp de Talin Keeneye et le long du côté ouest de la vallée."
+  ],
+  "pourquoi": "Objectif de « Chasseur de sangliers »."
+ },
+ {
+  "step": 7,
+  "lignes": [
+   "Rends « Chasseur de sangliers » à Talin Keeneye"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Talin Keeneye"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 8,
+  "lignes": [
+   "Finis d'abord : Remettre la lettre à Grelin Whitebeard. (« La distribution du courrier de la Vallée des Frigères » (2e partie)) 0/1",
+   "Prends « La caverne des trolls » auprès de Grelin Whitebeard"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Grelin Whitebeard",
+   "Grelin Whitebeard et Nori Pridedrift campent à la bordure sud-ouest de la vallée, sous la grotte des trolls."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « La distribution du courrier de la Vallée des Frigères » (2e partie) tant qu'elle n'est pas terminée. Quête de niveau 4, qui ouvre « Le journal volé »."
+ },
+ {
+  "step": 9,
+  "lignes": [
+   "Tue : Jeune troll Frostmane (« La caverne des trolls ») 0/1",
+   "Récupère : Seau de boulons de Felix (« Les malheurs d'un réfugié »)",
+   "Récupère : Coffre de Felix (« Les malheurs d'un réfugié »)",
+   "Récupère : Boîte de Felix (« Les malheurs d'un réfugié ») 0/1"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Vallée des Frigères : tue-les au fur et à mesure que tu les croises",
+   "Jeune troll Frostmane occupent les pentes au sud et à l'est du camp de Grelin Whitebeard."
+  ],
+  "pourquoi": "Objectif de « La caverne des trolls ». Objectif de « Les malheurs d'un réfugié »."
+ },
+ {
+  "step": 10,
+  "lignes": [
+   "Rends « La caverne des trolls » à Grelin Whitebeard",
+   "Prends « Le journal volé » auprès de Grelin Whitebeard"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Une livraison de thé brûlant » (niveau 4).",
+   "Grelin Whitebeard"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 5, qui ouvre « Les observations de Senir »."
+ },
+ {
+  "step": 11,
+  "lignes": [
+   "Finis d'abord : Apporter un Thé brûlant à Durnan Furcutter, dans Courbenclume, dans les cinq minutes imparties avant qu'il ne refroidisse ! (« Une livraison de thé brûlant ») 0/1",
+   "Va voir ton maître de classe et apprends tes nouveaux sorts (Thran Khorman)",
+   "Rends « Les malheurs d'un réfugié » à Felix Whindlebolt"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Rapporter la Tasse » (niveau 4).",
+   "Courbenclume",
+   "La Scalding Mornbrew dure cinq minutes : va droit au nord jusqu'à Durnan Furcutter à l'intérieur de Courbenclume.",
+   "La grotte des trolls"
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Une livraison de thé brûlant » tant qu'elle n'est pas terminée. Tes sorts du niveau. L'XP et la récompense de la quête."
+ },
+ {
+  "step": 11,
+  "lignes": [
+   "Va voir ton maître de classe et apprends tes nouveaux sorts (Thran Khorman)"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Courbenclume",
+   "La Scalding Mornbrew dure cinq minutes : va droit au nord jusqu'à Durnan Furcutter à l'intérieur de Courbenclume.",
+   "La grotte des trolls"
+  ],
+  "pourquoi": "Tes sorts du niveau."
+ },
+ {
+  "step": 12,
+  "lignes": [
+   "Récupère : Journal de Grelin Whitebeard (« Le journal volé ») 0/1"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Grik'nir le Froid",
+   "Grik'nir le Froid est à l'intérieur de la grotte des trolls à l'est du camp de Grelin Whitebeard, pas sur la colline au-dessus : entre par l'ouverture et suis l"
+  ],
+  "pourquoi": "Objectif de « Le journal volé »."
+ },
+ {
+  "step": 13,
+  "lignes": [
+   "Finis d'abord : Apporter la Chope de Nori à Nori Pridedrift. (« Rapporter la Tasse ») 0/1",
+   "Rends « Le journal volé » à Grelin Whitebeard",
+   "Prends « Les observations de Senir » (1re partie) auprès de Grelin Whitebeard"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Grelin Whitebeard"
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Rapporter la Tasse » tant qu'elle n'est pas terminée. L'XP et la récompense de la quête. Quête de niveau 5, qui ouvre « Les observations de Senir »."
+ },
+ {
+  "step": 16,
+  "lignes": [
+   "Finis d'abord : Aller voir le Montagnard Thalos. (« Les observations de Senir » (1re partie)) 0/1",
+   "Prends « Les observations de Senir » (2e partie) auprès de Montagnard Thalos",
+   "Prends « Des provisions pour Tannok » auprès de Hands Springsprocket"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponibles, le guide y reviendra : « Grund et Gozwin » (niveau 4), « L’aventurier » (niveau 4).",
+   "Le tunnel",
+   "Montagnard Thalos garde le tunnel qui sort de la vallée, à l'est de Courbenclume ; Hands Springsprocket se tient à côté de lui, à l'entrée."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Les observations de Senir » (1re partie) tant qu'elle n'est pas terminée. Quête de niveau 5."
+ },
+ {
+  "step": 17,
+  "lignes": [
+   "Finis d'abord : Apportez le paquet de fournitures à Eric Brillemartel près de Kharanos. (« L’aventurier ») 0/1",
+   "Asseyez-vous près du feu de camp basique d’Eric et attendez de recevoir l’amélioration Repos amplifié. (« Les grands espaces sauvages »)",
+   "Rends « Les grands espaces sauvages » à Eric Brillemartel"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponibles, le guide y reviendra : « Grund et Gozwin » (niveau 4), « Introduction au camping : la cuisine » (niveau 4).",
+   "Les grands espaces sauvages",
+   "Assieds-toi près du feu de camp d'Eric (tape /sit) et attends le buff. Avec un métier appris, Eric propose aussi son Camping 101, que son maître de classe prend"
+  ],
+  "pourquoi": "Tu ne peux pas rendre « L’aventurier » tant qu'elle n'est pas terminée. Objectif de « Les grands espaces sauvages ». L'XP et la récompense de la quête."
+ },
+ {
+  "step": 14,
+  "lignes": [
+   "Prends « Grund et Gozwin » auprès de Grund Drokda",
+   "Tue : Léopard des neiges rôdeur (« Grund et Gozwin »)",
+   "Récupère : Journal de mécano de Gozwin (« Grund et Gozwin »)",
+   "Rends « Grund et Gozwin » à Grund Drokda"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Grund et Gozwin",
+   "Retour au nord vers Courbenclume en allant vers le tunnel : Grund Drokda se tient près de Felix Whindlebolt à sa porte. Le camp de Gozwin est dans les collines "
+  ],
+  "pourquoi": "Quête de niveau 6. Objectif de « Grund et Gozwin ». L'XP et la récompense de la quête."
+ },
+ {
+  "step": 26,
+  "lignes": [
+   "Finis d'abord : Apporter le rapport de Grelin à Senir Whitebeard à Kharanos. (« Les observations de Senir » (2e partie)) 0/1",
+   "Prends « Sécuriser la montagne » (1re partie) auprès de Senir Whitebeard",
+   "Prends « Cargaison de Flammesilex » auprès de Tognus Flintfire",
+   "Prends « Des outils pour Steelgrill » auprès de Tharek Blackstone",
+   "Finis d'abord : Livrer la Caisse de ravitaillement à l'auberge de Tannok Frosthammer à Kharanos. (« Des provisions pour Tannok ») 0/1",
+   "Lie ta pierre de foyer à Distillerie Thunderbrew (Belm l'aubergiste)",
+   "Va voir ton maître de classe et apprends tes nouveaux sorts (Thran Khorman)"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponibles, le guide y reviendra : « Côtes de sanglier à la bière » (niveau 5), « Aube sur les montagnes » (niveau 5).",
+   "Kharanos",
+   "Suis la route à travers le tunnel, puis vers le nord-est jusqu'à Kharanos. Commence dehors : Senir Whitebeard et le feu de camp d'Eric sont devant Distillerie T"
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Les observations de Senir » (2e partie) tant qu'elle n'est pas terminée. Quête de niveau 8, qui ouvre « Sécuriser la montagne ». Quête de niveau 7. Quête de niveau 5. Tu ne peux pas rendre « Des provisions pour Tannok » tant qu'elle n'est pas terminée. Ton retour rapide pour la suite. Tes sorts du niveau."
+ },
+ {
+  "step": 26,
+  "lignes": [
+   "Va voir ton maître de classe et apprends tes nouveaux sorts (Granis Swiftaxe)"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Kharanos",
+   "Suis la route à travers le tunnel, puis vers le nord-est jusqu'à Kharanos. Commence dehors : Senir Whitebeard et le feu de camp d'Eric sont devant Distillerie T"
+  ],
+  "pourquoi": "Tes sorts du niveau."
+ },
+ {
+  "step": 30,
+  "lignes": [
+   "Prends « Ravitailler le Crache-vapeur » auprès de Pilote Bellowfiz",
+   "Prends « L'antre Gris » auprès de Pilote Stonegear",
+   "Finis d'abord : Rapporter les outils de SteelGrill à Beldin Steelgrill. (« Des outils pour Steelgrill ») 0/1"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Munitions pour Rumbleshot » (niveau 5).",
+   "Dépôt de Steelgrill",
+   "Suis la route au nord-est depuis Kharanos jusqu'au dépôt sous la route de Forgefer."
+  ],
+  "pourquoi": "Quête de niveau 6, qui ouvre « L’Evershine ». Quête de niveau 7. Tu ne peux pas rendre « Des outils pour Steelgrill » tant qu'elle n'est pas terminée."
+ },
+ {
+  "step": 33,
+  "lignes": [
+   "Récupère : Munitions de Rumbleshot (« Munitions pour Rumbleshot ») 0/1"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Munitions de Rumbleshot",
+   "Le Caisse de munitions se trouve à côté de Montagnarde Gretchen, au sud de L'antre Gris."
+  ],
+  "pourquoi": "Objectif de « Munitions pour Rumbleshot »."
+ },
+ {
+  "step": 34,
+  "lignes": [
+   "Finis d'abord : Allez voir la montagnarde Gretchen à l’ouest de Kharanos. (« Sécuriser la montagne » (1re partie)) 0/1",
+   "Prends « Sécuriser la montagne » (2e partie) auprès de Montagnarde Gretchen"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Montagnarde Gretchen",
+   "Gretchen campe juste à l'extérieur de L'antre Gris, la grotte du wendigo au sud-ouest de Kharanos. L'antre vient après Brassetout, une fois que ses Sage wendigo"
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Sécuriser la montagne » (1re partie) tant qu'elle n'est pas terminée. Quête de niveau 8, qui ouvre « Sécuriser la montagne »."
+ },
+ {
+  "step": 35,
+  "lignes": [
+   "Rends « Munitions pour Rumbleshot » à Hegnar Rumbleshot"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Munitions de Rumbleshot",
+   "Hegnar Rumbleshot campe au sud-ouest, près de la route de Coldridge."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 36,
+  "lignes": [
+   "Récupère : Fourrure d'ours épaisse (« Ravitailler le Crache-vapeur »)",
+   "Récupère : Côtes de sanglier des rochers (« Côtes de sanglier à la bière ») 0/1",
+   "Récupère : Morceau de viande de sanglier (« Ravitailler le Crache-vapeur ») 0/1"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Dun Morogh : tue ces monstres au fur et à mesure que tu les croises.",
+   "Sanglier des rochers et Jeune ours noir rôdent dans les champs, du camp de Rumbleshot au nord-est jusqu'à Kharanos et le dépôt : tue-les sur le chemin du retour"
+  ],
+  "pourquoi": "Objectif de « Ravitailler le Crache-vapeur ». Objectif de « Côtes de sanglier à la bière »."
+ },
+ {
+  "step": 38,
+  "lignes": [
+   "Achète à Belm l'aubergiste 1 × Bière au malt Rhapsody (… chez le marchand, ≈ … à l'HV) 0/1",
+   "Apprends le métier Cuisine chez Gremlock Pilsnor",
+   "Tue : Gremlock Pilsnor (« Introduction au camping : la cuisine ») 0/1",
+   "Finis d'abord : Tue : Gremlock Pilsnor (« Introduction au camping : la cuisine ») 0/1",
+   "Rends « Côtes de sanglier à la bière » à Ragnar Thunderbrew"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Distillerie Thunderbrew",
+   "Tue les Sanglier des rochers en chemin : leurs côtes tombent avant que tu aies la quête de Ragnar Thunderbrew et comptent pour elle. De retour dans la distiller"
+  ],
+  "pourquoi": "Le maître de Cuisine te l'apprend (quelques pièces). Objectif de « Introduction au camping : la cuisine ». Tu ne peux pas rendre « Introduction au camping : la cuisine » tant qu'elle n'est pas terminée. L'XP et la récompense de la quête."
+ },
+ {
+  "step": 39,
+  "lignes": [
+   "Rends « Ravitailler le Crache-vapeur » à Pilote Bellowfiz",
+   "Prends « L’Evershine » auprès de Pilote Bellowfiz"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Opération Recombobulation » (niveau 7).",
+   "Kharanos et le dépôt",
+   "Les pilotes se tiennent au dépôt ; Razzle Sprysprocket est sur la route du retour vers l'ouest, au nord de Kharanos."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 7, qui ouvre « Une faveur pour un tonneau d’Evershine »."
+ },
+ {
+  "step": 40,
+  "lignes": [
+   "Prends « Hurlegivre » auprès de Gretta Ganter",
+   "Prends « Bières rivales » auprès de Marleth Barleybrew",
+   "Finis d'abord : Demander un tonneau d'Evershine à Rejold Barleybrew au village de Brassetout. (« L’Evershine ») 0/1",
+   "Prends « La bière parfaite » auprès de Rejold Barleybrew",
+   "Prends « Une faveur pour un tonneau d’Evershine » auprès de Rejold Barleybrew"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Brassetout",
+   "Brassetout se trouve au bord du lac à l'ouest de Kharanos. Le ponton de Gretta Ganter est le premier arrêt ; Rejold Barleybrew et Marleth Barleybrew sont dans l"
+  ],
+  "pourquoi": "Quête de niveau 9. Quête de niveau 6, qui ouvre « Retour chez Marleth ». Tu ne peux pas rendre « L’Evershine » tant qu'elle n'est pas terminée. Quête de niveau 9, qui ouvre « La bière Shimmer ». Quête de niveau 8, qui ouvre « Retour vers Bellowfiz »."
+ },
+ {
+  "step": 41,
+  "lignes": [
+   "Tue : Ours Griffeglace (« Une faveur pour un tonneau d’Evershine ») 0/1",
+   "Tue : Ancien sanglier des rochers (« Une faveur pour un tonneau d’Evershine »)",
+   "Tue : Léopard des neiges (« Une faveur pour un tonneau d’Evershine »)"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Brewnall : tue-les au fil de tes rencontres",
+   "Ours Griffeglace, Ancien sanglier des rochers et Léopard des neiges rôdent sur les collines autour du lac et de Brassetout."
+  ],
+  "pourquoi": "Objectif de « Une faveur pour un tonneau d’Evershine »."
+ },
+ {
+  "step": 42,
+  "lignes": [
+   "Rends « Une faveur pour un tonneau d’Evershine » à Rejold Barleybrew",
+   "Prends « Retour vers Bellowfiz » auprès de Rejold Barleybrew"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Rejold Barleybrew"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 8."
+ },
+ {
+  "step": 43,
+  "lignes": [
+   "Récupère : Cargaison de Flammesilex 0/1",
+   "Récupère : Sac de poissons (« Hurlegivre ») 0/1",
+   "Récupère : Peau de wendigo (« L'antre Gris ») 0/1",
+   "Tue : Montagnard Cornélius (« Sécuriser la montagne » (2e partie)) 0/1"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "L'antre Gris",
+   "Retour à L'antre Gris, la grotte des wendigos au sud-ouest de Kharanos où campe Montagnarde Gretchen. Les cargaisons de Flintfire gisent au sol de la grotte, Mo",
+   "L'antre Gris",
+   "Montagnard Cornélius"
+  ],
+  "pourquoi": "Objectif de « Cargaison de Flammesilex ». Objectif de « Hurlegivre ». Objectif de « L'antre Gris ». Objectif de « Sécuriser la montagne » (2e partie)."
+ },
+ {
+  "step": 44,
+  "lignes": [
+   "Rends « Sécuriser la montagne » (2e partie) à Montagnarde Gretchen",
+   "Prends « Sécuriser la montagne » (3e partie) auprès de Montagnarde Gretchen"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Montagnarde Gretchen"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 8."
+ },
+ {
+  "step": 45,
+  "lignes": [
+   "Finis d'abord : Apportez le rapport de la montagnarde Gretchen à Senir Blanchebarbe, à Kharanos. (« Sécuriser la montagne » (3e partie)) 0/1",
+   "Rends « Cargaison de Flammesilex » à Tognus Flintfire",
+   "Achète à Belm l'aubergiste 1 × Thunder Ale (… chez le marchand, ≈ … à l'HV) 0/1",
+   "Rends « La garde du tonneau de Thunderbrew » sur l'objet « Tonneau de Thunder Ale gardé »",
+   "Rends « Distraire Jarven » à Jarven Thunderbrew",
+   "Finis d'abord : Aller au sous-sol de la distillerie Thunderbrew à Kharanos et remplacer un Tonneau de Thunder Ale par un Tonneau de Barleybrew Scalder. (« Bières rivales ») 0/1",
+   "Prends « Retour chez Marleth » sur l'objet « Tonneau de Thunder Ale non gardé »",
+   "Va voir ton maître de classe et apprends tes nouveaux sorts (Granis Swiftaxe)"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Le repaire des Frostmane » (niveau 7).",
+   "Kharanos",
+   "Senir Whitebeard se tient près du feu de camp d'Eric, devant Distillerie Thunderbrew ; Tognus Flintfire est dans la cave à l'ouest. Jarven Thunderbrew garde les"
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Sécuriser la montagne » (3e partie) tant qu'elle n'est pas terminée. L'XP et la récompense de la quête. Tu ne peux pas rendre « Bières rivales » tant qu'elle n'est pas terminée. Quête de niveau 7. Tes sorts du niveau."
+ },
+ {
+  "step": 45,
+  "lignes": [
+   "Va voir ton maître de classe et apprends tes nouveaux sorts (Granis Swiftaxe)"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Kharanos",
+   "Senir Whitebeard se tient près du feu de camp d'Eric, devant Distillerie Thunderbrew ; Tognus Flintfire est dans la cave à l'ouest. Jarven Thunderbrew garde les"
+  ],
+  "pourquoi": "Tes sorts du niveau."
+ },
+ {
+  "step": 46,
+  "lignes": [
+   "Récupère : Chatoyante (« La bière parfaite ») 0/1"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Chatoyante",
+   "Le Chatoyante pousse dans des paniers sur Crête scintillante, la pente enneigée au nord de la route entre Kharanos et Brewnall : grimpe depuis la route à l'oues"
+  ],
+  "pourquoi": "Objectif de « La bière parfaite »."
+ },
+ {
+  "step": 47,
+  "lignes": [
+   "Rends « La bière parfaite » à Rejold Barleybrew",
+   "Finis d'abord : Apporter le Tonneau de Thunder Ale à Marleth Barleybrew au Village de Brassetout. (« Retour chez Marleth ») 0/1",
+   "Rends « Hurlegivre » à Gretta Ganter"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « La bière Shimmer » (niveau 8).",
+   "Brassetout"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Tu ne peux pas rendre « Retour chez Marleth » tant qu'elle n'est pas terminée."
+ },
+ {
+  "step": 49,
+  "lignes": [
+   "Récupère : Rouage de rééquilibrage (« Opération Recombobulation ») 0/1",
+   "Récupère : Engrenage gyromécanique (« Opération Recombobulation »)"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "La route de Gnomeregan",
+   "Gnome lépreux rôdent sur la route de Gnomeregan, au nord de Brassetout, et portent les rouages et les engrenages. Repaire des Frostmane vient ensuite, dans les ",
+   "Repaire des Frostmane"
+  ],
+  "pourquoi": "Objectif de « Opération Recombobulation »."
+ },
+ {
+  "step": 50,
+  "lignes": [
+   "Tue : Chasseur de têtes Frostmane (« Le repaire des Frostmane ») 0/1"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Repaire des Frostmane",
+   "Repaire des Frostmane est la grotte des trolls dans les collines au sud-ouest de Brassetout. Tue les Chasseurs de têtes à son entrée, puis traverse la grotte ju",
+   "Repaire des Frostmane"
+  ],
+  "pourquoi": "Objectif de « Le repaire des Frostmane »."
+ },
+ {
+  "step": 51,
+  "lignes": [
+   "Prends « La réserve volée de Tundra MacGrann » auprès de Tundra MacGrann",
+   "Récupère : Viande séchée de MacGrann (« La réserve volée de Tundra MacGrann »)",
+   "Rends « La réserve volée de Tundra MacGrann » à Tundra MacGrann"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Tundra MacGrann",
+   "Tundra MacGrann campe à Vallée de la bise, au sud de la route du retour vers l'est, de Brewnall à Kharanos. Ses viandes sont dans le coffre de la grotte de Vieu"
+  ],
+  "pourquoi": "Quête de niveau 12. Objectif de « La réserve volée de Tundra MacGrann ». L'XP et la récompense de la quête."
+ },
+ {
+  "step": 52,
+  "lignes": [
+   "Rends « Le repaire des Frostmane » à Senir Whitebeard",
+   "Prends « Les rapports » auprès de Senir Whitebeard",
+   "Rends « Opération Recombobulation » à Razzle Sprysprocket"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Kharanos",
+   "Retour vers l'est par Kharanos : Senir Whitebeard près du feu de camp d'Eric prend le rapport de Le repaire des Frostmane, et Razzle Sprysprocket prend les roua"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 10."
+ },
+ {
+  "step": 53,
+  "lignes": [
+   "Finis d'abord : Donner le Tonneau d'Evershine au Pilote Bellowfiz au Dépôt de Steelgrill. (« Retour vers Bellowfiz ») 0/1",
+   "Rends « L'antre Gris » à Pilote Stonegear"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Une visite à Dun Morogh » (niveau 9).",
+   "Dépôt de Steelgrill",
+   "Suis la route vers le nord-est depuis Kharanos jusqu'au dépôt : tout l'est de Dun Morogh se fait en un seul passage à partir d'ici."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Retour vers Bellowfiz » tant qu'elle n'est pas terminée. L'XP et la récompense de la quête."
+ },
+ {
+  "step": 54,
+  "lignes": [
+   "Finis d'abord : Apportez la caisse de bougies au père Gavin, au refuge de Brumepins. (« Aube sur les montagnes ») 0/1",
+   "Prends « Un peu de chaleur » auprès de Père Gavin"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Refuge de Brumepins",
+   "Suis la route vers l'est, en passant le dépôt, jusqu'à Refuge de Brumepins."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Aube sur les montagnes » tant qu'elle n'est pas terminée. Quête de niveau 8."
+ },
+ {
+  "step": 55,
+  "lignes": [
+   "Récupère : Bois de chauffage quasiment sec (« Un peu de chaleur ») 0/1"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Bois de chauffage",
+   "Le bois de chauffage gît dans la neige autour du lac gelé, près du refuge."
+  ],
+  "pourquoi": "Objectif de « Un peu de chaleur »."
+ },
+ {
+  "step": 56,
+  "lignes": [
+   "Rends « Un peu de chaleur » à Père Gavin",
+   "Prends « La colère du givre » (1re partie) auprès de Père Gavin",
+   "Prends « Un froid dangereux » auprès de Père Gavin"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Père Gavin"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 8, qui ouvre « La colère du givre ». Quête de niveau 8."
+ },
+ {
+  "step": 57,
+  "lignes": [
+   "Tue : Elémentaire de glace mineur (« La colère du givre » (1re partie)) 0/1"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Elémentaire de glace mineur sur le chemin"
+  ],
+  "pourquoi": "Objectif de « La colère du givre » (1re partie)."
+ },
+ {
+  "step": 58,
+  "lignes": [
+   "Récupère : Fusil de Solemartel (« Un froid dangereux »)",
+   "Récupère : Fusil de Barbe-de-Charbon (« Un froid dangereux »)",
+   "Récupère : Fusil de Pierrenclume (« Un froid dangereux ») 0/1"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Refuge de Brumepins : tue-les au fil de tes rencontres",
+   "Les trois fusils gisent dans la neige autour du lac gelé, près du refuge. Elémentaire de glace mineur errent autour du lac et le long du chemin : tue-les au fil"
+  ],
+  "pourquoi": "Objectif de « Un froid dangereux »."
+ },
+ {
+  "step": 59,
+  "lignes": [
+   "Rends « Un froid dangereux » à Père Gavin",
+   "Rends « La colère du givre » (1re partie) à Père Gavin",
+   "Prends « La colère du givre » (2e partie) auprès de Père Gavin"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Père Gavin"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 8."
+ },
+ {
+  "step": 60,
+  "lignes": [
+   "Récupère : Noyau d’Avala (« La colère du givre » (2e partie)) 0/1"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Noyau d’Avala",
+   "Noyau d’Avala est près du lac gelé, parmi les élémentaires de glace."
+  ],
+  "pourquoi": "Objectif de « La colère du givre » (2e partie)."
+ },
+ {
+  "step": 61,
+  "lignes": [
+   "Rends « La colère du givre » (2e partie) à Père Gavin"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Père Gavin"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 63,
+  "lignes": [
+   "Prends « Il ne faut jamais s’asseoir sur la qualité » auprès de Rudra Amberstill"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Rudra Amberstill"
+  ],
+  "pourquoi": "Quête de niveau 10."
+ },
+ {
+  "step": 65,
+  "lignes": [
+   "Finis d'abord : Inspectez le campement qui domine la carrière de Gol’Bolar. (« Une visite à Dun Morogh ») 0/1"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Le guet de Farsen » (niveau 9).",
+   "Terre-voyant Farsen",
+   "Farsen campe sur la crête qui domine Carrière de Gol'Bolar par l'ouest. Parle-lui pour sa vision lointaine."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Une visite à Dun Morogh » tant qu'elle n'est pas terminée."
+ },
+ {
+  "step": 66,
+  "lignes": [
+   "Parle à Terre-voyant Farsen (« Le guet de Farsen »)"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Le guet de Farsen"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 67,
+  "lignes": [
+   "Finis d'abord : Tue : Terre-voyant Farsen (« Le guet de Farsen ») 0/1"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Étouffer le mal dans l’œuf » (niveau 9).",
+   "Terre-voyant Farsen"
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Le guet de Farsen » tant qu'elle n'est pas terminée."
+ },
+ {
+  "step": 68,
+  "lignes": [
+   "Prends « Le serviteur public » auprès de Sénateur Mehr Stonehallow",
+   "Prends « Le forgeron de la carrière » auprès de Frast Dokner",
+   "Prends « Ces satanés troggs ! » auprès de Contremaître Stonebrow"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Carrière de Gol'Bolar",
+   "La carrière se trouve juste à l'est de la crête de Farsen."
+  ],
+  "pourquoi": "Quête de niveau 11. Quête de niveau 10. Quête de niveau 9."
+ },
+ {
+  "step": 69,
+  "lignes": [
+   "Tue : Brise-crâne Mâcheroc (« Ces satanés troggs ! ») 0/1",
+   "Tue : Briseur d’os Mâcheroc (« Le serviteur public ») 0/1",
+   "Récupère 1 × Baril de poudre vide 0/1",
+   "Prends « Poudre explosive volée » (1re partie) : clic droit sur « Baril de poudre vide » dans ton sac"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Les troggs de la carrière",
+   "Brise-crâne Mâcheroc, Bonesnappers et Ambushers partagent la carrière et les pentes au nord ; les Ambushers lâchent le Baril de poudre vide."
+  ],
+  "pourquoi": "Objectif de « Ces satanés troggs ! ». Objectif de « Le serviteur public ». Quête de niveau 10, qui ouvre « Poudre explosive volée »."
+ },
+ {
+  "step": 70,
+  "lignes": [
+   "Rends « Ces satanés troggs ! » à Contremaître Stonebrow",
+   "Rends « Le serviteur public » à Sénateur Mehr Stonehallow"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Carrière de Gol'Bolar"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 71,
+  "lignes": [
+   "Finis d'abord : Récupère : Baril de poudre vide (« Poudre explosive volée » (1re partie)) 0/1",
+   "Prends « Poudre explosive volée » (2e partie) auprès de Responsable Thesten"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Responsable Thesten"
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Poudre explosive volée » (1re partie) tant qu'elle n'est pas terminée. Quête de niveau 10."
+ },
+ {
+  "step": 72,
+  "lignes": [
+   "Récupère : Poudre explosive volée 0/1",
+   "Tue : Espion Sombrefer (« Étouffer le mal dans l’œuf ») 0/1",
+   "Récupère 1 × Carte sombrefer 0/1",
+   "Prends « La carte souterraine » : clic droit sur « Carte sombrefer » dans ton sac"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Lac du Lit d'Helm",
+   "Embusqué Mâcheroc près de Lac du Lit d'Helm, au nord de la carrière, et Brise-dos Mâcheroc plus à l'est lâchent le Poudre explosive volée. Espion Sombrefer rôde"
+  ],
+  "pourquoi": "Objectif de « Poudre explosive volée » (2e partie). Objectif de « Étouffer le mal dans l’œuf ». Quête de niveau 15, qui ouvre « Incursion dans le Vieux Forgefer »."
+ },
+ {
+  "step": 73,
+  "lignes": [
+   "Récupère : Fourrure de léopard en parfait état (« Il ne faut jamais s’asseoir sur la qualité ») 0/1",
+   "Récupère : Peau de sanglier cuirassée (« Le forgeron de la carrière »)"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Dun Morogh : tue ces monstres au fur et à mesure que tu les croises.",
+   "Léopard des neiges et les sangliers rôdent dans la neige entre le ranch et la carrière. Forgerons : Barre de cuivre viennent de la fonte de Minerai de cuivre ou"
+  ],
+  "pourquoi": "Objectif de « Il ne faut jamais s’asseoir sur la qualité ». Objectif de « Le forgeron de la carrière »."
+ },
+ {
+  "step": 74,
+  "lignes": [
+   "Rends « Poudre explosive volée » (2e partie) à Responsable Thesten"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Carrière de Gol'Bolar"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 77,
+  "lignes": [
+   "Rends « Il ne faut jamais s’asseoir sur la qualité » à Rudra Amberstill"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Rudra Amberstill",
+   "Sur la route du retour vers l'ouest, jusqu'à Forgefer."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 79,
+  "lignes": [
+   "Rends « Étouffer le mal dans l’œuf » à Terre-voyant Farsen",
+   "Finis d'abord : Remettez la carte sombrefer au terre-voyant Farsen, à Dun Morogh. (« La carte souterraine ») 0/1"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Terre-voyant Farsen"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Tu ne peux pas rendre « La carte souterraine » tant qu'elle n'est pas terminée."
+ },
+ {
+  "step": 80,
+  "lignes": [
+   "Prends « Le pilote perdu » auprès de Pilote Hammerfoot",
+   "Rends « Le pilote perdu » sur l'objet « Un cadavre de nain »"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « La revanche du pilote » (fais d'abord « Le pilote perdu »).",
+   "Avant-poste de la porte Nord",
+   "Suis la route vers l'est et prends sa bifurcation nord jusqu'à Avant-poste de la porte Nord : Pilote Hammerfoot t'attend là-bas, et le cadavre nain se trouve da"
+  ],
+  "pourquoi": "Quête de niveau 10, qui ouvre « La revanche du pilote ». L'XP et la récompense de la quête."
+ },
+ {
+  "step": 81,
+  "lignes": [
+   "Finis d'abord : Amener le Tonneau de Bière Shimmer au Montagnard Barleybrew. 0/1",
+   "Prends « Bière à Kadrell » auprès de Montagnard Barleybrew"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Avant-poste de la porte Sud",
+   "Retour vers le sud par la route jusqu'à Avant-poste de la porte Sud, au tunnel de Loch Modan."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « La bière Shimmer » tant qu'elle n'est pas terminée. Quête de niveau 10."
+ },
+ {
+  "step": 85,
+  "lignes": [
+   "Entre dans Loch Modan",
+   "Prends « À la défense des terres du roi » auprès de Montagnard Cobbleflint",
+   "Prends « La menace trogg » auprès de Capitaine Rugelfuss"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [
+   "Le poste du tunnel",
+   "Vers l'est par le tunnel de la Porte du Sud vers Loch Modan. Montagnard Cobbleflint et Capitaine Rugelfuss se tiennent au poste nain juste après."
+  ],
+  "pourquoi": "Quête de niveau 12, qui ouvre « À la défense des terres du roi ». Quête de niveau 12."
+ },
+ {
+  "step": 85,
+  "lignes": [
+   "Entre dans Loch Modan"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [
+   "Le poste du tunnel",
+   "Vers l'est par le tunnel de la Porte du Sud vers Loch Modan. Montagnard Cobbleflint et Capitaine Rugelfuss se tiennent au poste nain juste après."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 86,
+  "lignes": [
+   "Tue : Trogg Brisepierre (« À la défense des terres du roi ») 0/1",
+   "Tue : Eclaireur Brisepierre (« À la défense des terres du roi »)",
+   "Récupère : Dent de pierre de trogg (« La menace trogg ») 0/1"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [
+   "Stonesplinter troggs",
+   "Au nord du poste, à l'ouest de la route : les Stonesplinter troggs et les éclaireurs campent dans les collines. Les deux lâchent les Trogg Stone Teeth.\nAttentio"
+  ],
+  "pourquoi": "Objectif de « À la défense des terres du roi ». Objectif de « La menace trogg »."
+ },
+ {
+  "step": 87,
+  "lignes": [
+   "Rends « À la défense des terres du roi » à Montagnard Cobbleflint",
+   "Rends « La menace trogg » à Capitaine Rugelfuss"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [
+   "Retour au poste du tunnel"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 88,
+  "lignes": [
+   "Finis d'abord : Portez le Tonneau de Bière Shimmer au montagnard Kadrell. (« Bière à Kadrell ») 0/1",
+   "Prends « Chasse au rat » auprès de Montagnard Kadrell",
+   "Prends « La mission du Montagnard Foudrepique » auprès de Montagnard Kadrell",
+   "Prends « Les boudins de Thelsamar » auprès de Vidra Hearthstove",
+   "Prends « L'honneur des étudiants » auprès de Brock Stoneseeker",
+   "Rends « L'honneur des étudiants » à Thorgrum Borrelson",
+   "Découvre le point de vol (Thorgrum Borrelson)"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Voyage vers Forgefer » (fais d'abord « L'honneur des étudiants »).",
+   "Thelsamar",
+   "Vers le nord par la route jusqu'à Thelsamar. Montagnard Kadrell patrouille la route dans la ville, Vidra Hearthstove se tient devant Auberge de la Fortebière, B"
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Bière à Kadrell » tant qu'elle n'est pas terminée. Quête de niveau 11. Quête de niveau 15, qui ouvre « La mission de Foudrepique ». Quête de niveau 10, qui ouvre « Voyage vers Forgefer ». L'XP et la récompense de la quête. Tu pourras revenir ici en vol."
+ },
+ {
+  "step": 89,
+  "lignes": [
+   "Récupère : Oreille de Rat des tunnels (« Chasse au rat ») 0/1",
+   "Récupère : Tripes de sanglier (« Les boudins de Thelsamar ») 0/1",
+   "Récupère : Viande d'ours (« Les boudins de Thelsamar »)",
+   "Récupère : Ichor d'araignée (« Les boudins de Thelsamar »)",
+   "Finis d'abord : Parler au Montagnard Foudrepique. (« La mission du Montagnard Foudrepique ») 0/1",
+   "Prends « Bas les pattes ! » auprès de Montagnard Foudrepique",
+   "Prends « La mission de Foudrepique » auprès de Montagnard Foudrepique"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [
+   "Les collines de l'ouest et Poste d'Algaz",
+   "Vers le nord, par les collines à l'ouest de la route, jusqu'à Montagnard Foudrepique à Poste d'Algaz. Les kobolds Tunnel Rat creusent dans les collines en chemi"
+  ],
+  "pourquoi": "Objectif de « Chasse au rat ». Objectif de « Les boudins de Thelsamar ». Tu ne peux pas rendre « La mission du Montagnard Foudrepique » tant qu'elle n'est pas terminée. Quête de niveau 15. Quête de niveau 14."
+ },
+ {
+  "step": 90,
+  "lignes": [
+   "Récupère : Equipement de mineur (« Bas les pattes ! ») 0/1"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [
+   "Mine du Ru d'argent",
+   "Vers l'est par les collines jusqu'à la mine au nord du loch : les caisses de la Miners' League se trouvent dans ses tunnels, parmi d'autres Tunnel Rats. Chamans"
+  ],
+  "pourquoi": "Objectif de « Bas les pattes ! »."
+ },
+ {
+  "step": 91,
+  "lignes": [
+   "Finis d'abord : Aller à la Mine du Ru d'argent pour prendre 4 lots d'Equipement de mineur. (« Bas les pattes ! ») 0/1"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Retour à Poste d'Algaz"
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Bas les pattes ! » tant qu'elle n'est pas terminée."
+ },
+ {
+  "step": 92,
+  "lignes": [
+   "Rends « Chasse au rat » à Montagnard Kadrell",
+   "Rends « Les boudins de Thelsamar » à Vidra Hearthstove",
+   "Prends le vol pour Ironforge"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [
+   "Thelsamar",
+   "Vers le sud par la route jusqu'à Thelsamar, en finissant les oreilles, la viande et l'ichor en chemin. Montagnard Kadrell patrouille la route dans la ville."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Plus rapide qu'à pied."
+ },
+ {
+  "step": 92,
+  "lignes": [
+   "Prends le vol pour Ironforge"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [
+   "Thelsamar",
+   "Vers le sud par la route jusqu'à Thelsamar, en finissant les oreilles, la viande et l'ichor en chemin. Montagnard Kadrell patrouille la route dans la ville."
+  ],
+  "pourquoi": "Plus rapide qu'à pied."
+ },
+ {
+  "step": 96,
+  "lignes": [
+   "Entre dans Forgefer",
+   "Finis d'abord : Acheter un billet de gryphon pour Forgefer, auprès du Maître des gryphons, Thorgrum Borrelson, puis apporter la Liste de Brock à Golnir Bouldertoe, à Forgefer. (« Voyage vers Forgefer ») 0/1",
+   "Prends « Gryth Thurden » auprès de Golnir Bouldertoe",
+   "Rends « Gryth Thurden » à Gryth Thurden",
+   "Découvre le point de vol (Gryth Thurden)"
+  ],
+  "carte": 1455,
+  "en_chemin": [],
+  "notes": [
+   "Golnir Bouldertoe",
+   "Golnir Bouldertoe travaille à l'extrémité nord de Forge, et Gryth Thurden garde les griffons dans Forge, là où arrive le vol depuis Thelsamar."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Voyage vers Forgefer » tant qu'elle n'est pas terminée. Quête de niveau 10, qui ouvre « Retourner vers Brock ». L'XP et la récompense de la quête. Tu pourras revenir ici en vol."
+ },
+ {
+  "step": 105,
+  "lignes": [
+   "Prends « Votre paquet est arrivé » sur l'objet « Paquets égarés »"
+  ],
+  "carte": 1455,
+  "en_chemin": [],
+  "notes": [
+   "Brikabrok",
+   "Depuis Forge, va à l'est vers Brikabrok : Paquets égarés se trouve près de sa boîte aux lettres. D'ici, le guide fait un tour de la ville : au nord jusqu'à The "
+  ],
+  "pourquoi": "Quête de niveau 2."
+ },
+ {
+  "step": 106,
+  "lignes": [
+   "Finis d'abord : Apportez le paquet égaré à Eldrun. (« Votre paquet est arrivé ») 0/1"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "The Forlorn Cavern",
+   "Au nord de Forge : Eldrun Brise-tempête, le maître chaman, se tient à l'extrémité sud de The Forlorn Cavern, les maîtres voleur et démoniste ainsi que Lago Blac"
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Votre paquet est arrivé » tant qu'elle n'est pas terminée."
+ },
+ {
+  "step": 111,
+  "lignes": [
+   "Finis d'abord : Livrer le rapport de Senir au Sénateur Barin Redstone à Forgefer. (« Les rapports ») 0/1"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "The High Seat",
+   "Au sud à travers les Communes : Sénateur Barin Redstone se tient dans The High Seat avec le roi Magni."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Les rapports » tant qu'elle n'est pas terminée."
+ },
+ {
+  "step": 113,
+  "lignes": [
+   "Va voir ton maître de classe et apprends tes nouveaux sorts (Bilban Tosslespanner)"
+  ],
+  "carte": 1455,
+  "en_chemin": [],
+  "notes": [
+   "Military Ward",
+   "À l'est vers Military Ward : les maîtres guerriers et Buliwyf Stonehand dans Hall of Arms, les maîtres chasseurs à côté."
+  ],
+  "pourquoi": "Tes sorts du niveau."
+ },
+ {
+  "step": 118,
+  "lignes": [
+   "Entre dans Tram des profondeurs",
+   "Prends « Chasse au rat dans les profondeurs » auprès de Monty",
+   "Utilise Pipeau du dératiseur (« Chasse au rat dans les profondeurs »)",
+   "Tue : Rat des profondeurs (« Chasse au rat dans les profondeurs »)",
+   "Rends « Chasse au rat dans les profondeurs » à Monty"
+  ],
+  "carte": 1455,
+  "en_chemin": [],
+  "notes": [
+   "En chemin : Le Tram des profondeurs",
+   "Pas encore disponible, le guide y reviendra : « Mon frère, Nipsy » (fais d'abord « Chasse au rat dans les profondeurs »).",
+   "Tram vers Hurlevent",
+   "Monty est sur le quai de Forgefer du Tram des profondeurs, et son frère Nipsy est à l'extrémité de Hurlevent. Le tram n'a pas de carte à l'intérieur, donc les r"
+  ],
+  "pourquoi": "Quête de niveau 12, qui ouvre « Mon frère, Nipsy ». Objectif de « Chasse au rat dans les profondeurs ». L'XP et la récompense de la quête."
+ },
+ {
+  "step": 118,
+  "lignes": [
+   "Entre dans Tram des profondeurs"
+  ],
+  "carte": 1455,
+  "en_chemin": [],
+  "notes": [
+   "En chemin : Le Tram des profondeurs",
+   "Tram vers Hurlevent",
+   "Monty est sur le quai de Forgefer du Tram des profondeurs, et son frère Nipsy est à l'extrémité de Hurlevent. Le tram n'a pas de carte à l'intérieur, donc les r"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 119,
+  "lignes": [
+   "Finis d'abord : Apporter le Carton de viande mystère à Nipsy, au Dépôt du Tram des profondeurs de Hurlevent. (« Mon frère, Nipsy ») 0/1"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Nipsy",
+   "Prends le tram jusqu'à Hurlevent : Nipsy attend sur le quai de Hurlevent. Furen Longbeard se tient dans Quartier des Nains, juste à côté du tram."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Mon frère, Nipsy » tant qu'elle n'est pas terminée."
+ },
+ {
+  "step": 120,
+  "lignes": [
+   "Entre dans Hurlevent",
+   "Finis d'abord : Porter la commande de Foudrepique à Furen Longbeard à Hurlevent. (« La mission de Foudrepique ») 0/1"
+  ],
+  "carte": 1453,
+  "en_chemin": [],
+  "notes": [
+   "Depuis le tram jusqu'à Hurlevent"
+  ],
+  "pourquoi": "Tu ne peux pas rendre « La mission de Foudrepique » tant qu'elle n'est pas terminée."
+ },
+ {
+  "step": 120,
+  "lignes": [
+   "Entre dans Hurlevent"
+  ],
+  "carte": 1453,
+  "en_chemin": [],
+  "notes": [
+   "Depuis le tram jusqu'à Hurlevent"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 121,
+  "lignes": [
+   "Prends « Débuts modestes » auprès de Baros Alexston"
+  ],
+  "carte": 1453,
+  "en_chemin": [],
+  "notes": [
+   "Baros Alexston",
+   "Depuis Quartier des Nains, direction sud-ouest vers Place de la Cathédrale : la boussole de Baros Alexston est dans sa vieille maison à Marche de l'Ouest, sur l"
+  ],
+  "pourquoi": "Quête de niveau 15."
+ },
+ {
+  "step": 122,
+  "lignes": [
+   "Découvre le point de vol (Dungar Longdrink)"
+  ],
+  "carte": 1453,
+  "en_chemin": [],
+  "notes": [
+   "Maître de vol de Hurlevent",
+   "Maître de vol de Hurlevent"
+  ],
+  "pourquoi": "Tu pourras revenir ici en vol."
+ },
+ {
+  "step": 126,
+  "lignes": [
+   "Rends « L'entraînement du guerrier » à Harry Burlguard",
+   "Rends « Bartleby le poivrot » à Bartleby",
+   "Prends « Battre Bartleby » auprès de Bartleby",
+   "Tue : Bartleby (« Battre Bartleby »)",
+   "Rends « Battre Bartleby » à Bartleby"
+  ],
+  "carte": 1453,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Tasse de Bartleby » (fais d'abord « Battre Bartleby »).",
+   "Posture défensive",
+   "Ilsa Corbin entraîne les guerriers dans Vieille ville, près de la boutique d'Osric ; le tram venant de Forgefer arrive dans Quartier des Nains, juste au nord. H"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 10, qui ouvre « Tasse de Bartleby ». Objectif de « Battre Bartleby »."
+ },
+ {
+  "step": 132,
+  "lignes": [
+   "Comté-de-l’Or"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [
+   "Comté-de-l’Or",
+   "Quitte Hurlevent par la porte principale et suis la route au sud jusqu'à Comté-de-l’Or : l'est d'Elwynn vient avant Marche de l'Ouest.",
+   "Comté-de-l’Or"
+  ],
+  "pourquoi": ""
+ }
+]

@@ -1,0 +1,437 @@
+// Gestion des addons WoW Forever : inventaire, fiches CurseForge, installation, mise à jour, désinstallation, rappel en jeu.
+// Règles (venant de l'expérience sur l'install du joueur) :
+//  - toujours sauvegarder avant de remplacer ou retirer : Documents\WoW-addons-backup-<date> ;
+//  - ne copier que les dossiers compatibles Forever (Interface 16001, ou .toc _Forever / _Camelot) ;
+//  - le client Forever charge le suffixe _Camelot.toc : le recréer depuis _Forever.toc s'il manque ;
+//  - addons protégés : jamais mis à jour ni retirés automatiquement.
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { WOW_DIR, DATA_DIR } from "./paths.js";
+
+export const ADDONS_DIR = path.join(WOW_DIR, "Interface", "AddOns");
+const REGISTRY_FILE = path.join(DATA_DIR, "addons-registry.json");
+const CHECK_FILE = path.join(DATA_DIR, "addons-check.json");
+const BACKUP_BASE = path.join(os.homedir(), "Documents");
+const TOP = JSON.parse(fs.readFileSync(new URL("./addons-top.json", import.meta.url), "utf8"));
+
+export const PROTECTED = {
+  RXPGuides: "Version complète payante installée par le joueur : ne jamais la mettre à jour ni la remplacer (la version publique écrase ses guides).",
+  BigiTools: "Addon maison de l'app BigiTools : géré par l'app elle-même.",
+  Grimoire: "Ancien nom de l'addon BigiTools : retiré au passage à BigiTools.",
+};
+
+// Avertissements avant mise à jour
+export const WARN = {
+  "wooty-portals": "Core.lua a été patché à la main (pub sur Commerce seul, pas de /yell à chaque portail, pas de pub pour l'addon, canal communautaire désactivé). Une mise à jour efface le patch : sans effet sur les persos déjà initialisés, mais à repatcher pour un nouveau perso.",
+  "questie": "Questie et QuestieDB vont ensemble : mettre à jour les deux en même temps.",
+  "questiedb": "Questie et QuestieDB vont ensemble : mettre à jour les deux en même temps.",
+};
+
+// Paquets connus dont les dossiers n'indiquent pas leur projet CurseForge
+const KNOWN = [
+  { key: "auctionator", match: /^Auctionator$/ },
+  // DBM : les fiches cfwidget sont figées, on suit les publications GitHub officielles
+  { key: "deadly-boss-mods", title: "DBM (Deadly Boss Mods)", github: { repo: "DeadlyBossMods/DeadlyBossMods", asset: /^DBM-Core-.*\.zip$/i }, match: /^DBM-(Core|GUI|StatusBarTimers|VPVEM)$/ },
+  { key: "deadly-boss-mods-dbm-dungeons", title: "DBM Donjons", github: { repo: "DeadlyBossMods/DBM-Dungeons", asset: /^DBM-Dungeons-.*\.zip$/i }, match: /^DBM-Party-/ },
+  { key: "dbm-vanilla", title: "DBM Raids Vanilla/Forever", github: { repo: "DeadlyBossMods/DBM-Vanilla", asset: /Forever.*\.zip$/i }, match: /^DBM-(Raids-Vanilla|Azeroth)$/ },
+  { key: "details", projectId: 61284, match: /^Details(_.*)?$/ },
+  { key: "dungeonjournal", match: /^ForeverDungeonJournal$/ },
+  { key: "forever-fishing", match: /^ForeverFishing$/ },
+  { key: "layer-swap", match: /^LayerSwap$/ },
+  { key: "loot-triage", match: /^LootTriage$/ },
+  { key: "lueur", match: /^Lueur$/ },
+  { key: "mageaoe", match: /^MageAoE$/ },
+  { key: "nova-instance-tracker", projectId: 393085, match: /^NovaInstanceTracker$/ },
+  { key: "polestar-guides", match: /^Polestar(_.*)?$/ },
+  { key: "wooty-portals", match: /^WootyPortals$/ },
+  { key: "questiedb", title: "QuestieDB", github: { repo: "Questie/QuestieDB", asset: /-Forever\.zip$/i }, match: /^QuestieDB$/ },
+];
+
+const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
+const writeJSON = (f, v) => fs.writeFileSync(f, JSON.stringify(v, null, 1));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const stripColors = (s) => String(s || "").replace(/\|T[^|]*\|t/g, "").replace(/\|c[0-9a-fA-F]{8}/g, "").replace(/\|r/g, "").replace(/\s+/g, " ").trim();
+
+export function registry() { return readJSON(REGISTRY_FILE, {}); }
+function saveRegistry(r) { writeJSON(REGISTRY_FILE, r); }
+
+// ------------------------------------------------------------------ inventaire local
+function readToc(folder) {
+  const dir = path.join(ADDONS_DIR, folder);
+  let tocs;
+  try { tocs = fs.readdirSync(dir).filter((f) => f.toLowerCase().endsWith(".toc")); } catch { return null; }
+  if (!tocs.length) return null;
+  const pref = tocs.find((t) => /_Camelot\.toc$/i.test(t)) || tocs.find((t) => /_Forever\.toc$/i.test(t))
+    || tocs.find((t) => t.toLowerCase() === folder.toLowerCase() + ".toc") || tocs[0];
+  const text = fs.readFileSync(path.join(dir, pref), "utf8").slice(0, 8000);
+  const meta = {};
+  for (const line of text.split(/\r?\n/)) {
+    const m = /^##\s*([^:]+):\s*(.*)$/.exec(line);
+    if (m && !(m[1].trim() in meta)) meta[m[1].trim()] = m[2].trim();
+  }
+  return { folder, tocs, title: stripColors(meta.Title) || folder, version: meta.Version || null, notes: stripColors(meta["Notes-frFR"] || meta.Notes),
+    interface: meta.Interface || null, projectId: meta["X-Curse-Project-ID"] ? Number(meta["X-Curse-Project-ID"]) : null,
+    lod: /^1$/.test(meta.LoadOnDemand || ""), deps: meta.Dependencies || meta.RequiredDeps || null };
+}
+
+// Regroupe les dossiers en « paquets » (un paquet = un téléchargement)
+export function installed() {
+  const reg = registry();
+  const folders = fs.existsSync(ADDONS_DIR) ? fs.readdirSync(ADDONS_DIR, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name) : [];
+  const tocs = folders.map(readToc).filter(Boolean);
+  const byFolder = Object.fromEntries(tocs.map((t) => [t.folder, t]));
+  const pkgs = new Map();
+  const claim = (key, base, folder) => {
+    if (!pkgs.has(key)) pkgs.set(key, { key, folders: [], ...base });
+    pkgs.get(key).folders.push(folder);
+  };
+  for (const t of tocs) {
+    const regEntry = Object.values(reg).find((r) => r.folders?.includes(t.folder));
+    if (PROTECTED[t.folder]) { claim(t.folder, { protected: PROTECTED[t.folder], title: t.title }, t.folder); continue; }
+    if (regEntry) { claim(regEntry.key, { slug: regEntry.slug, projectId: regEntry.projectId, github: githubSpec(regEntry.github, regEntry.key), title: regEntry.title }, t.folder); continue; }
+    const known = KNOWN.find((k) => k.match.test(t.folder));
+    if (known) { claim(known.key, { slug: known.github ? null : known.key, projectId: known.projectId, github: known.github, title: known.title || null }, t.folder); continue; }
+    if (t.projectId) { claim(`cf-${t.projectId}`, { projectId: t.projectId, title: null }, t.folder); continue; }
+    claim(t.folder, { untracked: true, title: t.title }, t.folder);
+  }
+  return [...pkgs.values()].map((p) => {
+    const score = (t) => (/core$/i.test(t.folder) ? -100 : 0) + (t.version ? 0 : 50) + t.folder.length;
+    const main = p.folders.map((f) => byFolder[f]).sort((a, b) => score(a) - score(b))[0];
+    const mtime = Math.max(...p.folders.map((f) => { try { return fs.statSync(path.join(ADDONS_DIR, f)).mtimeMs; } catch { return 0; } }));
+    const reg2 = reg[p.key];
+    return { ...p, title: p.title || main.title, version: reg2?.display || main.version, tocVersion: main.version, notes: main.notes,
+      fileId: reg2?.fileId ?? null, installedAt: reg2?.installedAt ?? (mtime ? new Date(mtime).toISOString() : null), folders: p.folders.sort() };
+  }).sort((a, b) => a.title.localeCompare(b.title));
+}
+
+// ------------------------------------------------------------------ CurseForge (cfwidget) et GitHub
+const cfCache = new Map();
+export async function cfProject(ref) {
+  const key = String(ref);
+  const hit = cfCache.get(key);
+  if (hit && Date.now() - hit.t < 30 * 60e3) return hit.v;
+  const url = /^\d+$/.test(key) ? `https://api.cfwidget.com/${key}` : `https://api.cfwidget.com/wow/addons/${key.replace(/^.*\/wow\/addons\//, "").replace(/[/?#].*$/, "")}`;
+  const res = await fetch(url, { headers: { "User-Agent": "bigitools-local" } });
+  if (!res.ok) throw new Error(res.status === 404 ? `Projet introuvable sur cfwidget : ${key}` : `cfwidget ${res.status} pour ${key}`);
+  const d = await res.json();
+  const v = { id: d.id, title: d.title, summary: d.summary, thumbnail: d.thumbnail, downloads: d.downloads?.total ?? null,
+    url: d.urls?.curseforge || `https://www.curseforge.com/wow/addons/${key}`, slug: (d.urls?.curseforge || "").split("/").pop() || key,
+    files: (d.files || []).map((f) => ({ id: f.id, name: f.name, display: f.display, type: f.type, versions: f.versions || [], uploaded: f.uploaded_at, size: f.filesize })) };
+  cfCache.set(key, { t: Date.now(), v });
+  return v;
+}
+
+// Dernier fichier compatible Forever : release > beta > alpha ; les builds « -g<hash> » passent après
+export function pickForeverFile(files) {
+  const forever = files.filter((f) => f.versions.some((v) => /^1\.60(\.|$)/.test(v)));
+  const rank = (f) => ({ release: 3, beta: 2, alpha: 1 }[f.type] || 0) * 10 - (/-g[0-9a-f]{7}/i.test(f.display) ? 5 : 0);
+  return forever.sort((a, b) => rank(b) - rank(a) || new Date(b.uploaded) - new Date(a.uploaded))[0] || null;
+}
+
+// Le motif du fichier GitHub est gardé en texte dans le registre (une RegExp devient {} en JSON)
+const assetRegExp = (a) => (a instanceof RegExp ? a : typeof a === "string" && a ? new RegExp(a, "i") : null);
+function githubSpec(g, key) {
+  if (!g?.repo) return null;
+  const known = KNOWN.find((k) => k.github && (k.key === key || k.github.repo.toLowerCase() === g.repo.toLowerCase()));
+  return { repo: g.repo, asset: assetRegExp(g.asset) ? g.asset : known?.github.asset ?? GITHUB_DEFAULT_ASSET };
+}
+const GITHUB_DEFAULT_ASSET = "(forever|camelot).*\\.zip$";
+const serialGithub = (g) => ({ repo: g.repo, asset: assetRegExp(g.asset).source });
+
+async function githubRelease(repo) {
+  const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, { headers: { "User-Agent": "bigitools-local", Accept: "application/vnd.github+json" } });
+  if (res.status === 404) throw new Error(`GitHub : aucune version publiée pour ${repo} (ou dépôt introuvable).`);
+  if (!res.ok) throw new Error(`GitHub ${res.status} pour ${repo}`);
+  return res.json();
+}
+async function githubLatest({ repo, asset }) {
+  const d = await githubRelease(repo);
+  const re = assetRegExp(asset);
+  const a = (d.assets || []).find((x) => re.test(x.name));
+  if (!a) throw new Error(`Aucun fichier Forever dans la dernière version de ${repo}`);
+  return { id: a.id, name: a.name, display: d.tag_name, url: a.browser_download_url, uploaded: d.published_at };
+}
+// Dépôt GitHub inconnu : on choisit le zip Forever, sinon l'unique zip de la version
+async function githubDiscover(repo) {
+  const d = await githubRelease(repo);
+  const zips = (d.assets || []).filter((x) => /\.zip$/i.test(x.name));
+  const forever = zips.filter((x) => /forever|camelot/i.test(x.name));
+  if (forever.length) return { repo, asset: GITHUB_DEFAULT_ASSET };
+  if (zips.length === 1) return { repo, asset: "\\.zip$" };
+  if (!zips.length) throw new Error(`${repo} : la dernière version (${d.tag_name}) ne contient aucun zip.`);
+  throw new Error(`${repo} : plusieurs zips dans la dernière version (${zips.map((z) => z.name).join(", ")}), aucun marqué Forever.`);
+}
+
+// Lien collé par le joueur ou fourni par Claude -> source
+//   https://github.com/owner/repo(/...)  ->  { github: "owner/repo" }
+//   https://www.curseforge.com/wow/addons/slug, slug, ID de projet  ->  { cf: ... }
+export function parseRef(input) {
+  const s = String(input || "").trim();
+  const gh = /^(?:https?:\/\/)?(?:www\.)?github\.com\/([\w.-]+)\/([\w.-]+?)(?:\.git)?(?:[/?#].*)?$/i.exec(s);
+  if (gh) return { github: `${gh[1]}/${gh[2]}` };
+  const cf = /curseforge\.com\/wow\/addons\/([\w-]+)/i.exec(s);
+  if (cf) return { cf: cf[1] };
+  const wago = /addons\.wago\.io\/addons\/([\w-]+)/i.exec(s);
+  if (wago) return { cf: wago[1] }; // même slug sur Wago et CurseForge dans la plupart des cas
+  if (/^\d+$/.test(s)) return { cf: s };
+  if (/^[\w-]+$/.test(s)) return { cf: s.toLowerCase() };
+  if (/^[\w.-]+\/[\w.-]+$/.test(s)) return { github: s };
+  throw new Error(`Lien non reconnu : ${s}. Colle l'adresse d'une page CurseForge ou d'un dépôt GitHub.`);
+}
+
+// Numéro de version extrait d'un texte : « Polestar-0.4.5.1.zip » -> 0.4.5.1, « DBM-Dungeons-r274 » -> r274
+function versionToken(s) {
+  const t = String(s || "").toLowerCase();
+  const dotted = t.match(/\d+(?:\.\d+)+/g);
+  if (dotted) return dotted.sort((a, b) => b.length - a.length)[0];
+  const r = t.match(/\br?\d{2,}\b/);
+  return r ? r[0] : null;
+}
+// true = à jour, false = mise à jour, null = impossible à dire
+function sameVersion(pkg, file) {
+  const a = versionToken(pkg.tocVersion), b = versionToken(file.display) || versionToken(file.name);
+  if (a && b) return a === b;
+  // Pas de numéro lisible : on compare la date d'installation à la date de publication
+  if (pkg.installedAt && file.uploaded) return new Date(pkg.installedAt) >= new Date(file.uploaded);
+  return null;
+}
+
+// ------------------------------------------------------------------ vérification des mises à jour
+export async function checkUpdates({ onProgress } = {}) {
+  const pkgs = installed();
+  const out = [];
+  let i = 0;
+  for (const p of pkgs) {
+    i++;
+    onProgress?.(i, pkgs.length, p.title);
+    const row = { key: p.key, title: p.title, installed: p.version, folders: p.folders };
+    if (p.protected) { out.push({ ...row, status: "protected", note: p.protected }); continue; }
+    if (p.untracked) { out.push({ ...row, status: "untracked", note: "Source inconnue : demande à BigiTools de l'identifier." }); continue; }
+    try {
+      let latest;
+      if (p.github) latest = await githubLatest(p.github);
+      else {
+        const cf = await cfProject(p.projectId || p.slug);
+        latest = pickForeverFile(cf.files);
+        row.title = p.title || cf.title;
+        row.url = cf.url;
+        if (!latest) { out.push({ ...row, status: "error", note: "Aucun fichier Forever publié." }); continue; }
+      }
+      row.latest = latest.display;
+      row.latestDate = latest.uploaded;
+      const same = p.fileId ? p.fileId === latest.id : sameVersion(p, latest);
+      row.status = same === null ? "unknown" : same ? "ok" : "update";
+      const warnKey = p.key === "cf-334372" ? "questie" : p.key;
+      if (WARN[warnKey]) row.warning = WARN[warnKey];
+      if (row.status === "unknown") row.note = "Version installée illisible : une mise à jour la rendra suivie.";
+    } catch (e) {
+      row.status = "error";
+      row.note = String(e.message || e);
+    }
+    out.push(row);
+    await sleep(120);
+  }
+  const result = { checkedAt: new Date().toISOString(), addons: out, updates: out.filter((r) => r.status === "update").length };
+  writeJSON(CHECK_FILE, result);
+  writeReminder(result);
+  return result;
+}
+export const lastCheck = () => readJSON(CHECK_FILE, null);
+
+// Fichier lu par l'addon BigiTools au chargement : rappel en jeu
+export function writeReminder(result) {
+  const dir = path.join(ADDONS_DIR, "BigiTools");
+  if (!fs.existsSync(dir)) return;
+  const q = (s) => JSON.stringify(String(s ?? "")); // chaîne JSON = chaîne Lua valide pour ce contenu
+  const ups = (result?.addons || []).filter((r) => r.status === "update");
+  const lua = `-- Écrit par l'app BigiTools à chaque vérification. Ne pas modifier.\nBigiToolsReminder = {\n  t = ${Math.floor(Date.now() / 1000)},\n  updates = {\n${
+    ups.map((u) => `    { name = ${q(u.title)}, from = ${q(u.installed)}, to = ${q(u.latest)} },`).join("\n")}\n  },\n}\n`;
+  fs.writeFileSync(path.join(dir, "Reminder.lua"), lua, "utf8");
+}
+
+// ------------------------------------------------------------------ installation
+function backupDir() {
+  const d = new Date();
+  const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const dir = path.join(BACKUP_BASE, `WoW-addons-backup-${stamp}`);
+  fs.mkdirSync(dir, { recursive: true });
+  return dir;
+}
+function moveToBackup(folder) {
+  const src = path.join(ADDONS_DIR, folder);
+  if (!fs.existsSync(src)) return null;
+  let dst = path.join(backupDir(), folder);
+  if (fs.existsSync(dst)) dst = `${dst}-${Date.now()}`;
+  try { fs.renameSync(src, dst); } catch { fs.cpSync(src, dst, { recursive: true }); fs.rmSync(src, { recursive: true, force: true }); }
+  return dst;
+}
+
+function isForeverFolder(dir) {
+  const tocs = fs.readdirSync(dir).filter((f) => f.toLowerCase().endsWith(".toc"));
+  if (tocs.some((t) => /_(Camelot|Forever)\.toc$/i.test(t))) return true;
+  return tocs.some((t) => /^##\s*Interface:.*\b16001\b/m.test(fs.readFileSync(path.join(dir, t), "utf8").slice(0, 3000)));
+}
+function fixCamelotToc(dir) {
+  const tocs = fs.readdirSync(dir);
+  for (const t of tocs.filter((f) => /_Forever\.toc$/i.test(f))) {
+    const cam = t.replace(/_Forever\.toc$/i, "_Camelot.toc");
+    if (!tocs.some((x) => x.toLowerCase() === cam.toLowerCase())) { fs.copyFileSync(path.join(dir, t), path.join(dir, cam)); return cam; }
+  }
+  return null;
+}
+
+async function downloadZip(url, name) {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "bigitools-addon-"));
+  const res = await fetch(url, { headers: { "User-Agent": "bigitools-local" }, redirect: "follow" });
+  if (!res.ok) throw new Error(`Téléchargement ${res.status} : ${name}`);
+  const zip = path.join(tmp, "addon.zip");
+  fs.writeFileSync(zip, Buffer.from(await res.arrayBuffer()));
+  const out = path.join(tmp, "x");
+  fs.mkdirSync(out);
+  execFileSync(process.env.SystemRoot ? path.join(process.env.SystemRoot, "System32", "tar.exe") : "tar", ["-xf", zip, "-C", out], { windowsHide: true });
+  return { tmp, out };
+}
+
+export async function install(ref, { fileId } = {}) {
+  const reg = registry();
+  ref = String(ref).trim();
+  if (/[/:.]/.test(ref) && !KNOWN.some((k) => k.github?.repo === ref)) { // lien collé
+    const p = parseRef(ref);
+    ref = p.github || p.cf;
+  }
+  const topEntry = TOP.find((x) => x.slug === ref && x.id);
+  if (topEntry && !KNOWN.some((k) => k.key === ref)) ref = topEntry.id; // slug inconnu de cfwidget : on passe par l'ID de projet
+  const known = KNOWN.find((k) => k.key === ref || (k.github && k.github.repo.toLowerCase() === ref.toLowerCase()));
+  const regGithub = Object.values(reg).find((r) => r.github?.repo && (r.key === ref || r.github.repo.toLowerCase() === ref.toLowerCase()));
+  let file, meta;
+  if (known?.github || regGithub || /^[\w.-]+\/[\w.-]+$/.test(ref)) {
+    const spec = known?.github || githubSpec(regGithub?.github, regGithub?.key) || await githubDiscover(ref);
+    const gh = await githubLatest(spec);
+    file = { id: gh.id, name: gh.name, display: gh.display, url: gh.url };
+    const key = known?.key || regGithub?.key || `gh-${spec.repo.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+    meta = { key, slug: null, projectId: null, github: serialGithub(spec), title: known?.title || regGithub?.title || spec.repo.split("/")[1] };
+  } else {
+    const cf = await cfProject(known?.projectId || ref);
+    file = fileId ? cf.files.find((f) => f.id === Number(fileId)) : pickForeverFile(cf.files);
+    if (!file) throw new Error(`${cf.title} : aucun fichier compatible Forever (1.60).`);
+    file.url = `https://edge.forgecdn.net/files/${Math.floor(file.id / 1000)}/${file.id % 1000}/${encodeURIComponent(file.name)}`;
+    const existingKey = Object.keys(reg).find((k) => reg[k].projectId === cf.id) || installed().find((p) => p.projectId === cf.id || p.slug === cf.slug)?.key;
+    meta = { key: existingKey || cf.slug, slug: cf.slug, projectId: cf.id, title: cf.title, url: cf.url };
+  }
+  const { tmp, out } = await downloadZip(file.url, file.name);
+  try {
+    let roots = fs.readdirSync(out, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+    // zip avec un seul dossier parent qui contient les vrais dossiers d'addon
+    if (roots.length === 1 && !fs.readdirSync(path.join(out, roots[0])).some((f) => f.toLowerCase().endsWith(".toc"))) {
+      const base = path.join(out, roots[0]);
+      for (const d of fs.readdirSync(base)) fs.renameSync(path.join(base, d), path.join(out, d));
+      roots = fs.readdirSync(out, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+    }
+    const keep = roots.filter((r) => isForeverFolder(path.join(out, r)));
+    const skipped = roots.filter((r) => !keep.includes(r));
+    if (!keep.length) throw new Error(`${meta.title} : le fichier ${file.name} ne contient aucun dossier compatible Forever.`);
+    const blocked = keep.filter((f) => PROTECTED[f]);
+    if (blocked.length) throw new Error(`Refusé : ${blocked.join(", ")} est protégé (${PROTECTED[blocked[0]]})`);
+    const backups = [];
+    for (const f of keep) { const b = moveToBackup(f); if (b) backups.push(b); }
+    const fixes = [];
+    for (const f of keep) {
+      fs.cpSync(path.join(out, f), path.join(ADDONS_DIR, f), { recursive: true });
+      const cam = fixCamelotToc(path.join(ADDONS_DIR, f));
+      if (cam) fixes.push(`${f}/${cam}`);
+    }
+    reg[meta.key] = { ...meta, fileId: file.id, display: file.display, fileName: file.name, folders: keep, installedAt: new Date().toISOString() };
+    saveRegistry(reg);
+    return { ok: true, addon: meta.title, version: file.display, folders: keep, skippedNotForever: skipped, backups, camelotTocCreated: fixes,
+      note: "Fais /reload en jeu (ou relance) pour charger la nouvelle version." };
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
+export async function update(key) {
+  const p = installed().find((x) => x.key === key || x.folders.includes(key) || x.slug === key);
+  if (!p) throw new Error(`Addon introuvable : ${key}`);
+  if (p.protected) throw new Error(`Refusé : ${p.title} est protégé. ${p.protected}`);
+  if (p.untracked) throw new Error(`${p.title} : source inconnue, impossible de le mettre à jour automatiquement.`);
+  return install(p.github ? p.key : (p.projectId || p.slug));
+}
+
+// Jamais mis à jour automatiquement (seulement par un clic ou à la demande)
+export const NO_AUTO = { "wooty-portals": "patch fait à la main dans Core.lua" };
+
+export async function updateAll({ check, auto = false } = {}) {
+  check ||= await checkUpdates();
+  const results = [];
+  for (const r of check.addons.filter((x) => x.status === "update")) {
+    if (auto && NO_AUTO[r.key]) { results.push({ ok: false, skipped: true, addon: r.title, error: `pas en automatique (${NO_AUTO[r.key]})` }); continue; }
+    try { results.push(await update(r.key)); } catch (e) { results.push({ ok: false, addon: r.title, error: String(e.message || e) }); }
+  }
+  const after = await checkUpdates();
+  return { updated: results, remaining: after.updates };
+}
+
+export function uninstall(key) {
+  const p = installed().find((x) => x.key === key || x.folders.includes(key) || x.slug === key);
+  if (!p) throw new Error(`Addon introuvable : ${key}`);
+  if (p.protected) throw new Error(`Refusé : ${p.title} est protégé. ${p.protected}`);
+  const backups = p.folders.map(moveToBackup).filter(Boolean);
+  const reg = registry();
+  delete reg[p.key];
+  saveRegistry(reg);
+  return { ok: true, addon: p.title, movedToBackup: backups, note: "Rien n'est supprimé : les dossiers sont dans la sauvegarde du jour. /reload en jeu." };
+}
+
+// ------------------------------------------------------------------ top 50
+export async function top() {
+  const inst = installed();
+  return TOP.map((t) => ({ ...t, installed: inst.some((p) => p.slug === t.slug || p.key === t.slug || (t.folders || []).some((f) => p.folders.includes(f))) }));
+}
+export async function topDetails(slug) {
+  const t = TOP.find((x) => x.slug === slug);
+  try { const cf = await cfProject(t?.id || slug); return { thumbnail: cf.thumbnail, downloads: cf.downloads, latest: pickForeverFile(cf.files)?.display ?? null, id: cf.id }; }
+  catch (e) { return { error: String(e.message || e) }; }
+}
+
+// ------------------------------------------------------------------ sauvegardes : lister et restaurer
+const tocVersion = (dir) => {
+  try {
+    const toc = fs.readdirSync(dir).find((f) => /\.toc$/i.test(f));
+    return toc ? (/^## Version:\s*(.+)$/m.exec(fs.readFileSync(path.join(dir, toc), "utf8"))?.[1] || "").trim() || null : null;
+  } catch { return null; }
+};
+export function listBackups() {
+  const out = [];
+  let dirs = [];
+  try { dirs = fs.readdirSync(BACKUP_BASE).filter((d) => /^WoW-addons-backup-\d{4}-\d{2}-\d{2}$/.test(d)); } catch { return out; }
+  for (const d of dirs.sort().reverse()) {
+    const base = path.join(BACKUP_BASE, d);
+    let folders = [];
+    try { folders = fs.readdirSync(base).filter((f) => fs.statSync(path.join(base, f)).isDirectory()); } catch { continue; }
+    for (const f of folders) {
+      const folder = f.replace(/-\d{13}$/, "");
+      out.push({ date: d.slice("WoW-addons-backup-".length), folder, path: path.join(base, f), version: tocVersion(path.join(base, f)),
+        installed: tocVersion(path.join(ADDONS_DIR, folder)), present: fs.existsSync(path.join(ADDONS_DIR, folder)) });
+    }
+  }
+  return out;
+}
+// remet une sauvegarde en place ; la version installée est d'abord sauvegardée à son tour (rien n'est perdu)
+export function restoreBackup(backupPath) {
+  const p = path.resolve(String(backupPath || ""));
+  const day = path.dirname(p);
+  if (path.dirname(day) !== path.resolve(BACKUP_BASE) || !/^WoW-addons-backup-\d{4}-\d{2}-\d{2}$/.test(path.basename(day)) || !fs.existsSync(p) || !fs.statSync(p).isDirectory())
+    return { error: "Sauvegarde introuvable." };
+  const folder = path.basename(p).replace(/-\d{13}$/, "");
+  if (folder === "BigiTools") return { error: "L'addon BigiTools est géré par l'app : pas de restauration." };
+  if (PROTECTED[folder]) return { error: `${folder} est protégé (${PROTECTED[folder]}) : pas de restauration automatique.` };
+  // copie d'abord à côté, puis échange : si la copie échoue, l'addon en place n'est pas touché
+  const tmp = path.join(ADDONS_DIR, `.${folder}.restauration`);
+  fs.rmSync(tmp, { recursive: true, force: true });
+  fs.cpSync(p, tmp, { recursive: true });
+  const saved = moveToBackup(folder);
+  fs.renameSync(tmp, path.join(ADDONS_DIR, folder));
+  return { ok: true, folder, restored: tocVersion(path.join(ADDONS_DIR, folder)), previousSavedTo: saved, note: "Fais /reload en jeu (ou relance) pour charger cette version." };
+}

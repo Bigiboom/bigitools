@@ -1,0 +1,665 @@
+-- BigiTools : chemins à pied calculés EN JEU, depuis ta position, pour la flèche.
+-- Port de engine\src\navgrid.js (mêmes cartes, mêmes règles, mêmes prix) : tests\nav-jeu.test.mjs compare les deux.
+-- Cartes : addons BigiTools_Nav_* (écrits par l'app, engine\src\navpack.js), chargés quand tu es sur leur continent.
+-- Repère du jeu : X vers le nord, Y vers l'ouest, en yards (UnitPosition). Une grappe = un bloc (533,33 m), 128 × 128 cases.
+-- Un nœud = une case du sol (0 à 16383) ou un étage (16384 et plus) ; numéro global = grappe × NODE + nœud.
+-- La recherche part de la CIBLE et se garde : tu bouges, la cible non, donc chaque nouvelle position coûte presque rien.
+-- Elle avance par petites tranches à chaque image (jamais d'à-coup), et jamais en combat.
+
+local Nav = {}
+BigiToolsNav = Nav
+
+local floor, sqrt, abs, huge, min, max = math.floor, math.sqrt, math.abs, math.huge, math.min, math.max
+local byte = string.byte
+local T, C = 1600 / 3, 128
+local CS, N0, NODE = T / C, C * C, 131072
+local DX = { [0] = 1, -1, 0, 0, 1, 1, -1, -1 }
+local DY = { [0] = 0, 0, 1, -1, 1, -1, 1, -1 }
+local OPP = { [0] = 1, 0, 3, 2, 7, 6, 5, 4 }
+local LEN = {}
+for d = 0, 7 do LEN[d] = sqrt(DX[d] * DX[d] + DY[d] * DY[d]) * CS end
+local DIR = {} -- (dx + 1) * 3 + dy + 1 -> direction
+for d = 0, 7 do DIR[(DX[d] + 1) * 3 + DY[d] + 1] = d end
+local B64 = {}
+do local A = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/" for i = 1, 64 do B64[byte(A, i)] = i - 1 end end
+local POW = {} for i = 0, 8 do POW[i] = 2 ^ i end
+-- bit b (puissance de 2) de v, sans bibliothèque de bits
+local function has(v, b) return v % (b + b) >= b end
+local function hypot(a, b) return sqrt(a * a + b * b) end
+
+Nav.ADDONS = { [0] = "BigiTools_Nav_EK", [1] = "BigiTools_Nav_Kalimdor", [2991] = "BigiTools_Nav_Zephras" }
+
+---------------------------------------------------------------------------
+-- Pages compressées -> texte
+---------------------------------------------------------------------------
+function Nav.inflate(s) -- remplacé par les tests hors du jeu
+    local E = C_EncodingUtil
+    if not E or not E.DecompressString or not Enum or not Enum.CompressionMethod then return nil end
+    local ok, r = pcall(E.DecompressString, s, Enum.CompressionMethod.Zlib)
+    return ok and r or nil
+end
+
+-- lecteur des colonnes de nombres (symboles de 6 bits)
+local function reader(s)
+    local p = 1
+    local r = {}
+    function r.sym() local v = B64[byte(s, p)] p = p + 1 return v end
+    function r.num(w) local v = 0 while w > 0 do v = v * 64 + B64[byte(s, p)] p = p + 1 w = w - 1 end return v end
+    function r.b32()
+        local v, k = 0, 1
+        while true do
+            local x = B64[byte(s, p)] p = p + 1
+            if x < 32 then return v + x * k end
+            v = v + (x - 32) * k
+            k = k * 32
+        end
+    end
+    function r.zig() local v = r.b32() if v % 2 == 1 then return -(v + 1) / 2 end return v / 2 end
+    return r
+end
+
+---------------------------------------------------------------------------
+-- Carte d'un continent
+---------------------------------------------------------------------------
+local Map = {}
+Map.__index = Map
+local MAPS = {}
+
+-- carte prête à servir, ou nil (cartes absentes : la flèche garde les chemins de l'app)
+function Nav.map(cont)
+    if MAPS[cont] ~= nil then return MAPS[cont] or nil end
+    local D = BigiToolsNavData and BigiToolsNavData[cont]
+    if not D then return nil end
+    local M = setmetatable({ cont = cont, m = D, P = D.pages, cl = {}, ncl = 0, order = {}, trees = {}, K = D.nx * D.ny }, Map)
+    MAPS[cont] = M
+    return M
+end
+-- charge l'addon de cartes du continent (hors combat) ; true si les cartes sont là
+function Nav.ensure(cont)
+    if BigiToolsNavData and BigiToolsNavData[cont] then return true end
+    local name = Nav.ADDONS[cont]
+    if not name or Nav.tried == cont then return false end
+    if InCombatLockdown and InCombatLockdown() then return false end
+    Nav.tried = cont
+    local load = (C_AddOns and C_AddOns.LoadAddOn) or LoadAddOn
+    if load then
+        local ok, loaded, why = pcall(load, name)
+        Nav.loadError = not ok and tostring(loaded) or not loaded and (name .. " : " .. tostring(why)) or nil
+    else Nav.loadError = "LoadAddOn absent" end
+    return BigiToolsNavData ~= nil and BigiToolsNavData[cont] ~= nil
+end
+
+function Map:page(field, k)
+    local s = self.P[field] and self.P[field][k]
+    if not s then return nil end
+    return Nav.inflate(s)
+end
+
+-- grappe décodée (gardées en mémoire : 48 au plus, les plus anciennes lâchées)
+function Map:cluster(k)
+    if not (k >= 0 and k < self.K) then return nil end
+    local c = self.cl[k]
+    if c == nil then
+        c = self:decode(k) or false
+        if self.ncl >= 48 then
+            local old = table.remove(self.order, 1)
+            self.cl[old] = nil
+            self.ncl = self.ncl - 1
+        end
+        self.cl[k] = c
+        self.order[#self.order + 1] = k
+        self.ncl = self.ncl + 1
+    end
+    return c or nil
+end
+
+function Map:decode(k)
+    local g, h = self:page("grid", k), self:page("height", k)
+    if not g or not h then return nil end
+    local V, F, Z = {}, {}, {}
+    local n, v, f = 0, 0, 0
+    for i = 1, #g do
+        if n >= N0 then break end
+        local s = B64[byte(g, i)]
+        if s < 48 then
+            f = s % 16
+            v = (s - f) / 16
+            V[n], F[n] = v, f
+            n = n + 1
+        else
+            for _ = 48, s do
+                if n >= N0 then break end
+                V[n], F[n] = v, f
+                n = n + 1
+            end
+        end
+    end
+    for a = n, N0 - 1 do V[a], F[a] = 0, 0 end
+    local p, rep, delta, last, hl = 1, 0, 0, 0, #h
+    for a = 0, N0 - 1 do
+        if V[a] ~= 0 then
+            local pred
+            if a % C > 0 and V[a - 1] ~= 0 then pred = Z[a - 1]
+            elseif a >= C and V[a - C] ~= 0 then pred = Z[a - C]
+            else pred = last end
+            local val
+            if rep > 0 then rep = rep - 1 val = pred + delta
+            else
+                local s = B64[byte(h, p)]
+                if s == 47 then val = B64[byte(h, p + 1)] * 64 + B64[byte(h, p + 2)] - 2048 p = p + 3
+                else
+                    delta = s - 23
+                    p = p + 1
+                    while p <= hl and B64[byte(h, p)] >= 48 do rep = rep + B64[byte(h, p)] - 47 p = p + 1 end
+                    val = pred + delta
+                end
+            end
+            last = val
+            Z[a] = val
+        end
+    end
+    local zs = self.m.zstep
+    for a = 0, N0 - 1 do if V[a] ~= 0 then Z[a] = Z[a] * zs end end
+    -- pas ouverts du sol : 1 = +x, 2 = +y, 4 = +x+y, 8 = +x-y (une diagonale passe si un des deux détours en L passe, ou si la carte l'ouvre)
+    local Mo = {}
+    for a = N0 - 1, 0, -1 do
+        local m = 0
+        if V[a] ~= 0 then
+            local y, fa = a % C, F[a]
+            local right = a + C < N0
+            if right and V[a + C] ~= 0 and not has(fa, 1) then m = m + 1 end
+            if y < C - 1 and V[a + 1] ~= 0 and not has(fa, 2) then m = m + 2 end
+            if right and y < C - 1 and V[a + C + 1] ~= 0 and (has(fa, 4) or (has(m, 1) and has(Mo[a + C], 2)) or (has(m, 2) and has(Mo[a + 1], 1))) then m = m + 4 end
+            if right and y > 0 and V[a + C - 1] ~= 0 and (has(fa, 8) or (has(m, 1) and has(Mo[a + C - 1], 2)) or (V[a - 1] ~= 0 and F[a - 1] % 4 == 0)) then m = m + 8 end
+        end
+        Mo[a] = m
+    end
+    local c = { V = V, F = F, M = Mo, Z = Z, T = N0, at = {}, first = {}, count = {}, lm = nil, x = {}, cls = {} }
+    self:floors(c, self:page("floor", k))
+    local cls = c.cls
+    local cl = self:page("class", k)
+    n = 0
+    if cl then
+        local cv = 0
+        for i = 1, #cl do
+            if n >= c.T then break end
+            local s = B64[byte(cl, i)]
+            if s < 48 then cv = s cls[n] = s n = n + 1
+            else for _ = 48, s do if n >= c.T then break end cls[n] = cv n = n + 1 end end
+        end
+    end
+    for a = n, c.T - 1 do cls[a] = 0 end
+    c.trail = self:page("trail", k)
+    return c
+end
+
+function Map:floors(c, page)
+    if not page then return end
+    local r = reader(page)
+    local n = r.b32()
+    local cells, cnt = {}, {}
+    local pp = -1
+    for i = 0, n - 1 do pp = pp + r.b32() + 1 cells[i] = pp end
+    local total = 0
+    for i = 0, n - 1 do cnt[i] = r.sym() total = total + cnt[i] end
+    local V, Z, at, lm = c.V, c.Z, c.at, {}
+    for i = 0, total - 1 do V[N0 + i] = r.sym() end
+    local q, first = 0, 0
+    for i = 0, n - 1 do
+        c.first[cells[i]] = N0 + q
+        c.count[cells[i]] = cnt[i]
+        local below = first
+        for j = 0, cnt[i] - 1 do
+            below = below + r.zig()
+            if j == 0 then first = below end
+            Z[N0 + q] = below
+            at[q] = cells[i]
+            q = q + 1
+        end
+    end
+    for i = 0, total - 1 do lm[N0 + i] = r.num(2) % 256 end
+    c.T, c.lm = N0 + total, lm
+    local m = r.b32()
+    local who, dir, lay = {}, {}, {}
+    local u = 0
+    for i = 0, m - 1 do u = u + r.zig() who[i] = u end
+    for i = 0, m - 1 do dir[i] = r.sym() end
+    for i = 0, m - 1 do lay[i] = r.sym() end
+    local X = c.x
+    local function add(uu, d, layer) local l = X[uu] if not l then l = {} X[uu] = l end l[#l + 1] = d l[#l + 1] = layer end
+    for i = 0, m - 1 do add(who[i], dir[i], lay[i]) end
+    -- dans la grappe, une case du sol rejoint un étage par l'inverse des liaisons de l'étage
+    local function back(fl, d, layer)
+        local lc = at[fl - N0]
+        local x, y = (lc - lc % C) / C + DX[d], lc % C + DY[d]
+        if x < 0 or y < 0 or x >= C or y >= C then return end
+        local t = self:surface(c, x * C + y, layer, Z[fl])
+        if t >= 0 and t < N0 then add(t, OPP[d], fl - c.first[lc] + 1) end
+    end
+    for fl = N0, c.T - 1 do for d = 0, 7 do if has(lm[fl], POW[d]) then back(fl, d, -1) end end end
+    for i = 0, m - 1 do if who[i] >= N0 then back(who[i], dir[i], lay[i]) end end
+end
+
+-- surface d'une case : couche 0 = sol, i = i-ème étage, -1 = la plus proche de la hauteur h
+function Map:surface(c, lc, layer, h)
+    if layer == 0 then return c.V[lc] ~= 0 and lc or -1 end
+    local fi, n = c.first[lc], c.count[lc] or 0
+    if layer > 0 then return layer <= n and fi + layer - 1 or -1 end
+    local best, gap = -1, huge
+    if c.V[lc] ~= 0 then best = lc gap = abs(c.Z[lc] - h) end
+    for i = 0, n - 1 do local g = abs(c.Z[fi + i] - h) if g < gap then gap = g best = fi + i end end
+    return best
+end
+local function cellOf(c, u) if u < N0 then return u end return c.at[u - N0] end
+
+-- case voisine : grappe, case (nil hors de la carte)
+function Map:next(k, lc, d)
+    local X, Y = (lc - lc % C) / C + DX[d], lc % C + DY[d]
+    if X >= 0 and Y >= 0 and X < C and Y < C then return k, X * C + Y end
+    local ny = self.m.ny
+    local a = floor(k / ny) + (X < 0 and -1 or X >= C and 1 or 0)
+    local b = k % ny + (Y < 0 and -1 or Y >= C and 1 or 0)
+    if a < 0 or b < 0 or a >= self.m.nx or b >= ny then return nil end
+    return a * ny + b, (X % C) * C + Y % C
+end
+
+-- pas droit du sol : grappe, case de l'autre côté, ou nil s'il est fermé
+function Map:straight(k, a, d)
+    local k2, b = self:next(k, a, d)
+    if not k2 then return nil end
+    local A, B = self:cluster(k), self:cluster(k2)
+    if not A or not B or A.V[a] == 0 or B.V[b] == 0 then return nil end
+    local f = (d == 0 or d == 2) and A.F[a] or B.F[b]
+    if has(f, d < 2 and 1 or 2) then return nil end
+    return k2, b
+end
+local OPENBIT = { [0] = 1, 1, 2, 2, 4, 8, 8, 4 }
+function Map:open(k, c, u, k2, v, d)
+    if k == k2 then
+        local m = (d == 0 or d == 2 or d == 4 or d == 5) and c.M[u] or c.M[v]
+        return has(m, OPENBIT[d])
+    end
+    if d < 4 then return self:straight(k, u, d) ~= nil end
+    local dx, dy = DX[d] > 0 and 0 or 1, DY[d] > 0 and 2 or 3
+    local pk, pv = self:straight(k, u, dx)
+    if pk and self:straight(pk, pv, dy) then return true end
+    local rk, rv = self:straight(k, u, dy)
+    if rk and self:straight(rk, rv, dx) then return true end
+    local t = self:cluster(k2)
+    if not t or t.V[v] == 0 then return false end
+    if DX[d] > 0 then return has(c.F[u], DY[d] > 0 and 4 or 8) end
+    return has(t.F[v], DY[d] < 0 and 4 or 8)
+end
+
+-- voisins d'un nœud, rangés dans out : numéro global, direction (8 = ascenseur), longueur imposée (0 = selon le pas) ; renvoie leur nombre × 3
+function Map:each(k, u, out)
+    local c = self:cluster(k)
+    local lc = cellOf(c, u)
+    local n = 0
+    local lm = c.lm and c.lm[u] or 0
+    for d = 0, 7 do
+        local link = lm > 0 and has(lm, POW[d])
+        if u < N0 or link then
+            local k2, v = self:next(k, lc, d)
+            if k2 then
+                if u < N0 and self:open(k, c, u, k2, v, d) then out[n + 1], out[n + 2], out[n + 3] = k2 * NODE + v, d, 0 n = n + 3 end
+                if link then
+                    local t = self:cluster(k2)
+                    local w = t and self:surface(t, v, -1, c.Z[u]) or -1
+                    if w >= 0 then out[n + 1], out[n + 2], out[n + 3] = k2 * NODE + w, d, 0 n = n + 3 end
+                end
+            end
+        end
+    end
+    local ex = c.x[u]
+    if ex then
+        for i = 1, #ex, 2 do
+            local k2, v = self:next(k, lc, ex[i])
+            local t = k2 and self:cluster(k2)
+            local w = t and self:surface(t, v, ex[i + 1], c.Z[u]) or -1
+            if w >= 0 then out[n + 1], out[n + 2], out[n + 3] = k2 * NODE + w, ex[i], 0 n = n + 3 end
+        end
+    end
+    local id = k * NODE + u
+    for _, l in ipairs(self:lifts()) do
+        if l.a == id then out[n + 1], out[n + 2], out[n + 3] = l.b, 8, l.yards n = n + 3
+        elseif l.b == id then out[n + 1], out[n + 2], out[n + 3] = l.a, 8, l.yards n = n + 3 end
+    end
+    return n
+end
+
+function Map:lifts()
+    if not self._l then
+        self._l = {} -- pendant la recherche des pieds d'ascenseur
+        local out = {}
+        for _, l in ipairs(self.m.lifts or {}) do
+            local a = self:snap(l.X, l.Y, { z = l.bas, tol = 6, big = 900 })[1]
+            local b = self:snap(l.X, l.Y, { z = l.haut, tol = 6, big = 900 })[1]
+            if a and b and a ~= b then out[#out + 1] = { a = a, b = b, yards = l.secs * 8 } end
+        end
+        self._l = out
+    end
+    return self._l
+end
+
+-- taille de la zone reliée à un nœud (comptée jusqu'à mx) : un toit, un rebord isolé n'en fait que quelques cases
+function Map:size(id, mx)
+    local seen, q, nb = { [id] = true }, { id }, {}
+    local count, i = 1, 1
+    while i <= #q and count < mx do
+        local x = q[i]
+        local k = floor(x / NODE)
+        local n = self:each(k, x - k * NODE, nb)
+        for j = 1, n, 3 do
+            local v = nb[j]
+            if nb[j + 1] < 8 and not seen[v] then seen[v] = true count = count + 1 q[#q + 1] = v end
+        end
+        i = i + 1
+    end
+    return count
+end
+
+-- nœuds où l'on se tient à ce point (14 cases autour au plus), le plus proche d'abord, reliés au reste du monde (au moins `big`
+-- cases, sinon c'est un toit ou un rebord). z : hauteur connue, à tol près ; map : carte du jeu (ville sous terre : dedans ou en surface)
+function Map:snap(X, Y, o)
+    o = o or {}
+    local z, map, tol, big = o.z, o.map, o.tol or 10, o.big or 400
+    local m = self.m
+    local gx, gy = X / CS - m.cx0 * C, Y / CS - m.cy0 * C
+    local ix, iy, ny = floor(gx), floor(gy), m.ny
+    local under = m.under or {}
+    local city = map and under[map]
+    local zone
+    for _, u in pairs(under) do if X > u.monde[1] and X < u.monde[3] and Y > u.monde[2] and Y < u.monde[4] then zone = u break end end
+    local function fits(h)
+        if city then return h >= city.hauteur[1] and h <= city.hauteur[2] end
+        if zone and map ~= nil then return h < zone.hauteur[1] or h > zone.hauteur[2] end
+        return true
+    end
+    local far, alone
+    for r = 0, 14 do
+        local hits = {}
+        for dx = -r, r do
+            for dy = -r, r do
+                if max(abs(dx), abs(dy)) == r then
+                    local x, y = ix + dx, iy + dy
+                    if x >= 0 and y >= 0 and x < m.nx * C and y < ny * C then
+                        local k = floor(x / C) * ny + floor(y / C)
+                        local c = self:cluster(k)
+                        if c then
+                            local lc = (x % C) * C + y % C
+                            local d = hypot(x + 0.5 - gx, y + 0.5 - gy) * CS
+                            for i = -1, (c.count[lc] or 0) - 1 do
+                                local u = i < 0 and lc or c.first[lc] + i
+                                if not (i < 0 and c.V[lc] == 0) then
+                                    local h = c.Z[u]
+                                    local gap = z and abs(h - z) or 0
+                                    if (z and gap <= tol) or (not z and fits(h)) then hits[#hits + 1] = { d + 2 * gap + (i < 0 and 0 or 0.5), k * NODE + u, #hits }
+                                    elseif z and (not far or gap < far[1]) then far = { gap, k * NODE + u } end
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+        if #hits > 0 then
+            table.sort(hits, function(a, b) if a[1] ~= b[1] then return a[1] < b[1] end return a[3] < b[3] end) -- à égalité, l'ordre de visite (comme navgrid.js)
+            local ok = {}
+            for i = 1, min(12, #hits) do if self:size(hits[i][2], big) >= big then ok[#ok + 1] = hits[i][2] end end
+            if #ok > 0 then return ok end
+            if not alone then alone = {} for i = 1, #hits do alone[i] = hits[i][2] end end
+        end
+    end
+    return alone or (far and { far[2] }) or {}
+end
+
+-- position du nœud dans le monde
+function Map:pos(id)
+    local k = floor(id / NODE)
+    local lc = cellOf(self:cluster(k), id - k * NODE)
+    local m = self.m
+    return (m.cx0 + floor(k / m.ny)) * T + ((lc - lc % C) / C + 0.5) * CS, (m.cy0 + k % m.ny) * T + (lc % C + 0.5) * CS
+end
+
+-- prix d'un pas vers ce nœud : route, pente, eau, intérieur, ville ennemie ; sentiers relevés par BigiTools
+function Map:price(k, u, horde)
+    local c = self:cluster(k)
+    local cl = c.cls[u]
+    local b = cl % 8
+    local p
+    if c.V[u] == 2 then p = 3 elseif b == 1 then p = 0.5 elseif b == 2 then p = 1.3 elseif b == 3 then p = 3 elseif b == 4 then p = 1.5 else p = 1 end
+    if u < N0 and p >= 1 and p < 2 and c.trail then
+        local x = byte(c.trail, floor(u / 8) + 1)
+        if x and has(x, POW[u % 8]) then p = 0.6 end
+    end
+    local hub = (horde == true and has(cl, 8)) or (horde == false and has(cl % 32, 16))
+    return hub and p * 20 or p
+end
+
+---------------------------------------------------------------------------
+-- File de priorité et recherche depuis la cible
+---------------------------------------------------------------------------
+local function heapNew() return { k = {}, v = {}, n = 0 } end
+local function heapPush(H, key, val)
+    local K, Vv = H.k, H.v
+    local i = H.n
+    H.n = i + 1
+    while i > 0 do
+        local p = floor((i - 1) / 2)
+        if K[p] <= key then break end
+        K[i], Vv[i] = K[p], Vv[p]
+        i = p
+    end
+    K[i], Vv[i] = key, val
+end
+local function heapPop(H)
+    local K, Vv = H.k, H.v
+    local top = Vv[0]
+    local n = H.n - 1
+    H.n = n
+    local lk, lv = K[n], Vv[n]
+    K[n], Vv[n] = nil, nil
+    if n > 0 then
+        local i = 0
+        while true do
+            local c = 2 * i + 1
+            if c >= n then break end
+            if c + 1 < n and K[c + 1] < K[c] then c = c + 1 end
+            if lk <= K[c] then break end
+            K[i], Vv[i] = K[c], Vv[c]
+            i = c
+        end
+        K[i], Vv[i] = lk, lv
+    end
+    return top
+end
+
+local Tree = {}
+Tree.__index = Tree
+function Nav.tree(M, roots, horde, bound)
+    local t = setmetatable({ M = M, horde = horde, bound = bound, heap = heapNew(), g = {}, p = {}, done = {}, n = 0, nb = {} }, Tree)
+    for _, r in ipairs(roots) do
+        local k = floor(r / NODE)
+        t:arr(k)[r - k * NODE] = 0
+        heapPush(t.heap, 0, r)
+    end
+    return t
+end
+function Tree:arr(k)
+    local a = self.g[k]
+    if not a then a = {} self.g[k] = a self.p[k] = {} self.done[k] = {} end
+    return a
+end
+function Tree:isDone(id) local k = floor(id / NODE) local d = self.done[k] return d ~= nil and d[id - k * NODE] == true end
+function Tree:cost(id) local k = floor(id / NODE) local a = self.g[k] return a and a[id - k * NODE] or huge end
+function Tree:prev(id) local k = floor(id / NODE) local p = self.p[k][id - k * NODE] return p or -1 end
+-- avance jusqu'au premier des nœuds voulus (ou jusqu'à tous) ; budget : nombre de nœuds traités cette fois.
+-- Renvoie le nœud atteint ; nil, true si le budget est épuisé (à reprendre) ; nil si plus rien à chercher.
+function Tree:run(goals, all, budget, maxn)
+    local want, wn, total = {}, 0, 0
+    for _, id in ipairs(goals) do total = total + 1 if not self:isDone(id) and not want[id] then want[id] = true wn = wn + 1 end end
+    if not all and wn < total then for _, id in ipairs(goals) do if self:isDone(id) then return id end end end
+    local M, H, nb, bound, horde = self.M, self.heap, self.nb, self.bound, self.horde
+    maxn = maxn or 900000
+    local spent = 0
+    while H.n > 0 and wn > 0 and self.n < maxn do
+        if budget and spent >= budget then return nil, true end
+        local id = heapPop(H)
+        local k = floor(id / NODE)
+        local u = id - k * NODE
+        local dn = self.done[k]
+        if not dn[u] then
+            dn[u] = true
+            self.n = self.n + 1
+            spent = spent + 1
+            local here = self.g[k][u]
+            local pu = M:price(k, u, horde)
+            local cnt = M:each(k, u, nb)
+            local tight = cnt < 24 and 1.25 or 1 -- au bord d'un mur ou d'un vide : un peu plus cher, on marche au milieu
+            for i = 1, cnt, 3 do
+                local v = nb[i]
+                local kv = floor(v / NODE)
+                local uv = v - kv * NODE
+                local a = self:arr(kv)
+                if not self.done[kv][uv] and not (bound and not bound(v)) then
+                    local y = nb[i + 2]
+                    local ng = here + (y > 0 and y or LEN[nb[i + 1]] * (pu + M:price(kv, uv, horde)) * tight / 2)
+                    if ng < (a[uv] or huge) - 1e-4 then a[uv] = ng self.p[kv][uv] = id heapPush(H, ng, v) end
+                end
+            end
+            if want[id] then want[id] = nil wn = wn - 1 if not all then return id end end
+        end
+    end
+    for _, id in ipairs(goals) do if self:isDone(id) then return id end end
+    return nil
+end
+function Tree:path(id)
+    local out = { id }
+    local v, n = self:prev(id), 0
+    while v ~= -1 and n < 300000 do out[#out + 1] = v v = self:prev(v) n = n + 1 end
+    return out
+end
+
+---------------------------------------------------------------------------
+-- Tend le fil entre les nœuds d'un chemin : ligne droite tant que chaque pas est ouvert, au même étage, et ne coûte pas plus cher.
+---------------------------------------------------------------------------
+local function straighten(M, ids, horde)
+    local nb = {}
+    local function step(id, d)
+        local k = floor(id / NODE)
+        local n = M:each(k, id - k * NODE, nb)
+        for i = 1, n, 3 do if nb[i + 1] == d then return nb[i] end end
+        return -1
+    end
+    local function price(id) local k = floor(id / NODE) return M:price(k, id - k * NODE, horde) end
+    local ny = M.m.ny
+    local Px, Py, pr, acc = {}, {}, {}, {}
+    local L = #ids
+    for i = 1, L do
+        local id = ids[i]
+        local k = floor(id / NODE)
+        local lc = cellOf(M:cluster(k), id - k * NODE)
+        Px[i], Py[i] = floor(k / ny) * C + (lc - lc % C) / C, (k % ny) * C + lc % C
+        pr[i] = price(id)
+    end
+    acc[1] = 0
+    for i = 2, L do acc[i] = acc[i - 1] + hypot(Px[i] - Px[i - 1], Py[i] - Py[i - 1]) * (pr[i] + pr[i - 1]) / 2 end
+    local function line(i, j)
+        local limit = (acc[j] - acc[i]) * 1.08 + 1
+        local x0, y0, X, Y = Px[i], Py[i], Px[j], Py[j]
+        local n = max(abs(X - x0), abs(Y - y0))
+        local len = hypot(X - x0, Y - y0) / (n > 0 and n or 1)
+        local id, x, y, s, p = ids[i], x0, y0, 0, pr[i]
+        for t = 1, n do
+            local nx, nyy = floor(x0 + (X - x0) * t / n + 0.5), floor(y0 + (Y - y0) * t / n + 0.5)
+            id = step(id, DIR[(nx - x + 1) * 3 + nyy - y + 1])
+            if id < 0 then return false end
+            local q = price(id)
+            s = s + len * (p + q) / 2
+            if s > limit then return false end
+            p, x, y = q, nx, nyy
+        end
+        return id == ids[j]
+    end
+    local out = { 1 }
+    local i = 1
+    while i < L do
+        local best = i + 1
+        local w = 64
+        while w >= 2 do
+            local j = min(L, i + w)
+            if j > i + 1 and line(i, j) then best = j break end
+            w = floor(w * 0.7)
+        end
+        out[#out + 1] = best
+        i = best
+    end
+    -- virages en trop laissés par les pas de longueur fixe
+    for _ = 1, 2 do
+        local q = 2
+        while q < #out do
+            if out[q + 1] - out[q - 1] < 160 and line(out[q - 1], out[q + 1]) then table.remove(out, q) else q = q + 1 end
+        end
+    end
+    local r = {}
+    for k = 1, #out do r[k] = ids[out[k]] end
+    return r
+end
+Nav.straighten = straighten
+
+---------------------------------------------------------------------------
+-- Chemin à pied d'un point du monde à un autre (même carte). Travail gardé par cible : seule la recherche manquante est faite.
+-- Nav.job(...) prépare le calcul ; job:step(budget) l'avance de `budget` nœuds au plus et renvoie :
+-- le chemin { pts = { {X, Y}, ... }, yards } ; ou nil, "busy" (pas fini, rappeler) ; ou nil, raison.
+-- o : horde (true / false), mapFrom, mapTo (cartes du jeu, villes sous terre), z (hauteur de la cible)
+---------------------------------------------------------------------------
+local Job = {}
+Job.__index = Job
+function Nav.job(cont, fx, fy, tx, ty, o)
+    o = o or {}
+    local M = Nav.map(cont)
+    if not M then return nil, "pas de cartes" end
+    local d = hypot(fx - tx, fy - ty)
+    if d > 3200 then return nil, "trop loin" end
+    local key = floor(tx + 0.5) .. ":" .. floor(ty + 0.5) .. ":" .. tostring(o.horde)
+    local t
+    for _, x in ipairs(M.trees) do if x.key == key and hypot(x.fx - fx, x.fy - fy) < 400 then t = x break end end
+    if not t then -- zone explorée : une ellipse autour du départ et de la cible, assez large pour les détours
+        local G = M:snap(tx, ty, { map = o.mapTo, z = o.z })
+        if #G == 0 then return nil, "cible hors des cartes" end
+        local L = d * 1.7 + 900
+        local roots = {}
+        for i = 1, min(6, #G) do roots[i] = G[i] end
+        local bound = function(id) local x, y = M:pos(id) return hypot(x - fx, y - fy) + hypot(x - tx, y - ty) < L end
+        t = { key = key, fx = fx, fy = fy, tree = Nav.tree(M, roots, o.horde, bound) }
+        table.insert(M.trees, 1, t)
+        if #M.trees > 4 then M.trees[5] = nil end
+    end
+    local S = M:snap(fx, fy, { map = o.mapFrom })
+    if #S == 0 then return nil, "départ hors des cartes" end
+    local starts = {}
+    for i = 1, min(6, #S) do starts[i] = S[i] end
+    return setmetatable({ M = M, t = t, starts = starts, fx = fx, fy = fy, tx = tx, ty = ty, horde = o.horde }, Job)
+end
+function Job:step(budget)
+    local M = self.M
+    local hit, busy = self.t.tree:run(self.starts, false, budget)
+    if busy then return nil, "busy" end
+    if not hit then return nil, "pas de chemin à pied" end
+    local ids = straighten(M, self.t.tree:path(hit), self.horde)
+    local pts = {}
+    for i = 1, #ids do local x, y = M:pos(ids[i]) pts[i] = { x, y } end
+    if #pts < 2 then pts[2] = { pts[1][1], pts[1][2] } end
+    pts[1] = { self.fx, self.fy }
+    pts[#pts] = { self.tx, self.ty }
+    local yards = 0
+    for i = 2, #pts do yards = yards + hypot(pts[i][1] - pts[i - 1][1], pts[i][2] - pts[i - 1][2]) end
+    return { pts = pts, yards = yards }
+end
+-- d'un trait (tests, outils)
+function Nav.walk(cont, fx, fy, tx, ty, o)
+    local j, why = Nav.job(cont, fx, fy, tx, ty, o)
+    if not j then return nil, why end
+    return j:step(o and o.budget)
+end

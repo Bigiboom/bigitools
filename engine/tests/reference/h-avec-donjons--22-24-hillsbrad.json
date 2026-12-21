@@ -1,0 +1,469 @@
+[
+ {
+  "step": 1,
+  "lignes": [
+   "Va en Clairières de Tirisfal"
+  ],
+  "carte": 1411,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": ""
+ },
+ {
+  "step": 4,
+  "lignes": [
+   "Rends « La bague ciselée » à Magistrat Sevren",
+   "Prends « Raleigh et Fossoyeuse » auprès de Magistrat Sevren"
+  ],
+  "carte": 1420,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 16, qui ouvre « La vengeance d'un mari »."
+ },
+ {
+  "step": 8,
+  "lignes": [
+   "Finis d'abord : Apporter la Bague de Deliah à Raleigh. (« Raleigh et Fossoyeuse ») 0/1",
+   "Prends « La vengeance d'un mari » auprès de Raleigh Andrean"
+  ],
+  "carte": 1458,
+  "en_chemin": [
+   "Va en Fossoyeuse"
+  ],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Raleigh et Fossoyeuse » tant qu'elle n'est pas terminée. Quête de niveau 20."
+ },
+ {
+  "step": 11,
+  "lignes": [
+   "Prends « Le Livre d'Ur » auprès de Gardien Bel'dugur"
+  ],
+  "carte": 1458,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 26."
+ },
+ {
+  "step": 20,
+  "lignes": [
+   "Prends « Le Péril de Beren » auprès de Prêtre des ombres Allister",
+   "Prends « Routes sous surveillance » auprès de Prêtre des ombres Allister",
+   "Prends « Voyage jusqu’aux contreforts d'Hillsbrad » auprès de Apothicaire Renferrel",
+   "Rends « Mura Runetotem » à Mura Runetotem"
+  ],
+  "carte": 1421,
+  "en_chemin": [
+   "Prends le vol pour The Sepulcher auprès de Michael Garrett"
+  ],
+  "notes": [],
+  "pourquoi": "Quête de niveau 21. Quête de niveau 20. L'XP et la récompense de la quête."
+ },
+ {
+  "step": 24,
+  "lignes": [
+   "Rends « Jusqu'à ce que la mort nous sépare » sur l'objet « Tombe de Yuriv »"
+  ],
+  "carte": 1421,
+  "en_chemin": [],
+  "notes": [
+   "Interagis avec Tombe de Yuriv au sol."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 25,
+  "lignes": [
+   "Rends « Une requête apeurée » à Tabitha Tissecœur"
+  ],
+  "carte": 1421,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 35,
+  "lignes": [
+   "Récupère : Mains de Valdred (« La vengeance d'un mari ») 0/1"
+  ],
+  "carte": 1421,
+  "en_chemin": [],
+  "notes": [
+   "Tue Valdred Moray. Ramasse-le pour ses Mains.",
+   "Il patrouille dans les environs. Pull-le en solo et fais attention aux monstres regroupés."
+  ],
+  "pourquoi": "Objectif de « La vengeance d'un mari »."
+ },
+ {
+  "step": 39,
+  "lignes": [
+   "Récupère 1 × Bout de note 0/1",
+   "Prends « La pierre à offrandes » : clic droit sur « Bout de note » dans ton sac"
+  ],
+  "carte": 1421,
+  "en_chemin": [
+   "Tue : Sorcier de Dalaran (« Routes sous surveillance »)",
+   "Tue : Sorcier de Dalaran",
+   "Tue : Gardien de Dalaran (« Routes sous surveillance »)",
+   "Tue : Gardien de Dalaran",
+   "Tue : Manouvrier Ravenclaw (« Le Péril de Beren »)",
+   "Tue : Manouvrier Ravenclaw",
+   "Tue : Gardien Ravenclaw (« Le Péril de Beren »)",
+   "Tue : Gardien Ravenclaw"
+  ],
+  "notes": [
+   "Ramasse le Ravenclaw pour un Bout de note. Utilise-le pour accepter la quête."
+  ],
+  "pourquoi": "Quête de niveau 23, qui ouvre « L’âme torturée »."
+ },
+ {
+  "step": 40,
+  "lignes": [
+   "Finis d'abord : Récupère : Bout de note (« La pierre à offrandes ») 0/1",
+   "Prends « L’âme torturée » sur l'objet « Pierre à offrandes »"
+  ],
+  "carte": 1421,
+  "en_chemin": [],
+  "notes": [
+   "Clique sur le Pierre à offrandes au fond de la grotte."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « La pierre à offrandes » tant qu'elle n'est pas terminée. Quête de niveau 23, qui ouvre « L’offrande de sang »."
+ },
+ {
+  "step": 41,
+  "lignes": [
+   "Récupère : Âme torturée (« L’âme torturée ») 0/1"
+  ],
+  "carte": 1421,
+  "en_chemin": [],
+  "notes": [
+   "Tue Manouvrier Ravenclaw et Gardien Ravenclaw. Ramasse-les pour un Âme torturée."
+  ],
+  "pourquoi": "Objectif de « L’âme torturée »."
+ },
+ {
+  "step": 42,
+  "lignes": [
+   "Rends « L’âme torturée » sur l'objet « Pierre à offrandes »",
+   "Prends « L’offrande de sang » sur l'objet « Pierre à offrandes »"
+  ],
+  "carte": 1421,
+  "en_chemin": [],
+  "notes": [
+   "Clique sur le Pierre à offrandes au fond de la grotte."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 23."
+ },
+ {
+  "step": 44,
+  "lignes": [
+   "Utilise Âme torturée",
+   "Tue : Ame torturée (« L’offrande de sang ») 0/1",
+   "Utilisez l’âme torturée pour faire une offrande de sang sur la pierre à offrandes au Péril de Beren. (« L’offrande de sang »)"
+  ],
+  "carte": 1421,
+  "en_chemin": [],
+  "notes": [
+   "Tue le Âme torturée qui apparaît."
+  ],
+  "pourquoi": "Objectif de « L’offrande de sang »."
+ },
+ {
+  "step": 45,
+  "lignes": [
+   "Rends « L’offrande de sang » sur l'objet « Pierre à offrandes »"
+  ],
+  "carte": 1421,
+  "en_chemin": [],
+  "notes": [
+   "Clique sur le Pierre à offrandes au fond de la grotte."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 49,
+  "lignes": [
+   "Prends « Prêts à frapper » auprès de Traqueur noir Lesh"
+  ],
+  "carte": 1424,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 20."
+ },
+ {
+  "step": 51,
+  "lignes": [
+   "Découvre le point de vol (Zarise)"
+  ],
+  "carte": 1424,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu pourras revenir ici en vol."
+ },
+ {
+  "step": 54,
+  "lignes": [
+   "Finis d'abord : Livrer les découvertes de l'Apothicaire Renferrel à l'Apothicaire Lydon à Moulin-de-Tarren dans les contreforts d'Hillsbrad. (« Voyage jusqu’aux contreforts d'Hillsbrad ») 0/1",
+   "Prends « L'élixir de souffrance » (1re partie) auprès de Apothicaire Lydon",
+   "Prends « L'élixir de douleur » (1re partie) auprès de Apothicaire Lydon"
+  ],
+  "carte": 1424,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Voyage jusqu’aux contreforts d'Hillsbrad » tant qu'elle n'est pas terminée. Quête de niveau 22, qui ouvre « L'élixir de souffrance ». Quête de niveau 24, qui ouvre « L'élixir de douleur »."
+ },
+ {
+  "step": 57,
+  "lignes": [
+   "Finis d'abord : Se rendre à Moulin-de-Tarren et délivrer le message du Traqueur noir Lesh à la Grande Exécutrice Darthalia. (« Prêts à frapper ») 0/1",
+   "Prends « La bataille d'Hillsbrad » (1re partie) auprès de Grande exécutrice Darthalia"
+  ],
+  "carte": 1424,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Prêts à frapper » tant qu'elle n'est pas terminée. Quête de niveau 24, qui ouvre « La bataille d'Hillsbrad »."
+ },
+ {
+  "step": 59,
+  "lignes": [
+   "Prends « ON RECHERCHE : Personnel du Syndicat » sur l'objet « ON RECHERCHE »"
+  ],
+  "carte": 1424,
+  "en_chemin": [],
+  "notes": [
+   "Clique sur l'Avis de recherche"
+  ],
+  "pourquoi": "Quête de niveau 22, qui ouvre « ON RECHERCHE : baron Vardus »."
+ },
+ {
+  "step": 60,
+  "lignes": [
+   "Prends « Sauvetage » auprès de Krusk"
+  ],
+  "carte": 1424,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 22, qui ouvre « Infiltration »."
+ },
+ {
+  "step": 63,
+  "lignes": [
+   "Prends « Dangereux ! » sur l'objet « Dangereux ! »"
+  ],
+  "carte": 1424,
+  "en_chemin": [],
+  "notes": [
+   "Clique sur l'Avis de recherche"
+  ],
+  "pourquoi": "Quête de niveau 28."
+ },
+ {
+  "step": 74,
+  "lignes": [
+   "Va à Contreforts de Hautebrande 76.6, 46.5"
+  ],
+  "carte": 1424,
+  "en_chemin": [
+   "Récupère : Langue d'ours gris (« L'élixir de souffrance » (1re partie))",
+   "Tue : Ours gris",
+   "Tue : Ours gris vicieux",
+   "Récupère : Ichor de Rampant (« L'élixir de souffrance » (1re partie))",
+   "Tue : Rampemousse forestière"
+  ],
+  "notes": [],
+  "pourquoi": ""
+ },
+ {
+  "step": 77,
+  "lignes": [
+   "Récupère 1 × Clé en or bruni 0/1"
+  ],
+  "carte": 1424,
+  "en_chemin": [
+   "Tue : Voleur du Syndicat (« ON RECHERCHE : Personnel du Syndicat »)",
+   "Tue : Voleur du Syndicat",
+   "Tue : Sentinelle du Syndicat (« ON RECHERCHE : Personnel du Syndicat »)",
+   "Tue : Sentinelle du Syndicat",
+   "Récupère 1 × Clé en fer terne",
+   "Tue : Geôlier Eston"
+  ],
+  "notes": [
+   "Tue Geôlier Marlgen. Ramasse-le pour sa Clé d'or.",
+   "Tu le trouveras devant Tog'thar ou au pied de la tour."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 78,
+  "lignes": [
+   "Selon les ordres de Krusk à Moulin-de-Tarren, libérer Drull et Tog'thar du donjon de Fort-de-Durn. (« Sauvetage »)"
+  ],
+  "carte": 1424,
+  "en_chemin": [],
+  "notes": [
+   "Clique sur Boulets et chaînes au sol."
+  ],
+  "pourquoi": "Objectif de « Sauvetage »."
+ },
+ {
+  "step": 85,
+  "lignes": [
+   "Selon les ordres de Krusk à Moulin-de-Tarren, libérer Drull et Tog'thar du donjon de Fort-de-Durn. (« Sauvetage ») 0/1"
+  ],
+  "carte": 1424,
+  "en_chemin": [],
+  "notes": [
+   "Clique sur Boulets et chaînes au sol."
+  ],
+  "pourquoi": "Objectif de « Sauvetage »."
+ },
+ {
+  "step": 90,
+  "lignes": [
+   "Rends « Sauvetage » à Krusk",
+   "Rends « ON RECHERCHE : Personnel du Syndicat » à Grande exécutrice Darthalia"
+  ],
+  "carte": 1424,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 94,
+  "lignes": [
+   "Rends « L'élixir de souffrance » (1re partie) à Apothicaire Lydon",
+   "Prends « L'élixir de souffrance » (2e partie) auprès de Apothicaire Lydon",
+   "Rends « L'élixir de souffrance » (2e partie) à Umpi"
+  ],
+  "carte": 1424,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 22."
+ },
+ {
+  "step": 100,
+  "lignes": [
+   "Va à Champs de Hautebrande"
+  ],
+  "carte": 1424,
+  "en_chemin": [
+   "Détruis Clé en or bruni (inutile)",
+   "Détruis Clé en fer terne (inutile)",
+   "Récupère : Sang de lion des montagnes (« L'élixir de douleur » (1re partie))",
+   "Tue : Lion des montagnes affamé"
+  ],
+  "notes": [],
+  "pourquoi": ""
+ },
+ {
+  "step": 102,
+  "lignes": [
+   "Tue : Getz le fermier (« La bataille d'Hillsbrad » (1re partie))"
+  ],
+  "carte": 1424,
+  "en_chemin": [
+   "Tue : Fermier d'Hillsbrad (« La bataille d'Hillsbrad » (1re partie))",
+   "Tue : Fermier d'Hillsbrad",
+   "Tue : Ouvrier agricole d'Hillsbrad (« La bataille d'Hillsbrad » (1re partie))",
+   "Tue : Ouvrier agricole d'Hillsbrad"
+  ],
+  "notes": [
+   "Tue Getz le fermier",
+   "Il a trois points d'apparition différents. Dans la maison, la grange ou le champ"
+  ],
+  "pourquoi": "Objectif de « La bataille d'Hillsbrad » (1re partie)."
+ },
+ {
+  "step": 109,
+  "lignes": [
+   "Rends « L'élixir de douleur » (1re partie) à Apothicaire Lydon",
+   "Prends « L'élixir de douleur » (2e partie) auprès de Apothicaire Lydon",
+   "Rends « La bataille d'Hillsbrad » (1re partie) à Grande exécutrice Darthalia",
+   "Prends « La bataille d'Hillsbrad » (2e partie) auprès de Grande exécutrice Darthalia",
+   "Prends « Souvenirs de morts » auprès de Garde noir Samsa"
+  ],
+  "carte": 1424,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 24. Quête de niveau 25, qui ouvre « La bataille d'Hillsbrad ». Quête de niveau 25."
+ },
+ {
+  "step": 118,
+  "lignes": [
+   "Va à Champs de Hautebrande"
+  ],
+  "carte": 1424,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": ""
+ },
+ {
+  "step": 122,
+  "lignes": [
+   "Finis d'abord : Donner l’Elixir de douleur à Stanley. 0/1"
+  ],
+  "carte": 1424,
+  "en_chemin": [
+   "Récupère : Crâne d'humain d'Hillsbrad (« Souvenirs de morts »)",
+   "Attends 9 s",
+   "Tue : Stanley",
+   "Tue : Stanley enragé",
+   "Tue : Citoyen Wilkes (« Dangereux ! »)"
+  ],
+  "notes": [
+   "Attends la fin du RP, puis tue Stanley enragé"
+  ],
+  "pourquoi": "Tu ne peux pas rendre « L'élixir de douleur » (2e partie) tant qu'elle n'est pas terminée."
+ },
+ {
+  "step": 124,
+  "lignes": [
+   "Tue : Kalaba la fermière (« Dangereux ! »)"
+  ],
+  "carte": 1424,
+  "en_chemin": [
+   "Tue : Paysan d'Hillsbrad (« La bataille d'Hillsbrad » (2e partie))",
+   "Tue : Paysan d'Hillsbrad"
+  ],
+  "notes": [
+   "Tue Kalaba la fermière"
+  ],
+  "pourquoi": "Objectif de « Dangereux ! »."
+ },
+ {
+  "step": 136,
+  "lignes": [
+   "Rends « La bataille d'Hillsbrad » (2e partie) à Grande exécutrice Darthalia",
+   "Prends « La bataille d'Hillsbrad » (3e partie) auprès de Grande exécutrice Darthalia"
+  ],
+  "carte": 1424,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 26, qui ouvre « La bataille d'Hillsbrad »."
+ },
+ {
+  "step": 143,
+  "lignes": [
+   "Va à Champs de Hautebrande"
+  ],
+  "carte": 1424,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": ""
+ },
+ {
+  "step": 147,
+  "lignes": [
+   "Récupère : Chargement de fer (« La bataille d'Hillsbrad » (3e partie)) 0/1"
+  ],
+  "carte": 1424,
+  "en_chemin": [
+   "Tue : Forgeron Verringtan (« La bataille d'Hillsbrad » (3e partie))",
+   "Tue : Apprenti forgeron d'Hillsbrad (« La bataille d'Hillsbrad » (3e partie))",
+   "Tue : Apprenti forgeron d'Hillsbrad"
+  ],
+  "notes": [
+   "Ramasse le Chargement de fer pour le Chargement de fer"
+  ],
+  "pourquoi": "Objectif de « La bataille d'Hillsbrad » (3e partie)."
+ }
+]

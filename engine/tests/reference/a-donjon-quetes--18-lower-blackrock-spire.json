@@ -1,0 +1,194 @@
+[
+ {
+  "step": 4,
+  "lignes": [
+   "Prends « Abattez-la » auprès de Helendis Riverhorn"
+  ],
+  "carte": 1428,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 59."
+ },
+ {
+  "step": 5,
+  "lignes": [
+   "Prends « Mauvais » auprès de Kibler",
+   "Prends « Les animaux exotiques de Kibler » auprès de Kibler"
+  ],
+  "carte": 1428,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 59."
+ },
+ {
+  "step": 7,
+  "lignes": [
+   "Va à Pic Rochenoire"
+  ],
+  "carte": 1415,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": ""
+ },
+ {
+  "step": 9,
+  "lignes": [
+   "Prends « Urok Hurleruine » auprès de Warosh"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 60."
+ },
+ {
+  "step": 10,
+  "lignes": [
+   "Prends « Les effets de Bijou » auprès de Bijou"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 59, qui ouvre « Message à Maxwell »."
+ },
+ {
+  "step": 13,
+  "lignes": [
+   "Récupère : Affaires de Bijou (« Les effets de Bijou ») 0/1"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Ramasse Affaires de Bijou au sol",
+   "C'est une boîte que l'on trouve à un endroit aléatoire dans LBRS. On la trouve généralement parmi les trolls ou les orcs, sur le chemin menant à Matriarche Couv"
+  ],
+  "pourquoi": "Objectif de « Les effets de Bijou »."
+ },
+ {
+  "step": 14,
+  "lignes": [
+   "Récupère 1 × Pique de fortune 0/1"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Ramasse un Pique de fortune sur le côté gauche après avoir traversé 2 ponts. Il sert à invoquer et tuer Urok Hurleruine plus tard"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 15,
+  "lignes": [
+   "Utilise Pique de fortune",
+   "Récupère : Mojo de Warosh (« Urok Hurleruine ») 0/1"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Tue les vagues d'ogres, puis enfin Urok Hurleruine. Ramasse Mojo de Warosh sur lui"
+  ],
+  "pourquoi": "Objectif de « Urok Hurleruine »."
+ },
+ {
+  "step": 16,
+  "lignes": [
+   "Tue : Halycon (« Abattez-la ») 0/1"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Tue Halycon"
+  ],
+  "pourquoi": "Objectif de « Abattez-la »."
+ },
+ {
+  "step": 17,
+  "lignes": [
+   "Récupère : Oeuf d'araignée du pic (« Mauvais ») 0/1"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Tue Matriarche Couveuse, puis ramasse le Oeuf d'araignée du pic dans la zone",
+   "Attention, ceux-ci peuvent apparaître sous forme de petites araignées"
+  ],
+  "pourquoi": "Objectif de « Mauvais »."
+ },
+ {
+  "step": 18,
+  "lignes": [
+   "Utilise Cage de jeune worg vide",
+   "Récupère : Jeune worg en cage (« Les animaux exotiques de Kibler ») 0/1"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Objectif de « Les animaux exotiques de Kibler »."
+ },
+ {
+  "step": 19,
+  "lignes": [
+   "Utilise Ordres du général Drakkisath",
+   "Récupère 1 × Ordres du général Drakkisath 0/1",
+   "Prends « Ordres du général Drakkisath » : clic droit sur « Ordres du général Drakkisath » dans ton sac"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Tue Seigneur Wyrmthalak. Ramasse Ordres du général Drakkisath sur lui"
+  ],
+  "pourquoi": "Quête de niveau 60, qui ouvre « La reddition du général Drakkisath »."
+ },
+ {
+  "step": 20,
+  "lignes": [
+   "Rends « Les effets de Bijou » à Bijou",
+   "Prends « Message à Maxwell » auprès de Bijou"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 59, qui ouvre « Mission de Maxwell »."
+ },
+ {
+  "step": 22,
+  "lignes": [
+   "Rends « Urok Hurleruine » à Warosh"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 24,
+  "lignes": [
+   "Rends « Abattez-la » à Helendis Riverhorn"
+  ],
+  "carte": 1428,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 25,
+  "lignes": [
+   "Finis d'abord : Aller au pic Rochenoire et ramasser 15 Oeuf d'araignée du pic pour Kibler. (« Mauvais ») 0/1",
+   "Rends « Les animaux exotiques de Kibler » à Kibler"
+  ],
+  "carte": 1428,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Mauvais » tant qu'elle n'est pas terminée. L'XP et la récompense de la quête."
+ },
+ {
+  "step": 26,
+  "lignes": [
+   "Rends « Le rendez-vous à Hurlevent » à Reginald Windsor",
+   "Finis d'abord : Remettre les Ordres du général Drakkisath au maréchal Maxwell dans les Steppes ardentes. 0/1"
+  ],
+  "carte": 1453,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Tu ne peux pas rendre « Ordres du général Drakkisath » tant qu'elle n'est pas terminée."
+ }
+]

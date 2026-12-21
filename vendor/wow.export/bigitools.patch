@@ -1,0 +1,126 @@
+diff --git a/src/default_config.jsonc b/src/default_config.jsonc
+index 962c07c..1337bc5 100644
+--- a/src/default_config.jsonc
++++ b/src/default_config.jsonc
+@@ -124,7 +124,7 @@
+ 	"pathFormat": "win32",
+ 	"showZoneBaseMap": true,
+ 	"showZoneOverlays": true,
+-	"allowCacheCollection": true,
++	"allowCacheCollection": false,
+ 	"machineId": null,
+ 	"mapViewerRenderDistance": 4,
+ 	"mapViewerShowM2Models": true,
+diff --git a/src/js/constants.js b/src/js/constants.js
+index fd5ea83..786c009 100644
+--- a/src/js/constants.js
++++ b/src/js/constants.js
+@@ -10,7 +10,7 @@ const os = require('os');
+ 
+ // on macOS, process.execPath points to the renderer helper binary deep inside
+ // the framework, not the app root. use __dirname (app.nw/src/) instead.
+-const INSTALL_PATH = process.platform === 'darwin'
++const INSTALL_PATH = (typeof window !== 'undefined' && window.WEX_ROOT) ? window.WEX_ROOT : process.platform === 'darwin'
+ 	? nw.__dirname
+ 	: path.dirname(process.execPath);
+ const DATA_PATH = nw.App.dataPath;
+diff --git a/src/js/generics.js b/src/js/generics.js
+index db3edc4..09829bf 100644
+--- a/src/js/generics.js
++++ b/src/js/generics.js
+@@ -267,7 +267,12 @@ const redraw = async () => {
+ 	return new Promise(resolve => {
+ 		// This is a hack to ensure components redraw.
+ 		// https://bugs.chromium.org/p/chromium/issues/detail?id=675795
+-		requestAnimationFrame(() => requestAnimationFrame(resolve));
++		// BigiTools : aucune image n'est dessinée quand la fenêtre est cachée (derrière le jeu) ;
++		// sans ce délai maximum, le chargement attendrait indéfiniment.
++		let done = false;
++		const finish = () => { if (!done) { done = true; resolve(); } };
++		requestAnimationFrame(() => requestAnimationFrame(finish));
++		setTimeout(finish, 100);
+ 	});
+ };
+ 
+diff --git a/src/js/mmap.js b/src/js/mmap.js
+index 9161a9e..e8ff2a2 100644
+--- a/src/js/mmap.js
++++ b/src/js/mmap.js
+@@ -2,49 +2,28 @@
+ 	wow.export (https://github.com/Kruithne/wow.export)
+ 	Authors: Kruithne <kruithne@gmail.com>
+ 	License: MIT
++	BigiTools : remplacement en JS pur du module natif mmap.node (compilé pour NW.js, inutilisable sous Electron).
++	Le fichier est lu en mémoire au lieu d'être projeté : même interface (mapFile, data, isMapped, unmap, lastError).
+  */
+-const path = require('path');
++const fs = require('fs');
+ const log = require('./log');
+-const constants = require('./constants');
+ 
+-const mmap_native = require(path.join(constants.INSTALL_PATH, 'mmap.node'));
++class MmapObject {
++	constructor() { this.data = null; this.isMapped = false; this.lastError = ''; }
++	mapFile(file) {
++		try { const b = fs.readFileSync(file); this.data = new Uint8Array(b.buffer, b.byteOffset, b.byteLength); this.isMapped = true; return true; }
++		catch (e) { this.lastError = e.message; return false; }
++	}
++	unmap() { this.data = null; this.isMapped = false; return true; }
++}
+ 
+ const virtual_files = new Set();
+-
+-/**
+- * create memory-mapped file object and track it for cleanup.
+- * @returns {object} mmap object
+- */
+-const create_virtual_file = () => {
+-	const mmap_obj = new mmap_native.MmapObject();
+-	virtual_files.add(mmap_obj);
+-	return mmap_obj;
+-};
+-
+-/**
+- * release all tracked memory-mapped files.
+- * swallows errors to ensure all files are attempted.
+- */
++const create_virtual_file = () => { const o = new MmapObject(); virtual_files.add(o); return o; };
+ const release_virtual_files = () => {
+-	try {
+-		for (const mmap_obj of virtual_files) {
+-			try {
+-				if (mmap_obj.isMapped)
+-					mmap_obj.unmap();
+-			} catch (e) {
+-				// swallow individual unmap errors
+-			}
+-		}
+-
+-		const count = virtual_files.size;
+-		virtual_files.clear();
+-		log.write('released %d memory-mapped files', count);
+-	} catch (e) {
+-		log.write('error during virtual file cleanup: %s', e.message);
+-	}
+-};
+-
+-module.exports = {
+-	create_virtual_file,
+-	release_virtual_files
++	for (const o of virtual_files) { try { if (o.isMapped) o.unmap(); } catch (e) { /* ignoré */ } }
++	log.write('released %d memory-mapped files', virtual_files.size);
++	virtual_files.clear();
+ };
++// Diagnostic BigiTools : nombre et taille des fichiers gardés en mémoire
++const stats = () => { let n = 0, bytes = 0; for (const o of virtual_files) if (o.isMapped) { n++; bytes += o.data.byteLength; } return { n, mo: Math.round(bytes / 1048576) }; };
++module.exports = { create_virtual_file, release_virtual_files, stats };
+diff --git a/src/js/xml.js b/src/js/xml.js
+index aa6a244..e0e6e86 100644
+--- a/src/js/xml.js
++++ b/src/js/xml.js
+@@ -167,4 +167,4 @@ const parse_xml = (xml) => {
+ 	return root;
+ };
+ 
+-export { parse_xml };
++module.exports = { parse_xml };

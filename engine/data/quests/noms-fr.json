@@ -1,0 +1,1686 @@
+{
+ "19": {
+  "nom": "Tharil'zun",
+  "texte": "Tharil'zun Level 25 \nRapporter la Tête de Tharil'zun au maréchal Marris, dans les Carmines.\nRequirements: \n- Tête de Tharil'zun"
+ },
+ "55": {
+  "nom": "Morbent Fel",
+  "texte": "Morbent Fel Level 32 \nUtiliser le Fléau de Morbent sur Morbent Fel, tuer Morbent Fel, puis rapporter le Fléau de Morbent à Sven, dans son camp.\nRequirements: \n- Morbent Fel"
+ },
+ "117": {
+  "nom": "La Tonnebière",
+  "texte": "La Tonnebière \nApporter 5 Pieds de Houblon à Grimbooze Thunderbrew pour qu'il prépare son breuvage spécial.\nRequirements: \n- Houblon x 5"
+ },
+ "227": {
+  "nom": "Morgan Ladimore",
+  "texte": "Morgan Ladimore \nParler au commandant Althea Ebonlocke à Darkshire."
+ },
+ "228": {
+  "nom": "Mor'Ladim",
+  "texte": "Mor'Ladim Level 35 \nTuer Mor'Ladim, puis rapporter son crâne au commandant Althea Ebonlocke à Darkshire.\nRequirements: \n- Crâne de Mor'Ladim"
+ },
+ "254": {
+  "nom": "En creusant la terre",
+  "texte": "En creusant la terre \nVous creusez dans la saleté molle au-dessus de la tombe... et vous trouvez les restes d'un cercueil.\nVous sentez le cercueil vibrer sous l'effet de ce qui semble être des griffes qui raclent à l'intérieur, et vous entendez le grincement de dents en décomposition...\nAllez-vous ouvrir le cercueil et récupérer le cœur de l'Embaumeur ?"
+ },
+ "308": {
+  "nom": "Distraire Jarven",
+  "texte": "Distraire Jarven \nHum ! Toute cette boisson stockée là, et dire que j'ai l'interdiction formelle d'y toucher ! Si seulement je pouvais goûter un peu de notre Thunder Ale... Ça me donnerait un esprit plus vif, sans mentir !\nRequirements: \n- Thunder Ale"
+ },
+ "349": {
+  "nom": "La fièvre de Strangleronce",
+  "texte": "La fièvre de Strangleronce \n[temp text 02 - log]\nRequirements: \n- Croc de gorille x 10"
+ },
+ "389": {
+  "nom": "Bazil Thredd",
+  "texte": "Bazil Thredd \nParler au gardien Thelwater à la prison."
+ },
+ "403": {
+  "nom": "La garde du tonneau de Thunderbrew",
+  "texte": "La garde du tonneau de Thunderbrew \nCe tonneau de bière est gardé par Jarven Thunderbrew. Tant qu'il est dans les sous-sols, aucun tonneau ne peut être bougé."
+ },
+ "503": {
+  "nom": "Gol'dir",
+  "texte": "Gol'dir \nLibérer Gol'dir et retourner voir Krusk à Moulin-de-Tarren.\nRequirements: \n- Clé rouillée en fer\n- \n- Trouver où Gol'dir est retenu captif"
+ },
+ "533": {
+  "nom": "Infiltration",
+  "texte": "Infiltration \nRapporter des informations sur la localisation de Gol'dir pour Krusk, à Moulin-de-Tarren.\nRequirements: \n- Missive du Syndicat"
+ },
+ "535": {
+  "nom": "Valik",
+  "texte": "Valik \nApporter une Chope de bière d’Austrivage à Valik, au Camp du Syndicat.\nRequirements: \n- Bière d’Austrivage"
+ },
+ "619": {
+  "nom": "Allécher Negolash",
+  "texte": "Allécher Negolash \nC'est un canot de survie abandonné. Le long de son flanc, on peut lire des lettres pâles et délavées qui disent :\n\"La Revanche de Smott\"\nRequirements: \n- Aile de busard grillée x 10\n- Vin de Junglevine x 5"
+ },
+ "638": {
+  "nom": "Trollbane",
+  "texte": "Trollbane \nAller au Trépas-d'Orgrim dans les hautes-terres d'Arathi et parler à Zengu."
+ },
+ "718": {
+  "nom": "Mirages",
+  "texte": "Mirages \nRetrouver la Caisse de fournitures pour Sigrun Ironhew.\nRequirements: \n- Caisse de fournitures"
+ },
+ "739": {
+  "nom": "Murdaloc",
+  "texte": "Murdaloc \nTuer l'assassin d'Agmond : Murdaloc.\nTuer 12 Briseurs d’os Cavepierre.\nEt revenir voir le Prospecteur Ironband au Loch Modan.\nRequirements: \n- Murdaloc\n- Briseur d’os Cavepierre x 12"
+ },
+ "766": {
+  "nom": "Mazzranache",
+  "texte": "Mazzranache \nApporter un Coeur de loup des plaines, un Fémur de puma des basses plaines, une Ecaille de trotteur des plaines et un Gésier de rapace à Maur Raincaller, à Sabot-de-Sang.\nRequirements: \n- Coeur de loup des prairies\n- Fémur de puma des basses plaines\n- Ecaille de trotteur des plaines\n- Gésier de Rapace"
+ },
+ "790": {
+  "nom": "Sarkoth",
+  "texte": "Sarkoth \nTuer Sarkoth et rapporter sa pince à Hana'zua.\nRequirements: \n- Pince abîmée de Sarkoth"
+ },
+ "804": {
+  "nom": "Sarkoth",
+  "texte": "Sarkoth \nInformer Gornek, à l'Antre, de la situation critique dans laquelle se trouve Hana'zua."
+ },
+ "809": {
+  "nom": "Ak'Zeloth",
+  "texte": "Ak'Zeloth \nParler à Ak'Zeloth, dans les Tarides.\nRequirements: \n- Détruire la Graine démoniaque"
+ },
+ "813": {
+  "nom": "La recherche de l'antidote",
+  "texte": "La recherche de l'antidote \nApporter 4 Glandes à venin de Queue-venin à Kor'ghan à Orgrimmar.\nRequirements: \n- Glande à venin de queue-venin x 4"
+ },
+ "822": {
+  "nom": "Tonneau vide de Chen",
+  "texte": "Tonneau vide de Chen \nApporter 5 Glandes de corne-éclair, 1 Glande salivaire de faucon-tonnerre et 1 Foie de kodo au brasseur Drohn à Ratchet.\nRequirements: \n- Glande d'éclair x 5\n- Glande salivaire de faucon-tonnerre\n- Foie de kodo"
+ },
+ "826": {
+  "nom": "Zalazane",
+  "texte": "Zalazane \nBattre Zalazane.\nTuer 8 Trolls vaudou et 8 Trolls maléficiés.\nApporter la Tête de Zalazane à Gadrin.\nRequirements: \n- Troll maléficié x 8\n- Troll vaudou x 8\n- Tête de Zalazane"
+ },
+ "828": {
+  "nom": "Margoz",
+  "texte": "Margoz \nParler à Margoz."
+ },
+ "829": {
+  "nom": "Neeru Fireblade",
+  "texte": "Neeru Fireblade \nApporter un Spécimen de collier à Neeru Fireblade à Orgrimmar."
+ },
+ "838": {
+  "nom": "Scholomance",
+  "texte": "Scholomance \nParler au Pharmacien Dithers à la Barricade, dans les Maleterres de l'ouest."
+ },
+ "841": {
+  "nom": "Une autre Source d'énergie ?",
+  "texte": "Une autre Source d'énergie ? \nApporter 10 Outres de Bat-le-désert à l'ingénieur en chef Bilgewhizzle à Gadgetzan pour qu'il les échange contre une autre source d'énergie.\nRequirements: \n- Outre de Bat-le-désert x 10"
+ },
+ "860": {
+  "nom": "Sergra Darkthorn",
+  "texte": "Sergra Darkthorn \nParler à Sergra Darkthorn, à la Croisée."
+ },
+ "873": {
+  "nom": "Isha Awak",
+  "texte": "Isha Awak \nApporter le Cœur d'Isha Awak à Mahren Skyseer.\nRequirements: \n- Coeur d'Isha Awak"
+ },
+ "874": {
+  "nom": "Mahren Skyseer",
+  "texte": "Mahren Skyseer \nParler à Mahren Skyseer."
+ },
+ "881": {
+  "nom": "Echeyakee",
+  "texte": "Echeyakee \nApporter la Peau d'Echeyakee à Sergra Darkthorn à la Croisée.\nRequirements: \n- Peau d'Echeyakee"
+ },
+ "882": {
+  "nom": "Ishamuhale",
+  "texte": "Ishamuhale \nApporter le Croc d'Ishamuhale à Jorn au Camp Taurajo.\nRequirements: \n- Croc d'Ishamuhale\n- Carcasse de zhévra fraîche"
+ },
+ "883": {
+  "nom": "Lakota'mani",
+  "texte": "Lakota'mani \nApporter le Sabot de Lakota'mani à Jorn au Camp Taurajo."
+ },
+ "884": {
+  "nom": "Owatanka",
+  "texte": "Owatanka \nApporter l'Epine caudale d'Owatanka à Jorn au Camp Taurajo."
+ },
+ "885": {
+  "nom": "Washte Pawne",
+  "texte": "Washte Pawne \nApporter la Plume de Washte Pawne à Jorn Skyseer au Camp Taurajo."
+ },
+ "889": {
+  "nom": "L'esprit du vent",
+  "texte": "L'esprit du vent \nApportez 10 Joyaux de sang à Mangletooth et je vous doterai d'une vitesse impressionnante. Vous courrez avec les zhévras et le vent vous jalousera.\nCela ne durera pas longtemps, mais cela devrait suffire à vous faire traverser les Tarides.\nRequirements: \n- Joyau de sang x 10"
+ },
+ "894": {
+  "nom": "Samophlange",
+  "texte": "Samophlange \nAccéder à la Console de contrôle au Centre de recherches de la KapitalRisk."
+ },
+ "900": {
+  "nom": "Samophlange",
+  "texte": "Samophlange \nFermer la Valve de contrôle du carburant, la Valve de réglage et la Valve de contrôle principale, puis utiliser à nouveau la console de contrôle.\nRequirements: \n- Fermer la Valve de contrôle principale.\n- Gantelets en mailles rougeoyantes\n- Fermer la Valve de contrôle du carburant.\n- Fermer la Valve de réglage."
+ },
+ "901": {
+  "nom": "Samophlange",
+  "texte": "Samophlange \nObtenir la Clé de la console de l'artisan Sniggles, puis l'utiliser sur la console de contrôle.\nRequirements: \n- Clé de la console"
+ },
+ "902": {
+  "nom": "Samophlange",
+  "texte": "Samophlange \nRapporter le Samophlange à Sputtervalve à Ratchet."
+ },
+ "922": {
+  "nom": "Rellian Greenspyre",
+  "texte": "Rellian Greenspyre \nApporter une Graine de sylvain à Rellian Greenspyre à Darnassus."
+ },
+ "926": {
+  "nom": "Pierre de puissance imparfaite",
+  "texte": "Pierre de puissance imparfaite \nCes pierres sont imprégnées d'énergie magique, mais d'une énergie affaiblie, volontairement. Elles sont très instables et une fois prises sur la table, elles se consumeront très rapidement."
+ },
+ "940": {
+  "nom": "Teldrassil",
+  "texte": "Teldrassil \nApportez l’écorce gravée à l’archidruide Fandral Forteramure à Darnassus."
+ },
+ "948": {
+  "nom": "Onu",
+  "texte": "Onu \nParler à Onu au Bosquet des Anciens."
+ },
+ "954": {
+  "nom": "Bashal'Aran",
+  "texte": "Bashal'Aran \nTrouver la source de l’aura bleue dans les Ruines de Bashal'Aran."
+ },
+ "955": {
+  "nom": "Bashal'Aran",
+  "texte": "Bashal'Aran \nAcquérir 8 Boucles d'oreilles de grell pour Asterion à Bashal'Aran.\nRequirements: \n- Boucle d'oreille de grell x 8"
+ },
+ "956": {
+  "nom": "Bashal'Aran",
+  "texte": "Bashal'Aran \nObtenir l'Ancien sceau de pierre de lune et l'apporter à Asterion à Bashal'Aran.\nRequirements: \n- Ancien sceau de pierre de lune"
+ },
+ "957": {
+  "nom": "Bashal'Aran",
+  "texte": "Bashal'Aran \nDétruire l'Ancien sceau de pierre de lune à la flamme antique qui se trouve dans Ameth'Aran, puis retourner voir Asterion à Bashal'Aran.\nRequirements: \n- Détruire le sceau à la flamme antique.\n- Bottes de chevalier-lieutenant en peau de dragon"
+ },
+ "972": {
+  "nom": "Le sapta d'eau",
+  "texte": "Le sapta d'eau \nPrenez le sapta d'eau et trouvez l'étendue d'eau corrompue dans la forêt des Pins argentés, &lt;nom&gt;. J'ai une grande confiance en vos compétences."
+ },
+ "1009": {
+  "nom": "Ruuzel",
+  "texte": "Ruuzel \nApporter l'Anneau de Zoram à Talen près de la grève de Zoram.\nRequirements: \n- Anneau de Zoram"
+ },
+ "1037": {
+  "nom": "Velinde Starsong",
+  "texte": "Velinde Starsong \nParler à Thyn'tel Bladeweaver à la Terrasse des guerriers de Darnassus."
+ },
+ "1088": {
+  "nom": "Ordanus",
+  "texte": "Ordanus \nApporter la Tête d'Ordanus à Braelyn Firehand, près de la Retraite de Roche-Soleil.\nRequirements: \n- Tête d'Ordanus"
+ },
+ "1096": {
+  "nom": "Gerenzo Wrenchwhistle",
+  "texte": "Gerenzo Wrenchwhistle \nApporter le Bras mécanique de Gerenzo Wrenchwhistle à Ziz Fizziks dans les Serres-Rocheuses.\nRequirements: \n- Bras mécanique de Gerenzo"
+ },
+ "1108": {
+  "nom": "Indurium",
+  "texte": "Indurium \nApporter 10 Flocons d'indurium à Martek l'Exilé dans les Terres ingrates.\nRequirements: \n- Flocon d'Indurium x 10"
+ },
+ "1123": {
+  "nom": "Rabine Saturna",
+  "texte": "Rabine Saturna \nParler à Rabine Saturna, au village de Havrenuit, à Reflet-de-Lune. Reflet-de-Lune se trouve entre Gangrebois et le Berceau-de-l'Hiver. Le chemin qui y mène traverse le Repaire des Grumegueules."
+ },
+ "1132": {
+  "nom": "Fiora Longears",
+  "texte": "Fiora Longears \nS'adresser à Fiora Longears à Theramore."
+ },
+ "1191": {
+  "nom": "La diversion de Zamek",
+  "texte": "La diversion de Zamek \nAllons-y !"
+ },
+ "1252": {
+  "nom": "Lieutenant Paval Reethe",
+  "texte": "Lieutenant Paval Reethe \nRapporter le badge de Reethe au capitaine Garran Vimaire à Theramore."
+ },
+ "1260": {
+  "nom": "Morgan Stern",
+  "texte": "Morgan Stern \nParler à Morgan Stern à Theramore."
+ },
+ "1269": {
+  "nom": "Lieutenant Paval Reethe",
+  "texte": "Lieutenant Paval Reethe \nRapporter le Badge de Reethe à Krog à Mur-de-Fougères."
+ },
+ "1301": {
+  "nom": "James Hyal",
+  "texte": "James Hyal \nDiscuter avec Vincent Hyal au Port de Menethil."
+ },
+ "1302": {
+  "nom": "James Hyal",
+  "texte": "James Hyal \nParler au greffier Lendry à Theramore."
+ },
+ "1361": {
+  "nom": "Regthar Deathgate",
+  "texte": "Regthar Deathgate \nDiscuter avec Regthar Deathgate."
+ },
+ "1365": {
+  "nom": "Khan Dez'hepah",
+  "texte": "Khan Dez'hepah \nRapporter la Tête du khan Dez'hepah à Felgur Twocuts en Désolace.\nRequirements: \n- Tête du khan Dez'hepah"
+ },
+ "1373": {
+  "nom": "Ongeku",
+  "texte": "Ongeku \nMaintenir votre réputation auprès des Gelkis et rapporter un Eclat de draenéthyste à Uthek la Sage au village des Gelkis, en Désolace.\nRequirements: \n- Fragment de draenéthyste\n- Centaures (Gelkis):"
+ },
+ "1374": {
+  "nom": "Khan Jehn",
+  "texte": "Khan Jehn \nRapporter la Tête du khan Jehn à Uthek la Sage au village des Gelkis, en Désolace.\nRequirements: \n- Tête du khan Jehn\n- Centaures (Gelkis):"
+ },
+ "1380": {
+  "nom": "Khan Hratha",
+  "texte": "Khan Hratha Level 42 \nMaintenir votre réputation auprès des Gelkis, et apporter le Fragment de clé des Maraudine à Uthek la Sage au village des Gelkis.\nRequirements: \n- Fragment de clé des Maraudine\n- Centaures (Gelkis): \n- Embouchure de cor de guerre"
+ },
+ "1418": {
+  "nom": "Neeka Bloodscar",
+  "texte": "Neeka Bloodscar \nParler à Neeka Bloodscar."
+ },
+ "1442": {
+  "nom": "À la recherche de la gemme de Kor",
+  "texte": "À la recherche de la gemme de Kor Level 22 \nApporter une Gemme de Kor à Thundris Windweaver à Sombrivage.\nRequirements: \n- Gemme de Kor corrompue"
+ },
+ "1451": {
+  "nom": "Rhapsody Shindigger",
+  "texte": "Rhapsody Shindigger \nChercher Rhapsody Shindigger dans les Hinterlands."
+ },
+ "1462": {
+  "nom": "Le sapta de terre",
+  "texte": "Le sapta de terre \nParler à la Prophétesse Ravenfeather pour obtenir un autre Sapta de terre."
+ },
+ "1463": {
+  "nom": "Le sapta de terre",
+  "texte": "Le sapta de terre \nParler à Canaga Earthcaller pour obtenir un autre Sapta de terre."
+ },
+ "1464": {
+  "nom": "Le sapta de feu",
+  "texte": "Le sapta de feu \nParler à Telf Joolam pour obtenir un autre Sapta de feu."
+ },
+ "1483": {
+  "nom": "Ziz Fizziks",
+  "texte": "Ziz Fizziks \nParler à Ziz Fizziks dans la Combe des Cisailles."
+ },
+ "1489": {
+  "nom": "Hamuul Runetotem",
+  "texte": "Hamuul Runetotem Level 16 \nParler à Hamuul Runetotem."
+ },
+ "1490": {
+  "nom": "Nara Wildmane",
+  "texte": "Nara Wildmane Level 16 \nParler à Nara Wildmane."
+ },
+ "1502": {
+  "nom": "Thun'grim Firegaze",
+  "texte": "Thun'grim Firegaze \nParler à Thun'grim Firegaze dans les Tarides."
+ },
+ "1641": {
+  "nom": "Le Tome de divinité",
+  "texte": "Le Tome de divinité \nA Stormwind, je suis chargé de guider les paladins sur le chemin de la vertu quand ils se consacrent à la Lumière et à la défense d’Azeroth contre le Fléau et autres menaces.\nLe temps est venu pour vous de faire vos premiers pas vers la véritable vertu. Si vous l'acceptez, je vous donnerai un livre de divinité. En l'étudiant, vous en apprendrez plus sur la Lumière, et sur ce qu'on attend de vous. Si vous le comprenez, et en avez l’étoffe, vous réussirez à atteindre de plus hautes compétences."
+ },
+ "1645": {
+  "nom": "Le Tome de divinité",
+  "texte": "Le Tome de divinité \nUn plaisir de vous rencontrer, &lt;nom&gt;. Je suis chargée de guider les paladins sur le chemin d'une plus grande vertu quand ils se consacrent à la Lumière et à la défense d’Azeroth.\nLe temps est venu pour vous de faire vos premiers pas vers la véritable vertu. Si vous acceptez cet engagement, je vous donnerai un livre de divinité. En l'étudiant, vous en apprendrez plus sur la Lumière, et sur ce que l'on attend de vous. Si vous le comprenez, et si vous en avez l’étoffe, alors vous réussirez à atteindre de plus hautes compétences."
+ },
+ "1655": {
+  "nom": "Cargaison de minerai de Bailor",
+  "texte": "Cargaison de minerai de Bailor Level 22 \nApporter la Cargaison de minerai de Jordan à Bailor Stonehand au Loch Modan.\nRequirements: \n- Cargaison de minerai de Jordan"
+ },
+ "1678": {
+  "nom": "Vejrek",
+  "texte": "Vejrek \nApporter la Tête de Vejrek à Muren Foudrepique à Forgefer.\nRequirements: \n- Tête de Vejrek"
+ },
+ "1680": {
+  "nom": "Tormus Deepforge",
+  "texte": "Tormus Deepforge \nParler à Tormus Deepforge."
+ },
+ "1683": {
+  "nom": "Vorlus Vilehoof",
+  "texte": "Vorlus Vilehoof \nRapporter la Corne de Vorlus Vilehoof à Elanaria à Darnassus.\nRequirements: \n- Corne de Vorlus"
+ },
+ "1684": {
+  "nom": "Elanaria",
+  "texte": "Elanaria \nParler à Elanaria."
+ },
+ "1688": {
+  "nom": "Surena Caledon",
+  "texte": "Surena Caledon \nRetrouver l’Écharpe de Surena pour Gakin le Tisse-noir à Hurlevent.\nRequirements: \n- Foulard de Surena"
+ },
+ "1698": {
+  "nom": "Yorus Barleybrew",
+  "texte": "Yorus Barleybrew \nParler à Yorus Barleybrew."
+ },
+ "1700": {
+  "nom": "Grimand Elmore",
+  "texte": "Grimand Elmore \nPorter les Notes de Furen à Grimand Elmore."
+ },
+ "1703": {
+  "nom": "Mathiel",
+  "texte": "Mathiel \nApporter les Notes de Furen à Mathiel."
+ },
+ "1704": {
+  "nom": "Klockmort Spannerspan",
+  "texte": "Klockmort Spannerspan \nApporter les Notes de Furen à Klockmort Spannerspan."
+ },
+ "1714": {
+  "nom": "Essence d'exil",
+  "texte": "Essence d'exil \nLe chaudron bouillonne. Ces vapeurs attirent...\nRequirements: \n- Charme de tonnerre x 8\n- Charme ardent x 8\n- Charme armorié x 8"
+ },
+ "1793": {
+  "nom": "Le Tome de la bravoure",
+  "texte": "Le Tome de la bravoure \nIl a été prouvé que la Lumière était avec vous, &lt;nom&gt;, mais en ces temps de grands dangers, il est primordial de savoir quelles sont vos forces. Parce que des démons, des dragons et toutes sortes de créatures malfaisantes convoitent nos terres, votre courage sera mis à l'épreuve. Serez-vous assez fort ?\nLa bravoure, quelle que soit la situation, est une part importante de la voie du &lt;classe&gt;, au même titre que la Lumière, votre armure et votre arme. Quand vous étudiez dans la cathédrale de la Lumière, les deux leçons que vous devez apprendre sont : protéger "
+ },
+ "1794": {
+  "nom": "Le Tome de la bravoure",
+  "texte": "Le Tome de la bravoure \nIl a été prouvé que la Lumière était avec vous, &lt;nom&gt;, mais en ces temps de grands dangers, il est primordial de savoir quelles sont vos forces. Parce que des démons, des dragons et toutes sortes de créatures malfaisantes convoitent nos terres, votre courage sera mis à l'épreuve. Serez-vous assez fort ?\nLa bravoure, quelle que soit la situation, est une part importante de la voie du &lt;classe&gt;, au même titre que la Lumière, votre armure et votre arme. Quand vous étudiez dans la cathédrale de la Lumière, les deux leçons que vous devez apprendre sont : protéger "
+ },
+ "1859": {
+  "nom": "Therzok",
+  "texte": "Therzok \nAller voir Therzok dans la Faille de l'ombre à Orgrimmar."
+ },
+ "1878": {
+  "nom": "Prime de la poche à eau",
+  "texte": "Prime de la poche à eau \nVous revoici, &lt;nom&gt; ? Si vous avez cinq outres de Bat-le-désert de plus, alors j'ai un paquet qui porte votre nom !\nRequirements: \n- Outre de Bat-le-désert x 5"
+ },
+ "1885": {
+  "nom": "Mennet Carkad",
+  "texte": "Mennet Carkad \nAller voir Mennet Carkad dans le Quartier des voleurs de Fossoyeuse."
+ },
+ "1998": {
+  "nom": "Fenwick Thatros",
+  "texte": "Fenwick Thatros \nTuer Fenwick Thatros et rapporter sa Tête à Mennet Carkad dans le Quartier des voleurs de Fossoyeuse.\nRequirements: \n- Tête de Fenwick"
+ },
+ "2259": {
+  "nom": "Erion Shadewhisper",
+  "texte": "Erion Shadewhisper \nContacter Erion Shadewhisper à Darnassus."
+ },
+ "2298": {
+  "nom": "Kingly Shakedown",
+  "texte": "Kingly Shakedown \nAller à Hurlevent et chercher Renzik \"le Kriss\"."
+ },
+ "2300": {
+  "nom": "SI:7",
+  "texte": "SI:7 \nAller à Hurlevent et chercher Renzik \"le Kriss\"."
+ },
+ "2379": {
+  "nom": "Zando'zan",
+  "texte": "Zando'zan \nParler à Zando'zan à la Faille de l'ombre."
+ },
+ "2741": {
+  "nom": "Le Super-Oeuf-O-Matic",
+  "texte": "Le Super-Oeuf-O-Matic \nLe Super-Oeuf-O-Matic est la dernière des inventions de Curgle Cranklehop. C'est une machinerie très impressionnante.\nLe Super-Oeuf-O-Matic bafouille quelque chose lorsque vous vous approchez du panneau de commande.\nRequirements: \n- Oeuf d'hippogryphe"
+ },
+ "2747": {
+  "nom": "Un œuf extraordinaire",
+  "texte": "Un œuf extraordinaire \nJ'ai rarement vu des œufs récupérés en Feralas dans un état satisfaisant. Ces œufs comptent parmi les plus rares…\nRequirements: \n- Oeuf extraordinaire"
+ },
+ "2748": {
+  "nom": "Un œuf de premier choix",
+  "texte": "Un œuf de premier choix \nUn œuf de premier choix est un œuf qui, dans des conditions idéales, va éclore libre des effets néfastes des incantations des ogres Gordunni.\nRequirements: \n- Bel oeuf"
+ },
+ "2749": {
+  "nom": "Un œuf ordinaire",
+  "texte": "Un œuf ordinaire \nLes œufs ordinaires d'hippogryphes éclosent une fois sur deux. Nous faisons de notre mieux pour les élever et avec une petite chance, ils écloront.\nRequirements: \n- Oeuf ordinaire"
+ },
+ "2750": {
+  "nom": "Un mauvais œuf",
+  "texte": "Un mauvais œuf \nCes œufs-là ne peuvent pas être sauvés : ils n'écloront jamais.\nRequirements: \n- Oeuf pourri"
+ },
+ "2770": {
+  "nom": "Gahz'rilla",
+  "texte": "Gahz'rilla Level 50 \nRapporter les Ecailles électrifiées de Gahz'rilla à Wizzle Brassbolts dans les Salines.\nRequirements: \n- Ecaille électrique de Gahz'rilla"
+ },
+ "2864": {
+  "nom": "Tran'rek",
+  "texte": "Tran'rek Level 45 \nParler à Tran'rek à Gadgetzan."
+ },
+ "2881": {
+  "nom": "Chasse aux colliers trolls",
+  "texte": "Chasse aux colliers trolls \nVous l'avez déjà fait, mais nous continuerons d'accepter tous les Colliers tribaux que vous trouverez. En me les donnant, vous continuerez d'accroître votre prestige parmi les Wildhammer ; si vous désirez vous battre pour nous, nous pourrons nous battre pour vous !\nJ'ai besoin de cinq colliers tribaux trolls, &lt;nom&gt;.\nRequirements: \n- Collier tribal troll x 5"
+ },
+ "2926": {
+  "nom": "Gnogaine",
+  "texte": "Gnogaine Level 27 \nUtiliser la Fiole de collecte plombée vide sur les Envahisseurs ou les Pilleurs irradiés pour recueillir des retombées radioactives. Une fois pleine, rapportez-la à Ozzie Togglevolt à Kharanos.\nRequirements: \n- Flasque plombée lourde remplie"
+ },
+ "2990": {
+  "nom": "Thadius Grimshade",
+  "texte": "Thadius Grimshade \nApporter la Plume de Bec-tranchant à Thadius Grimshade, dans les Terres foudroyées."
+ },
+ "3161": {
+  "nom": "Gahz'ridian",
+  "texte": "Gahz'ridian \nMarvon Rivetseeker à Tanaris veut que vous collectiez 30 Ornements Gahz'ridian.\nRequirements: \n- Ornement Gahz'ridian x 30"
+ },
+ "3261": {
+  "nom": "Jorn Skyseer",
+  "texte": "Jorn Skyseer \nParler à Jorn Skyseer, à Camp Taurajo."
+ },
+ "3301": {
+  "nom": "Mura Runetotem",
+  "texte": "Mura Runetotem \nParler à Mura Runetotem au Sépulcre."
+ },
+ "3421": {
+  "nom": "Le voyage de retour",
+  "texte": "Le voyage de retour \nJe vais vous renvoyer au camp de Sanath à présent.\nNe faites pas attention à ses mauvaises manières. Il est brusque envers tout le monde, sauf envers le maître. Peut-être apprendra-t-il la leçon un jour ?"
+ },
+ "3503": {
+  "nom": "Réunion avec le Maître",
+  "texte": "Réunion avec le Maître \nAutrefois, je pouvais demander tout ce que je voulais à ceux qui souhaitaient voir mon maître. À présent, vous n'avez qu'à demander et je vous enverrai à lui.\nCela me chagrine mais je ne discute pas ses ordres. Le seul plaisir qu'il me reste est de me moquer des vêtements ridicules que vous portez et de votre mine pitoyable. Même cela m'ennuie...\nMêmes ces bavardages m'ennuient ! Souhaitez-vous voir mon maître ou non ?"
+ },
+ "3803": {
+  "nom": "Des Fibres d'aurore pour Darnassus",
+  "texte": "Des Fibres d'aurore pour Darnassus \nL'archidruide cherche davantage de Fibres d'aurore pour que le Cercle cénarien puisse poursuivre ses recherches. Nous les prenons par lot de dix. Nous récompenserons votre cueillette par des objets qui pourront être utiles. Lorsque vous en aurez dix, faites-le-moi savoir et je vous récompenserai en conséquence.\nRequirements: \n- Fibre d'aurore x 10"
+ },
+ "3804": {
+  "nom": "Des Fibres d'aurore pour Thunder Bluff",
+  "texte": "Des Fibres d'aurore pour Thunder Bluff \nL'archidruide cherche davantage de Fibre d'aurores pour que le Cercle cénarien puisse poursuivre ses recherches sur le cratère d'Un'Goro. Nous récompenserons votre cueillette par des objets qui pourront être utiles. Lorsque vous en aurez dix, faites-le-moi savoir et je vous récompenserai en conséquence.\nRequirements: \n- Fibre d'aurore x 10"
+ },
+ "3822": {
+  "nom": "Krom'Grul",
+  "texte": "Krom'Grul \nRécupérer l’Anneau de nez de Sha'ni sur Krom'Grul, et le rapporter à Thal'trak, à Kargath. Fouiller les différentes grottes et mines du Rocher des Cognepeurs.\nRequirements: \n- Anneau de nez de Sha'ni"
+ },
+ "3861": {
+  "nom": "COT-COT-CODEC !",
+  "texte": "COT-COT-CODEC ! \nTrouver de la Nourriture spéciale pour poulet et l'apporter à la poule que vous voulez aider. Lorsque vous l'aurez trouvée, encouragez-la (/acclame) avant d'essayer de lui donner la Nourriture spéciale pour poulet.\nRequirements: \n- Nourriture spéciale pour poulet"
+ },
+ "3903": {
+  "nom": "Milly Osworth",
+  "texte": "Milly Osworth \nParler à Milly Osworth."
+ },
+ "3921": {
+  "nom": "Wenikee Boltbucket",
+  "texte": "Wenikee Boltbucket \nApporter le Samophlange cassé à Wenikee Boltbucket."
+ },
+ "3923": {
+  "nom": "Rilli Greasygob",
+  "texte": "Rilli Greasygob \nApporter le Samophlange cassé à Rilli Greasygob à Orgrimmar."
+ },
+ "4005": {
+  "nom": "Aquementas",
+  "texte": "Aquementas \nApporter le Livre d'Aquor, les Griffes argentées et le Coeur d'Arbrefer à Tanaris.\nUtiliser le Livre d'Aquor pour invoquer Aquementas.\nAprès avoir terminé le totem, l’apporter à J.D. Collie au refuge des Marshal.\nRequirements: \n- Totem en argent d'Aquementas\n- Griffes argentées x 11\n- Coeur d'Arbrefer\n- Livre d'Aquor"
+ },
+ "4041": {
+  "nom": "L'élixir de Videre",
+  "texte": "L'élixir de Videre \nApportez-moi de l'Evoroot, et je vous ferai de l'élixir de Videre sans problème.\nJe connais toutes sortes de choses à propos des herbes et de l'alchimie… Tenez, par exemple, laissez-moi vous raconter la fois où j'ai transformé le fromage que j'étais sur le point de manger au déjeuner en or... Hé... Où allez-vous ?\nRequirements: \n- Evoroot"
+ },
+ "4126": {
+  "nom": "Hurley Blackbreath",
+  "texte": "Hurley Blackbreath Level 55 \nApporter la Recette perdue de la Thunderbrew à Ragnar Thunderbrew à Kharanos.\nRequirements: \n- Recette perdue de la Thunderbrew"
+ },
+ "4136": {
+  "nom": "Ribbly Screwspigot",
+  "texte": "Ribbly Screwspigot Level 53 \nApporter la Tête de Ribbly à Yuka Screwspigot dans les Steppes ardentes.\nRequirements: \n- Tête de Ribbly"
+ },
+ "4341": {
+  "nom": "Kharan Mighthammer",
+  "texte": "Kharan Mighthammer Level 59 \nAller dans les Profondeurs de Rochenoire et trouver Kharan Mighthammer.\nLe roi a mentionné que Kharan était retenu prisonnier là-bas ; cherchez une prison."
+ },
+ "4581": {
+  "nom": "Kayneth Stillwind",
+  "texte": "Kayneth Stillwind \nApporter la Note de Shindrell à Kayneth Stillwind au Chant des Forêts."
+ },
+ "4761": {
+  "nom": "Thundris Windweaver",
+  "texte": "Thundris Windweaver \nParler à Thundris Windweaver, à Auberdine."
+ },
+ "4785": {
+  "nom": "Fil d'or fin",
+  "texte": "Fil d'or fin \nVoilà, &lt;nom&gt;. Et s'il vous plaît, dites à Menara que nous la saluons.\nNous espérons beaucoup de vous. Peut-être que, lorsque la Légion sera à genoux, votre nom et votre puissance seront loués haut et fort. Je suis impatient !"
+ },
+ "4808": {
+  "nom": "Felnok Steelspring",
+  "texte": "Felnok Steelspring \nDonner la Lettre de Tinkee à Felnok Steelspring."
+ },
+ "4970": {
+  "nom": "Provisions de sabres-de-givre",
+  "texte": "Provisions de sabres-de-givre \nRécolter 5 Viandes de Croc acéré et 5 Viandes de Noroît pour Rivern Frostwind du Berceau-de-l'Hiver.\nRequirements: \n- Viande de Croc acéré x 5\n- Viande de Noroît x 5"
+ },
+ "5056": {
+  "nom": "Shy-Rotam",
+  "texte": "Shy-Rotam Level 60 \nStorm Shadowhoof, à Long-guet au Berceau-de-l'Hiver, veut que vous triomphiez de Shy-Rotam.\nRequirements: \n- Shy-Rotam\n- Viande de sabre-de-givre sacrée"
+ },
+ "5059": {
+  "nom": "Enfermé",
+  "texte": "Enfermé \nLa porte des toilettes a commencé à se briser dans son pourtour comme si on avait essayé encore et encore de la forcer. Actuellement, elle est solidement verrouillée de l'extérieur.\nQuand vous secouez la porte, vous entendez un gémissement guttural ! La créature qui est à l'intérieur, quelle qu'elle soit, n'a pas l'air amicale.\nRequirements: \n- Clé des toilettes de Dalson"
+ },
+ "5060": {
+  "nom": "Enfermé",
+  "texte": "Enfermé \nUn meuble très solide est en face de vous, hermétiquement clos par une serrure intégrée. Le devant du meuble est très rayé et abîmé. Cela pourrait venir de nombreuses et violentes tentatives pour percer les secrets que le meuble dissimule.\nSi vous voulez ouvrir ce meuble, il vous faudra trouver la clé.\nRequirements: \n- Clé du cabinet de Dalson"
+ },
+ "5088": {
+  "nom": "Arikara",
+  "texte": "Arikara Level 28 \nTuez Arikara. Rapportez sa dépouille et la poudre d’incendia à Motega Crin-de-feu au poste de Blanc-relais comme preuve de vos actes.\nRequirements: \n- Peau de serpent d'Arikara\n- Illuminez le Feu sacré de la vie"
+ },
+ "5201": {
+  "nom": "L'incursion des Tombe-hiver",
+  "texte": "L'incursion des Tombe-hiver \nRivern Frostwind veut que vous tuiez 5 Chamans Tombe-hiver et 5 Ursas Tombe-hiver.\nRequirements: \n- Chaman Tombe-hiver x 5\n- Ursa Tombe-hiver x 5"
+ },
+ "5227": {
+  "nom": "Chaudron de la Flétrissure de Gahrron",
+  "texte": "Chaudron de la Flétrissure de Gahrron \nLe chaudron de la peste du Fléau est devant vous, répandant d'énormes masses de toxine dans les airs. À la base de la vaste plate-forme du chaudron se trouve un petit panneau d'accès anodin.\nPuisque vous avez déjà vaincu le gardien du chaudron et pris sa clé, vous pouvez ajouter les composants appropriés dans le chaudron pour fabriquer un contre-agent à la peste.\nRequirements: \n- Catalyseur des arcanes\n- Résonateur ectoplasmique x 4\n- Etoffe runique x 4"
+ },
+ "5307": {
+  "nom": "Corruption",
+  "texte": "Corruption Level 60 \nTrouver le Fabricant d'épées de la Garde noire à Stratholme et le tuer. Récupérer l’Insigne de la Garde noire et retourner auprès de Seril Scourgebane.\nRequirements: \n- Insigne de la Garde noire"
+ },
+ "5402": {
+  "nom": "Pierres du Fléau des serviteurs",
+  "texte": "Pierres du Fléau des serviteurs \nUne Pierre du Fléau des serviteurs est l'insigne du rang et de la classe du Fléau. Elles se trouvent parfois sur les plus faibles de leurs troupes positionnées dans les Maleterres, bien que le terme \"faible\" mérite d'être replacé dans son contexte.Les membres du Fléau, où qu'ils soient, ne devraient jamais être sous-estimés.\nL'Aube d'argent offre à présent une marque de valeur pour 20 de ces insignes - un échange que je serai heureuse d'effectuer si vous avez amassé suffisamment de pierres du Fléau.\nRequirements: \n- Pierre du Fléau des serviteurs x 20"
+ },
+ "5403": {
+  "nom": "Pierres du Fléau des envahisseurs",
+  "texte": "Pierres du Fléau des envahisseurs \nUne pierre de Fléau des envahisseurs est l'insigne des troupes d'élite du Fléau. On les trouve parfois sur les soldats les plus aguerris stationnés dans les Maleterres. Abattre une telle créature est sans conteste un défi, mais un défi bien agréable pour ceux qui ont accepté notre brevet pour combattre le mal.\nL'Aube d'argent offre actuellement une marque de valeur en échange de dix de ces insignes. Apportez-les-moi, et je ferai en sorte que vous receviez votre juste récompense.\nRequirements: \n- Pierre du Fléau des envahisseurs x 10"
+ },
+ "5407": {
+  "nom": "Pierres du Fléau des envahisseurs",
+  "texte": "Pierres du Fléau des envahisseurs \nUne pierre de Fléau des envahisseurs est l'insigne des troupes d'élite du Fléau. On les trouve parfois sur les soldats les plus aguerris stationnés dans les Maleterres. Abattre une telle créature est sans conteste un défi, mais un défi bien agréable pour ceux qui ont accepté notre brevet pour combattre le mal.\nL'Aube d'argent offre actuellement une marque de valeur en échange de dix de ces insignes. Apportez-les-moi, et je ferai en sorte que vous receviez votre juste récompense.\nRequirements: \n- Pierre du Fléau des envahisseurs x 10"
+ },
+ "5408": {
+  "nom": "Pierres du Fléau des serviteurs",
+  "texte": "Pierres du Fléau des serviteurs \nUne Pierre du Fléau des serviteurs est l'insigne du rang et de la classe du Fléau. Elles se trouvent parfois sur les plus faibles de leurs troupes positionnées dans les Maleterres, bien que le terme \"faible\" mérite d'être replacé dans son contexte.Les membres du Fléau, où qu'ils soient, ne devraient jamais être sous-estimés.\nL'Aube d'argent offre à présent une marque de valeur pour 20 de ces insignes - un échange que je serai heureux d'effectuer si vous avez amassé suffisamment de pierres du Fléau.\nRequirements: \n- Pierre du Fléau des serviteurs x 20"
+ },
+ "5421": {
+  "nom": "Poisson dans un seau",
+  "texte": "Poisson dans un seau \nJe récompense ceux qui me facilitent la vie… J'aime en faire le moins possible, mon ami !\nSous les quais de Proie-de-l'Ombre, j'ai placé de nombreux casiers à crustacés. Si vous avez la gentillesse de faire mon travail à ma place et de relever les casiers, je vous récompenserai en vous donnant quelque chose que vous voulez... Voyez où je veux en venir, l'ami ? Je vous donnerai un beau Ventre-Rouge pour 5 crustacés rapportés !\nRequirements: \n- Crustacé x 5"
+ },
+ "5508": {
+  "nom": "Pierres du Fléau des corrupteurs",
+  "texte": "Pierres du Fléau des corrupteurs \nUne Pierre du Fléau des Corrupteurs est l'insigne des Seigneurs du Fléau. Tout être puissant occupant une position d'autorité au sein du Fléau en possède une. Détruire l'une de ces créatures malfaisantes ferait sans doute avancer la cause de l'Aube d'argent, et toutes les bonnes causes !\nAu nom de l'Aube d'argent, je vous remettrai une marque de valeur en échange de l'un de ces insignes. Soyez prudent dans votre quête, &lt;nom&gt; - on ne plaisante pas avec des êtres d'une telle puissance.\nRequirements: \n- Pierre du Fléau des corrupteurs"
+ },
+ "5509": {
+  "nom": "Pierres du Fléau des envahisseurs",
+  "texte": "Pierres du Fléau des envahisseurs \nUne pierre de Fléau des envahisseurs est l'insigne des troupes d'élite du Fléau. On les trouve parfois sur les soldats les plus aguerris stationnés dans les Maleterres. Abattre une telle créature est sans conteste un défi, mais un défi bien agréable pour ceux qui ont accepté notre brevet pour combattre le mal.\nL'Aube d'argent offre actuellement une marque de valeur en échange de dix de ces insignes. Apportez-les-moi, et je ferai en sorte que vous receviez votre juste récompense.\nRequirements: \n- Pierre du Fléau des envahisseurs x 10"
+ },
+ "5510": {
+  "nom": "Pierres du Fléau des serviteurs",
+  "texte": "Pierres du Fléau des serviteurs \nUne Pierre du Fléau des serviteurs est l'insigne du rang et de la classe du Fléau. Elles se trouvent parfois sur le plus faible de leurs troupes positionnées dans les Maleterres, bien que le terme \"faible\" mérite d'être replacé dans son contexte.Les membres du Fléau, où qu'ils soient, ne devraient jamais être sous-estimés.\nL'Aube d'argent offre à présent une marque de valeur pour 20 de ces insignes - un échange que je serai heureux d'effectuer si vous avez amassé suffisamment de pierres du Fléau.\nRequirements: \n- Pierre du Fléau des serviteurs x 20"
+ },
+ "5525": {
+  "nom": "Libérez Knot !",
+  "texte": "Libérez Knot ! Level 60 \nC’est la Clé des menottes gordok – en tous cas, c’est comme ça que l’appellent ces patapoufs. Je ne sais pas qui l’a. Ils le peuvent tous, j’imagine. Les gardes, sans doute…\nMais qu’est-ce que je raconte ? Vous l’avez déjà, n’est-ce pas ? Vous l’avez sur vous ?\nRequirements: \n- Clé des menottes gordok"
+ },
+ "5533": {
+  "nom": "Scholomance",
+  "texte": "Scholomance \nParler à l’alchimiste Arbington à la pointe du Noroît, dans les Maleterres de l’ouest."
+ },
+ "5582": {
+  "nom": "L'écaille de dragon luisante",
+  "texte": "L'écaille de dragon luisante Level 58 \nApporter l’Ecaille de dragon luisante à Betina Bigglezink à la chapelle de l’Espoir de Lumière dans les Maleterres de l’est."
+ },
+ "5640": {
+  "nom": "Prière du désespoir",
+  "texte": "Prière du désespoir \nParlez au grand prêtre Rohan, à Hurlevent."
+ },
+ "5762": {
+  "nom": "Hemet Nesingwary",
+  "texte": "Hemet Nesingwary \nApporter la Caisse de Kravel à Hemet Nesingwary, à Strangleronce."
+ },
+ "5882": {
+  "nom": "Du baume en chassant",
+  "texte": "Du baume en chassant \nSi vous possédez une Balise cénarienne, vous pourrez discerner un fragment d'esprit corrompu sur les bêtes souillées que nous supprimons pour le plus grand bien de tous. Je broie ces fragments jusqu'à obtenir un réactif dont je me sers pour confectionner le Baume végétal cénarien qui permet de rendre santé et vigueur à ces plantes corrompues.\nEn échange de ces fragments, je vous donnerai du Baume que j'ai déjà préparé.\nRequirements: \n- Fragment d'âme corrompue x 6"
+ },
+ "5887": {
+  "nom": "Du baume en chassant",
+  "texte": "Du baume en chassant \nSi vous possédez une Balise cénarienne, vous pourrez discerner un fragment d'esprit corrompu sur les bêtes souillées que nous supprimons pour le plus grand bien de tous. Je broie ces fragments jusqu'à obtenir un réactif dont je me sers pour confectionner le Baume végétal cénarien qui permet de rendre santé et vigueur à ces plantes corrompues.\nEn échange de ces fragments, je vous donnerai du Baume cénarien que j'ai déjà préparé.\nRequirements: \n- Fragment d'âme corrompue x 6"
+ },
+ "5981": {
+  "nom": "Géants déchaînés",
+  "texte": "Géants déchaînés Level 60 \nRivern Frostwind voudrait que vous tuiez 4 Géants Cognegivre et 4 Protecteurs Cognegivre.\nRequirements: \n- Géant Cognegivre x 4\n- Protecteur Cognegivre x 4"
+ },
+ "6163": {
+  "nom": "Ramstein",
+  "texte": "Ramstein Level 60 \nAller à Stratholme et tuer Ramstein Grandgosier. Prendre sa tête, et l’apporter à Nathanos.\nRequirements: \n- Tête de Ramstein Grandgosier"
+ },
+ "6184": {
+  "nom": "Flint Shadowmore",
+  "texte": "Flint Shadowmore Level 60 \nAllez au camp du Noroît, dans les Maleterres de l’ouest, et rencontrez votre contact, Flint Shadowmore."
+ },
+ "6261": {
+  "nom": "Dungar Longdrink",
+  "texte": "Dungar Longdrink \nApportez la Caisse d'Osric à Dungar Longdrink, le Maître des gryphons."
+ },
+ "6344": {
+  "nom": "Nessa Shadowsong",
+  "texte": "Nessa Shadowsong \nParler à Nessa Shadowsong."
+ },
+ "6388": {
+  "nom": "Gryth Thurden",
+  "texte": "Gryth Thurden \nApportez les Pioches d'honneur à Gryth Thurden à Forgefer."
+ },
+ "6622": {
+  "nom": "Triage",
+  "texte": "Triage \nSauver des patients en utilisant des Bandages de Triage, afin de panser leurs blessures. Vous devez sauver 15 patients avant que 6 d’entre eux ne meurent de leurs blessures.\nRappelez-vous l’ordre du triage ! Les Soldats agonisants meurent les premiers, suivis des Soldats grièvement blessés. Les Soldats blessés sont ceux qui meurent les derniers, et ils doivent être soignés APRES ceux qui agonisent et ceux qui sont grièvement blessés ; selon le tri que vous avez fait.\nRequirements: \n- 15 patients sauvés !"
+ },
+ "6624": {
+  "nom": "Triage",
+  "texte": "Triage \nSauver des patients en utilisant des Bandages de Triage, afin de panser leurs blessures. Vous devez sauver 15 patients avant que 6 d’entre eux ne meurent de leurs blessures.\nRappelez-vous l’ordre du triage ! Les Soldats agonisants meurent les premiers, suivis des Soldats grièvement blessés. Les Soldats blessés sont ceux qui meurent les derniers, et ils doivent être soignés APRES ceux qui agonisent et ceux qui sont grièvement blessés ; selon le tri que vous avez fait.\nRequirements: \n- 15 patients sauvés !"
+ },
+ "6642": {
+  "nom": "Faveur auprès de la Confrérie, Minerai de sombre fer",
+  "texte": "Faveur auprès de la Confrérie, Minerai de sombre fer Level 60 \nLe sombre fer, bien qu'il soit répandu dans les Profondeurs, est toujours considéré comme un produit de valeur pour la Confrérie. Les armes sacrées de Ragnaros nécessitent du sombre fer.\nPour chaque 10 morceaux de Minerai de sombre fer que vous offrirez, une faveur vous gagnerez.\nRequirements: \n- Minerai de sombrefer x 10"
+ },
+ "6643": {
+  "nom": "Faveur auprès de la Confrérie, Noyau de feu",
+  "texte": "Faveur auprès de la Confrérie, Noyau de feu Level 60 \nMalheur à ceux qui défient le destin au Cœur du Magma ! La mort frappe rapidement ! Le châtiment est sans pitié.\nDe nombreux membres de la Confrérie ont disparu en recherchant des Noyaux de feu.\nDonnez 1 Noyau de feu et vous obtiendrez une faveur de la part de la Confrérie.\nRequirements: \n- Noyau de feu"
+ },
+ "6644": {
+  "nom": "Faveur auprès de la Confrérie, Noyau de lave",
+  "texte": "Faveur auprès de la Confrérie, Noyau de lave Level 60 \nLa Confrérie du Thorium comprend vos difficultés, &lt;nom&gt;. C'est pour cela que Lokthos a reçu les pleins pouvoirs pour négocier.\nDonnez 1 Noyau de lave et vous recevrez une faveur de la part de la Confrérie.\nRequirements: \n- Noyau de lave"
+ },
+ "6645": {
+  "nom": "Faveur auprès de la Confrérie, Cuir du Magma",
+  "texte": "Faveur auprès de la Confrérie, Cuir du Magma Level 60 \nBeaucoup de recettes sacrées exigent du cuir des familiers personnels de Ragnaros.\nDonnez 2 Cuirs du Magma, provenant du corps des Chiens du Magma, et vous recevrez une faveur de la Confrérie.\nRequirements: \n- Cuir du Magma x 2"
+ },
+ "6646": {
+  "nom": "Faveur auprès de la Confrérie, Sang de la montagne",
+  "texte": "Faveur auprès de la Confrérie, Sang de la montagne Level 60 \nLes larmes du Seigneur du feu sont vraiment très rares.\nOffrez 1 Sang de la montagne et une faveur vous sera accordée par la Confrérie.\nRequirements: \n- Sang de la montagne"
+ },
+ "6701": {
+  "nom": "Emblèmes du Syndicat",
+  "texte": "Emblèmes du Syndicat \nNous sommes en guerre avec le Syndicat depuis des années. Ils compensent par leur nombre leur manque de compétences. Nous n'arrivons pas à les tuer assez rapidement pour que cela ait un impact notable sur leur population !\nNous avons découvert que le meilleur moyen de gérer leur nombre est de voler leurs Emblèmes. Chaque membre qui la perd est 'puni' en interne.\nDétroussez-les et rapportez les Emblèmes à moi ou aux autres Gardes.\nCommencez à Durnholde, au sud d'ici.\nRequirements: \n- Emblème du Syndicat"
+ },
+ "6762": {
+  "nom": "Rabine Saturna",
+  "texte": "Rabine Saturna \nParler à Rabine Saturna, au village de Havrenuit, à Reflet-de-Lune. Reflet-de-Lune se trouve entre Gangrebois et le Berceau-de-l'Hiver. Le chemin qui y mène traverse le Repaire des Grumegueules."
+ },
+ "6922": {
+  "nom": "Baron Aquanis",
+  "texte": "Baron Aquanis Level 30 \nApporter le Globe d'eau étrange à Je'neu Sancrea, à l’Avant-poste de Zoram'gar, dans Ashenvale."
+ },
+ "7163": {
+  "nom": "Ascension et reconnaissance",
+  "texte": "Ascension et reconnaissance \n&lt;Le Maître de guerre Laggrond vous salue.&gt;\nVotre heure a sonné, &lt;nom&gt;. Vous avez rendu service au clan Frostwolf. Ce faisant, vous avez mérité une place parmi nous, non seulement comme soldat, mais aussi comme ami.\nBien joué ! Présentez votre insigne d’initié.\nRequirements: \n- Insigne loup-de-givre grade 1"
+ },
+ "7164": {
+  "nom": "Honoré au sein du clan",
+  "texte": "Honoré au sein du clan \nRequirements: \n- Insigne loup-de-givre grade 2"
+ },
+ "7165": {
+  "nom": "Montée en grade",
+  "texte": "Montée en grade \nTant de morts. Un champ saturé de sang. Mais vous êtes en vie. Vous avez persévéré. Vous avez mené nos armées à la victoire. Et pour cela, soldat, vous avez mérité de monter en grade.\nPrésentez votre insigne.\nRequirements: \n- Insigne loup-de-givre grade 3"
+ },
+ "7166": {
+  "nom": "Héros de légende",
+  "texte": "Héros de légende \nPuissance et autorité émanent de vous, &lt;classe&gt;. Vous êtes exalté aux yeux des Frostwolf – l’ennemi se cache à la seule mention de votre nom.\nDebout, Héros des Frostwolf. Debout et soyez honoré !\nPrésentez votre insigne.\nRequirements: \n- Insigne loup-de-givre grade 4"
+ },
+ "7167": {
+  "nom": "L'Œil du commandement",
+  "texte": "L'Œil du commandement \nDrek’Thar chante vos louanges. Kalimdor résonne du bruit de vos exploits. Le chef de guerre sourit – votre héroïque défense de notre clan l’a grandement satisfait.\nVous avez mérité l’Œil du Commandement.\nPrésentez votre insigne, commandant &lt;nom&gt;.\nRequirements: \n- Insigne loup-de-givre grade 5"
+ },
+ "7168": {
+  "nom": "Ascension et reconnaissance",
+  "texte": "Ascension et reconnaissance \nLa plupart des gens ne vivent pas assez longtemps pour s’élever au-dessus de leur propre médiocrité. Vous avez montré que vous êtes un soldat exemplaire, &lt;classe&gt;. L’heure est venue.\nPrésentez votre insigne.\nRequirements: \n- Insigne foudrepique grade 1"
+ },
+ "7169": {
+  "nom": "Honoré au sein de la Garde",
+  "texte": "Honoré au sein de la Garde \nToute la base parle de vos exploits sur le Champ sanglant ! Vous avez porté des coups sévères à l’ennemi – et à son moral ! Pour cela, vous avez mérité de progresser au sein des Stormpike.\nPrésentez votre insigne.\nRequirements: \n- Insigne foudrepique grade 2"
+ },
+ "7170": {
+  "nom": "Montée en grade",
+  "texte": "Montée en grade \nJe m’interroge, &lt;nom&gt;. Lorsque vous regardez dans les yeux de l’ennemi, y voyez-vous la peur ? Se cachent-ils plutôt que de vous faire face ? Ils doivent bien se rendre compte qu’ils sont vaincus !\nVous avez mérité que la Garde vous traite avec révérence. Présentez votre insigne !\nRequirements: \n- Insigne foudrepique grade 3"
+ },
+ "7171": {
+  "nom": "Héros de légende",
+  "texte": "Héros de légende \nDevant moi se tient un héros de l’Alliance.\n&lt;Le Lieutenant Haggerdin salue.&gt;\nRares sont ceux qui ont obtenu un tel grade parmi les Stormpike. J’ai vu l’ennemi tomber devant vous. J’ai vu leur résolution s’effondrer devant votre présence. Lorsque vous entrez dans la mêlée, vous devenez un point de ralliement pour nos forces !\nPrésentez votre insigne.\nRequirements: \n- Insigne foudrepique grade 4"
+ },
+ "7172": {
+  "nom": "L'Œil du commandement",
+  "texte": "L'Œil du commandement \nLaissez-les entendre votre voix, commandant &lt;nom&gt; ! Ils connaîtront la peur. Montrez-leur le pouvoir des Stormpike !\nPrésentez votre insigne.\nRequirements: \n- Insigne foudrepique grade 5"
+ },
+ "7429": {
+  "nom": "Libérez Knot !",
+  "texte": "Libérez Knot ! Level 60 \nC’est la Clé des menottes gordok – en tous cas, c’est comme ça que l’appellent ces patapoufs. Je ne sais pas qui l’a. Ils le peuvent tous, j’imagine. Les gardes, sans doute…\nMais qu’est-ce que je raconte ? Vous l’avez déjà, n’est-ce pas ? Vous l’avez sur vous ?\nRequirements: \n- Clé des menottes gordok"
+ },
+ "7562": {
+  "nom": "Mor'zul Bloodbringer",
+  "texte": "Mor'zul Bloodbringer \nParler à Mor'zul Bloodbringer dans les Steppes ardentes."
+ },
+ "7583": {
+  "nom": "Suppression",
+  "texte": "Suppression Level 60 \nPénétrez dans la Balafre impure et localisez un Commandant de la garde funeste.\nServez-vous de la Prison de cristal luminescente sur lui. Attendez-vous à être sauvagement &lt;attaqué/attaquée&gt;, car le démon fera l’impossible pour éviter d’être capturé.\nSi vous réussissez, amenez le garde funeste emprisonné à Levadre à la Balafre impure.\nRequirements: \n- Garde funeste emprisonné"
+ },
+ "7653": {
+  "nom": "La ceinture impériale en plaques",
+  "texte": "La ceinture impériale en plaques \nLes plans de la ceinture vont vous coûter 20 barres de thorium.\nRequirements: \n- Barre de thorium x 20"
+ },
+ "7654": {
+  "nom": "Les bottes impériales en plaques",
+  "texte": "Les bottes impériales en plaques \nPour le plan des bottes, mon prix est de 40 barres de thorium. Ouais, 40. Vous n’allez pas pleurer, quand même ? Vous voulez un mouchoir ?\n&lt;Derotain ricane.&gt;\nRequirements: \n- Barre de thorium x 40"
+ },
+ "7655": {
+  "nom": "Les bracelets impériaux en plaques",
+  "texte": "Les bracelets impériaux en plaques \nPour les plans des bracelets, il me faudra 20 Barres de thorium..\nVous vous sentez bien, mon gars? Vous êtes tout rouge.\nRequirements: \n- Barre de thorium x 20"
+ },
+ "7656": {
+  "nom": "La pansière impériale",
+  "texte": "La pansière impériale \nPour les plans de la pansière, il va me falloir 60 barres de thorium.\nOh bon, c’est reparti. Vous allez courir voir vos vieux dieux bleus et leur demander pourquoi ils vous ont rejeté ? Allez, haut les cœurs ! Personne n’a dit que la vie était juste !\nRequirements: \n- Barre de thorium x 60"
+ },
+ "7657": {
+  "nom": "Le heaume impérial en plaques",
+  "texte": "Le heaume impérial en plaques \nVous n'avez qu'à aligner 50 barres de thorium et les plans du heaume sont à vous.\nRequirements: \n- Barre de thorium x 50"
+ },
+ "7658": {
+  "nom": "Les jambières impériales en plaques",
+  "texte": "Les jambières impériales en plaques \nPour les plans des protège-pattes, c’est 60 barres de thorium.\nOui, je sais, c’est horrible, je vous ruine et tout et tout. On me l’a déjà faite, alors gardez vos histoires pour vous, d’accord ?\nRequirements: \n- Barre de thorium x 60"
+ },
+ "7659": {
+  "nom": "Les épaulières impériales en plaques",
+  "texte": "Les épaulières impériales en plaques \nPour le plan des épaulières, ça ira chercher dans les 20 barres de thorium.\nRequirements: \n- Barre de thorium x 20"
+ },
+ "7725": {
+  "nom": "Le retour des géants rétrécis",
+  "texte": "Le retour des géants rétrécis \nUtilisez l'Ultra-réducteur de Zorbin sur des géants de n'importe quel type en Feralas afin les rendre plus faciles à gérer. Apportez 10 Résidus de miniaturisation que vous trouverez sur les versions rétrécies des géants à Zorbin Fandazzle aux docks de la Côte oubliée en Feralas.\nRequirements: \n- Résidus de miniaturisation x 10"
+ },
+ "7726": {
+  "nom": "Encore du carburant pour la zappette",
+  "texte": "Encore du carburant pour la zappette \nRécupérez 6 Noyaux élémentaires d'eau sur les Elémentaires marins et les Embruns le long de la Côte oubliée de Feralas, et rapportez-les à Zorbin Fandazzle, près du quai.\nRequirements: \n- Noyau d'élémentaire d'eau x 6"
+ },
+ "7735": {
+  "nom": "Une peau de yéti en parfait état",
+  "texte": "Une peau de yéti en parfait état \nApporter la Peau de yéti en parfait état à Pratt McGrubben au bastion de Feathermoon, en Feralas."
+ },
+ "7736": {
+  "nom": "Réapprovisionnement en flux embrasé (Sang-royal)",
+  "texte": "Réapprovisionnement en flux embrasé (Sang-royal) \nAssez perdu de temps à bavarder, &lt;race&gt;. Il est temps de nous concentrer sur le réapprovisionnement de nos réserves de flux embrasé qui s'amenuisent.\nVoici ce que je veux que vous me rapportiez :\n*Ecailles d'incendosaure.\n*Sang-royal.\n*Charbon.\nJe prendrai tout ce que vous me donnerez !\nEt vous le ferez vite si vous voulez bien vous entendre avec la Confrérie.\nRequirements: \n- Ecaille d'Incendosaure x 2\n- Sang-royal x 4\n- Charbon"
+ },
+ "7737": {
+  "nom": "Se faire accepter",
+  "texte": "Se faire accepter Level 60 \nVous avez monté les barreaux de l'échelle de la Confrérie, &lt;race&gt;. Nous commençons à avoir de vous une opinion favorable. Voilà un bel exploit !\nSi vous souhaitez gagner davantage encore de notre respect, écoutez bien.\nNous pouvons raffiner le flux embrasé en ajoutant simplement un résidu de sombre fer au mélange. On peut trouver les résidus de sombre fer dans les Profondeurs de Blackrock.\nApportez-moi tous les résidus de sombre fer que vous trouverez !\nRequirements: \n- Résidu de sombrefer x 4"
+ },
+ "7738": {
+  "nom": "Une peau de yéti parfaite",
+  "texte": "Une peau de yéti parfaite \nApporter la Peau de yéti parfaite à Jangdor Swiftstrider au Camp Mojache, en Feralas."
+ },
+ "7791": {
+  "nom": "Un don de laine",
+  "texte": "Un don de laine \nNous acceptons les dons de laine. En fait, un don de soixante morceaux de laine vous vaudrait la reconnaissance de tout Stormwind pour votre générosité. Nos réserves en sont au point où il nous manque seulement ces soixante morceaux de laine, le reste nous sera fourni par d’autres.\nSi vous avez soixante morceaux de laine et que vous êtes prêt à les donner, je peux les prendre dès maintenant.\nRequirements: \n- Etoffe de laine x 60"
+ },
+ "7792": {
+  "nom": "Un don de laine",
+  "texte": "Un don de laine \nNous acceptons les dons de laine. En fait, un don de soixante morceaux de laine vous vaudrait la reconnaissance de tout Darnassus pour votre générosité. Nos réserves en sont au point où il nous manque seulement ces soixante morceaux de laine, le reste nous sera fourni par d’autres.\nSi vous avez soixante morceaux de laine et que vous êtes prêt à les donner, je peux les prendre dès maintenant.\nRequirements: \n- Etoffe de laine x 60"
+ },
+ "7793": {
+  "nom": "Un don de soie",
+  "texte": "Un don de soie \nNos réserves de soie sont très basses – comme celles de toutes nos étoffes, en fait. Heureusement, vous n’êtes pas le seul à nous en fournir. En mettant bout à bout toutes les contributions, nous devrions atteindre nos objectifs, à condition que vous nous remettiez soixante morceaux de soie.\nJe dois ajouter qu’un don de cette ampleur augmenterait certainement votre statut dans notre communauté ! Si vous avez soixante morceaux de soie et si vous êtes prêt à les donner, je peux les prendre immédiatement.\nRequirements: \n- Etoffe de soie x 60"
+ },
+ "7794": {
+  "nom": "Un don de tisse-mage",
+  "texte": "Un don de tisse-mage \nNous arrivons à court de tisse-mage, et votre aide serait la bienvenue pour reconstituer nos réserves ! En comptant sur toute la communauté pour le reste, il vous suffirait de donner 60 morceaux de tisse-mage pour que nos objectifs soient atteints. Bien sûr, je vous promets qu’une telle générosité ne passerait pas inaperçue à Stormwind !\nSi vous avez les soixante morceaux de tisse-mage sur vous, et si vous êtes prêt à les donner, je suis en mesure de les récupérer dès maintenant.\nRequirements: \n- Etoffe de tisse-mage x 60"
+ },
+ "7795": {
+  "nom": "Un don d'étoffe runique",
+  "texte": "Un don d'étoffe runique \n&lt;nom&gt;, vous avez déjà beaucoup contribué à notre recherche d’étoffe. Nous travaillons d’arrache-pied à reconstituer nos réserves, cependant nous manquons encore cruellement d'un type de tissu : l'étoffe runique. Nous en avons désespérément besoin. Pourriez-vous nous aider, comme vous nous avez aidés dans le passé ?\nSi vous acceptez, apportez-moi toute l'étoffe runique dont vous pouvez vous séparer. Nous accepterons un don initial de soixante unités, et ensuite, nous aviserons.\nRequirements: \n- Etoffe runique x 60"
+ },
+ "7796": {
+  "nom": "Encore de l'étoffe runique",
+  "texte": "Encore de l'étoffe runique \nJe vous salue une nouvelle fois, &lt;nom&gt; ! Nous avons sans cesse besoin d'étoffe runique, et si vous voulez vous séparer de quelques morceaux supplémentaires, nous en aurons l’usage. Si vous nous donnez 20 nouvelles étoffes runiques, je veillerai à ce que vos efforts en faveur de Stormwind soient reconnus à leur juste valeur.\nLorsque vous serez prêt à me les remettre, je les accepterai volontiers.\nRequirements: \n- Etoffe runique x 20"
+ },
+ "7798": {
+  "nom": "Un don de soie",
+  "texte": "Un don de soie \nNos réserves de soie sont très basses – comme celles de toutes nos étoffes, en fait. Heureusement, vous n’êtes pas le seul à nous en fournir. En mettant bout à bout toutes les contributions, nous devrions atteindre nos objectifs, à condition que vous nous remettiez soixante morceaux de soie.\nJe dois ajouter qu’un don de cette ampleur augmenterait certainement votre statut dans notre communauté ! Si vous avez soixante morceaux de soie et si vous êtes prêt à les donner, je peux les prendre immédiatement.\nRequirements: \n- Etoffe de soie x 60"
+ },
+ "7799": {
+  "nom": "Un don de tisse-mage",
+  "texte": "Un don de tisse-mage \nNous arrivons à court de tisse-mage, et votre aide serait la bienvenue pour reconstituer nos réserves ! En comptant sur toute la communauté pour le reste, il vous suffirait de donner 60 morceaux de tisse-mage pour que nos objectifs soient atteints. Bien sûr, je vous promets qu’une telle générosité ne passerait pas inaperçue à Darnassus !\nSi vous avez les soixante morceaux de tisse-mage sur vous, et si vous êtes prêt à les donner, je suis en mesure de les récupérer dès maintenant.\nRequirements: \n- Etoffe de tisse-mage x 60"
+ },
+ "7800": {
+  "nom": "Un don d'étoffe runique",
+  "texte": "Un don d'étoffe runique \n&lt;nom&gt;, vous avez déjà beaucoup contribué à notre recherche d’étoffe. Nous travaillons d’arrache-pied à reconstituer nos réserves, cependant nous manquons encore cruellement d'un type de tissu : l'étoffe runique. Nous en avons désespérément besoin. Pourriez-vous nous aider, comme vous nous avez aidés dans le passé ?\nSi vous acceptez, apportez-moi toute l'étoffe runique dont vous pouvez vous séparer. Nous accepterons un don initial de soixante unités, et ensuite, nous aviserons.\nRequirements: \n- Etoffe runique x 60"
+ },
+ "7801": {
+  "nom": "Encore de l'étoffe runique",
+  "texte": "Encore de l'étoffe runique \nJe vous salue une nouvelle fois, &lt;nom&gt; ! Nous avons sans cesse besoin d'étoffe runique, et si vous voulez vous séparer de quelques morceaux supplémentaires, nous en aurons l’usage. Si vous nous donnez 20 nouvelles étoffes runiques, je veillerai à ce que vos efforts en faveur de Darnassus soient reconnus à leur juste valeur.\nLorsque vous serez prêt à me les remettre, je les accepterai volontiers.\nRequirements: \n- Etoffe runique x 20"
+ },
+ "7802": {
+  "nom": "Un don de laine",
+  "texte": "Un don de laine \nNous acceptons les dons de laine. En fait, un don de soixante morceaux de laine vous vaudrait la reconnaissance de tout Ironforge pour votre générosité. Nos réserves en sont au point où il nous manque seulement ces soixante morceaux de laine, le reste nous sera fourni par d’autres.\nSi vous avez soixante morceaux de laine et que vous êtes prêt à les donner, je peux les prendre dès maintenant.\nRequirements: \n- Etoffe de laine x 60"
+ },
+ "7803": {
+  "nom": "Un don de soie",
+  "texte": "Un don de soie \nNos réserves de soie sont très basses – comme celles de toutes nos étoffes, en fait. Heureusement, vous n’êtes pas le seul à nous en fournir. En mettant bout à bout toutes les contributions, nous devrions atteindre nos objectifs, à condition que vous nous remettiez soixante morceaux de soie.\nJe dois ajouter qu’un don de cette ampleur augmenterait certainement votre statut dans notre communauté ! Si vous avez soixante morceaux de soie et si vous êtes prêt à les donner, je peux les prendre immédiatement.\nRequirements: \n- Etoffe de soie x 60"
+ },
+ "7804": {
+  "nom": "Un don de tisse-mage",
+  "texte": "Un don de tisse-mage \nNous arrivons à court de tisse-mage, et votre aide serait la bienvenue pour reconstituer nos réserves ! En comptant sur toute la communauté pour le reste, il vous suffirait de donner 60 morceaux de tisse-mage pour que nos objectifs soient atteints. Bien sûr, je vous promets qu’une telle générosité ne passerait pas inaperçue à Ironforge !\nSi vous avez les soixante morceaux de tisse-mage sur vous, et si vous êtes prêt à les donner, je suis en mesure de les récupérer dès maintenant.\nRequirements: \n- Etoffe de tisse-mage x 60"
+ },
+ "7805": {
+  "nom": "Un don d'étoffe runique",
+  "texte": "Un don d'étoffe runique \n&lt;nom&gt;, vous avez déjà beaucoup contribué à notre recherche d’étoffe. Nous travaillons d’arrache-pied à reconstituer nos réserves, cependant nous manquons encore cruellement d'un type de tissu : l'étoffe runique. Nous en avons désespérément besoin. Pourriez-vous nous aider, comme vous nous avez aidés dans le passé ?\nSi vous acceptez, apportez-moi toute l'étoffe runique dont vous pouvez vous séparer. Nous accepterons un don initial de soixante unités, et ensuite, nous aviserons.\nRequirements: \n- Etoffe runique x 60"
+ },
+ "7806": {
+  "nom": "Encore de l'étoffe runique",
+  "texte": "Encore de l'étoffe runique \nJe vous salue une nouvelle fois, &lt;nom&gt; ! Nous avons sans cesse besoin d'étoffe runique, et si vous voulez vous séparer de quelques morceaux supplémentaires, nous en aurons l’usage. Si vous nous donnez 20 nouvelles étoffes runiques, je veillerai à ce que vos efforts en faveur d’Ironforge soient reconnus à leur juste valeur.\nLorsque vous serez prêt à me les remettre, je les accepterai volontiers.\nRequirements: \n- Etoffe runique x 20"
+ },
+ "7807": {
+  "nom": "Un don de laine",
+  "texte": "Un don de laine \nNous acceptons les dons de laine. En fait, un don de soixante morceaux de laine vous vaudrait la reconnaissance de tous les exilés de Gnomeregan pour votre générosité. Nos réserves en sont au point où il nous manque seulement ces soixante morceaux de laine, le reste nous sera fourni par d’autres.\nSi vous avez soixante morceaux de laine et que vous êtes prêt à les donner, je peux les prendre dès maintenant.\nRequirements: \n- Etoffe de laine x 60"
+ },
+ "7808": {
+  "nom": "Un don de soie",
+  "texte": "Un don de soie \nNos réserves de soie sont très basses – comme celles de toutes nos étoffes, en fait. Heureusement, vous n’êtes pas le seul à nous en fournir. En mettant bout à bout toutes les contributions, nous devrions atteindre nos objectifs, à condition que vous nous remettiez soixante morceaux de soie.\nJe dois ajouter qu’un don de cette ampleur augmenterait certainement votre statut dans notre communauté ! Si vous avez soixante morceaux de soie et si vous êtes prêt à les donner, je peux les prendre immédiatement.\nRequirements: \n- Etoffe de soie x 60"
+ },
+ "7809": {
+  "nom": "Un don de tisse-mage",
+  "texte": "Un don de tisse-mage \nNous arrivons à court de tisse-mage, et votre aide serait la bienvenue pour reconstituer nos réserves ! En comptant sur toute la communauté pour le reste, il vous suffirait de donner 60 morceaux de tisse-mage pour que nos objectifs soient atteints. Bien sûr, je vous promets qu’une telle générosité ne passerait pas inaperçue parmi les exilés de Gnomeregan !\nSi vous avez les soixante morceaux de tisse-mage sur vous, et si vous êtes prêt à les donner, je suis en mesure de les récupérer dès maintenant.\nRequirements: \n- Etoffe de tisse-mage x 60"
+ },
+ "7811": {
+  "nom": "Un don d'étoffe runique",
+  "texte": "Un don d'étoffe runique \n&lt;nom&gt;, vous avez déjà beaucoup contribué à notre recherche d’étoffe. Nous travaillons d’arrache-pied à reconstituer nos réserves, cependant nous manquons encore cruellement d'un type de tissu : l'étoffe runique. Nous en avons désespérément besoin. Pourriez-vous nous aider, comme vous nous avez aidés dans le passé ?\nSi vous acceptez, apportez-moi toute l'étoffe runique dont vous pouvez vous séparer. Nous accepterons un don initial de soixante unités, et ensuite, nous aviserons.\nRequirements: \n- Etoffe runique x 60"
+ },
+ "7812": {
+  "nom": "Encore de l'étoffe runique",
+  "texte": "Encore de l'étoffe runique \nJe vous salue une nouvelle fois, &lt;nom&gt; ! Nous avons sans cesse besoin d'étoffe runique, et si vous voulez vous séparer de quelques morceaux supplémentaires, nous en aurons l’usage. Si vous nous donnez 20 nouvelles étoffes runiques, je veillerai à ce que vos efforts en faveur des exilés de Gnomeregan soient reconnus à leur juste valeur.\nLorsque vous serez prêt à me les remettre, je les accepterai volontiers.\nRequirements: \n- Etoffe runique x 20"
+ },
+ "7813": {
+  "nom": "Un don de laine",
+  "texte": "Un don de laine \nNous acceptons les dons de laine. En fait, un don de soixante morceaux de laine vous vaudrait la reconnaissance de tout Undercity pour votre générosité. Nos réserves en sont au point où il nous manque seulement ces soixante morceaux de laine, le reste nous sera fourni par d’autres.\nSi vous avez soixante morceaux de laine et que vous êtes prêt à les donner, je peux les prendre dès maintenant.\nRequirements: \n- Etoffe de laine x 60"
+ },
+ "7814": {
+  "nom": "Un don de soie",
+  "texte": "Un don de soie \nNos réserves de soie sont très basses – comme celles de toutes nos étoffes, en fait. Heureusement, vous n’êtes pas le seul à nous en fournir. En mettant bout à bout toutes les contributions, nous devrions atteindre nos objectifs, à condition que vous nous remettiez soixante morceaux de soie.\nJe dois ajouter qu’un don de cette ampleur augmenterait certainement votre statut dans notre communauté ! Si vous avez soixante morceaux de soie et si vous êtes prêt à les donner, je peux les prendre immédiatement.\nRequirements: \n- Etoffe de soie x 60"
+ },
+ "7817": {
+  "nom": "Un don de tisse-mage",
+  "texte": "Un don de tisse-mage \nNous arrivons à court de tisse-mage, et votre aide serait la bienvenue pour reconstituer nos réserves ! En comptant sur toute la communauté pour le reste, il vous suffirait de donner 60 morceaux de tisse-mage pour que nos objectifs soient atteints. Bien sûr, je vous promets qu’une telle générosité ne passerait pas inaperçue à Fossoyeuse !\nSi vous avez les soixante morceaux de tisse-mage sur vous, et si vous êtes prêt à les donner, je suis en mesure de les récupérer dès maintenant.\nRequirements: \n- Etoffe de tisse-mage x 60"
+ },
+ "7818": {
+  "nom": "Un don d'étoffe runique",
+  "texte": "Un don d'étoffe runique \n&lt;nom&gt;, vous avez déjà beaucoup contribué à notre recherche d’étoffe. Nous travaillons d’arrache-pied à reconstituer nos réserves, cependant nous manquons encore cruellement d'un type de tissu : l'étoffe runique. Nous en avons désespérément besoin. Pourriez-vous nous aider, comme vous nous avez aidés dans le passé ?\nSi vous acceptez, apportez-moi toute l'étoffe runique dont vous pouvez vous séparer. Nous accepterons un don initial de soixante unités, et ensuite, nous aviserons.\nRequirements: \n- Etoffe runique x 60"
+ },
+ "7819": {
+  "nom": "Encore de l'étoffe runique",
+  "texte": "Encore de l'étoffe runique \nJe vous salue une nouvelle fois, &lt;nom&gt; ! Nous avons sans cesse besoin d'étoffe runique, et si vous voulez vous séparer de quelques morceaux supplémentaires, nous en aurons l’usage. Si vous nous donnez 20 nouvelles étoffes runiques, je veillerai à ce que vos efforts en faveur d’Undercity soient reconnus à leur juste valeur.\nLorsque vous serez prêt à me les remettre, je les accepterai volontiers.\nRequirements: \n- Etoffe runique x 20"
+ },
+ "7820": {
+  "nom": "Un don de laine",
+  "texte": "Un don de laine \nNous acceptons les dons de laine. En fait, un don de soixante morceaux de laine vous vaudrait la reconnaissance de tout Thunder Bluff pour votre générosité. Nos réserves en sont au point où il nous manque seulement ces soixante morceaux de laine, le reste nous sera fourni par d’autres.\nSi vous avez soixante morceaux de laine et que vous êtes prêt à les donner, je peux les prendre dès maintenant.\nRequirements: \n- Etoffe de laine x 60"
+ },
+ "7821": {
+  "nom": "Un don de soie",
+  "texte": "Un don de soie \nNos réserves de soie sont très basses – comme celles de toutes nos étoffes, en fait. Heureusement, vous n’êtes pas le seul à nous en fournir. En mettant bout à bout toutes les contributions, nous devrions atteindre nos objectifs, à condition que vous nous remettiez soixante morceaux de soie.\nJe dois ajouter qu’un don de cette ampleur augmenterait certainement votre statut dans notre communauté ! Si vous avez soixante morceaux de soie et si vous êtes prêt à les donner, je peux les prendre immédiatement.\nRequirements: \n- Etoffe de soie x 60"
+ },
+ "7822": {
+  "nom": "Un don de tisse-mage",
+  "texte": "Un don de tisse-mage \nNous arrivons à court de tisse-mage, et votre aide serait la bienvenue pour reconstituer nos réserves ! En comptant sur toute la communauté pour le reste, il vous suffirait de donner 60 morceaux de tisse-mage pour que nos objectifs soient atteints. Bien sûr, je vous promets qu’une telle générosité ne passerait pas inaperçue à Thunder Bluff !\nSi vous avez les soixante morceaux de tisse-mage sur vous, et si vous êtes prête à les donner, je suis en mesure de les récupérer dès maintenant.\nRequirements: \n- Etoffe de tisse-mage x 60"
+ },
+ "7823": {
+  "nom": "Un don d'étoffe runique",
+  "texte": "Un don d'étoffe runique \n&lt;nom&gt;, vous avez déjà beaucoup contribué à notre recherche d’étoffe. Nous travaillons d’arrache-pied à reconstituer nos réserves, cependant nous manquons encore cruellement d'un type de tissu : l'étoffe runique. Nous en avons désespérément besoin. Pourriez-vous nous aider, comme vous nous avez aidés dans le passé ?\nSi vous acceptez, apportez-moi toute l'étoffe runique dont vous pouvez vous séparer. Nous accepterons un don initial de soixante unités, et ensuite, nous aviserons.\nRequirements: \n- Etoffe runique x 60"
+ },
+ "7824": {
+  "nom": "Un don d'étoffe runique",
+  "texte": "Un don d'étoffe runique \n&lt;nom&gt;, vous avez déjà beaucoup contribué à notre recherche d’étoffe. Nous travaillons d’arrache-pied à reconstituer nos réserves, cependant nous manquons encore cruellement d'un type de tissu : l'étoffe runique. Nous en avons désespérément besoin. Pourriez-vous nous aider, comme vous nous avez aidés dans le passé ?\nSi vous acceptez, apportez-moi toute l'étoffe runique dont vous pouvez vous séparer. Nous accepterons un don initial de soixante unités, et ensuite, nous aviserons.\nRequirements: \n- Etoffe runique x 60"
+ },
+ "7825": {
+  "nom": "Encore de l'étoffe runique",
+  "texte": "Encore de l'étoffe runique \nJe vous salue une nouvelle fois, &lt;nom&gt; ! Nous avons sans cesse besoin d'étoffe runique, et si vous voulez vous séparer de quelques morceaux supplémentaires, nous en aurons l’usage. Si vous nous donnez 20 nouvelles étoffes runiques, je veillerai à ce que vos efforts en faveur de Thunder Bluff soient reconnus à leur juste valeur.\nLorsque vous serez prêt à me les remettre, je les accepterai volontiers.\nRequirements: \n- Etoffe runique x 20"
+ },
+ "7826": {
+  "nom": "Un don de laine",
+  "texte": "Un don de laine \nNous acceptons les dons de laine. En fait, un don de soixante morceaux de laine vous vaudrait la reconnaissance de tout Orgrimmar pour votre générosité. Nos réserves en sont au point où il nous manque seulement ces soixante morceaux de laine, le reste nous sera fourni par d’autres.\nSi vous avez soixante morceaux de laine et que vous êtes prêt à les donner, je peux les prendre dès maintenant.\nRequirements: \n- Etoffe de laine x 60"
+ },
+ "7827": {
+  "nom": "Un don de soie",
+  "texte": "Un don de soie \nNos réserves de soie sont très basses – comme celles de toutes nos étoffes, en fait. Heureusement, vous n’êtes pas le seul à nous en fournir. En mettant bout à bout toutes les contributions, nous devrions atteindre nos objectifs, à condition que vous nous remettiez soixante morceaux de soie.\nJe dois ajouter qu’un don de cette ampleur augmenterait certainement votre statut dans notre communauté ! Si vous avez soixante morceaux de soie et si vous êtes prêt à les donner, je peux les prendre immédiatement.\nRequirements: \n- Etoffe de soie x 60"
+ },
+ "7831": {
+  "nom": "Un don de tisse-mage",
+  "texte": "Un don de tisse-mage \nNous arrivons à court de tisse-mage, et votre aide serait la bienvenue pour reconstituer nos réserves ! En comptant sur toute la communauté pour le reste, il vous suffirait de donner 60 morceaux de tisse-mage pour que nos objectifs soient atteints. Bien sûr, je vous promets qu’une telle générosité ne passerait pas inaperçue à Orgrimmar !\nSi vous avez les soixante morceaux de tisse-mage sur vous, et si vous êtes prêt à les donner, je suis en mesure de les récupérer dès maintenant.\nRequirements: \n- Etoffe de tisse-mage x 60"
+ },
+ "7832": {
+  "nom": "Encore de l'étoffe runique",
+  "texte": "Encore de l'étoffe runique \nJe vous salue une nouvelle fois, &lt;nom&gt; ! Nous avons sans cesse besoin d'étoffe runique, et si vous voulez vous séparer de quelques morceaux supplémentaires, nous en aurons l’usage. Si vous nous donnez 20 nouvelles étoffes runiques, je veillerai à ce que vos efforts en faveur d’Orgrimmar soient reconnus à leur juste valeur.\nLorsque vous serez prêt à me les remettre, je les accepterai volontiers.\nRequirements: \n- Etoffe runique x 20"
+ },
+ "7833": {
+  "nom": "Un don de laine",
+  "texte": "Un don de laine \nNous acceptons les dons de laine. En fait, un don de soixante morceaux de laine vous vaudrait la reconnaissance de tous les trolls Darkspear pour votre générosité. Nos réserves en sont au point où il nous manque seulement ces soixante morceaux de laine, le reste nous sera fourni par d’autres.\nSi vous avez soixante morceaux de laine et que vous êtes prêt à les donner, je peux les prendre dès maintenant.\nRequirements: \n- Etoffe de laine x 60"
+ },
+ "7834": {
+  "nom": "Un don de soie",
+  "texte": "Un don de soie \nNos réserves de soie sont très basses – comme celles de toutes nos étoffes, en fait. Heureusement, vous n’êtes pas le seul à nous en fournir. En mettant bout à bout toutes les contributions, nous devrions atteindre nos objectifs, à condition que vous nous remettiez soixante morceaux de soie.\nJe dois ajouter qu’un don de cette ampleur augmenterait certainement votre statut dans notre communauté ! Si vous avez soixante morceaux de soie et si vous êtes prêt à les donner, je peux les prendre immédiatement.\nRequirements: \n- Etoffe de soie x 60"
+ },
+ "7835": {
+  "nom": "Un don de tisse-mage",
+  "texte": "Un don de tisse-mage \nNous arrivons à court de tisse-mage, et votre aide serait la bienvenue pour reconstituer nos réserves ! En comptant sur toute la communauté pour le reste, il vous suffirait de donner 60 morceaux de tisse-mage pour que nos objectifs soient atteints. Bien sûr, je vous promets qu’une telle générosité ne passerait pas inaperçue auprès des trolls Darkspear !\nSi vous avez les soixante morceaux de tisse-mage sur vous, et si vous êtes prêt à les donner, je suis en mesure de les récupérer dès maintenant.\nRequirements: \n- Etoffe de tisse-mage x 60"
+ },
+ "7836": {
+  "nom": "Un don d'étoffe runique",
+  "texte": "Un don d'étoffe runique \n&lt;nom&gt;, vous avez déjà beaucoup contribué à notre recherche d’étoffe. Nous travaillons d’arrache-pied à reconstituer nos réserves, cependant nous manquons encore cruellement d'un type de tissu : l'étoffe runique. Nous en avons désespérément besoin. Pourriez-vous nous aider, comme vous nous avez aidés dans le passé ?\nSi vous acceptez, apportez-moi toute l'étoffe runique dont vous pouvez vous séparer. Nous accepterons un don initial de soixante unités, et ensuite, nous aviserons.\nRequirements: \n- Etoffe runique x 60"
+ },
+ "7837": {
+  "nom": "Encore de l'étoffe runique",
+  "texte": "Encore de l'étoffe runique \nJe vous salue une nouvelle fois, &lt;nom&gt; ! Nous avons sans cesse besoin d'étoffe runique, et si vous voulez vous séparer de quelques morceaux supplémentaires, nous en aurons l’usage. Si vous nous donnez 20 nouvelles étoffes runiques, je veillerai à ce que vos efforts en faveur des trolls Darkspear soient reconnus à leur juste valeur.\nLorsque vous serez prêt à me les remettre, je les accepterai volontiers.\nRequirements: \n- Etoffe runique x 20"
+ },
+ "8042": {
+  "nom": "La force du mont Mugamba",
+  "texte": "La force du mont Mugamba Level 60 \nC’est bon de vous voir en bonne santé, &lt;nom&gt;. Les combats glorieux que vous avez menés affectent tous les êtres vivants de cette planète. Hakkar doit rester à jamais dans les confins de Zul’Gurub, sinon le monde succomberait sous les assauts de son insatiable faim.\nDonnez-moi votre talisman, et j’amplifierai sa force. Utilisez la Force de Mugamba pour punir nos ennemis !\nRequirements: \n- Force de Mugamba"
+ },
+ "8043": {
+  "nom": "La force du mont Mugamba",
+  "texte": "La force du mont Mugamba Level 60 \nMaître &lt;nom&gt;, vous êtes revenu ! Molthor a transmis au roi le récit de vos exploits. Votre nom est désormais connu jusqu’aux Mers du sud. Peut-être qu’un jour vous deviendrez un héros légendaire - et que votre histoire qui traversera les siècles.\nDonnez-moi votre talisman pour que je puisse une fois encore augmenter son pouvoir.\nRequirements: \n- Force de Mugamba"
+ },
+ "8044": {
+  "nom": "La rage de Mugamba",
+  "texte": "La rage de Mugamba Level 60 \nLe roi Rastakhan vous transmet ses meilleures salutations, maître &lt;nom&gt;. Un tel honneur n’a encore jamais été accordé à une personne n’appartenant pas à la tribu Zandalar.\nDonnez-moi votre talisman pour que je puisse l’améliorer une nouvelle fois. Sachez que la Rage de Mugamba est maintenant intrinsèquement liée à votre âme.\nRequirements: \n- Force de Mugamba"
+ },
+ "8046": {
+  "nom": "La marque du païen",
+  "texte": "La marque du païen Level 60 \nJ’ai peut-être été trop hâtif dans mon jugement, &lt;classe&gt;. Il semblerait que votre foi aveugle dans cette Lumière ait un peu de mérite, après tout.\nDonnez-moi votre marque et j’amplifierai son pouvoir.\nRequirements: \n- Marque du païen"
+ },
+ "8047": {
+  "nom": "La marque du païen",
+  "texte": "La marque du païen Level 60 \nJe dois avouer que je ne croyais pas que vous auriez la détermination pour mener cette cause à bien, &lt;classe&gt;. Zandalar vous considère maintenant comme un allié de valeur. Bien joué,\nDonnez-moi votre marque et j’amplifierai une nouvelle fois son pouvoir.\nRequirements: \n- Marque du païen"
+ },
+ "8048": {
+  "nom": "La marque du héros",
+  "texte": "La marque du héros Level 60 \nLe roi a reconnu votre existence, &lt;classe&gt;. Vous êtes le premier étranger à être accepté par Rastakhan comme un  véritable allié  de Zandalar.\nVous serez grandement récompensé  de vos efforts. Présentez votre marque et je lui apporterai l’amplification finale.\nRequirements: \n- Marque du païen"
+ },
+ "8050": {
+  "nom": "L'œil de Zuldazar",
+  "texte": "L'œil de Zuldazar Level 60 \nBienvenue, &lt;classe&gt;. L’énergie pulse dans l’Œil de Zuldazar. Vous êtes prêt pour la prochaine étape. Confiez-moi le talisman et je réaliserai l’imprégnation.\nRequirements: \n- L'Oeil de Zuldazar"
+ },
+ "8051": {
+  "nom": "L'œil de Zuldazar",
+  "texte": "L'œil de Zuldazar Level 60 \nLes vents murmurent le récit de vos combats contre les Gurubashi, prêtresse . Même la cour royale commence à entendre parler de vos exploits. D’après la rumeur, le roi Rastakhan lui-même a mentionné votre nom.\nLe temps est venu d’imprégner l’Œil. Confiez-moi le talisman et je m’en occuperai.\nRequirements: \n- L'Oeil de Zuldazar"
+ },
+ "8052": {
+  "nom": "L'Oeil omnivoyant de Zuldazar",
+  "texte": "L'Oeil omnivoyant de Zuldazar Level 60 \nSi seulement nous avions dix mille personnes comme vous, &lt;nom&gt;. Les armées d’Hakkar seraient dispersées aux quatre vents en un clin d’œil.\nHélas, l’Œil est prêt à atteindre son plein potentiel.\nRequirements: \n- L'Oeil de Zuldazar"
+ },
+ "8102": {
+  "nom": "Le caillou de Kajaro",
+  "texte": "Le caillou de Kajaro Level 60 \nBienvenue de nouveau, &lt;classe&gt;. Je vois que le caillou a beaucoup servi. Un grand nombre de nos ennemis a succombé devant vos capacités surnaturelles. Leurs souffrances ont été grandes. Il est temps que j’augmente la puissance du caillou. Donnez-le-moi.\nRequirements: \n- Caillou de Kajaro"
+ },
+ "8103": {
+  "nom": "Le caillou de Kajaro",
+  "texte": "Le caillou de Kajaro Level 60 \nLes Hakkari vous craignent, &lt;nom&gt;. Ils parlent d’horreurs qu’ils croyaient n’être l’apanage que de leur dieu sans visage. Vous les avez brûlés grâce à la force de Kajaro. Ils connaissent maintenant la peur en deux endroits.\nIl est temps maintenant de renforcer le caillou. Donnez-moi le talisman.\nRequirements: \n- Caillou de Kajaro"
+ },
+ "8104": {
+  "nom": "Le joyau de Kajaro",
+  "texte": "Le joyau de Kajaro Level 60 \nDonnez-moi le talisman, &lt;nom&gt;. Je dois vous montrer quelque chose.\nRequirements: \n- Caillou de Kajaro"
+ },
+ "8107": {
+  "nom": "La souillure de Kezan",
+  "texte": "La souillure de Kezan Level 60 \nL’honneur se mérite chez les trolls de Zandalar, &lt;nom&gt;. Avec l’honneur viennent les récompenses : l’amitié, les alliances… \nDonnez-moi le talisman pour que je puisse renforcer son pouvoir.\nRequirements: \n- Souillure de Kezan"
+ },
+ "8108": {
+  "nom": "La souillure de Kezan",
+  "texte": "La souillure de Kezan Level 60 \nJe suis prêt, &lt;classe&gt;. Je vais une nouvelle fois améliorer votre talisman. Je vous demande seulement de continuer votre destruction d’Hakkar et de ses séides.\nDonnez-moi le talisman.\nRequirements: \n- Souillure de Kezan"
+ },
+ "8109": {
+  "nom": "La souillure irrésistible de Kezan",
+  "texte": "La souillure irrésistible de Kezan Level 60 \nAppelez vos démons, &lt;classe&gt;. Qu’ils se baignent dans l’énergie de la Souillure de Kezan. Commandez-les sur le champ de bataille ! Décimez nos ennemis !\nOui… Le temps est venu d’apporter l’amélioration finale à la Souillure de Kezan. Donnez-moi le talisman.\nRequirements: \n- Souillure de Kezan"
+ },
+ "8111": {
+  "nom": "Le varech enchanté des Mers du sud",
+  "texte": "Le varech enchanté des Mers du sud Level 60 \nSalut ! C’est bien sympathique de revenir nous voir. Toute la tribu raconte comment vous avez tué les Hakkari et tout ça. Molthor m’a fait passer le mot, et m'a demandé de rajouter plus de mojo dans votre talisman. Donnez-le-moi, et Maywiki l’améliorera.\nRequirements: \n- Varech enchanté des Mers du sud"
+ },
+ "8112": {
+  "nom": "Le varech enchanté des Mers du sud",
+  "texte": "Le varech enchanté des Mers du sud Level 60 \nComment va votre talisman ? On dirait que c’est l’heure d’ajouter un petit peu plus de magie et de mojo à ses feuilles. Il a besoin d’une petite fleur dans son desséchement. Donnez-le-moi et Maywiki le réparera.\nRequirements: \n- Varech enchanté des Mers du sud"
+ },
+ "8113": {
+  "nom": "Le varech enchanté des Mers du sud en parfait état",
+  "texte": "Le varech enchanté des Mers du sud en parfait état Level 60 \nRequirements: \n- Varech enchanté des Mers du sud"
+ },
+ "8117": {
+  "nom": "Vision de Voodress",
+  "texte": "Vision de Voodress Level 60 \nCha-lut ! Maywiki a fait une blague !\n&lt;Maywiki rit.&gt;\nEh bien, vous avez utilisé les esprits et les éléments contre nos ennemis à Zul’Gurub, hein ? Loués soient les esprits !\nMaywiki va faire briller votre orbe. Donnez-le-moi, &lt;nom&gt;.\nRequirements: \n- Vision de Voodress"
+ },
+ "8118": {
+  "nom": "Vision de Voodress",
+  "texte": "Vision de Voodress Level 60 \nBonnes nouvelles, &lt;nom&gt;. Molthor a chanté vos louanges, récemment. Il raconte comment vous êtes en train de devenir un grand héros de Zandalar.\nIl a aussi demandé à Maywiki d’améliorer une nouvelle fois votre orbe ! Donnez-le-moi pour que Maywiki puisse éclairer la vision.\nRequirements: \n- Vision de Voodress"
+ },
+ "8119": {
+  "nom": "La vision limpide de Voodress",
+  "texte": "La vision limpide de Voodress Level 60 \nRequirements: \n- Vision de Voodress"
+ },
+ "8142": {
+  "nom": "Talisman d'ombre zandalarien",
+  "texte": "Talisman d'ombre zandalarien Level 60 \nJ’ai le sentiment que vous avez infligé d’innombrables pertes aux Hakkari, &lt;nom&gt;. Vous portez sur vous la puanteur de leur mojo.\nJe suppose que le talisman d’ombre a bien participé au massacre… Donnez-le-moi et permettez-moi d’augmenter son pouvoir.\nRequirements: \n- Talisman de l'ombre zandalarien"
+ },
+ "8143": {
+  "nom": "Le Talisman d'ombre zandalarien",
+  "texte": "Le Talisman d'ombre zandalarien Level 60 \nImpressionnant, &lt;nom&gt;. Vous avez un don pour le meurtre que je n’ai pas ressenti chez quelqu’un depuis de longues années. Même Molthor est conscient du travail que vous avez effectué pour Zandalar. Il est temps d’améliorer une nouvelle fois votre talisman. Donnez-le-moi.\nRequirements: \n- Talisman de l'ombre zandalarien"
+ },
+ "8144": {
+  "nom": "Le talisman de maîtrise de l'ombre zandalarien",
+  "texte": "Le talisman de maîtrise de l'ombre zandalarien Level 60 \nLe talisman brûle d’envie de grandir, &lt;nom&gt;. Il a absorbé tout ce que vous avez accompli. Les milliers de cadavres de trolls qui jonchent Zul’Gurub ont alimenté son pouvoir. Donnez-le-moi, et j’accomplirai l’amélioration finale.\nRequirements: \n- Talisman de l'ombre zandalarien"
+ },
+ "8146": {
+  "nom": "Les Vrilles du maelström",
+  "texte": "Les Vrilles du maelström Level 60 \nAh, &lt;nom&gt;, c’est bon de sentir votre odeur à nouveau.\nVous devez me pardonner mon sens de l’humour. Il peut être assez noir, par moment.\nJ’ai cru comprendre que vous avez infligé de terribles angoisses à nos ennemis. Les troupes d’Hakkar, folles de colère, maudissent votre nom. C’est excellent.\nVous avez gagné un nouvel enchantement de votre talisman. Donnez-le-moi.\nRequirements: \n- Vrille du maelström"
+ },
+ "8147": {
+  "nom": "Les Vrilles du maelström",
+  "texte": "Les Vrilles du maelström Level 60 \nJ’entends d’ici le bruit de nos volées de flèches qui dévastent les rangs de nos ennemis. Leurs cris d’agonie y font écho.\nVous vous êtes fait un nom chez les trolls de Zandalar, &lt;nom&gt;. Nous vous sommes reconnaissant de tout ce que vous avez fait.\nDonnez-moi votre talisman pour que je puisse y ajouter un nouvel enchantement.\nRequirements: \n- Vrille du maelström"
+ },
+ "8148": {
+  "nom": "Le courroux du maelström",
+  "texte": "Le courroux du maelström Level 60 \nMolthor nous a transmis la parole du roi Rastakhan, &lt;nom&gt;. La cour royale est très impressionnée par votre décimation des forces hakkari. Je dois vous récompenser par l’enchantement final de votre talisman. Donnez-le-moi.\nRequirements: \n- Vrille du maelström"
+ },
+ "8184": {
+  "nom": "La présence de la puissance",
+  "texte": "La présence de la puissance Level 60 \nZanza peut créer les anciens enchantements des trolls s’il dispose des composants appropriés.\nLe premier est une idole primordiale hakkari qui doit être prise sur les plus puissants des lieutenants Hakkari : Jin’do et le Seigneur sanglant.\nLe second est une poupée vaudou percée. On peut en trouver dans les piles d’ordures qui jonchent cet endroit ignoble. Cherchez dans les piles de déchets.\nRamenez-moi ces choses et je vous façonnerai un enchantement puissant !\nRequirements: \n- Idole primordiale hakkari\n- Poupée vaudou percée"
+ },
+ "8185": {
+  "nom": "Le signe du syncrétiste",
+  "texte": "Le signe du syncrétiste Level 60 \nZanza peut créer les anciens enchantements des trolls s’il dispose des composants appropriés.\nLe premier est une idole primordiale hakkari qui doit être prise sur les plus puissants des lieutenants hakkari : Jin’do et le Seigneur sanglant.\nLe second est une poupée vaudou percée. On peut en trouver dans les piles d’ordures qui jonchent cet endroit ignoble. Cherchez dans les piles de déchets.\nRamenez-moi ces choses et je vous façonnerai un enchantement puissant !\nRequirements: \n- Idole primordiale hakkari\n- Poupée vaudou percée"
+ },
+ "8186": {
+  "nom": "La caresse de la mort",
+  "texte": "La caresse de la mort Level 60 \nZanza peut créer les anciens enchantements des trolls s’il dispose des composants appropriés.\nLe premier est une idole primordiale hakkari qui doit être prise sur les plus puissants des lieutenants Hakkari : Jin’do et le Seigneur sanglant.\nLe second est une poupée vaudou percée. On peut en trouver dans les piles d’ordures qui jonchent cet endroit ignoble. Cherchez dans les piles de déchets.\nRamenez-moi ces choses et je vous façonnerai un enchantement puissant !\nRequirements: \n- Idole primordiale hakkari\n- Poupée vaudou percée"
+ },
+ "8187": {
+  "nom": "L'appel de l'épervier",
+  "texte": "L'appel de l'épervier Level 60 \nZanza peut créer les anciens enchantements des trolls s’il dispose des composants appropriés.\nLe premier est une idole primordiale hakkari qui doit être prise sur les plus puissants des lieutenants Hakkari : Jin’do et le Seigneur sanglant.\nLe second est une poupée vaudou percée. On peut en trouver dans les piles d’ordures qui jonchent cet endroit ignoble. Cherchez dans les piles de déchets.\nRamenez-moi ces choses et je vous façonnerai un enchantement puissant !\nRequirements: \n- Idole primordiale hakkari\n- Poupée vaudou percée"
+ },
+ "8188": {
+  "nom": "L'étreinte vigilante du vaudouisan",
+  "texte": "L'étreinte vigilante du vaudouisan Level 60 \nZanza peut créer les anciens enchantements des trolls s’il dispose des composants appropriés.\nLe premier est une idole primordiale hakkari qui doit être prise sur les plus puissants des lieutenants Hakkari : Jin’do et le Seigneur sanglant.\nLe second est une poupée vaudou percée. On peut en trouver dans les piles d’ordures qui jonchent cet endroit ignoble. Cherchez dans les piles de déchets.\nRamenez-moi ces choses et je vous façonnerai un enchantement puissant !\nRequirements: \n- Idole primordiale hakkari\n- Poupée vaudou percée"
+ },
+ "8189": {
+  "nom": "La présence de la vision",
+  "texte": "La présence de la vision Level 60 \nZanza peut créer les anciens enchantements des trolls s’il dispose des composants appropriés.\nLe premier est une idole primordiale hakkari qui doit être prise sur les plus puissants des lieutenants Hakkari : Jin’do et le Seigneur sanglant.\nLe second est une poupée vaudou percée. On peut en trouver dans les piles d’ordures qui jonchent cet endroit ignoble. Cherchez dans les piles de déchets.\nRamenez-moi ces choses et je vous façonnerai un enchantement puissant !\nRequirements: \n- Idole primordiale hakkari\n- Poupée vaudou percée"
+ },
+ "8190": {
+  "nom": "Le maléfice porte-guigne",
+  "texte": "Le maléfice porte-guigne Level 60 \nZanza peut créer les anciens enchantements des trolls s’il dispose des composants appropriés.\nLe premier est une idole primordiale hakkari qui doit être prise sur les plus puissants des lieutenants Hakkari : Jin’do et le Seigneur sanglant.\nLe second est une poupée vaudou percée. On peut en trouver dans les piles d’ordures qui jonchent cet endroit ignoble. Cherchez dans les piles de déchets.\nRamenez-moi ces choses et je vous façonnerai un enchantement puissant !\nRequirements: \n- Idole primordiale hakkari\n- Poupée vaudou percée"
+ },
+ "8191": {
+  "nom": "L'aura prophétique",
+  "texte": "L'aura prophétique Level 60 \nZanza peut créer les anciens enchantements des trolls s’il dispose des composants appropriés.\nLe premier est une idole primordiale hakkari qui doit être prise sur les plus puissants des lieutenants Hakkari : Jin’do et le Seigneur sanglant.\nLe second est une poupée vaudou percée. On peut en trouver dans les piles d’ordures qui jonchent cet endroit ignoble. Cherchez dans les piles de déchets.\nRamenez-moi ces choses et je vous façonnerai un enchantement puissant !\nRequirements: \n- Idole primordiale hakkari\n- Poupée vaudou percée"
+ },
+ "8192": {
+  "nom": "La caresse de l'animiste",
+  "texte": "La caresse de l'animiste Level 60 \nZanza peut créer les anciens enchantements des trolls s’il dispose des composants appropriés.\nLe premier est une idole primordiale hakkari qui doit être prise sur les plus puissants des lieutenants Hakkari : Jin’do et le Seigneur sanglant.\nLe second est une poupée vaudou percée. On peut en trouver dans les piles d’ordures qui jonchent cet endroit ignoble. Cherchez dans les piles de déchets.\nRamenez-moi ces choses et je vous façonnerai un enchantement puissant !\nRequirements: \n- Idole primordiale hakkari\n- Poupée vaudou percée"
+ },
+ "8193": {
+  "nom": "Maître pêcheur",
+  "texte": "Maître pêcheur \nAujourd'hui entre 14 h et 16 h aura lieu un concours pour désigner le plus grand pêcheur ! Il suffit que vous soyez la PREMIERE PERSONNE, avant tous les autres participants, à m'apporter 40 courbines pêchées dans les bancs de courbines le long de la côte de Strangleronce, et vous serez déclaré Maître pêcheur ! \nSi vous n'êtes pas le premier à m'apporter 40 poissons, mon apprentie vous donnera tout de même de l'argent pour chaque lot de 5 courbines que vous lui apporterez.\nOh, et ne tardez pas, les courbines ne restent pas fraîches longtemps !\nRequirements: \n- Courbine x 40"
+ },
+ "8195": {
+  "nom": "Pièces zuliennes, razzashi et hakkari",
+  "texte": "Pièces zuliennes, razzashi et hakkari \nJe cherche les Parangons de puissance connus sous le nom de Pièces des Tribus. Il s'agit de la monnaie utilisée par les différents habitants de Zul'Gurub, et chacune est imprégnée d'un subtil mais puissant mojo.\nIl y en existe neuf types distincts. Certaines sont recherchées par mes compatriotes pour différentes armures qu'ils proposent aux héros des Zandalar. Si vous en avez, je vous les échangerai contre une de nos marques d'honneur par série de trois. Vous pouvez utiliser les marques chez Rin'wosho le marchand : il propose à nos héros des articles spéc"
+ },
+ "8196": {
+  "nom": "Mangues d'essence",
+  "texte": "Mangues d'essence \nLa mangue d'essence, extrêmement puissante, pousse sur nombre des îles des Mers du sud. Une seule mangue rafraîchit celui qui la mange à la fois physiquement et mentalement. Si vous n'en avez jamais mangé, vous ne savez pas ce que vous manquez !\nNous en avons suffisamment sur l'île pour vous en proposer quelques-unes en échange d'une marque d'honneur zandalar. Parlez à Vinchaxa si vous ne savez pas comment obtenir les marques d'honneur ; sinon, faisons affaire immédiatement !\nRequirements: \n- Marque d'honneur zandalar\n- Tribu Zandalar:"
+ },
+ "8238": {
+  "nom": "Pièces Gurubashi, Vilebranch et Witherbark",
+  "texte": "Pièces Gurubashi, Vilebranch et Witherbark \nJe cherche les Parangons de puissance connus sous le nom de Pièces des Tribus. Il s'agit de la monnaie utilisée par les différents habitants de Zul'Gurub, et chacune est imprégnée d'un subtil mais puissant mojo.\nIl y en existe neuf types distincts. Certaines sont recherchées par mes compatriotes pour différentes armures qu'ils proposent aux héros des Zandalar. Si vous en avez, je vous les échangerai contre une de nos marques d'honneur par ensemble de trois. Vous pouvez utiliser les marques chez Rin'wosho le marchand : il propose à nos héros des artic"
+ },
+ "8239": {
+  "nom": "Pièces Sandfury, Skullsplitter et Bloodscalp",
+  "texte": "Pièces Sandfury, Skullsplitter et Bloodscalp \nJe cherche les Parangons de puissance connus sous le nom de Pièces des Tribus. Il s'agit de la monnaie utilisée par les différents habitants de Zul'Gurub, et chacune est imprégnée d'un subtil mais puissant mojo.\nIl y en existe neuf types distincts. Certaines sont recherchées par mes compatriotes pour différentes armures qu'ils proposent aux héros des Zandalar. Si vous en avez, je vous les échangerai contre une de nos marques d'honneur par ensemble de trois. Vous pouvez utiliser les marques chez Rin'wosho le marchand : il propose à nos héros des art"
+ },
+ "8241": {
+  "nom": "Réapprovisionnement en flux embrasé (Fer)",
+  "texte": "Réapprovisionnement en flux embrasé (Fer) \nAssez perdu de temps à bavarder, &lt;race&gt;. Il est temps de nous concentrer sur le réapprovisionnement de nos réserves de flux embrasé qui s'amenuisent.\nVoici ce que je veux que vous me rapportiez :\n*Ecailles d'incendosaure.\n*Barres de fer.\n*Charbon.\nJe prendrai tout ce que vous me donnerez !\nEt vous le ferez vite si vous voulez bien vous entendre avec la Confrérie.\nRequirements: \n- Ecaille d'Incendosaure x 2\n- Barre de fer x 4\n- Charbon"
+ },
+ "8242": {
+  "nom": "Réapprovisionnement en flux embrasé (Cuir lourd)",
+  "texte": "Réapprovisionnement en flux embrasé (Cuir lourd) \nAssez perdu de temps à bavarder, &lt;race&gt;. Il est temps de nous concentrer sur le réapprovisionnement de nos réserves de flux embrasé qui s'amenuisent.\nVoici ce que je veux que vous me rapportiez :\n*Ecailles d'incendosaure.\n*Cuir lourd.\n*Charbon.\nJe prendrai tout ce que vous me donnerez !\nEt vous le ferez vite si vous voulez bien vous entendre avec la Confrérie.\nRequirements: \n- Ecaille d'Incendosaure x 2\n- Cuir lourd x 10\n- Charbon"
+ },
+ "8243": {
+  "nom": "Puissants breuvages de Zanza",
+  "texte": "Puissants breuvages de Zanza \nVotre nouveau statut au sein de la tribu vous donne accès à certains de nos breuvages plus puissants. Regardez... ces mixtures sont fortes en mojo, bénies par Zanza et conviennent aux aventuriers de tous horizons !\nJe vais vous permettre de choisir l'une des trois que je propose. En échange, je demande une marque d'honneur zandalar. Veuillez noter que les effets d'un seul breuvage à la fois peuvent habiter votre esprit.\nDites-moi quand vous serez prêt à faire l'échange !\nRequirements: \n- Marque d'honneur zandalar\n- Tribu Zandalar:"
+ },
+ "8246": {
+  "nom": "Cachets des Zandalar",
+  "texte": "Cachets des Zandalar \nPour quelqu'un d'aussi honoré parmi les Zandalar que vous, &lt;nom&gt;, j'ai quelque chose de très spécial. Venus tout droit de notre patrie dans les Mers du sud... les cachets des Zandalar ! Ils permettent d'améliorer tout objet porté sur les épaules. Que vous cherchiez la puissance, le mojo ou la sérénité, j'ai ce qu'il vous faut !\nJe demande quinze marques d'honneur zandalar en échange d'un cachet de votre choix. Si vous avez les marques, faisons affaire immédiatement !\nRequirements: \n- Marque d'honneur zandalar x 15\n- Tribu Zandalar:"
+ },
+ "8249": {
+  "nom": "Demande de coffrets",
+  "texte": "Demande de coffrets \nMes voleurs ont besoin de s'exercer en crochetage et il me faut des serrures d'un niveau de difficulté adéquat. Ce que Zan nous fabrique ne convient qu'aux plus modestes néophytes.\nVous savez quoi, si vous m'apportez 5 Coffrets lourds, je vous procurerai des couteaux de lancer parmi les meilleurs qu'un &lt;classe&gt; ait jamais eu.\nVous pouvez ouvrir les coffrets et les piller, mais laissez au moins quelques pièces dedans... même un apprenti &lt;classe&gt; a besoin de motivation.\nRequirements: \n- Coffret lourd x 5"
+ },
+ "8302": {
+  "nom": "La Main des Justes",
+  "texte": "La Main des Justes Level 60 \nRécupérez 200 Fragments de carapaces de silithides et retournez voir Baristolth.\nRequirements: \n- Fragment de carapace de silithide x 200"
+ },
+ "8303": {
+  "nom": "Anachronos",
+  "texte": "Anachronos \nChercher Anachronos dans les Grottes du temps à Tanaris."
+ },
+ "8319": {
+  "nom": "Les textes du crépuscule cryptés",
+  "texte": "Les textes du crépuscule cryptés \nContinuez à me fournir des textes. Nous ne tarderons pas à chasser le Marteau du crépuscule de Silithus.\nRequirements: \n- Texte du crépuscule crypté x 10"
+ },
+ "8331": {
+  "nom": "Aurel Goldleaf",
+  "texte": "Aurel Goldleaf Level 60 \nParlez à Aurel Goldleaf au Fort cénarien."
+ },
+ "8362": {
+  "nom": "Les blasons abyssaux",
+  "texte": "Les blasons abyssaux Level 60 \nVous avez prouvé que vous savez tenir votre place dans un combat, &lt;nom&gt;. Continuons à harceler le Marteau du crépuscule. Allez combattre d’autres Templiers abyssaux. Je vous récompenserai avec quelques objets que Huum et moi avons trouvés sur nos adversaires vaincus.\nRequirements: \n- Blason abyssal x 3"
+ },
+ "8363": {
+  "nom": "Les chevalières abyssales",
+  "texte": "Les chevalières abyssales Level 60 \nVous avez démontré que vous êtes largement capable de vous attaquer à un duc abyssal, &lt;nom&gt;. Je suis toujours prêt à encourager de bonnes habitudes comme celle-ci. Apportez-moi d’autres chevalières, et je vous récompenserai.\nRequirements: \n- Chevalière abyssale x 3"
+ },
+ "8364": {
+  "nom": "Les sceptres abyssaux",
+  "texte": "Les sceptres abyssaux Level 60 \nRequirements: \n- Sceptre abyssal x 3"
+ },
+ "8466": {
+  "nom": "Des plumes pour Grifleur",
+  "texte": "Des plumes pour Grifleur \nMême si vous m’avez déjà montré votre valeur, vous devez continuer à faire vos preuves vis-à-vis des autres membres de ma tribu, qui sont plus méfiants que moi. Je pourrai peut-être vous aider dans cette tâche.\nCertains furbolgs Mort-bois portent une coiffe distinctive qui pourraient vous servir à démontrer que vous avez bien diminué leurs rangs. Apportez-moi une plume de toutes les coiffes que vous vous procurerez. Pour chaque série de cinq plumes que vous m’apporterez, vous gagnerez la reconnaissance des Grumegueules.\nRequirements: \n- Coiffure de plumes mort-bois x "
+ },
+ "8467": {
+  "nom": "Des plumes pour Nafien",
+  "texte": "Des plumes pour Nafien \nMême si vous m’avez déjà montré votre valeur, vous devez continuer à faire vos preuves vis-à-vis des autres membres de ma tribu, qui sont plus méfiants que moi. Je pourrai peut-être vous aider dans cette tâche.\nCertains furbolgs Mort-bois portent une coiffe distinctive qui pourraient vous servir à démontrer que vous avez bien diminué leurs rangs. Apportez-moi une plume de toutes les coiffes que vous vous procurerez. Pour chaque série de cinq plumes que vous m’apporterez, vous gagnerez la reconnaissance des Grumegueules.\nRequirements: \n- Coiffure de plumes mort-bois x 5"
+ },
+ "8469": {
+  "nom": "Des perles pour Salfa",
+  "texte": "Des perles pour Salfa \nVous avez certainement gagné ma confiance, &lt;nom&gt;, mais vous devez continuer à faire vos preuves devant ma tribu, fort soupçonneuse. Voici ce que vous pouvez faire pour qu’ils vous considèrent plus favorablement.\nLes Tombe-hiver sont célèbres pour les perles qu’ils portent pour se protéger des mauvais esprits. De toute évidence, elles n’ont pas joué leur rôle, car les Tombe-hiver sont eux-mêmes devenus des agents de la corruption. Apportez-moi les perles d’esprit que vous aurez prises sur les furbolgs Tombe-hiver que vous aurez vaincus. Pour chaque série de cinq per"
+ },
+ "8507": {
+  "nom": "Votre affectation",
+  "texte": "Votre affectation Level 60 \nPrésentez-vous au poste de la brigade d’Ironforge devant la Ruche’Zora. Préparez votre Ordre de mission et obtenez un Ordre de mission signé du capitaine Blackanvil. Ensuite, retournez voir l'Implorateur céleste Kaldon au Fort cénarien, en Silithus.\nNote : lancer un sort de soin, ou tout autre sort bénéfique, sur un membre de la brigade d’Ironforge vous infligera un marqueur JcJ.\nRequirements: \n- Ordre de mission signé"
+ },
+ "8579": {
+  "nom": "Champions mortels",
+  "texte": "Champions mortels Level 60 \nNous sentons la présence de nos frères asservis loin dans les profondeurs d’Ahn’Qiraj, mais une armée de dragons ne suffirait pas à les sauver, &lt;race&gt;.\nSi nous nous rapprochons d’eux, le sort qui les lie nous jetterait également dans les griffes de C’Thun.\nLe Dieu très ancien a prévu notre venue. Tout espoir est perdu. Qu'est-ce qu'un simple mortel comme vous pourrait bien y changer ?\nRequirements: \n- Insigne de seigneur qiraji"
+ },
+ "8595": {
+  "nom": "Champions mortels",
+  "texte": "Champions mortels Level 60 \nTuer un seigneur qiraji représente un succès notable pour un mortel, &lt;nom&gt;. Hélas, ils sont nombreux et puissants. Continuez à les vaincre pour prouver votre valeur en tant que champion.\nRequirements: \n- Insigne de seigneur qiraji"
+ },
+ "8731": {
+  "nom": "Votre affectation",
+  "texte": "Votre affectation Level 60 \nAllez vous présenter à Krug Skullsplit, au poste de la légion d’Orgrimmar devant la Ruche’Regal. Préparez votre Ordre de mission, obtenez un Ordre de mission signé et apportez-le à l’Implorateur céleste Kaldon au Fort cénarien\nNote : lancer un sort de soin, ou tout autre sort bénéfique, sur un membre de la légion d’Orgrimmar vous infligera un marqueur JcJ.\nRequirements: \n- Ordre de mission signé"
+ },
+ "8743": {
+  "nom": "Faites résonner le gong !",
+  "texte": "Faites résonner le gong ! Level 60 \nRequirements: \n- Le Sceptre des Sables changeants"
+ },
+ "8784": {
+  "nom": "Les secrets des Qiraji",
+  "texte": "Les secrets des Qiraji \nRemettre l’Ancien artefact qiraji aux dragons qui se cachent près de l’entrée du temple."
+ },
+ "8789": {
+  "nom": "Les armes impériales qiraji",
+  "texte": "Les armes impériales qiraji Level 60 \nArygos, dans le temple d’Ahn’Qiraj, vous fabriquera des armes imprégnées d’élémentium si vous lui procurez des Armes impériales qiraji et 3 Minerais d’élémentium.\nRequirements: \n- Armes impériales qiraji\n- Minerai d'élémentium x 3"
+ },
+ "8790": {
+  "nom": "L'équipement impérial qiraji",
+  "texte": "L'équipement impérial qiraji Level 60 \nMerithra du Rêve, au temple d’Ahn’Qiraj, vous fabriquera des armes imprégnées d’élémentium si vous lui ramenez un Equipement impérial qiraji et 3 Minerais d’élémentium.\nRequirements: \n- Tenue de parade impériale qiraji\n- Minerai d'élémentium x 3"
+ },
+ "9063": {
+  "nom": "Torwa Pathfinder",
+  "texte": "Torwa Pathfinder \nParler à Torwa Pathfinder au cratère d'Un'goro."
+ },
+ "9208": {
+  "nom": "La Garde sauvage - Arcanum de protection",
+  "texte": "La Garde sauvage - Arcanum de protection Level 60 \nZanza le Sans-Repos, de Zul'Gurub, veut un Arcanum de protection.\nRequirements: \n- Arcanum de protection"
+ },
+ "9209": {
+  "nom": "La Garde sauvage - Arcanum de rapidité",
+  "texte": "La Garde sauvage - Arcanum de rapidité Level 60 \nZanza le Sans-Repos, de Zul'Gurub, veut un Arcanum de rapidité.\nRequirements: \n- Arcanum de rapidité"
+ },
+ "9210": {
+  "nom": "La Garde sauvage - Arcanum de focalisation",
+  "texte": "La Garde sauvage - Arcanum de focalisation Level 60 \nZanza le Sans-Repos, de Zul'Gurub, veut un Arcanum de focalisation.\nRequirements: \n- Arcanum de focalisation"
+ },
+ "9269": {
+  "nom": "[Atiesh, Greatstaff of the Guardian]",
+  "texte": "[Atiesh, Greatstaff of the Guardian] Level 60 \n[Anachronos at the Caverns of Time in Tanaris wants you to take Atiesh, Greatstaff of the Guardian to Stratholme and use it on Consecrated Earth. Defeat the entity that is exorcised from the staff and return to him.]\nRequirements: \n- [Atiesh Cleansed]"
+ },
+ "9270": {
+  "nom": "[Atiesh, Greatstaff of the Guardian]",
+  "texte": "[Atiesh, Greatstaff of the Guardian] Level 60 \n[Anachronos at the Caverns of Time in Tanaris wants you to take Atiesh, Greatstaff of the Guardian to Stratholme and use it on Consecrated Earth. Defeat the entity that is exorcised from the staff and return to him.]\nRequirements: \n- [Atiesh Cleansed]"
+ },
+ "9271": {
+  "nom": "[Atiesh, Greatstaff of the Guardian]",
+  "texte": "[Atiesh, Greatstaff of the Guardian] Level 60 \n[Anachronos at the Caverns of Time in Tanaris wants you to take Atiesh, Greatstaff of the Guardian to Stratholme and use it on Consecrated Earth. Defeat the entity that is exorcised from the staff and return to him.]\nRequirements: \n- [Atiesh Cleansed]"
+ },
+ "9338": {
+  "nom": "Allégeance au Cercle cénarien",
+  "texte": "Allégeance au Cercle cénarien \nMême si vous n'avez pas besoin des récompenses matérielles que nous proposons, ces badges sont la marque de notre amitié et de notre confiance mutuelle.\nApportez-les-moi. Je ne manquerai pas de prendre note des services que vous nous rendrez s'ils allaient au-delà de l'appel du devoir.\nRequirements: \n- Badge cénarien de combat\n- Badge cénarien de logistique\n- Badge cénarien de tactique"
+ },
+ "78124": {
+  "nom": "Almanach de Nar’thalas",
+  "texte": "Almanach de Nar’thalas \nAvez-vous apporté quelque chose pour enrichir notre collection ?\nRequirements: \n- Almanach de Nar’thalas vol. 74"
+ },
+ "78127": {
+  "nom": "Le compendium de Dalaran",
+  "texte": "Le compendium de Dalaran \nAvez-vous apporté quelque chose pour enrichir notre collection ?\nRequirements: \n- Abrégé de Dalaran vol. 23"
+ },
+ "78142": {
+  "nom": "Envoûtements et glamours",
+  "texte": "Envoûtements et glamours \nAvez-vous apporté quelque chose pour enrichir notre collection ?\nRequirements: \n- Envoûtements et glamours"
+ },
+ "78143": {
+  "nom": "Secrets des Rêveurs",
+  "texte": "Secrets des Rêveurs \nAvez-vous apporté quelque chose pour enrichir notre collection ?\nRequirements: \n- Secrets des Rêveurs"
+ },
+ "78145": {
+  "nom": "Manuel des systèmes arcaniques",
+  "texte": "Manuel des systèmes arcaniques \nAvez-vous apporté quelque chose pour enrichir notre collection ?\nRequirements: \n- Manuel des systèmes arcaniques"
+ },
+ "78146": {
+  "nom": "Parchemins de Goaz",
+  "texte": "Parchemins de Goaz \nAvez-vous apporté quelque chose pour enrichir notre collection ?\nRequirements: \n- Parchemins de Goaz"
+ },
+ "78147": {
+  "nom": "Crimes contre l’anatomie",
+  "texte": "Crimes contre l’anatomie \nAvez-vous apporté quelque chose pour enrichir notre collection ?\nRequirements: \n- Crimes contre l’anatomie"
+ },
+ "78148": {
+  "nom": "Runes des rois-sorciers",
+  "texte": "Runes des rois-sorciers \nAvez-vous apporté quelque chose pour enrichir notre collection ?\nRequirements: \n- Runes des rois-sorciers"
+ },
+ "78149": {
+  "nom": "Fureur de la terre",
+  "texte": "Fureur de la terre \nAvez-vous apporté quelque chose pour enrichir notre collection ?\nRequirements: \n- Fureur de la terre"
+ },
+ "78270": {
+  "nom": "Rossignols gobelins",
+  "texte": "Rossignols gobelins \nTrouvez la Corne de Xelthos dans le donjon d’Ombrecroc. Puis rapportez-la au point de livraison de C, près du village de Bois-du-Bûcher.\nRequirements: \n- Commande de la KapitalRisk"
+ },
+ "79091": {
+  "nom": "Archimage Antonidas : L’autobiographie intégrale",
+  "texte": "Archimage Antonidas : L’autobiographie intégrale \nAvez-vous apporté quelque chose pour enrichir notre collection ?\nRequirements: \n- Archimage Antonidas : L’autobiographie intégrale"
+ },
+ "79092": {
+  "nom": "Le journal de recherche de l’archimage Théocritus",
+  "texte": "Le journal de recherche de l’archimage Théocritus \nAvez-vous apporté quelque chose pour enrichir notre collection ?\nRequirements: \n- Journal de recherche de l’archimage Théocritus"
+ },
+ "79093": {
+  "nom": "Rumi de Gnomeregan : Le recueil d’œuvres",
+  "texte": "Rumi de Gnomeregan : Le recueil d’œuvres \nAvez-vous apporté quelque chose pour enrichir notre collection ?\nRequirements: \n- Rumi de Gnomeregan : Le recueil d’œuvres"
+ },
+ "79094": {
+  "nom": "Les Leçons de Ta’zo",
+  "texte": "Les Leçons de Ta’zo \nAvez-vous apporté quelque chose pour enrichir notre collection ?\nRequirements: \n- Les leçons de Ta’zo"
+ },
+ "79095": {
+  "nom": "L’Abécédaire métaphysique de l’apothicaire",
+  "texte": "L’Abécédaire métaphysique de l’apothicaire \nAvez-vous apporté quelque chose pour enrichir notre collection ?\nRequirements: \n- L’abécédaire métaphysique de l’apothicaire"
+ },
+ "79096": {
+  "nom": "Ataeric : À propos des curiosités des arcanes",
+  "texte": "Ataeric : À propos des curiosités des arcanes \nAvez-vous apporté quelque chose pour enrichir notre collection ?\nRequirements: \n- Ataeric : À propos des curiosités des arcanes"
+ },
+ "79097": {
+  "nom": "Baxtan : Sur les magies destructrices",
+  "texte": "Baxtan : Sur les magies destructrices \nAvez-vous apporté quelque chose pour enrichir notre collection ?\nRequirements: \n- Baxtan : Sur les magies destructrices"
+ },
+ "79535": {
+  "nom": "Les basilics : faut-il avoir peur de se faire pétrifier ?",
+  "texte": "Les basilics : faut-il avoir peur de se faire pétrifier ? \nAvez-vous apporté quelque chose pour enrichir notre collection ?\nRequirements: \n- Les basilics : faut-il avoir peur de se faire pétrifier ?"
+ },
+ "79947": {
+  "nom": "Géomancie : une montagne de puissance",
+  "texte": "Géomancie : une montagne de puissance \nAvez-vous apporté quelque chose pour enrichir notre collection ?\nRequirements: \n- Géomancie : une montagne de puissance"
+ },
+ "79948": {
+  "nom": "Les bases de la magie défensive",
+  "texte": "Les bases de la magie défensive \nAvez-vous apporté quelque chose pour enrichir notre collection ?\nRequirements: \n- Les bases de la magie défensive"
+ },
+ "79949": {
+  "nom": "Un tissage de mensonges : mythes et légendes démystifiés",
+  "texte": "Un tissage de mensonges : mythes et légendes démystifiés \nAvez-vous apporté quelque chose pour enrichir notre collection ?\nRequirements: \n- Un tissage de mensonges : mythes et légendes démystifiés"
+ },
+ "79950": {
+  "nom": "Les démons et vous",
+  "texte": "Les démons et vous \nAvez-vous apporté quelque chose pour enrichir notre collection ?\nRequirements: \n- Les démons et vous"
+ },
+ "79951": {
+  "nom": "Les Momies : le guide des morts-vivants répugnants",
+  "texte": "Les Momies : le guide des morts-vivants répugnants \nAvez-vous apporté quelque chose pour enrichir notre collection ?\nRequirements: \n- Les Momies : le guide des morts-vivants répugnants"
+ },
+ "79952": {
+  "nom": "RwlRwlRwlRwl !",
+  "texte": "RwlRwlRwlRwl ! \nAvez-vous apporté quelque chose pour enrichir notre collection ?\nRequirements: \n- RwlRwlRwlRwl !"
+ },
+ "81570": {
+  "nom": "Jarl a besoin d’une épée",
+  "texte": "Jarl a besoin d’une épée \nApportez une épée large en acier lunaire à Jarl dans le marécage d’Âprefange."
+ },
+ "81947": {
+  "nom": "Sorcellerie sanguine",
+  "texte": "Sorcellerie sanguine \nAvez-vous apporté quelque chose pour enrichir notre collection ?\nRequirements: \n- Sorcellerie sanguine"
+ },
+ "81949": {
+  "nom": "Légendes des Eaugures",
+  "texte": "Légendes des Eaugures \nAvez-vous apporté quelque chose pour enrichir notre collection ?\nRequirements: \n- Légendes des Eaugures"
+ },
+ "81952": {
+  "nom": "Étiquette quotidienne",
+  "texte": "Étiquette quotidienne \nAvez-vous apporté quelque chose pour enrichir notre collection ?\nRequirements: \n- Étiquette quotidienne"
+ },
+ "81953": {
+  "nom": "Plan de Formepierre",
+  "texte": "Plan de Formepierre \nAvez-vous apporté quelque chose pour enrichir notre collection ?\nRequirements: \n- Plan de Formepierre"
+ },
+ "81954": {
+  "nom": "Voyages venimeux",
+  "texte": "Voyages venimeux \nAvez-vous apporté quelque chose pour enrichir notre collection ?\nRequirements: \n- Voyages venimeux"
+ },
+ "81955": {
+  "nom": "Un esprit métallique",
+  "texte": "Un esprit métallique \nAvez-vous apporté quelque chose pour enrichir notre collection ?\nRequirements: \n- Un esprit métallique"
+ },
+ "81956": {
+  "nom": "Codex d’adjurateur",
+  "texte": "Codex d’adjurateur \nAvez-vous apporté quelque chose pour enrichir notre collection ?\nRequirements: \n- Codex d’adjurateur"
+ },
+ "84164": {
+  "nom": "[Just Compensation]",
+  "texte": "[Just Compensation] Level 60 \n[Bring a Beaststalker's Belt and a set of Beaststalker's Gloves to Deliana in Ironforge.]\nRequirements: \n- Ceinture de bestiaire\n- Gants de bestiaire"
+ },
+ "84169": {
+  "nom": "[Just Compensation]",
+  "texte": "[Just Compensation] Level 60 \n[Bring a Dreadmist Belt and a set of Dreadmist Wraps to Deliana in Ironforge.]\nRequirements: \n- Ceinture de Brume-funeste\n- Protège-mains de Brume-funeste"
+ },
+ "84172": {
+  "nom": "[Just Compensation]",
+  "texte": "[Just Compensation] Level 60 \n[Bring a Beaststalker's Belt and a set of Beaststalker's Gloves to Mokvar in Orgrimmar.]\nRequirements: \n- Ceinture de bestiaire\n- Gants de bestiaire"
+ },
+ "84180": {
+  "nom": "[Anthion's Parting Words]",
+  "texte": "[Anthion's Parting Words] Level 60 \n[Return to Deliana in Ironforge with a set of Beaststalker's Boots, Beaststalker's Pants and Beaststalker's Mantle.]\nRequirements: \n- Bottes de bestiaire\n- Pantalon de bestiaire\n- Mantelet de bestiaire"
+ },
+ "84182": {
+  "nom": "[Anthion's Parting Words]",
+  "texte": "[Anthion's Parting Words] Level 60 \n[Return to Deliana in Ironforge with a set of Lightforge Boots, Lightforge Legplates and Lightforge Spaulders.]\nRequirements: \n- Bottes de Sancteforge\n- Jambières de Sancteforge\n- Spallières de Sancteforge"
+ },
+ "84184": {
+  "nom": "[Anthion's Parting Words]",
+  "texte": "[Anthion's Parting Words] Level 60 \n[Return to Deliana in Ironforge with a set of Shadowcraft Boots, Shadowcraft Pants and Shadowcraft Spaulders.]\nRequirements: \n- Bottes Sombreruse\n- Pantalon Sombreruse\n- Spallières Sombreruse"
+ },
+ "84185": {
+  "nom": "[Anthion's Parting Words]",
+  "texte": "[Anthion's Parting Words] Level 60 \n[Return to Deliana in Ironforge with a set of Dreadmist Sandals, Dreadmist Leggings and Dreadmist Mantle.]\nRequirements: \n- Sandales de Brume-funeste\n- Jambières de Brume-funeste\n- Mantelet de Brume-funeste"
+ },
+ "84186": {
+  "nom": "[Anthion's Parting Words]",
+  "texte": "[Anthion's Parting Words] Level 60 \n[Return to Deliana in Ironforge with a set of Boots of Valor, Legplates of Valor and Spaulders of Valor.]\nRequirements: \n- Bottes de vaillance\n- Jambières de vaillance\n- Spallières de vaillance"
+ },
+ "84188": {
+  "nom": "[Anthion's Parting Words]",
+  "texte": "[Anthion's Parting Words] Level 60 \n[Return to Mokvar in Orgimmar with a set of Beaststalker's Boots, Beaststalker's Pants and Beaststalker's Mantle.]\nRequirements: \n- Bottes de bestiaire\n- Pantalon de bestiaire\n- Mantelet de bestiaire"
+ },
+ "84189": {
+  "nom": "[Anthion's Parting Words]",
+  "texte": "[Anthion's Parting Words] Level 60 \n[Return to Mokvar in Orgimmar with a set of Magister's Boots, Magister's Leggings and Magister's Mantle.]\nRequirements: \n- Bottes de magistère\n- Jambières de magistère\n- Mantelet de magistère"
+ },
+ "84190": {
+  "nom": "[Anthion's Parting Words]",
+  "texte": "[Anthion's Parting Words] Level 60 \n[Return to Mokvar in Orgimmar with a set of Devout Sandals, Devout Skirt and Devout Mantle.]\nRequirements: \n- Sandales de dévot\n- Pantalon de dévot\n- Mantelet de dévot"
+ },
+ "84193": {
+  "nom": "[Anthion's Parting Words]",
+  "texte": "[Anthion's Parting Words] Level 60 \n[Return to Mokvar in Orgimmar with a set of Dreadmist Sandals, Dreadmist Leggings and Dreadmist Mantle.]\nRequirements: \n- Sandales de Brume-funeste\n- Jambières de Brume-funeste\n- Mantelet de Brume-funeste"
+ },
+ "84196": {
+  "nom": "[Saving the Best for Last]",
+  "texte": "[Saving the Best for Last] Level 60 \n[Give Deliana your Beaststalker's Cap and Beaststalker's Tunic.]\nRequirements: \n- Coiffe de bestiaire\n- Tunique de bestiaire"
+ },
+ "84199": {
+  "nom": "[Saving the Best for Last]",
+  "texte": "[Saving the Best for Last] Level 60 \n[Give Deliana your Devout Crown and Devout Robe.]\nRequirements: \n- Collerette de dévot\n- Robe de dévot"
+ },
+ "84200": {
+  "nom": "[Saving the Best for Last]",
+  "texte": "[Saving the Best for Last] Level 60 \n[Give Deliana your Shadowcraft Cap and Shadowcraft Tunic.]\nRequirements: \n- Cagoule Sombreruse\n- Tunique Sombreruse"
+ },
+ "84201": {
+  "nom": "[Saving the Best for Last]",
+  "texte": "[Saving the Best for Last] Level 60 \n[Give Deliana your Dreadmist Mask and Dreadmist Robe.]\nRequirements: \n- Masque de Brume-funeste\n- Robe de Brume-funeste"
+ },
+ "84202": {
+  "nom": "[Saving the Best for Last]",
+  "texte": "[Saving the Best for Last] Level 60 \n[Give Deliana your Helm of Valor and Breastplate of Valor.]\nRequirements: \n- Casque de vaillance\n- Cuirasse de vaillance"
+ },
+ "84204": {
+  "nom": "[Saving the Best for Last]",
+  "texte": "[Saving the Best for Last] Level 60 \n[Give Mokvar your Beaststalker's Cap and Beaststalker's Tunic.]\nRequirements: \n- Coiffe de bestiaire\n- Tunique de bestiaire"
+ },
+ "84205": {
+  "nom": "[Saving the Best for Last]",
+  "texte": "[Saving the Best for Last] Level 60 \n[Give Mokvar your Magister's Crown and Magister's Robes.]\nRequirements: \n- Collerette de magistère\n- Robe de magistère"
+ },
+ "84207": {
+  "nom": "[Saving the Best for Last]",
+  "texte": "[Saving the Best for Last] Level 60 \n[Give Mokvar your Shadowcraft Cap and Shadowcraft Tunic.]\nRequirements: \n- Cagoule Sombreruse\n- Tunique Sombreruse"
+ },
+ "84208": {
+  "nom": "[Saving the Best for Last]",
+  "texte": "[Saving the Best for Last] Level 60 \n[Give Mokvar your Coif of Elements and Vest of Elements.]\nRequirements: \n- Coiffe des éléments\n- Haubergeon des éléments"
+ },
+ "84209": {
+  "nom": "[Saving the Best for Last]",
+  "texte": "[Saving the Best for Last] Level 60 \n[Give Mokvar your Dreadmist Mask and Dreadmist Robe.]\nRequirements: \n- Masque de Brume-funeste\n- Robe de Brume-funeste"
+ },
+ "84210": {
+  "nom": "[Saving the Best for Last]",
+  "texte": "[Saving the Best for Last] Level 60 \n[Give Mokvar your Helm of Valor and Breastplate of Valor.]\nRequirements: \n- Casque de vaillance\n- Cuirasse de vaillance"
+ },
+ "84395": {
+  "nom": "Pommes de terre mortes-vivantes",
+  "texte": "Pommes de terre mortes-vivantes \nAvez-vous apporté quelque chose pour enrichir notre collection ?\nRequirements: \n- Pommes de terre mortes-vivantes"
+ },
+ "84396": {
+  "nom": "Magma ou lave ?",
+  "texte": "Magma ou lave ? \nAvez-vous apporté quelque chose pour enrichir notre collection ?\nRequirements: \n- Magma ou lave ?"
+ },
+ "84397": {
+  "nom": "Le guide complet du nord de Kalimdor",
+  "texte": "Le guide complet du nord de Kalimdor \nAvez-vous apporté quelque chose pour enrichir notre collection ?\nRequirements: \n- Le guide complet du nord de Kalimdor"
+ },
+ "84398": {
+  "nom": "Étude de la Lumière",
+  "texte": "Étude de la Lumière \nAvez-vous apporté quelque chose pour enrichir notre collection ?\nRequirements: \n- Étude de la Lumière"
+ },
+ "84399": {
+  "nom": "Badaboum !",
+  "texte": "Badaboum ! \nAvez-vous apporté quelque chose pour enrichir notre collection ?\nRequirements: \n- Badaboum !"
+ },
+ "84400": {
+  "nom": "La Dame et le Chevalier",
+  "texte": "La Dame et le Chevalier \nAvez-vous apporté quelque chose pour enrichir notre collection ?\nRequirements: \n- La Dame et le Chevalier"
+ },
+ "84401": {
+  "nom": "Le Fléau : menace morte-vivante ou phénomène incompris ?",
+  "texte": "Le Fléau : menace morte-vivante ou phénomène incompris ? \nAvez-vous apporté quelque chose pour enrichir notre collection ?\nRequirements: \n- Le Fléau : menace morte-vivante ou phénomène incompris ?"
+ },
+ "84402": {
+  "nom": "La nécromancie pour les nuls",
+  "texte": "La nécromancie pour les nuls \nAvez-vous apporté quelque chose pour enrichir notre collection ?\nRequirements: \n- La nécromancie pour les nuls"
+ },
+ "87318": {
+  "nom": "Cœurs des égarées",
+  "texte": "Cœurs des égarées Level 33 \nCherchez Essène, la compagne de Corma."
+ },
+ "88757": {
+  "nom": "Accessoires disparus",
+  "texte": "Accessoires disparus Level 33 \nRapportez le collier d’Essène, le grimoire d’Essène et l’outre d’Essène.\nRequirements: \n- Collier d’Essène\n- Grimoire d’Essène\n- Outre d’Essène"
+ },
+ "88758": {
+  "nom": "[Sentiments of the Lost]",
+  "texte": "[Sentiments of the Lost] Level 33 \n[Bring Essene's note back to Corma Villard.]"
+ },
+ "91736": {
+  "nom": "L’alambic à calva",
+  "texte": "L’alambic à calva \nVous inspectez l’appareil et une forte odeur de pomme vous brûle les narines.\nRequirements: \n- Pomme rouge brillante x 4"
+ },
+ "91738": {
+  "nom": "Y a de la pomme",
+  "texte": "Y a de la pomme \nLorsque le sergent aperçoit votre bouteille de calva du tonnerre, ses yeux s’illuminent…\nRequirements: \n- Calva du tonnerre"
+ },
+ "91899": {
+  "nom": "Une caisse scellée",
+  "texte": "Une caisse scellée \nUne autre livraison ! Fantastique. Placez ça sur la pile et nous pourrons discuter de votre rémunération.\nRequirements: \n- Caisse d’apprenti scellée"
+ },
+ "91904": {
+  "nom": "Une caisse scellée",
+  "texte": "Une caisse scellée \nUne autre livraison ! Fantastique. Placez ça sur la pile et nous pourrons discuter de votre rémunération.\nRequirements: \n- Caisse d’apprenti scellée"
+ },
+ "92811": {
+  "nom": "Guerre économique",
+  "texte": "Guerre économique \nL’un des principes que cette guerre nous a appris, c’est que la fortune fait le pouvoir.\nTous les Centaures de Désolace sont arrivés à un accord : échanger des morceaux de bois ornés de sculptures complexes qui racontent l’histoire des conquêtes et de la gloire d’un Centaure donné. Ces échanges constituent le seul moment de répit entre les combats et seuls les plus raisonnables d’entre nous sont autorisés à entrer en contact avec les autres clans.\nJ’ai vu votre espèce commercer avec l’or et l’argent. Ces métaux n’ont aucune valeur pour nous, tout comme nos totems n’en ont au"
+ },
+ "92812": {
+  "nom": "Guerre économique",
+  "texte": "Guerre économique \nIl y a bien longtemps, tous les clans centaures de Désolace ont convenu de troquer des histoires entre eux. Plus spécifiquement sous la forme de totems sculptés relatant les hauts faits d’un individu ou d’un clan. Malgré notre conflit interminable, tous les clans continuent d’honorer cette tradition, même si les opportunités d’échanges sont devenues de plus en plus rares.\nRapportez-moi ces totems si vous parvenez à mettre la main sur certains d’entre eux, par exemple, sur le cadavre de Centaures d’autres clans. Les Gelkis pourraient faire bon usage de davantage de pouvoir de"
+ },
+ "93459": {
+  "nom": "Plus d’oreilles d’Al’Aketh",
+  "texte": "Plus d’oreilles d’Al’Aketh \nRécupérez 10 oreilles de sectateurs d’Al’Aketh sur les sectateurs d’Al’Aketh dans la forêt de Trombenoire, au sanctuaire d’Akir ou dans les plaines Aérelles et apportez-les à Vayn Mirelune dans la forêt de Trombenoire.\nRequirements: \n- Oreille de sectateur al’aketh x 5"
+ },
+ "93862": {
+  "nom": "Retour de caisse",
+  "texte": "Retour de caisse \nC’est pour un retrait ou un dépôt ?\nRequirements: \n- Conteneur homologué"
+ },
+ "94472": {
+  "nom": "Le sapta de terre",
+  "texte": "Le sapta de terre \nParlez à Teo Martel-tempête pour obtenir un autre sapta de terre."
+ },
+ "94473": {
+  "nom": "Le sapta de feu",
+  "texte": "Le sapta de feu \nParlez à Braldir Houppecendre pour obtenir un autre sapta de feu."
+ },
+ "94616": {
+  "nom": "Le sapta d’eau",
+  "texte": "Le sapta d’eau \nPrenez le sapta d’eau et trouvez l’étang corrompu dans la marche de l’Ouest, &lt;nom&gt;. J’ai une grande confiance en vos compétences."
+ },
+ "94777": {
+  "nom": "Grâce divine",
+  "texte": "Grâce divine \nParlez à la grande prêtresse Laurena à Hurlevent."
+ },
+ "94778": {
+  "nom": "Grâce divine",
+  "texte": "Grâce divine \nParlez à la grande prêtresse Laurena à Hurlevent."
+ },
+ "94779": {
+  "nom": "Grâce divine",
+  "texte": "Grâce divine \nParlez à la grande prêtresse Laurena à Hurlevent."
+ },
+ "94823": {
+  "nom": "Éclair déconcertant",
+  "texte": "Éclair déconcertant \nParlez à la grande prêtresse Mims à Forgefer."
+ },
+ "94825": {
+  "nom": "Éclair déconcertant",
+  "texte": "Éclair déconcertant \nParlez à la grande prêtresse Mims à Forgefer."
+ },
+ "94826": {
+  "nom": "Éclair déconcertant",
+  "texte": "Éclair déconcertant \nParlez à la grande prêtresse Mims à Forgefer."
+ },
+ "95042": {
+  "nom": "À la recherche de la gemme de Kor",
+  "texte": "À la recherche de la gemme de Kor Level 25 \nApportez une gemme de Kor à Ulric Voile-de-givre, en Orneval.\nRequirements: \n- Gemme de Kor corrompue"
+ },
+ "95615": {
+  "nom": "In Memoriam",
+  "texte": "In Memoriam \nDéposez 3 bougies mémorielles sur les tombes du cimetière de la chapelle pour sœur Rolande, au donjon de Fort-Lointain.\nRequirements: \n- Bougies remplacées x 3"
+ },
+ "96130": {
+  "nom": "Chakuyak",
+  "texte": "Chakuyak \nAbattez Chakuyak, puis rapportez sa fourrure.\nRequirements: \n- Fourrure de Chakuyak"
+ },
+ "96136": {
+  "nom": "L’appel de l’air",
+  "texte": "L’appel de l’air \nTrouvez Prate Œil-des-Nuages aux Mille pointes."
+ },
+ "96383": {
+  "nom": "Récompense d’héritage : ourson spectral",
+  "texte": "Récompense d’héritage : ourson spectral"
+ },
+ "97414": {
+  "nom": "[Saving the Best for Last]",
+  "texte": "[Saving the Best for Last] Level 60 \n[Give Mokvar your Lightforge Helm and Lightforge Breastplate.]\nRequirements: \n- Casque de Sancteforge\n- Cuirasse de Sancteforge"
+ },
+ "97446": {
+  "nom": "Première virée à dos de kodo de monte",
+  "texte": "Première virée à dos de kodo de monte \nExaminez les kodos de monte pour choisir votre première monture.\nRequirements: \n- Kodo de monte gris\n- Kodo brun\n- Kodo de monte blanc\n- Kodo de monte lavande"
+ },
+ "97449": {
+  "nom": "Les adieux d’Anthion",
+  "texte": "Les adieux d’Anthion Level 60 \nRetournez voir Deliana à Forgefer avec des bottes des éléments, un kilt des éléments et des espauliers des éléments.\nRequirements: \n- Bottes des éléments\n- Kilt des éléments\n- Espauliers des éléments"
+ },
+ "97450": {
+  "nom": "[Saving the Best for Last]",
+  "texte": "[Saving the Best for Last] Level 60 \n[Give Deliana your Coif of Elements and Vest of Elements.]\nRequirements: \n- Coiffe des éléments\n- Haubergeon des éléments"
+ },
+ "97583": {
+  "nom": "GIGOTEMENT.",
+  "texte": "GIGOTEMENT. \nAchetez de la gelée nutritive et apportez-la à votre amie la gelée nerveuse. Si elle paraît fatiguée, essayez de danser avec elle pour attirer son attention.\nRequirements: \n- Gelée nutritive"
+ },
+ "98283": {
+  "nom": "Carnage",
+  "texte": "Carnage Level 30 \nApportez la tête de Carnage à Rethiel le Gardien vert, dans la Ceinture verte.\nRequirements: \n- Chair de griffe pourrie malveillante\n- Tête de Carnage"
+ },
+ "98888": {
+  "nom": "Conflit sur les îles des Sombrelances",
+  "texte": "Conflit sur les îles des Sombrelances Level 39 \nLa bataille sur les îles des Sombrelances ne nous accorde aucun répit, &lt;nom&gt;. Ensemble, nous détruirons ces chiens de l’Alliance qui forment la troupe d’intervention de Theramore !\nRequirements: \n- Marque d’honneur des îles des Sombrelances x 3"
+ },
+ "98890": {
+  "nom": "Conflit sur les îles des Sombrelances",
+  "texte": "Conflit sur les îles des Sombrelances Level 49 \nRequirements: \n- Marque d’honneur des îles des Sombrelances x 3"
+ },
+ "98892": {
+  "nom": "[Conflict at Darkspear Islands]",
+  "texte": "[Conflict at Darkspear Islands] Level 59 \nRequirements: \n- Marque d’honneur des îles des Sombrelances x 3"
+ },
+ "98894": {
+  "nom": "[Conflict at Darkspear Islands]",
+  "texte": "[Conflict at Darkspear Islands] Level 60 \nRequirements: \n- Marque d’honneur des îles des Sombrelances x 3"
+ },
+ "98896": {
+  "nom": "Affrontement sur les îles des Sombrelances",
+  "texte": "Affrontement sur les îles des Sombrelances Level 39 \nRequirements: \n- Marque d’honneur des îles des Sombrelances x 3"
+ },
+ "98898": {
+  "nom": "Affrontement sur les îles des Sombrelances",
+  "texte": "Affrontement sur les îles des Sombrelances Level 49 \nLa bataille sur les îles des Sombrelances continue, &lt;nom&gt;. Ralliez vos troupes et allez écraser les chevaucheurs sombrelance !\nRequirements: \n- Marque d’honneur des îles des Sombrelances x 3"
+ },
+ "98900": {
+  "nom": "[Darkspear Islands Clash]",
+  "texte": "[Darkspear Islands Clash] Level 59 \nRequirements: \n- Marque d’honneur des îles des Sombrelances x 3"
+ },
+ "98902": {
+  "nom": "[Darkspear Islands Clash]",
+  "texte": "[Darkspear Islands Clash] Level 60 \nRequirements: \n- Marque d’honneur des îles des Sombrelances x 3"
+ },
+ "99134": {
+  "nom": "Discipline",
+  "texte": "Discipline \nPunissez 5 nécrogardes pour l’exécuteur Zygand.\nRequirements: \n- Nécrogardes motivés x 5"
+ },
+ "99141": {
+  "nom": "Patience",
+  "texte": "Patience \nObtenez les rapports des nécrogardes Dillinger et Kristof et de Gordo pour l’exécuteur Zygand.\nRequirements: \n- Rapport de Dillinger\n- Rapport de Kristof\n- Rapport de Gordo"
+ },
+ "99191": {
+  "nom": "Un don de laine",
+  "texte": "Un don de laine \nL’Ordre suprême accepte les dons de laine.\nEn fait, un don de soixante morceaux de laine vous vaudrait la reconnaissance de l’Ordre pour votre générosité. Une telle quantité devrait suffire à satisfaire nos besoins à l’heure actuelle.\nSi vous avez soixante morceaux de laine et que vous êtes prête à les donner, je peux les prendre dès maintenant.\nRequirements: \n- Etoffe de laine x 60"
+ },
+ "99192": {
+  "nom": "Un don de soie",
+  "texte": "Un don de soie \nNos réserves de soie sont très basses, maintenant que nos mages ont reçu l’équipement qui leur était nécessaire. Heureusement, vous n’êtes pas la seule à nous en fournir. En mettant bout à bout toutes les contributions, nous devrions atteindre nos objectifs, à condition que vous nous remettiez soixante morceaux de soie.\nJe dois ajouter qu’un don de cette ampleur augmenterait certainement votre statut dans notre communauté ! Si vous avez soixante morceaux de soie et si vous êtes prête à les donner, je peux les prendre immédiatement.\nRequirements: \n- Etoffe de soie x 60"
+ },
+ "99193": {
+  "nom": "Un don de tisse-mage",
+  "texte": "Un don de tisse-mage \nNos mages entretiennent un intérêt tout particulier pour les propriétés du tisse-mage, cette étoffe si courante ici, sur Azeroth. Il vous suffirait de donner soixante morceaux de tisse-mage pour soutenir nos recherches. Bien sûr, une telle générosité ne passerait pas inaperçue auprès de l’Ordre suprême !\nSi vous avez les soixante morceaux sur vous et êtes prête à les donner, je suis en mesure de les récupérer dès maintenant.\nRequirements: \n- Etoffe de tisse-mage x 60"
+ },
+ "99194": {
+  "nom": "Un don d’étoffe runique",
+  "texte": "Un don d’étoffe runique \n&lt;nom&gt;, merci pour votre générosité envers l’Ordre suprême. Nous travaillons d’arrache-pied à satisfaire les besoins en tissu de nos membres, mais nous manquons cruellement d’étoffe runique. Pourriez-vous nous aider, comme vous nous avez aidés dans le passé ?\nSi vous acceptez, apportez-moi toute l’étoffe runique dont vous pouvez vous séparer. Nous accepterons un don initial de soixante unités, et ensuite, nous aviserons.\nRequirements: \n- Etoffe runique x 60"
+ },
+ "99195": {
+  "nom": "Encore de l’étoffe runique",
+  "texte": "Encore de l’étoffe runique \nJe vous salue une nouvelle fois, &lt;nom&gt; ! Nous avons sans cesse besoin d’étoffe runique, et si vous voulez vous séparer de quelques morceaux supplémentaires, nous saurons en faire bon usage. Si vous nous apportez 20 nouveaux échantillons d’étoffe runique, je veillerai à ce que votre soutien en faveur de l’Ordre suprême soit reconnu à sa juste valeur.\nLorsque vous serez prête à me les remettre, je les accepterai volontiers.\nRequirements: \n- Etoffe runique x 20"
+ },
+ "99196": {
+  "nom": "Un don de laine",
+  "texte": "Un don de laine \nRequirements: \n- Etoffe de laine x 60"
+ },
+ "99197": {
+  "nom": "Un don de soie",
+  "texte": "Un don de soie \nRequirements: \n- Etoffe de soie x 60"
+ },
+ "99198": {
+  "nom": "Un don de tisse-mage",
+  "texte": "Un don de tisse-mage \nRequirements: \n- Etoffe de tisse-mage x 60"
+ }
+}

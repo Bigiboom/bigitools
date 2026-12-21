@@ -1,0 +1,825 @@
+[
+ {
+  "step": 3,
+  "lignes": [
+   "Découvre le point de vol (Bulkrek Ragefist)"
+  ],
+  "carte": 1446,
+  "en_chemin": [],
+  "notes": [
+   "En chemin : Vole vers Poste de Librevent, Mille Pointes",
+   "Gadgetzan",
+   "Apprends le point de vol de Gadgetzan : il te fera gagner du temps la prochaine fois."
+  ],
+  "pourquoi": "Tu pourras revenir ici en vol."
+ },
+ {
+  "step": 5,
+  "lignes": [
+   "Prends « La caisse de Faiblétincelle » auprès de Friz Faiblétincelle"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "En chemin : Bateau pour Port de Poudremèche",
+   "Port de Poudremèche",
+   "Nouveauté de Forever : si une étape est fausse, dis-le nous sur le Discord ou le GitHub de Polestar en nommant l'étape.\nFriz Faiblétincelle tient un étal au bou"
+  ],
+  "pourquoi": "Quête de niveau 36."
+ },
+ {
+  "step": 6,
+  "lignes": [
+   "Prends « Du gaz en or » auprès de Slibo Bekdanlo"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "L'atelier de Slibo Bekdanlo",
+   "Vers l'ouest en remontant la route depuis le port : Slibo Bekdanlo a son atelier sur la colline. Les évents de gaz sont dans le marais au sud-ouest, lors de ta "
+  ],
+  "pourquoi": "Quête de niveau 38, qui ouvre « On se défoule ! »."
+ },
+ {
+  "step": 7,
+  "lignes": [
+   "Prends « Des plumes pour l’empennage » auprès de Neza Flaire-Sang",
+   "Prends « Lames réclamées » auprès de Kreza Sombreronce",
+   "Rends « Rapport à Rog’mar » à Krom'rosh",
+   "Prends « Message ensanglanté » auprès de Krom'rosh",
+   "Prends « Un festin à portée de main » auprès de Krom'rosh",
+   "Découvre le point de vol (Grakna)",
+   "Prends « L’art de la lance » auprès de Tan'jani"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Rog’mar",
+   "Vers l'ouest jusqu'à Rog’mar, le fort de la Horde au milieu de la zone. Neza Flaire-Sang se tient du côté est, Kreza Sombreronce et Krom'rosh au milieu avec Gra"
+  ],
+  "pourquoi": "Quête de niveau 40, qui ouvre « Flèches empoisonnées ». Quête de niveau 38. L'XP et la récompense de la quête. Quête de niveau 36. Tu pourras revenir ici en vol. Quête de niveau 38, qui ouvre « Brochettes de crocilisque »."
+ },
+ {
+  "step": 8,
+  "lignes": [
+   "Finis d'abord : Livrez la caisse de Faiblétincelle à Krom’rosh, à Rog’mar. 0/1"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Krom'rosh",
+   "La caisse de Frazzlespark venant du port va à Krom'rosh, au milieu du fort."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « La caisse de Faiblétincelle » tant qu'elle n'est pas terminée."
+ },
+ {
+  "step": 10,
+  "lignes": [
+   "Récupère : Plume de busard des plaines (« Des plumes pour l’empennage ») 0/1",
+   "Prends « Un festin pour les busards » auprès de Carcasse nettoyée",
+   "Récupère : Fiole d’émanations du marécage (« Du gaz en or ») 0/1"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Les plaines et le marais",
+   "Au sud-est de Rog’mar, les plaines descendent jusqu'à Guet de Terral. Les Busard des basses plaines tournent partout ; une carcasse picorée gît dans l'herbe (so"
+  ],
+  "pourquoi": "Objectif de « Des plumes pour l’empennage ». Quête de niveau 38, qui ouvre « Le chant du trotteur ». Objectif de « Du gaz en or »."
+ },
+ {
+  "step": 11,
+  "lignes": [
+   "Rends « Du gaz en or » à Slibo Bekdanlo",
+   "Prends « On se défoule ! » auprès de Slibo Bekdanlo",
+   "Tue : S4C-D3-G45 (« On se défoule ! »)",
+   "Rends « On se défoule ! » à Slibo Bekdanlo"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Slibo Bekdanlo",
+   "Au nord-est, jusqu'à l'atelier. Le test de stress de Slibo Bekdanlo est un combat contre son S4C-D3-G45, à côté de l'atelier : rends la quête une fois qu'il est"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 40. Objectif de « On se défoule ! »."
+ },
+ {
+  "step": 12,
+  "lignes": [
+   "Rends « Des plumes pour l’empennage » à Neza Flaire-Sang",
+   "Prends « Flèches empoisonnées » auprès de Neza Flaire-Sang",
+   "Finis d'abord : Apportez le crâne rongé à Neza Flaire-Sang, à Rog’mar. (« Un festin pour les busards ») 0/1",
+   "Prends « Le chant du trotteur » auprès de Neza Flaire-Sang"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Neza Flaire-Sang",
+   "Retourne à l'ouest, côté est de Rog’mar."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 40, qui ouvre « Le carquois d’une chasseuse ». Tu ne peux pas rendre « Un festin pour les busards » tant qu'elle n'est pas terminée. Quête de niveau 39, qui ouvre « Le roi des plaines Sauvages »."
+ },
+ {
+  "step": 13,
+  "lignes": [
+   "Récupère : Venin de vipère de la clairière (« Flèches empoisonnées ») 0/1",
+   "Récupère : Bec de haut-trotteur intact (« Le chant du trotteur ») 0/1"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Les vipères et les grandes échasses",
+   "Les Vipère de la clairière se cachent dans les hautes herbes au sud-est de la ville ; les Haut-trotteur en maraude broutent juste à côté. Eclaireur de cavalerie"
+  ],
+  "pourquoi": "Objectif de « Flèches empoisonnées ». Objectif de « Le chant du trotteur »."
+ },
+ {
+  "step": 14,
+  "lignes": [
+   "Rends « Flèches empoisonnées » à Neza Flaire-Sang",
+   "Prends « Le carquois d’une chasseuse » auprès de Neza Flaire-Sang",
+   "Rends « Le chant du trotteur » à Neza Flaire-Sang"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Neza Flaire-Sang"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 40."
+ },
+ {
+  "step": 16,
+  "lignes": [
+   "Récupère : Peau de lion prisée (« Le carquois d’une chasseuse ») 0/1"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Les lions",
+   "Les lions des Wildplains rôdent dans les plaines au sud-est de Rog’mar. Reste sur cette boucle à l'est, loin d'Ombassa (41, élite) vers 59.6,53.2, de Gueule-Fan"
+  ],
+  "pourquoi": "Objectif de « Le carquois d’une chasseuse »."
+ },
+ {
+  "step": 18,
+  "lignes": [
+   "Rends « Le carquois d’une chasseuse » à Neza Flaire-Sang",
+   "Prends « Infestation gnolle » auprès de Neza Flaire-Sang"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Neza Flaire-Sang"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 38."
+ },
+ {
+  "step": 21,
+  "lignes": [
+   "Prends « Bandits des collines Hirsutes » auprès de Kreza Sombreronce"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Kreza Sombreronce"
+  ],
+  "pourquoi": "Quête de niveau 38."
+ },
+ {
+  "step": 22,
+  "lignes": [
+   "Récupère : Hache d’abattage (« Lames réclamées ») 0/1",
+   "Récupère 1 × Tas de bois 0/1",
+   "Utilise Tas de bois (« L’art de la lance ») 0/1"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Camp de bûcherons de Turner",
+   "Au sud-ouest, traverse la rivière jusqu'au camp de bûcherons de l'Alliance. Les bûcherons portent les haches. Ramasse Tas de bois sur les Fagot de bois autour d"
+  ],
+  "pourquoi": "Objectif de « Lames réclamées »."
+ },
+ {
+  "step": 23,
+  "lignes": [
+   "Tue : Mystique des Carmines (« Infestation gnolle ») 0/1",
+   "Tue : Trappeur des Carmines (« Infestation gnolle »)",
+   "Tue : Brute des Carmines (« Infestation gnolle »)",
+   "Récupère : Minerai volé (« Bandits des collines Hirsutes ») 0/1"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Collines Hirsutes",
+   "À l'ouest, dans Collines Hirsutes : les gnolls de Redridge campent le long des pentes et transportent le minerai volé. Progresse au sud-ouest à travers leurs ca"
+  ],
+  "pourquoi": "Objectif de « Infestation gnolle ». Objectif de « Bandits des collines Hirsutes »."
+ },
+ {
+  "step": 25,
+  "lignes": [
+   "Tue : Journalier de Ruissepré (« Message ensanglanté ») 0/1",
+   "Récupère : Sacoche de nourriture (« Un festin à portée de main ») 0/1"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Ruissepré",
+   "À l'est, jusqu'à Ruissepré, la ferme de l'Alliance au bord de la rivière : les ouvriers agricoles travaillent les champs et les sacs de fourrage traînent près d"
+  ],
+  "pourquoi": "Objectif de « Message ensanglanté ». Objectif de « Un festin à portée de main »."
+ },
+ {
+  "step": 26,
+  "lignes": [
+   "Rends « L’art de la lance » à Tan'jani",
+   "Prends « Brochettes de crocilisque » auprès de Tan'jani",
+   "Prends « De l’autre côté » auprès de Tan'jani",
+   "Rends « Message ensanglanté » à Krom'rosh",
+   "Rends « Un festin à portée de main » à Krom'rosh",
+   "Prends « Un cadeau de nos adversaires » auprès de Krom'rosh",
+   "Prends « On va leur montrer » auprès de Krom'rosh",
+   "Rends « Un cadeau de nos adversaires » à Gorg",
+   "Rends « Lames réclamées » à Kreza Sombreronce",
+   "Rends « Bandits des collines Hirsutes » à Kreza Sombreronce",
+   "Prends « La marchande gobeline » auprès de Kreza Sombreronce",
+   "Rends « Infestation gnolle » à Neza Flaire-Sang"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Une bonne part de force » (fais d'abord « Un cadeau de nos adversaires »).",
+   "Rog’mar",
+   "Retourne en monture à Rog’mar (garde ta pierre de foyer à Campement Grom'gol pour le guide Féralas) : Tan'jani d'abord côté ouest du fort, puis Krom'rosh, Gorg "
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 39. Quête de niveau 41. Quête de niveau 36, qui ouvre « Une bonne part de force ». Quête de niveau 36, qui ouvre « Le paradis de la contrebande »."
+ },
+ {
+  "step": 29,
+  "lignes": [
+   "Utilise Ragoût copieux (« Une bonne part de force ») 0/1"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Les terrains d'entraînement",
+   "Au nord du fort, les Recrue de Rog'mar font l'exercice : utilise Ragoût copieux de Gorg sur eux.\nAttention : Gueule-Fantôme, un élite (niveau 42), peut remonter"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 30,
+  "lignes": [
+   "Rends « Une bonne part de force » à Gorg"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Gorg"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 31,
+  "lignes": [
+   "Utilise Lance transperçante de fortune (« Brochettes de crocilisque ») 0/1",
+   "Tue : Prêtre de Fort-Lointain (« On va leur montrer ») 0/1",
+   "Tue : Eclaireur de Fort-Lointain (« On va leur montrer »)"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "La rivière et le camp de Farholde",
+   "Au sud-ouest de Rog’mar, la rivière coule entre les fermes : empale les Crocilisque d'eau douce avec les lances de Tan'jani. L'Alliance entraîne ses éclaireurs "
+  ],
+  "pourquoi": "Objectif de « On va leur montrer »."
+ },
+ {
+  "step": 33,
+  "lignes": [
+   "Rends « Brochettes de crocilisque » à Tan'jani",
+   "Rends « On va leur montrer » à Krom'rosh"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Rog’mar"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 35,
+  "lignes": [
+   "Prends « L’approche du Crépuscule » auprès de Tran'gul",
+   "Prends « Missives du Crépuscule » auprès de Tran'gul"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Tran'gul",
+   "Tran'gul se tient à côté de Krom'rosh au milieu de Rog’mar : maintenant que le camp de Farholde a eu sa leçon, il a du travail à Clairsoleil."
+  ],
+  "pourquoi": "Quête de niveau 41."
+ },
+ {
+  "step": 36,
+  "lignes": [
+   "Prends « Mordre la main » (1re partie) auprès de Fuzzle"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Fuzzle",
+   "À l'ouest de Rog’mar, le Culte du Crépuscule tient la ville agricole de Clairsoleil. Fuzzle, un kobold qui veut sortir, attend dans une cage à la flèche."
+  ],
+  "pourquoi": "Quête de niveau 40, qui ouvre « Mordre la main »."
+ },
+ {
+  "step": 37,
+  "lignes": [
+   "Tue : Ecumeur du Crépuscule (« L’approche du Crépuscule ») 0/1",
+   "Tue : Ténébromancien du Crépuscule (« L’approche du Crépuscule »)",
+   "Tue : Néophyte du Crépuscule (« L’approche du Crépuscule »)",
+   "Récupère : Missive du Crépuscule (« Missives du Crépuscule ») 0/1",
+   "Récupère : Os de doigt du Crépuscule (« Mordre la main » (1re partie)) 0/1"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Clairsoleil",
+   "Les cultistes remplissent les rues et les champs ; les Ombromanciens du côté nord de la ville transportent les missives. Les os de doigt tombent de tous.\nAttent"
+  ],
+  "pourquoi": "Objectif de « L’approche du Crépuscule ». Objectif de « Missives du Crépuscule ». Objectif de « Mordre la main » (1re partie)."
+ },
+ {
+  "step": 38,
+  "lignes": [
+   "Rends « Mordre la main » (1re partie) à Fuzzle",
+   "Prends « Mordre la main » (2e partie) auprès de Fuzzle",
+   "<Fuzzle grogne.> (« Mordre la main » (2e partie))",
+   "Rends « Mordre la main » (2e partie) sur l'objet « Trésor de Fuzzle »"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Fuzzle",
+   "Fuzzle veut sortir de Clairsoleil : emmène-le vers l'ouest, jusqu'à son trésor au bord de la ville, et tiens les cultistes éloignés de lui."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 40. Objectif de « Mordre la main » (2e partie)."
+ },
+ {
+  "step": 39,
+  "lignes": [
+   "Rends « L’approche du Crépuscule » à Tran'gul",
+   "Rends « Missives du Crépuscule » à Tran'gul",
+   "Prends « Une mine de réponses » auprès de Tran'gul"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Tran'gul",
+   "Retourne à l'est, jusqu'à Rog’mar."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 40."
+ },
+ {
+  "step": 40,
+  "lignes": [
+   "Tue : Frappe-orteils (« Une mine de réponses ») 0/1",
+   "Finis d'abord : Tue : Frappe-orteils (« Une mine de réponses ») 0/1",
+   "Prends « Les qui sont violets » (1re partie) auprès de Frappe-orteils",
+   "Prends « La lumière qui fait malade » auprès de Frappe-orteils",
+   "Rends « Les qui sont violets » (1re partie) à Brute du Crépuscule"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Les qui sont violets » (fais d'abord « Les qui sont violets »).",
+   "Frappe-orteils",
+   "Retourne à l'ouest, à Clairsoleil : Frappe-orteils, un mineur du Crépuscule qui veut sortir, attend dans la grotte sous le bord est de la ville, un étage sous l"
+  ],
+  "pourquoi": "Objectif de « Une mine de réponses ». Tu ne peux pas rendre « Une mine de réponses » tant qu'elle n'est pas terminée. Quête de niveau 40, qui ouvre « Les qui sont violets ». Quête de niveau 40. L'XP et la récompense de la quête."
+ },
+ {
+  "step": 41,
+  "lignes": [
+   "Tue : Brute surpuissante (« Les qui sont violets » (2e partie)) 0/1",
+   "Tue : Ritualiste du Crépuscule (« Les qui sont violets » (2e partie))",
+   "Tue : Cercle rituel du Crépuscule (« La lumière qui fait malade ») 0/1"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Les terrains rituels",
+   "Les adeptes rituels et leurs brutes renforcées se rassemblent dans les cercles rituels au milieu de Clairsoleil : détruis cinq des cercles.\nAttention : Chogg'Za"
+  ],
+  "pourquoi": "Objectif de « Les qui sont violets » (2e partie). Objectif de « La lumière qui fait malade »."
+ },
+ {
+  "step": 43,
+  "lignes": [
+   "Rends « Les qui sont violets » (2e partie) à Frappe-orteils",
+   "Rends « La lumière qui fait malade » à Frappe-orteils"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Frappe-orteils"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 47,
+  "lignes": [
+   "Prends « Nettoyage de cavité » auprès de Gélinda Resplencuivre",
+   "Prends « Preuve profitable » auprès de Gélinda Resplencuivre"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Gélinda Resplencuivre",
+   "Au sud-ouest de Clairsoleil, dans le repaire des draconides de Cinderscale : Gélinda Resplencuivre, un prospecteur qui traite avec les deux camps, campe près de"
+  ],
+  "pourquoi": "Quête de niveau 42."
+ },
+ {
+  "step": 48,
+  "lignes": [
+   "Tue : Dragonnet cendrécaille (« Nettoyage de cavité ») 0/1",
+   "Tue : Guerrier cendrécaille (« Nettoyage de cavité »)",
+   "Récupère : Draconite cubique (« Preuve profitable ») 0/1"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Le creux de Cinderscale",
+   "Les dragonnets nichent partout dans le repaire ; les guerriers gardent le fond, près de Draconite cubique. Les guerriers sont de niveau 41-42 : attire-les un pa"
+  ],
+  "pourquoi": "Objectif de « Nettoyage de cavité ». Objectif de « Preuve profitable »."
+ },
+ {
+  "step": 49,
+  "lignes": [
+   "Rends « Nettoyage de cavité » à Gélinda Resplencuivre",
+   "Rends « Preuve profitable » à Gélinda Resplencuivre"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Gélinda Resplencuivre"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 52,
+  "lignes": [
+   "Prends « Grand rabattage » auprès de Na'zok",
+   "Prends « Capture de brochepâle » auprès de Na'zok"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Camp de Na'zok",
+   "Au nord-est de Rog’mar, dans les collines : Na'zok surveille les sangliers Paletusk depuis son camp."
+  ],
+  "pourquoi": "Quête de niveau 40. Quête de niveau 41."
+ },
+ {
+  "step": 56,
+  "lignes": [
+   "Utilise Bâton de porcher (« Grand rabattage ») 0/1",
+   "Récupère : Morceau de viande de sanglier (« Capture de brochepâle ») 0/1"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Les paletusks",
+   "Au sud dans les collines, contourne le camp des éclaireurs de l'Alliance par l'ouest : touche les Jeune brochepâle avec le bâton de Na'zok pour les renvoyer che"
+  ],
+  "pourquoi": "Objectif de « Capture de brochepâle »."
+ },
+ {
+  "step": 57,
+  "lignes": [
+   "Rends « Grand rabattage » à Na'zok",
+   "Rends « Capture de brochepâle » à Na'zok"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Na'zok"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 58,
+  "lignes": [
+   "Prends « La fuite de Jom-jom » auprès de Jom-jom",
+   "Escortez Jom-jom jusqu’à Poing-Serré, à Bolder’ok. (« La fuite de Jom-jom »)"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "La fuite de Jom-jom",
+   "Jom-jom attend au fond de la grotte, près du camp des ogres du Crépuscule au nord-est de Na'zok : va jusqu'au bout pour le trouver, puis ramène-le chez lui à Bo"
+  ],
+  "pourquoi": "Quête de niveau 42. Objectif de « La fuite de Jom-jom »."
+ },
+ {
+  "step": 59,
+  "lignes": [
+   "Rends « La fuite de Jom-jom » à Poing-Serré"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Bolder’ok",
+   "Retour vers Poing-Serré sur sa colline. Jezap Clicabrac organise la Arène du maître du sang juste en contrebas."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 66,
+  "lignes": [
+   "Finis d'abord : Livrez la lame à la connaissance de Kreza Sombreronce sur les quais à l’est de Rog’mar. (« La marchande gobeline ») 0/1",
+   "Prends « Le paradis de la contrebande » auprès de Friz Faiblétincelle",
+   "Prends « Saveurs maritimes » auprès de Fimbo Lubrimitz",
+   "Prends « AVIS DE RECHERCHE : Traquepince » sur l'objet « AVIS DE RECHERCHE »"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Port de Poudremèche",
+   "Au sud-est, en descendant des collines vers Port de Poudremèche, le port des gobelins sur la côte. Friz Faiblétincelle tient un étal à l'extrémité ouest des qua"
+  ],
+  "pourquoi": "Tu ne peux pas rendre « La marchande gobeline » tant qu'elle n'est pas terminée. Quête de niveau 43, qui ouvre « Contrebande surprise ». Quête de niveau 40. Quête de niveau 42."
+ },
+ {
+  "step": 68,
+  "lignes": [
+   "Prends « Sauvagerie en haute mer » auprès de Maître des quais Sifflebruit",
+   "Prends « Concurrence déloyale » auprès de Maître des quais Sifflebruit"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Le quai nord",
+   "Trouve Maître des quais Sifflebruit sur le quai nord."
+  ],
+  "pourquoi": "Quête de niveau 41. Quête de niveau 43."
+ },
+ {
+  "step": 69,
+  "lignes": [
+   "Rends « Une confiance deux fois mal placée » à Maître des quais Sifflebruit"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Maître des quais Sifflebruit",
+   "Maître des quais Sifflebruit sur la jetée nord prend Paquet doublement renouvelé de Lozgil."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 70,
+  "lignes": [
+   "Prends « Terreurs enfouies » sur l'objet « Peau peinte »",
+   "Récupère : Œil de Murloc d’eau de mer (« Saveurs maritimes ») 0/1",
+   "Tue : Guerrier murloc (« Sauvagerie en haute mer ») 0/1",
+   "Tue : Oracle murloc (« Sauvagerie en haute mer »)"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Les murlocs, sud-ouest",
+   "Direction sud-ouest le long de la côte depuis le port : les murlocs d'eau salée campent sur cette portion nord de la plage. Reste sur cette boucle, à distance d"
+  ],
+  "pourquoi": "Quête de niveau 42, qui ouvre « Il faut des tripes ». Objectif de « Saveurs maritimes ». Objectif de « Sauvagerie en haute mer »."
+ },
+ {
+  "step": 73,
+  "lignes": [
+   "Rends « Sauvagerie en haute mer » à Maître des quais Sifflebruit",
+   "Finis d'abord : Trouvez une personne capable de vous aider à identifier le monstre dessiné sur la peau peinte au port de Poudremèche. (« Terreurs enfouies ») 0/1",
+   "Prends « Il faut des tripes » auprès de Argo Sifflécume",
+   "Rends « Saveurs maritimes » à Fimbo Lubrimitz"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Retour par le port",
+   "Retourne vers le nord le long de la côte : rends les murlocs, la peau, et « Taste of the Sea » de Fimbo Lubrimitz sur les quais en remontant vers le nord."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Tu ne peux pas rendre « Terreurs enfouies » tant qu'elle n'est pas terminée. Quête de niveau 42, qui ouvre « Le monstre émerge »."
+ },
+ {
+  "step": 74,
+  "lignes": [
+   "Récupère : Entrailles de bête (« Il faut des tripes ») 0/1"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Entrailles de bête en chemin",
+   "La plupart des bêtes de Rives Claires lâchent Entrailles de bête pour Argo Sifflécume : tue des Jeune brochepâle et Rôdeur des vallées le long de la crête à l'o"
+  ],
+  "pourquoi": "Objectif de « Il faut des tripes »."
+ },
+ {
+  "step": 75,
+  "lignes": [
+   "Récupère : Pince de Traquepince (« AVIS DE RECHERCHE : Traquepince ») 0/1"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Traquepince",
+   "À l'est des quais, parmi les rochers du rivage : Traquepince, un gros crabe, file le long des rochers extérieurs loin des gardes de la ville. Gul'gash, une élit"
+  ],
+  "pourquoi": "Objectif de « AVIS DE RECHERCHE : Traquepince »."
+ },
+ {
+  "step": 76,
+  "lignes": [
+   "Tue : Boucanier des mers de l'Est (« Concurrence déloyale ») 0/1",
+   "Tue : Mousquetaire des mers de l'Est (« Concurrence déloyale »)",
+   "Récupère : Marchandises de contrebande (« Le paradis de la contrebande ») 0/1"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Les pirates d'Eastsea",
+   "Direction nord-est le long de la côte jusqu'au camp des pirates sur les falaises. Les flibustiers et les mousquetaires transportent les marchandises de contreba"
+  ],
+  "pourquoi": "Objectif de « Concurrence déloyale ». Objectif de « Le paradis de la contrebande »."
+ },
+ {
+  "step": 77,
+  "lignes": [
+   "Rends « Concurrence déloyale » à Maître des quais Sifflebruit",
+   "Rends « AVIS DE RECHERCHE : Traquepince » à Fimbo Lubrimitz",
+   "Rends « Le paradis de la contrebande » à Friz Faiblétincelle",
+   "Prends « Contrebande surprise » auprès de Friz Faiblétincelle"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Port de Poudremèche",
+   "Retourne au port, depuis le quai nord vers l'ouest à travers les quais. Laisse les suites de quête pirates niveau 44-45 de Maître des quais Sifflebruit pour plu"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 42, qui ouvre « Une aubaine de contrebande »."
+ },
+ {
+  "step": 80,
+  "lignes": [
+   "Finis d'abord : Livrez la surprise de Friz au capitaine Courbepièce, au rivage d’Estevent. (« Contrebande surprise ») 0/1",
+   "Prends « Une aubaine de contrebande » auprès de Capitaine Haynes"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Capitaine Courbepièce",
+   "Vers l'est le long des falaises, jusqu'à l'extrémité du camp des pirates : Capitaine Courbepièce attend au bord de l'eau, Capitaine Haynes à ses côtés. Surveill"
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Contrebande surprise » tant qu'elle n'est pas terminée. Quête de niveau 42, qui ouvre « Transport et manutention »."
+ },
+ {
+  "step": 83,
+  "lignes": [
+   "Finis d'abord : Retournez voir Friz Faiblétincelle au port de Poudremèche. (« Une aubaine de contrebande ») 0/1",
+   "Prends « Je connais un type… » auprès de Friz Faiblétincelle",
+   "Prends « Transport et manutention » (1re partie) auprès de Friz Faiblétincelle",
+   "Rends « Il faut des tripes » à Argo Sifflécume",
+   "Prends « Le monstre émerge » auprès de Argo Sifflécume"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Port de Poudremèche",
+   "Descends au port : Friz Faiblétincelle a deux missions pour Baie-du-Butin et Port Gentepression, et Argo Sifflécume veut le monstre marin des eaux peu profondes"
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Une aubaine de contrebande » tant qu'elle n'est pas terminée. Quête de niveau 40, qui ouvre « Enlèvement de marchandise ». Quête de niveau 40, qui ouvre « Transport et manutention ». L'XP et la récompense de la quête. Quête de niveau 42."
+ },
+ {
+  "step": 84,
+  "lignes": [
+   "Utilise Large amas d’appâts (« Le monstre émerge ») 0/1",
+   "Récupère : Tête de monstre marin (« Le monstre émerge ») 0/1"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Le monstre émerge",
+   "Battrodon monstrueux (niveau 42) remonte à la surface dans les eaux peu profondes à l'ouest, au sud-ouest du port, bien loin de Vieil Appât-Pourri sur la rive e"
+  ],
+  "pourquoi": "Objectif de « Le monstre émerge »."
+ },
+ {
+  "step": 85,
+  "lignes": [
+   "Rends « Le monstre émerge » à Argo Sifflécume"
+  ],
+  "carte": 2548,
+  "en_chemin": [],
+  "notes": [
+   "Argo Sifflécume"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 102,
+  "lignes": [
+   "Entre dans Terres ingrates (Badlands)",
+   "Découvre le point de vol (Gorrik)",
+   "Prends « Alliances rompues » auprès de Gorn"
+  ],
+  "carte": 1418,
+  "en_chemin": [],
+  "notes": [
+   "En chemin : Suaire du Crépuscule",
+   "Kargath",
+   "Traverse Terres ingrates (Badlands) jusqu'à Kargath, la forteresse de la Horde construite dans les falaises, à la bordure ouest de la zone : son maître de vol s"
+  ],
+  "pourquoi": "Tu pourras revenir ici en vol. Quête de niveau 43, qui ouvre « Alliances rompues »."
+ },
+ {
+  "step": 102,
+  "lignes": [
+   "Entre dans Terres ingrates (Badlands)"
+  ],
+  "carte": 1418,
+  "en_chemin": [],
+  "notes": [
+   "En chemin : Vole vers Kargath",
+   "Kargath",
+   "Traverse Terres ingrates (Badlands) jusqu'à Kargath, la forteresse de la Horde construite dans les falaises, à la bordure ouest de la zone : son maître de vol s"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 103,
+  "lignes": [
+   "Prends « Étude des éléments : la roche » (3e partie) auprès de Lotwil Veriatus"
+  ],
+  "carte": 1418,
+  "en_chemin": [],
+  "notes": [
+   "Lotwil Veriatus",
+   "Vers l'est le long de la route jusqu'à Lotwil Veriatus : ses Elémentaire de roche supérieur (42-44) attendent dans les mêmes collines du sud-ouest que Boss Tho'"
+  ],
+  "pourquoi": "Quête de niveau 42."
+ },
+ {
+  "step": 104,
+  "lignes": [
+   "Récupère : Signe de la Terre (« Alliances rompues ») 0/1"
+  ],
+  "carte": 1418,
+  "en_chemin": [],
+  "notes": [
+   "Boss Tho'grun",
+   "Boss Tho'grun (41-42) ne reste pas au même endroit : il fait une longue boucle à travers le sud de Terres ingrates (Badlands) avec ses gardes, depuis Camp Boff "
+  ],
+  "pourquoi": "Objectif de « Alliances rompues »."
+ },
+ {
+  "step": 105,
+  "lignes": [
+   "Récupère : Brassards de Liaison de pierre (« Étude des éléments : la roche » (3e partie)) 0/1"
+  ],
+  "carte": 1418,
+  "en_chemin": [],
+  "notes": [
+   "Elémentaire de roche supérieur",
+   "Juste à l'ouest de Boss Tho'grun, Elémentaire de roche supérieur (42-44) rôdent sur les pentes ouest."
+  ],
+  "pourquoi": "Objectif de « Étude des éléments : la roche » (3e partie)."
+ },
+ {
+  "step": 106,
+  "lignes": [
+   "Rends « Étude des éléments : la roche » (3e partie) à Lotwil Veriatus"
+  ],
+  "carte": 1418,
+  "en_chemin": [],
+  "notes": [
+   "Lotwil Veriatus"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 107,
+  "lignes": [
+   "Rends « Alliances rompues » à Gorn"
+  ],
+  "carte": 1418,
+  "en_chemin": [],
+  "notes": [
+   "Kargath : Alliances rompues",
+   "Retourne à Kargath : Gorn prend Signe de la Terre, puis le prochain guide vole de Kargath vers Grom'gol."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ }
+]

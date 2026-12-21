@@ -1,0 +1,379 @@
+[
+ {
+  "step": 4,
+  "lignes": [
+   "Prends « Menace intérieure » auprès de Adjoint Willem"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 1, qui ouvre « Nettoyer le camp des kobolds ».",
+  "trajet": null
+ },
+ {
+  "step": 5,
+  "lignes": [
+   "Vends tes objets gris à Frère Danil",
+   "Apprends Cri de guerre chez Frère Danil"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [
+   "Tue Jeune loup jusqu'à avoir 10 pc+ d'objets gris à revendre",
+   "Tu vas apprendre [Battle Shout], qui accélère la montée de niveau en début de jeu"
+  ],
+  "pourquoi": "Pour payer tes sorts au maître de classe. Un nouveau sort de ta classe.",
+  "trajet": null
+ },
+ {
+  "step": 6,
+  "lignes": [
+   "Finis d'abord : Parler au maréchal McBride. (« Menace intérieure ») 0/1",
+   "Prends « Nettoyer le camp des kobolds » auprès de Maréchal McBride"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Menace intérieure » tant qu'elle n'est pas terminée. Quête de niveau 2, qui ouvre « Enquête sur la crête aux échos ».",
+  "trajet": null
+ },
+ {
+  "step": 7,
+  "lignes": [
+   "Prends « Eagan le tanneur » auprès de Adjoint Willem"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 2, qui ouvre « Les loups derrière la frontière ».",
+  "trajet": null
+ },
+ {
+  "step": 8,
+  "lignes": [
+   "Finis d'abord : Parler à Eagan Peltskinner. (« Eagan le tanneur ») 0/1",
+   "Prends « Les loups derrière la frontière » auprès de Eagan Peltskinner"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Eagan le tanneur » tant qu'elle n'est pas terminée. Quête de niveau 2.",
+  "trajet": null
+ },
+ {
+  "step": 10,
+  "lignes": [
+   "Récupère : Viande de loup coriace (« Les loups derrière la frontière ») 0/1"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [
+   "Tue Jeune loup et Loup des bois. Ramasse leur Viande de loup coriace"
+  ],
+  "pourquoi": "Objectif de « Les loups derrière la frontière ».",
+  "trajet": null
+ },
+ {
+  "step": 11,
+  "lignes": [
+   "Utilise Livre grignoté",
+   "Récupère 1 × Livre grignoté 0/1",
+   "Prends « Un livre grignoté » : clic droit sur « Livre grignoté » dans ton sac",
+   "Tue : Vermine kobold (« Nettoyer le camp des kobolds ») 0/1"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [
+   "Tue Vermine kobold. Ramasse pour obtenir Livre grignoté",
+   "Il est important de rendre cette quête dès que tu obtiens le butin Livre grignoté"
+  ],
+  "pourquoi": "Quête de niveau 2, qui ouvre « Inventaire des livres ». Objectif de « Nettoyer le camp des kobolds ».",
+  "trajet": null
+ },
+ {
+  "step": 14,
+  "lignes": [
+   "Finis d'abord : Rapportez le livre au frère Paxton. (« Un livre grignoté ») 0/1",
+   "Prends « Inventaire des livres » auprès de Frère Paxton"
+  ],
+  "carte": 1429,
+  "en_chemin": [
+   "Rends « Les loups derrière la frontière » à Eagan Peltskinner"
+  ],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Un livre grignoté » tant qu'elle n'est pas terminée. Quête de niveau 2, qui ouvre « Rongeurs retors ».",
+  "trajet": null
+ },
+ {
+  "step": 15,
+  "lignes": [
+   "Finis d'abord : Allez voir Daniel, l’assistant du frère Paxton à la bibliothèque. (« Inventaire des livres ») 0/1"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Inventaire des livres » tant qu'elle n'est pas terminée.",
+  "trajet": null
+ },
+ {
+  "step": 16,
+  "lignes": [
+   "Prends « Rongeurs retors » auprès de Frère Paxton"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 2, qui ouvre « Consultant en minage ».",
+  "trajet": null
+ },
+ {
+  "step": 17,
+  "lignes": [
+   "Récupère : Livre dérobé (« Rongeurs retors ») 0/1"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [
+   "Tue Vermine kobold. Ramasse leur Livres dérobés",
+   "Ne fais pas de détour pour ramasser tous les Livres dérobés pour l'instant"
+  ],
+  "pourquoi": "Objectif de « Rongeurs retors ».",
+  "trajet": null
+ },
+ {
+  "step": 24,
+  "lignes": [
+   "Rends « Nettoyer le camp des kobolds » à Maréchal McBride",
+   "Prends « Enquête sur la crête aux échos » auprès de Maréchal McBride",
+   "Prends « Lettre simple » auprès de Maréchal McBride"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 3, qui ouvre « La bataille de la Crête aux échos ». Quête de niveau 1.",
+  "trajet": null
+ },
+ {
+  "step": 33,
+  "lignes": [
+   "Tue : Ouvrier kobold (« Enquête sur la crête aux échos ») 0/1"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [
+   "Tue Ouvrier kobold"
+  ],
+  "pourquoi": "Objectif de « Enquête sur la crête aux échos ».",
+  "trajet": null
+ },
+ {
+  "step": 34,
+  "lignes": [
+   "Monte à 79 % du niveau 3 0/79"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [
+   "Tue Ouvrier kobold pour obtenir Livres dérobés si tu en as encore besoin"
+  ],
+  "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard.",
+  "trajet": null
+ },
+ {
+  "step": 37,
+  "lignes": [
+   "Rends « Enquête sur la crête aux échos » à Maréchal McBride",
+   "Prends « La bataille de la Crête aux échos » auprès de Maréchal McBride"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 5, qui ouvre « Rapport pour Comté-de-l’Or ».",
+  "trajet": null
+ },
+ {
+  "step": 38,
+  "lignes": [
+   "Rends « Rongeurs retors » à Frère Paxton",
+   "Prends « Consultant en minage » auprès de Frère Paxton"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 3, qui ouvre « Un peu de recul ».",
+  "trajet": null
+ },
+ {
+  "step": 45,
+  "lignes": [
+   "Finis d'abord : Lire la Lettre simple et parler à Llane Beshere, à l’abbaye de Comté-du-Nord. 0/1",
+   "Va voir ton maître de classe (Llane Beshere) et apprends tes nouveaux sorts"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Lettre simple » tant qu'elle n'est pas terminée. Tes sorts du niveau.",
+  "trajet": null
+ },
+ {
+  "step": 45,
+  "lignes": [
+   "Va voir ton maître de classe (Llane Beshere) et apprends tes nouveaux sorts"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tes sorts du niveau.",
+  "trajet": null
+ },
+ {
+  "step": 47,
+  "lignes": [
+   "Prends « La confrérie des voleurs » auprès de Adjoint Willem"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 4.",
+  "trajet": null
+ },
+ {
+  "step": 50,
+  "lignes": [
+   "Récupère : Masque rouge (« La confrérie des voleurs ») 0/1"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [
+   "Tue Nervi défias. Ramasse leur Masque rouge"
+  ],
+  "pourquoi": "Objectif de « La confrérie des voleurs ».",
+  "trajet": null
+ },
+ {
+  "step": 52,
+  "lignes": [
+   "Rends « La confrérie des voleurs » à Adjoint Willem",
+   "Prends « Milly Osworth » auprès de Adjoint Willem",
+   "Prends « La prime pour Garrick Padfoot » auprès de Adjoint Willem"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 4, qui ouvre « Les vendanges de Milly ». Quête de niveau 5.",
+  "trajet": null
+ },
+ {
+  "step": 61,
+  "lignes": [
+   "Tue : Travailleur kobold (« La bataille de la Crête aux échos ») 0/1"
+  ],
+  "carte": 1429,
+  "en_chemin": [
+   "Finis d'abord : Allez voir Kelsey Fond devant la mine de la Crête aux échos, dans la vallée de Comté-du-Nord. (« Consultant en minage »)",
+   "Prends « Un peu de recul » auprès de Kelsey Fond"
+  ],
+  "notes": [
+   "Tue Travailleur kobold à l'intérieur de Mine de la Crête aux échos"
+  ],
+  "pourquoi": "Objectif de « La bataille de la Crête aux échos ».",
+  "trajet": null
+ },
+ {
+  "step": 63,
+  "lignes": [
+   "Récupère : Sac de livres « d’images » (« Un peu de recul ») 0/1"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [
+   "Tue Trouve-qui-brille Narf. Ramasse-le pour obtenir Sac de livres « d’images »"
+  ],
+  "pourquoi": "Objectif de « Un peu de recul ».",
+  "trajet": null
+ },
+ {
+  "step": 64,
+  "lignes": [
+   "Finis d'abord : Parler à Milly Osworth. 0/1"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [
+   "Saute la suite"
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Milly Osworth » tant qu'elle n'est pas terminée.",
+  "trajet": null
+ },
+ {
+  "step": 67,
+  "lignes": [
+   "Récupère : Tête de Garrick (« La prime pour Garrick Padfoot ») 0/1"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [
+   "Tue Garrick Padfoot. Ramasse sa Tête"
+  ],
+  "pourquoi": "Objectif de « La prime pour Garrick Padfoot ».",
+  "trajet": null
+ },
+ {
+  "step": 71,
+  "lignes": [
+   "Rends « La prime pour Garrick Padfoot » à Adjoint Willem"
+  ],
+  "carte": 1429,
+  "en_chemin": [
+   "Monte au niveau 5",
+   "Tue : Nervi défias",
+   "Raccourci : laisse-toi mourir et ressuscite à l'esprit gardien"
+  ],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête.",
+  "trajet": null
+ },
+ {
+  "step": 74,
+  "lignes": [
+   "Rends « La bataille de la Crête aux échos » à Maréchal McBride",
+   "Prends « Rapport pour Comté-de-l’Or » auprès de Maréchal McBride",
+   "Prends « L’aventurier » auprès de Maréchal McBride"
+  ],
+  "carte": 1429,
+  "en_chemin": [
+   "Rends « Un peu de recul » à Maréchal McBride",
+   "Prends « Suivez ce Kobold ! » auprès de Maréchal McBride"
+  ],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 5. Quête de niveau 6, qui ouvre « Les grands espaces sauvages ».",
+  "trajet": null
+ },
+ {
+  "step": 87,
+  "lignes": [
+   "Finis d'abord : Allez voir Tordrin Tigelame près de l’écurie derrière l’abbaye de Comté-du-Nord. (« Suivez ce Kobold ! ») 0/1",
+   "Prends « Chut, on chasse le Kobold » auprès de Tordrin Durelame"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Suivez ce Kobold ! » tant qu'elle n'est pas terminée. Quête de niveau 4, qui ouvre « Restitution de livres ».",
+  "trajet": null
+ },
+ {
+  "step": 91,
+  "lignes": [
+   "Prends « Repos et détente » auprès de Falkhaan Isenstrider"
+  ],
+  "carte": 1429,
+  "en_chemin": [
+   "Lance Chasse aux Kobolds",
+   "Utilise Kit de pistage des Kobolds",
+   "Suivez les traces des Kobolds avec le kit de pistage et allez avertir le maréchal Dughan, à Comté-de-l’Or. (« Chut, on chasse le Kobold »)"
+  ],
+  "notes": [],
+  "pourquoi": "Quête de niveau 5.",
+  "trajet": null
+ }
+]

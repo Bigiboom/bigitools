@@ -1,0 +1,119 @@
+[
+ {
+  "step": 3,
+  "lignes": [
+   "Rends « Rumeurs sur les Gueules-de-Dragon » à Agent Traqueur noir",
+   "Prends « Gueule-de-bois » auprès de Agent Traqueur noir"
+  ],
+  "carte": 1437,
+  "en_chemin": [
+   "Va en Les Paluns"
+  ],
+  "notes": [
+   "Suis le chemin jusqu'à l'entrée du donjon"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 31."
+ },
+ {
+  "step": 7,
+  "lignes": [
+   "Récupère 1 × Relique des Titans 0/1",
+   "Prends « Le savoir des anciens » : clic droit sur « Relique des Titans » dans ton sac",
+   "Utilise Relique des Titans"
+  ],
+  "carte": null,
+  "en_chemin": [
+   "Tue : Saboteur gueule-de-dragon (« Gueule-de-bois »)",
+   "Tue : Saboteur gueule-de-dragon",
+   "Tue : Gardien gueule-de-dragon (« Gueule-de-bois »)",
+   "Tue : Gardien gueule-de-dragon",
+   "Récupère : Couperet gueule-de-dragon (« Gueule-de-bois »)",
+   "Tue : Thaumaturge gueule-de-dragon"
+  ],
+  "notes": [
+   "Clique sur le Archival Panel",
+   "Tue Gardien des reliques::260326. Ramasse et utilise le Relique des Titans pour lancer la quête"
+  ],
+  "pourquoi": "Quête de niveau 31, qui ouvre « Écho terrestre »."
+ },
+ {
+  "step": 11,
+  "lignes": [
+   "Rends « Gueule-de-bois » à Agent Traqueur noir"
+  ],
+  "carte": 1437,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 12,
+  "lignes": [
+   "Va en Hautes-terres d'Arathi"
+  ],
+  "carte": 1417,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": ""
+ },
+ {
+  "step": 18,
+  "lignes": [
+   "Rends « Magies immondes » (1re partie) à Tor'gan",
+   "Rends « L'éveil de l'esprit » (1re partie) à Tor'gan",
+   "Prends « L'éveil de l'esprit » (2e partie) auprès de Tor'gan"
+  ],
+  "carte": 1417,
+  "en_chemin": [],
+  "notes": [
+   "Retourne voir Tor'gan"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 34, qui ouvre « L'éveil de l'esprit »."
+ },
+ {
+  "step": 19,
+  "lignes": [
+   "Rends « Sutures soyeuses » à Docteur Gregory Victor",
+   "Prends « Réapprovisionnement de l’infirmerie » auprès de Docteur Gregory Victor"
+  ],
+  "carte": 1417,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 36."
+ },
+ {
+  "step": 20,
+  "lignes": [
+   "Finis d'abord : Donner l'Amulette de griffe de raptor à Gor'mul. (« L'éveil de l'esprit » (2e partie)) 0/1",
+   "Prends « L'éveil de l'esprit » (3e partie) auprès de Gor'mul"
+  ],
+  "carte": 1417,
+  "en_chemin": [],
+  "notes": [
+   "Retourne voir Gor'mul"
+  ],
+  "pourquoi": "Tu ne peux pas rendre « L'éveil de l'esprit » (2e partie) tant qu'elle n'est pas terminée. Quête de niveau 34, qui ouvre « La ruse du raptor »."
+ },
+ {
+  "step": 21,
+  "lignes": [
+   "Finis d'abord : Parler à Tor'gan. (« L'éveil de l'esprit » (3e partie)) 0/1"
+  ],
+  "carte": 1417,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « L'éveil de l'esprit » (3e partie) tant qu'elle n'est pas terminée."
+ },
+ {
+  "step": 23,
+  "lignes": [
+   "Rends « L'appel du combat » (1re partie) à Drum Fel"
+  ],
+  "carte": 1417,
+  "en_chemin": [],
+  "notes": [
+   "Retourne voir Drum"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ }
+]

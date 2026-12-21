@@ -1,0 +1,474 @@
+[
+ {
+  "step": 0,
+  "lignes": [
+   "Apprends le métier Secourisme (Arnok)"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [
+   "Apprends Secourisme",
+   "Aucun niveau de personnage requis."
+  ],
+  "pourquoi": "Le maître de Secourisme te l'apprend (quelques pièces)."
+ },
+ {
+  "step": 1,
+  "lignes": [
+   "Achète à l'hôtel des ventes 144 × Etoffe de lin (≈ … ) (Commissaire-priseur Thathung) 0/144"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [
+   "Ramasse 144 Etoffe de lin",
+   "Pour 50 Bandage en lin et 47 Bandage épais en lin."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 2,
+  "lignes": [
+   "Fabrique « Bandage en lin » jusqu'à 40 en Secourisme — composants : 50 Etoffe de lin 1/40"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Fabrique 50 Bandage en lin jusqu'à 40"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 3,
+  "lignes": [
+   "Apprends la recette Bandage épais en lin (Arnok)"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [
+   "Apprends Bandage épais en lin"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 4,
+  "lignes": [
+   "Fabrique « Bandage épais en lin » jusqu'à 75 en Secourisme — composants : 94 Etoffe de lin 40/75"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Fabrique 47 Bandage épais en lin jusqu'à 75"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 6,
+  "lignes": [
+   "Apprends le rang suivant de Secourisme (Arnok)"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [
+   "Forme-toi à Compagnon Secourisme"
+  ],
+  "pourquoi": "Ton plafond en Secourisme passe à 150 : sans ça, tu ne montes plus."
+ },
+ {
+  "step": 8,
+  "lignes": [
+   "Fabrique « Bandage épais en lin » jusqu'à 80 en Secourisme — composants : 26 Etoffe de lin 75/80"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Fabrique 13 Bandage épais en lin jusqu'à 80"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 9,
+  "lignes": [
+   "Achète à l'hôtel des ventes 154 × Etoffe de laine (≈ … ) (Commissaire-priseur Thathung) 0/154"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [
+   "Ramasse 154 Etoffe de laine",
+   "Pour 52 Bandage en laine et 51 Bandage épais en laine."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 10,
+  "lignes": [
+   "Apprends la recette Bandage en laine (Arnok)"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [
+   "Apprends Bandage en laine"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 11,
+  "lignes": [
+   "Fabrique « Bandage en laine » jusqu'à 115 en Secourisme — composants : 52 Etoffe de laine 80/115"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Fabrique 52 Bandage en laine jusqu'à 115"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 12,
+  "lignes": [
+   "Apprends la recette Bandage épais en laine (Arnok)"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [
+   "Apprends Bandage épais en laine"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 13,
+  "lignes": [
+   "Fabrique « Bandage épais en laine » jusqu'à 150 en Secourisme — composants : 102 Etoffe de laine 115/150"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Fabrique 51 Bandage épais en laine jusqu'à 150"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 14,
+  "lignes": [
+   "Achète à l'hôtel des ventes 132 × Etoffe de soie (≈ … ) (Commissaire-priseur Thathung) 0/132"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [
+   "Ramasse 132 Etoffe de soie",
+   "Pour 44 Bandage en soie et 44 Bandage épais en soie."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 15,
+  "lignes": [
+   "Apprends la recette Bandage en soie (Arnok)"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [
+   "Apprends Bandage en soie",
+   "Ce sont les maîtres de classe qui l'enseignent, pas le vendeur du livre."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 17,
+  "lignes": [
+   "Achète à Balai Lok'Wein 1 × Expert en premiers soins - Sous les pansements (… chez le marchand, ≈ … à l'HV) 0/1"
+  ],
+  "carte": 1445,
+  "en_chemin": [],
+  "notes": [
+   "Achète Expert en premiers soins - Sous les pansements · Balai Lok'Wein"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 18,
+  "lignes": [
+   "Apprends le rang suivant de Secourisme (Balai Lok'Wein)"
+  ],
+  "carte": 1445,
+  "en_chemin": [],
+  "notes": [
+   "Lis Expert en premiers soins - Sous les pansements",
+   "Il enseigne Expert Secourisme depuis tes sacs."
+  ],
+  "pourquoi": "Ton plafond en Secourisme passe à 225 : sans ça, tu ne montes plus."
+ },
+ {
+  "step": 20,
+  "lignes": [
+   "Achète à Balai Lok'Wein 1 × Manuel : Bandage épais en soie (… chez le marchand, ≈ … à l'HV) 0/1"
+  ],
+  "carte": 1445,
+  "en_chemin": [],
+  "notes": [
+   "Achète Manuel : Bandage épais en soie · Balai Lok'Wein"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 22,
+  "lignes": [
+   "Achète à Balai Lok'Wein 1 × Manuel : Bandage en tisse-mage (… chez le marchand, ≈ … à l'HV) 0/1"
+  ],
+  "carte": 1445,
+  "en_chemin": [],
+  "notes": [
+   "Achète Manuel : Bandage en tisse-mage · Balai Lok'Wein"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 23,
+  "lignes": [
+   "Fabrique « Bandage en soie » jusqu'à 180 en Secourisme — composants : 44 Etoffe de soie 150/180"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Fabrique 44 Bandage en soie jusqu'à 180"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 24,
+  "lignes": [
+   "Utilise Manuel : Bandage épais en soie"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Utilise Manuel : Bandage épais en soie",
+   "Il enseigne Bandage épais en soie."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 25,
+  "lignes": [
+   "Fabrique « Bandage épais en soie » jusqu'à 210 en Secourisme — composants : 88 Etoffe de soie 180/210"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Fabrique 44 Bandage épais en soie jusqu'à 210"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 26,
+  "lignes": [
+   "Achète à l'hôtel des ventes 19 × Etoffe de tisse-mage (≈ … ) (Commissaire-priseur Stampi) 0/19"
+  ],
+  "carte": 1456,
+  "en_chemin": [],
+  "notes": [
+   "Ramasse 19 Etoffe de tisse-mage",
+   "Pour 19 Bandage en tisse-mage."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 29,
+  "lignes": [
+   "Utilise Manuel : Bandage en tisse-mage"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Utilise Manuel : Bandage en tisse-mage",
+   "Il enseigne Bandage en tisse-mage."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 30,
+  "lignes": [
+   "Fabrique « Bandage en tisse-mage » jusqu'à 225 en Secourisme — composants : 19 Etoffe de tisse-mage 210/225"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Fabrique 19 Bandage en tisse-mage jusqu'à 225"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 31,
+  "lignes": [
+   "Achète à l'hôtel des ventes 86 × Etoffe de tisse-mage (≈ … ) (Commissaire-priseur Stampi) 19/86"
+  ],
+  "carte": 1456,
+  "en_chemin": [],
+  "notes": [
+   "Ramasse 86 Etoffe de tisse-mage",
+   "Pour les métiers jusqu'à 260."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 32,
+  "lignes": [
+   "Monte au niveau 35 5/35"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Atteins le niveau 35",
+   "Triage demande le niveau 35."
+  ],
+  "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard."
+ },
+ {
+  "step": 36,
+  "lignes": [
+   "Prends « Triage » auprès de Docteur Gregory Victor"
+  ],
+  "carte": 1417,
+  "en_chemin": [],
+  "notes": [
+   "Accept Triage"
+  ],
+  "pourquoi": "Quête de niveau 45."
+ },
+ {
+  "step": 37,
+  "lignes": [
+   "Sauver des patients en utilisant des Bandages de Triage, afin de panser leurs blessures. Vous devez sauver … tients avant que 6 d’entre eux ne meurent de leurs blessures. 0/1"
+  ],
+  "carte": 1417,
+  "en_chemin": [],
+  "notes": [
+   "Termine Triage",
+   "Ses bandages, pas les tiens : 15 victoires validées, 6 morts font échouer."
+  ],
+  "pourquoi": "Objectif de « Triage »."
+ },
+ {
+  "step": 38,
+  "lignes": [
+   "Finis d'abord : Sauver des patients en utilisant des Bandages de Triage, afin de panser leurs blessures. Vous devez sauver … tients avant que 6 d’entre eux ne meurent de leurs blessures. 0/1"
+  ],
+  "carte": 1417,
+  "en_chemin": [],
+  "notes": [
+   "Rends Triage",
+   "Il enseigne Artisan Secourisme."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Triage » tant qu'elle n'est pas terminée."
+ },
+ {
+  "step": 41,
+  "lignes": [
+   "Utilise Manuel : Bandage en tisse-mage"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Utilise Manuel : Bandage en tisse-mage",
+   "Prise à 210, plus tôt dans le guide."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 42,
+  "lignes": [
+   "Fabrique « Bandage en tisse-mage » jusqu'à 240 en Secourisme — composants : 26 Etoffe de tisse-mage 225/240"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Fabrique 26 Bandage en tisse-mage jusqu'à 240",
+   "Le docteur enseigne les suivantes à 240, 260 et 290."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 43,
+  "lignes": [
+   "Apprends la recette Bandage épais en tisse-mage (Docteur Gregory Victor)"
+  ],
+  "carte": 1417,
+  "en_chemin": [],
+  "notes": [
+   "Apprends Bandage épais en tisse-mage"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 44,
+  "lignes": [
+   "Fabrique « Bandage épais en tisse-mage » jusqu'à 260 en Secourisme — composants : 60 Etoffe de tisse-mage 240/260"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Fabrique 30 Bandage épais en tisse-mage jusqu'à 260"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 45,
+  "lignes": [
+   "Achète à l'hôtel des ventes 71 × Etoffe runique (≈ … ) (Commissaire-priseur Leeka) 0/71"
+  ],
+  "carte": 1458,
+  "en_chemin": [],
+  "notes": [
+   "Récupère 71 Tissu-runique",
+   "Pour les fabrications jusqu'à 300."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 46,
+  "lignes": [
+   "Apprends la recette Bandage en étoffe runique (Docteur Gregory Victor)"
+  ],
+  "carte": 1417,
+  "en_chemin": [],
+  "notes": [
+   "Apprends Bandage en étoffe runique"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 47,
+  "lignes": [
+   "Fabrique « Bandage en étoffe runique » jusqu'à 290 en Secourisme — composants : 47 Etoffe runique 260/290"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Fabrique 47 Bandage en étoffe runique jusqu'à 290"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 48,
+  "lignes": [
+   "Apprends la recette Bandage épais en étoffe runique (Docteur Gregory Victor)"
+  ],
+  "carte": 1417,
+  "en_chemin": [],
+  "notes": [
+   "Apprends Bandage épais en étoffe runique"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 49,
+  "lignes": [
+   "Fabrique « Bandage épais en étoffe runique » jusqu'à 300 en Secourisme — composants : 24 Etoffe runique 290/300"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Fabrique 12 Bandage épais en étoffe runique jusqu'à 300"
+  ],
+  "pourquoi": ""
+ }
+]

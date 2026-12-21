@@ -1,0 +1,810 @@
+[
+ {
+  "step": 2,
+  "lignes": [
+   "Prends « Vers Valanaar » auprès de Connétable Aonda",
+   "Prends « Livraison de chevalière » auprès de Connétable Aonda"
+  ],
+  "carte": 2521,
+  "en_chemin": [
+   "Utilise Pierre de vent"
+  ],
+  "notes": [],
+  "pourquoi": "Quête de niveau 8, qui ouvre « La grande oracle des cieux ». Quête de niveau 9, qui ouvre « Les insectes ont des oreilles »."
+ },
+ {
+  "step": 16,
+  "lignes": [
+   "Prends « La saison des crabes » auprès de Nyalah Feu-Ardent"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 9."
+ },
+ {
+  "step": 20,
+  "lignes": [
+   "Prends « La dîme du sang » auprès de Alvarion Champ-des-Vents"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 9."
+ },
+ {
+  "step": 24,
+  "lignes": [
+   "Prends « Un coup de main pour les réfugiés » auprès de Ealaane Foulenimbus",
+   "Prends « Le sort de l’être aimé » auprès de Ealaane Foulenimbus"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 11."
+ },
+ {
+  "step": 27,
+  "lignes": [
+   "Finis d'abord : Apportez la chevalière de la famille Chantelombre à Talaanis Chantelombre, à Valaanar. (« Livraison de chevalière ») 0/1"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Livraison de chevalière » tant qu'elle n'est pas terminée."
+ },
+ {
+  "step": 28,
+  "lignes": [
+   "Finis d'abord : Apportez le rapport écrit d’Aonda à Valennia Poing-Tempête, à Valanaar. (« Vers Valanaar ») 0/1"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Vers Valanaar » tant qu'elle n'est pas terminée."
+ },
+ {
+  "step": 47,
+  "lignes": [
+   "Prends « Une grande aventure » auprès de Ayessa Chantelaube",
+   "Prends « L’assemblage brisé » (1re partie) auprès de Ayessa Chantelaube"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 12. Quête de niveau 9, qui ouvre « L’assemblage brisé »."
+ },
+ {
+  "step": 48,
+  "lignes": [
+   "Lance Vue céleste"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": ""
+ },
+ {
+  "step": 57,
+  "lignes": [
+   "Apprends Herboristerie chez Syriel Noctepluie",
+   "Rends « Introduction au camping : l’herboristerie » à Halasse Fougebrise"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Un nouveau sort de ta classe. L'XP et la récompense de la quête."
+ },
+ {
+  "step": 59,
+  "lignes": [
+   "Finis d'abord : Trouvez Riaani Ventenuit dans la partie ouest de Valanaar. (« L’assemblage brisé » (1re partie)) 0/1",
+   "Prends « L’assemblage brisé » (2e partie) auprès de Riaani Ventenuit",
+   "Tue : Riaani Ventenuit (« L’assemblage brisé » (2e partie))"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « L’assemblage brisé » (1re partie) tant qu'elle n'est pas terminée. Quête de niveau 9, qui ouvre « L’assemblage brisé ». Objectif de « L’assemblage brisé » (2e partie)."
+ },
+ {
+  "step": 65,
+  "lignes": [
+   "Tue : Aamelia Champ-des-Vents (« La dîme du sang ») 0/1"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Objectif de « La dîme du sang »."
+ },
+ {
+  "step": 66,
+  "lignes": [
+   "Rends « La dîme du sang » à Aamelia Champ-des-Vents",
+   "Prends « Rendez-vous utile » auprès de Aamelia Champ-des-Vents",
+   "Prends « Trotteurs gloutons » auprès de Aamelia Champ-des-Vents",
+   "Prends « Poussière de voltemouche » auprès de Aamelia Champ-des-Vents"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 9."
+ },
+ {
+  "step": 67,
+  "lignes": [
+   "Tue : Bandit affamé (« Rendez-vous utile ») 0/1",
+   "Récupère : Pomme d’orage mûre (« Rendez-vous utile »)"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [
+   "Clique sur Pomme d’orage mûre.",
+   "Tue Bandit affamé::252802 (furtif)."
+  ],
+  "pourquoi": "Objectif de « Rendez-vous utile »."
+ },
+ {
+  "step": 68,
+  "lignes": [
+   "Lance Vue céleste"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": ""
+ },
+ {
+  "step": 71,
+  "lignes": [
+   "Prends « Quelle est ma tâche ? » auprès de Assemblage du cyclone défectueux"
+  ],
+  "carte": 2521,
+  "en_chemin": [
+   "Récupère : Filet de trotteur des trombes des plaines (« Trotteurs gloutons »)",
+   "Tue : Trotteur des trombes hargneux",
+   "Récupère : Poussière de voltemouche",
+   "Tue : Voltemouche",
+   "Utilise Tapette à voltemouches"
+  ],
+  "notes": [
+   "Parle à Malfunctioning Cyclone Construct::250929."
+  ],
+  "pourquoi": "Quête de niveau 9."
+ },
+ {
+  "step": 76,
+  "lignes": [
+   "Rends « Rendez-vous utile » à Aamelia Champ-des-Vents",
+   "Rends « Trotteurs gloutons » à Aamelia Champ-des-Vents",
+   "Finis d'abord : Parlez de l’assemblage du cyclone défectueux à Aamelia Champ-des-Vents. (« Quelle est ma tâche ? ») 0/1",
+   "Rends « Poussière de voltemouche » à Aamelia Champ-des-Vents",
+   "Prends « Les collines ont des yeux » auprès de Aamelia Champ-des-Vents"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Tu ne peux pas rendre « Quelle est ma tâche ? » tant qu'elle n'est pas terminée. Quête de niveau 9, qui ouvre « Tenir bon sans mollir »."
+ },
+ {
+  "step": 93,
+  "lignes": [
+   "Récupère : Masque de bandit taché de sang (« Les collines ont des yeux ») 0/1"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [
+   "Tue Bandit de grand chemin::252820. Ramasse leur butin pour obtenir Masque de bandit taché de sang."
+  ],
+  "pourquoi": "Objectif de « Les collines ont des yeux »."
+ },
+ {
+  "step": 96,
+  "lignes": [
+   "Monte au niveau 10 9/10"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard."
+ },
+ {
+  "step": 98,
+  "lignes": [
+   "Lance Marche sur l’air"
+  ],
+  "carte": 2521,
+  "en_chemin": [
+   "Rends « Les collines ont des yeux » à Aamelia Champ-des-Vents"
+  ],
+  "notes": [],
+  "pourquoi": ""
+ },
+ {
+  "step": 116,
+  "lignes": [
+   "Parle à Seena Skybreaker::252377."
+  ],
+  "carte": 2521,
+  "en_chemin": [
+   "Équipe Pelle à plantations",
+   "Utilise Pelle à plantations"
+  ],
+  "notes": [],
+  "pourquoi": ""
+ },
+ {
+  "step": 184,
+  "lignes": [
+   "Prends « Les assassins al’aketh » auprès de Fendaal Ventepierre"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 11."
+ },
+ {
+  "step": 185,
+  "lignes": [
+   "Tue : Assassin al'aketh (« Les assassins al’aketh ») 0/1"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [
+   "Tue Assassin al'aketh::254626."
+  ],
+  "pourquoi": "Objectif de « Les assassins al’aketh »."
+ },
+ {
+  "step": 186,
+  "lignes": [
+   "Rends « Les assassins al’aketh » à Fendaal Ventepierre"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 188,
+  "lignes": [
+   "Récupère : Viande de clampant chantevent (« La saison des crabes ») 0/1"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [
+   "Tue Clampant chantevent::254588. Ramasse leur butin pour obtenir Viande de clampant chantevent."
+  ],
+  "pourquoi": "Objectif de « La saison des crabes »."
+ },
+ {
+  "step": 189,
+  "lignes": [
+   "Lance Vue céleste"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": ""
+ },
+ {
+  "step": 250,
+  "lignes": [
+   "Tue : Zaal Pare-tempête"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [
+   "Tue Zaal Pare-tempête::257196. Ramasse le butin de Rempart de Briseciel."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 254,
+  "lignes": [
+   "Prends « L’étrange ermite » auprès de Ermite étrange",
+   "Tue : Ermite étrange (« L’étrange ermite »)",
+   "Rends « L’étrange ermite » à Ermite étrange"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponibles, le guide y reviendra : « Les richesses de la forêt » (fais d'abord « L’étrange ermite »), « Libérez les creux » (fais d'abord « L’étrang"
+  ],
+  "pourquoi": "Quête de niveau 13. Objectif de « L’étrange ermite ». L'XP et la récompense de la quête."
+ },
+ {
+  "step": 255,
+  "lignes": [
+   "Apprends Ingénieur chez Ermite étrange",
+   "Prends « Introduction au camping : l’ingénierie » auprès de Ermite étrange"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Un nouveau sort de ta classe. Quête de niveau 6."
+ },
+ {
+  "step": 261,
+  "lignes": [
+   "Récupère : Héritage de Resaan (« Le sort de l’être aimé ») 0/1"
+  ],
+  "carte": 2521,
+  "en_chemin": [
+   "Récupère : Graine de zéphyr (« Les richesses de la forêt »)",
+   "Récupère : Effets abandonnés (« Un coup de main pour les réfugiés »)",
+   "Tue : Creux du vent (« Libérez les creux »)",
+   "Tue : Creux du vent"
+  ],
+  "notes": [
+   "Clique sur Resaan Foulenimbus"
+  ],
+  "pourquoi": "Objectif de « Le sort de l’être aimé »."
+ },
+ {
+  "step": 271,
+  "lignes": [
+   "Prends « Les larmes de la Dame » auprès de Elegael Piquepatte",
+   "Prends « Des plumes pour le bandage » auprès de Elegael Piquepatte",
+   "Prends « Indignes même dans la mort » auprès de Elegael Piquepatte"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 12. Quête de niveau 11."
+ },
+ {
+  "step": 275,
+  "lignes": [
+   "Prends « La miséricorde tombe dans l’oreille d’un sourd » auprès de Vayn Mirelune"
+  ],
+  "carte": 2521,
+  "en_chemin": [
+   "Récupère : Mousse des larmes de la Dame",
+   "Récupère : Plume de criailleuse en parfait état (« Des plumes pour le bandage »)",
+   "Tue : Criailleuse trombenoire"
+  ],
+  "notes": [],
+  "pourquoi": "Quête de niveau 13, qui ouvre « Plus d’oreilles d’Al’Aketh »."
+ },
+ {
+  "step": 276,
+  "lignes": [
+   "Récupère : Héritage ensanglanté (« Indignes même dans la mort ») 0/1"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [
+   "Tue Fantassin al'aketh::252665 et Chasse-tempêtes al'aketh::252664."
+  ],
+  "pourquoi": "Objectif de « Indignes même dans la mort »."
+ },
+ {
+  "step": 283,
+  "lignes": [
+   "Rends « Les richesses de la forêt » à Ermite étrange",
+   "Rends « Libérez les creux » à Ermite étrange"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 290,
+  "lignes": [
+   "Rends « Les larmes de la Dame » à Elegael Piquepatte",
+   "Rends « Indignes même dans la mort » à Elegael Piquepatte",
+   "Rends « Des plumes pour le bandage » à Elegael Piquepatte",
+   "Prends « Ces liens qui nous entravent » auprès de Elegael Piquepatte",
+   "Prends « La douleur de la trahison » auprès de Elegael Piquepatte"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 11. Quête de niveau 12."
+ },
+ {
+  "step": 291,
+  "lignes": [
+   "Récupère : Tête coupée du commandant Haalien (« Ces liens qui nous entravent ») 0/1",
+   "Récupère 1 × Missive déchirée 0/1"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [
+   "Tue Commandant Haalien::253622. Ramasse sa [Tête tranchée] et Missive déchirée."
+  ],
+  "pourquoi": "Objectif de « Ces liens qui nous entravent »."
+ },
+ {
+  "step": 296,
+  "lignes": [
+   "Tue : Jorel Chantelevent (« La douleur de la trahison ») 0/1"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [
+   "Clique sur les druides"
+  ],
+  "pourquoi": "Objectif de « La douleur de la trahison »."
+ },
+ {
+  "step": 301,
+  "lignes": [
+   "Prends « Missive déchirée » : clic droit sur « Missive déchirée » dans ton sac",
+   "Utilise Missive déchirée"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Utilise Missive déchirée dans tes sacs pour commencer la quête."
+  ],
+  "pourquoi": "Quête de niveau 12, qui ouvre « Le sort des druides »."
+ },
+ {
+  "step": 304,
+  "lignes": [
+   "Rends « La douleur de la trahison » à Elegael Piquepatte",
+   "Finis d'abord : Apportez la missive déchirée à Elegael Piquepatte dans la forêt de Trombenoire. 0/1",
+   "Rends « Ces liens qui nous entravent » à Elegael Piquepatte",
+   "Prends « Le sort des druides » auprès de Elegael Piquepatte"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Tu ne peux pas rendre « Missive déchirée » tant qu'elle n'est pas terminée. Quête de niveau 12."
+ },
+ {
+  "step": 305,
+  "lignes": [
+   "Abandonne « La miséricorde tombe dans l’oreille d’un sourd »"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Elle ne vaut pas le détour."
+ },
+ {
+  "step": 306,
+  "lignes": [
+   "Utilise ta pierre de foyer"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": ""
+ },
+ {
+  "step": 315,
+  "lignes": [
+   "Finis d'abord : Apportez la missive à Lotheluum, à Valanaar, et informez-le de la situation. (« Le sort des druides ») 0/1"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Le sort des druides » tant qu'elle n'est pas terminée."
+ },
+ {
+  "step": 317,
+  "lignes": [
+   "Rends « Le sort de l’être aimé » à Ealaane Foulenimbus"
+  ],
+  "carte": 2521,
+  "en_chemin": [
+   "Rends « Un coup de main pour les réfugiés » à Ealaane Foulenimbus"
+  ],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 341,
+  "lignes": [
+   "Abandonne « Introduction au camping : la pêche »",
+   "Abandonne « Introduction au camping : l’ingénierie »"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Abandonne les quêtes « Camping 101 » qui te restent."
+  ],
+  "pourquoi": "Elle ne vaut pas le détour."
+ },
+ {
+  "step": 365,
+  "lignes": [
+   "Parle à Seena Skybreaker::252377."
+  ],
+  "carte": 2521,
+  "en_chemin": [
+   "Rends « La saison des crabes » à Nyalah Feu-Ardent"
+  ],
+  "notes": [],
+  "pourquoi": ""
+ },
+ {
+  "step": 375,
+  "lignes": [
+   "Abandonne « Une grande aventure »"
+  ],
+  "carte": null,
+  "en_chemin": [
+   "Rends « Esprits indésirables » à Endaria Oeil-de-Brume"
+  ],
+  "notes": [],
+  "pourquoi": "Elle ne vaut pas le détour."
+ },
+ {
+  "step": 376,
+  "lignes": [
+   "Va en Mulgore"
+  ],
+  "carte": 2521,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": ""
+ },
+ {
+  "step": 378,
+  "lignes": [
+   "Parle à Alaana Stormwalker::259119."
+  ],
+  "carte": 1412,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": ""
+ },
+ {
+  "step": 391,
+  "lignes": [
+   "Lie ta pierre de foyer à Orgrimmar (Gryshka l'aubergiste)"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Ton retour rapide pour la suite."
+ },
+ {
+  "step": 392,
+  "lignes": [
+   "Prends « En souffrance de pitance » auprès de Thatog"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [
+   "Il est à l'étage du bâtiment"
+  ],
+  "pourquoi": "Quête de niveau 15, qui ouvre « Son plat préféré »."
+ },
+ {
+  "step": 393,
+  "lignes": [
+   "Finis d'abord : Allez à la Fosse à feu de Borstan et dites à ce dernier que Thatog vous demande d’apporter son déjeuner à Migi. (« En souffrance de pitance ») 0/1",
+   "Prends « Son plat préféré » auprès de Borstan"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « En souffrance de pitance » tant qu'elle n'est pas terminée. Quête de niveau 15, qui ouvre « Ameublement rocheux »."
+ },
+ {
+  "step": 394,
+  "lignes": [
+   "Prends « Le mélange de Yelmak » auprès de Kor'geld"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 15, qui ouvre « Droit au Whuut »."
+ },
+ {
+  "step": 396,
+  "lignes": [
+   "Récupère : Poignée de roseaux (« Le mélange de Yelmak ») 0/1",
+   "Récupère : Boutures d’herbe polisson (« Le mélange de Yelmak »)"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [
+   "Ramasse Poignée de roseaux et Boutures d’herbe polisson dans l'eau"
+  ],
+  "pourquoi": "Objectif de « Le mélange de Yelmak »."
+ },
+ {
+  "step": 401,
+  "lignes": [
+   "Rends « Le mélange de Yelmak » à Kor'geld"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 402,
+  "lignes": [
+   "Prends « Droit au Whuut » auprès de Yelmak"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [
+   "Tu devras peut-être attendre environ 10 secondes avant de pouvoir prendre cette quête"
+  ],
+  "pourquoi": "Quête de niveau 15."
+ },
+ {
+  "step": 403,
+  "lignes": [
+   "Finis d'abord : Apportez la potion de Yelmak à Whuut. (« Droit au Whuut ») 0/1"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Droit au Whuut » tant qu'elle n'est pas terminée."
+ },
+ {
+  "step": 404,
+  "lignes": [
+   "Finis d'abord : Apportez son repas à Migi derrière le fort Grommash. (« Son plat préféré ») 0/1"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Son plat préféré » tant qu'elle n'est pas terminée."
+ },
+ {
+  "step": 405,
+  "lignes": [
+   "Prends « Ameublement rocheux » auprès de Thra"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 15."
+ },
+ {
+  "step": 406,
+  "lignes": [
+   "Récupère : Rocher lisse (« Ameublement rocheux ») 0/1"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [
+   "Ramasse les Rochers orange au sol",
+   "Passe cette quête s'il y a beaucoup de concurrence ! Il n'y a pas tant que ça de Rochers et ils ne réapparaissent pas rapidement"
+  ],
+  "pourquoi": "Objectif de « Ameublement rocheux »."
+ },
+ {
+  "step": 407,
+  "lignes": [
+   "Rends « Ameublement rocheux » à Thra"
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 408,
+  "lignes": [
+   "Parle à Thrall::4949."
+  ],
+  "carte": 1454,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": ""
+ },
+ {
+  "step": 424,
+  "lignes": [
+   "Va en Clairières de Tirisfal"
+  ],
+  "carte": 1411,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": ""
+ },
+ {
+  "step": 426,
+  "lignes": [
+   "Prends « L’émissaire de l’Aube d’argent » auprès de Garde noir Terrence"
+  ],
+  "carte": 1420,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 12."
+ },
+ {
+  "step": 427,
+  "lignes": [
+   "Prends « Livraison dans la forêt des Pins argentés » auprès de Apothicaire Johaan"
+  ],
+  "carte": 1420,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 10."
+ },
+ {
+  "step": 428,
+  "lignes": [
+   "Finis d'abord : Trouvez le membre de l’Aube d’argent près de l’entrée de Fossoyeuse. (« L’émissaire de l’Aube d’argent ») 0/1",
+   "Prends « Le Culte des damnés » auprès de Hadric Harlson",
+   "Prends « Les vestiges de la guerre » auprès de Hadric Harlson"
+  ],
+  "carte": 1420,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « L’émissaire de l’Aube d’argent » tant qu'elle n'est pas terminée. Quête de niveau 12."
+ },
+ {
+  "step": 429,
+  "lignes": [
+   "Tue : Massacreur sombre (« Le Culte des damnés »)",
+   "Tue : Néophyte sombre (« Le Culte des damnés ») 0/1",
+   "Récupère : Fragment de cristal nécrotique (« Les vestiges de la guerre ») 0/1"
+  ],
+  "carte": 1420,
+  "en_chemin": [],
+  "notes": [
+   "Tue Massacreur sombre::275437 et Néophyte sombre. Ramasse leur butin pour Fragment de cristal nécrotique",
+   "Fragment de cristal nécrotique peut aussi être ramassé au sol",
+   "Attention ! Ces monstres frappent fort. Massacreur sombre::275437 ont aussi une capacité à incantation instantanée qui inflige 50-70 dégâts."
+  ],
+  "pourquoi": "Objectif de « Le Culte des damnés ». Objectif de « Les vestiges de la guerre »."
+ },
+ {
+  "step": 430,
+  "lignes": [
+   "Rends « Le Culte des damnés » à Hadric Harlson",
+   "Rends « Les vestiges de la guerre » à Hadric Harlson"
+  ],
+  "carte": 1420,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 432,
+  "lignes": [
+   "Découvre le point de vol (Michael Garrett)"
+  ],
+  "carte": 1458,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu pourras revenir ici en vol."
+ },
+ {
+  "step": 433,
+  "lignes": [
+   "Récupère 3 × Oeil de murloc 0/3"
+  ],
+  "carte": 1458,
+  "en_chemin": [],
+  "notes": [
+   "Achète trois Oeil de murloc à l'Hôtel des ventes.",
+   "Saute cette étape si tu veux, ça ne fait gagner que peu de temps"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 434,
+  "lignes": [
+   "Va en Clairières de Tirisfal"
+  ],
+  "carte": 1420,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": ""
+ },
+ {
+  "step": 435,
+  "lignes": [
+   "Va en Forêt des Pins argentés"
+  ],
+  "carte": 1420,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": ""
+ }
+]

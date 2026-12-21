@@ -1,0 +1,117 @@
+[
+ {
+  "step": 1,
+  "lignes": [
+   "Prends « Puissance accablante » auprès de Grand sorcier Andromath"
+  ],
+  "carte": 1453,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 33."
+ },
+ {
+  "step": 2,
+  "lignes": [
+   "Prends « Un échantillon vert » auprès de Shylamiir"
+  ],
+  "carte": 1453,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 33."
+ },
+ {
+  "step": 6,
+  "lignes": [
+   "Prends « Une requête alarmante » auprès de Emissaire Jacques"
+  ],
+  "carte": 1424,
+  "en_chemin": [
+   "Prends le vol pour Southshore auprès de Dungar Longdrink"
+  ],
+  "notes": [],
+  "pourquoi": "Quête de niveau 33, qui ouvre « Cœur de la perturbation »."
+ },
+ {
+  "step": 9,
+  "lignes": [
+   "Finis d'abord : Allez voir l’image de l’archimage Modera près de la cité de Dalaran. (« Une requête alarmante ») 0/1",
+   "Prends « Cœur de la perturbation » auprès de Image de l'archimage Modera",
+   "Prends « Arcanes affamées » auprès de Image de l'archimage Modera"
+  ],
+  "carte": 1421,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Une requête alarmante » tant qu'elle n'est pas terminée. Quête de niveau 33, qui ouvre « Amitié avec le Kirin Tor ». Quête de niveau 33."
+ },
+ {
+  "step": 10,
+  "lignes": [
+   "Va à Montagnes d'Alterac 9.2, 60.1"
+  ],
+  "carte": 1416,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": ""
+ },
+ {
+  "step": 14,
+  "lignes": [
+   "Récupère : Granule arcanique (« Cœur de la perturbation ») 0/1"
+  ],
+  "carte": null,
+  "en_chemin": [
+   "Tue : Vestige en chasse (« Arcanes affamées »)",
+   "Tue : Vestige saturé (« Arcanes affamées »)",
+   "Tue : Echo de mana (« Arcanes affamées »)",
+   "Récupère : Floraison gangrimprégnée (« Un échantillon vert »)",
+   "Tue : Enigme arcanique (« Puissance accablante »)",
+   "Tue : Enigme arcanique"
+  ],
+  "notes": [
+   "Tue le Ombre de l'archimage. Ramasse son butin pour obtenir le Granule arcanique"
+  ],
+  "pourquoi": "Objectif de « Cœur de la perturbation »."
+ },
+ {
+  "step": 19,
+  "lignes": [
+   "Rends « Cœur de la perturbation » à Image de l'archimage Modera"
+  ],
+  "carte": 1421,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 20,
+  "lignes": [
+   "Rends « Arcanes affamées » à Image de l'archimage Modera"
+  ],
+  "carte": 1421,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 23,
+  "lignes": [
+   "Rends « Puissance accablante » à Grand sorcier Andromath"
+  ],
+  "carte": 1453,
+  "en_chemin": [
+   "Prends le vol pour Stormwind auprès de Darla Harris"
+  ],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 24,
+  "lignes": [
+   "Rends « Un échantillon vert » à Shylamiir"
+  ],
+  "carte": 1453,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ }
+]

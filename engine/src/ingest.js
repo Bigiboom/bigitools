@@ -1,0 +1,246 @@
+// Lit les SavedVariables (BigiTools, Auctionator, WIM) et les range dans bigitools.db.
+// Tout est cumulatif : rien n'est jamais effacé de la base.
+import { saveFromGame } from "./dungeon-journal.js";
+import fs from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
+import { parseSavedVariables, LuaReader, asList } from "./lua.js";
+import { decodeCBOR } from "./cbor.js";
+import { openPlayerDB, tx } from "./db.js";
+import { savedVariablesDirs, DATA_DIR } from "./paths.js";
+
+// JSON à clés triées : même contenu => même empreinte, quel que soit l'ordre Lua
+export function stableStringify(v) {
+  if (v === null || typeof v !== "object") return JSON.stringify(v);
+  if (Array.isArray(v)) return "[" + v.map(stableStringify).join(",") + "]";
+  return "{" + Object.keys(v).sort().map((k) => JSON.stringify(k) + ":" + stableStringify(v[k])).join(",") + "}";
+}
+export function luaKeyed(v) {
+  if (!Array.isArray(v)) return v;
+  return Object.fromEntries(v.map((x, i) => [i + 1, x]).filter(([, x]) => x !== null && x !== undefined));
+}
+const sha1 = (s) => crypto.createHash("sha1").update(s).digest("hex");
+
+// Section d'historique -> (champs du snapshot, clé d'horodatage dans c.ts)
+const SECTIONS = {
+  identity: { pick: (c) => ({ name: c.name, realm: c.realm, class: c.class, race: c.race, faction: c.faction,
+    level: c.level, guild: c.guild ?? null, bind: c.bind ?? null }), ts: "identity" },
+  xp: { pick: (c) => c.xp ?? null, ts: "identity" },
+  money: { pick: (c) => c.money ?? null, ts: "identity" },
+  position: { pick: (c) => c.position ?? null, ts: "position" },
+  equipment: { pick: (c) => c.equipment ?? null, ts: "equipment" },
+  bags: { pick: (c) => c.bags ?? null, ts: "bags" },
+  bank: { pick: (c) => c.bank ?? null, ts: "bank" },
+  mail: { pick: (c) => c.mail ?? null, ts: "mail" },
+  quests: { pick: (c) => (c.quests ? { list: c.quests, collapsed: c.questsCollapsedHeaders ?? [] } : null), ts: "quests" },
+  completedQuests: { pick: (c) => c.completedQuests ?? null, ts: "completed" },
+  reputations: { pick: (c) => c.reputations ?? null, ts: "reputations" },
+  skills: { pick: (c) => c.skills ?? null, ts: "skills" },
+  talents: { pick: (c) => c.talents ?? null, ts: "talents" },
+  spells: { pick: (c) => c.spells ?? null, ts: "spells" },
+  professions: { pick: (c) => c.professions ?? null, ts: "professions" },
+  stats: { pick: (c) => c.stats ?? null, ts: "stats" },
+};
+
+function fileChanged(db, file, force) {
+  const st = fs.statSync(file);
+  const row = db.prepare("SELECT mtime, size FROM ingest_state WHERE file = ?").get(file);
+  const mtime = Math.floor(st.mtimeMs);
+  if (!force && row && row.mtime === mtime && row.size === st.size) return null;
+  return () => db.prepare("INSERT OR REPLACE INTO ingest_state VALUES (?, ?, ?, ?)").run(file, mtime, st.size, Date.now());
+}
+
+// ---------------------------------------------------------------- BigiTools
+function ingestBigiTools(db, file) {
+  const sv = parseSavedVariables(fs.readFileSync(file, "utf8"));
+  const g = sv.BigiToolsDB || sv.GrimoireDB; // GrimoireDB : ancien nom de l'addon (avant décembre 2026)
+  if (!g || !g.chars) return { chars: 0 };
+  // quêtes de donjon de l'addon Dungeon Journal, copiées en jeu par l'addon BigiTools
+  let journal = false;
+  try { journal = saveFromGame(g.journal); } catch {}
+  // prix chez les maîtres (formations, recettes), relevés par l'addon à l'ouverture d'un maître : gardés pour le plan des métiers
+  if (g.trainer && typeof g.trainer === "object") {
+    try {
+      const f = path.join(DATA_DIR, "trainer-costs.json");
+      const old = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : {};
+      for (const [k, v] of Object.entries(g.trainer)) if (v && typeof v.cost === "number" && (!old[k] || (v.at || 0) >= (old[k].at || 0))) old[k] = v;
+      fs.writeFileSync(f, JSON.stringify(old));
+    } catch { /* fichier occupé : au prochain passage */ }
+  }
+  // position et format de la bande de pixels (menu de l'addon) : l'app sait où la lire après le /reload
+  if (g.liveGeo && typeof g.liveGeo === "object") { try { fs.writeFileSync(path.join(DATA_DIR, "live-geo.json"), JSON.stringify({ ...g.liveGeo, readAt: Date.now() })); } catch {} }
+  const lastHash = db.prepare("SELECT hash FROM section_history WHERE char_key = ? AND section = ? ORDER BY t DESC LIMIT 1");
+  const insHist = db.prepare("INSERT OR IGNORE INTO section_history VALUES (?, ?, ?, ?, ?)");
+  const insEv = db.prepare("INSERT OR IGNORE INTO char_event VALUES (?, ?, ?, ?)");
+  const lastGood = db.prepare("SELECT data FROM section_history WHERE char_key = ? AND section = ? ORDER BY t DESC LIMIT 12");
+  const upChar = db.prepare(`INSERT INTO character VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(key) DO UPDATE SET name=excluded.name, realm=excluded.realm, class=excluded.class, race=excluded.race,
+    faction=excluded.faction, level=excluded.level, updated=excluded.updated, data=excluded.data
+    WHERE excluded.updated >= character.updated`);
+  let changes = 0;
+  tx(db, () => {
+    for (const [key, c] of Object.entries(g.chars)) {
+      const realm = key.includes("-") ? key.slice(key.indexOf("-") + 1) : c.realm;
+      const { events, ...snapshot } = c;
+      snapshot.realm = realm;
+      // Les tables Lua par emplacement (1 = tête…) arrivent en tableau JS (index 0) : on remet les vraies clés
+      for (const f of ["equipment", "durability"]) if (snapshot[f]) snapshot[f] = luaKeyed(snapshot[f]);
+      // texte d'objectif brut du jeu : « Sanglier tacheté : 0/10 |4personnage tué:personnages tués; » -> code de pluriel retiré
+      for (const q of Array.isArray(snapshot.quests) ? snapshot.quests : []) for (const o of q?.objectives || [])
+        if (o && typeof o.text === "string" && o.text.includes("|4")) { o.kill = o.kill || /\|4[^;]*tué/i.test(o.text); o.text = o.text.replace(/\s*\|4[^:;]*:[^;]*;/g, "").trim(); }
+      // Addon < 0.4.1 : le sac de composants (emplacement 5 du client Forever) était rangé dans la banque. On le remet dans les sacs.
+      const rb = snapshot.bank && !Array.isArray(snapshot.bank) ? snapshot.bank["5"] : null;
+      if (rb) {
+        if (snapshot.bags && !Array.isArray(snapshot.bags) && !snapshot.bags["5"]) snapshot.bags = { ...snapshot.bags, 5: rb };
+        const { 5: _moved, ...bank } = snapshot.bank; // l'emplacement 5 n'est jamais un sac de banque
+        snapshot.bank = bank;
+      }
+      // Relevé pris pendant la déconnexion : le jeu renvoie déjà 0 pour l'XP maximale et l'or (addon < 0.10.5).
+      // Avant le niveau 60, une XP maximale à 0 est impossible : on reprend la dernière XP et le dernier or valables.
+      if ((snapshot.level || 0) > 0 && (snapshot.level || 0) < 60 && snapshot.xp && !snapshot.xp.max) {
+        const good = (sec, ok) => { for (const r of lastGood.all(key, sec)) { try { const v = JSON.parse(r.data); if (ok(v)) return v; } catch {} } return undefined; };
+        const xp = good("xp", (v) => v && v.max > 0);
+        if (xp) { snapshot.xp = xp; const m = good("money", (v) => typeof v === "number" && v > 0); if (m !== undefined && !snapshot.money) snapshot.money = m; }
+      }
+      upChar.run(key, c.name ?? null, realm, c.class ?? null, c.race ?? null, c.faction ?? null,
+        c.level ?? null, c.updated ?? 0, JSON.stringify(snapshot));
+      for (const [section, def] of Object.entries(SECTIONS)) {
+        const value = def.pick(snapshot);
+        if (value === null || value === undefined) continue;
+        const json = stableStringify(value);
+        const hash = sha1(json);
+        const prev = lastHash.get(key, section);
+        if (prev && prev.hash === hash) continue;
+        const t = (c.ts && c.ts[def.ts]) || c.updated || Math.floor(Date.now() / 1000);
+        insHist.run(key, section, t, hash, json);
+        changes++;
+      }
+      for (const ev of asList(events)) {
+        const { t, kind, ...rest } = ev;
+        insEv.run(key, t ?? 0, kind ?? "?", stableStringify(rest));
+      }
+    }
+  });
+  return { chars: Object.keys(g.chars).length, sectionChanges: changes, journal };
+}
+
+// ---------------------------------------------------------------- Auctionator
+function auctionatorItems(realmData) {
+  if (!realmData || typeof realmData !== "object") return {};
+  if (!realmData.serialized) return realmData;
+  const out = {};
+  for (const [k, part] of Object.entries(realmData)) {
+    if (!/^\d+$/.test(k)) continue;
+    const items = typeof part === "string" ? decodeCBOR(Buffer.from(part, "latin1")) : part;
+    Object.assign(out, items);
+  }
+  return out;
+}
+
+const dayMap = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
+
+function ingestAuctionator(db, file) {
+  const sv = parseSavedVariables(fs.readFileSync(file, "latin1"), { bytes: true });
+  const pdb = sv.AUCTIONATOR_PRICE_DATABASE;
+  if (!pdb) return { items: 0 };
+  const insPrice = db.prepare(`INSERT INTO ah_price VALUES (?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(ah, item_key, day) DO UPDATE SET low=excluded.low, high=excluded.high,
+    available=COALESCE(excluded.available, ah_price.available)`);
+  const upLatest = db.prepare(`INSERT INTO ah_latest VALUES (?, ?, ?, ?, ?)
+    ON CONFLICT(ah, item_key) DO UPDATE SET price=excluded.price, last_day=excluded.last_day
+    WHERE excluded.last_day >= ah_latest.last_day`);
+  let items = 0, points = 0;
+  tx(db, () => {
+    for (const [ah, realmData] of Object.entries(pdb)) {
+      if (ah.startsWith("__")) continue;
+      for (const [itemKey, d] of Object.entries(auctionatorItems(realmData))) {
+        if (!d || typeof d !== "object") continue;
+        const m = /(\d+)/.exec(itemKey);
+        const itemId = m ? Number(m[1]) : null;
+        const h = dayMap(d.h), l = dayMap(d.l), a = dayMap(d.a);
+        const days = new Set([...Object.keys(h), ...Object.keys(l)]);
+        let lastDay = 0;
+        for (const day of days) {
+          const low = l[day] ?? h[day] ?? null;
+          const high = h[day] ?? l[day] ?? null;
+          insPrice.run(ah, itemKey, itemId, Number(day), low, high, a[day] ?? null);
+          lastDay = Math.max(lastDay, Number(day));
+          points++;
+        }
+        if (typeof d.m === "number") upLatest.run(ah, itemKey, itemId, d.m, lastDay);
+        items++;
+      }
+    }
+  });
+  return { items, points };
+}
+
+// ---------------------------------------------------------------- WIM (MP)
+function parseBlob(blob) {
+  if (typeof blob !== "string" || !blob) return null;
+  try {
+    return new LuaReader(blob.replace(/^\s*return\s+/, "")).readValue();
+  } catch {
+    return null;
+  }
+}
+
+function ingestWim(db, file) {
+  const sv = parseSavedVariables(fs.readFileSync(file, "utf8"));
+  const ins = db.prepare("INSERT OR IGNORE INTO whisper (realm, character, contact, t, inbound, sender, msg) VALUES (?, ?, ?, ?, ?, ?, ?)");
+  let n = 0;
+  const addConvo = (realm, character, convo, tbl) => {
+    for (const r of asList(tbl)) {
+      if (!r || typeof r !== "object" || typeof r.msg !== "string") continue;
+      const res = ins.run(realm, character, convo, r.time ?? 0, r.inbound ? 1 : 0, r.from ?? null, r.msg);
+      n += Number(res.changes);
+    }
+  };
+  tx(db, () => {
+    for (const [realm, chars] of Object.entries(sv.WIM3_History || {})) {
+      if (!chars || typeof chars !== "object") continue;
+      for (const [character, convos] of Object.entries(chars)) {
+        if (!convos || typeof convos !== "object") continue;
+        for (const [convo, tbl] of Object.entries(convos)) addConvo(realm, character, convo, tbl);
+      }
+    }
+    for (const [realm, chars] of Object.entries(sv.WIM3_HistoryArchive || {})) {
+      if (!chars || typeof chars !== "object") continue;
+      for (const [character, entry] of Object.entries(chars)) {
+        if (!entry || typeof entry !== "object") continue;
+        const whole = parseBlob(entry.blob);
+        if (whole && typeof whole === "object") {
+          for (const [convo, tbl] of Object.entries(whole)) addConvo(realm, character, convo, tbl);
+        }
+        if (entry.convos && typeof entry.convos === "object") {
+          for (const [convo, blob] of Object.entries(entry.convos)) addConvo(realm, character, convo, parseBlob(blob));
+        }
+      }
+    }
+  });
+  return { newMessages: n };
+}
+
+// ---------------------------------------------------------------- Tout
+const HANDLERS = { "BigiTools.lua": ingestBigiTools, "Grimoire.lua": ingestBigiTools, "Auctionator.lua": ingestAuctionator, "WIM.lua": ingestWim };
+
+export function ingestAll({ force = false, db = openPlayerDB(), log = console.log } = {}) {
+  const report = {};
+  for (const dir of savedVariablesDirs()) {
+    for (const [name, fn] of Object.entries(HANDLERS)) {
+      const file = path.join(dir, name);
+      if (!fs.existsSync(file)) continue;
+      const mark = fileChanged(db, file, force);
+      if (!mark) continue;
+      const t0 = Date.now();
+      try {
+        report[name] = { ...fn(db, file), ms: Date.now() - t0 };
+        mark();
+      } catch (e) {
+        report[name] = { error: String(e.message || e) };
+      }
+      log?.(`[ingest] ${name}`, report[name]);
+    }
+  }
+  return report;
+}

@@ -1,0 +1,243 @@
+[
+ {
+  "step": 3,
+  "lignes": [
+   "Rends « C'est dangereux d'y aller seul » à Linken"
+  ],
+  "carte": 1449,
+  "en_chemin": [
+   "Prends le vol pour Refuge des Marshal, cratère d'Un'Goro auprès de Cloud Skydancer"
+  ],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 6,
+  "lignes": [
+   "Rends « Le pion prend la reine » à Alchimiste Pestlezugg",
+   "Prends « Le calme avant la tempête » (1re partie) auprès de Alchimiste Pestlezugg"
+  ],
+  "carte": 1446,
+  "en_chemin": [
+   "Prends le vol pour Gadgetzan, Tanaris auprès de Cloud Skydancer"
+  ],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 54, qui ouvre « Le calme avant la tempête »."
+ },
+ {
+  "step": 8,
+  "lignes": [
+   "Rends « Ultra collant » à Tran'rek"
+  ],
+  "carte": 1446,
+  "en_chemin": [
+   "Prends le vol pour Gadgetzan, Tanaris auprès de Cloud Skydancer"
+  ],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 9,
+  "lignes": [
+   "Utilise ta pierre de foyer"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Achète de la nourriture si besoin."
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 10,
+  "lignes": [
+   "Rends « Cornes de Noroît » à Felnok Steelspring"
+  ],
+  "carte": 1452,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 11,
+  "lignes": [
+   "Rends « Yéti ? Y es-tu ? » (3e partie) à Umi Rumplesnicker"
+  ],
+  "carte": 1452,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 13,
+  "lignes": [
+   "Rends « Trouver Ranshalla » à Ranshalla",
+   "Prends « Les gardiens de l'autel » auprès de Ranshalla"
+  ],
+  "carte": 1452,
+  "en_chemin": [],
+  "notes": [
+   "Les gardiens de l'autel lance une quête d'escorte. Si tu es en groupe, assure-toi que tout le monde a rendu Trouver Ranshalla avant. L'acceptation automatique a"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 59, qui ouvre « Les Indomptables d'Elune »."
+ },
+ {
+  "step": 15,
+  "lignes": [
+   "Protéger Ranshalla pendant qu’elle s’efforce de réactiver l’Autel d’Elune. Faire un rapport de vos découvertes à Erelas Ambersky, au village de Rut'theran. (« Les gardiens de l'autel ») 0/1"
+  ],
+  "carte": 1452,
+  "en_chemin": [],
+  "notes": [
+   "Escorte Ranshalla à travers Fourré de l'Aile de la chouette",
+   "Clique sur les torches Feu d'Elune dans les grottes quand Ranshalla commence à canaliser son sort dessus, puis sur Autel d'Elune à la fin"
+  ],
+  "pourquoi": "Objectif de « Les gardiens de l'autel »."
+ },
+ {
+  "step": 20,
+  "lignes": [
+   "Prends le vol pour Moonglade auprès de Maethrya"
+  ],
+  "carte": 1452,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Plus rapide qu'à pied."
+ },
+ {
+  "step": 21,
+  "lignes": [
+   "Rends « Umber, Archiviste » à Umber",
+   "Prends « Les secrets du passé » auprès de Umber"
+  ],
+  "carte": 1450,
+  "en_chemin": [],
+  "notes": [
+   "Umber peut patrouiller dans Havrenuit"
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 57, qui ouvre « Sous la chitine... »."
+ },
+ {
+  "step": 114,
+  "lignes": [
+   "Prends le vol pour Felwood auprès de Sindrayl"
+  ],
+  "carte": 1450,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Plus rapide qu'à pied."
+ },
+ {
+  "step": 115,
+  "lignes": [
+   "Prends le vol pour Felwood auprès de Maethrya"
+  ],
+  "carte": 1452,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Plus rapide qu'à pied."
+ },
+ {
+  "step": 116,
+  "lignes": [
+   "Tue : Chaman Mort-bois",
+   "Tue : Protecteur Mort-bois",
+   "Tue : Vengeur Mort-bois"
+  ],
+  "carte": 1448,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": ""
+ },
+ {
+  "step": 118,
+  "lignes": [
+   "Prends le vol pour Rut'theran, Teldrassil auprès de Mishellena"
+  ],
+  "carte": 1448,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Plus rapide qu'à pied."
+ },
+ {
+  "step": 121,
+  "lignes": [
+   "Rends « Les gardiens de l'autel » à Erelas Ambersky"
+  ],
+  "carte": 1438,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 122,
+  "lignes": [
+   "Prends « Les Indomptables d'Elune » auprès de Erelas Ambersky"
+  ],
+  "carte": 1438,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 57."
+ },
+ {
+  "step": 123,
+  "lignes": [
+   "Va en Darnassus"
+  ],
+  "carte": 1438,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": ""
+ },
+ {
+  "step": 124,
+  "lignes": [
+   "Rends « Prière à Elune » (2e partie) à Astarii Starseeker"
+  ],
+  "carte": 1457,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 125,
+  "lignes": [
+   "Finis d'abord : Apporter le Rapport de Pestlezugg sur Un'Goro à Gracina Spiritmight, à Darnassus. (« Le calme avant la tempête » (1re partie)) 0/1",
+   "Prends « Le calme avant la tempête » (2e partie) auprès de Gracina Spiritmight"
+  ],
+  "carte": 1457,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Le calme avant la tempête » (1re partie) tant qu'elle n'est pas terminée. Quête de niveau 54."
+ },
+ {
+  "step": 126,
+  "lignes": [
+   "Finis d'abord : Apporter le Reçu bancaire à Idriana, à la banque de Darnassus. (« Le calme avant la tempête » (2e partie)) 0/1"
+  ],
+  "carte": 1457,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Le calme avant la tempête » (2e partie) tant qu'elle n'est pas terminée."
+ },
+ {
+  "step": 132,
+  "lignes": [
+   "Rends « La branche de chêne à glyphes » à Mathrengyl Bearwalker"
+  ],
+  "carte": 1457,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 133,
+  "lignes": [
+   "Finis d'abord : Parler à l’archidruide Fandral Staghelm, à Darnassus. (« Les Indomptables d'Elune ») 0/1"
+  ],
+  "carte": 1457,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Les Indomptables d'Elune » tant qu'elle n'est pas terminée."
+ }
+]

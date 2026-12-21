@@ -1,0 +1,79 @@
+import { DatabaseSync } from "node:sqlite";
+import { PLAYER_DB, GAME_DB } from "./paths.js";
+
+const PLAYER_SCHEMA = `
+PRAGMA journal_mode = WAL;
+PRAGMA busy_timeout = 8000;
+CREATE TABLE IF NOT EXISTS character (
+  key TEXT PRIMARY KEY, name TEXT, realm TEXT, class TEXT, race TEXT, faction TEXT,
+  level INTEGER, updated INTEGER, data TEXT
+);
+-- Historique : une ligne par section quand elle change
+CREATE TABLE IF NOT EXISTS section_history (
+  char_key TEXT, section TEXT, t INTEGER, hash TEXT, data TEXT,
+  PRIMARY KEY (char_key, section, t)
+);
+CREATE TABLE IF NOT EXISTS char_event (
+  char_key TEXT, t INTEGER, kind TEXT, data TEXT,
+  UNIQUE (char_key, t, kind, data)
+);
+-- Prix HV (Auctionator) : un point par objet et par jour, gardé sans limite
+CREATE TABLE IF NOT EXISTS ah_price (
+  ah TEXT, item_key TEXT, item_id INTEGER, day INTEGER, low INTEGER, high INTEGER, available INTEGER,
+  PRIMARY KEY (ah, item_key, day)
+);
+CREATE INDEX IF NOT EXISTS ah_price_item ON ah_price (item_id, day);
+CREATE TABLE IF NOT EXISTS ah_latest (
+  ah TEXT, item_key TEXT, item_id INTEGER, price INTEGER, last_day INTEGER,
+  PRIMARY KEY (ah, item_key)
+);
+CREATE INDEX IF NOT EXISTS ah_latest_item ON ah_latest (item_id, last_day);
+-- MP (WIM), gardés sans limite
+CREATE TABLE IF NOT EXISTS whisper (
+  realm TEXT, character TEXT, contact TEXT, t INTEGER, inbound INTEGER, sender TEXT, msg TEXT,
+  UNIQUE (realm, character, contact, t, inbound, msg)
+);
+CREATE INDEX IF NOT EXISTS whisper_contact ON whisper (contact, t);
+-- Cache des infobulles Wowhead (Forever, français)
+CREATE TABLE IF NOT EXISTS wh_cache (kind TEXT, id INTEGER, json TEXT, fetched INTEGER, PRIMARY KEY (kind, id));
+-- Fiche joueur : préférences, corrections et faits retenus d'une session à l'autre (char_key NULL = tous les persos)
+CREATE TABLE IF NOT EXISTS player_note (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, t INTEGER, char_key TEXT, kind TEXT, text TEXT, source TEXT
+);
+CREATE TABLE IF NOT EXISTS ingest_state (file TEXT PRIMARY KEY, mtime INTEGER, size INTEGER, t INTEGER);
+-- Journaux du jeu (Logs\\) : fichiers déjà lus, sessions de jeu par perso (bilan de combat en JSON), butin reçu
+CREATE TABLE IF NOT EXISTS log_file (file TEXT PRIMARY KEY, mtime INTEGER, size INTEGER, offset INTEGER);
+CREATE TABLE IF NOT EXISTS play_session (char_key TEXT, start INTEGER, end INTEGER, source TEXT, file TEXT, data TEXT, PRIMARY KEY (char_key, start, source));
+CREATE INDEX IF NOT EXISTS play_session_t ON play_session (start, end);
+CREATE TABLE IF NOT EXISTS loot (char_key TEXT, t INTEGER, item_id INTEGER, name TEXT, count INTEGER, UNIQUE (t, name, count));
+`;
+
+export function openPlayerDB() {
+  const db = new DatabaseSync(PLAYER_DB);
+  db.exec(PLAYER_SCHEMA);
+  // migrations : colonnes ajoutées après coup (une base plus ancienne les reçoit ici)
+  const cols = (t) => db.prepare(`PRAGMA table_info(${t})`).all().map((c) => c.name);
+  if (!cols("whisper").includes("char_key")) { try { db.exec("ALTER TABLE whisper ADD COLUMN char_key TEXT"); } catch (e) { if (!/duplicate column/i.test(e.message)) throw e; } }
+  db.exec("CREATE INDEX IF NOT EXISTS whisper_char ON whisper (char_key, contact, t)");
+  return db;
+}
+
+export function openPlayerDBReadOnly() {
+  return new DatabaseSync(PLAYER_DB, { readOnly: true });
+}
+
+export function openGameDB({ readOnly = false } = {}) {
+  return new DatabaseSync(GAME_DB, { readOnly });
+}
+
+export function tx(db, fn) {
+  db.exec("BEGIN");
+  try {
+    const r = fn();
+    db.exec("COMMIT");
+    return r;
+  } catch (e) {
+    db.exec("ROLLBACK");
+    throw e;
+  }
+}

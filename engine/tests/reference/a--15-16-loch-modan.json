@@ -1,0 +1,580 @@
+[
+ {
+  "step": 1,
+  "lignes": [
+   "Prends « L’heure de la pêche » auprès de Gilbert Gray",
+   "Rends « L’heure de la pêche » à Gilbert Gray"
+  ],
+  "carte": 1453,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 12. L'XP et la récompense de la quête."
+ },
+ {
+  "step": 2,
+  "lignes": [
+   "Prends « La faveur de Philmor » auprès de Responsable des manifestes Philmor"
+  ],
+  "carte": 1453,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 15, qui ouvre « Livraison au corps de garde »."
+ },
+ {
+  "step": 6,
+  "lignes": [
+   "Rends « Vers de nouveaux horizons » à Baros Alexston",
+   "Prends « Faire avec les moyens du bord » auprès de Baros Alexston"
+  ],
+  "carte": 1453,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 17."
+ },
+ {
+  "step": 7,
+  "lignes": [
+   "Apprends Epées à deux mains chez Woo Ping"
+  ],
+  "carte": 1453,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Un nouveau sort de ta classe."
+ },
+ {
+  "step": 8,
+  "lignes": [
+   "Finis d'abord : Apportez la cargaison de la Conciergerie à l’entrée de la réserve des Fromages de Trias, dans le quartier commerçant. (« La faveur de Philmor ») 0/1",
+   "Prends « Livraison au corps de garde » auprès de Elaine Trias"
+  ],
+  "carte": 1453,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « La faveur de Philmor » tant qu'elle n'est pas terminée. Quête de niveau 15."
+ },
+ {
+  "step": 9,
+  "lignes": [
+   "Utilise Cargaison de la Conciergerie",
+   "Montez la livraison destinée au corps de garde à l’étage de la boutique de Trias et déposez-la devant la porte. (« Livraison au corps de garde ») 0/1"
+  ],
+  "carte": 1453,
+  "en_chemin": [],
+  "notes": [
+   "Monte à l'ÉTAGE et utilise [Shipment] devant Gatehouse Door"
+  ],
+  "pourquoi": "Objectif de « Livraison au corps de garde »."
+ },
+ {
+  "step": 10,
+  "lignes": [
+   "Rends « Livraison au corps de garde » à Elaine Trias"
+  ],
+  "carte": 1453,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 16,
+  "lignes": [
+   "Prends « Chasse au rat dans les profondeurs » auprès de Monty"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 12, qui ouvre « Mon frère, Nipsy »."
+ },
+ {
+  "step": 17,
+  "lignes": [
+   "Tue : Rat des profondeurs (« Chasse au rat dans les profondeurs ») 0/1"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Utilise Pipeau du dératiseur sur Rat des profondeurs dans Tram des profondeurs"
+  ],
+  "pourquoi": "Objectif de « Chasse au rat dans les profondeurs »."
+ },
+ {
+  "step": 18,
+  "lignes": [
+   "Rends « Chasse au rat dans les profondeurs » à Monty"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 20,
+  "lignes": [
+   "Prends « Trouvez Bingles » auprès de Gnoarn"
+  ],
+  "carte": 1455,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 15, qui ouvre « Les fournitures perdues de Bingles »."
+ },
+ {
+  "step": 21,
+  "lignes": [
+   "Découvre le point de vol (Gryth Thurden)"
+  ],
+  "carte": 1455,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu pourras revenir ici en vol."
+ },
+ {
+  "step": 22,
+  "lignes": [
+   "Va voir ton maître de classe (Bilban Tosslespanner) et apprends tes nouveaux sorts"
+  ],
+  "carte": 1455,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tes sorts du niveau."
+ },
+ {
+  "step": 23,
+  "lignes": [
+   "Apprends Armes de jet chez Bixi Wobblebonk",
+   "Apprends Masses à deux mains chez Bixi Wobblebonk"
+  ],
+  "carte": 1455,
+  "en_chemin": [],
+  "notes": [
+   "Apprends Armes de jet et Masses à deux mains si tu ne l'as pas déjà fait"
+  ],
+  "pourquoi": "Un nouveau sort de ta classe."
+ },
+ {
+  "step": 24,
+  "lignes": [
+   "Récupère 1 × Couteau de lancer perçant 0/1"
+  ],
+  "carte": 1455,
+  "en_chemin": [],
+  "notes": [
+   "Achète le Couteau de lancer perçant auprès d'elle"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 28,
+  "lignes": [
+   "Va à Dun Morogh 62.1, 47.3"
+  ],
+  "carte": 1426,
+  "en_chemin": [
+   "Utilise Couteau de lancer perçant"
+  ],
+  "notes": [],
+  "pourquoi": ""
+ },
+ {
+  "step": 30,
+  "lignes": [
+   "Prends « Protection du troupeau » auprès de Rudra Amberstill"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 12."
+ },
+ {
+  "step": 31,
+  "lignes": [
+   "Récupère : Croc de Vagash (« Protection du troupeau ») 0/1"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Kite Vagash jusqu'au Montagnard de Dun Morogh",
+   "Assure-toi de lui infliger au moins 50 % de dégâts"
+  ],
+  "pourquoi": "Objectif de « Protection du troupeau »."
+ },
+ {
+  "step": 32,
+  "lignes": [
+   "Rends « Protection du troupeau » à Rudra Amberstill"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 33,
+  "lignes": [
+   "Va à Vallée des rois"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": ""
+ },
+ {
+  "step": 34,
+  "lignes": [
+   "Prends « À la défense des terres du roi » auprès de Montagnard Cobbleflint"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 12, qui ouvre « À la défense des terres du roi »."
+ },
+ {
+  "step": 36,
+  "lignes": [
+   "Prends « La menace trogg » auprès de Capitaine Rugelfuss"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 12."
+ },
+ {
+  "step": 37,
+  "lignes": [
+   "Tue : Trogg Brisepierre (« À la défense des terres du roi ») 0/1",
+   "Tue : Eclaireur Brisepierre (« À la défense des terres du roi »)",
+   "Récupère : Dent de pierre de trogg (« La menace trogg ») 0/1"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [
+   "Tue Trogg Brisepierre et Eclaireur Brisepierre. Ramasse leur butin pour obtenir leurs Trogg Stone Teeth",
+   "Attention, Eclaireur Brisepierre lance [Tir] (incantation à distance : inflige 14-20 dégâts).",
+   "C'est une zone à hyperspawn. Tu n'auras pas besoin de bouger d'ici."
+  ],
+  "pourquoi": "Objectif de « À la défense des terres du roi ». Objectif de « La menace trogg »."
+ },
+ {
+  "step": 42,
+  "lignes": [
+   "Prends « Chasse au rat » auprès de Montagnard Kadrell",
+   "Prends « La mission du Montagnard Foudrepique » auprès de Montagnard Kadrell"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [
+   "Montagnard Kadrell patrouille sur la route à travers Thelsamar."
+  ],
+  "pourquoi": "Quête de niveau 11. Quête de niveau 15, qui ouvre « La mission de Foudrepique »."
+ },
+ {
+  "step": 43,
+  "lignes": [
+   "Découvre le point de vol (Thorgrum Borrelson)"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu pourras revenir ici en vol."
+ },
+ {
+  "step": 46,
+  "lignes": [
+   "Rends « La menace trogg » à Capitaine Rugelfuss"
+  ],
+  "carte": 1432,
+  "en_chemin": [
+   "Récupère 3 × Tripes de sanglier",
+   "Tue : Sanglier des montagnes",
+   "Récupère 3 × Viande d'ours",
+   "Tue : Ancien ours noir",
+   "Récupère 3 × Ichor d'araignée",
+   "Tue : Rôdeuse des forêts"
+  ],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 47,
+  "lignes": [
+   "Rends « À la défense des terres du roi » à Montagnard Cobbleflint"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 51,
+  "lignes": [
+   "Finis d'abord : Parler au Montagnard Foudrepique. (« La mission du Montagnard Foudrepique ») 0/1",
+   "Prends « Bas les pattes ! » auprès de Montagnard Foudrepique"
+  ],
+  "carte": 1432,
+  "en_chemin": [
+   "Va à Poste d'Algaz"
+  ],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « La mission du Montagnard Foudrepique » tant qu'elle n'est pas terminée. Quête de niveau 15."
+ },
+ {
+  "step": 54,
+  "lignes": [
+   "Récupère : Equipement de mineur (« Bas les pattes ! ») 0/1"
+  ],
+  "carte": 1432,
+  "en_chemin": [
+   "Récupère : Oreille de Rat des tunnels (« Chasse au rat »)",
+   "Tue : Eclaireur Rat des tunnels",
+   "Tue : Vermine Rat des tunnels",
+   "Tue : Fourrageur Rat des tunnels",
+   "Tue : Géomancien Rat des tunnels",
+   "Tue : Terrassier Rat des tunnels",
+   "Tue : Géomètre Rat des tunnels"
+  ],
+  "notes": [
+   "Ouvre le Caisses de la Ligue des mineurs dans la mine. Ramasse le butin pour obtenir le Equipement de mineur"
+  ],
+  "pourquoi": "Objectif de « Bas les pattes ! »."
+ },
+ {
+  "step": 56,
+  "lignes": [
+   "Récupère 1 × Lourde masse à pointes 0/1",
+   "Récupère 1 × Maillet en bois de fer 0/1"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [
+   "Achète Lourde masse à pointes OU Maillet en bois de fer auprès de lui (s'ils sont disponibles).",
+   "Si tu n'as pas les moyens, tue des rats des tunnels à proximité pour gagner de l'argent jusqu'à en avoir assez.",
+   "Fais-le vite, un autre joueur pourrait l'acheter avant toi.",
+   "Si tu ne veux pas le faire, ou si tu préfères acheter bientôt une arme moins chère/meilleure à l'Hôtel des ventes, saute cette étape"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 64,
+  "lignes": [
+   "Finis d'abord : Aller à la Mine du Ru d'argent pour prendre 4 lots d'Equipement de mineur. (« Bas les pattes ! ») 0/1",
+   "Prends « La mission de Foudrepique » auprès de Montagnard Foudrepique"
+  ],
+  "carte": 1432,
+  "en_chemin": [
+   "Utilise Lourde masse à pointes",
+   "Utilise Maillet en bois de fer"
+  ],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Bas les pattes ! » tant qu'elle n'est pas terminée. Quête de niveau 14."
+ },
+ {
+  "step": 68,
+  "lignes": [
+   "Prends « Les boudins de Thelsamar » auprès de Vidra Hearthstove",
+   "Rends « Les boudins de Thelsamar » à Vidra Hearthstove"
+  ],
+  "carte": 1432,
+  "en_chemin": [
+   "Rends « Chasse au rat » à Montagnard Kadrell"
+  ],
+  "notes": [],
+  "pourquoi": "Quête de niveau 11. L'XP et la récompense de la quête."
+ },
+ {
+  "step": 69,
+  "lignes": [
+   "Prends « Les fouilles d'Ironband » auprès de Jern Hornhelm"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 18, qui ouvre « Réunir les idoles »."
+ },
+ {
+  "step": 71,
+  "lignes": [
+   "Prends « L’argent des vagues » sur l'objet « Boîte de pêche abandonnée »"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [
+   "Clique sur Boîte de pêche abandonnée au fond du lac.",
+   "NOTE : Ça peut apparaître à plusieurs endroits. Nage jusqu'à voir le point d'exclamation sur ta mini-carte.",
+   "Attention aux Jeune Battrodon de haut niveau."
+  ],
+  "pourquoi": "Quête de niveau 20."
+ },
+ {
+  "step": 72,
+  "lignes": [
+   "Finis d'abord : Parler à l'Explorateur Fellhew. (« Les fouilles d'Ironband ») 0/1"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Les fouilles d'Ironband » tant qu'elle n'est pas terminée."
+ },
+ {
+  "step": 73,
+  "lignes": [
+   "Prends « Compte rendu d'avancement des fouilles » auprès de Prospecteur Ironband"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 15, qui ouvre « Rapport à Forgefer »."
+ },
+ {
+  "step": 74,
+  "lignes": [
+   "Prends « La fanfaronnade d'un chasseur » auprès de Daryl le Jeune"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 16, qui ouvre « Le défi d'un chasseur »."
+ },
+ {
+  "step": 76,
+  "lignes": [
+   "Tue : Busard des montagnes (« La fanfaronnade d'un chasseur ») 0/1"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [
+   "Tue Busard des montagnes.",
+   "Tu dois terminer cette quête et revenir voir Daryl le Jeune dans les 15 minutes. Si tu échoues, abandonne la quête et reprends-la."
+  ],
+  "pourquoi": "Objectif de « La fanfaronnade d'un chasseur »."
+ },
+ {
+  "step": 78,
+  "lignes": [
+   "Rends « La fanfaronnade d'un chasseur » à Daryl le Jeune"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 79,
+  "lignes": [
+   "Prends « Chasse aux crocilisques » auprès de Marek Ironheart",
+   "Prends « Remuer le couteau dans la plaie » auprès de Marek Ironheart"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 15. Quête de niveau 16."
+ },
+ {
+  "step": 81,
+  "lignes": [
+   "Récupère : Couteau de chasse-croc de Marek (« Remuer le couteau dans la plaie ») 0/1"
+  ],
+  "carte": 1432,
+  "en_chemin": [
+   "Récupère : Viande de crocilisque (« Chasse aux crocilisques »)",
+   "Récupère : Peau de crocilisque (« Chasse aux crocilisques »)",
+   "Tue : Crocilisque du loch"
+  ],
+  "notes": [
+   "Tue Daguecroc, il patrouille peut-être le long de la rive. Ramasse son butin pour Couteau de chasse-croc de Marek"
+  ],
+  "pourquoi": "Objectif de « Remuer le couteau dans la plaie »."
+ },
+ {
+  "step": 82,
+  "lignes": [
+   "Finis d'abord : Trouver Bingles Blastenheimer, au Loch Modan. (« Trouvez Bingles ») 0/1"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Trouvez Bingles » tant qu'elle n'est pas terminée."
+ },
+ {
+  "step": 85,
+  "lignes": [
+   "Rends « Chasse aux crocilisques » à Marek Ironheart",
+   "Rends « Remuer le couteau dans la plaie » à Marek Ironheart"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 91,
+  "lignes": [
+   "Raccourci : laisse-toi mourir et ressuscite à l'esprit gardien"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [
+   "Saute du pavillon et meurs sous les coups des monstres en bas"
+  ],
+  "pourquoi": "Plus rapide que de marcher jusque-là (pas de perte d'objet, juste un peu de durabilité)."
+ },
+ {
+  "step": 92,
+  "lignes": [
+   "Finis d'abord : Apporter le Compte rendu d'avancement d'Ironband à Jern Hornhelm à Thelsamar. (« Compte rendu d'avancement des fouilles ») 0/1",
+   "Prends « Rapport à Forgefer » auprès de Jern Hornhelm"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Compte rendu d'avancement des fouilles » tant qu'elle n'est pas terminée. Quête de niveau 15, qui ouvre « De l'explosif pour Ironband »."
+ },
+ {
+  "step": 93,
+  "lignes": [
+   "Finis d'abord : Rapportez la barrette en argent au monogramme à sa propriétaire. (« L’argent des vagues ») 0/1"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « L’argent des vagues » tant qu'elle n'est pas terminée."
+ },
+ {
+  "step": 95,
+  "lignes": [
+   "Prends le vol pour Ironforge auprès de Thorgrum Borrelson"
+  ],
+  "carte": 1432,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Plus rapide qu'à pied."
+ },
+ {
+  "step": 96,
+  "lignes": [
+   "Finis d'abord : Porter le Compte rendu d'avancement d'Ironband au Prospecteur Foudrepique. (« Rapport à Forgefer ») 0/1"
+  ],
+  "carte": 1455,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Rapport à Forgefer » tant qu'elle n'est pas terminée."
+ },
+ {
+  "step": 101,
+  "lignes": [
+   "Va voir ton maître de classe (Bilban Tosslespanner) et apprends tes nouveaux sorts"
+  ],
+  "carte": 1455,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tes sorts du niveau."
+ },
+ {
+  "step": 104,
+  "lignes": [
+   "Utilise ta pierre de foyer"
+  ],
+  "carte": null,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": ""
+ }
+]

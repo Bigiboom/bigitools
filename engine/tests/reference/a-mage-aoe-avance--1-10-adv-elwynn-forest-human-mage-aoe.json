@@ -1,0 +1,884 @@
+[
+ {
+  "step": 3,
+  "lignes": [
+   "Prends « Menace intérieure » auprès de Adjoint Willem"
+  ],
+  "carte": 1429,
+  "en_chemin": [
+   "Tue : Jeune loup"
+  ],
+  "notes": [],
+  "pourquoi": "Quête de niveau 1, qui ouvre « Nettoyer le camp des kobolds »."
+ },
+ {
+  "step": 5,
+  "lignes": [
+   "Finis d'abord : Parler au maréchal McBride. (« Menace intérieure ») 0/1",
+   "Prends « Nettoyer le camp des kobolds » auprès de Maréchal McBride"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Menace intérieure » tant qu'elle n'est pas terminée. Quête de niveau 2, qui ouvre « Enquête sur la crête aux échos »."
+ },
+ {
+  "step": 7,
+  "lignes": [
+   "Apprends Intelligence des arcanes chez Khelden Bremen"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Un nouveau sort de ta classe."
+ },
+ {
+  "step": 9,
+  "lignes": [
+   "Prends « Eagan le tanneur » auprès de Adjoint Willem"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 2, qui ouvre « Les loups derrière la frontière »."
+ },
+ {
+  "step": 11,
+  "lignes": [
+   "Vends tes objets gris à Frère Danil",
+   "Récupère 10 × Eau de source 0/10"
+  ],
+  "carte": 1429,
+  "en_chemin": [
+   "Tue : Jeune loup"
+  ],
+  "notes": [
+   "Achète 10 Eau de source auprès de lui"
+  ],
+  "pourquoi": "Pour payer tes sorts au maître de classe."
+ },
+ {
+  "step": 12,
+  "lignes": [
+   "Finis d'abord : Parler à Eagan Peltskinner. (« Eagan le tanneur ») 0/1",
+   "Prends « Les loups derrière la frontière » auprès de Eagan Peltskinner"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Eagan le tanneur » tant qu'elle n'est pas terminée. Quête de niveau 2."
+ },
+ {
+  "step": 14,
+  "lignes": [
+   "Tue : Vermine kobold (« Nettoyer le camp des kobolds ») 0/1"
+  ],
+  "carte": 1429,
+  "en_chemin": [
+   "Récupère : Viande de loup coriace (« Les loups derrière la frontière »)",
+   "Tue : Jeune loup",
+   "Tue : Loup des bois"
+  ],
+  "notes": [
+   "Tue Vermine kobold.",
+   "Tue un Vermine kobold de niveau 1 si possible."
+  ],
+  "pourquoi": "Objectif de « Nettoyer le camp des kobolds »."
+ },
+ {
+  "step": 16,
+  "lignes": [
+   "Rends « Les loups derrière la frontière » à Eagan Peltskinner"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 18,
+  "lignes": [
+   "Rends « Nettoyer le camp des kobolds » à Maréchal McBride",
+   "Prends « Enquête sur la crête aux échos » auprès de Maréchal McBride",
+   "Prends « Lettre glyphée » auprès de Maréchal McBride"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 3, qui ouvre « La bataille de la Crête aux échos ». Quête de niveau 1."
+ },
+ {
+  "step": 19,
+  "lignes": [
+   "Tue : Ouvrier kobold (« Enquête sur la crête aux échos ») 0/1"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [
+   "Tue Ouvrier kobold"
+  ],
+  "pourquoi": "Objectif de « Enquête sur la crête aux échos »."
+ },
+ {
+  "step": 20,
+  "lignes": [
+   "Monte à 79 % du niveau 3 0/79"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard."
+ },
+ {
+  "step": 22,
+  "lignes": [
+   "Rends « Enquête sur la crête aux échos » à Maréchal McBride",
+   "Prends « La bataille de la Crête aux échos » auprès de Maréchal McBride"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 5, qui ouvre « Rapport pour Comté-de-l’Or »."
+ },
+ {
+  "step": 24,
+  "lignes": [
+   "Finis d'abord : Lire la Lettre glyphée, et parler à Kheldon Bremen, à l’intérieur de l’abbaye de Comté-du-Nord. 0/1",
+   "Apprends Eclair de givre chez Khelden Bremen"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Lettre glyphée » tant qu'elle n'est pas terminée. Un nouveau sort de ta classe."
+ },
+ {
+  "step": 27,
+  "lignes": [
+   "Prends « La confrérie des voleurs » auprès de Adjoint Willem"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 4."
+ },
+ {
+  "step": 30,
+  "lignes": [
+   "Récupère : Masque rouge (« La confrérie des voleurs ») 0/1"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [
+   "Tue Nervi défias. Ramasse-les pour obtenir Masque rouge."
+  ],
+  "pourquoi": "Objectif de « La confrérie des voleurs »."
+ },
+ {
+  "step": 33,
+  "lignes": [
+   "Rends « La confrérie des voleurs » à Adjoint Willem",
+   "Prends « La prime pour Garrick Padfoot » auprès de Adjoint Willem",
+   "Prends « Milly Osworth » auprès de Adjoint Willem"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 5. Quête de niveau 4, qui ouvre « Les vendanges de Milly »."
+ },
+ {
+  "step": 37,
+  "lignes": [
+   "Tue : Travailleur kobold (« La bataille de la Crête aux échos ») 0/1"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [
+   "Tue Travailleur kobold."
+  ],
+  "pourquoi": "Objectif de « La bataille de la Crête aux échos »."
+ },
+ {
+  "step": 38,
+  "lignes": [
+   "Finis d'abord : Parler à Milly Osworth. 0/1",
+   "Prends « Les vendanges de Milly » auprès de Milly Osworth"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Milly Osworth » tant qu'elle n'est pas terminée. Quête de niveau 4, qui ouvre « Manifeste des vendanges »."
+ },
+ {
+  "step": 41,
+  "lignes": [
+   "Récupère : Tête de Garrick (« La prime pour Garrick Padfoot ») 0/1"
+  ],
+  "carte": 1429,
+  "en_chemin": [
+   "Monte à 42 % du niveau 5",
+   "Tue : Nervi défias",
+   "Récupère : Récolte de Milly (« Les vendanges de Milly »)"
+  ],
+  "notes": [
+   "Tue Garrick Padfoot. Ramasse-le pour obtenir Tête de Garrick."
+  ],
+  "pourquoi": "Objectif de « La prime pour Garrick Padfoot »."
+ },
+ {
+  "step": 44,
+  "lignes": [
+   "Rends « Les vendanges de Milly » à Milly Osworth",
+   "Prends « Manifeste des vendanges » auprès de Milly Osworth"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 4."
+ },
+ {
+  "step": 45,
+  "lignes": [
+   "Rends « La prime pour Garrick Padfoot » à Adjoint Willem"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 46,
+  "lignes": [
+   "Rends « La bataille de la Crête aux échos » à Maréchal McBride",
+   "Prends « Rapport pour Comté-de-l’Or » auprès de Maréchal McBride"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 5."
+ },
+ {
+  "step": 48,
+  "lignes": [
+   "Finis d'abord : Apporter le Manifeste des vendanges à Frère Neals dans l’abbaye de Comté-du-Nord. 0/1"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Manifeste des vendanges » tant qu'elle n'est pas terminée."
+ },
+ {
+  "step": 51,
+  "lignes": [
+   "Prends « Repos et détente » auprès de Falkhaan Isenstrider"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 5."
+ },
+ {
+  "step": 52,
+  "lignes": [
+   "Finis d'abord : Apporter les documents du maréchal McBride au maréchal Dughan de Comté-de-l’Or. (« Rapport pour Comté-de-l’Or ») 0/1",
+   "Prends « La mine de Fargodeep » auprès de Maréchal Dughan"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Rapport pour Comté-de-l’Or » tant qu'elle n'est pas terminée. Quête de niveau 7, qui ouvre « La mine Veine-de-jaspe »."
+ },
+ {
+  "step": 53,
+  "lignes": [
+   "Prends « Les bougies de kobolds » auprès de William Pestle"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 7, qui ouvre « Une cargaison pour Hurlevent »."
+ },
+ {
+  "step": 55,
+  "lignes": [
+   "Finis d'abord : Parler à l'aubergiste Farley, à l'auberge de la Fierté du lion. (« Repos et détente ») 0/1",
+   "Vends tes objets gris à Aubergiste Farley"
+  ],
+  "carte": 1429,
+  "en_chemin": [
+   "Lie ta pierre de foyer"
+  ],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Repos et détente » tant qu'elle n'est pas terminée. Pour payer tes sorts au maître de classe."
+ },
+ {
+  "step": 56,
+  "lignes": [
+   "Va voir ton maître de classe (Zaldimar Wefhellt) et apprends tes nouveaux sorts"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [
+   "Saute sur le lustre en bas."
+  ],
+  "pourquoi": "Tes sorts du niveau."
+ },
+ {
+  "step": 57,
+  "lignes": [
+   "Prends « L'échange de poussière d'or » auprès de Remy \"Deux fois\""
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 7."
+ },
+ {
+  "step": 59,
+  "lignes": [
+   "Prends « Le collier perdu » auprès de \"Tatie\" Bernice Stonefield",
+   "Prends « Princesse doit mourir ! » auprès de Maman Stonefield"
+  ],
+  "carte": 1429,
+  "en_chemin": [
+   "Récupère 4 × Morceau de viande de sanglier",
+   "Tue : Sanglier Brocheroc"
+  ],
+  "notes": [],
+  "pourquoi": "Quête de niveau 6, qui ouvre « Une tourte pour Billy ». Quête de niveau 9."
+ },
+ {
+  "step": 61,
+  "lignes": [
+   "Finis d'abord : Parler à Billy Maclure. (« Le collier perdu ») 0/1",
+   "Prends « Une tourte pour Billy » auprès de Billy Maclure"
+  ],
+  "carte": 1429,
+  "en_chemin": [
+   "Récupère : Poussière d'or (« L'échange de poussière d'or »)",
+   "Récupère : Grande bougie (« Les bougies de kobolds »)",
+   "Tue : Tunnelier kobold"
+  ],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Le collier perdu » tant qu'elle n'est pas terminée. Quête de niveau 6, qui ouvre « Revenir voir Billy »."
+ },
+ {
+  "step": 62,
+  "lignes": [
+   "Prends « Jeunes amoureux » auprès de Maybell Maclure"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 6, qui ouvre « Discuter avec Mamie »."
+ },
+ {
+  "step": 65,
+  "lignes": [
+   "Finis d'abord : Donner la Lettre d'amour de Maybell à Tommy Joe Stonefield. (« Jeunes amoureux ») 0/1",
+   "Prends « Discuter avec Mamie » auprès de Tommy Joe Stonefield"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Jeunes amoureux » tant qu'elle n'est pas terminée. Quête de niveau 6, qui ouvre « Note pour William »."
+ },
+ {
+  "step": 67,
+  "lignes": [
+   "Finis d'abord : Récupère : Morceau de viande de sanglier (« Une tourte pour Billy ») 0/1",
+   "Prends « Revenir voir Billy » auprès de \"Tatie\" Bernice Stonefield",
+   "Finis d'abord : Parler à Mamie Stonefield. (« Discuter avec Mamie ») 0/1",
+   "Prends « Note pour William » auprès de Mamie Stonefield"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Une tourte pour Billy » tant qu'elle n'est pas terminée. Quête de niveau 6, qui ouvre « Dent-d'or ». Tu ne peux pas rendre « Discuter avec Mamie » tant qu'elle n'est pas terminée. Quête de niveau 6, qui ouvre « À la recherche du varech »."
+ },
+ {
+  "step": 69,
+  "lignes": [
+   "Finis d'abord : Porter la Tourte de panse de porc à Billy Maclure aux Vignes des Maclure. (« Revenir voir Billy ») 0/1",
+   "Prends « Dent-d'or » auprès de Billy Maclure"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Revenir voir Billy » tant qu'elle n'est pas terminée. Quête de niveau 8."
+ },
+ {
+  "step": 73,
+  "lignes": [
+   "Explorer la mine de Fargodeep, puis revenir voir le maréchal Dughan de Comté-de-l’Or. 0/1"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Objectif de « La mine de Fargodeep »."
+ },
+ {
+  "step": 75,
+  "lignes": [
+   "Récupère : Collier de Bernice (« Dent-d'or ») 0/1"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [
+   "Tue Dent-d'or. Ramasse son butin pour récupérer Collier de Bernice"
+  ],
+  "pourquoi": "Objectif de « Dent-d'or »."
+ },
+ {
+  "step": 79,
+  "lignes": [
+   "Rends « L'échange de poussière d'or » à Remy \"Deux fois\""
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Péril en la rivière » (niveau 7)."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 80,
+  "lignes": [
+   "Finis d'abord : Remy \"Deux fois\" veut que vous parliez au maréchal Dughan à Comté-de-l’Or. (« Péril en la rivière ») 0/1",
+   "Rends « La mine de Fargodeep » à Maréchal Dughan",
+   "Prends « La mine Veine-de-jaspe » auprès de Maréchal Dughan"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Inquiétudes supplémentaires » (niveau 7)."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Péril en la rivière » tant qu'elle n'est pas terminée. L'XP et la récompense de la quête. Quête de niveau 10, qui ouvre « Au secours de la garnison du ruisseau de l'ouest ! »."
+ },
+ {
+  "step": 81,
+  "lignes": [
+   "Rends « Les bougies de kobolds » à William Pestle",
+   "Prends « Une cargaison pour Hurlevent » auprès de William Pestle",
+   "Finis d'abord : Porter la Note de Mamie Stonefield à William Pestle. (« Note pour William ») 0/1",
+   "Prends « À la recherche du varech » auprès de William Pestle"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 7. Tu ne peux pas rendre « Note pour William » tant qu'elle n'est pas terminée. Quête de niveau 7, qui ouvre « La fuite »."
+ },
+ {
+  "step": 82,
+  "lignes": [
+   "Vends tes objets gris à Aubergiste Farley",
+   "Récupère 35 × Lait glacé 0/35"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [
+   "Achète-lui 35 Lait glacé."
+  ],
+  "pourquoi": "Pour payer tes sorts au maître de classe."
+ },
+ {
+  "step": 85,
+  "lignes": [
+   "Récupère : Feuille de Varech cristallin (« À la recherche du varech ») 0/1"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [
+   "Tue Ruisselier murloc et les Murlocs. Ramasse-les pour obtenir Feuille de Varech cristallin.",
+   "Fais attention, Ruisselier murloc a [Vitesse de déplacement accrue]."
+  ],
+  "pourquoi": "Objectif de « À la recherche du varech »."
+ },
+ {
+  "step": 87,
+  "lignes": [
+   "Explorer la mine Veine-de-jaspe, puis faites votre rapport au maréchal Dughan de Comté-de-l’Or. 0/1"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [
+   "Suis le chemin du milieu de la grotte.",
+   "Fais attention, Géomancien kobold lance [Boule de feu] (Incantation à distance : inflige environ 30 dégâts)."
+  ],
+  "pourquoi": "Objectif de « La mine Veine-de-jaspe »."
+ },
+ {
+  "step": 89,
+  "lignes": [
+   "Finis d'abord : Le maréchal Dughan veut que vous parliez au garde Thomas. (« Inquiétudes supplémentaires ») 0/1",
+   "Prends « Trouver les gardes disparus » auprès de Garde Thomas",
+   "Prends « Protéger la frontière » auprès de Garde Thomas"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Tu ne peux pas rendre « Inquiétudes supplémentaires » tant qu'elle n'est pas terminée. Quête de niveau 10, qui ouvre « La destinée de Rolf ». Quête de niveau 10."
+ },
+ {
+  "step": 91,
+  "lignes": [
+   "Finis d'abord : Le garde Thomas veut que vous alliez vers le nord, le long de la rivière, à la recherche de deux gardes disparus, Rolf et Malakai. (« Trouver les gardes disparus ») 0/1",
+   "Prends « La destinée de Rolf » sur l'objet « Un corps à moitié dévoré »"
+  ],
+  "carte": 1429,
+  "en_chemin": [
+   "Tue : Jeune ours des forêts (« Protéger la frontière »)",
+   "Tue : Rôdeur (« Protéger la frontière »)",
+   "Tue : Rôdeur"
+  ],
+  "notes": [
+   "Clique sur le cadavre à moitié mangé par terre.",
+   "Cela a un temps d'incantation de 5 secondes"
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Trouver les gardes disparus » tant qu'elle n'est pas terminée. Quête de niveau 10, qui ouvre « Faire son rapport au garde Thomas »."
+ },
+ {
+  "step": 93,
+  "lignes": [
+   "Prends « Un sac d'embrouilles » auprès de Superviseur Raelen"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 9."
+ },
+ {
+  "step": 95,
+  "lignes": [
+   "Va à Forêt d'Elwynn 79.8, 55.5"
+  ],
+  "carte": 1429,
+  "en_chemin": [
+   "Récupère : Fagot de bois (« Un sac d'embrouilles »)"
+  ],
+  "notes": [],
+  "pourquoi": ""
+ },
+ {
+  "step": 96,
+  "lignes": [
+   "Finis d'abord : Fouiller le village des murlocs pour trouver Rolf ou des traces de sa mort. (« La destinée de Rolf ») 0/1",
+   "Prends « Faire son rapport au garde Thomas » sur l'objet « Cadavre de Rolf »"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [
+   "Tue le Rôdeur murloc et le Fourrageur murloc qui gardent le Cadavre de Rolf.",
+   "Tu devras peut-être en tuer un, puis reset.",
+   "Fais attention, Rôdeur murloc lance [Attaque sournoise] (Mêlée instantanée : inflige le double de dégâts dans le dos) et Fourrageur murloc lance [Boire une poti",
+   "Clique sur le Cadavre de Rolf par terre."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « La destinée de Rolf » tant qu'elle n'est pas terminée. Quête de niveau 10, qui ouvre « Remettre le rapport de Thomas »."
+ },
+ {
+  "step": 98,
+  "lignes": [
+   "Rends « Un sac d'embrouilles » à Superviseur Raelen"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 99,
+  "lignes": [
+   "Prends « Articles rouges en lin » auprès de Sara Timberlain"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "Quête de niveau 9."
+ },
+ {
+  "step": 102,
+  "lignes": [
+   "Rends « Protéger la frontière » à Garde Thomas",
+   "Finis d'abord : Rapporter les Médaillons de Rolf et Malakai au garde Thomas au pont est d’Elwynn. (« Faire son rapport au garde Thomas ») 0/1",
+   "Prends « Remettre le rapport de Thomas » auprès de Garde Thomas"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [],
+  "pourquoi": "L'XP et la récompense de la quête. Tu ne peux pas rendre « Faire son rapport au garde Thomas » tant qu'elle n'est pas terminée. Quête de niveau 10, qui ouvre « Les armures de cuir et d'étoffe »."
+ },
+ {
+  "step": 103,
+  "lignes": [
+   "Récupère : Masque rouge en lin (« Articles rouges en lin ») 0/1",
+   "Récupère 1 × Titre de propriété de la marche de l'Ouest 0/1"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [
+   "Tue Bandit défias. Ramasse-les pour obtenir Masque rouge en lin et Titre de propriété de la marche de l'Ouest.",
+   "Utilise Titre de propriété de la marche de l'Ouest pour lancer la quête."
+  ],
+  "pourquoi": "Objectif de « Articles rouges en lin »."
+ },
+ {
+  "step": 105,
+  "lignes": [
+   "Récupère : Collier de cuivre (« Princesse doit mourir ! ») 0/1"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Titre de propriété de Froncebouille » (niveau 8).",
+   "Tue Princesse. Ramasse-la pour obtenir Collier de cuivre.",
+   "Pense à la kiter en utilisant la clôture."
+  ],
+  "pourquoi": "Objectif de « Princesse doit mourir ! »."
+ },
+ {
+  "step": 106,
+  "lignes": [
+   "Rends « Articles rouges en lin » à Sara Timberlain"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [
+   "Pas encore disponible, le guide y reviendra : « Titre de propriété de Froncebouille » (niveau 8)."
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 111,
+  "lignes": [
+   "Rends « À la recherche du varech » à William Pestle",
+   "Prends « La fuite » auprès de William Pestle"
+  ],
+  "carte": 1429,
+  "en_chemin": [
+   "Utilise ta pierre de foyer"
+  ],
+  "notes": [
+   "Laissée en route (tu es déjà plus loin) : « Titre de propriété de Froncebouille » : clic droit sur « Titre de propriété de la marche de l'Ouest » dans ton sac. "
+  ],
+  "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 7."
+ },
+ {
+  "step": 112,
+  "lignes": [
+   "Finis d'abord : Avertir le maréchal Dughan de Comté-de-l’Or. (« Remettre le rapport de Thomas ») 0/1",
+   "Rends « La mine Veine-de-jaspe » à Maréchal Dughan",
+   "Prends « Au secours de la garnison du ruisseau de l'ouest ! » auprès de Maréchal Dughan"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [
+   "Laissée en route (tu es déjà plus loin) : « Titre de propriété de Froncebouille » : clic droit sur « Titre de propriété de la marche de l'Ouest » dans ton sac. ",
+   "Pas encore disponibles, le guide y reviendra : « Aller voir Gryan Stoutmantle » (niveau 9), « La quête d'Elmore » (niveau 9)."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Remettre le rapport de Thomas » tant qu'elle n'est pas terminée. L'XP et la récompense de la quête. Quête de niveau 10, qui ouvre « Prime pour les gnolls Rivepatte »."
+ },
+ {
+  "step": 113,
+  "lignes": [
+   "Finis d'abord : Porter la Potion d'invisibilité à Maybell Maclure. (« La fuite ») 0/1"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [
+   "Laissée en route (tu es déjà plus loin) : « Titre de propriété de Froncebouille » : clic droit sur « Titre de propriété de la marche de l'Ouest » dans ton sac. "
+  ],
+  "pourquoi": "Tu ne peux pas rendre « La fuite » tant qu'elle n'est pas terminée."
+ },
+ {
+  "step": 114,
+  "lignes": [
+   "Rends « Princesse doit mourir ! » à Maman Stonefield",
+   "Rends « Dent-d'or » à \"Tatie\" Bernice Stonefield"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [
+   "Laissée en route (tu es déjà plus loin) : « Titre de propriété de Froncebouille » : clic droit sur « Titre de propriété de la marche de l'Ouest » dans ton sac. "
+  ],
+  "pourquoi": "L'XP et la récompense de la quête."
+ },
+ {
+  "step": 117,
+  "lignes": [
+   "Finis d'abord : Se rendre à la garnison du ruisseau de l'ouest et parler à l’Adjoint Rainer. (« Au secours de la garnison du ruisseau de l'ouest ! ») 0/1"
+  ],
+  "carte": 1429,
+  "en_chemin": [],
+  "notes": [
+   "Laissée en route (tu es déjà plus loin) : « Titre de propriété de Froncebouille » : clic droit sur « Titre de propriété de la marche de l'Ouest » dans ton sac. "
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Au secours de la garnison du ruisseau de l'ouest ! » tant qu'elle n'est pas terminée."
+ },
+ {
+  "step": 119,
+  "lignes": [
+   "Prends « Le cadeau oublié » auprès de Froncebouille le fermier",
+   "Prends « Le ragoût de la marche de l'Ouest » (1re partie) auprès de Verna Froncebouille",
+   "Prends « Pauvre Vieille Blanchy ! » auprès de Verna Froncebouille"
+  ],
+  "carte": 1436,
+  "en_chemin": [],
+  "notes": [
+   "Laissée en route (tu es déjà plus loin) : « Titre de propriété de Froncebouille » : clic droit sur « Titre de propriété de la marche de l'Ouest » dans ton sac. "
+  ],
+  "pourquoi": "Quête de niveau 12. Quête de niveau 10, qui ouvre « Le ragoût de la marche de l'Ouest ». Quête de niveau 14."
+ },
+ {
+  "step": 121,
+  "lignes": [
+   "Prends « Les champs de mort » auprès de Saldean le fermier",
+   "Finis d'abord : Verna Froncebouille veut que vous apportiez la Recette du ragoût de la marche de l'Ouest à Salma Saldean. 0/1",
+   "Prends « Le ragoût de la marche de l'Ouest » (2e partie) auprès de Salma Saldean",
+   "Prends « La tourte au foie de Broche-tripes » auprès de Salma Saldean"
+  ],
+  "carte": 1436,
+  "en_chemin": [
+   "Récupère : Poignée d'avoine (« Pauvre Vieille Blanchy ! »)"
+  ],
+  "notes": [
+   "Laissée en route (tu es déjà plus loin) : « Titre de propriété de Froncebouille » : clic droit sur « Titre de propriété de la marche de l'Ouest » dans ton sac. "
+  ],
+  "pourquoi": "Quête de niveau 15. Tu ne peux pas rendre « Le ragoût de la marche de l'Ouest » (1re partie) tant qu'elle n'est pas terminée. Quête de niveau 13. Quête de niveau 12."
+ },
+ {
+  "step": 123,
+  "lignes": [
+   "Finis d'abord : Parler à Gryan Stoutmantle. Il se trouve à la Tour de pierre sur la Colline des sentinelles, près la route au centre de la marche de l'Ouest. (« Aller voir Gryan Stoutmantle ») 0/1",
+   "Prends « La milice du peuple » (1re partie) auprès de Gryan Stoutmantle",
+   "Prends « Patrouilles dans la marche de l'Ouest » auprès de Capitaine Danuvin"
+  ],
+  "carte": 1436,
+  "en_chemin": [],
+  "notes": [
+   "Laissée en route (tu es déjà plus loin) : « Titre de propriété de Froncebouille » : clic droit sur « Titre de propriété de la marche de l'Ouest » dans ton sac. ",
+   "Pas encore disponible, le guide y reviendra : « Un message rapide » (niveau 10)."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Aller voir Gryan Stoutmantle » tant qu'elle n'est pas terminée. Quête de niveau 12, qui ouvre « La milice du peuple ». Quête de niveau 14."
+ },
+ {
+  "step": 124,
+  "lignes": [
+   "Finis d'abord : Apporter la Note de Lewis à Thor, le Maître des gryphons. (« Un message rapide ») 0/1"
+  ],
+  "carte": 1436,
+  "en_chemin": [],
+  "notes": [
+   "Laissée en route (tu es déjà plus loin) : « Titre de propriété de Froncebouille » : clic droit sur « Titre de propriété de la marche de l'Ouest » dans ton sac. ",
+   "Pas encore disponible, le guide y reviendra : « Continuer vers Hurlevent » (niveau 10)."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Un message rapide » tant qu'elle n'est pas terminée."
+ },
+ {
+  "step": 127,
+  "lignes": [
+   "Finis d'abord : Livrer la Cargaison de William à Morgan Pestle dans le Quartier commerçant de Hurlevent. (« Une cargaison pour Hurlevent ») 0/1"
+  ],
+  "carte": 1453,
+  "en_chemin": [
+   "Prends le vol pour Stormwind auprès de Thor"
+  ],
+  "notes": [
+   "Laissée en route (tu es déjà plus loin) : « Titre de propriété de Froncebouille » : clic droit sur « Titre de propriété de la marche de l'Ouest » dans ton sac. "
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Une cargaison pour Hurlevent » tant qu'elle n'est pas terminée."
+ },
+ {
+  "step": 133,
+  "lignes": [
+   "Finis d'abord : Achetez un voyage en gryphon à Thor, Maître des gryphons, puis apportez la Note de Lewis à Osric Strang au magasin “Immunité limitée”, dans la vieille ville de Hurlevent. (« Continuer vers Hurlevent ») 0/1"
+  ],
+  "carte": 1453,
+  "en_chemin": [],
+  "notes": [
+   "Laissée en route (tu es déjà plus loin) : « Titre de propriété de Froncebouille » : clic droit sur « Titre de propriété de la marche de l'Ouest » dans ton sac. ",
+   "Pas encore disponible, le guide y reviendra : « Dungar Longdrink » (niveau 10)."
+  ],
+  "pourquoi": "Tu ne peux pas rendre « Continuer vers Hurlevent » tant qu'elle n'est pas terminée."
+ },
+ {
+  "step": 135,
+  "lignes": [
+   "Finis d'abord : Parler à Grimand Elmore. (« La quête d'Elmore ») 0/1",
+   "Prends « Livraison pour Foudrepique » auprès de Grimand Elmore"
+  ],
+  "carte": 1453,
+  "en_chemin": [],
+  "notes": [
+   "Laissée en route (tu es déjà plus loin) : « Titre de propriété de Froncebouille » : clic droit sur « Titre de propriété de la marche de l'Ouest » dans ton sac. "
+  ],
+  "pourquoi": "Tu ne peux pas rendre « La quête d'Elmore » tant qu'elle n'est pas terminée. Quête de niveau 15."
+ },
+ {
+  "step": 145,
+  "lignes": [
+   "Découvre le point de vol (Gryth Thurden)"
+  ],
+  "carte": 1455,
+  "en_chemin": [],
+  "notes": [
+   "Laissée en route (tu es déjà plus loin) : « Titre de propriété de Froncebouille » : clic droit sur « Titre de propriété de la marche de l'Ouest » dans ton sac. ",
+   "Pas encore disponible, le guide y reviendra : « Chasse au rat dans les profondeurs » (niveau 10)."
+  ],
+  "pourquoi": "Tu pourras revenir ici en vol."
+ },
+ {
+  "step": 147,
+  "lignes": [
+   "Va voir ton maître de classe (Dink) et apprends tes nouveaux sorts"
+  ],
+  "carte": 1455,
+  "en_chemin": [],
+  "notes": [
+   "Laissée en route (tu es déjà plus loin) : « Titre de propriété de Froncebouille » : clic droit sur « Titre de propriété de la marche de l'Ouest » dans ton sac. ",
+   "Pas encore disponible, le guide y reviendra : « Chasse au rat dans les profondeurs » (niveau 10).",
+   "Coût total : 15 pa",
+   "Pense à prendre de l'argent pour Potion de soins (3 pa chacun), Tube en bronze (8 pa chacun) et de la nourriture niveau 5 (20 pc pour 5)."
+  ],
+  "pourquoi": "Tes sorts du niveau."
+ },
+ {
+  "step": 149,
+  "lignes": [
+   "Lie ta pierre de foyer à Forgefer (Firebrew l'aubergiste)"
+  ],
+  "carte": 1455,
+  "en_chemin": [],
+  "notes": [
+   "Laissée en route (tu es déjà plus loin) : « Titre de propriété de Froncebouille » : clic droit sur « Titre de propriété de la marche de l'Ouest » dans ton sac. ",
+   "Pas encore disponible, le guide y reviendra : « Chasse au rat dans les profondeurs » (niveau 10)."
+  ],
+  "pourquoi": "Ton retour rapide pour la suite."
+ },
+ {
+  "step": 151,
+  "lignes": [
+   "Dépose à la banque : Tube en bronze, Caisse d'Osric"
+  ],
+  "carte": 1455,
+  "en_chemin": [],
+  "notes": [
+   "Laissée en route (tu es déjà plus loin) : « Titre de propriété de Froncebouille » : clic droit sur « Titre de propriété de la marche de l'Ouest » dans ton sac. ",
+   "Pas encore disponible, le guide y reviendra : « Chasse au rat dans les profondeurs » (niveau 10).",
+   "Tube en bronze",
+   "Caisse d'Osric"
+  ],
+  "pourquoi": ""
+ },
+ {
+  "step": 153,
+  "lignes": [
+   "Va en Dun Morogh"
+  ],
+  "carte": 1426,
+  "en_chemin": [],
+  "notes": [
+   "Laissée en route (tu es déjà plus loin) : « Titre de propriété de Froncebouille » : clic droit sur « Titre de propriété de la marche de l'Ouest » dans ton sac. ",
+   "Pas encore disponible, le guide y reviendra : « Chasse au rat dans les profondeurs » (niveau 10)."
+  ],
+  "pourquoi": ""
+ }
+]

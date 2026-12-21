@@ -1,0 +1,16 @@
+{
+  "name": "bigitools",
+  "version": "0.14.1",
+  "private": true,
+  "description": "Compagnon de jeu pour World of Warcraft: Forever : app de bureau, addon et Conseiller IA (Claude Code)",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "postinstall": "npm --prefix app install && node app/node_modules/electron/install.js && npm --prefix engine install && npm --prefix vendor/wow.export install --omit=dev",
+    "start": "npm --prefix app start",
+    "package:win": "npm --prefix app run package:win",
+    "package:mac": "npm --prefix app run package:mac"
+  }
+}
