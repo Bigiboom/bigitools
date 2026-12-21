@@ -5,6 +5,8 @@ import fs from "node:fs";
 import { spawn } from "node:child_process";
 import path from "node:path";
 import readline from "node:readline";
+import v8 from "node:v8";
+import vm from "node:vm";
 import * as K from "./knowledge.js";
 import { tooltip } from "./wowhead.js";
 import { ingestAll } from "./ingest.js";
@@ -18,6 +20,8 @@ import * as CAVES from "./caves.js";
 import * as GUIDES from "./guides.js";
 import * as PLAN from "./guideplan.js";
 import * as NAVPACK from "./navpack.js";
+import { releasePaths } from "./pathing.js";
+import { dropPaths } from "./pathcache.js";
 import * as POI from "./pois.js";
 import * as DG from "./dungeons.js";
 import * as AC from "./acces.js";
@@ -76,7 +80,18 @@ function planWrite(p) {
   };
   const run = planChain.then(job, job);
   planChain = run.catch(() => {});
+  restSoon();
   return run;
+}
+// plans finis : la mémoire des calculs de chemins (plusieurs centaines de Mo) est rendue au système
+let restTimer = null;
+function restSoon() {
+  clearTimeout(restTimer);
+  restTimer = setTimeout(() => planChain.then(() => {
+    if (planTimers.size) return restSoon();
+    releasePaths(); dropPaths();
+    try { v8.setFlagsFromString("--expose-gc"); vm.runInNewContext("gc")(); } catch { /* le ramassage normal suffira */ }
+  }), 20000);
 }
 const planTimers = new Map();
 function planSoon(p, ms = 1500) {

@@ -82,6 +82,9 @@ export function nav(cont) {
   return M;
 }
 
+// mémoire de travail rendue (grappes ouvertes, recherches gardées) : tout se relit à la demande
+export function release() { for (const M of CONT.values()) if (M) { M.cl.clear(); M.trees.length = 0; } }
+
 // lecteur des colonnes de nombres (symboles de 6 bits)
 const reader = (s) => {
   let p = 0;
@@ -131,7 +134,7 @@ class Nav {
       if (a + C < N0 && y > 0 && V[a + C - 1] && ((f & 8) || ((m & 1) && (M[a + C - 1] & 2)) || (V[a - 1] && !(F[a - 1] & 3)))) m |= 8;
       M[a] = m;
     }
-    const c = { V, F, M, Z, T: N0, at: new Uint16Array(0), first: new Int32Array(N0), count: new Uint8Array(N0), lm: null, x: new Map(), cls: null };
+    const c = { V, F, M, Z, T: N0, at: new Uint16Array(0), first: new Int32Array(N0), count: new Uint8Array(N0), lm: null, xi: null, xd: null, xl: null, cls: null };
     this.floors(c, this.page("floor", k));
     c.cls = new Uint8Array(c.T);
     const cl = this.page("class", k);
@@ -169,7 +172,7 @@ class Nav {
     for (let i = 0, u = 0; i < m; i++) who[i] = u += r.zig();
     for (let i = 0; i < m; i++) dir[i] = r.sym();
     for (let i = 0; i < m; i++) lay[i] = r.sym();
-    const add = (u, d, layer) => { let l = c.x.get(u); if (!l) c.x.set(u, (l = [])); l.push(d, layer); };
+    const links = [], add = (u, d, layer) => links.push(u, d, layer);
     for (let i = 0; i < m; i++) add(who[i], dir[i], lay[i]);
     // dans la grappe, une case du sol rejoint un étage par l'inverse des liaisons de l'étage
     const back = (f, d, layer) => {
@@ -180,6 +183,13 @@ class Nav {
     };
     for (let f = N0; f < Tn; f++) for (let d = 0; d < 8; d++) if ((lm[f] >> d) & 1) back(f, d, -1);
     for (let i = 0; i < m; i++) if (who[i] >= N0) back(who[i], dir[i], lay[i]);
+    // liaisons rangées à plat : celles du nœud u vont de xi[u] à xi[u + 1] dans xd (direction) et xl (couche), dans l'ordre d'ajout
+    const nl = links.length / 3, xi = new Int32Array(Tn + 1), xd = new Uint8Array(nl), xl = new Int16Array(nl);
+    for (let i = 0; i < nl; i++) xi[links[3 * i] + 1]++;
+    for (let u = 0; u < Tn; u++) xi[u + 1] += xi[u];
+    const at2 = xi.slice();
+    for (let i = 0; i < nl; i++) { const o = at2[links[3 * i]]++; xd[o] = links[3 * i + 1]; xl[o] = links[3 * i + 2]; }
+    Object.assign(c, { xi, xd, xl });
   }
   // surface d'une case : couche 0 = sol, i = i-ème étage, -1 = la plus proche de la hauteur h
   surface(c, lc, layer, h) {
@@ -212,10 +222,9 @@ class Nav {
       if (u < N0 && this.open(k, c, u, q[0], q[1], d)) cb(q[0] * NODE + q[1], d);
       if (link) { const t = this.cluster(q[0]), v = t ? this.surface(t, q[1], -1, c.Z[u]) : -1; if (v >= 0) cb(q[0] * NODE + v, d); }
     }
-    const ex = c.x.get(u);
-    if (ex) for (let i = 0; i < ex.length; i += 2) {
-      const q = this.next(k, lc, ex[i]), t = q && this.cluster(q[0]), v = t ? this.surface(t, q[1], ex[i + 1], c.Z[u]) : -1;
-      if (v >= 0) cb(q[0] * NODE + v, ex[i]);
+    if (c.xi) for (let i = c.xi[u], e = c.xi[u + 1]; i < e; i++) {
+      const q = this.next(k, lc, c.xd[i]), t = q && this.cluster(q[0]), v = t ? this.surface(t, q[1], c.xl[i], c.Z[u]) : -1;
+      if (v >= 0) cb(q[0] * NODE + v, c.xd[i]);
     }
     const id = k * NODE + u;
     for (const l of this.lifts()) if (l.a === id) cb(l.b, 8, l.yards); else if (l.b === id) cb(l.a, 8, l.yards);
@@ -317,7 +326,7 @@ class Tree {
     Object.assign(this, { M, horde, trail, only, heap: new Heap(), g: new Map(), p: new Map(), done: new Map(), n: 0 });
     for (const r of roots) { const k = Math.floor(r / NODE); this.arr(k)[r % NODE] = 0; this.heap.push(0, r); }
   }
-  arr(k) { let a = this.g.get(k); if (!a) { const t = this.M.cluster(k).T; a = new Float32Array(t).fill(Infinity); this.g.set(k, a); this.p.set(k, new Float64Array(t).fill(-1)); this.done.set(k, new Uint8Array(t)); } return a; }
+  arr(k) { let a = this.g.get(k); if (!a) { const t = this.M.cluster(k).T; a = new Float32Array(t).fill(Infinity); this.g.set(k, a); this.p.set(k, new Int32Array(t).fill(-1)); this.done.set(k, new Uint8Array(t)); } return a; }
   isDone(id) { return !!this.done.get(Math.floor(id / NODE))?.[id % NODE]; }
   cost(id) { return this.g.get(Math.floor(id / NODE))?.[id % NODE] ?? Infinity; }
   prev(id) { return this.p.get(Math.floor(id / NODE))[id % NODE]; }

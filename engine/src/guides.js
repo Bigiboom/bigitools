@@ -9,7 +9,7 @@
 //  - guide en cours mémorisé PAR PERSO, et « où j'en suis » déduit du journal et des quêtes déjà rendues.
 import fs from "node:fs";
 import path from "node:path";
-import { dbs, knownTaxi } from "./knowledge.js";
+import { dbs, knownTaxi, npcIdByEn, npcIdByName } from "./knowledge.js";
 import { fixGuide } from "./guidefix.js";
 import { DATA_DIR, WOW_DIR } from "./paths.js";
 import { walkPath, worldToBlock } from "./pathing.js";
@@ -265,7 +265,8 @@ const firstAccept = (G) => { if (!FA.has(G)) { const m = new Map(); G.steps.forE
 const SI = new Map();
 const startItems = (q) => { if (!SI.has(q)) { let v = []; try { const sb = jparse(dbs().G.prepare("SELECT data FROM quest WHERE id = ?").get(q)?.data)?.startedBy; v = (Array.isArray(sb) ? sb[2] : sb?.["3"]) || []; } catch { /* base absente */ } SI.set(q, v.flat().map(Number)); } return SI.get(q); };
 const one = (sql, ...a) => { try { return dbs().G.prepare(sql).get(...a); } catch { return null; } };
-const npcFr = (en) => { if (!en) return null; const r = one("SELECT id, name FROM npc WHERE name_en = ? LIMIT 1", en); return (r && npcById(r.id)) || npcNoms()[en] || en; };
+const idEn = (n) => { try { return npcIdByEn(n); } catch { return null; } }, idAny = (n) => { try { return npcIdByName(n); } catch { return null; } }; // base absente : null
+const npcFr = (en) => { if (!en) return null; const id = idEn(en); return (id && npcById(id)) || npcNoms()[en] || en; };
 // noms français des PNJ que la base n'a qu'en anglais (Wowhead Forever, outil npcs-names-fr.mjs)
 let NPCN = null;
 const npcNoms = () => { if (!NPCN) { try { NPCN = JSON.parse(fs.readFileSync(new URL("../data/quests/pnj-fr.json", import.meta.url), "utf8")); } catch { NPCN = {}; } } return NPCN; };
@@ -667,7 +668,7 @@ function action(a, C, who, G) {
   let guideOk = true;
   if (field && q) {
     const dbN = qPart(q, field, 0).map(Number), dbAny = dbN.length + qPart(q, field, 1).length + qPart(q, field, 2).length;
-    const gid = a.npc ? Number(a.npc) : who ? one("SELECT id FROM npc WHERE name_en = ? OR name = ? LIMIT 1", who, who)?.id : a.npcName ? one("SELECT id FROM npc WHERE name_en = ? OR name = ? LIMIT 1", a.npcName, a.npcName)?.id : null;
+    const gid = a.npc ? Number(a.npc) : who ? idAny(who) : a.npcName ? idAny(a.npcName) : null;
     if (dbAny && (a.npc || who || a.npcName)) guideOk = !!gid && dbN.includes(Number(gid));
   }
   const npc = (guideOk && ((a.npc && npcById(a.npc)) || (who && npcFr(who)) || (a.npcName ? npcFr(a.npcName) : null)))
@@ -758,7 +759,7 @@ function action(a, C, who, G) {
           why: known ? `Plafond de ${nm} porté à ${a.rankMax || "plus"} : sans ce rang, la compétence ne progresse plus.` : `Appris auprès du maître de ${nm} (quelques pièces).`, note };
       }
       // pas forcément le maître de classe : maître d'armes, instructeur d'équitation… (sous-titre du PNJ dans la base)
-      const nid = a.npc || (who && one("SELECT id FROM npc WHERE name_en = ? LIMIT 1", who)?.id) || (a.npcName && one("SELECT id FROM npc WHERE name_en = ? LIMIT 1", a.npcName)?.id);
+      const nid = a.npc || (who && idEn(who)) || (a.npcName && idEn(a.npcName));
       const sub = !a.class && nid ? one("SELECT subname FROM npc WHERE id = ?", nid)?.subname || "" : "";
       const wpn = /^Train (.+)$/i.exec(a.text || "")?.[1];
       if (/armes/i.test(sub) || (wpn && /sword|stave|dagger|bow|gun|mace|axe|polearm|thrown|fist|crossbow|wand/i.test(wpn)))
@@ -1328,7 +1329,7 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
     // la cible est un objectif (tuer, récupérer) et pas un PNJ : pas le nom du donneur de l'étape
     const tAct = cur.acts.find((a) => a.at && !a.done && Math.abs(a.at.X - cur.tg.X) < 1 && Math.abs(a.at.Y - cur.tg.Y) < 1);
     const objTarget = tAct?.act === "complete";
-    const npcId = objTarget ? null : cur.st?.actions?.find((a) => a.npc)?.npc || (whoEn ? one("SELECT id FROM npc WHERE name_en = ? LIMIT 1", whoEn)?.id : null);
+    const npcId = objTarget ? null : cur.st?.actions?.find((a) => a.npc)?.npc || (whoEn ? idEn(whoEn) : null);
     if (npcId) out.target.npc = npcId;
     out.target.label = (npcId && npcById(npcId)) || (objTarget && (tAct.text || "").replace(/^Finis d'abord : /, "").replace(/\s*\(«.*$/, "").slice(0, 60)) || out.lines[0]?.text?.slice(0, 60) || "Étape du guide";
     if (pos && !noRoute) {

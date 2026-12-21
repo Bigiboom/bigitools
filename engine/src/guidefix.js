@@ -16,7 +16,7 @@
 // se juge pendant le jeu, d'après ton perso : voir guides.js (notYet, « Finis d'abord »).
 import fs from "node:fs";
 import path from "node:path";
-import { dbs } from "./knowledge.js";
+import { dbs, npcIdByName as npcByName } from "./knowledge.js";
 import { RAW_DIR } from "./paths.js";
 
 const jparse = (s) => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
@@ -27,12 +27,7 @@ function quest(id) {
 }
 // startedBy / finishedBy : [pnj, objets, objets de sac] (liste) ou { "1": …, "2": …, "3": … } (table Lua)
 const part = (v, k) => { const x = Array.isArray(v) ? v[k] : v?.[String(k + 1)]; return (Array.isArray(x) ? x : x && typeof x === "object" ? Object.values(x) : []).flat().map(Number).filter(Boolean); };
-const NPCID = new Map();
-function npcIdByName(name) {
-  if (!name) return null;
-  if (!NPCID.has(name)) NPCID.set(name, dbs().G.prepare("SELECT id FROM npc WHERE name_en = ? OR name = ? LIMIT 1").get(name, name)?.id ?? null);
-  return NPCID.get(name);
-}
+const npcIdByName = (name) => (name ? npcByName(name) : null);
 const RECT = new Map();
 function rectOfArea(area) {
   if (!RECT.has(area)) RECT.set(area, dbs().G.prepare("SELECT * FROM uimap_area WHERE area_id = ?").get(Number(area)) || null);

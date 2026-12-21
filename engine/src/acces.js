@@ -134,11 +134,11 @@ function stepLabel(s) {
 }
 
 // quêtes de donjon d'une instance pour un perso : faites / total (journal Dungeon Journal ou base du jeu)
-function questsOf(charKey, inst) {
-  const dg = dungeonList().find((d) => d.name_en === inst.en);
+function questsOf(c, inst, dungeons) {
+  const dg = dungeons.find((d) => d.name_en === inst.en);
   if (!dg) return null;
   try {
-    const r = dungeonQuests(charKey, dg, { light: true });
+    const r = dungeonQuests(c.key, dg, { light: true, state: c.st });
     if (!r?.quests?.length) return null;
     const open = r.quests.filter((q) => q.status !== "faite");
     return { faites: r.summary.done, total: r.summary.total, enCours: open.filter((q) => q.status === "en cours" || q.status === "à rendre").length,
@@ -149,11 +149,12 @@ function questsOf(charKey, inst) {
 // tableau général : toutes les instances, leurs accès, l'état de chaque perso
 export function accessOverview() {
   const chars = listCharacters().map((c) => charData(c.key)).filter(Boolean);
+  const dungeons = dungeonList();
   const persos = chars.map((c) => ({ key: c.key, name: c.name, cls: c.cls, side: c.side, level: c.level }));
   const instances = DATA.instances.map((i) => ({
     key: i.key, nom: i.nom, type: i.type, joueurs: i.joueurs, niveaux: i.niveaux, neuf: !!i.neuf, ferme: !!i.ferme, ouvert: i.ouvert || null,
     entree: entranceOf(i),
-    quetes: Object.fromEntries(chars.map((c) => [c.key, questsOf(c.key, i)])),
+    quetes: Object.fromEntries(chars.map((c) => [c.key, questsOf(c, i, dungeons)])),
     acces: DATA.acces.filter((a) => a.inst === i.key).map((a) => ({
       id: a.id, nom: a.objet ? itemName(a.objet) : a.nom, genre: a.genre, faction: a.faction || null, obligatoire: !!a.obligatoire, niveau: a.niveau || null, ouvre: a.ouvre,
       persos: Object.fromEntries(chars.map((c) => { const r = evalAccess(a, c, false); return [c.key, { statut: r.statut, fait: r.fait, total: r.total, alerte: r.alerte, prochaine: r.prochaine?.texte || null }]; })),

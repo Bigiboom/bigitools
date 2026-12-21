@@ -8,7 +8,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { dbs } from "./knowledge.js";
 import { DATA_DIR, WOW_DIR } from "./paths.js";
-import { funnelPath, walkPath, worldToBlock } from "./pathing.js";
+import { worldToBlock } from "./pathing.js";
+import { pathJob } from "./pathjobs.js";
+import { getPath, setPath, savePaths } from "./pathcache.js";
 import { itemPrice } from "./prices.js";
 import { network, targetGround, saveTargetCache } from "./travel.js";
 import * as GUIDES from "./guides.js";
@@ -184,29 +186,24 @@ function actionRec(a, st, i, { C, V, G, who, accepts, quests }) {
   return rec;
 }
 
-// chemins déjà calculés (mêmes deux points) : un plan refait ne recalcule que le neuf
-const WALKS = new Map();
+// chemins déjà calculés (mêmes deux points), gardés sur disque : un plan refait ne recalcule que le neuf
 async function walk(a, b, horde) {
   const k = [a.c, a.X, a.Y, b.X, b.Y, a.m || 0, b.m || 0, horde ? 1 : 0].map((v) => Math.round(v)).join(":");
-  if (!WALKS.has(k)) {
-    if (WALKS.size > 3000) WALKS.clear();
-    await new Promise((ok) => setImmediate(ok)); // le service répond à l'app entre deux chemins
-    WALKS.set(k, await walkPath(a.c, worldToBlock(a.X, a.Y), worldToBlock(b.X, b.Y), { from: a.m, to: b.m, horde }).catch(() => null));
-  }
-  return WALKS.get(k);
+  const old = getPath("walks", k);
+  if (old !== undefined) return old;
+  const v = await pathJob("walk", [a.c, worldToBlock(a.X, a.Y), worldToBlock(b.X, b.Y), { from: a.m, to: b.m, horde }]).catch(() => null);
+  setPath("walks", k, v);
+  return v;
 }
 // tous les chemins vers la cible d'une étape (arbre, voir navgrid.funnel) : la flèche en trouve un d'où que tu arrives.
 // Rendu à plat pour le Lua : x, y, parent (0 = la cible, sinon numéro du point ; un parent avant ses enfants).
-const FUNNELS = new Map();
 async function funnelTo(b, { horde, radius, from }) {
   const k = [b.c, b.X, b.Y, b.m || 0, horde ? 1 : 0, radius, from ? from.X : 0, from ? from.Y : 0].map((v) => Math.round(v)).join(":");
-  if (!FUNNELS.has(k)) {
-    if (FUNNELS.size > 400) FUNNELS.clear();
-    await new Promise((ok) => setImmediate(ok));
-    const f = funnelPath(b.c, worldToBlock(b.X, b.Y), { to: b.m, horde, radius, spacing: radius > 800 ? 160 : 120, extra: from ? [worldToBlock(from.X, from.Y)] : [] });
-    FUNNELS.set(k, f && f.length ? f.flatMap((n) => [n.x, n.y, n.p + 1]) : null);
-  }
-  return FUNNELS.get(k);
+  const old = getPath("funnels", k);
+  if (old !== undefined) return old;
+  const v = await pathJob("funnel", [b.c, worldToBlock(b.X, b.Y), { to: b.m, horde, radius, spacing: radius > 800 ? 160 : 120, extra: from ? [worldToBlock(from.X, from.Y)] : [] }]).catch(() => null);
+  setPath("funnels", k, v);
+  return v;
 }
 
 // ---------------------------------------------------------------- un guide -> plan
@@ -307,6 +304,7 @@ export async function guidePlan({ key, pos, live, routes = true }) {
   const next = nx ? await compile({ key, G: P.guide(nx), C: { ...C, behindDone: new Set() }, trace: null, routes, funnels: 3, net }) : null;
   if (!net) { try { net = network(C.d, { ground: false }); } catch { net = undefined; } } // envoi rapide : sans les vrais trajets
   saveTargetCache();
+  savePaths();
   return { v: 1, key, t: Math.floor(Date.now() / 1000), cur, next, net };
 }
 

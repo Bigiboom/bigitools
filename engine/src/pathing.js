@@ -211,6 +211,8 @@ export async function walkPath(cont, from, to, { from: mapFrom = null, to: mapTo
 export function funnelPath(cont, to, { from = null, to: mapTo = null, horde = null, z = null, radius, spacing, extra = [] } = {}) {
   try { return GRID.funnel(cont, to, { maps: { from, to: mapTo }, horde, z, trail: trailAt, radius, spacing, extra }); } catch { return null; }
 }
+// mémoire de travail rendue quand plus rien ne calcule ; les grilles se relisent sur disque
+export function releasePaths() { GRID.release(); NAV.clear(); TILES.clear(); REGIONS.clear(); }
 export const _terrainPath = (...a) => terrainPath(...a); // tests
 async function terrainPath(cont, from, to, maps = {}) {
   // arrivée sans carte connue (maître de vol, première étape d'un voyage) : dans l'emprise de la ville où on est = on y reste

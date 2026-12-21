@@ -43,15 +43,17 @@ function baseList() {
   const file = path.join(WOW_DIR, "Interface", "AddOns", "QuestieDB", "support", "Forever", "Zones", "dungeons.lua");
   const src = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
   const areaName = G.prepare("SELECT name FROM area WHERE id = ?");
-  const qCount = G.prepare("SELECT count(*) c FROM quest WHERE zone_id = ?");
+  // quêtes par zone en une lecture : nombre, niveaux (au-dessus de 5)
+  const byZone = new Map(G.prepare("SELECT zone_id z, count(*) c, min(CASE WHEN level > 5 THEN level END) a, max(CASE WHEN level > 5 THEN level END) b FROM quest GROUP BY zone_id").all().map((r) => [r.z, r]));
   const uimapOf = G.prepare("SELECT uimap_id FROM uimap_area WHERE area_id = ?");
   const out = [];
   for (const m of src.matchAll(/\[(\d+)\]\s*=\s*\{"([^"]+)",(nil|\{[\d,\s]*\}),(\d+),\{((?:\{[^}]*\},?\s*)*)\}\}/g)) {
     const area = Number(m[1]);
     const alts = m[3] === "nil" ? [] : m[3].replace(/[{}]/g, "").split(",").map(Number).filter(Boolean);
     const zones = [area, ...alts];
-    const quests = zones.reduce((n, z) => n + qCount.get(z).c, 0);
-    const lv = G.prepare(`SELECT min(level) a, max(level) b FROM quest WHERE level > 5 AND zone_id IN (${zones.map(() => "?").join(",")})`).get(...zones);
+    const quests = zones.reduce((n, z) => n + (byZone.get(z)?.c || 0), 0);
+    const lvs = zones.map((z) => byZone.get(z)).filter((r) => r?.a != null);
+    const lv = lvs.length ? { a: Math.min(...lvs.map((r) => r.a)), b: Math.max(...lvs.map((r) => r.b)) } : null;
     if (!quests && area < 15000) continue; // donjon d'une autre extension (aucune quête dans Forever)
     if (m[2] === "Deeprun Tram") continue; // pas un donjon
     const entrances = [...m[5].matchAll(/\{(\d+),\s*([\d.]+),\s*([\d.]+)\}/g)].map((e) => ({ area: Number(e[1]), uimap: uimapOf.get(Number(e[1]))?.uimap_id ?? null, x: Number(e[2]), y: Number(e[3]) }));
@@ -145,11 +147,11 @@ export function statusOf(q, st) {
 
 // Toutes les quêtes d'un donjon pour ce perso, avec chaînes, états et prochaine étape de chacune
 // light : sans les lieux ni les objectifs (comptes pour le tableau des accès)
-export function dungeonQuests(charKey, query, { light = false } = {}) {
+export function dungeonQuests(charKey, query, { light = false, state = null } = {}) {
   const dg = typeof query === "object" ? query : findDungeon(query);
   if (!dg) return { error: `Donjon introuvable : « ${query} ». Donjons connus : ${dungeonList().map((d) => d.name).join(", ")}` };
   const { G } = dbs();
-  const st = charState(charKey);
+  const st = state || charState(charKey); // state : déjà lu par l'appelant (tableau de tous les persos)
   const jq = journalIds(dg.name_en, st.side);
   const jreq = new Map(jq.map((q) => [q.id, q.requires]));
   const ids = jq.length ? jq.map((q) => q.id)

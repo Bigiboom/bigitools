@@ -24,6 +24,25 @@ export function dbs() {
   return { P, G };
 }
 
+// PNJ par nom, en mémoire : la table npc n'a pas d'index sur les noms, chaque recherche la relisait en entier.
+// Le plus petit identifiant d'abord, comme « LIMIT 1 » sur la table.
+let NPC_EN = null, NPC_FR = null;
+function npcNames() {
+  if (NPC_EN) return;
+  const en = new Map(), fr = new Map();
+  for (const r of dbs().G.prepare("SELECT id, name, name_en FROM npc ORDER BY id").iterate()) {
+    if (r.name_en != null && !en.has(r.name_en)) en.set(r.name_en, r.id);
+    if (r.name != null && !fr.has(r.name)) fr.set(r.name, r.id);
+  }
+  NPC_EN = en; NPC_FR = fr;
+}
+export function npcIdByEn(name) { npcNames(); return NPC_EN.get(name) ?? null; }
+export function npcIdByName(name) { // nom anglais ou français
+  npcNames();
+  const a = NPC_EN.get(name), b = NPC_FR.get(name);
+  return a == null ? b ?? null : b == null ? a : Math.min(a, b);
+}
+
 // ------------------------------------------------------------------ utilitaires
 export function money(c) {
   if (c === null || c === undefined) return null;
