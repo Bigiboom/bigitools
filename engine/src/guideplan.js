@@ -10,6 +10,7 @@ import { dbs } from "./knowledge.js";
 import { DATA_DIR, WOW_DIR } from "./paths.js";
 import { funnelPath, walkPath, worldToBlock } from "./pathing.js";
 import { itemPrice } from "./prices.js";
+import { crossings, innOf } from "./travel.js";
 import * as GUIDES from "./guides.js";
 
 const P = GUIDES.__plan;
@@ -291,7 +292,10 @@ export async function guidePlan({ key, pos, live, routes = true }) {
   cur.at = C.s.settings.planResetAt || undefined;
   const nx = P.nextFor(G, C);
   const next = nx ? await compile({ key, G: P.guide(nx), C: { ...C, behindDone: new Set() }, trace: null, routes, funnels: 3 }) : null;
-  return { v: 1, key, t: Math.floor(Date.now() / 1000), cur, next };
+  // autre continent : passages de la faction et auberge de la pierre de foyer (Steps.lua S.Via choisit le plus rapide)
+  const horde = C.me.faction === "Horde", inn = C.bind ? innOf(C.bind, horde) : null;
+  const hs = inn && inn.cont != null ? { c: inn.cont, X: Math.round(inn.wx * 10) / 10, Y: Math.round(inn.wy * 10) / 10, n: C.bind } : undefined;
+  return { v: 1, key, t: Math.floor(Date.now() / 1000), cur, next, tr: crossings(horde), hs };
 }
 
 // ---------------------------------------------------------------- fichier de l'addon

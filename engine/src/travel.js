@@ -233,6 +233,17 @@ export function route(charKey, from, to) {
 export const fmtTime = (s) => (s < 90 ? `${Math.round(s)} s` : `${Math.round(s / 60)} min`);
 
 // Auberge du lieu de rappel : l'aubergiste de la zone dont fait partie le lieu de la pierre de foyer
+// passages entre continents de la faction (bateaux, zeppelins, dirigeables), pour la flèche en jeu (guideplan.js)
+export function crossings(horde) {
+  const { G } = dbs();
+  const name = (e) => (e.area ? G.prepare("SELECT name FROM area WHERE id = ?").get(e.area)?.name : null) || e.name;
+  const end = (e) => ({ c: e.cont, X: Math.round(e.wx * 10) / 10, Y: Math.round(e.wy * 10) / 10, n: name(e) });
+  return TRANSPORTS.transports.filter((t) => t.a.cont !== t.b.cont && t.faction & (horde ? 2 : 1)).map((t) => {
+    const [k, d] = T_KIND[t.kind] || ["Transport", "Quai"];
+    return { k, d, a: end(t.a), b: end(t.b), ab: t.ab, ba: t.ba, wa: t.waitA, wb: t.waitB };
+  });
+}
+export const innOf = (bind, horde) => bindInn(bind, horde);
 function bindInn(bind, horde) {
   if (!bind) return null;
   const { G } = dbs();

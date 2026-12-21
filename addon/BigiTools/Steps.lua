@@ -835,6 +835,32 @@ function S.Trail(p, t, rt)
     return out
 end
 
+-- Cible sur un autre continent : passage le plus rapide (bateau, zeppelin, dirigeable de la faction) ou pierre de foyer.
+-- Temps estimé = trajet jusqu'au quai + demi-attente + traversée + trajet depuis l'arrivée. Renvoie { c, X, Y, text } (quai de départ),
+-- { hearth = true, text } ou nil (aucun passage connu).
+function S.Via(p, t)
+    if not data or not p or not t or p.c == t.c then return nil end
+    local sp = level() >= 40 and 11.2 or 7
+    local function d(a, b) return sqrt((a.X - b.X) ^ 2 + (a.Y - b.Y) ^ 2) end
+    local best, bs
+    for _, x in ipairs(data.tr or {}) do
+        for dir = 1, 2 do
+            local A, B, cross, wait = x.a, x.b, x.ab, x.wa
+            if dir == 2 then A, B, cross, wait = x.b, x.a, x.ba, x.wb end
+            if A.c == p.c and B.c == t.c then
+                local secs = d(p, A) / sp + (wait or 0) / 2 + (cross or 0) + d(B, t) / sp
+                if not bs or secs < bs then best, bs = { c = A.c, X = A.X, Y = A.Y, text = ("%s pour %s · %s, %s"):format(x.k, B.n, x.d, A.n), secs = secs }, secs end
+            end
+        end
+    end
+    local hs = data.hs
+    if hs and hs.c == t.c and bind() == hs.n and count(6948) > 0 and hearthLeft() == 0 then
+        local secs = 10 + d(hs, t) / sp
+        if not bs or secs < bs then best = { hearth = true, text = "Pierre de foyer · " .. hs.n, secs = secs } end
+    end
+    return best
+end
+
 -- Boutons : « Fait » (passe à la suite) et « Retour » (revient à l'étape d'avant)
 function S.Done() if plan and cur then finish(cur.st, "marquée faite") end end
 function S.Back()

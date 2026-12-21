@@ -54,7 +54,7 @@ const scene = async () => {
   const plan = await P.guidePlan({ key: "F1", pos: p.pos, live: p.live, routes: false });
   U.run(`BigiToolsPlans = { F1 = function() return ${P.toLua(plan)} end }`);
   const r = await p.state(), T = r.target;
-  return { p, U, T };
+  return { p, U, T, plan };
 };
 test("la flèche tourne avec le joueur, dans le bon sens, et se colore", async () => {
   // (l'aiguille rejoint sa direction en un dixième de seconde : une demi-seconde entre deux regards)
@@ -82,10 +82,32 @@ test("l'aiguille de la boussole tourne en douceur, et le repère s'allume dans l
   U.run("Frame(0.3)");
   assert.ok(Math.abs(U.arrow().rot + Math.PI / 2) < 0.01, "arrivée");
 });
+test("autre continent : la flèche mène au passage le plus rapide, ou à la pierre de foyer si elle gagne", async () => {
+  const p = player("F2", "ps-horde-40-50-01b-riverglades"), U = new AddonUI();
+  U.sync(p, p.clock);
+  const plan = await P.guidePlan({ key: "F2", pos: p.pos, live: p.live, routes: false });
+  assert.ok(plan.tr.length >= 3, "passages de la faction joints au plan");
+  const T = (await p.state()).target;
+  assert.equal(T.cont, 1, "étape sur Kalimdor");
+  const load = (pl, now) => U.run(`BigiToolsPlans = { F2 = function() return ${P.toLua(pl)} end }${now ? " BigiToolsSteps.Load()" : ""}`);
+  load(plan); // lu à la connexion
+  // près de Fossoyeuse (Royaumes de l'Est), pierre de foyer en recharge : zeppelin
+  U.run("SIM.hs = SIM.now");
+  U.at({ cont: 0, X: 2000, Y: 250 }); U.run('Fire("PLAYER_LOGIN")'); U.frame(0.5);
+  assert.match(U.texts(), /Zeppelin pour /, U.texts());
+  assert.equal(U.arrow().shown, true, "la flèche mène au quai");
+  // pierre de foyer prête et liée près de la cible : elle gagne
+  load({ ...plan, hs: { c: 1, X: T.X + 50, Y: T.Y, n: "Auberge test" } }, true);
+  U.run(`SIM.hs = nil SIM.bind = "Auberge test" SIM.bag[6948] = 1`);
+  U.frame(1.2); U.frame(0.5);
+  assert.match(U.texts(), /Pierre de foyer · Auberge test/, U.texts());
+});
+
 test("sur place, autre continent, donjon : la flèche ne ment pas", async () => {
-  const { U, T } = await scene();
+  const { U, T, plan } = await scene();
   U.at({ cont: T.cont, X: T.X + 2, Y: T.Y }); U.run('Fire("PLAYER_LOGIN")'); U.frame();
   assert.match(U.texts(), /Sur place/);
+  U.run(`BigiToolsPlans = { F1 = function() return ${P.toLua({ ...plan, tr: [], hs: undefined })} end } BigiToolsSteps.Load()`); // aucun passage connu
   U.at({ cont: 1 - T.cont, X: 0, Y: 0 }); U.frame();
   assert.equal(U.arrow().shown, false); assert.match(U.texts(), /Autre continent/);
   U.at({ cont: T.cont, X: 0, Y: 0, hidden: true }); U.frame();
