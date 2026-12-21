@@ -1,7 +1,7 @@
 // Cartes de marche pour l'addon : la flèche calcule elle-même le chemin depuis ta position, en jeu, avec les mêmes cartes et les
 // mêmes règles que l'app (navgrid.js ; le moteur en Lua est addon\BigiTools\Nav.lua, contrôlé par tests\nav-jeu.test.mjs).
 // Écrit un addon de données par carte (BigiTools_Nav_EK, _Kalimdor, _Zephras), chargé à la demande sur son continent.
-// Source : data\pathing\nav5-*.bin (cartes de Leffe via Polestar_Nav, GPL-3, lues sur ce PC) + sentiers de BigiTools.
+// Source : engine\data\nav (cartes de Leffe et de Polestar, GPL-3.0-or-later) + sentiers de BigiTools.
 // Pages gardées compressées (zlib) : le jeu les ouvre une à une (C_EncodingUtil.DecompressString).
 import fs from "node:fs";
 import path from "node:path";

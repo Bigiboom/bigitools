@@ -19,7 +19,7 @@ Le premier lancement configure le dossier du jeu, l'addon et la base de données
 
 - World of Warcraft: Forever.
 - [Claude Code](https://claude.com/claude-code), connecté à un compte Claude, pour le conseiller.
-- Recommandés : Questie et QuestieDB, Dungeon Journal, TomTom, Auctionator ou [TSM](https://tradeskillmaster.com/download). Polestar pour le calcul des chemins en jeu.
+- Recommandés : Questie et QuestieDB, Dungeon Journal, TomTom, Auctionator ou [TSM](https://tradeskillmaster.com/download).
 
 ## Fonctionnalités
 
@@ -40,13 +40,14 @@ Toutes les données restent sur la machine (`%APPDATA%\BigiTools` sous Windows).
 
 ## Crédits et licences
 
-Code sous licence MIT ([LICENSE](LICENSE)), sauf :
+Code sous licence GPL-3.0-or-later ([LICENSE](LICENSE)), sauf :
 - `vendor/wow.export` : [wow.export](https://github.com/Kruithne/wow.export), MIT.
 - `engine/data/guides/rxp/` et leurs traductions : [RestedXP](https://github.com/RestedXP/RXPGuides), CC BY-NC-SA 4.0, usage non commercial.
 - `engine/data/guides/polestar/` et leurs traductions : Polestar, GPL-3.
+- `engine/data/nav/` : cartes de marche de Leffe et de [Polestar](https://github.com/fitzforge/polestar), avec des portions de [Shortest Path Forever](https://github.com/cjber/shortest-path-forever) (Cillian Berragan), GPL-3.0-or-later (`engine/data/nav/CREDITS.md`).
 - `engine/data/caves.json` et liste des tuiles de minicarte : [OpenMap](https://www.curseforge.com/wow/addons/openmap), MIT, © 2026 OpenMap contributors (`engine/data/caves.LICENSE`).
 - XP des quêtes et DPS des armes : EG Link (Efficient Games), CC BY 4.0.
 
-Lus sur la machine de l'utilisateur, jamais copiés dans ce dépôt : Questie et QuestieDB, Dungeon Journal, cartes de navigation de Polestar (cartes de Leffe). Tables du client : [wago.tools](https://wago.tools/).
+Lus sur la machine de l'utilisateur, jamais copiés dans ce dépôt : Questie et QuestieDB, Dungeon Journal. Tables du client : [wago.tools](https://wago.tools/).
 
 World of Warcraft est une marque de Blizzard Entertainment. Projet de fan, sans lien avec Blizzard.

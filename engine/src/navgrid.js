@@ -1,5 +1,5 @@
-// Marche au sol avec les cartes de navigation de Polestar installé chez le joueur (Polestar_Nav + Polestar_Nav_EK / _Kalimdor, GPL-3,
-// cartes de Leffe ; format décrit en tête de Polestar_Nav/Nav/Nav0.lua). Lues SUR PLACE, jamais publiées avec BigiTools.
+// Marche au sol avec les cartes de navigation livrées dans engine/data/nav (cartes de Leffe et de Polestar, GPL-3.0-or-later,
+// crédits dans engine/data/nav/CREDITS.md ; format décrit en tête de Polestar_Nav/Nav/Nav0.lua). Mise à jour : tools/cartes-nav.mjs.
 // Elles savent ce que le terrain seul ne dit pas : pas interdits (murs, falaises), étages (villes sous terre, tunnels, ponts, grottes)
 // avec leur hauteur, routes, villes ennemies, et un réseau de points de passage pour les longues distances.
 //
@@ -8,21 +8,22 @@
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
-import { DATA_DIR, WOW_DIR } from "./paths.js";
+import { fileURLToPath } from "node:url";
 import { LuaReader } from "./lua.js";
 
 const T = 1600 / 3, C = 128, CS = T / C, N0 = C * C, NODE = 131072;
-const ADDONS = path.join(WOW_DIR, "Interface", "AddOns");
-const OUT = path.join(DATA_DIR, "pathing");
+const BUNDLE = fileURLToPath(new URL("../data/nav/", import.meta.url)); // cartes livrées avec BigiTools
 const MAPS = { 0: ["Polestar_Nav_EK"], 1: ["Polestar_Nav_Kalimdor"], 2991: [path.join("Polestar_Nav", "Nav")] }; // dossier des morceaux de chaque carte (2991 : île de Zéphras)
 const FIELDS = ["grid", "height", "floor", "class", "graph"];
 const B64 = new Uint8Array(128).fill(255);
 for (let i = 0; i < 64; i++) B64["ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/".charCodeAt(i)] = i;
 const DX = [1, -1, 0, 0, 1, 1, -1, -1], DY = [0, 0, 1, -1, 1, -1, 1, -1], LEN = DX.map((x, d) => Math.hypot(x, DY[d]) * CS), OPP = [1, 0, 3, 2, 7, 6, 5, 4];
 
-// ---------------------------------------------------------------- import : pages rangées dans un seul fichier par continent
-const version = () => { try { return /## Version:\s*(\S+)/.exec(fs.readFileSync(path.join(ADDONS, "Polestar_Nav", "Polestar_Nav.toc"), "utf8"))?.[1] || "?"; } catch { return null; } };
-function build(cont, ver) {
+// ---------------------------------------------------------------- import depuis un Polestar_Nav : pages rangées dans un fichier par continent
+export const polestarVersion = (ADDONS) => { try { return /## Version:\s*(\S+)/.exec(fs.readFileSync(path.join(ADDONS, "Polestar_Nav", "Polestar_Nav.toc"), "utf8"))?.[1] || "?"; } catch { return null; } };
+export function importPolestar(ADDONS, cont, OUT = BUNDLE) {
+  const ver = polestarVersion(ADDONS);
+  if (!ver) throw new Error("Polestar_Nav absent");
   const head = fs.readFileSync(path.join(ADDONS, "Polestar_Nav", "Nav", `Nav${cont}.lua`), "latin1");
   const num = (k) => Number(new RegExp(`\\b${k}\\s*=\\s*(-?[\\d.]+)`).exec(head)?.[1]);
   const meta = { v: 1, ver, format: num("format"), cells: num("cells"), cx0: num("cx0"), cy0: num("cy0"), nx: num("nx"), ny: num("ny"), zstep: num("zstep"), pages: {} };
@@ -69,15 +70,13 @@ function build(cont, ver) {
 const { ascenseurs: LIFTS, sousterre: UNDER } = JSON.parse(fs.readFileSync(new URL("../data/sorties.json", import.meta.url), "utf8"));
 
 const CONT = new Map();
-// cartes d'un continent : null si Polestar n'est pas installé (ou format inconnu) : l'appelant garde son calcul de secours
+// cartes d'un continent (Royaumes de l'Est 0, Kalimdor 1, île de Zéphras 2991) ; null ailleurs : l'appelant garde son calcul de secours
 export function nav(cont) {
   if (CONT.has(cont)) return CONT.get(cont);
   let M = null;
   try {
-    const jf = path.join(OUT, `nav5-${cont}.json`), read = () => JSON.parse(fs.readFileSync(jf, "utf8")), ver = version();
-    let meta = null; try { meta = read(); } catch { /* premier calcul */ }
-    if (MAPS[cont] && ver && (!meta || meta.v !== 1 || meta.ver !== ver)) { try { build(cont, ver); meta = read(); } catch (e) { if (!meta) throw e; } } // Polestar mis à jour : cartes relues
-    if (meta) M = new Nav(cont, meta);
+    const meta = JSON.parse(fs.readFileSync(path.join(BUNDLE, `nav5-${cont}.json`), "utf8"));
+    if (meta.v === 1 && meta.format === 5) M = new Nav(cont, meta);
   } catch { M = null; }
   CONT.set(cont, M);
   return M;
@@ -93,7 +92,7 @@ const reader = (s) => {
 };
 
 class Nav {
-  constructor(cont, meta) { this.cont = cont; this.m = meta; this.fd = fs.openSync(path.join(OUT, `nav5-${cont}.bin`), "r"); this.cl = new Map(); this.trees = []; this.K = meta.nx * meta.ny; }
+  constructor(cont, meta) { this.cont = cont; this.m = meta; this.fd = fs.openSync(path.join(BUNDLE, `nav5-${cont}.bin`), "r"); this.cl = new Map(); this.trees = []; this.K = meta.nx * meta.ny; }
   page(field, k) { const p = this.m.pages[field]?.[k + 1]; if (!p) return null; const b = Buffer.alloc(p[1]); fs.readSync(this.fd, b, 0, p[1], p[0]); return zlib.inflateRawSync(b); }
   // grappe décodée : valeur (0 bloqué, 1 sol, 2 eau), classe de sol, hauteur, pas ouverts, étages et liaisons
   cluster(k) {
@@ -138,6 +137,17 @@ class Nav {
     const cl = this.page("class", k);
     if (cl) for (let i = 0, n = 0, v = 0; i < cl.length && n < c.T; i++) { const s = B64[cl[i]]; if (s < 48) c.cls[n++] = v = s; else for (let q = 48; q <= s && n < c.T; q++) c.cls[n++] = v; }
     return c;
+  }
+  // masque d'un bloc pour le calcul de secours de pathing.js : 0 bloqué, 1 sol, 2 eau, 3 bloqué au sol mais avec un étage (porte, pont) ;
+  // repère de pathing.js : bloc (tx, ty) = (31 - j, 31 - i), case (cx vers l'est, cy vers le sud) = case locale (C-1-cy, C-1-cx)
+  mask(tx, ty) {
+    const i = 31 - ty - this.m.cx0, j = 31 - tx - this.m.cy0;
+    if (i < 0 || j < 0 || i >= this.m.nx || j >= this.m.ny) return null;
+    const c = this.cluster(i * this.m.ny + j);
+    if (!c) return null;
+    const out = new Uint8Array(N0);
+    for (let cy = 0; cy < C; cy++) for (let cx = 0; cx < C; cx++) { const a = (C - 1 - cy) * C + (C - 1 - cx); out[cy * C + cx] = c.V[a] || (c.count[a] ? 3 : 0); }
+    return out;
   }
   floors(c, page) {
     if (!page) return;

@@ -9,7 +9,6 @@ import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
 import { DATA_DIR, RAW_DIR, WOW_DIR } from "./paths.js";
-import { buildNav } from "../tools/nav-build.mjs";
 import { fetchCasc } from "./maps.js";
 import * as GRID from "./navgrid.js";
 
@@ -115,19 +114,13 @@ async function readTile(cont, tx, ty) {
   return { H, R, HOLE };
 }
 
-// Masques de marche par bloc tirés de Polestar installé chez le joueur (outil engine/tools/nav-build.mjs ; 0 bloqué, 1 sol, 2 eau)
+// Masques de marche par bloc, tirés des cartes livrées (navgrid.js, engine/data/nav ; 0 bloqué, 1 sol, 2 eau, 3 passage)
 const SWIM = 3; // nager coûte trois fois la marche (comme Polestar)
 const BLOCKED = 30; // case bloquée (mur, bâtiment) : seulement si rien d'autre ne passe (portes et ponts = valeur 3 du masque)
 const NAV = new Map();
-let NAV_READY = false;
 function navMask(cont, tx, ty) {
-  if (!NAV_READY) { // premier calcul : masques construits une fois depuis Polestar installé (moins d'une seconde), s'il est là
-    NAV_READY = true;
-    const ps = path.join(WOW_DIR, "Interface", "AddOns", "Polestar_Nav");
-    try { if (fs.existsSync(ps) && !fs.readdirSync(OUT).some((f) => f.startsWith("nav-"))) buildNav(path.join(WOW_DIR, "Interface", "AddOns"), OUT, () => {}); } catch { /* sans masques : la pente seule */ }
-  }
   const k = `${cont}-${tx}_${ty}`;
-  if (!NAV.has(k)) { const f = path.join(OUT, `nav-${k}.bin`); NAV.set(k, fs.existsSync(f) ? new Uint8Array(fs.readFileSync(f)) : null); }
+  if (!NAV.has(k)) { let m = null; try { m = GRID.nav(cont)?.mask(tx, ty) || null; } catch { /* sans masque : la pente seule */ } NAV.set(k, m); }
   return NAV.get(k);
 }
 // chemins de terre (engine/data/trails-<continent>.bin, outil tools/trails-build.mjs) : 1 bit par case, par bloc
@@ -326,10 +319,9 @@ const STEEP = 200; // coût d’une case trop raide (normale : 1) : presque inte
 const NAV_TILES = new Map(); // continent -> blocs qui ont une carte de marche
 function navTiles(cont) {
   if (!NAV_TILES.has(cont)) {
-    navMask(cont, 0, 0); // construit les masques depuis Polestar au premier appel, s'il le faut
-    let files = [];
-    try { files = fs.readdirSync(OUT).filter((f) => f.startsWith(`nav-${cont}-`)); } catch { /* pas de dossier */ }
-    NAV_TILES.set(cont, new Set(files.map((f) => f.slice(`nav-${cont}-`.length, -4))));
+    const M = GRID.nav(cont), set = new Set();
+    if (M) for (const key of Object.keys(M.m.pages.grid || {})) { const k = key - 1; set.add(`${31 - M.m.cy0 - (k % M.m.ny)}_${31 - M.m.cx0 - Math.floor(k / M.m.ny)}`); }
+    NAV_TILES.set(cont, set);
   }
   return NAV_TILES.get(cont);
 }

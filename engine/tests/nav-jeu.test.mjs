@@ -1,5 +1,5 @@
 // Chemins calculés EN JEU par la flèche (addon\BigiTools\Nav.lua, port de navgrid.js) : mêmes chemins que l'app.
-// Cartes de navigation de Polestar lues sur ce PC (navgrid.js) ; tests sautés s'il n'y en a pas.
+// Cartes de navigation livrées (engine/data/nav, lues par navgrid.js).
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -14,7 +14,7 @@ const P = await import("../src/pathing.js");
 const { nav } = await import("../src/navgrid.js");
 const { NavSim } = await import("./sim/nav.mjs");
 const PACK = await import("../src/navpack.js");
-const skip = !(nav(0) && nav(1)) && "pas de cartes de navigation ici";
+const skip = !(nav(0) && nav(1)) && assert.fail("cartes de engine/data/nav absentes");
 
 const toW = ([bx, by]) => [(32 - by) * 533.33333, (32 - bx) * 533.33333];
 const len = (l) => l.reduce((s, p, i) => (i ? s + Math.hypot(p[0] - l[i - 1][0], p[1] - l[i - 1][1]) : 0), 0);

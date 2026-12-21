@@ -1,4 +1,4 @@
-// Itinéraires à pied (cartes de Polestar lues sur ce PC ; sautés sans elles) : muraille, sentiers, escaliers, ascenseurs.
+// Itinéraires à pied (cartes livrées, engine/data/nav) : muraille, sentiers, escaliers, ascenseurs.
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -9,7 +9,12 @@ await loadChars();
 const P = await import("../src/pathing.js");
 after(cleanup);
 const { nav } = await import("../src/navgrid.js");
-const skip = !(nav(0) && nav(1)) && "pas de cartes de navigation ici";
+const skip = false;
+test("cartes de marche livrées : trois continents lus sans aucun addon installé", () => {
+  for (const c of [0, 1, 2991]) assert.ok(nav(c), `carte ${c} absente de engine/data/nav`);
+  const src = fs.readFileSync(new URL("../src/navgrid.js", import.meta.url), "utf8");
+  assert.ok(!/WOW_DIR|paths\.js/.test(src), "navgrid.js ne lit rien dans le dossier du jeu");
+});
 const skipT = !fs.existsSync(path.join(TMP, "pathing", "v2_0_31_28.bin")) && "pas de carte du terrain ici";
 const LIFTS = [[31.646, 29.009], [31.549, 29.105], [31.453, 29.007]];
 const B = (X, Y) => P.worldToBlock(X, Y);
@@ -57,11 +62,11 @@ test("long trajet : jamais d'escalade (Thunder Bluff -> la Croisée par la sorti
   assert.ok(near(pts, B(-2370, -900)) < 200, `sortie est à ${near(pts, B(-2370, -900)).toFixed(0)} m`);
   assert.ok(near(pts, B(-300, 60)) > 600, "pas par la crête");
 });
-test("île de Zéphras : ses cartes sont lues aussi", { skip: !nav(2991) && "pas de carte de l'île ici" }, async () => {
+test("île de Zéphras : ses cartes sont lues aussi", { skip }, async () => {
   const r = await P.walkPath(2991, B(3295, 1914), B(3199, 2061), { from: 2521, to: 2521 });
   assert.ok(r && r.meters > 170 && r.meters < 600, `${r?.meters} m`);
 });
-test("sans Polestar : le calcul de secours connaît la muraille et les sentiers", { skip: skipT }, async () => {
+test("calcul de secours (relief du jeu) : connaît la muraille et les sentiers", { skip: skipT }, async () => {
   const r = await P._terrainPath(0, QUARTIER, MAGE, { from: 1458, to: 1422 });
   assert.ok(near(r.points, GATE) < 5 && r.roadShare >= 80, `${r.roadShare} % sur route`);
 });

@@ -1,5 +1,10 @@
 # Journal des changements
 
+## 0.16.0 (21 décembre 2026)
+- Cartes de marche livrées avec BigiTools : calcul des chemins dans l'application et en jeu sans aucun addon tiers installé.
+- Licence du projet : GPL-3.0-or-later (cartes de Leffe et de Polestar, GPL-3). Crédits dans `engine/data/nav/CREDITS.md`.
+- Calcul de secours de l'application : masques de marche tirés des mêmes cartes.
+
 ## 0.15.0 (21 décembre 2026)
 - Flèche : trajet le plus rapide calculé en jeu depuis la position du joueur (vols connus, bateaux, zeppelins, dirigeables, portails, pierre de foyer selon sa recharge, téléportations de mage).
 - Trajets au sol entre maîtres de vol, quais et cibles des étapes calculés par l'application sur les vrais chemins ; liaisons impossibles au sol écartées.

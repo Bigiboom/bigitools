@@ -92,7 +92,7 @@ function planCheck(p) {
   if (planMark.get(p.key) !== planState(p.key)) planSoon(p, 500);
 }
 // cartes de marche de la flèche (addons BigiTools_Nav_*, navpack.js) : écrites une fois par lancement, refaites seulement si les
-// cartes de Polestar ont changé. Prises en compte au prochain lancement du jeu (nouvel addon) ou /reload (mise à jour).
+// cartes livrées ont changé. Prises en compte au prochain lancement du jeu (nouvel addon) ou /reload (mise à jour).
 let navPacked = false;
 function navPack() {
   if (navPacked) return;
