@@ -179,6 +179,8 @@ export async function bisForChar(charKey, { spec, phase = "preraid" } = {}) {
   const equipped = Object.fromEntries(Object.entries(d.equipment || {}).map(([k, link]) => [Number(k), parseLink(link)?.id]));
   const { G } = dbs();
   const itemRow = G.prepare("SELECT id, name, quality, ilvl, req_level FROM item WHERE id = ?");
+  // niveau requis absent des données : règle du jeu, niveau d'objet moins 5, 60 au plus
+  const reqOf = (r) => r?.req_level || (r && r.req_level == null && r.ilvl > 10 ? Math.min(60, r.ilvl - 5) : null);
   const anyItem = (id) => itemRow.get(id) || WH.get(id) || null;
   // Cases jumelles : anneaux, bijoux, et les deux mains (une arme à une main peut être portée de l'un ou l'autre côté).
   // La 2e case d'anneau ou de bijou ne recommande pas le même objet que la 1re (objets uniques).
@@ -199,7 +201,7 @@ export async function bisForChar(charKey, { spec, phase = "preraid" } = {}) {
     const wornIds = new Set([eqId, twinEq && twinEq !== candsOf[twin]?.[0]?.id ? twinEq : null].filter(Boolean));
     const list = cands.map((c, i) => {
       const held = (holdings.get(c.id) || []).filter((h) => h.char === key);
-      return { ...c, rank: i + 1, worn: wornIds.has(c.id), owned: held.length > 0 && !wornIds.has(c.id), ownedWhere: held.map((h) => h.where), reqLevel: itemRow.get(c.id)?.req_level || null };
+      return { ...c, rank: i + 1, worn: wornIds.has(c.id), owned: held.length > 0 && !wornIds.has(c.id), ownedWhere: held.map((h) => h.where), reqLevel: reqOf(itemRow.get(c.id)) };
     });
     const best = list[0] || null;
     const state = !best ? "aucune donnée" : list.some((x) => x.worn && x.rank === 1) ? "BiS" : list.some((x) => x.worn) ? "proche" : list.some((x) => x.owned) ? "en sac" : "à obtenir";
@@ -217,6 +219,19 @@ export function bisItemPath(charKey, itemId) { return howToGet(itemId, charKey);
 // Pour chaque case pas encore au BiS : le meilleur objet de la liste (pré-raid puis raid) que le perso peut obtenir
 // MAINTENANT, avec la facilité et l'obstacle. Facile : achetable avec son or, quête prenable, recette connue, déjà en sac.
 // Moyen : donjon à son niveau et accessible. Difficile : raid, accès manquant, niveau trop bas, recette à apprendre.
+// réputation exigée par un objet de marchand : absente des tables du client, lue dans l'infobulle ; null = acquise ou aucune
+const STANDING = [[/^neutre/i, 4, "Neutre"], [/^amical/i, 5, "Amical"], [/^honor/i, 6, "Honoré"], [/^révér/i, 7, "Révéré"], [/^exalt/i, 8, "Exalté"]];
+async function repMissing(id, d) {
+  const t = await tooltip("item", id).catch(() => null);
+  // une ligne par faction pour les objets vendus des deux côtés : une seule suffit
+  const asks = [...String(t?.text || "").matchAll(/réputation (\p{L}+) auprès (?:de l['’]|de la |des |du |de )([^\n]+)/giu)].map((m) => ({ st: STANDING.find(([re]) => re.test(m[1])), who: m[2].trim() })).filter((a) => a.st);
+  if (!asks.length) return null;
+  const norm = (s) => String(s).toLowerCase().replace(/’/g, "'").replace(/^(l'|la |le |les )/, "");
+  for (const a of asks) a.have = (d.reputations || []).find((r) => norm(r.name) === norm(a.who));
+  if (asks.some((a) => (a.have?.reaction || 0) >= a.st[1])) return null;
+  const a = asks.find((x) => x.have) || asks[0];
+  return `${a.have?.name || a.who}, ${a.st[2]}`;
+}
 export async function upgradesForChar(charKey, { spec } = {}) {
   const key = resolveChar(charKey);
   const row = key && dbs().P.prepare("SELECT data FROM character WHERE key = ?").get(key);
@@ -250,7 +265,10 @@ export async function upgradesForChar(charKey, { spec } = {}) {
           ease = "facile"; how = `${src.summary} (${src.done}/${src.total})`; break;
         }
         if (src.type === "fabrication" && src.known) { ease = "facile"; how = `recette connue (${src.profession})`; cost = src.cost; break; }
-        if (src.type === "marchand" && src.vendors?.length && src.price && src.price <= gold) { ease = "facile"; how = src.summary; cost = src.price; break; }
+        if (src.type === "marchand" && src.vendors?.length && src.price && src.price <= gold) {
+          const rep = await repMissing(c.id, d);
+          if (rep) { ease = "difficile"; how = `${src.summary}, réputation requise : ${rep}`; continue; }
+          ease = "facile"; how = src.summary; cost = src.price; break; }
         // marchand sans prix : échange au bout d'une chaîne (Tier 0.5, réputation…) ; la liste BiS dit laquelle
         if (src.type === "marchand" && src.vendors?.length && !src.price && !ease) {
           const note = (c.sources || []).map((x) => x.note).find(Boolean);

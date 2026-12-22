@@ -4,7 +4,7 @@ import fs from "node:fs";
 import { dbs, parseLink, resolveChar, currentProfessions } from "./knowledge.js";
 import { itemPrice, marketOf } from "./prices.js";
 import { questObjectives } from "./lua.js";
-import { recipesData } from "./professions.js";
+import { profLine, recipesData } from "./professions.js";
 
 const jparse = (s) => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
 const ACCESS = (() => {
@@ -81,6 +81,12 @@ export function keepReasons(d) {
       const name = Object.values(profs).flatMap((p) => p.recipes || []).find((x) => x.id === r.spell)?.name;
       for (const x of r.reagents) add(x.id, `composant de la recette « ${name || "?"} »`);
     }
+    // métier appris mais recettes pas encore relevées : composants des recettes de son niveau
+    for (const s of d.skills || []) {
+      const line = profLine(s.name);
+      if (!line || profs[s.name]?.recipes?.length) continue;
+      for (const r of recipesData().recipes) if (r.line === line && r.min <= s.rank + 40 && r.grey > s.rank) for (const x of r.reagents) add(x.id, `composant de métier : ${s.name}`);
+    }
   } catch {}
   for (const [id, label] of ACCESS) add(id, `sert à l'accès : ${label}`);
   return reasons;
@@ -88,8 +94,9 @@ export function keepReasons(d) {
 
 // potions, élixirs, flacons, parchemins, nourriture et boissons, bandages (catégorie 0 du client) ; pas les gadgets ni les explosifs
 const isConsumable = (it) => it?.class === 0 && [1, 2, 3, 4, 5, 7].includes(it.subclass);
-function staticReason(it, level) {
+function staticReason(it, level, cls) {
   if (!it) return null;
+  if (it.class === 6 && /^(Chasse|Hunter)/.test(cls || "")) return "munitions";
   // consommables (potions, élixirs, flacons, nourriture, bandages…) : à garder s'ils sont du niveau du joueur
   if (isConsumable(it) && (it.req_level || 0) >= level - 15) return "consommable adapté au niveau";
   if (it.id === 6948) return "pierre de foyer";
@@ -125,7 +132,7 @@ export function inventoryView(charKey, where = "bags") {
     const it = itemRow.get(a.id);
     const p = itemPrice(a.id, { market });
     const others = (holdings.get(a.id) || []).filter((h) => h.char !== key);
-    const keep = staticReason(it, d.level || 1) || reasons.get(a.id) || null;
+    const keep = staticReason(it, d.level || 1, d.class) || reasons.get(a.id) || null;
     let verdict = keep ? "garder" : p.verdict === "hv" ? "hv" : p.verdict === "pnj" ? "pnj" : "aucune valeur";
     let why = keep;
     if (!keep) {
@@ -157,14 +164,26 @@ export function itemMarket(id, charKey) {
   const fac = key && dbs().P.prepare("SELECT faction FROM character WHERE key = ?").get(key)?.faction;
   const p = itemPrice(Number(id), { market: marketOf(fac) });
   const held = accountHoldingsCached().get(Number(id)) || [];
-  return { ...p, held };
+  return { ...p, ...keepFor(Number(id), key, held), held };
+}
+// même conseil que la page Sacs & banque : un objet à garder n'est jamais « à vendre » ailleurs
+let KEEP = null, keepAt = 0;
+export function keepFor(id, key, held) {
+  if (!key || !held.some((h) => h.char === key && h.where !== "équipé")) return {};
+  if (KEEP?.key !== key || Date.now() - keepAt > 30000) {
+    const d = jparse(dbs().P.prepare("SELECT data FROM character WHERE key = ?").get(key)?.data) || {};
+    KEEP = { key, level: d.level || 1, cls: d.class, reasons: keepReasons(d) }; keepAt = Date.now();
+  }
+  const it = dbs().G.prepare("SELECT id, class, subclass, req_level FROM item WHERE id = ?").get(id);
+  const keep = staticReason(it, KEEP.level, KEEP.cls) || KEEP.reasons.get(id);
+  return keep ? { verdict: "garder", keep } : {};
 }
 let HOLD = null, holdAt = 0;
 function accountHoldingsCached() {
   if (!HOLD || Date.now() - holdAt > 30000) { HOLD = accountHoldings(); holdAt = Date.now(); }
   return HOLD;
 }
-export function invalidateHoldings() { HOLD = null; }
+export function invalidateHoldings() { HOLD = KEEP = null; }
 
 const fmt = (c) => { if (!c) return "0"; const g = Math.floor(c / 10000), s = Math.floor((c % 10000) / 100), b = c % 100; return [g && `${g} po`, s && `${s} pa`, !g && b && `${b} pc`].filter(Boolean).join(" ") || "0"; };
 

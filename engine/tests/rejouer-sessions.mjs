@@ -1,5 +1,5 @@
-// Rejoue le journal de tes vraies parties (data\sessions\guide-*.jsonl, écrit par l'app) et repère chaque écart entre ce que le
-// guide affichait et ce que tu as réellement fait en jeu. Lecture seule. Rapport : data\sessions\rapport.md (reste sur ton PC).
+// Rejoue le journal des parties jouées (data\sessions\guide-*.jsonl, écrit par l'app) et repère chaque écart entre ce que le
+// guide affichait et ce que le joueur a réellement fait en jeu. Lecture seule. Rapport : data\sessions\rapport.md (reste en local).
 // Usage : node tests/rejouer-sessions.mjs [dossier des sessions]
 import fs from "node:fs";
 import path from "node:path";
@@ -48,7 +48,7 @@ export async function analyse(events) {
       if (ev.kind === "rendue") turned.add({ q: ev.quest, t: ev.t });
       if (ev.kind === "prise") taken.add({ q: ev.quest, t: ev.t });
       if (!shown || (ev.kind !== "rendue" && ev.kind !== "prise")) continue;
-      // tu as fait une quête DU guide qu'il ne te montrait pas à ce moment-là
+      // quête DU guide faite alors qu'il ne te montrait pas à ce moment-là
       const m = await questsOf(shown.guide);
       const at = (ev.kind === "rendue" ? m.turnin : m.accept).get(ev.quest);
       if (at == null) continue; // quête hors de ce guide : rien à dire
@@ -75,7 +75,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   for (const r of res) (kinds[r.kind] ||= []).push(r);
   const shownN = evs.filter((e) => e.kind === "affiche").length, doneN = evs.filter((e) => e.kind !== "affiche").length;
   const L = [`# Tes parties rejouées (${new Date().toLocaleString("fr-FR")})`, "", `${shownN} étapes affichées, ${doneN} quêtes prises/rendues/retirées, ${res.length} écarts.`, "",
-    "Un écart n'est pas toujours une faute : tu peux faire une quête hors du guide exprès. Ce qui compte : les écarts qui se répètent.", ""];
+    "Un écart n'est pas toujours une faute : une quête hors du guide peut être un choix. Ce qui compte : les écarts qui se répètent.", ""];
   for (const [k, v] of Object.entries(kinds)) {
     L.push(`## ${NAMES[k] || k} (${v.length})`, "");
     for (const r of v.slice(0, 60)) L.push(`- ${new Date(r.t).toLocaleString("fr-FR")} ${r.key} ${r.guide} étape ${r.step}${r.questStep != null ? ` (quête à l'étape ${r.questStep})` : ""}${r.quest ? ` quête ${r.quest}` : ""} : ${r.text}`);

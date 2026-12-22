@@ -201,7 +201,7 @@ test("chemins du plan : arbres vers les prochaines étapes, chemin simple ensuit
       const n = s.fx.length / 3, X = (i) => (i ? s.fx[3 * i - 3] : w.X), Y = (i) => (i ? s.fx[3 * i - 2] : w.Y), Pa = (i) => s.fx[3 * i - 1];
       for (let i = 1; i <= n; i++) assert.ok(Pa(i) < i, `étape ${s.i} : point ${i} avant son parent`);
       const R = [0]; for (let i = 1; i <= n; i++) R[i] = Math.hypot(X(i) - X(Pa(i)), Y(i) - Y(Pa(i))) + R[Pa(i)];
-      // posé sur n'importe quel point de l'arbre (tu arrives d'où tu veux) : la flèche suit l'arbre, sauf si c'est quasi tout droit
+      // posé sur n'importe quel point de l'arbre (arrivée quelconque) : la flèche suit l'arbre, sauf si c'est quasi tout droit
       A.run(`RT = BigiToolsSteps.Route(nil, { ${s.fx.join(",")} })`);
       const lost = [];
       for (let i = 1; i <= n; i += Math.max(1, Math.floor(n / 150))) {

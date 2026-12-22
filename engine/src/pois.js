@@ -213,6 +213,7 @@ export function mapSearch(q, charKey) {
 // ---- « le plus proche » pour le Conseiller : une catégorie (« boîte aux lettres », « maître des mineurs », « forge »…)
 // ou un nom (PNJ, monstre, objet), classé par distance à vol d'oiseau depuis la position du perso.
 const ASK = [
+  [/ma[iî]tres? de vol|point de vol|\bgriffons?\b|\bvols?\b/i, "flight"], [/ma[iî]tres? d.armes?/i, "weapon"],
   [/lettre|courrier|mail/i, "mail"], [/auberg|taverne/i, "inn"], [/banqu/i, "bank"], [/hôtel des ventes|\bhv\b|enchère|commissaire/i, "auction"],
   [/zeppelin|bateau/i, "transport"], [/répar/i, "repair"], [/écurie/i, "stable"], [/esprit|soigneur|cimeti/i, "spirit"],
   [/guilde|tabard/i, "guild"], [/maître de guerre|champ de bataille|\bbg\b/i, "battle"], [/monte|équitation|montures?\b/i, "riding"],
@@ -223,6 +224,16 @@ const ASK = [
   [/maître de (ma )?classe|entraîneur de classe|apprendre (mes|des) sorts/i, "class"],
 ];
 import { toWorld, playerWorld, zoneByName } from "./travel.js";
+// maîtres de vol par zone (la carte les dessine à part, d'après les points de vol du client)
+function flightMasters() {
+  const m = new Map();
+  for (const n of dbs().G.prepare("SELECT id, name, subname, friendly, data FROM npc WHERE (npc_flags & 8) = 8").all())
+    for (const [z, pts] of Object.entries(jparse(n.data)?.spawns || {})) {
+      const ok = (pts || []).filter((p) => Array.isArray(p) && p[0] >= 0 && p[1] >= 0);
+      if (ok.length) m.set(Number(z), [...(m.get(Number(z)) || []), { cats: ["flight"], type: "npc", id: n.id, name: n.name, sub: n.subname, friendly: n.friendly, label: "", pts: ok }]);
+    }
+  return m;
+}
 export function findNearest(charKey, quoi, zoneName) {
   const q = sp(quoi).trim();
   const me = playerWorld(charKey);
@@ -239,13 +250,14 @@ export function findNearest(charKey, quoi, zoneName) {
   const cands = [];
   if (cat) {
     const mine = CLASS_WORD[who_.classFile];
-    for (const [area, list] of index()) {
+    for (const [area, list] of cat === "flight" ? flightMasters() : index()) {
       const um = uimapOf.get(area);
       if (!um || (zoneFilter && um !== zoneFilter)) continue;
       for (const e of list) {
-        if (!e.cats.includes(cat)) continue;
+        if (!e.cats.includes(cat === "weapon" ? "class" : cat)) continue;
+        if (cat === "weapon" && !/maître d'armes/i.test(sp(e.sub))) continue;
         if (e.type === "npc" && cat !== "rare" && !friendlyOK(e.friendly, who_.classFile ? who_.horde : null)) continue;
-        if (cat === "class" && mine && !/maître d'armes/i.test(e.sub || "") && !mine.test(sp(e.sub))) continue;
+        if (cat === "class" && (/maître d'armes/i.test(sp(e.sub)) || (mine && !mine.test(sp(e.sub))))) continue;
         if ((cat === "prof" || cat === "v-trade") && prof && e.label !== prof[1] && !prof[0].test(sp(e.sub))) continue;
         for (const [x, y] of e.pts.slice(0, 40)) cands.push({ id: e.id, type: e.type, nom: e.name, sous_titre: e.sub || undefined, detail: e.label || undefined, niveau: cat === "rare" ? e.lvl : undefined, uimap: um, x, y });
       }
@@ -264,7 +276,8 @@ export function findNearest(charKey, quoi, zoneName) {
     c.zone = w?.zone;
     c.dist = me && w && w.cont === me.cont ? Math.round(Math.hypot(w.wx - me.wx, w.wy - me.wy)) : null;
   }
-  cands.sort((a, b) => (a.dist ?? 1e9) - (b.dist ?? 1e9));
+  const side = (c) => (cat === "class" && /portail|familier/i.test(sp(c.sous_titre)) ? 1 : 0); // maîtres des portails et des familiers après ceux qui enseignent la classe
+  cands.sort((a, b) => side(a) - side(b) || (a.dist ?? 1e9) - (b.dist ?? 1e9));
   // un seul point par PNJ et par zone (le plus proche)
   const seen = new Set(), out = [];
   for (const c of cands) {
@@ -275,5 +288,5 @@ export function findNearest(charKey, quoi, zoneName) {
       distance: c.dist != null ? `${c.dist} m` : "autre continent", lien: `wow:map/${String(c.zone || "").replace(/ /g, "_")}/${c.x.toFixed(1)}/${c.y.toFixed(1)}` });
     if (out.length >= 8) break;
   }
-  return { quoi: q, categorie: cat ? CATS.find((c) => c.key === cat)?.label : "recherche par nom", depuis: me ? `${me.zone} ${me.x}, ${me.y}` : "position inconnue (pas de /reload récent)", resultats: out };
+  return { quoi: q, categorie: cat ? { flight: "Maîtres de vol", weapon: "Maîtres d'armes" }[cat] || CATS.find((c) => c.key === cat)?.label : "recherche par nom", depuis: me ? `${me.zone} ${me.x}, ${me.y}` : "position inconnue (pas de /reload récent)", resultats: out };
 }

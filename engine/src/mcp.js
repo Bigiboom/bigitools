@@ -222,7 +222,7 @@ tool("sessions",
 }, async ({ perso, nombre }) => { fresh(); await LOGS.ingestLogs(); return LOGS.sessions(K.resolveChar(perso), { limit: nombre || 5 }); });
 
 tool("compte",
-  "Tableau de bord de TOUS les persos : niveau, repos estimé maintenant (monte hors ligne, plafond 150 %), or, place, courrier qui expire, " +
+  "Tableau de bord de TOUS les persos : niveau, repos estimé maintenant (monte hors ligne, plafond 150 %, plus haut si le jeu en a relevé davantage), or, place, courrier qui expire, " +
   "durabilité, recharges de métier prêtes, verrous de raid et donjon de la semaine, et la liste « à faire » de chacun. " +
   "Avec « chercher » : qui sait quoi (recette connue, quête rendue ou en cours, réputation, objet possédé), perso par perso.", {
   chercher: z.string().optional().describe("Recette, quête, faction ou objet (morceau de nom)"),
@@ -399,9 +399,11 @@ tool("wowhead",
 tool("hv_marches", "Liste des hôtels des ventes connus (Auctionator) avec la date du dernier scan.", {}, () => { fresh(); return K.ahList(); });
 
 tool("prix",
-  "Prix HV d'un objet (nom ou ID) depuis l'historique Auctionator gardé sans limite : dernier prix, médianes 7 et 30 jours, min et max, écart à la médiane, historique jour par jour.",
+  "Prix HV d'un objet (nom ou ID) : valeur retenue par l'app (la même que dans les pages Sacs & banque et Hôtel des ventes), prix PNJ, conseil, puis l'historique Auctionator gardé sans limite : dernier prix, médianes 7 et 30 jours, min et max, écart à la médiane, historique jour par jour.",
   { objet: z.string(), jours: z.number().int().optional().describe("Historique (défaut 60)"), hv: z.string().optional() },
-  ({ objet, jours, hv }) => { fresh(); return K.priceLookup(objet, { days: jours ?? 60, ah: hv }); });
+  ({ objet, jours, hv }) => { fresh(); const r = K.priceLookup(objet, { days: jours ?? 60, ah: hv });
+    if (r.item) { const m = INV.itemMarket(r.item.id); r.valeur = { hv: m.bound ? null : m.ah, pnj: m.vendorSell, lie: m.bound, conseil: m.verdict, raison: m.keep, vendre_a: m.bound ? null : m.listAt, net: m.net, ventes_jour: m.region?.soldPerDay ?? null }; }
+    return r; });
 
 tool("bonnes_affaires", "Objets dont le dernier prix HV est nettement sous leur médiane 30 jours.",
   { hv: z.string().optional(), baisse_min: z.number().optional().describe("En %, défaut 30"), limite: z.number().int().optional() },

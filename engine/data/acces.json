@@ -2,6 +2,7 @@
   "maj": "2026-12-16",
   "sources": "Identifiants (quêtes, objets, PNJ) vérifiés dans la base du jeu de BigiTools. Ordre des chaînes : données du client relevées par le Codex de Polestar, recoupées avec les fiches knowledge/donjons (raids.md, donjons-45-60.md, donjons-30-50.md).",
   "etapes_legende": "q = quête (une liste = l'une ou l'autre suffit) ; o = objet à obtenir (pnj = qui le lâche, objet = coffre ou objet au sol, dans = à l'intérieur de l'instance) ; rep = réputation (faction, palier : 4 neutre, 5 amical, 6 honoré, 7 révéré, 8 exalté).",
+  "noms_quetes": {"92434":"Du sang dans les rues","93680":"Clé de la ville","94973":"Moulage krol’dok","94974":"Ingrédients clés","94980":"Moulage krol’dok","94981":"Ingrédients clés","96265":"Secret of the Barrow Deeps","96266":"Secret of the Barrow Deeps","96984":"Cœur de la perturbation","98325":"Sang et tonnerre","99435":"La grande mascarade"},
   "instances": [
     { "key": "ragefire-chasm", "en": "Ragefire Chasm", "nom": "Gouffre de Ragefeu", "type": "donjon", "joueurs": 5, "niveaux": [13, 18] },
     { "key": "the-hall-of-thanes", "en": "The Hall of Thanes", "nom": "La salle des Thanes", "type": "donjon", "joueurs": 5, "niveaux": [13, 18], "neuf": true },

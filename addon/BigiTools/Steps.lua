@@ -104,8 +104,11 @@ end
 local function recipe(id)
     local t = cached("me", "recipes", function()
         local out = {}
-        for _, p in pairs(me().professions or {}) do
-            for _, rc in ipairs(type(p) == "table" and p.recipes or {}) do
+        local names, some = {}, false
+        for _, s in ipairs(me().skills or {}) do if s.name then names[s.name] = true some = true end end
+        for name, p in pairs(me().professions or {}) do
+            -- métier abandonné : absent des compétences, ses recettes ne comptent plus
+            for _, rc in ipairs(type(p) == "table" and (names[name] or not some) and p.recipes or {}) do
                 if rc.id then out[rc.id] = true end
                 if rc.itemID then out[-rc.itemID] = true end
             end

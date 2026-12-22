@@ -154,7 +154,7 @@ export function getCharacter(key, sections) {
   if (want("skills")) out.skills = d.skills;
   if (want("talents")) out.talents = d.talents && summarizeTalents(d.talents);
   if (want("spells")) out.spells = (d.spells || []).map((s) => `${s.name}${s.rank ? ` (${s.rank})` : ""}`);
-  if (want("professions")) out.professions = Object.fromEntries(Object.entries(d.professions || {}).map(([n, p]) => [n, {
+  if (want("professions")) out.professions = Object.fromEntries(Object.entries(currentProfessions(d)).map(([n, p]) => [n, {
     rank: p.rank, max: p.max, recipes: (p.recipes || []).map((x) => x.name), recordedAt: p.t ? new Date(p.t * 1000).toISOString() : null }]));
   if (want("stats")) out.stats = d.stats ?? "Pas encore enregistrées (addon 0.1.3+, faire /reload en jeu).";
   if (want("completedQuests")) out.completedQuestsCount = (d.completedQuests || []).length;
@@ -246,9 +246,12 @@ export function search(text, kind, limit = 15) {
   const { G } = dbs();
   const q = String(text).replace(/["()*:^]/g, " ").trim().split(/\s+/).filter(Boolean).map((w) => `"${w}"*`).join(" ");
   if (!q) return [];
+  // le nom exact d'abord, les objets retirés du jeu en dernier
+  const order = "ORDER BY (name = ? COLLATE NOCASE OR name_en = ? COLLATE NOCASE) DESC, (name LIKE '[P_RIM_]%' OR name_en LIKE '%[DEPRECATED]%' OR name_en LIKE '%Deprecated%') ASC, rank LIMIT ?";
+  const exact = String(text).trim(), args = [exact, exact, limit];
   const rows = kind
-    ? G.prepare("SELECT kind, id, name, name_en FROM search WHERE search MATCH ? AND kind = ? ORDER BY rank LIMIT ?").all(q, kind, limit)
-    : G.prepare("SELECT kind, id, name, name_en FROM search WHERE search MATCH ? ORDER BY rank LIMIT ?").all(q, limit);
+    ? G.prepare(`SELECT kind, id, name, name_en FROM search WHERE search MATCH ? AND kind = ? ${order}`).all(q, kind, ...args)
+    : G.prepare(`SELECT kind, id, name, name_en FROM search WHERE search MATCH ? ${order}`).all(q, ...args);
   return rows.map((r) => ({ kind: r.kind, id: r.id, name: r.name, name_en: r.name_en || undefined }));
 }
 
@@ -332,7 +335,7 @@ export function itemInfo(id) {
   const sp = jparse(r.sparse) || {};
   const QUAL = ["Médiocre", "Commun", "Inhabituel", "Rare", "Épique", "Légendaire", "Artefact", "Héritage"];
   return { id, name: r.name, name_en: r.name_en, quality: QUAL[r.quality] ?? r.quality, itemLevel: r.ilvl, requiredLevel: r.req_level,
-    sellToVendor: money(r.sell_price), buyFromVendor: r.buy_price ? money(r.buy_price) : undefined,
+    sellToVendor: money(r.sell_price), buyFromVendor: r.buy_price && (d.vendors || []).length ? money(r.buy_price) : undefined,
     droppedBy: listNames("npc", d.npcDrops, 15).map((n) => ({ ...n, ...npcBrief(n.id) })),
     fromObjects: listNames("object", d.objectDrops, 10), fromItems: listNames("item", d.itemDrops, 10),
     soldBy: listNames("npc", d.vendors, 10).map((n) => npcBrief(n.id)),
@@ -377,7 +380,8 @@ export function priceSummary(itemId, { days = 60, ah } = {}) {
   if (!rows.length) return null;
   const byAh = {};
   for (const r of rows) (byAh[r.ah] ||= []).push(r);
-  return Object.entries(byAh).map(([a, list]) => {
+  const lastDay = (l) => l[l.length - 1].day; // marché relevé le plus récemment en premier
+  return Object.entries(byAh).sort((x, y) => lastDay(y[1]) - lastDay(x[1])).map(([a, list]) => {
     const latest = list[list.length - 1];
     const lows = (n) => list.filter((r) => r.day >= today() - n).map((r) => r.low).filter((v) => v > 0);
     const m7 = median(lows(7)), m30 = median(lows(30));
@@ -390,7 +394,9 @@ export function priceSummary(itemId, { days = 60, ah } = {}) {
 }
 
 export function priceLookup(query, opts) {
-  const id = /^\d+$/.test(String(query)) ? Number(query) : search(query, "item", 1)[0]?.id;
+  // plusieurs objets portent parfois le même nom : celui qui a un prix
+  const hits = /^\d+$/.test(String(query)) ? [{ id: Number(query) }] : search(query, "item", 10);
+  const id = (hits.filter((h) => h.name === hits[0].name).find((h) => priceSummary(h.id, opts)) || hits[0])?.id;
   if (!id) return { error: `Objet introuvable : ${query}` };
   return { item: { id, name: nameOf("item", id) }, markets: priceSummary(id, opts) || "Aucun prix enregistré (pas encore scanné à l'HV)." };
 }

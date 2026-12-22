@@ -52,7 +52,7 @@ async function checkGuide(id, J, E, sim) {
     if (r.none) { end = "aucun guide"; break; }
     if (r.finished || r.switched || r.guideId !== id) { end = "fin"; break; }
     if (r.step !== last) {
-      // retour sur une étape DÉJÀ montrée = faute ; sur une étape jamais montrée (laissée en route, tu repasses à côté) = rattrapage voulu
+      // retour sur une étape DÉJÀ montrée = faute ; sur une étape jamais montrée (laissée en route, rencontrée de nouveau) = rattrapage voulu
       // une étape déjà montrée qui revient parce qu'une de ses quêtes est maintenant à faire (prise depuis) : rattrapage voulu
       const stR = g.steps[r.step], CR = p.char, lqR = (qid) => CR.quests.find((x) => x.id === qid);
       const pendR = stR.actions.some((a) => (a.id || a.quest) && E.applies(a.cond, p.me()) && (a.t === "turnin" ? !!lqR(a.id || a.quest) : ["complete", "collect", "use", "interact"].includes(a.t) ? !!lqR(a.id || a.quest) && !lqR(a.id || a.quest).complete : false));

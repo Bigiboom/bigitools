@@ -222,7 +222,9 @@ const METHODS = {
   rawCharacter: ({ key } = {}) => {
     const k = K.resolveChar(key);
     const r = k && K.dbs().P.prepare("SELECT data FROM character WHERE key = ?").get(k);
-    return r ? JSON.parse(r.data) : null;
+    if (!r) return null;
+    const d = JSON.parse(r.data);
+    return { ...d, professions: K.currentProfessions(d) }; // sans les métiers abandonnés
   },
   history: ({ key, section, days }) => K.characterHistory(key, section, days ?? 30),
   events: ({ key, days }) => K.charEvents(key, days ?? 30),

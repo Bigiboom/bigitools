@@ -35,7 +35,7 @@ if (S) { S.load(0); S.load(1); }
 test("en jeu comme dans l'app : de La Barricade aux bûcherons écarlates (Maleterres de l'ouest)", { skip }, async () => {
   const a = [1719, -818], b = [2443.6, -1582.8];
   same(S.walk(0, a, b), await P.walkPath(0, P.worldToBlock(...a), P.worldToBlock(...b), { horde: true }), "La Barricade");
-  // tu avances : la recherche déjà faite resservant, le nouveau chemin est le même que celui de l'app depuis là
+  // le joueur avance : la recherche déjà faite resservant, le nouveau chemin est le même que celui de l'app depuis là
   const c = [1900, -1000];
   same(S.walk(0, c, b), await P.walkPath(0, P.worldToBlock(...c), P.worldToBlock(...b), { horde: true }), "300 m plus loin");
 });
@@ -79,12 +79,12 @@ test("fichiers de cartes de l'addon : relus par le jeu, mêmes pages que l'app (
   same(Z.walk(2991, pts[0], pts[1]), await P.walkPath(2991, P.worldToBlock(...pts[0]), P.worldToBlock(...pts[1]), { horde: true }), "Zéphras");
 });
 
-test("la flèche calcule son chemin en jeu depuis ta position, le suit, et dit la distance par le chemin", { skip }, async () => {
+test("la flèche calcule son chemin en jeu depuis la position du joueur, le suit, et dit la distance par le chemin", { skip }, async () => {
   const { AddonUI } = await import("./sim/addon.mjs");
   const { addNav } = await import("./sim/nav.mjs");
   const U = addNav(new AddonUI());
   U.loadMap(0);
-  // une étape quelconque : la flèche vise les bûcherons écarlates, toi à La Barricade
+  // une étape quelconque : la flèche vise les bûcherons écarlates, le joueur à La Barricade
   const T = { c: 0, X: 2443.6, Y: -1582.8 };
   U.run(`SIM = { now = 1000, map = 1422 } BigiToolsDB = { chars = {} }
     function debugprofilestop() return 0 end -- hors du jeu : le calcul se fait d'un coup

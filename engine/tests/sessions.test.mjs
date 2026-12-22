@@ -1,4 +1,4 @@
-// Journal de tes parties : le direct écrit bien les quêtes prises / rendues, et l'analyseur repère les écarts.
+// Journal des parties : le direct écrit bien les quêtes prises / rendues, et l'analyseur repère les écarts.
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";

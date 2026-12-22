@@ -9,6 +9,7 @@ import path from "node:path";
 import { RAW_DIR } from "./paths.js";
 import { dbs, money, today } from "./knowledge.js";
 import { itemPrice, marketOf } from "./prices.js";
+import { accountHoldings } from "./inventory.js";
 
 const WAGO = path.join(RAW_DIR, "wago");
 const jparse = (s) => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
@@ -42,6 +43,7 @@ function data() {
     const line = Number(r.SkillLine);
     if (!lines.has(line)) continue;
     const spell = Number(r.Spell), min = Number(r.MinSkillLineRank), yellow = Number(r.TrivialSkillLineRankLow), grey = Number(r.TrivialSkillLineRankHigh);
+    if (spell === 818) continue; // feu de camp : ne fait pas monter la Cuisine
     if (!grey || grey <= min) continue; // pas de montée possible avec elle (ex. sort de métier, rang)
     // Niveau requis pour apprendre : absent du client (MinSkillLineRank vaut 1 partout ; il est chez les maîtres).
     // Estimation : orange sur autant de points que l'écart jaune -> gris (Classic : Kit d'armure léger 1/30/60,
@@ -76,7 +78,19 @@ function data() {
   return DATA;
 }
 
+export const profLine = (name) => PROFS[name] ?? null;
 export function recipesData() { return data(); }
+
+// outil exigé par une recette (SpellTotems du client : bâtonnets, marteau, clé plate…) : sort -> objets
+let TOOLS = null;
+function toolsOf(spell) {
+  if (!TOOLS) {
+    TOOLS = new Map();
+    for (const [item, spells] of Object.entries(JSON.parse(fs.readFileSync(new URL("../data/outils-metiers.json", import.meta.url), "utf8")))) for (const s of spells) TOOLS.set(s, [...(TOOLS.get(s) || []), Number(item)]);
+  }
+  return TOOLS.get(spell) || [];
+}
+const RODS = [6218, 6339, 11130, 11145, 16207]; // un bâtonnet remplace tous les précédents
 
 // ---------------------------------------------------------------- prix d'un composant
 // Marchand si un PNJ le vend (prix fixe), sinon HV : médiane des plus bas prix sur 14 jours (HV le plus récent)
@@ -136,11 +150,14 @@ export function skillPlan(key, prof, to) {
       const crafts = 1 / chance / r.skillUps;
       // Recette à obtenir par objet : un peu plus chère (vendue), nettement (source inconnue : quête, butin rare)
       if (!r.known && r.items?.length && !r.src) r.src = recipeSource(r, side);
-      const hard = r.known ? 1 : r.src?.type === "objet" ? (r.src.vendors.length ? 1.15 : 1.6) : 1;
-      const score = (r.missing ? r.cost * 4 + 1e6 : r.cost) * crafts * (knownListed && !r.known ? 1.25 : 1) * hard;
+      const hard = r.known ? 1 : r.src?.type === "objet" ? (r.src.vendors.length ? 1.15 : r.src.ah ? 1.3 : 8) : 1; // introuvable chez un marchand ou à l'HV : dernier recours
+      // patron à payer : réparti sur les points qu'il peut encore donner, une seule fois
+      const learn = r.known || r.bought ? 0 : (r.src?.buy || 0) / Math.max(1, Math.min(20, target - lv, r.grey - lv)); // 20 : une recette sert rarement plus longtemps
+      const score = learn + (r.missing ? r.cost * 4 + 1e6 : r.cost) * crafts * (knownListed && !r.known ? 1.25 : 1) * hard;
       if (!best || score < best.score) best = { r, crafts, score };
     }
     if (!best) { steps.push({ from: lv, to: target, none: true }); break; }
+    if (best.r.src?.buy) best.r.bought = true;
     const last = steps[steps.length - 1];
     if (last && !last.none && last.r === best.r) { last.to = lv + 1; last.crafts += best.crafts; }
     else steps.push({ from: lv, to: lv + 1, r: best.r, crafts: best.crafts });
@@ -161,8 +178,22 @@ export function skillPlan(key, prof, to) {
     return { from: s.from, to: s.to, crafts, recipe: { spell: s.r.spell, name: s.r.name, item: s.r.creates || null, known: knownListed ? s.r.known : null,
       colors: [s.r.min, s.r.yellow, s.r.green, s.r.grey], source: s.r.known ? null : (s.r.src || recipeSource(s.r, side)) }, costEach: money(s.r.cost), missingPrices: s.r.missing };
   });
+  const patterns = [...new Set(steps.filter((s) => !s.none && !s.r.known && s.r.src?.buy).map((s) => s.r))].map((r) => {
+    total += r.src.buy;
+    return { id: r.src.item.id, name: r.src.item.name, n: 1, unit: money(r.src.buy), total: money(r.src.buy), from: `recette, ${r.src.ah ? "HV" : "marchand"}` };
+  });
+  // outils manquants : ni dans les sacs, ni en banque, ni équipés
+  const own = new Set([...accountHoldings()].filter(([, h]) => h.some((x) => x.char === key)).map(([id]) => id));
+  const need = new Set(steps.flatMap((s) => (s.none ? [] : toolsOf(s.r.spell))));
+  const tools = [...need].filter((id) => !own.has(id) && !(RODS.includes(id) && RODS.slice(RODS.indexOf(id)).some((x) => own.has(x)))).map((id) => {
+    const p = priceOf(id, ah, cache), made = data().recipes.find((r) => r.creates === id);
+    const parts = p.copper == null && made ? made.reagents.map((x) => ({ ...priceOf(x.id, ah, cache), n: x.n })) : null;
+    const copper = p.copper ?? (parts?.every((x) => x.copper != null) ? parts.reduce((s, x) => s + x.copper * x.n, 0) : null);
+    total += copper || 0;
+    return { id, name: p.name, n: 1, unit: copper != null ? money(copper) : null, total: copper != null ? money(copper) : null, from: parts ? "outil à fabriquer" : `outil, ${p.from}`, tool: true };
+  });
   const list = [...shop.values()].sort((a, b) => (b.copper ?? 0) * b.n - (a.copper ?? 0) * a.n)
-    .map((p) => ({ id: p.id, name: p.name, n: p.n, unit: p.copper != null ? money(p.copper) : null, total: p.copper != null ? money(p.copper * p.n) : null, from: p.from }));
+    .map((p) => ({ id: p.id, name: p.name, n: p.n, unit: p.copper != null ? money(p.copper) : null, total: p.copper != null ? money(p.copper * p.n) : null, from: p.from })).concat(patterns, tools);
   return {
     prof: name, from, to: target, max: skill.max, ah, knownListed,
     totalCost: money(total), totalCopper: total, steps: out, shopping: list,
@@ -188,10 +219,11 @@ function recipeSource(r, side) {
       return { id: n.id, name: n.name, zone: z ? G.prepare("SELECT name FROM area WHERE id = ?").get(Number(z))?.name : null, coords: p ? `${p[0]}, ${p[1]}` : null };
     });
   const drops = (d.npcDrops || []).length + (d.objectDrops || []).length;
-  return { type: "objet", item: { id: it?.id ?? r.items[0], name: it?.name || `#${r.items[0]}` },
+  const ah = vendors.length ? null : itemPrice(r.items[0]).ah?.value || null;
+  return { type: "objet", ah, buy: vendors.length ? it?.buy_price || 0 : ah || 0, item: { id: it?.id ?? r.items[0], name: it?.name || `#${r.items[0]}` },
     vendors, price: vendors.length && it?.buy_price ? money(it.buy_price) : null, drops,
     text: vendors.length ? `recette vendue par ${vendors.map((v) => `${v.name}${v.zone ? ` (${v.zone}${v.coords ? ` ${v.coords}` : ""})` : ""}`).join(", ")}`
-      : drops ? `recette en butin (${drops} sources)` : "recette à obtenir (quête ou autre : voir Wowhead)" };
+      : ah ? `recette vue à l'HV (${money(ah)})` : drops ? `recette en butin (${drops} sources)` : "recette à obtenir (quête ou autre : voir Wowhead)" };
 }
 
 export function professionsOf(key) {

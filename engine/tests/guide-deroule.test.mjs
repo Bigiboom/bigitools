@@ -9,8 +9,8 @@ const E = await import("../src/guides.js");
 after(cleanup);
 
 // Le guide d'Hyjal envoie à Reflet-de-Lune (étapes 49-51) : en sortant d'Hyjal, l'intro « Prends le vol pour Everlook » (cachée par
-// sa condition « pas dans Hyjal », jamais validée) revenait à l'écran. Une étape sans quête derrière ta progression ne revient plus.
-test("Hyjal : l'intro ne revient pas quand le guide t'envoie hors d'Hyjal", async () => {
+// sa condition « pas dans Hyjal », jamais validée) revenait à l'écran. Une étape sans quête derrière la progression ne revient plus.
+test("Hyjal : l'intro ne revient pas quand le guide envoie hors d'Hyjal", async () => {
   const p = new sim.Joueur({ key: "Hy", faction: "Horde", race: "Scourge", cls: "MAGE", level: 58 });
   E.guideStart({ key: "Hy", guide: "ps-50-60-mount-hyjal" });
   E.guideGoto({ key: "Hy", step: 49 }); // étapes 0 à 48 derrière lui
@@ -40,10 +40,22 @@ for (const [id, step, dest] of [["a--39-40-alterac-arathi", 246, 1437], ["a--40-
 }
 
 // « Utilise Bocal en céramique » restait seul affiché pour une quête que le joueur n'avait pas (Loch Modan, chasseur, étape 34).
-test("Objet d'une quête que tu n'as pas : pas d'« Utilise … » seul à l'écran", async () => {
+test("Objet d'une quête absente du journal : pas d'« Utilise … » seul à l'écran", async () => {
   const p = new sim.Joueur({ key: "Lm", faction: "Alliance", race: "Dwarf", cls: "HUNTER", level: 12 });
   E.guideStart({ key: "Lm", guide: "a--11-13-loch-modan-hunter" });
   E.guideGoto({ key: "Lm", step: 34 });
   const r = await p.state();
   assert.doesNotMatch(r.lines.map((l) => l.text).join(" | "), /Bocal en céramique/);
+});
+
+test("Détour vers des monstres : la destination porte leur nom, pas celui du marchand de l'étape", async () => {
+  const P = (await import("../src/knowledge.js")).dbs().P, now = Math.floor(Date.now() / 1000);
+  const d = { class: "Guerrier", classFile: "WARRIOR", raceFile: "Orc", race: "Orc", faction: "Horde", level: 1, money: 0, completedQuests: [4641], bags: {}, spells: [], skills: [], ts: {},
+    quests: [{ id: 788, title: "La dent tranchante", level: 2, objectives: [{ type: "monster", text: "Sanglier tacheté : 0/10", have: 0, need: 10, done: false }] }], position: { mapID: 1411, x: 43, y: 69 } };
+  P.prepare("INSERT OR REPLACE INTO character (key, name, realm, class, race, faction, level, updated, data) VALUES (?,?,?,?,?,?,?,?,?)").run("Testeur-Durotar", "Testeur", "Durotar", d.class, d.race, d.faction, 1, now, JSON.stringify(d));
+  E.guideStart({ key: "Testeur-Durotar", guide: "h--1-6-durotar" });
+  const s = await E.guideState({ key: "Testeur-Durotar" });
+  assert.match(s.lines[0].text, /Sanglier tacheté/);
+  assert.equal(s.target.label, "Sanglier tacheté");
+  assert.equal(s.target.npc, undefined);
 });

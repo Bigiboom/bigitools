@@ -152,7 +152,7 @@ export class Joueur {
         case "collect": case "buy": case "auction": addItem(a.item, a.count || 1); { const x = a.id && q(); if (x && a.obj) { x.objectives[a.obj - 1] = { have: 1, need: 1, done: true }; if (x.objectives.every((o) => o.done)) x.complete = true; } } break;
         // fabrique (jusqu'à un rang de métier) : objets en sac et rang atteint
         case "craft": addItem(a.item, a.count || 1); if (a.untilSkill && a.skillLine) { const sk = C.skills.find((x) => x.id === a.skillLine); if (sk) sk.rank = Math.max(sk.rank, a.untilSkill); else C.skills.push({ id: a.skillLine, name: "", rank: a.untilSkill, max: 300 }); } break;
-        case "learn": (C.professions.sim ||= { recipes: [] }).recipes.push({ id: a.spell, itemID: a.makes }); break;
+        case "learn": if (!C.skills.some((x) => x.name === "sim")) C.skills.push({ id: -1, name: "sim", rank: 1, max: 1 }); (C.professions.sim ||= { recipes: [] }).recipes.push({ id: a.spell, itemID: a.makes }); break;
         case "rep": { const r = (C.reputations ||= []).find((x) => Number(x.id) === Number(a.faction)); if (r) r.reaction = Math.max(r.reaction, a.standing); else C.reputations.push({ id: Number(a.faction), reaction: a.standing }); break; }
         case "equip": C.equipment[99] = `item:${a.item}:`; break;
         case "destroy": for (const b of Object.values(C.bags)) b.items = b.items.filter((i) => i.id !== a.item); break;

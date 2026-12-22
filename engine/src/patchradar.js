@@ -2,7 +2,7 @@
 // seulement ce qui touche CHAQUE perso : sa classe, ses talents et sorts, son équipement et sa BiS, ses métiers,
 // les donjons et raids où il a à faire.
 import { readFiche } from "./savoir.js";
-import { dbs, listCharacters, parseLink } from "./knowledge.js";
+import { currentProfessions, dbs, listCharacters, parseLink } from "./knowledge.js";
 
 
 const jparse = (s) => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
@@ -33,7 +33,7 @@ function keywordsOf(d, extra = []) {
   for (const n of d.talents?.nodes || []) if (n.rank && n.name) add(n.name, "talent");
   for (const s of d.spells || []) if (s.name) add(s.name, "sort");
   for (const link of Object.values(d.equipment || {})) { const p = parseLink(link); if (p?.name) add(p.name, "équipé"); }
-  for (const name of Object.keys(d.professions || {})) add(name, "métier");
+  for (const name of Object.keys(currentProfessions(d))) add(name, "métier");
   for (const [w, why] of extra) add(w, why);
   return kw;
 }

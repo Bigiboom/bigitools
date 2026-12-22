@@ -67,7 +67,8 @@ const inside = (p, inst) => {
 // une étape et son état pour ce perso
 function evalStep(s, c, a) {
   if (s.q) {
-    const qs = ids(s.q).map(questInfo).filter(Boolean);
+    // quête absente de la base construite sans QuestieDB : l'identifiant suffit pour l'état, sans lieu
+    const qs = ids(s.q).map((id) => questInfo(id) || { id, name: DATA.noms_quetes?.[id] || `quête ${id}`, qd: {} });
     const done = qs.find((q) => c.st.done.has(q.id));
     const logged = qs.find((q) => c.st.log.has(q.id));
     const q = done || logged || qs[0];

@@ -14,7 +14,7 @@ function restedNow(d, now) {
   const hours = Math.max(0, (now - at) / 3600);
   const inn = !!d.position?.resting;
   const gain = xp.max * 0.05 * (hours / 8) * (inn ? 1 : 0.25);
-  const cap = xp.max * 1.5;
+  const cap = Math.max(xp.max * 1.5, xp.rested || 0); // le jeu va au-delà de 150 % pour certains persos : son relevé fait foi
   const value = Math.min(cap, (xp.rested || 0) + gain);
   return { value: Math.round(value), pctOfLevel: Math.round((value / xp.max) * 100), full: value >= cap - 1, inn, recordedAt: at };
 }
@@ -35,7 +35,7 @@ export function accountDashboard() {
     const cds = (d.cooldowns || []).map((x) => ({ ...x, ready: !x.readyAt || x.readyAt <= now, inH: x.readyAt > now ? Math.round((x.readyAt - now) / 360) / 10 : 0 }));
     const locks = (d.lockouts || []).filter((l) => l.resetAt && l.resetAt > now).map((l) => ({ ...l, inH: Math.round((l.resetAt - now) / 3600) }));
     const todo = [];
-    if (rested?.full) todo.push({ level: "info", text: `repos au maximum (150 %) : ce perso ne gagne plus de repos` });
+    if (rested?.full) todo.push({ level: "info", text: `repos au maximum (${rested.pctOfLevel} %) : ce perso ne gagne plus de repos` });
     else if (rested && rested.pctOfLevel >= 100) todo.push({ level: "info", text: `repos : ${rested.pctOfLevel} % d'un niveau d'XP doublée` });
     for (const x of cds.filter((x) => x.ready)) todo.push({ level: "go", text: `${x.name} prête (${x.prof})` });
     if (soon && soon.daysNow <= 3) todo.push({ level: "warn", text: `courrier « ${soon.subject} » expire dans ${Math.max(0, Math.round(soon.daysNow * 10) / 10)} j` });

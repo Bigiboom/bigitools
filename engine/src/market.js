@@ -7,7 +7,7 @@
 import { dbs, resolveChar, priceSummary, currentProfessions } from "./knowledge.js";
 import { itemPrice, marketOf, tsmRealm, tsmStatus } from "./prices.js";
 import { recipesData } from "./professions.js";
-import { accountHoldings, inventoryView } from "./inventory.js";
+import { accountHoldings, inventoryView, keepFor } from "./inventory.js";
 import fs from "node:fs";
 import path from "node:path";
 import { WOW_DIR } from "./paths.js";
@@ -99,6 +99,8 @@ export function crafts({ key, mode = "known", limit = 80 } = {}) {
   const { key: k, d, market } = charOf(key);
   if (!k) return { error: "Personnage introuvable." };
   const profs = Object.entries(currentProfessions(d));
+  // métiers appris dont l'addon n'a pas encore lu la liste de recettes (fenêtre jamais ouverte)
+  const unread = [...new Set((d.skills || []).map((s) => s.name))].filter((n) => PROFS[n] && !currentProfessions(d)[n]?.recipes?.length);
   const known = new Set(profs.flatMap(([, p]) => (p.recipes || []).map((r) => r.id)));
   const lines = new Set(profs.map(([n]) => PROFS[n]).filter(Boolean));
   const rankOf = Object.fromEntries(profs.map(([n, p]) => [PROFS[n], p.rank]));
@@ -141,7 +143,7 @@ export function crafts({ key, mode = "known", limit = 80 } = {}) {
   // recette hors de portée (rouge : compétence trop basse) : reléguée, sans être cachée
   const score = (e) => (e.margin <= 0 ? e.margin : e.margin * Math.min(1, Math.log10(1 + (e.perDay ?? 0)) / 2) * (e.color === "rouge" ? 0.25 : 1)); // à perte : du moins mauvais au pire, sans pondération
   out.sort((a, b) => score(b) - score(a));
-  return { key: k, mode, count: out.length, rows: out.slice(0, limit), professions: profs.map(([n, p]) => ({ name: n, rank: p.rank, max: p.max })) };
+  return { key: k, mode, unread, count: out.length, rows: out.slice(0, limit), professions: profs.map(([n, p]) => ({ name: n, rank: p.rank, max: p.max })) };
 }
 function colorOf(r, rank) {
   if (rank == null) return null;
@@ -161,8 +163,11 @@ export function itemCard(id, { key } = {}) {
   const held = (accountHoldings().get(id) || []);
   const recs = recipesData().recipes;
   const madeBy = recs.filter((r) => r.creates === id).map((r) => ({ spell: r.spell, line: Object.keys(PROFS).find((n) => PROFS[n] === r.line), min: r.min }));
-  const usedIn = recs.filter((r) => r.reagents.some((x) => x.id === id)).slice(0, 12).map((r) => ({ spell: r.spell, item: r.creates, name: dbs().G.prepare("SELECT name FROM item WHERE id = ?").get(r.creates)?.name, line: Object.keys(PROFS).find((n) => PROFS[n] === r.line) }));
-  return { ...p, history: hist, held, madeBy, usedIn };
+  const usedIn = recs.filter((r) => r.reagents.some((x) => x.id === id)).slice(0, 12).map((r) => ({ spell: r.spell, item: r.creates, name: dbs().G.prepare(`SELECT name FROM ${r.creates ? "item" : "spell"} WHERE id = ?`).get(r.creates || r.spell)?.name, // enchantement : aucun objet créé
+     line: Object.keys(PROFS).find((n) => PROFS[n] === r.line) }));
+  // le client donne un prix d'achat à tous les objets, même ceux qu'aucun marchand ne vend
+  const sold = (jparse(dbs().G.prepare("SELECT data FROM item WHERE id = ?").get(id)?.data)?.vendors || []).length > 0;
+  return { ...p, vendorBuy: sold ? p.vendorBuy : 0, ...keepFor(id, k, held), history: hist, held, madeBy, usedIn };
 }
 
 // ---------------------------------------------------------------- vendre mon stock : tous les persos

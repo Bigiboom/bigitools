@@ -10,7 +10,7 @@ import { decodeBLP, encodePNG } from "../tools/blp2png.js";
 import { dbs, knownTaxi } from "./knowledge.js";
 import { questObjectives } from "./lua.js";
 import { fetchT, hasFile, saveFile } from "./files.js";
-import { raceOK } from "./dungeons.js";
+import { raceOK, dungeonList } from "./dungeons.js";
 // startedBy / finishedBy : tableau [pnj, objets, objets du sac], ou table Lua clairsemée ({"3": [...]})
 // Points de vol : zone d'après le nom du point. Les noms du client sont courts, parfois en anglais (« Tarides », « Hillsbrad »).
 const CITY_MAPS = new Set([1453, 1454, 1455, 1456, 1457, 1458]); // Hurlevent, Orgrimmar, Forgefer, Thunder Bluff, Darnassus, Fossoyeuse
@@ -287,5 +287,11 @@ export function questMap(questID) {
   if (!count.size) for (const id of qd.finishedBy?.[0] || []) bump(G.prepare("SELECT data FROM npc WHERE id = ?").get(id)?.data, 1);
   if (!count.size && qd.zoneOrSort > 0) count.set(qd.zoneOrSort, 1);
   const best = [...count.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
-  return best ? G.prepare("SELECT uimap_id FROM uimap_area WHERE area_id = ?").get(best)?.uimap_id ?? null : null;
+  const uimap = (area) => (area ? G.prepare("SELECT uimap_id FROM uimap_area WHERE area_id = ?").get(area)?.uimap_id ?? null : null);
+  if (uimap(best)) return uimap(best);
+  // objectifs en donjon : zone de l'entrée, sinon zone de la personne à qui rendre la quête
+  const dj = dungeonList().find((d) => d.area && (d.area === best || d.area === qd.zoneOrSort));
+  if (dj?.entrances[0]?.uimap) return dj.entrances[0].uimap;
+  const spawns = (qd.finishedBy?.[0] || []).flatMap((id) => Object.keys(jparse(G.prepare("SELECT data FROM npc WHERE id = ?").get(id)?.data)?.spawns || {}));
+  return spawns.map((z) => uimap(Number(z))).find(Boolean) ?? null;
 }

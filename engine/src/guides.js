@@ -9,7 +9,7 @@
 //  - guide en cours mémorisé PAR PERSO, et « où j'en suis » déduit du journal et des quêtes déjà rendues.
 import fs from "node:fs";
 import path from "node:path";
-import { dbs, knownTaxi, npcIdByEn, npcIdByName } from "./knowledge.js";
+import { currentProfessions, dbs, knownTaxi, npcIdByEn, npcIdByName } from "./knowledge.js";
 import { fixGuide } from "./guidefix.js";
 import { DATA_DIR, WOW_DIR } from "./paths.js";
 import { walkPath, worldToBlock } from "./pathing.js";
@@ -459,7 +459,7 @@ function charState(key, live) {
   const skills = new Map(); // métiers et compétences : id de ligne et nom -> rang
   for (const sk of d.skills || []) { skills.set(Number(sk.id), sk.rank); skills.set(String(sk.name).toLowerCase(), sk.rank); }
   const recipes = new Set();
-  for (const p of Object.values(d.professions || {})) for (const rc of p?.recipes || []) { if (rc.id) recipes.add(Number(rc.id)); if (rc.itemID) recipes.add(-Number(rc.itemID)); }
+  for (const p of Object.values(currentProfessions(d))) for (const rc of p?.recipes || []) { if (rc.id) recipes.add(Number(rc.id)); if (rc.itemID) recipes.add(-Number(rc.itemID)); }
   const reps = new Map((d.reputations || []).map((x) => [Number(x.id), x]));
   const pos = d.position || {};
   const level = live?.level ?? d.level ?? 1;
@@ -937,6 +937,8 @@ function visit(V, k, d, r, now) {
     else { V.delete(k); V.delete(k + "^"); V.delete(k + "~"); }
   }
 }
+// détour vers les monstres de l'étape précédente : la destination porte leur nom, pas celui du PNJ de l'étape
+const huntName = (G, f) => [...new Set(G.steps[f.i].actions.filter((a) => a.t === "mob").map((a) => npcFr(a.name)))].join(", ");
 export async function guideState({ key, guide: id, pos, live, noRoute = false, now = Date.now(), _depth = 0, trace = null }) {
   const C = charState(key, live);
   if (trace) { trace.C = C; trace.left = new Set(); } // plan envoyé au jeu (guideplan.js) : étapes passées sans être enregistrées
@@ -1242,7 +1244,7 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
   }
   if (groupTrip) {
     const vendorWho = main.find((a) => a.vendor)?.text.replace(/^Vendre les objets gris à /, "") || "le vendeur";
-    cur = { ...cur, tg: feeder.tg, side: cur.side.filter((s) => s !== feeder) };
+    cur = { ...cur, tg: feeder.tg, hunt: huntName(G, feeder), side: cur.side.filter((s) => s !== feeder) };
     main = [{ text: `Terminer « ${groupTrip.name} » : tuer encore des ${[...new Set(G.steps[feeder.i].actions.filter((a) => a.t === "mob").map((a) => npcFr(a.name)))].join(", ")}`, progress: groupTrip.progress,
       why: `Butin déjà suffisant, mais « ${groupTrip.name} » se rend juste à côté de ${vendorWho} : un seul aller-retour au lieu de deux.` },
       { text: `Ensuite : rendre la quête et vendre le butin à ${vendorWho}` }];
@@ -1257,7 +1259,7 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
     const next = main.filter((a) => a.kind !== "money").map((a) => ({ text: `Ensuite : ${a.text[0].toLowerCase()}${a.text.slice(1)}` }));
     const mobs = new Set(G.steps[feeder.i].actions.filter((a) => a.t === "mob").map((a) => a.name));
     const counted = questCounting(G, C, cur.i, mobs);
-    cur = { ...cur, tg: feeder.tg, side: cur.side.filter((s) => s !== feeder) };
+    cur = { ...cur, tg: feeder.tg, hunt: huntName(G, feeder), side: cur.side.filter((s) => s !== feeder) };
     main = [...feeder.acts.filter((a) => a.kind === "mob").map((a) => ({ ...a, text: `${a.text} et ramasser leur butin${counted ? ` (comptent pour « ${counted.name} »)` : ""}`, progress: counted?.progress || null })), ...waiting, ...next];
   }
   // « récupère X » + « achète X à l'HV » : une seule ligne (farmer OU acheter, au choix)
@@ -1342,9 +1344,9 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
     // la cible est un objectif (tuer, récupérer) et pas un PNJ : pas le nom du donneur de l'étape
     const tAct = cur.acts.find((a) => a.at && !a.done && Math.abs(a.at.X - cur.tg.X) < 1 && Math.abs(a.at.Y - cur.tg.Y) < 1);
     const objTarget = tAct?.act === "complete";
-    const npcId = objTarget ? null : cur.st?.actions?.find((a) => a.npc)?.npc || (whoEn ? idEn(whoEn) : null);
+    const npcId = objTarget || cur.hunt ? null : cur.st?.actions?.find((a) => a.npc)?.npc || (whoEn ? idEn(whoEn) : null);
     if (npcId) out.target.npc = npcId;
-    out.target.label = (npcId && npcById(npcId)) || (objTarget && (tAct.text || "").replace(/^Finis d'abord : /, "").replace(/\s*\(«.*$/, "").slice(0, 60)) || out.lines[0]?.text?.slice(0, 60) || "Étape du guide";
+    out.target.label = cur.hunt || (npcId && npcById(npcId)) || (objTarget && (tAct.text || "").replace(/^Finis d'abord : /, "").replace(/\s*\(«.*$/, "").slice(0, 60)) || out.lines[0]?.text?.slice(0, 60) || "Étape du guide";
     if (pos && !noRoute) {
       // loin ou sur l'autre continent : itinéraire complet (vols connus, zeppelin, bateau, pierre de foyer, téléportation) ;
       // le tracé à pied mène alors à la première étape (maître de vol, quai…)

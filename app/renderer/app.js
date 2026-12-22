@@ -963,7 +963,7 @@ function renderCharacter() {
   const profMap = new Map();
   for (const s of r.skills || []) if (PROF_NAMES.includes(s.name) && (!profMap.has(s.name) || profMap.get(s.name).rank < s.rank)) profMap.set(s.name, s);
   const profs = [...profMap.values()];
-  const skills = (r.skills || []).filter((s) => s.max > 1);
+  const skills = (r.skills || []).filter((s, i, all) => s.max > 1 && !profMap.has(s.name) && all.findIndex((x) => x.name === s.name) === i);
   // Grille fixe : seules les zones autour de la vue 3D sont réécrites (la vue 3D garde son état)
   $("#char-left").innerHTML = PAPERDOLL_LEFT.map((s) => line(s)).join("");
   $("#char-right").innerHTML = PAPERDOLL_RIGHT.map((s) => line(s, true)).join("");
@@ -2476,7 +2476,7 @@ let tsmInfo = null;
 async function priceFreshness() {
   if (!tsmInfo || Date.now() - tsmInfo.t > 60000) tsmInfo = { t: Date.now(), v: await call("tsmStatus").catch(() => null) };
   const r = tsmInfo.v?.realms?.[0];
-  return tsmInfo.v?.installed && r?.at ? `prix TSM ${ago(r.at)}` : `prix : scans Auctionator ${qtip("L'application TSM fournit des prix à jour sans passage à l'HV.")}`;
+  return tsmInfo.v?.installed && r?.at ? `prix TSM ${ago(r.at)}` : `${state.status?.markets?.length ? "prix : scans Auctionator" : "aucun prix enregistré"} ${qtip("L'application TSM fournit des prix à jour sans passage à l'HV.")}`;
 }
 async function renderInventory() {
   const r = state.raw, body = $("#inv-body");
@@ -2642,10 +2642,11 @@ function craftTable(v) {
   const profs = v.professions.map((p) => `${esc(p.name)} ${p.rank}/${p.max}`).join(" · ");
   const intro = learn ? `Recettes non apprises (${profs}) ${qtip("Classées par marge et par facilité de vente.")}`
     : `Recettes connues (${profs}) ${qtip("Classées par marge : prix de vente du produit, net de la commission, moins le coût des composants au moins cher entre PNJ et HV.")}`;
-  if (!v.professions.length) return `<div class="empty-note">Aucun métier de fabrication enregistré.</div>`;
-  if (!rows.length) return `<p class="muted">${intro}</p><div class="empty-note">Aucune recette avec des prix connus.</div>`;
+  const unread = v.unread?.length ? `Recettes non enregistrées : ${v.unread.map(esc).join(", ")}. Ouvrir la fenêtre du métier en jeu, puis /reload.` : "";
+  if (!v.professions.length) return `<div class="empty-note">${unread || "Aucun métier de fabrication enregistré."}</div>`;
+  if (!rows.length) return `<p class="muted">${intro}</p><div class="empty-note">${unread || "Aucune recette avec des prix connus."}</div>`;
   const colorCls = { orange: "c-orange", jaune: "c-yellow", vert: "c-green", gris: "c-grey", rouge: "c-red" };
-  return `<p class="ah-intro muted">${intro}</p>
+  return `<p class="ah-intro muted">${intro}</p>${unread ? `<p class="muted small">${unread}</p>` : ""}
   <table class="inv-t"><thead><tr>${ahTh("name", "Produit")}${ahTh("cost", "Coût", "num")}<th class="num">Vente</th>${ahTh("margin", "Marge", "num")}${ahTh("pct", "%", "num")}${ahTh("perday", "Ventes/j", "num")}${learn ? "<th>Où apprendre</th>" : ahTh("stock", "Avec le stock", "num")}<th>Composants</th></tr></thead><tbody>
   ${rows.map((r) => `<tr data-open-item="${r.item}" class="clickable"><td>${itemCell(r.item, r.name, r.quality)}${r.makes > 1 ? ` <span class="tag">×${r.makes}</span>` : ""}${r.color ? ` <span class="tag ${colorCls[r.color] || ""}" title="Couleur de la recette : chance de gagner un point">${r.color}</span>` : ""}</td>
     <td class="num">${moneyShort(r.cost)}</td><td class="num">${moneyShort(r.revenue)}</td><td class="num ${r.margin > 0 ? "gain" : "loss"}">${moneyShort(Math.abs(r.margin))}${r.margin < 0 ? " perte" : ""}</td>
@@ -2695,7 +2696,13 @@ async function showPrice(id) {
   box.innerHTML = `<div class="price-head">${slotHTML({ id, quality: c.quality ?? t?.quality })}<div><div class="nm q${c.quality ?? t?.quality ?? 1}">${esc(c.name || t?.name || "#" + id)}</div>
       <div class="muted small">#${id}${c.bound ? " · lié quand ramassé : invendable à l'HV" : ""}</div></div><span style="flex:1"></span>
       <button class="btn small" id="ah-ask">Analyser</button></div>
-    ${c.bound ? "" : `<h4 class="acc-h">Serveur ${tsm ? `<span class="muted small">TSM ${esc(tsm.realm)}, ${esc(ago(tsm.at))}</span>` : ""}</h4>
+    ${c.bound ? "" : !tsm && !reg ? `<h4 class="acc-h">Hôtel des ventes ${qtip("L'application TSM ajoute les enchères en cours, le prix de vente réel et le nombre de ventes par jour.")}</h4>
+    <div class="kpis">
+      ${kpi("Dernier prix relevé", hist?.latest?.copper ? moneyShort(hist.latest.copper) : c.ah ? moneyShort(c.ah.value) : "—", hist?.latest ? esc(frDay(hist.latest.date)) : "jamais relevé")}
+      ${kpi("Médiane sur 7 jours", esc(hist?.median7d || "—"))}
+      ${kpi("Médiane sur 30 jours", esc(hist?.median30d || "—"), hist?.min30d ? `de ${esc(hist.min30d)} à ${esc(hist.max30d)}` : "")}
+      ${kpi("Quantité en vente", hist?.latest?.available != null ? String(hist.latest.available) : "—", "au dernier relevé")}
+    </div>` : `<h4 class="acc-h">Serveur ${tsm ? `<span class="muted small">TSM ${esc(tsm.realm)}, ${esc(ago(tsm.at))}</span>` : ""}</h4>
     <div class="kpis">
       ${kpi("Moins cher en vente", tsm?.min ? moneyShort(tsm.min) : "—", tsm ? `${tsm.auctions} enchère${tsm.auctions > 1 ? "s" : ""}` : "pas de donnée TSM")}
       ${kpi("Valeur récente", tsm?.recent ? moneyShort(tsm.recent) : "—", "marché des derniers scans")}
@@ -2712,13 +2719,13 @@ async function showPrice(id) {
     <h4 class="acc-h">Inventaire</h4>
     <div class="kpis">
       ${kpi("Prix PNJ", c.vendorSell ? moneyShort(c.vendorSell) : "—", c.vendorBuy ? `vendu ${moneyShort(c.vendorBuy)} par les marchands` : "")}
-      ${kpi("Conseil", c.verdict === "hv" ? "Vendre à l'HV" : c.verdict === "pnj" ? "Vendre au PNJ" : "—", c.ah ? `${moneyShort(c.net)} net à l'HV` : "")}
+      ${kpi("Conseil", c.verdict === "aucune valeur" ? "—" : VERDICT[c.verdict]?.[0] || "—", c.keep ? esc(c.keep) : c.ah ? `${moneyShort(c.net)} net à l'HV` : "")}
       ${kpi("Possédés", String(heldTot), c.held.map((h) => `${esc(charLabel(h.char))} ${h.count} (${esc(h.where)})`).join("<br>"))}
     </div>
     ${hist ? `<h4 class="acc-h">Scans Auctionator <span class="muted small">dernier : ${esc(frDay(hist.latest.date))}</span></h4>${chartSVG(hist.history)}` : ""}
     ${c.madeBy.length || c.usedIn.length ? `<h4 class="acc-h">Métiers</h4><div class="small">
       ${c.madeBy.length ? `<div>Fabriqué par : ${c.madeBy.map((m) => `${esc(m.line || "?")} (dès ${m.min} environ)`).join(", ")}</div>` : ""}
-      ${c.usedIn.length ? `<div>Sert à fabriquer : ${c.usedIn.map((u) => `<span class="wowlink" data-tt="item:${u.item}" data-kind="item" data-id="${u.item}">${esc(u.name || "?")}</span> <span class="muted">(${esc(u.line || "?")})</span>`).join(", ")}</div>` : ""}</div>` : ""}`;
+      ${c.usedIn.length ? `<div>Sert à fabriquer : ${c.usedIn.map((u) => `<span class="wowlink" ${u.item ? `data-tt="item:${u.item}" data-kind="item" data-id="${u.item}"` : `data-tt="spell:${u.spell}" data-kind="spell" data-id="${u.spell}"`}>${esc(u.name || "?")}</span> <span class="muted">(${esc(u.line || "?")})</span>`).join(", ")}</div>` : ""}</div>` : ""}`;
   hydrateIcons(box);
   $("#ah-ask")?.addEventListener("click", () => ask(`Analyse le prix de [${c.name}](wow:item/${id}) à l'HV : bon moment pour acheter ou vendre ? Où le farmer et combien ça rapporte ?`));
 }
@@ -2732,7 +2739,7 @@ function chartSVG(hist) {
   const y = (v) => H - 28 - ((v - min) / span) * (H - 50);
   const line = pts.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p.low).toFixed(1)}`).join(" ");
   const area = `${line} L${x(pts.length - 1)},${H - 28} L${x(0)},${H - 28} Z`;
-  const fmt = (c) => c >= 10000 ? `${(c / 10000).toFixed(c >= 100000 ? 0 : 1)} po` : c >= 100 ? `${(c / 100).toFixed(0)} pa` : `${c} pc`;
+  const fmt = (c) => c >= 10000 ? `${(c / 10000).toFixed(span < 20000 ? 2 : c >= 100000 ? 0 : 1).replace(".", ",")} po` : c >= 100 ? `${(c / 100).toFixed(span < 400 && c % 100 ? 1 : 0).replace(".", ",")} pa` : `${c} pc`;
   return `<svg class="chart" viewBox="0 0 ${W} ${H}">
     <defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd100" stop-opacity=".35"/><stop offset="1" stop-color="#ffd100" stop-opacity="0"/></linearGradient></defs>
     ${[0, .5, 1].map((f) => `<line x1="${P}" x2="${W - 12}" y1="${y(min + span * f)}" y2="${y(min + span * f)}" stroke="#ffffff" stroke-opacity=".07"/><text x="${P - 6}" y="${y(min + span * f) + 4}" text-anchor="end" fill="#a39a85" font-size="11">${fmt(Math.round(min + span * f))}</text>`).join("")}
@@ -2753,7 +2760,7 @@ async function renderWhispers() {
   if (!last()) return;
   const contacts = res.contacts || res;
   if (mpContact && !contacts.some((c) => c.contact === mpContact)) mpContact = null;
-  $("#mp-contacts").innerHTML = (mpScope === "char" ? `<div class="muted small mp-who">MP de <b>${esc(charLabel(state.key))}</b>${res.unassigned ? ` · ${pl(res.unassigned, "message non rattaché", "messages non rattachés")} ${qtip("Visibles dans « Tous les personnages ».")}` : ""}</div>` : "") + (contacts.length ? contacts.map((c) => `<div class="contact ${c.contact === mpContact ? "active" : ""}" ${KEYS} data-c="${esc(c.contact)}"><span class="n">${esc(c.contact)}</span><span class="muted small">${c.messages}</span></div>`).join("")
+  $("#mp-contacts").innerHTML = (mpScope === "char" && state.key ? `<div class="muted small mp-who">MP de <b>${esc(charLabel(state.key))}</b>${res.unassigned ? ` · ${pl(res.unassigned, "message non rattaché", "messages non rattachés")} ${qtip("Visibles dans « Tous les personnages ».")}` : ""}</div>` : "") + (contacts.length ? contacts.map((c) => `<div class="contact ${c.contact === mpContact ? "active" : ""}" ${KEYS} data-c="${esc(c.contact)}"><span class="n">${esc(c.contact)}</span><span class="muted small">${c.messages}</span></div>`).join("")
     : `<div class="empty-note">Aucun MP archivé pour ce personnage.</div>`);
   $$("#mp-contacts .contact").forEach((el) => el.addEventListener("click", () => { mpContact = el.dataset.c; renderWhispers(); loadWhispers(); }));
 }
@@ -2838,7 +2845,7 @@ function renderInstalled(inst) {
   const rows = inst.map((p) => ({ ...p, check: byKey[p.key] }));
   const order = { update: 0, error: 1, unknown: 2, untracked: 3, ok: 4, protected: 5 };
   rows.sort((a, b) => (order[a.check?.status] ?? 3) - (order[b.check?.status] ?? 3) || a.title.localeCompare(b.title));
-  $("#addon-installed").innerHTML = `<div class="view-head" style="padding:0 0 4px"><h3>Installés</h3><span class="grow"></span><span class="pill">${inst.length} addons · ${inst.reduce((s, p) => s + p.folders.length, 0)} dossiers</span></div>`
+  $("#addon-installed").innerHTML = `<div class="view-head" style="padding:0 0 4px"><h3>Installés</h3><span class="grow"></span><span class="pill">${pl(inst.length, "addon")} · ${pl(inst.reduce((s, p) => s + p.folders.length, 0), "dossier")}</span></div>`
     + rows.map((p) => {
       const c = p.check;
       const st = c?.status || "unknown";
@@ -4846,6 +4853,7 @@ async function renderSessions() {
 // ================================================================= compte : tous les persos, ce qui demande une action, qui sait quoi
 async function renderAccount() {
   const box = $("#char-account");
+  if (!box.childElementCount) box.innerHTML = `<div class="empty-note">Lecture des personnages…</div>`;
   const d = await call("accountDashboard").catch((e) => ({ error: e.message }));
   if (d.error) { box.innerHTML = `<div class="empty-note">${esc(d.error)}</div>`; return; }
   const restTxt = (r) => !r ? `<span class="muted">niveau max</span>` : `<div class="restbar ${r.full ? "full" : ""}" title="${r.inn ? "en auberge : 5 % d'un niveau par 8 h" : "hors auberge : 4 fois moins vite"}"><i style="width:${Math.min(100, r.pctOfLevel / 1.5)}%"></i><b>${r.pctOfLevel} %</b></div>`;
@@ -5032,7 +5040,7 @@ async function openBackups() {
       });
     }));
   };
-  body.innerHTML = `<h3>Revenir en arrière ${qtip("Versions sauvegardées avant chaque mise à jour. Seules celles différentes de la version installée sont listées.")}</h3><div class="muted small" style="margin-bottom:8px">${all.length} dossiers sauvegardés</div>
+  body.innerHTML = `<h3>Revenir en arrière ${qtip("Versions sauvegardées avant chaque mise à jour. Seules celles différentes de la version installée sont listées.")}</h3><div class="muted small" style="margin-bottom:8px">${pl(all.length, "dossier sauvegardé", "dossiers sauvegardés")}</div>
     <input class="input" id="bk-q" placeholder="Chercher un addon…" style="width:100%;margin-bottom:8px"><div id="bk-list"></div>`;
   $("#bk-q").addEventListener("input", (e) => draw(e.target.value));
   draw();

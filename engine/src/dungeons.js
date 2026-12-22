@@ -37,31 +37,33 @@ function journalIds(nameEn, side) {
   }
   return out;
 }
+let dungeonsUntil = 0;
 function baseList() {
-  if (DUNGEONS) return DUNGEONS;
+  if (DUNGEONS && Date.now() < dungeonsUntil) return DUNGEONS;
   const { G } = dbs();
   const file = path.join(WOW_DIR, "Interface", "AddOns", "QuestieDB", "support", "Forever", "Zones", "dungeons.lua");
   const src = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
-  if (!src) return [];
+  // addon absent : liste fournie avec l'app
+  const rows = src ? [...src.matchAll(/\[(\d+)\]\s*=\s*\{"([^"]+)",(nil|\{[\d,\s]*\}),(\d+),\{((?:\{[^}]*\},?\s*)*)\}\}/g)].map((m) => {
+    const area = Number(m[1]), alts = m[3] === "nil" ? [] : m[3].replace(/[{}]/g, "").split(",").map(Number).filter(Boolean);
+    return [area, m[2], [area, ...alts], Number(m[4]), [...m[5].matchAll(/\{(\d+),\s*([\d.]+),\s*([\d.]+)\}/g)].map((e) => [Number(e[1]), Number(e[2]), Number(e[3])])];
+  }) : JSON.parse(fs.readFileSync(new URL("../data/donjons.json", import.meta.url), "utf8")).donjons;
   const areaName = G.prepare("SELECT name FROM area WHERE id = ?");
   // quêtes par zone en une lecture : nombre, niveaux (au-dessus de 5)
   const byZone = new Map(G.prepare("SELECT zone_id z, count(*) c, min(CASE WHEN level > 5 THEN level END) a, max(CASE WHEN level > 5 THEN level END) b FROM quest GROUP BY zone_id").all().map((r) => [r.z, r]));
   const uimapOf = G.prepare("SELECT uimap_id FROM uimap_area WHERE area_id = ?");
   const out = [];
-  for (const m of src.matchAll(/\[(\d+)\]\s*=\s*\{"([^"]+)",(nil|\{[\d,\s]*\}),(\d+),\{((?:\{[^}]*\},?\s*)*)\}\}/g)) {
-    const area = Number(m[1]);
-    const alts = m[3] === "nil" ? [] : m[3].replace(/[{}]/g, "").split(",").map(Number).filter(Boolean);
-    const zones = [area, ...alts];
+  for (const [area, en, zones, parent, doors] of rows) {
     const quests = zones.reduce((n, z) => n + (byZone.get(z)?.c || 0), 0);
     const lvs = zones.map((z) => byZone.get(z)).filter((r) => r?.a != null);
     const lv = lvs.length ? { a: Math.min(...lvs.map((r) => r.a)), b: Math.max(...lvs.map((r) => r.b)) } : null;
     if (!quests && area < 15000) continue; // donjon d'une autre extension (aucune quête dans Forever)
-    if (m[2] === "Deeprun Tram") continue; // pas un donjon
-    const entrances = [...m[5].matchAll(/\{(\d+),\s*([\d.]+),\s*([\d.]+)\}/g)].map((e) => ({ area: Number(e[1]), uimap: uimapOf.get(Number(e[1]))?.uimap_id ?? null, x: Number(e[2]), y: Number(e[3]) }));
-    out.push({ area, name_en: m[2], name: areaName.get(area)?.name || m[2], zones, parent: Number(m[4]), entrances, quests, levels: lv?.a ? [lv.a, lv.b] : null });
+    if (en === "Deeprun Tram") continue; // pas un donjon
+    const entrances = doors.map(([a, x, y]) => ({ area: a, uimap: uimapOf.get(a)?.uimap_id ?? null, x, y }));
+    out.push({ area, name_en: en, name: areaName.get(area)?.name || en, zones, parent, entrances, quests, levels: lv?.a ? [lv.a, lv.b] : null });
   }
   // un même donjon peut avoir plusieurs entrées (Hache-tripes Est/Ouest/Nord) : on garde chaque aile
-  if (out.length) DUNGEONS = out; // QuestieDB absente ou en cours de mise à jour : relu au prochain appel
+  if (out.length) { DUNGEONS = out; dungeonsUntil = src ? Infinity : Date.now() + 60e3; } // addon absent ou en cours de mise à jour : relu une minute plus tard
   return out;
 }
 
