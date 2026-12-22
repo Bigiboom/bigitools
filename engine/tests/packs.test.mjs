@@ -31,6 +31,11 @@ test("plans absents et hors ligne : message, aucune erreur", async () => {
   assert.deepEqual(await P.refreshPack("journal"), { changed: false });
   assert.deepEqual(M.dungeonMaps().list, []);
 });
+test("plans : aucun chemin hors du dossier Media", () => {
+  const A = "Interface\\\\AddOns\\\\ForeverDungeonJournal\\\\";
+  assert.equal(P.mediaPath(A + "Media\\\\MapPatches\\\\TheDeadmines1_1.blp"), "Media/MapPatches/TheDeadmines1_1.blp");
+  for (const p of ["Media\\\\..\\\\..\\\\secret.blp", "..\\\\x.blp", "Media\\\\C:\\\\x.blp", "Media/../../x.tga", "Core\\\\Journal.lua"]) assert.equal(P.mediaPath(A + p), null, p);
+});
 test("la copie de BigiTools passe avant l'addon installé", () => {
   const put = (d) => { fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, "QuestieDB_Forever.toc"), "## Version: 1\n"); };
   const addon = path.join(vide, "Interface", "AddOns", "QuestieDB"), own = path.join(vide, "data", "packs", "questiedb");

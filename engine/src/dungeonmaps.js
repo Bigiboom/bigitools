@@ -8,7 +8,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DATA_DIR } from "./paths.js";
-import { packDir } from "./packs.js";
+import { packDir, mediaPath } from "./packs.js";
 import { decodeBLP, encodePNG } from "../tools/blp2png.js";
 import { LuaReader } from "./lua.js";
 import { dbs } from "./knowledge.js";
@@ -20,7 +20,7 @@ const journalFile = () => { const d = packDir("journal"); return d && path.join(
 const OUT_DIR = path.join(DATA_DIR, "dungeon-maps");
 const slug = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase();
 // chemin du jeu (Interface\AddOns\ForeverDungeonJournal\...) -> fichier du paquet
-const addonFile = (p) => path.join(packDir("journal"), ...String(p).split(/[\\/]+/).slice(3));
+const addonFile = (p) => { const rel = mediaPath(p); if (!rel) throw new Error(`Image refusée : ${p}`); return path.join(packDir("journal"), rel); };
 
 // ---------------------------------------------------------------- lecture de FDJ.DUNGEON_MAPS
 let CACHE = null;

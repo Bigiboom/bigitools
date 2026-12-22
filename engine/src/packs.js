@@ -41,14 +41,25 @@ export function packDir(key) {
   return complete(own(key), p) ? own(key) : complete(addon, p) ? addon : null;
 }
 
+// « Interface\AddOns\ForeverDungeonJournal\Media\X » -> « Media/X » ; null si le chemin sort de Media (paquet altéré)
+export function mediaPath(p) {
+  const parts = String(p).split(/[\\/]+/).filter(Boolean).slice(3);
+  return parts.length > 1 && parts[0] === "Media" && parts.every((s) => /^[\w][\w .'-]*$/.test(s) && !s.includes("..")) ? parts.join("/") : null;
+}
+
 // images citées par les plans (« Interface\\AddOns\\ForeverDungeonJournal\\Media\\… ») présentes dans le paquet
 function mapImages(root) {
   const src = fs.readFileSync(path.join(root, "Core", "Journal.lua"), "utf8");
   const at = src.indexOf("FDJ.DUNGEON_MAPS = {"), block = at < 0 ? "" : src.slice(at, src.indexOf("\n}", at));
   const out = new Set();
-  for (const m of block.matchAll(/ForeverDungeonJournal((?:\\\\[^"\\]+)+)"/g)) {
-    const rel = m[1].split("\\\\").filter(Boolean).join("/");
-    for (const ext of ["", ".blp", ".tga"]) { const f = path.join(root, rel + ext); if (fs.existsSync(f) && fs.statSync(f).isFile()) { out.add(rel + ext); break; } }
+  for (const m of block.matchAll(/"(Interface[^"]+)"/g)) {
+    const rel = mediaPath(m[1]);
+    if (!rel) continue; // tuiles du jeu, ou chemin refusé
+    for (const ext of ["", ".blp", ".tga"]) {
+      if (!/\.(blp|tga)$/i.test(rel + ext)) continue;
+      const st = fs.lstatSync(path.join(root, rel + ext), { throwIfNoEntry: false }); // un lien n'est pas suivi
+      if (st?.isFile()) { out.add(rel + ext); break; }
+    }
   }
   return [...out];
 }

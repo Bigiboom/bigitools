@@ -153,7 +153,7 @@
   "step": 71,
   "lignes": [
    "Terminer d'abord : Chercher dans Jaedenar à quoi sert la Clé rouge sang. (« Une étrange clé rouge ») 0/1",
-   "Prendre « Sauvetage à Jaedenar » auprès de Arko'narin capturée"
+   "Prendre « Sauvetage à Jaedenar » auprès de Arko'narin"
   ],
   "carte": 1448,
   "en_chemin": [],
@@ -178,12 +178,12 @@
  {
   "step": 77,
   "lignes": [
-   "Terminer d'abord : Amener le chaton de Winna au Puits de lune corrompu, le relâcher, puis le rapporter à Winna. (« Sabres corrompus ») 0/1"
+   "Terminer d'abord : Tuer : Chaton commun (« Sabres corrompus ») 0/1"
   ],
   "carte": 1448,
   "en_chemin": [
    "Aller à Poste de la Vénéneuse",
-   "Amener le chaton de Winna au Puits de lune corrompu, le relâcher, puis le rapporter à Winna. (« Sabres corrompus »)"
+   "Tuer : Chaton commun (« Sabres corrompus »)"
   ],
   "notes": [
    "S'approcher de Winna. Parler à Sabre corrompu puis parler à Winna"

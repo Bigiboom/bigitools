@@ -300,7 +300,7 @@
    "Tuer : Molosse de Jaedenar (« Les forces de Jaedenar ») 0/1",
    "Tuer : Gardien de Jaedenar (« Les forces de Jaedenar »)",
    "Tuer : Adepte de Jaedenar (« Les forces de Jaedenar »)",
-   "Tuer : Sectatrice de Jaedenar (« Les forces de Jaedenar »)"
+   "Tuer : Sectateur de Jaedenar (« Les forces de Jaedenar »)"
   ],
   "carte": 1448,
   "en_chemin": [
@@ -309,7 +309,7 @@
    "Récupérer 6 × Pot de Limon corrompu vide"
   ],
   "notes": [
-   "Tuer Molosse de Jaedenar, Gardien de Jaedenar, Adepte de Jaedenar et Sectatrice de Jaedenar"
+   "Tuer Molosse de Jaedenar, Gardien de Jaedenar, Adepte de Jaedenar et Sectateur de Jaedenar"
   ],
   "pourquoi": "Objectif de « Les forces de Jaedenar »."
  },
