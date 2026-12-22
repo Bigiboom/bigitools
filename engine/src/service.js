@@ -214,7 +214,7 @@ const METHODS = {
   rebuildGame: async () => { // même chemin que la mise à jour automatique (progression, état enregistré)
     const r = await runGame(true);
     if (r.gameDataError) throw new Error(r.gameDataError);
-    if (!fs.existsSync(GAME_DB)) throw new Error("Base du jeu non construite.");
+    if (!fs.existsSync(GAME_DB)) throw new Error(NO_GAME_DB);
     return status();
   },
   gameCheck: async () => { const r = await runGame(false); if (!r.gameData?.installed) runHotfixes(); return { ...r, status: status() }; }, // « Vérifier maintenant »
@@ -370,7 +370,7 @@ rl.on("line", async (line) => {
     send({ id: msg.id, result: await fn(msg.params || {}) });
   } catch (e) {
     process.stderr.write(`${msg.method} : ${String(e.stack || e.message || e).split("\n").slice(0, 4).join(" | ")}\n`); // journal de l'app : quelle méthode a échoué
-    send({ id: msg.id, error: fs.existsSync(GAME_DB) ? String(e.message || e) : NO_GAME_DB });
+    send({ id: msg.id, error: String(e.message || e) });
   }
 });
 

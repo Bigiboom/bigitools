@@ -75,8 +75,8 @@ export function packMap(cont, addonsDir) {
     }
     cur.push(parts[i]); size += parts[i].length;
   }
+  for (const f of fs.readdirSync(addonsDir)) if (f.startsWith(`${name}.`) && f.endsWith(".tmp")) fs.rmSync(path.join(addonsDir, f), { recursive: true, force: true }); // écriture interrompue
   const tmp = `${dir}.${process.pid}.tmp`;
-  fs.rmSync(tmp, { recursive: true, force: true });
   fs.mkdirSync(tmp, { recursive: true });
   const names = files.map((_, i) => `Data${i + 1}.lua`);
   files.forEach((b, i) => fs.writeFileSync(path.join(tmp, names[i]), b));

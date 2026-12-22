@@ -109,6 +109,19 @@ test("Addons : restauration avec sauvegarde de la version en place, puis nettoya
   assert.equal(A.listBackups().filter((b) => b.folder === "Essai").length, 3);
 });
 
+test("Addons : plusieurs sauvegardes le même jour, le nettoyage garde les plus récentes", async () => {
+  const day = path.join(BK, "WoW-addons-backup-2026-02-01"), of = () => A.listBackups().filter((b) => b.folder === "Jour").map((b) => b.version);
+  for (const [i, f] of ["Jour", "Jour-1797750000000", "Jour-1797760000000", "Jour-1797770000000", "Jour-1797780000000"].entries()) addon(path.join(day, f), `${i + 1}.0`);
+  assert.deepEqual(of(), ["5.0", "4.0", "3.0", "2.0", "1.0"]);
+  await A.cleanBackups({ dry: false });
+  assert.deepEqual(of(), ["5.0", "4.0", "3.0"]);
+});
+
+test("Addons : « Tout mettre à jour » saute les guides d'une version payante", async () => {
+  const row = { key: "rxp", title: "RXPGuides", folders: ["RXPGuides"], status: "update" };
+  for (const auto of [true, false]) { const r = await A.updateAll({ check: { addons: [row] }, auto }); assert.equal(r.updated[0].skipped, true); }
+});
+
 test("Addons : jamais de retour à une version plus ancienne", () => {
   const pkg = { tocVersion: "1.10.2", installedAt: "2026-12-01T00:00:00Z" };
   assert.equal(A.sameVersion(pkg, { display: "1.9.0", uploaded: "2026-11-01T00:00:00Z" }), true);

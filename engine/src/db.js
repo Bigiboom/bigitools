@@ -49,9 +49,24 @@ CREATE INDEX IF NOT EXISTS play_session_t ON play_session (start, end);
 CREATE TABLE IF NOT EXISTS loot (char_key TEXT, t INTEGER, item_id INTEGER, name TEXT, count INTEGER, UNIQUE (t, name, count));
 `;
 
+// base illisible (coupure de courant, disque plein) : mise de côté sous un autre nom, jamais supprimée, puis refaite depuis les
+// fichiers de l'addon. Les autres erreurs (fichier occupé, droits) remontent telles quelles.
+const damaged = (e) => e.errcode === 11 || e.errcode === 26 || /malformed|not a database/i.test(e.message);
+function openOrRebuild() {
+  for (let again = false; ; again = true) {
+    let db;
+    try { db = new DatabaseSync(PLAYER_DB, { timeout: 8000 }); db.exec(PLAYER_SCHEMA); return db; }
+    catch (e) {
+      try { db?.close(); } catch { /* jamais ouverte */ }
+      if (again || !damaged(e)) throw e;
+      const aside = `${PLAYER_DB}.abimee-${new Date().toISOString().replace(/[:.]/g, "-")}`;
+      for (const s of ["", "-wal", "-shm"]) if (fs.existsSync(PLAYER_DB + s)) fs.renameSync(PLAYER_DB + s, aside + s);
+      process.stderr.write(`base du joueur illisible (${e.message}) : gardée dans ${aside}, une nouvelle est créée\n`);
+    }
+  }
+}
 export function openPlayerDB() {
-  const db = new DatabaseSync(PLAYER_DB, { timeout: 8000 });
-  db.exec(PLAYER_SCHEMA);
+  const db = openOrRebuild();
   // migrations : colonnes ajoutées après coup (une base plus ancienne les reçoit ici)
   const cols = (t) => db.prepare(`PRAGMA table_info(${t})`).all().map((c) => c.name);
   if (!cols("whisper").includes("char_key")) { try { db.exec("ALTER TABLE whisper ADD COLUMN char_key TEXT"); } catch (e) { if (!/duplicate column/i.test(e.message)) throw e; } }

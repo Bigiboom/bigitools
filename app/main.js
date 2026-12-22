@@ -303,7 +303,8 @@ function worker(ch, sessionId, mode) {
 ipcMain.handle("chat:prewarm", (_, { ch = "main", sessionId, mode = "approfondi" } = {}) => {
   const w = pool[ch];
   if (w?.busy) return false;
-  const nw = worker(ch, sessionId, mode === "auto" ? "rapide" : mode); // en Auto, la plupart des questions sont rapides
+  // en Auto : le processus déjà ouvert sur cette conversation est gardé, quel que soit son mode ; sinon Rapide, le cas le plus courant
+  const nw = worker(ch, sessionId, mode !== "auto" ? mode : w && w.session === (sessionId || null) ? w.mode : "rapide");
   if (nw && nw !== w) restWorker(ch, nw, 10);
   return !!nw;
 });
@@ -788,7 +789,7 @@ function startAppUpdates() {
   appUpdateCheck = async () => { await check(); return appUpdate || { state: "uptodate", version: currentVersion() }; };
   const check = async () => {
     try {
-      const r = await fetch(`https://api.github.com/repos/${RELEASES.owner}/${RELEASES.repo}/releases/latest`, { headers: { "User-Agent": "bigitools-app", Accept: "application/vnd.github+json" } });
+      const r = await fetch(`https://api.github.com/repos/${RELEASES.owner}/${RELEASES.repo}/releases/latest`, { signal: AbortSignal.timeout(15000), headers: { "User-Agent": "bigitools-app", Accept: "application/vnd.github+json" } });
       if (!r.ok) return;
       const j = await r.json();
       if (j?.tag_name && newer(j.tag_name, currentVersion())) sendUpdate({ state: "available", version: String(j.tag_name).replace(/^v/, ""), url: j.html_url, notes: String(j.body || "").slice(0, 1500) });

@@ -405,17 +405,17 @@ export async function update(key) {
   return install(p.github ? p.key : (p.projectId || p.slug));
 }
 
-// Jamais mis à jour automatiquement (seulement par un clic ou à la demande)
+// Jamais mis à jour automatiquement (seulement par un clic ou à la demande) ; par dossier : ni en automatique, ni par « Tout mettre à jour »
 const NO_AUTO = { ...LOCAL.noAuto };
 const NO_AUTO_FOLDERS = { RXPGuides: "la version publique remplace les guides d'une version payante" };
-const noAuto = (row) => NO_AUTO[row.key] || (row.folders || []).map((f) => NO_AUTO_FOLDERS[f]).find(Boolean) || null;
+const byFolder = (row) => (row.folders || []).map((f) => NO_AUTO_FOLDERS[f]).find(Boolean) || null;
 
 export async function updateAll({ check, auto = false } = {}) {
   check ||= await checkUpdates();
   const results = [];
   for (const r of check.addons.filter((x) => x.status === "update")) {
-    const why = auto && noAuto(r);
-    if (why) { results.push({ ok: false, skipped: true, addon: r.title, error: `pas en automatique (${why})` }); continue; }
+    const why = byFolder(r) || (auto && NO_AUTO[r.key]);
+    if (why) { results.push({ ok: false, skipped: true, addon: r.title, error: `à mettre à jour séparément (${why})` }); continue; }
     try { results.push(await update(r.key)); } catch (e) { results.push({ ok: false, addon: r.title, error: String(e.message || e) }); }
   }
   const after = await checkUpdates();
@@ -459,7 +459,9 @@ export function listBackups() {
     const base = path.join(BACKUP_BASE, d);
     let folders = [];
     try { folders = fs.readdirSync(base).filter((f) => fs.statSync(path.join(base, f)).isDirectory()); } catch { continue; }
-    for (const f of folders) {
+    // même jour : la première sauvegarde n'a pas d'horodatage, les suivantes si ; la plus récente d'abord
+    const stamp = (f) => Number(/-(\d{13})$/.exec(f)?.[1] || 0);
+    for (const f of folders.sort((a, b) => stamp(b) - stamp(a) || a.localeCompare(b))) {
       const folder = f.replace(/-\d{13}$/, "");
       if (!here.has(folder)) here.set(folder, { installed: tocVersion(path.join(ADDONS_DIR, folder)), present: fs.existsSync(path.join(ADDONS_DIR, folder)) });
       out.push({ date: d.slice("WoW-addons-backup-".length), folder, path: path.join(base, f), version: tocVersion(path.join(base, f)),

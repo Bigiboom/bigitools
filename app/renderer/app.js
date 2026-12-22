@@ -401,7 +401,7 @@ async function refreshStatus() {
     const fresh = g && Date.now() - new Date(g.modified).getTime() < 6 * 3600e3;
     $("#st-data").innerHTML = `<span class="dot ${fresh ? "" : "warn"}"></span>Données du jeu : <b>${g ? ago(g.modified) : "aucune"}</b>`;
     const m = s.markets?.[0];
-    $("#st-ah").innerHTML = m ? `HV <b>${esc(m.ah)}</b> : dernier scan <b>${esc(m.lastScan)}</b>` : "HV : aucun scan";
+    $("#st-ah").innerHTML = m ? `HV <b>${esc(m.ah)}</b> : dernier scan <b>${esc(frDay(m.lastScan))}</b>` : "HV : aucun scan";
     $("#st-game").innerHTML = s.gameDbBuilt ? `Base du jeu : <b>${new Date(s.gameDbBuilt).toLocaleDateString("fr-FR")}</b>` : "";
   } catch (e) { if (/Base du jeu absente/.test(e.message)) $("#st-data").innerHTML = `<span class="dot warn"></span>Base du jeu à construire`; } // sinon : moteur en redémarrage
 }
@@ -1512,8 +1512,9 @@ async function loadDungeonList() {
   const r = await call("dungeonMaps").catch(() => null);
   if (!r) return; // échec : relu à la prochaine ouverture de la carte
   DMAP.list = r.list || [];
-  $("#map-dungeon").innerHTML = `<option value="">${DMAP.list.length ? "Donjons…" : "Donjons (addon Dungeon Journal requis)"}</option>`
+  $("#map-dungeon").innerHTML = `<option value="">${DMAP.list.length ? "Donjons…" : "Donjons (indisponibles)"}</option>`
     + DMAP.list.map((d) => `<option value="${esc(d.key)}">${esc(d.name)}</option>`).join("");
+  $("#map-dungeon").title = DMAP.list.length ? "Cartes de donjon" : "Cartes de donjon : lues dans l'addon Dungeon Journal, absent ici";
   if (DMAP.key) $("#map-dungeon").value = DMAP.key;
 }
 async function showDungeon(key, floor = 1) {
@@ -2604,6 +2605,7 @@ async function renderAH() {
   $$("[data-open-item]", box).forEach((el) => el.addEventListener("click", (e) => { if (e.target.closest("[data-tt]") && e.ctrlKey) return; e.stopPropagation(); AHV.mode = "item"; AHV.item = Number(el.dataset.openItem); renderAH(); }));
   hydrateIcons(box);
 }
+const frDay = (d) => String(d ?? "").replace(/^(\d{4})-(\d\d)-(\d\d)/, "$3/$2/$1"); // 2026-12-21 -> 21/12/2026
 const itemCell = (id, name, quality) => `<span class="wowlink itemlink inv-name" data-tt="item:${id}" data-kind="item" data-id="${id}"><img src="${icon()}" data-icon="item:${id}"><span class="q${quality ?? 1}">${esc(name || "#" + id)}</span></span>`;
 function sortRows(rows, keys) {
   const f = keys[AHV.sort.k];
@@ -2713,7 +2715,7 @@ async function showPrice(id) {
       ${kpi("Conseil", c.verdict === "hv" ? "Vendre à l'HV" : c.verdict === "pnj" ? "Vendre au PNJ" : "—", c.ah ? `${moneyShort(c.net)} net à l'HV` : "")}
       ${kpi("Possédés", String(heldTot), c.held.map((h) => `${esc(charLabel(h.char))} ${h.count} (${esc(h.where)})`).join("<br>"))}
     </div>
-    ${hist ? `<h4 class="acc-h">Scans Auctionator <span class="muted small">dernier : ${esc(hist.latest.date)}</span></h4>${chartSVG(hist.history)}` : ""}
+    ${hist ? `<h4 class="acc-h">Scans Auctionator <span class="muted small">dernier : ${esc(frDay(hist.latest.date))}</span></h4>${chartSVG(hist.history)}` : ""}
     ${c.madeBy.length || c.usedIn.length ? `<h4 class="acc-h">Métiers</h4><div class="small">
       ${c.madeBy.length ? `<div>Fabriqué par : ${c.madeBy.map((m) => `${esc(m.line || "?")} (dès ${m.min} environ)`).join(", ")}</div>` : ""}
       ${c.usedIn.length ? `<div>Sert à fabriquer : ${c.usedIn.map((u) => `<span class="wowlink" data-tt="item:${u.item}" data-kind="item" data-id="${u.item}">${esc(u.name || "?")}</span> <span class="muted">(${esc(u.line || "?")})</span>`).join(", ")}</div>` : ""}</div>` : ""}`;
@@ -2735,8 +2737,8 @@ function chartSVG(hist) {
     <defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd100" stop-opacity=".35"/><stop offset="1" stop-color="#ffd100" stop-opacity="0"/></linearGradient></defs>
     ${[0, .5, 1].map((f) => `<line x1="${P}" x2="${W - 12}" y1="${y(min + span * f)}" y2="${y(min + span * f)}" stroke="#ffffff" stroke-opacity=".07"/><text x="${P - 6}" y="${y(min + span * f) + 4}" text-anchor="end" fill="#a39a85" font-size="11">${fmt(Math.round(min + span * f))}</text>`).join("")}
     <path d="${area}" fill="url(#ga)"/><path d="${line}" fill="none" stroke="#ffd100" stroke-width="2" style="filter:drop-shadow(0 0 4px rgba(255,209,0,.6))"/>
-    ${pts.map((p, i) => `<circle cx="${x(i)}" cy="${y(p.low)}" r="3" fill="#1a1206" stroke="#ffd100"><title>${p.date} : ${fmt(p.low)}</title></circle>`).join("")}
-    <text x="${P}" y="${H - 8}" fill="#a39a85" font-size="11">${pts[0].date}</text><text x="${W - 12}" y="${H - 8}" text-anchor="end" fill="#a39a85" font-size="11">${pts[pts.length - 1].date}</text>
+    ${pts.map((p, i) => `<circle cx="${x(i)}" cy="${y(p.low)}" r="3" fill="#1a1206" stroke="#ffd100"><title>${frDay(p.date)} : ${fmt(p.low)}</title></circle>`).join("")}
+    <text x="${P}" y="${H - 8}" fill="#a39a85" font-size="11">${frDay(pts[0].date)}</text><text x="${W - 12}" y="${H - 8}" text-anchor="end" fill="#a39a85" font-size="11">${frDay(pts[pts.length - 1].date)}</text>
   </svg>`;
 }
 
@@ -2976,7 +2978,7 @@ async function renderSettings() {
     <div class="settings-row"><span class="gold">Fiche joueur ${qtip("Informations conservées d'une session à l'autre. Complétée automatiquement à chaque correction ou préférence exprimée. Les entrées fausses peuvent être supprimées.")}</span><div>
       <div id="notes-list">${notes.map((n) => `<div class="small" style="display:flex;gap:6px;align-items:flex-start;margin-top:4px">
         <button class="btn small" data-del-note="${n.id}" title="Supprimer">✕</button>
-        <div><span class="gold">${esc(KIND[n.kind] || n.kind)}</span>${n.perso !== "tous" ? ` <span class="muted">(${esc(n.perso)})</span>` : ""} : ${esc(n.text)} <span class="muted">· ${esc(n.date)}, ${esc(n.source || "")}</span></div></div>`).join("") || `<div class="small muted">Vide.</div>`}</div>
+        <div><span class="gold">${esc(KIND[n.kind] || n.kind)}</span>${n.perso !== "tous" ? ` <span class="muted">(${esc(n.perso)})</span>` : ""} : ${esc(n.text)} <span class="muted">· ${esc(frDay(n.date))}, ${esc(n.source || "")}</span></div></div>`).join("") || `<div class="small muted">Vide.</div>`}</div>
       <div style="display:flex;gap:6px;margin-top:6px"><select class="input" id="note-kind">${Object.entries(KIND).map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select>
         <input class="input" id="note-text" placeholder="Ajouter une note" style="flex:1">
         <button class="btn small" id="note-add">Ajouter</button></div></div></div>
@@ -3057,12 +3059,14 @@ window.__liveDebug = async () => { const f = await LIVE.cap.grabFrame(); const c
 async function liveStart() {
   clearTimeout(LIVE.timer);
   if (!LIVE.enabled) return liveStatus();
+  const turn = LIVE.turn = (LIVE.turn || 0) + 1; // coupée ou relancée pendant l'ouverture du flux : cet essai s'arrête
   let stream = null;
   try {
     const src = await G.live.source();
     if (!src) throw new Error("jeu non lancé");
     stream = await navigator.mediaDevices.getUserMedia({ audio: false,
       video: { mandatory: { chromeMediaSource: "desktop", chromeMediaSourceId: src.id, maxFrameRate: 10 } } });
+    if (LIVE.turn !== turn) return stream.getTracks().forEach((t) => t.stop());
     const v = document.createElement("video"), track = stream.getVideoTracks()[0];
     v.muted = true; v.srcObject = stream;
     LIVE.cap = typeof ImageCapture === "function" ? new ImageCapture(track) : null;
@@ -3071,6 +3075,7 @@ async function liveStart() {
     LIVE.canvas = document.createElement("canvas");
     track.addEventListener("ended", () => { if (LIVE.video === v) liveStop(true); }); // jeu fermé
     LIVE.geo = await call("liveGeo").catch(() => null); // position et forme choisies dans le menu de l'addon
+    if (LIVE.turn !== turn) return stream.getTracks().forEach((t) => t.stop());
     if (LIVE.geo?.cols) LIVE.hintGeo = LIVE.hintRight = { cols: LIVE.geo.cols }; // la forme connue est essayée en premier
     // lecture suivante dès la fin de la précédente (grabFrame attend l'image suivante) ; 100 ms mini sans image tirée du flux
     const loop = async () => {
@@ -3085,6 +3090,7 @@ async function liveStart() {
     loop();
   } catch {
     stream?.getTracks().forEach((t) => t.stop());
+    if (LIVE.turn !== turn) return;
     LIVE.video = null;
     LIVE.timer = setTimeout(liveStart, 15000); // on réessaie : le jeu sera peut-être lancé
   }
@@ -3105,6 +3111,7 @@ function liveFps(track, wait) { // le flux lui-même ralentit : c'est la copie d
   track.applyConstraints({ frameRate: { max: fps } }).catch(() => {});
 }
 function liveStop(retry) {
+  LIVE.turn = (LIVE.turn || 0) + 1;
   clearInterval(LIVE.timer); clearTimeout(LIVE.timer);
   LIVE.video?.srcObject?.getTracks().forEach((t) => t.stop());
   LIVE.video = null;
@@ -3429,7 +3436,7 @@ function qgBind(box) {
   $$("[data-rc]", box).forEach((b) => b.addEventListener("click", async (e) => {
     e.stopPropagation();
     await call("guideSettings", { key: state.key, settings: { reagents: b.dataset.rc } }).catch(() => {});
-    GUIDE.frameKey = null; qgRefresh(true);
+    GUIDE.frameKey = GUIDE.setKey = null; qgRefresh(true);
   }));
   $$("[data-g]", box).forEach((b) => b.addEventListener("click", async (e) => {
     e.stopPropagation();
@@ -4887,7 +4894,7 @@ async function fillResume() {
     <div><b>${esc(charLabel(r.key))}</b> niv. ${r.level}${r.xpPct != null && r.level < 60 ? ` · ${r.xpPct} %` : ""}</div>
     <div class="muted small">${esc(r.subzone ? `${r.subzone}, ` : "")}${esc(r.zone || "?")} · données ${esc(ago(r.updated))}</div>
     ${r.rested && r.level < 60 ? `<div class="small" style="margin-top:4px">Repos estimé : <b>${r.rested.pctOfLevel} %</b> d'un niveau en XP doublée</div>` : ""}
-    ${r.last ? `<div class="small" style="margin-top:4px">Dernière session : ${r.last.minutes} min, ${r.last.kills} monstres${r.last.loot ? `, ${moneyShort(r.last.loot)} de butin` : ""}${r.last.deaths ? `, <span class="warn">${r.last.deaths} mort${r.last.deaths > 1 ? "s" : ""}</span>` : ""}</div>` : ""}</div>`);
+    ${r.last ? `<div class="small" style="margin-top:4px">Dernière session : ${r.last.minutes} min, ${r.last.kills} monstre${r.last.kills > 1 ? "s" : ""}${r.last.loot ? `, ${moneyShort(r.last.loot)} de butin` : ""}${r.last.deaths ? `, <span class="warn">${r.last.deaths} mort${r.last.deaths > 1 ? "s" : ""}</span>` : ""}</div>` : ""}</div>`);
   if (r.ready.length || r.almost.length) cards.push(`<div class="rs-card"><h4>Quêtes</h4>
     ${r.ready.length ? `<div class="small"><b class="ok">${r.ready.length} à rendre</b></div>${r.ready.slice(0, 4).map((q) => `<div class="small">• ${qlink(q.id, q.title)}${q.to ? ` <span class="muted">→ ${esc(q.to.name)}</span>${gps(q.to)}` : ""}</div>`).join("")}` : ""}
     ${r.almost.length ? `<div class="small" style="margin-top:4px"><b>Presque finies</b></div>${r.almost.map((q) => `<div class="small">• ${qlink(q.id, q.title)} <span class="muted">${q.pct} %</span></div>`).join("")}` : ""}</div>`);
@@ -4895,7 +4902,7 @@ async function fillResume() {
   if (r.sell && (r.sell.hv || r.sell.pnj)) acts.push(`<div class="small">• Vente des sacs : <b>≈ ${moneyShort(r.sell.hv)}</b> à l'HV (${r.sell.nHv} objets) + ${moneyShort(r.sell.pnj)} au PNJ <button class="btn small ghost" id="rs-sell">Voir</button></div>`);
   if (acts.length) cards.push(`<div class="rs-card"><h4>À faire</h4>${acts.join("")}</div>`);
   if (r.patches?.length) cards.push(`<div class="rs-card wide"><h4>Changements récents <span class="muted small">hotfixes officiels</span></h4>
-    ${r.patches.map((p) => `<div class="small rs-patch"><span class="muted">${esc(p.date)} · ${esc(p.why)}</span><div>${esc(p.line.replace(/\*\*/g, ""))}</div></div>`).join("")}</div>`);
+    ${r.patches.map((p) => `<div class="small rs-patch"><span class="muted">${esc(frDay(p.date))} · ${esc(p.why)}</span><div>${esc(p.line.replace(/\*\*/g, ""))}</div></div>`).join("")}</div>`);
   if (r.here.length) cards.push(`<div class="rs-card wide"><h4>Dans la zone <span class="muted small">${esc(r.zone || "")}</span></h4>
     ${r.here.map((h) => `<div class="rs-here"><div>${qlink(h.id, h.name)} <span class="muted small">niv. ${h.level}${h.from ? ` · ${esc(h.from.name)}` : ""}</span>${gps(h.from)}</div>
       <div class="small">${h.rewards.length ? `Récompense : ${h.rewards.map(ilink).join(", ")}` : ""}${h.chainBest ? `${h.rewards.length ? " · " : ""}au bout de ${h.chainLen} quête${h.chainLen > 1 ? "s" : ""} : ${h.chainBest.items.map(ilink).join(", ")}` : ""}</div></div>`).join("")}</div>`);
@@ -5008,7 +5015,7 @@ async function openBackups() {
     const n = q.toLowerCase();
     const list = [...by.entries()].filter(([f]) => !n || f.toLowerCase().includes(n)).sort((x, y) => x[0].localeCompare(y[0]));
     $("#bk-list").innerHTML = list.length ? list.map(([f, l]) => `<div class="dq"><div class="dq-h"><b>${esc(f)}</b><span class="muted small">installé : ${esc(l[0].installed || (l[0].present ? "?" : "absent"))}</span></div>
-      ${l.map((b) => `<div class="small" style="display:flex;gap:8px;align-items:center;margin-top:3px"><span>${esc(b.version || "version inconnue")}</span><span class="muted">sauvegardé le ${esc(b.date)}</span><span class="grow"></span><button class="btn small ghost" data-bk="${esc(b.path)}" data-bkn="${esc(f)}" data-bkv="${esc(b.version || "")}">Restaurer</button></div>`).join("")}</div>`).join("")
+      ${l.map((b) => `<div class="small" style="display:flex;gap:8px;align-items:center;margin-top:3px"><span>${esc(b.version || "version inconnue")}</span><span class="muted">sauvegardé le ${esc(frDay(b.date))}</span><span class="grow"></span><button class="btn small ghost" data-bk="${esc(b.path)}" data-bkn="${esc(f)}" data-bkv="${esc(b.version || "")}">Restaurer</button></div>`).join("")}</div>`).join("")
       : `<div class="empty-note">Aucune ancienne version différente de celle installée.</div>`;
     $$("[data-bk]", body).forEach((btn) => btn.addEventListener("click", () => {
       const el = document.createElement("div");

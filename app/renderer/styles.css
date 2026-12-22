@@ -775,7 +775,7 @@ nav.tabs button { position: relative; }
 .inv-t tr:hover td { background: rgba(255, 255, 255, 0.027); }
 .inv-t .num { text-align: right; white-space: nowrap; }
 .inv-t .sub { font-size: 11px; color: var(--muted); }
-.inv-t .inv-name img { width: 22px; height: 22px; }
+.inv-t .inv-name img { width: 22px; height: 22px; vertical-align: -6px; }
 .inv-t tr.acc-row { cursor: pointer; }
 .tag { font-size: 10px; padding: 0 5px; border-radius: 3px; border: 1px solid var(--line2); color: var(--muted); }
 .vchip { display: inline-block; font-size: 11px; padding: 0 7px; border-radius: 8px; border: 1px solid var(--line2); white-space: nowrap; }
@@ -1121,6 +1121,11 @@ body.touch .mcave { width: 32px; height: 32px; line-height: 32px; font-size: 16p
 .map-guide[hidden] { display: none; }
 .mg-head { display: flex; align-items: center; gap: 8px; color: var(--gold); font-weight: 600; margin-bottom: 6px; }
 .mg-head .grow { flex: 1; }
+/* sur la carte : titre, étape et fermeture sur la première ligne, actions en dessous */
+.map-guide .mg-head { flex-wrap: wrap; row-gap: 6px; }
+.map-guide .mg-head .grow { flex: 1 1 calc(100% - 130px); min-width: 0; }
+.map-guide .mg-head > * { order: 2; }
+.map-guide .mg-head > .grow, .map-guide .mg-head > .muted, .map-guide .mg-head > [data-g="close"] { order: 1; }
 .mg-line { margin: 3px 0; color: var(--text); }
 .mg-line b, .mg-also b { color: var(--gold); font-weight: 600; }
 .mg-also { margin-top: 6px; font-size: 12.5px; color: #b8c0c8; }

@@ -1,5 +1,28 @@
 # Journal des changements
 
+## À paraître
+Moins gourmand (mesuré sur la même machine, jeu détecté et guide en cours) :
+- Mémoire : 0,9 Go au lieu de 1,8 Go pour toute l'application ; moteur de 0,9 Go à 0,2 Go.
+- Processeur : environ 10 % d'un cœur au lieu de 48 % (page Conseiller).
+- Démarrage : 2,5 s de calcul au lieu de 41 s ; chemins déjà calculés gardés sur disque.
+- Correctif : la mémoire montait à chaque nouveau trajet et n'était jamais rendue.
+- Claude lancé seulement quand une question commence à être tapée, fermé après 10 minutes sans usage.
+- Addon : bande de liaison redessinée seulement là où elle change, presque plus de mémoire créée à chaque image.
+
+Fiabilité :
+- Moteur arrêté : relance automatique, demandes en attente reprises, état affiché dans la barre du bas.
+- Mises à jour de la base, des addons et des réglages écrites d'un bloc : une coupure ne laisse plus de fichier à moitié écrit.
+- Base du joueur illisible : mise de côté (jamais supprimée) et refaite.
+- Prix : hôtel des ventes de la bonne faction ; faction des Skyborne reconnue pour les donjons et la carte.
+- Addon : banque enregistrée seulement quand elle est ouverte ; trousseau séparé ; quêtes, réputations et compétences sous un titre replié conservées ; métiers d'un autre joueur ignorés ; prix des maîtres relus dans le bon ordre.
+- Addon : messages privés et liaison en direct sans perte pendant un envoi complet.
+
+Interface :
+- Toutes les pages accessibles dans une petite fenêtre ; carte redimensionnée partout.
+- Navigation au clavier, erreurs avec bouton de nouvel essai, écrans vides expliqués.
+- Réglage « Liaison en direct » ; nettoyage des anciennes sauvegardes d'addons, avec confirmation.
+- Dates au même format partout.
+
 ## 0.16.0 (21 décembre 2026)
 - Cartes de marche livrées avec BigiTools : calcul des chemins dans l'application et en jeu sans aucun addon tiers installé.
 - Licence du projet : GPL-3.0-or-later (cartes de Leffe et de Polestar, GPL-3). Crédits dans `engine/data/nav/CREDITS.md`.

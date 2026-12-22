@@ -224,7 +224,7 @@ ${block}
 
 À faire, sans recherche web :
 1. Dans hotfixes.md, ajoute JUSTE APRÈS la section « ## 0. En-tête » une section par date, la plus récente en premier, titrée « ## <date en français> : hotfixes » (ex. « ## 18 décembre 2026 : hotfixes »), qui résume en français CHAQUE changement, groupé par thème (classe, donjon/raid, métier, JcJ, monde, bugs). Garde les chiffres exacts. Utilise les noms français quand les fiches les donnent (cherche-les avec Grep), sinon le nom anglais.
-2. Pour chaque changement qui rend une information d'une fiche fausse ou incomplète (cherche avec Grep dans *.md et les sous-dossiers classes, donjons, metiers, forever, equipement), ajoute JUSTE SOUS la ligne ou le tableau concerné une ligne « > ⚠ Hotfix du <date> : <ce qui change> ». Ne supprime ni ne réécris rien d'autre. Ne touche pas aux fichiers qui commencent par « _ ».
+${KNOW === KNOW_LOCAL ? "2. Ne modifie aucun autre fichier : ce journal l'emporte sur les fiches livrées avec l'application, absentes de ce dossier." : `2. Pour chaque changement qui rend une information d'une fiche fausse ou incomplète (cherche avec Grep dans *.md et les sous-dossiers classes, donjons, metiers, forever, equipement), ajoute JUSTE SOUS la ligne ou le tableau concerné une ligne « > ⚠ Hotfix du <date> : <ce qui change> ». Ne supprime ni ne réécris rien d'autre. Ne touche pas aux fichiers qui commencent par « _ ».`}
 3. Termine par un compte rendu de 3 lignes maximum : nombre de changements, fiches annotées.`;
   return new Promise((resolve) => {
     // la consigne passe par l'entrée standard : aucun texte venu du forum dans la ligne de commande (ni dans un shell).
