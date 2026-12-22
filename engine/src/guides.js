@@ -255,6 +255,10 @@ const qInfo = (id) => {
   try { const r = dbs().G.prepare("SELECT name, name_en, level, req_level, objectives_fr, data FROM quest WHERE id = ?").get(id); v = r ? { ...r, d: jparse(r.data) || {} } : null; } catch { /* base absente */ }
   const w = nomsFr()[id];
   if (w && (!v || !v.name || v.name === v.name_en)) v = { ...(v || { level: null, req_level: null, objectives_fr: null, d: {} }), name: w.nom };
+  // nom anglais dans la base : une autre quête du même nom est souvent traduite
+  // (Wowhead met entre crochets les noms pas encore traduits)
+  const en = /^\[(.+)\]$/.exec(v?.name || "")?.[1] || (v?.name && v.name === v.name_en ? v.name_en : null);
+  if (en) v = { ...v, name: one("SELECT name FROM quest WHERE name_en = ? AND name <> name_en LIMIT 1", en)?.name || en };
   Q.set(id, v); return v;
 };
 // objectifs sans quête que le jeu vérifie lui-même (voir action())
@@ -382,6 +386,8 @@ function signFr(en) {
   if (m) { const p = placeEnFr(m[2]); return p ? `${/zeppelin/i.test(m[1]) ? "Zeppelin" : "Bateau"} pour ${p}` : null; }
   return placeEnFr(en);
 }
+// « dans Les Tarides », « de Le Sépulcre » : article du nom de lieu accordé à la phrase
+const ARTICLE = { the: { La: "la", Le: "le", Les: "les" }, The: { La: "La", Le: "Le", Les: "Les" }, le: { La: "la", Le: "le", Les: "les" }, la: { La: "la", Le: "le", Les: "les" }, les: { La: "la", Le: "le", Les: "les" }, de: { Le: "du", Les: "des" }, "à": { Le: "au", Les: "aux" } };
 function fill(text, G) {
   if (!text) return text;
   text = tr(text);
@@ -391,7 +397,9 @@ function fill(text, G) {
     const en = G?.names?.[`${k}:${id}`];
     const common = k === "object" && en ? FR_OBJ.find(([re]) => re.test(en))?.[1] || signFr(en) : null; // objets courants (forge, feu de cuisine…), panneaux
     return (fr && !/^(objet|sort) \d+$/.test(fr) && !(k === "object" && fr === en && common) ? fr : null) || common || en || `${k} ${id}`;
-  }).replace(/\b([Dd])e ([AEIOUÂÉÈÊÎÔÛ])/g, "$1'$2"); // « de Orgrimmar » -> « d'Orgrimmar »
+  }).replace(/\b([Dd])e ([AEIOUÂÉÈÊÎÔÛ])/g, "$1'$2") // « de Orgrimmar » -> « d'Orgrimmar »
+    .replace(/(?<![\p{L}'’«])(?:(the|The|le|la|les|dans|vers|pour|de|à) )(La|Le|Les) (?=[A-ZÀ-Þ])/gu, (m, a, b) => `${ARTICLE[a]?.[b] ?? `${a} ${b.toLowerCase()}`} `)
+    .replace(/(?<![\p{L}'’])(le|la) (?=[AEIOUÂÀÉÈÊÎÔÛ][a-zà-ÿ])/gu, "l'"); // « le Equipement » -> « l'Equipement »
 }
 // vols : « Fly to Crossroads » -> nom du point de vol en français (le plus proche de l'arrivée, sinon le nom anglais)
 const taxiFr = (en, horde = null, node = null) => {

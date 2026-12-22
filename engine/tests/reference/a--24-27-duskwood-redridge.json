@@ -49,7 +49,7 @@
    "Prendre le vol pour Colline des sentinelles, marche de l'Ouest auprès de Dungar Longdrink"
   ],
   "notes": [
-   "Ne pas accepter la quête Sven's Revenge de Sven Yorgen"
+   "Ne pas accepter la quête « La vengeance de Sven » de Sven Yorgen"
   ],
   "pourquoi": "Quête de niveau 21."
  },
@@ -143,7 +143,7 @@
   "carte": 1431,
   "en_chemin": [],
   "notes": [
-   "Si la quête ne peut pas être prise, abandonner Sven's Revenge depuis le journal de quêtes"
+   "Si la quête ne peut pas être prise, abandonner « La vengeance de Sven » depuis le journal de quêtes"
   ],
   "pourquoi": "Quête de niveau 23, qui ouvre « La vengeance de Sven »."
  },

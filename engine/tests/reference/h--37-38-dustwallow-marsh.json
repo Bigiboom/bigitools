@@ -16,12 +16,12 @@
  {
   "step": 3,
   "lignes": [
-   "Prendre « Lieutenant Paval Reethe » sur l'objet « Insigne de la garde de Theramore »"
+   "Prendre « Le lieutenant Paval Reethe » sur l'objet « Insigne de la garde de Theramore »"
   ],
   "carte": 1445,
   "en_chemin": [],
   "notes": [
-   "Cliquer sur le Insigne de la garde de Theramore sur la planche de bois"
+   "Cliquer sur l'Insigne de la garde de Theramore sur la planche de bois"
   ],
   "pourquoi": "Quête de niveau 37, qui ouvre « Questionner Reethe »."
  },
@@ -61,14 +61,14 @@
   "step": 8,
   "lignes": [
    "Terminer d'abord : Faire votre rapport sur les empreintes suspectes de l'auberge du repos ombragé à Krog, au village de Mur-de-Fougères. (« Des empreintes de sabots suspectes ») 0/1",
-   "Terminer d'abord : Rapporter le Badge de Reethe à Krog à Mur-de-Fougères. (« Lieutenant Paval Reethe ») 0/1",
+   "Terminer d'abord : Rapporter le Badge de Reethe à Krog à Mur-de-Fougères. (« Le lieutenant Paval Reethe ») 0/1",
    "Terminer d'abord : Rapporter le Bouclier en fer noirci à Krog, à Mur-de-Fougères. (« Le bouclier noir ») 0/1",
    "Prendre « Le Bouclier noir » (1re partie) auprès de Krog"
   ],
   "carte": 1445,
   "en_chemin": [],
   "notes": [],
-  "pourquoi": "Rendu impossible tant que « Des empreintes de sabots suspectes » n'est pas terminée. Rendu impossible tant que « Lieutenant Paval Reethe » n'est pas terminée. Rendu impossible tant que « Le bouclier noir » n'est pas terminée. Quête de niveau 35, qui ouvre « Le Bouclier noir »."
+  "pourquoi": "Rendu impossible tant que « Des empreintes de sabots suspectes » n'est pas terminée. Rendu impossible tant que « Le lieutenant Paval Reethe » n'est pas terminée. Rendu impossible tant que « Le bouclier noir » n'est pas terminée. Quête de niveau 35, qui ouvre « Le Bouclier noir »."
  },
  {
   "step": 9,
@@ -123,7 +123,7 @@
    "Tuer : Infiltrateur de Theramore (« Les espions de Theramore »)"
   ],
   "notes": [
-   "Parler à \"Stinky\" Ignatz, then start his escort"
+   "Parler à Ignatz « le Puant », puis lancer son escorte"
   ],
   "pourquoi": "Quête de niveau 37."
  },

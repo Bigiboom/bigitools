@@ -61,7 +61,7 @@
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Go to a cooking fire",
+   "Aller à un feu de cuisine",
    "Un Kit de feu de camp basique placé depuis les sacs compte aussi."
   ],
   "pourquoi": ""
@@ -87,7 +87,7 @@
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Acheter 55 Pomme rouge brillante",
+   "Acheter 55 × Pomme rouge brillante",
    "Pour 55 Brouet de trotteur."
   ],
   "pourquoi": ""
@@ -139,7 +139,7 @@
   "notes": [
    "Boucle de récolte — zone : Rocher du crâne, 40 nœuds, boucle ≈ 15 min, ≈ 32.2 points/boucle",
    "Dépecer des bêtes de niveau 1-10 jusqu'à Dépeçage 50",
-   "Les prochaines fabrications nécessitent Dépeçage 50."
+   "Les fabrications suivantes demandent Dépeçage 50."
   ],
   "pourquoi": ""
  },
@@ -203,7 +203,7 @@
   "carte": 1412,
   "en_chemin": [],
   "notes": [
-   "Go to a cooking fire",
+   "Aller à un feu de cuisine",
    "Un Kit de feu de camp basique placé depuis les sacs compte aussi."
   ],
   "pourquoi": ""
@@ -217,7 +217,7 @@
   "en_chemin": [],
   "notes": [
    "Cuisiner 55 Brouet de trotteur jusqu'à 100",
-   "Les marcheurs des plaines de Les Tarides laissent tomber la viande."
+   "Les marcheurs des plaines des Tarides laissent tomber la viande."
   ],
   "pourquoi": ""
  },
@@ -283,7 +283,7 @@
   "carte": 1411,
   "en_chemin": [],
   "notes": [
-   "Go to a cooking fire",
+   "Aller à un feu de cuisine",
    "Un Kit de feu de camp basique placé depuis les sacs compte aussi."
   ],
   "pourquoi": ""
@@ -297,7 +297,7 @@
   "en_chemin": [],
   "notes": [
    "Cuisiner 55 Queue de lézard croquante jusqu'à 150",
-   "Les lézards-tonnerre de Les Tarides lâchent les queues."
+   "Les lézards-tonnerre des Tarides lâchent les queues."
   ],
   "pourquoi": ""
  },
@@ -386,7 +386,7 @@
   "carte": 1411,
   "en_chemin": [],
   "notes": [
-   "Go to a cooking fire",
+   "Aller à un feu de cuisine",
    "Un Kit de feu de camp basique placé depuis les sacs compte aussi."
   ],
   "pourquoi": ""
@@ -428,7 +428,7 @@
   "notes": [
    "Boucle de récolte — zone : La Croisée, 77 nœuds, boucle ≈ 30 min, ≈ 4.6 points/boucle",
    "Dépecer des bêtes de niveau 10-20 jusqu'à Dépeçage 125",
-   "Les prochaines fabrications nécessitent Dépeçage 200."
+   "Les fabrications suivantes demandent Dépeçage 200."
   ],
   "pourquoi": ""
  },
@@ -442,7 +442,7 @@
   "notes": [
    "Boucle de récolte — zone : Cabestan, 77 nœuds, boucle ≈ 27 min, ≈ 7.8 points/boucle",
    "Dépecer des bêtes de niveau 13-25 jusqu'à Dépeçage 150",
-   "Les prochaines fabrications nécessitent Dépeçage 200."
+   "Les fabrications suivantes demandent Dépeçage 200."
   ],
   "pourquoi": ""
  },
@@ -468,7 +468,7 @@
   "notes": [
    "Boucle de récolte — zone : Camp Taurajo, 14 nœuds, boucle ≈ 8 min, ≈ 2.1 points/boucle",
    "Dépecer des bêtes de niveau 16-30 jusqu'à Dépeçage 175",
-   "Les prochaines fabrications nécessitent Dépeçage 200."
+   "Les fabrications suivantes demandent Dépeçage 200."
   ],
   "pourquoi": ""
  },
@@ -482,7 +482,7 @@
   "notes": [
    "Boucle de récolte — zone : Agama'gor, 14 nœuds, boucle ≈ 8 min, ≈ 0.4 points/boucle",
    "Dépecer des bêtes de niveau 18-35 jusqu'à Dépeçage 200",
-   "Les prochaines fabrications nécessitent Dépeçage 200."
+   "Les fabrications suivantes demandent Dépeçage 200."
   ],
   "pourquoi": ""
  },
@@ -546,7 +546,7 @@
   "carte": 1412,
   "en_chemin": [],
   "notes": [
-   "Go to a cooking fire",
+   "Aller à un feu de cuisine",
    "Un Kit de feu de camp basique placé depuis les sacs compte aussi."
   ],
   "pourquoi": ""
@@ -613,7 +613,7 @@
   "carte": 1456,
   "en_chemin": [],
   "notes": [
-   "Ramasser 12 Oeuf géant",
+   "Ramasser 12 × Oeuf géant",
    "Pour Surprise de palourdes, qui enseigne Artisan Cuisine."
   ],
   "pourquoi": ""
@@ -665,7 +665,7 @@
   "carte": 1446,
   "en_chemin": [],
   "notes": [
-   "Accept Surprise de palourdes"
+   "Prendre « Surprise de palourdes »"
   ],
   "pourquoi": "Quête de niveau 45."
  },
@@ -716,7 +716,7 @@
   "carte": 1434,
   "en_chemin": [],
   "notes": [
-   "Go to a cooking fire",
+   "Aller à un feu de cuisine",
    "Un Kit de feu de camp basique placé depuis les sacs compte aussi."
   ],
   "pourquoi": ""
@@ -742,7 +742,7 @@
   "carte": 1458,
   "en_chemin": [],
   "notes": [
-   "Ramasser 86 Oeuf géant",
+   "Ramasser 86 × Oeuf géant",
    "Pour 86 Omelette monstrueuse."
   ],
   "pourquoi": ""
@@ -823,7 +823,7 @@
   "carte": 1412,
   "en_chemin": [],
   "notes": [
-   "Go to a cooking fire",
+   "Aller à un feu de cuisine",
    "Un Kit de feu de camp basique placé depuis les sacs compte aussi."
   ],
   "pourquoi": ""
@@ -837,7 +837,7 @@
   "en_chemin": [],
   "notes": [
    "Cuisiner 86 Omelette monstrueuse jusqu'à 300",
-   "Les bêtes-hiboux et les rocs de Les Hinterlands lâchent les œufs."
+   "Les bêtes-hiboux et les rocs des Hinterlands lâchent les œufs."
   ],
   "pourquoi": ""
  }

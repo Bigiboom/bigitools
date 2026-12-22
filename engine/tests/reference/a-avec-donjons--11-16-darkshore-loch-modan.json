@@ -106,7 +106,7 @@
   "carte": 1439,
   "en_chemin": [],
   "notes": [
-   "Ouvrir le Créature marine échouée. Ramasser son butin pour obtenir le Os de créature marine"
+   "Ouvrir le Créature marine échouée. Ramasser son butin pour obtenir l'Os de créature marine"
   ],
   "pourquoi": "Objectif de « Echouage »."
  },
@@ -413,7 +413,7 @@
   "carte": 1439,
   "en_chemin": [],
   "notes": [
-   "Cliquer sur le La Chute d'Ameth'Aran"
+   "Cliquer sur la Chute d'Ameth'Aran"
   ],
   "pourquoi": "Objectif de « La chute d'Ameth'Aran »."
  },
@@ -437,7 +437,7 @@
   "carte": 1439,
   "en_chemin": [],
   "notes": [
-   "Cliquer sur le Le Lai d'Ameth'Aran"
+   "Cliquer sur le Lai d'Ameth'Aran"
   ],
   "pourquoi": "Objectif de « La chute d'Ameth'Aran »."
  },
@@ -557,7 +557,7 @@
   "carte": 1439,
   "en_chemin": [],
   "notes": [
-   "Monter les [Premiers secours] en attendant le bateau"
+   "Monter les [Secourisme] en attendant le bateau"
   ],
   "pourquoi": ""
  },
@@ -969,7 +969,7 @@
   ],
   "notes": [
    "Pas encore disponible, le guide y reviendra : « Faire avec les moyens du bord » (après « Vers de nouveaux horizons »).",
-   "Ouvrir le Caisses de la Ligue des mineurs dans la mine. Ramasser le butin pour obtenir le Equipement de mineur"
+   "Ouvrir le Caisses de la Ligue des mineurs dans la mine. Ramasser le butin pour obtenir l'Equipement de mineur"
   ],
   "pourquoi": "Objectif de « Bas les pattes ! »."
  },

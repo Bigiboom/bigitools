@@ -20,7 +20,7 @@
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Acheter 10 Salt",
+   "Acheter 10 × Sel",
    "Pour 10 Peau légère traitée."
   ],
   "pourquoi": ""
@@ -47,7 +47,7 @@
   "en_chemin": [],
   "notes": [
    "Récupérer 105 Lanières de cuir déchirées",
-   "Pour 35 Cuir léger."
+   "Pour 35 × Cuir léger."
   ],
   "pourquoi": ""
  },
@@ -73,7 +73,7 @@
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Récupérer 10 Peau légère",
+   "Ramasser 10 × Peau légère",
    "Pour 10 Peau légère traitée."
   ],
   "pourquoi": ""
@@ -161,7 +161,7 @@
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Acheter 95 Salt",
+   "Acheter 95 × Sel",
    "Pour 20 Peau moyenne traitée et 25 Peau lourde traitée."
   ],
   "pourquoi": ""
@@ -264,7 +264,7 @@
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Récupérer 20 Peau moyenne",
+   "Ramasser 20 × Peau moyenne",
    "Pour 20 Peau moyenne traitée."
   ],
   "pourquoi": ""
@@ -366,7 +366,7 @@
   "en_chemin": [],
   "notes": [
    "Ramasser 40 Cuir moyen",
-   "Pour 8 Cuir lourd."
+   "Pour 8 × Cuir lourd."
   ],
   "pourquoi": ""
  },
@@ -417,7 +417,7 @@
   "carte": 1454,
   "en_chemin": [],
   "notes": [
-   "Ramasser 25 Peau lourde",
+   "Ramasser 25 × Peau lourde",
    "Pour 25 Peau lourde traitée."
   ],
   "pourquoi": ""
@@ -569,8 +569,8 @@
   "carte": 1456,
   "en_chemin": [],
   "notes": [
-   "Ramasser 10 Boucle en fer",
-   "Pour 10 Harnais barbare."
+   "Ramasser 10 × Boucle en fer",
+   "Pour 10 × Harnais barbare."
   ],
   "pourquoi": ""
  },
@@ -645,7 +645,7 @@
   "en_chemin": [],
   "notes": [
    "Acheter 144 Bobine de soie",
-   "Pour 36 Pantalon de la nuit."
+   "Pour 36 × Pantalon de la nuit."
   ],
   "pourquoi": ""
  },
@@ -658,7 +658,7 @@
   "en_chemin": [],
   "notes": [
    "Acheter 36 Teinture noire",
-   "Pour 36 Gantelets corrompus en cuir."
+   "Pour 36 × Gantelets corrompus en cuir."
   ],
   "pourquoi": ""
  },
@@ -684,7 +684,7 @@
   "en_chemin": [],
   "notes": [
    "Ramasser 504 Cuir épais",
-   "Pour 36 Pantalon de la nuit."
+   "Pour 36 × Pantalon de la nuit."
   ],
   "pourquoi": ""
  },
@@ -735,7 +735,7 @@
   "en_chemin": [],
   "notes": [
    "Ramasser 288 Cuir robuste",
-   "Pour 36 Gantelets corrompus en cuir."
+   "Pour 36 × Gantelets corrompus en cuir."
   ],
   "pourquoi": ""
  },
@@ -798,7 +798,7 @@
   "carte": 1458,
   "en_chemin": [],
   "notes": [
-   "Ramasser 490 Runecloths",
+   "Ramasser 490 × Etoffe runique",
    "Pour 49 Bandeau runique en cuir."
   ],
   "pourquoi": ""

@@ -48,7 +48,7 @@
   "en_chemin": [],
   "notes": [
    "Zilzibin Drumlore",
-   "Zilzibin Drumlore travaille dans le Drag."
+   "Zilzibin Drumlore travaille dans la Herse."
   ],
   "pourquoi": "L'XP et la récompense de la quête."
  },
@@ -61,7 +61,7 @@
   "en_chemin": [],
   "notes": [
    "Zilzibin Drumlore",
-   "Seulement si La marche des silithides n'est pas encore terminée : Zilzibin Drumlore travaille dans le Drag. Pestlezugg la prend à Gadgetzan sur le premier arrêt"
+   "Seulement si La marche des silithides n'est pas encore terminée : Zilzibin Drumlore travaille dans la Herse. Pestlezugg la prend à Gadgetzan sur le premier arrê"
   ],
   "pourquoi": "Quête de niveau 53, qui ouvre « Fiasco dans la jungle »."
  },
@@ -105,7 +105,7 @@
   "carte": 1447,
   "en_chemin": [],
   "notes": [
-   "En chemin : Voler vers Valormok",
+   "En chemin : Prendre le vol pour Valormok",
    "Jediga : Paiements",
    "Rendre les paiements de Magatha et de Jes'rimon à Jediga à Valormok, puis terminer Magus Rimtori à l'est, à Camp de base thalassien, avant de chevaucher vers l'"
   ],
@@ -132,7 +132,7 @@
   "carte": 1447,
   "en_chemin": [],
   "notes": [
-   "En chemin : Voler vers Valormok",
+   "En chemin : Prendre le vol pour Valormok",
    "Ag'tor Bloodfist : Vengeance accomplie"
   ],
   "pourquoi": "Quête de niveau 55."
@@ -146,7 +146,7 @@
   "carte": 1448,
   "en_chemin": [],
   "notes": [
-   "En chemin : Voler vers Valormok",
+   "En chemin : Prendre le vol pour Valormok",
    "Le Sanctuaire d'émeraude",
    "Chevaucher vers l'ouest hors d'Azshara, par le nord d'Orneval, puis remonter dans Gangrebois. Le Sanctuaire d'émeraude est le camp des druides juste après la fr"
   ],
@@ -164,9 +164,9 @@
   "carte": 1448,
   "en_chemin": [],
   "notes": [
-   "En chemin : Voler vers Valormok",
+   "En chemin : Prendre le vol pour Valormok",
    "En calmant les flammes de protection",
-   "Fort des ombres grouille de monstres du Shadow Council de niveau 53-55, souvent en groupes liés, et beaucoup peuvent étourdir. Les braseros prennent le Eau de P"
+   "Fort des ombres grouille de monstres du Shadow Council de niveau 53-55, souvent en groupes liés, et beaucoup peuvent étourdir. Les braseros prennent l'Eau de Pu"
   ],
   "pourquoi": ""
  },
@@ -192,7 +192,7 @@
   "carte": 1448,
   "en_chemin": [],
   "notes": [
-   "En chemin : Voler vers Valormok",
+   "En chemin : Prendre le vol pour Valormok",
    "Dreka'Sur",
    "Chevaucher vers le nord en passant Poste de la Vénéneuse : rendre les défenses de Seigneur Ror à Dreka'Sur avant de continuer vers Reflet-de-Lune et Berceau-de-"
   ],
@@ -323,7 +323,7 @@
   "notes": [
    "En chemin : Retourner à Orgrimmar",
    "Belgrom Rockmaul : Retourner à Orgrimmar",
-   "Turn in Vengeance accomplie to Belgrom Rockmaul in the Vallée de l'Honneur before taking the Grom'gol zeppelin."
+   "Rendre « Vengeance accomplie » à Belgrom Rockmaul, dans la Vallée de l'Honneur, avant de prendre le zeppelin de Grom'gol."
   ],
   "pourquoi": "Rendu impossible tant que « Vengeance accomplie » n'est pas terminée."
  },
@@ -445,7 +445,7 @@
   "carte": 1450,
   "en_chemin": [],
   "notes": [
-   "En chemin : Voler vers Reflet-de-Lune",
+   "En chemin : Prendre le vol pour Reflet-de-Lune",
    "En chemin : Reflet-de-Lune",
    "Rabine Saturna",
    "Prendre la branche de Reflet-de-Lune de Repaire des Grumegueules. Rabine Saturna est dans Havrenuit.\nRabine Saturna propose Un reliquaire de pureté à partir du "
@@ -547,8 +547,8 @@
   "en_chemin": [],
   "notes": [
    "Krom'Grul",
-   "Krom'Grul (54) arpente les grottes et les galeries de mine de Le Rocher des Cognepeurs, pas la colline au-dessus : entrer par l'entrée de grotte sur son côté no",
-   "Grotte de Le Rocher des Cognepeurs"
+   "Krom'Grul (54) arpente les grottes et les galeries de mine du Rocher des Cognepeurs, pas la colline au-dessus : entrer par l'entrée de grotte sur son côté nord.",
+   "Grotte du Rocher des Cognepeurs"
   ],
   "pourquoi": "Objectif de « Krom'Grul »."
  },
@@ -674,7 +674,7 @@
   "en_chemin": [],
   "notes": [
    "En chemin : Kargath",
-   "En chemin : Voler vers Pierrêche",
+   "En chemin : Prendre le vol pour Pierrêche",
    "Fel'zerul"
   ],
   "pourquoi": "L'XP et la récompense de la quête."
@@ -688,7 +688,7 @@
   "en_chemin": [],
   "notes": [
    "En chemin : Kargath",
-   "En chemin : Voler vers Pierrêche",
+   "En chemin : Prendre le vol pour Pierrêche",
    "Héros déchu de la Horde",
    "L'orc fantomatique se tient au bord de la route là où le marais rejoint le canyon menant à Terres foudroyées. Écouter son histoire."
   ],
@@ -703,7 +703,7 @@
   "en_chemin": [],
   "notes": [
    "En chemin : Kargath",
-   "En chemin : Voler vers Pierrêche",
+   "En chemin : Prendre le vol pour Pierrêche",
    "Perte d'honneur"
   ],
   "pourquoi": ""
@@ -732,7 +732,7 @@
   "en_chemin": [],
   "notes": [
    "En chemin : Kargath",
-   "En chemin : Voler vers Pierrêche",
+   "En chemin : Prendre le vol pour Pierrêche",
    "Pas encore disponible, le guide y reviendra : « Le Parleur des marécages » (après « Les ordres disparus »).",
    "Pierrêche"
   ],
@@ -746,9 +746,9 @@
   "carte": 1435,
   "en_chemin": [],
   "notes": [
-   "En chemin : Voler vers Pierrêche",
+   "En chemin : Prendre le vol pour Pierrêche",
    "Le Parleur des marécages",
-   "Aller à cheval vers le sud-est, dans le marais, pour trouver Parleur des marécages (niveau 50, non élite) et récupérer le Ordres du chef de guerre."
+   "Aller à cheval vers le sud-est, dans le marais, pour trouver Parleur des marécages (niveau 50, non élite) et récupérer l'Ordres du chef de guerre."
   ],
   "pourquoi": "Objectif de « Le Parleur des marécages »."
  },
@@ -777,7 +777,7 @@
   "carte": 1419,
   "en_chemin": [],
   "notes": [
-   "En chemin : Voler vers Pierrêche",
+   "En chemin : Prendre le vol pour Pierrêche",
    "Mage de sang Lynnore",
    "Traverser le canyon vers le sud pour entrer dans Terres foudroyées : Mage de sang Lynnore se tient au bord de la route, juste après l'entrée."
   ],
@@ -795,7 +795,7 @@
   "carte": 1419,
   "en_chemin": [],
   "notes": [
-   "En chemin : Voler vers Pierrêche",
+   "En chemin : Prendre le vol pour Pierrêche",
    "Les hémomages",
    "Prendre les cinq quêtes de parties de bêtes auprès de Mage de sang Drazial et Mage de sang Lynnore : à partir du niveau 54-55, toutes les bêtes ici sont de nive"
   ],
@@ -813,7 +813,7 @@
   "carte": 1419,
   "en_chemin": [],
   "notes": [
-   "En chemin : Voler vers Pierrêche",
+   "En chemin : Prendre le vol pour Pierrêche",
    "Anneaux du serpent : tuer ces monstres au fur et à mesure de leur rencontre.",
    "Tuer des basilics et des vautours dans le nord de Terres foudroyées, autour d'Anneaux du serpent."
   ],
@@ -910,7 +910,7 @@
   "carte": 1458,
   "en_chemin": [],
   "notes": [
-   "En chemin : Voler vers Fossoyeuse",
+   "En chemin : Prendre le vol pour Fossoyeuse",
    "Messager Balthazad"
   ],
   "pourquoi": "Quête de niveau 50, qui ouvre « Diversions écarlates »."
@@ -962,7 +962,7 @@
   "en_chemin": [],
   "notes": [
    "Chimiste Cuely",
-   "Turn in Corruption Suintante to Chimiste Cuely in the Apothecarium and hand the follow-up right beside him to Thersa Windsong."
+   "Rendre « Corruption Suintante » à Chimiste Cuely, dans l'Apothicarium, puis la suite juste à côté, à Thersa Windsong."
   ],
   "pourquoi": "L'XP et la récompense de la quête."
  },
@@ -1043,7 +1043,7 @@
  {
   "step": 107,
   "lignes": [
-   "Cliquer sur Scarlet Crusade Forward Camp",
+   "Cliquer sur Camp avancé de la Croisade écarlate",
    "Utiliser Flammes en bouteille (« Diversions écarlates ») 0/1",
    "Utiliser Bannière du Fléau (« Diversions écarlates ») 0/1",
    "Se rendre au camp de base de la Croisade écarlate situé entre le Champ de Felstone et les Larmes de Dalson et détruire leur tente d’état-major. (« Diversions écarlates ») 0/1"
@@ -1059,7 +1059,7 @@
  {
   "step": 107,
   "lignes": [
-   "Cliquer sur Scarlet Crusade Forward Camp"
+   "Cliquer sur Camp avancé de la Croisade écarlate"
   ],
   "carte": 1422,
   "en_chemin": [],
@@ -1200,7 +1200,7 @@
   "en_chemin": [],
   "notes": [
    "Autre demi-charme porte-bonheur",
-   "Goule jacassante à la ferme de Felstone possède le Autre demi-charme porte-bonheur. Janice Felstone est à l'étage."
+   "Goule jacassante à la ferme de Felstone possède l'Autre demi-charme porte-bonheur. Janice Felstone est à l'étage."
   ],
   "pourquoi": "Objectif de « Deux moitiés deviennent Une ». Rendu impossible tant que « Deux moitiés deviennent Une » n'est pas terminée."
  }

@@ -501,7 +501,7 @@
   "carte": 1450,
   "en_chemin": [],
   "notes": [
-   "En chemin : Voler vers Reflet-de-Lune",
+   "En chemin : Prendre le vol pour Reflet-de-Lune",
    "Dendrite Starblaze",
    "Au nord, dans Havrenuit : Dendrite Starblaze se tient au nord-est du village, à l'étage de son bâtiment. Monter à l'intérieur : la flèche ne distingue pas les é"
   ],
@@ -625,7 +625,7 @@
   "carte": 1450,
   "en_chemin": [],
   "notes": [
-   "Fly to Long-Guet",
+   "Prendre le vol pour Long-Guet",
    "Vers le sud jusqu'au maître de vol de Reflet-de-Lune (celui de l'Alliance au bout sud de la vallée, celui de la Horde à son bout sud-ouest) et voler jusqu'à Lon"
   ],
   "pourquoi": "Retour possible ici en vol. Plus rapide qu'à pied.",
@@ -657,7 +657,7 @@
   "carte": 2482,
   "en_chemin": [],
   "notes": [
-   "En chemin : Fly to the Contreforts Souillés",
+   "En chemin : Prendre le vol pour Contreforts Souillés",
    "L'atelier de Kaylaena Murmeprintemps",
    "Au nord depuis Jacinth jusqu'à l'atelier, caisse d'abord. Surveiller Ghansurok, la chimère élite (niveau 61) qui rôde autour de l'atelier."
   ],
@@ -672,7 +672,7 @@
   "carte": 2482,
   "en_chemin": [],
   "notes": [
-   "En chemin : Fly to the Contreforts Souillés",
+   "En chemin : Prendre le vol pour Contreforts Souillés",
    "L'atelier de Kaylaena Murmeprintemps",
    "Au nord depuis Jacinth jusqu'à l'atelier, caisse d'abord. Surveiller Ghansurok, la chimère élite (niveau 61) qui rôde autour de l'atelier."
   ],
@@ -1062,7 +1062,7 @@
   "en_chemin": [],
   "notes": [
    "Lisbael Hauteplume",
-   "À l'est, à travers the Cradle, jusqu'à Lisbael Hauteplume."
+   "À l'est, à travers le Berceau, jusqu'à Lisbael Hauteplume."
   ],
   "pourquoi": "Quête de niveau 58.",
   "trajet": null
@@ -1078,7 +1078,7 @@
   "en_chemin": [],
   "notes": [
    "Jereman",
-   "Au nord, jusqu'au vieux pont sur the Cradle : touche l'effigie de corbeau dessus et Jereman, le dieu sauvage corbeau, apparaît."
+   "Au nord, jusqu'au vieux pont sur le Berceau : touche l'effigie de corbeau dessus et Jereman, le dieu sauvage corbeau, apparaît."
   ],
   "pourquoi": "Rendu impossible tant que « En haut de la montagne » n'est pas terminée. Quête de niveau 58, qui ouvre « Vie volée ». Quête de niveau 57.",
   "trajet": null
@@ -1135,7 +1135,7 @@
   "en_chemin": [],
   "notes": [
    "Kala'th",
-   "À l'ouest, à travers the Cradle, jusqu'à Kala'th, un autre dieu sauvage."
+   "À l'ouest, à travers le Berceau, jusqu'à Kala'th, un autre dieu sauvage."
   ],
   "pourquoi": "Rendu impossible tant que « Venaison violente » n'est pas terminée. Quête de niveau 57.",
   "trajet": null
@@ -1264,7 +1264,7 @@
   "en_chemin": [],
   "notes": [
    "Examine l'excroissance corrompue",
-   "À l'est depuis the Cradle, en direction de Sanctuaire d’Aviana, où nichent les harpies Wormwing : une excroissance corrompue sur le versant ouest du sanctuaire "
+   "À l'est depuis le Berceau, en direction de Sanctuaire d’Aviana, où nichent les harpies Wormwing : une excroissance corrompue sur le versant ouest du sanctuaire "
   ],
   "pourquoi": "Quête de niveau 58. Objectif de « Corruption fétide ».",
   "trajet": null
@@ -1419,7 +1419,7 @@
   "en_chemin": [],
   "notes": [
    "Jereman",
-   "Direction le vieux pont au-dessus du Cradle : touche l'effigie de corbeau dessus et Jereman réapparaît."
+   "Direction le vieux pont au-dessus du Berceau : touche l'effigie de corbeau dessus et Jereman réapparaît."
   ],
   "pourquoi": "Quête de niveau 59, qui ouvre « Les cendres de l’ascension de la Légion ».",
   "trajet": null
@@ -1435,7 +1435,7 @@
   "en_chemin": [],
   "notes": [
    "Elaena Murmelune, Barbe-Flétrie et Yashiro",
-   "Dans Dae’gun, au nord du Cradle : les ruines d'une base Horde, aujourd'hui tenue par les démons. Elaena Murmelune et Barbe-Flétrie campent à sa lisière ouest ; "
+   "Dans Dae’gun, au nord du Berceau : les ruines d'une base Horde, aujourd'hui tenue par les démons. Elaena Murmelune et Barbe-Flétrie campent à sa lisière ouest ;"
   ],
   "pourquoi": "Quête de niveau 59, qui ouvre « À bas la malveillance ». Quête de niveau 59. Quête de niveau 59, qui ouvre « La marche du vent de Yashiro ».",
   "trajet": null
@@ -1653,7 +1653,7 @@
   "carte": 2482,
   "en_chemin": [],
   "notes": [
-   "En chemin : Fly to the Contreforts Souillés",
+   "En chemin : Prendre le vol pour Contreforts Souillés",
    "L'atelier de Kaylaena Murmeprintemps",
    "Au nord, vers l'atelier. Tourner les deux engrenages et connecter les deux bornes de batterie de chaque côté de son lance-glaive. Ghansurok, la chimère élite (n"
   ],
@@ -1851,7 +1851,7 @@
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "En chemin : Voler vers Long-Guet",
+   "En chemin : Prendre le vol pour Long-Guet",
    "Aubergiste Vizzie",
    "Aubergiste Vizzie est à l'auberge de Long-Guet. Elle a d'autres courriers pour le personnage dans Berceau-de-l’Hiver, hors de ce guide."
   ],

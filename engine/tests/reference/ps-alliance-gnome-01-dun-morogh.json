@@ -1092,7 +1092,7 @@
   "en_chemin": [],
   "notes": [
    "Golnir Bouldertoe",
-   "Golnir Bouldertoe travaille à l'extrémité nord de Forge, et Gryth Thurden garde les griffons dans Forge, là où arrive le vol depuis Thelsamar."
+   "Golnir Bouldertoe travaille à l'extrémité nord de Grande Forge, et Gryth Thurden garde les griffons dans Grande Forge, là où arrive le vol depuis Thelsamar."
   ],
   "pourquoi": "Rendu impossible tant que « Voyage vers Forgefer » n'est pas terminée. Quête de niveau 10, qui ouvre « Retourner vers Brock ». L'XP et la récompense de la quête. Retour possible ici en vol."
  },
@@ -1105,7 +1105,7 @@
   "en_chemin": [],
   "notes": [
    "Brikabrok",
-   "Depuis Forge, aller à l'est vers Brikabrok : Paquets égarés se trouve près de sa boîte aux lettres. D'ici, le guide fait un tour de la ville : au nord jusqu'à T"
+   "Depuis Grande Forge, aller à l'est vers Brikabrok : Paquets égarés se trouve près de sa boîte aux lettres. D'ici, le guide fait un tour de la ville : au nord ju"
   ],
   "pourquoi": "Quête de niveau 2."
  },
@@ -1117,8 +1117,8 @@
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "The Forlorn Cavern",
-   "Au nord de Forge : Eldrun Brise-tempête, le maître chaman, se tient à l'extrémité sud de The Forlorn Cavern, les maîtres voleur et démoniste ainsi que Lago Blac"
+   "Caverne lugubre",
+   "Au nord de Grande Forge : Eldrun Brise-tempête, le maître chaman, se tient à l'extrémité sud de Caverne lugubre, les maîtres voleur et démoniste ainsi que Lago "
   ],
   "pourquoi": "Rendu impossible tant que « Votre paquet est arrivé » n'est pas terminée."
  },
@@ -1130,8 +1130,8 @@
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "The High Seat",
-   "Au sud à travers les Communes : Sénateur Barin Redstone se tient dans The High Seat avec le roi Magni."
+   "Haut Siège",
+   "Au sud à travers les Communes : Sénateur Barin Redstone se tient dans Haut Siège avec le roi Magni."
   ],
   "pourquoi": "Rendu impossible tant que « Les rapports » n'est pas terminée."
  },
@@ -1143,8 +1143,8 @@
   "carte": 1455,
   "en_chemin": [],
   "notes": [
-   "Military Ward",
-   "À l'est vers Military Ward : les maîtres guerriers et Buliwyf Stonehand dans Hall of Arms, les maîtres chasseurs à côté."
+   "Garde militaire",
+   "À l'est vers Garde militaire : les maîtres guerriers et Buliwyf Stonehand dans Hall des armes, les maîtres chasseurs à côté."
   ],
   "pourquoi": "Sorts du niveau."
  },

@@ -7,7 +7,7 @@
   "carte": 1446,
   "en_chemin": [],
   "notes": [
-   "En chemin : Voler vers Poste de Librevent",
+   "En chemin : Prendre le vol pour Poste de Librevent",
    "Gadgetzan",
    "Apprendre le point de vol de Gadgetzan : il fera gagner du temps la prochaine fois."
   ],
@@ -535,7 +535,7 @@
   "en_chemin": [],
   "notes": [
    "Bolder’ok",
-   "Retour vers Poing-Serré sur sa colline. Jezap Clicabrac organise la Arène du maître du sang juste en contrebas."
+   "Retour vers Poing-Serré sur sa colline. Jezap Clicabrac organise l'Arène du maître du sang juste en contrebas."
   ],
   "pourquoi": "L'XP et la récompense de la quête."
  },
@@ -752,7 +752,7 @@
   "carte": 1418,
   "en_chemin": [],
   "notes": [
-   "En chemin : Voler vers Kargath",
+   "En chemin : Prendre le vol pour Kargath",
    "Kargath",
    "Traverser Terres ingrates (Badlands) jusqu'à Kargath, la forteresse de la Horde construite dans les falaises, à la bordure ouest de la zone : son maître de vol "
   ],

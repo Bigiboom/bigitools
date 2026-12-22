@@ -136,7 +136,7 @@
   "carte": 1420,
   "en_chemin": [],
   "notes": [
-   "Autour de Le Glas",
+   "Autour du Glas",
    "Les Boîtes d'équipement sont partout autour du village. Les grottes des Tisse-nuit est la mine au nord-ouest, avec le Réprouvé entoilé à l'intérieur. Samuel Fip"
   ],
   "pourquoi": "Objectif de « La chasse aux trésors ». Objectif de « Les grottes des Tisse-nuit ». Objectif de « Une lumière dans les ténèbres »."
@@ -171,7 +171,7 @@
   "notes": [
    "Pas encore disponible, le guide y reviendra : « Informations décisives » (après « Le messager rouge »).",
    "Le camp écarlate",
-   "Le camp Scarlet est au sud-est de Le Glas. Meven Korgal le dirige."
+   "Le camp Scarlet est au sud-est du Glas. Meven Korgal le dirige."
   ],
   "pourquoi": "Objectif de « La Croisade écarlate ». Rendu impossible tant que « La Croisade écarlate » n'est pas terminée. Quête de niveau 5, qui ouvre « Informations décisives ». Objectif de « Le messager rouge ». L'XP et la récompense de la quête."
  },
@@ -387,7 +387,7 @@
   "en_chemin": [],
   "notes": [
    "Le Repaire putride",
-   "Seigneur du Chaudron Razarch garde le chaudron près de Le Repaire putride."
+   "Seigneur du Chaudron Razarch garde le chaudron près du Repaire putride."
   ],
   "pourquoi": "Objectif de « Cible : le Repaire putride ». Rendu impossible tant que « Cible : le Repaire putride » n'est pas terminée. Quête de niveau 55, qui ouvre « Cible : la Flétrissure de Gahrron »."
  },
@@ -416,7 +416,7 @@
   "en_chemin": [],
   "notes": [
    "La Flétrissure de Gahrron",
-   "Seigneur du Chaudron Irâme garde le chaudron près de La Flétrissure de Gahrron."
+   "Seigneur du Chaudron Irâme garde le chaudron près de la Flétrissure de Gahrron."
   ],
   "pourquoi": "Le niveau qu'il faut pour la suite du guide, sans perdre de temps plus tard. Objectif de « Cible : la Flétrissure de Gahrron ». Rendu impossible tant que « Cible : la Flétrissure de Gahrron » n'est pas terminée. Quête de niveau 58, qui ouvre « Mission accomplie ! »."
  },
@@ -429,7 +429,7 @@
   "en_chemin": [],
   "notes": [
    "La Barricade : terminé",
-   "La Barricade est aussi l'endroit où se termine La Clé de Scholomance (200), après une chaîne plus longue. Chimiste Fuely de l'Apothecarium de Fossoyeuse rapport"
+   "La Barricade est aussi l'endroit où se termine La Clé de Scholomance (200), après une chaîne plus longue. Chimiste Fuely de l'Apothicarium de Fossoyeuse rapport"
   ],
   "pourquoi": "Rendu impossible tant que « Retour à la Barricade » n'est pas terminée."
  },
@@ -539,7 +539,7 @@
   "en_chemin": [],
   "notes": [
    "Shadra'Alor : une Glande à venin intacte",
-   "Les Garde du clan Witherbark rampent autour de Shadra'Alor, au sud-ouest de Les Hinterlands ; environ un sur dix porte un sac intact."
+   "Les Garde du clan Witherbark rampent autour de Shadra'Alor, au sud-ouest des Hinterlands ; environ un sur dix porte un sac intact."
   ],
   "pourquoi": "Objectif de « Glande à venin intacte »."
  },
