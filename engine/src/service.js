@@ -20,7 +20,7 @@ import * as CAVES from "./caves.js";
 import * as GUIDES from "./guides.js";
 import * as PLAN from "./guideplan.js";
 import * as NAVPACK from "./navpack.js";
-import { releasePaths } from "./pathing.js";
+import { pathsIdle, releasePaths } from "./pathing.js";
 import { dropPaths } from "./pathcache.js";
 import * as POI from "./pois.js";
 import * as DG from "./dungeons.js";
@@ -90,10 +90,12 @@ function restSoon() {
   clearTimeout(restTimer);
   restTimer = setTimeout(() => planChain.then(() => {
     if (planTimers.size) return restSoon();
-    releasePaths(); dropPaths();
-    try { v8.setFlagsFromString("--expose-gc"); vm.runInNewContext("gc")(); } catch { /* le ramassage normal suffira */ }
+    releasePaths(); dropPaths(); collect();
   }), 20000);
 }
+const collect = () => { try { v8.setFlagsFromString("--expose-gc"); vm.runInNewContext("gc")(); } catch { /* le ramassage normal suffira */ } };
+// itinéraires demandés hors des plans (suivi du guide, carte) : même chose après 20 s sans recherche
+setInterval(() => { if (pathsIdle(20000)) { releasePaths(); collect(); } }, 10000).unref();
 const planTimers = new Map();
 function planSoon(p, ms = 1500) {
   if (!p?.key) return;

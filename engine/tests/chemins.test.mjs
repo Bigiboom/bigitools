@@ -94,3 +94,19 @@ test("arbre de chemins vers une cible : depuis La Barricade, une branche qui sui
   const off = []; for (let i = f[e].p; i >= 0; i = f[i].p) { const b = B(f[i].x, f[i].y), m = near(app.points, b); if (m > 40) off.push(Math.round(m)); }
   assert.deepEqual(off, [], "branche fidèle au chemin de l'app");
 });
+
+test("trajets gardés : ni arbre de recherche ni carte retenus en mémoire", async () => {
+  const v8 = (await import("node:v8")).default, vm = (await import("node:vm")).default;
+  v8.setFlagsFromString("--expose-gc");
+  const gc = vm.runInNewContext("gc"), G = await import("../src/navgrid.js");
+  const size = () => { G.release(); gc(); gc(); const m = process.memoryUsage(); return (m.heapUsed + m.external) / 1e6; };
+  const go = (i) => P.groundDists(0, B(1719 + i * 40, -818), [B(-440, -580)], { horde: true })[0];
+  go(0).pts(); // réseau des routes chargé une fois pour toutes
+  const before = size(), kept = [];
+  for (let i = 1; i <= 8; i++) kept.push(go(i));
+  const more = size() - before;
+  assert.ok(more < 15, `${more.toFixed(0)} Mo retenus par ${kept.length} trajets`);
+  const pts = kept[0].pts();
+  assert.ok(pts.length > 5, "le tracé se calcule encore après coup");
+  assert.equal(kept[0].pts(), pts, "et une seule fois");
+});

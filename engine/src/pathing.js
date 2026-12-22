@@ -212,6 +212,7 @@ export function funnelPath(cont, to, { from = null, to: mapTo = null, horde = nu
   try { return GRID.funnel(cont, to, { maps: { from, to: mapTo }, horde, z, trail: trailAt, radius, spacing, extra }); } catch { return null; }
 }
 // mémoire de travail rendue quand plus rien ne calcule ; les grilles se relisent sur disque
+export const pathsIdle = (ms) => GRID.lastUse() > 0 && Date.now() - GRID.lastUse() > ms;
 export function releasePaths() { GRID.release(); NAV.clear(); TILES.clear(); REGIONS.clear(); }
 export const _terrainPath = (...a) => terrainPath(...a); // tests
 async function terrainPath(cont, from, to, maps = {}) {

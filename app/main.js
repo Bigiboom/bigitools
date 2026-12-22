@@ -177,7 +177,7 @@ function addonsCycle() {
 // ---------------------------------------------------------------- Claude (abonnement, via Claude Code)
 // Un processus Claude par canal (Conseiller, console Addons), gardé ouvert entre les messages :
 // pas de redémarrage ni de rechargement des outils à chaque question. Il est relancé si on change
-// de conversation ou de mode, et préparé à l'avance (prewarm) quand une conversation s'affiche.
+// de conversation ou de mode, et préparé à l'avance (prewarm) dès qu'une question commence à être tapée. Fermé quand il ne sert plus.
 // --setting-sources "" : n'applique pas les réglages et consignes globales de Claude Code du joueur
 // (elles poussaient à chercher sur le web) ; le prompt de BigiTools reprend ce qui sert.
 const MODES = {
@@ -239,6 +239,10 @@ function claudeArgs(sessionId, mode) {
   return args;
 }
 
+function restWorker(ch, w, minutes) {
+  clearTimeout(w.idleTimer);
+  w.idleTimer = setTimeout(() => { if (pool[ch] === w && !w.busy) killWorker(ch); }, minutes * 60e3);
+}
 function killWorker(ch) {
   const w = pool[ch];
   if (!w) return;
@@ -280,8 +284,7 @@ function worker(ch, sessionId, mode) {
       send("chat:done", { result: m.result, sessionId: m.session_id, cost: m.total_cost_usd, isError: m.is_error,
         durationMs: m.duration_ms, turns: m.num_turns, contextTokens: nw.ctx });
       send("chat:exit", { code: 0, stderr: "" }); // fin du tour : le processus reste ouvert pour la suite
-      clearTimeout(nw.idleTimer);
-      nw.idleTimer = setTimeout(() => { if (pool[ch] === nw && !nw.busy) killWorker(ch); }, 30 * 60e3);
+      restWorker(ch, nw, 30);
     }
   });
   proc.stderr.on("data", (d) => { nw.stderr = (nw.stderr + String(d)).slice(-3000); });
@@ -300,7 +303,9 @@ function worker(ch, sessionId, mode) {
 ipcMain.handle("chat:prewarm", (_, { ch = "main", sessionId, mode = "approfondi" } = {}) => {
   const w = pool[ch];
   if (w?.busy) return false;
-  return !!worker(ch, sessionId, mode === "auto" ? "rapide" : mode); // en Auto, la plupart des questions sont rapides
+  const nw = worker(ch, sessionId, mode === "auto" ? "rapide" : mode); // en Auto, la plupart des questions sont rapides
+  if (nw && nw !== w) restWorker(ch, nw, 10);
+  return !!nw;
 });
 
 let sending = false, stops = 0;

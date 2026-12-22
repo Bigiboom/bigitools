@@ -83,7 +83,9 @@ export function nav(cont) {
 }
 
 // mémoire de travail rendue (grappes ouvertes, recherches gardées) : tout se relit à la demande
-export function release() { for (const M of CONT.values()) if (M) { M.cl.clear(); M.trees.length = 0; } }
+let used = 0; // dernière recherche (ms) ; 0 = rien en mémoire
+export const lastUse = () => used;
+export function release() { used = 0; for (const M of CONT.values()) if (M) { M.cl.clear(); M.trees.length = 0; } }
 
 // lecteur des colonnes de nombres (symboles de 6 bits)
 const reader = (s) => {
@@ -407,6 +409,7 @@ function result(M, ids, from, to, opt) {
 export function walk(cont, from, to, { maps = {}, horde = null, trail = null, z = null } = {}) {
   const M = nav(cont);
   if (!M) return null;
+  used = Date.now();
   const [fx, fy] = world(from), [tx, ty] = world(to), d = Math.hypot(fx - tx, fy - ty), opt = { horde, trail };
   const long = () => far(M, from, [to], { maps, opt, z })?.[0]?.full() || null;
   if (d > 3200) return long();
@@ -468,28 +471,39 @@ export function funnel(cont, to, { maps = {}, horde = null, trail = null, z = nu
 }
 
 // ---------------------------------------------------------------- longues distances : réseau des points de passage entre grappes
+// Point de passage = un numéro : grappe of[n], rang n - first(grappe). Ses liaisons : de at[n] à at[n + 1] dans to (arrivée),
+// a / h / n (coût pour l'Alliance, la Horde, faction inconnue) et y (yards). Des colonnes de nombres : dix fois moins de mémoire que des objets.
 function graph(M) {
   if (M.G) return M.G;
-  const G = { of: new Map(), edges: new Map() };
-  for (const key of Object.keys(M.m.pages.graph)) {
-    const k = Number(key) - 1, r = reader(M.page("graph", k)), n = r.num(2), list = [], deg = [];
-    for (let i = 0; i < n; i++) { const cell = r.num(3), layer = r.sym(); r.num(2); deg.push(r.sym()); list.push([cell, layer]); }
-    G.of.set(k, list);
-    for (let i = 0; i < n; i++) {
-      const e = [];
-      for (let j = 0; j < deg[i]; j++) { const o = r.sym(), v = r.num(2), a = r.num(3), h = r.num(3), c = r.num(3), y = r.num(2); e.push({ to: `${k + (Math.floor(o / 3) - 1) * M.m.ny + (o % 3) - 1}:${v}`, a, h, n: c, y }); }
-      G.edges.set(`${k}:${i}`, e);
+  const pages = Object.keys(M.m.pages.graph).map((key) => { // en-tête d'abord : une liaison vise souvent une grappe lue plus tard
+    const k = Number(key) - 1, r = reader(M.page("graph", k)), n = r.num(2), cells = [], deg = [];
+    for (let i = 0; i < n; i++) { cells.push(r.num(3), r.sym()); r.num(2); deg.push(r.sym()); }
+    return { k, r, n, cells, deg };
+  });
+  const N = pages.reduce((s, p) => s + p.n, 0), E = pages.reduce((s, p) => s + p.deg.reduce((x, d) => x + d, 0), 0);
+  const G = { N, span: new Map(), of: new Int32Array(N), cell: new Int32Array(N), layer: new Uint8Array(N), at: new Int32Array(N + 1),
+    to: new Int32Array(E), a: new Int32Array(E), h: new Int32Array(E), n: new Int32Array(E), y: new Uint16Array(E) };
+  let node = 0, e = 0;
+  for (const p of pages) { G.span.set(p.k, [node, node + p.n]); for (let i = 0; i < p.n; i++, node++) { G.of[node] = p.k; G.cell[node] = p.cells[i * 2]; G.layer[node] = p.cells[i * 2 + 1]; } }
+  node = 0;
+  for (const { k, r, deg } of pages) for (const d of deg) {
+    G.at[node++] = e;
+    for (let j = 0; j < d; j++, e++) {
+      const o = r.sym(), v = r.num(2), span = G.span.get(k + (Math.floor(o / 3) - 1) * M.m.ny + (o % 3) - 1);
+      G.to[e] = span && span[0] + v < span[1] ? span[0] + v : -1;
+      G.a[e] = r.num(3); G.h[e] = r.num(3); G.n[e] = r.num(3); G.y[e] = r.num(2);
     }
   }
+  G.at[N] = e;
   return (M.G = G);
 }
-const gateNode = (M, id) => { const [k, i] = id.split(":").map(Number), e = graph(M).of.get(k)?.[i], c = e && M.cluster(k), u = c ? M.surface(c, e[0], e[1], 0) : -1; return u < 0 ? null : k * NODE + u; };
+const gateNode = (M, n) => { const G = graph(M), k = G.of[n], c = M.cluster(k), u = c ? M.surface(c, G.cell[n], G.layer[n], 0) : -1; return u < 0 ? null : k * NODE + u; };
 const yardsOf = (M, p) => { let y = 0; for (let i = 1; i < p.length; i++) { const a = M.pos(p[i - 1]), b = M.pos(p[i]); y += Math.hypot(a[0] - b[0], a[1] - b[1]); } return y; };
 // depuis des nœuds : coût jusqu'aux points de passage de leur grappe, case par case
 function ends(M, roots, opt) {
   const ks = new Set(roots.map((r) => Math.floor(r / NODE))), G = graph(M), list = [];
   const tree = new Tree(M, roots, { ...opt, only: ks });
-  for (const k of ks) (G.of.get(k) || []).forEach((_, i) => { const id = gateNode(M, `${k}:${i}`); if (id != null) list.push([`${k}:${i}`, id]); });
+  for (const k of ks) { const [n0, n1] = G.span.get(k) || [0, 0]; for (let n = n0; n < n1; n++) { const id = gateNode(M, n); if (id != null) list.push([n, id]); } }
   tree.run(list.map((x) => x[1]), { all: true });
   const out = list.filter(([, id]) => tree.isDone(id)).map(([e, id]) => { const p = tree.path(id); return { e, c: tree.cost(id), y: yardsOf(M, p), p }; });
   return { out, tree };
@@ -505,27 +519,60 @@ function climb(M, ids) {
   for (let i = 1; i < p.length; i++) { while (acc[i] - acc[j] > 40) j++; const d = acc[i] - acc[j]; if (d >= 32 && jump[i] === jump[j] && Math.abs(p[i][2] - p[j][2]) / d > CLIMB) out += acc[i] - acc[i - 1]; }
   return out;
 }
+// Tracé d'un trajet de far(), calculé à la première demande puis gardé. À part de far() : une fonction créée là-bas garderait en
+// mémoire tous ses arbres de recherche aussi longtemps que le trajet (l'itinéraire en garde plusieurs centaines).
+// again : { maps, map, z, depth }, réglages pour chercher un autre passage quand le chemin fait escalader (tronçons raides renchéris).
+function fullPath(M, { ids: direct, seq, head, tail }, from, to, again, opt) {
+  let out = null;
+  return () => {
+    if (out) return out;
+    let ids = direct;
+    if (!ids) { // case par case : chaque tronçon du réseau recalculé dans ses deux grappes
+      const G = graph(M), legs = []; // tronçons dans la liste des nœuds : [départ, arrivée, début, longueur]
+      ids = head.slice().reverse();
+      for (const [a, b, via] of seq) {
+        if (via) { ids = ids.concat(via[0], via[1].slice().reverse()); continue; }
+        const na = gateNode(M, a), nb = gateNode(M, b);
+        if (na == null || nb == null || na === nb) continue;
+        const t = new Tree(M, [nb], { ...opt, only: new Set([G.of[a], G.of[b]]) });
+        const part = t.run([na]) != null ? t.path(na) : [na, nb];
+        legs.push([a, b, ids.length, part.length]);
+        ids = ids.concat(part);
+      }
+      ids = ids.concat(tail);
+      if (again && climb(M, ids) > CLIMB_MAX) {
+        M.rough ||= new Map();
+        let added = 0;
+        for (const [a, b, at, n] of legs) { const k = a * G.N + b, c = climb(M, ids.slice(Math.max(0, at - 10), at + n + 10)); if (c > 15 && !M.rough.has(k)) { M.rough.set(k, 400 + c * 15); added++; } }
+        const alt = added ? far(M, from, [to], { maps: again.maps, toMaps: [again.map], opt, z: again.z }, again.depth)?.[0]?.full() : null;
+        if (alt) return (out = alt);
+      }
+    }
+    return (out = result(M, ids.filter((v, j, l) => v !== l[j - 1]), from, to, opt));
+  };
+}
 // Distances (yards) et chemins d'un point vers plusieurs autres : [{ yards, full() }] ; yards Infinity = injoignable à pied.
 export function far(M, from, points, { maps = {}, toMaps = null, opt = {}, z = null } = {}, depth = 0) {
+  used = Date.now();
   const G = graph(M), [fx, fy] = world(from), S = M.snap(fx, fy, { map: maps.from }).slice(0, 4);
   if (!S.length) return null;
   const w = opt.horde === true ? "h" : opt.horde === false ? "a" : "n";
-  const A = ends(M, S, opt), dist = new Map(), yards = new Map(), prev = new Map(), heap = new Heap(), done = new Set();
-  for (const x of A.out) { dist.set(x.e, x.c); yards.set(x.e, x.y); heap.push(x.c, x.e); }
+  const A = ends(M, S, opt), dist = new Float64Array(G.N).fill(Infinity), yards = new Float64Array(G.N), prev = new Int32Array(G.N).fill(-1), via = new Map(), heap = new Heap(), done = new Uint8Array(G.N), cost = G[w];
+  for (const x of A.out) { dist[x.e] = x.c; yards[x.e] = x.y; heap.push(x.c, x.e); }
   // ascenseurs : reliés aux points de passage de leur grappe, en bas et en haut
   if (!M.liftLinks) {
     M.liftLinks = new Map();
     for (const l of M.lifts()) {
       const a = ends(M, [l.a], {}).out, b = ends(M, [l.b], {}).out;
-      for (const [P, Q] of [[a, b], [b, a]]) for (const x of P) for (const q of Q) { if (!M.liftLinks.has(x.e)) M.liftLinks.set(x.e, []); M.liftLinks.get(x.e).push({ to: q.e, c: x.c + q.c + l.yards, y: x.y + q.y + l.yards, via: [...x.p, ...q.p.slice().reverse()] }); }
+      for (const [P, Q] of [[a, b], [b, a]]) for (const x of P) for (const q of Q) { if (!M.liftLinks.has(x.e)) M.liftLinks.set(x.e, []); M.liftLinks.get(x.e).push({ to: q.e, c: x.c + q.c + l.yards, y: x.y + q.y + l.yards, via: [x.p, q.p] }); }
     }
   }
   while (heap.size) {
     const u = heap.pop();
-    if (done.has(u)) continue;
-    done.add(u);
-    const du = dist.get(u), relax = (v, c, y, via) => { if (!done.has(v) && du + c < (dist.get(v) ?? Infinity)) { dist.set(v, du + c); yards.set(v, yards.get(u) + y); prev.set(v, { u, via }); heap.push(du + c, v); } };
-    for (const e of G.edges.get(u) || []) relax(e.to, e[w] + (M.rough?.get(`${u}>${e.to}`) || 0), e.y);
+    if (done[u]) continue;
+    done[u] = 1;
+    const du = dist[u], relax = (v, c, y, by) => { if (v >= 0 && !done[v] && du + c < dist[v]) { dist[v] = du + c; yards[v] = yards[u] + y; prev[v] = u; if (by) via.set(v, by); else via.delete(v); heap.push(du + c, v); } };
+    for (let e = G.at[u]; e < G.at[u + 1]; e++) relax(G.to[e], cost[e] + (M.rough?.get(u * G.N + G.to[e]) || 0), G.y[e]);
     for (const e of M.liftLinks.get(u) || []) relax(e.to, e.c, e.y, e.via);
   }
   const start = new Map(A.out.map((x) => [x.e, x]));
@@ -533,41 +580,15 @@ export function far(M, from, points, { maps = {}, toMaps = null, opt = {}, z = n
     const [tx, ty] = world(p), R = M.snap(tx, ty, { map: toMaps ? toMaps[i] : maps.to, z }).slice(0, 4), none = { yards: Infinity, full: () => null };
     if (!R.length) return none;
     const B = ends(M, R, opt);
-    let best = null, cost = Infinity;
-    for (const x of B.out) { const c = (dist.get(x.e) ?? Infinity) + x.c; if (c < cost) { cost = c; best = x; } }
-    for (const s of S) if (B.tree.isDone(s) && B.tree.cost(s) <= cost) { cost = B.tree.cost(s); best = { direct: s }; } // même grappe : chemin direct
+    let best = null, low = Infinity;
+    for (const x of B.out) { const c = dist[x.e] + x.c; if (c < low) { low = c; best = x; } }
+    for (const s of S) if (B.tree.isDone(s) && B.tree.cost(s) <= low) { low = B.tree.cost(s); best = { direct: s }; } // même grappe : chemin direct
     if (!best) return none;
-    const nodes = () => { // chemin case par case : chaque tronçon du réseau recalculé dans ses deux grappes
-      if (best.direct != null) return B.tree.path(best.direct);
-      const seq = [];
-      let e = best.e;
-      while (prev.has(e)) { const q = prev.get(e); seq.unshift([q.u, e, q.via]); e = q.u; }
-      let ids = start.get(e).p.slice().reverse();
-      legs.length = 0;
-      for (const [a, b, via] of seq) {
-        if (via) { ids = ids.concat(via); continue; }
-        const na = gateNode(M, a), nb = gateNode(M, b);
-        if (na == null || nb == null || na === nb) continue;
-        const t = new Tree(M, [nb], { ...opt, only: new Set([Number(a.split(":")[0]), Number(b.split(":")[0])]) });
-        const part = t.run([na]) != null ? t.path(na) : [na, nb];
-        legs.push([`${a}>${b}`, ids.length, part.length]);
-        ids = ids.concat(part);
-      }
-      return ids.concat(best.p);
-    };
-    const legs = []; // tronçons du réseau dans la liste des nœuds : [« a>b », début, longueur]
-    let full = null;
-    const get = () => {
-      if (full) return full;
-      const ids = nodes(), steep = climb(M, ids);
-      if (steep > CLIMB_MAX && depth < 6) { // il fait escalader : on renchérit les tronçons raides, puis on cherche un autre passage
-        M.rough ||= new Map();
-        let added = 0;
-        for (const [k, at, n] of legs) { const c = climb(M, ids.slice(Math.max(0, at - 10), at + n + 10)); if (c > 15 && !M.rough.has(k)) { M.rough.set(k, 400 + c * 15); added++; } }
-        if (added) { const alt = far(M, from, [p], { maps, toMaps: [toMaps ? toMaps[i] : maps.to], opt, z }, depth + 1)?.[0]?.full(); if (alt) return (full = alt); }
-      }
-      return (full = result(M, ids.filter((v, j, l) => v !== l[j - 1]), from, p, opt));
-    };
-    return { yards: best.direct != null ? yardsOf(M, B.tree.path(best.direct)) : yards.get(best.e) + best.y, full: get, nodes };
+    if (best.direct != null) { const ids = B.tree.path(best.direct); return { yards: yardsOf(M, ids), full: fullPath(M, { ids }, from, p, null, opt) }; }
+    const seq = []; // tronçons du réseau, du départ à l'arrivée : [point, point suivant, trajet d'ascenseur : jusqu'à lui, puis depuis lui à l'envers]
+    let e = best.e;
+    for (; prev[e] >= 0; e = prev[e]) seq.unshift([prev[e], e, via.get(e)]);
+    const again = depth < 6 ? { maps, map: toMaps ? toMaps[i] : maps.to, z, depth: depth + 1 } : null;
+    return { yards: yards[best.e] + best.y, full: fullPath(M, { seq, head: start.get(e).p, tail: best.p }, from, p, again, opt) };
   });
 }

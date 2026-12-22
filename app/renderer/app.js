@@ -525,9 +525,12 @@ function setMode(m) {
 }
 $$("#mode button").forEach((b) => b.addEventListener("click", () => { setMode(b.dataset.mode); G.settings.set({ mode: chatMode }); prewarm(); }));
 
-// Claude est préparé à l'avance pour la conversation affichée : la première réponse part sans temps de démarrage
+// Claude est préparé pendant que la question se tape : la réponse part sans temps de démarrage, et rien ne tourne (200 Mo) si on
+// ne lui demande rien
+let warmAt = 0;
 function prewarm() {
   if (streaming) return;
+  warmAt = Date.now();
   G.chat.prewarm({ ch: "main", sessionId: currentConv()?.sessionId || null, mode: chatMode });
 }
 
@@ -3028,7 +3031,7 @@ ${sndRow(cat, "done", "Son de réponse prête", "Joué quand le GPS ou la répon
   if (!s0.modeAutoV1) { await G.settings.set({ mode: "auto", modeAutoV1: true }); s0.mode = "auto"; } // passage au mode Auto (v0.5)
   setMode(s0.mode || "auto");
   renderMessages();
-  prewarm();
+  $("#prompt").addEventListener("input", () => { if (Date.now() - warmAt > 60000) prewarm(); });
   await loadChars().catch(() => {});
   refreshStatus();
   setInterval(refreshStatus, 60000);
