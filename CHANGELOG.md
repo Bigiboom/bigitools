@@ -1,5 +1,16 @@
 # Journal des changements
 
+## Prochaine version
+
+- En jeu : destination du guide entourée et tracée sur la carte des vols.
+- Guides : textes restés en anglais traduits ; destination correctement nommée lors d'un détour.
+- Conseil garder ou vendre identique dans toutes les pages ; composants d'un métier appris et munitions conservés.
+- Plans de métier : outils et patrons inclus dans le coût, recettes introuvables évitées.
+- Améliorations d'équipement : niveau et réputation requis pris en compte.
+- Accès et Donjons : fonctionnent sans l'addon QuestieDB.
+- Fiche objet : lisible sans TradeSkillMaster ; prix marchand affiché seulement si un marchand vend l'objet.
+- Recherche par nom : nom exact en premier.
+
 ## 0.17.0 (22 décembre 2026)
 
 ### Performances

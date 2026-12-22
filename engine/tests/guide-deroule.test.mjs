@@ -59,3 +59,14 @@ test("Détour vers des monstres : la destination porte leur nom, pas celui du ma
   assert.equal(s.target.label, "Sanglier tacheté");
   assert.equal(s.target.npc, undefined);
 });
+
+test("Objectif rattaché à un PNJ technique du jeu : texte de la quête, pas « DNT KILL CREDIT »", async () => {
+  const p = new sim.Joueur({ key: "Zeph", faction: "Alliance", race: "Human", cls: "MAGE", level: 5 });
+  const g = sim.loadGuide("ps-alliance-skyborne-01-zephras-isle");
+  const step = g.steps.findIndex((s) => s.actions.some((a) => a.t === "complete" && a.quest === 92643));
+  assert.ok(step > 0);
+  p.char.quests.push({ id: 92643, title: "Le transfuge", level: 5, objectives: [] }); p.save();
+  E.guideStart({ key: "Zeph", guide: g.id }); E.guideGoto({ key: "Zeph", step });
+  const txt = JSON.stringify((await p.state()).lines);
+  assert.doesNotMatch(txt, /DNT|KILL CREDIT/i);
+});
