@@ -417,8 +417,11 @@ function planArrowHTML(d) {
   }
   if (!p?.ids?.includes(d.guideId)) return `<div class="gd-arrow wait">Flèche en jeu : préparation du guide…</div>`;
   const exact = live && id && Date.now() - id.at < 60000;
-  if (exact ? p.ids.some((x) => liveHash(x) === id.plan) : !p.reload) return exact ? `<div class="gd-arrow">✓ La flèche en jeu suit ce guide.</div>` : live ? `<div class="gd-arrow wait">Flèche en jeu : état non confirmé. /reload en jeu pour le vérifier.</div>` : "";
-  return `<div class="gd-arrow todo"><b>Taper /reload en jeu</b><span>La flèche ne suit pas encore ce guide${!exact && p.game ? ` (actuel : ${esc(p.game)})` : ""}.</span></div>`;
+  if (exact && p.ids.some((x) => liveHash(x) === id.plan)) return `<div class="gd-arrow">✓ La flèche en jeu suit ce guide.</div>`;
+  if (live && !exact && Date.now() - LIVE.since < 8000) return `<div class="gd-arrow wait">Flèche en jeu : vérification…</div>`;
+  if (!live && !p.reload) return `<div class="gd-arrow wait">Flèche en jeu : vérifiée dès que le jeu est ouvert.</div>`;
+  // jeu lu en direct sans page 8 : l'addon chargé date d'avant sa mise à jour, seul un /reload règle les deux
+  return `<div class="gd-arrow todo"><b>Taper /reload en jeu</b><span>${exact || p.reload ? "La flèche ne suit pas encore ce guide." : "Nécessaire pour mettre la flèche à jour."}</span></div>`;
 }
 // moteur arrêté (redémarrages en échec) : visible jusqu'à son retour, avec l'erreur en infobulle
 function engineState(down) {
@@ -3231,6 +3234,7 @@ function liveApply(st) {
   const moved = !LIVE.state || LIVE.state.mapID !== st.mapID || Math.abs(LIVE.state.x - st.x) + Math.abs(LIVE.state.y - st.y) > 0 || LIVE.state.facing !== st.facing;
   LIVE.state = { ...st, x: st.x < 1023 ? st.x / 10 : null, y: st.y < 1023 ? st.y / 10 : null, facing: st.facing < 63 ? (st.facing / 63) * 2 * Math.PI : null,
     hp: st.hp <= 100 ? st.hp : null, mp: st.mp <= 100 ? st.mp : null, classFile: LIVE_CLASS[st.classID] || null };
+  if (Date.now() - LIVE.at > 15000) LIVE.since = Date.now();
   LIVE.at = Date.now();
   liveWho(st);
   // page de détails reçue : gardée avec son heure (perso 1, quête suivie 2, cible 3)
