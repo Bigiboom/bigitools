@@ -1,4 +1,4 @@
-// Serveur MCP « bigitools » : donne à Claude l'accès à tes persos, à l'HV, aux MP et à la base du jeu.
+// Serveur MCP « bigitools » : donne à Claude l'accès aux personnages, à l'HV, aux MP et à la base du jeu.
 // Lancé par Claude Code (stdio). Rien n'est écrit sur stdout en dehors du protocole.
 import { McpServer } from "@modelcontextprotocol/server";
 import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";

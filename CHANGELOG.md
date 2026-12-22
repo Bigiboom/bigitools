@@ -1,27 +1,35 @@
 # Journal des changements
 
-## À paraître
-Moins gourmand (mesuré sur la même machine, jeu détecté et guide en cours) :
-- Mémoire : 0,9 Go au lieu de 1,8 Go pour toute l'application ; moteur de 0,9 Go à 0,2 Go.
-- Processeur : environ 10 % d'un cœur au lieu de 48 % (page Conseiller).
-- Démarrage : 2,5 s de calcul au lieu de 41 s ; chemins déjà calculés gardés sur disque.
-- Correctif : la mémoire montait à chaque nouveau trajet et n'était jamais rendue.
-- Claude lancé seulement quand une question commence à être tapée, fermé après 10 minutes sans usage.
-- Addon : bande de liaison redessinée seulement là où elle change, presque plus de mémoire créée à chaque image.
+## 0.17.0 (22 décembre 2026)
 
-Fiabilité :
-- Moteur arrêté : relance automatique, demandes en attente reprises, état affiché dans la barre du bas.
-- Mises à jour de la base, des addons et des réglages écrites d'un bloc : une coupure ne laisse plus de fichier à moitié écrit.
-- Base du joueur illisible : mise de côté (jamais supprimée) et refaite.
-- Prix : hôtel des ventes de la bonne faction ; faction des Skyborne reconnue pour les donjons et la carte.
-- Addon : banque enregistrée seulement quand elle est ouverte ; trousseau séparé ; quêtes, réputations et compétences sous un titre replié conservées ; métiers d'un autre joueur ignorés ; prix des maîtres relus dans le bon ordre.
-- Addon : messages privés et liaison en direct sans perte pendant un envoi complet.
+### Performances
+Mesures sur une même machine, liaison en direct active et guide en cours.
+- Mémoire de l'application : 0,9 Go au lieu de 1,8 Go.
+- Processeur, page Conseiller : 10 % d'un cœur au lieu de 48 %.
+- Démarrage : 2,5 s de calcul au lieu de 41 s, chemins conservés d'une session à l'autre.
+- Correctif : mémoire non libérée après le calcul d'un trajet.
+- Session Claude ouverte à la saisie d'une question et fermée après 10 minutes d'inactivité.
+- Addon : affichage de la liaison en direct allégé.
 
-Interface :
-- Toutes les pages accessibles dans une petite fenêtre ; carte redimensionnée partout.
-- Navigation au clavier, erreurs avec bouton de nouvel essai, écrans vides expliqués.
-- Réglage « Liaison en direct » ; nettoyage des anciennes sauvegardes d'addons, avec confirmation.
-- Dates au même format partout.
+### Fiabilité
+- Redémarrage automatique du moteur après un arrêt inattendu.
+- Mises à jour, réglages et base de données protégés contre les interruptions.
+- Base de données illisible : conservée à part, puis reconstruite.
+- Prix de l'hôtel des ventes associés à la bonne faction.
+- Faction des Skyborne prise en compte dans les donjons et sur la carte.
+- Addon : contenu de la banque, trousseau et tarifs des maîtres de métier enregistrés correctement.
+- Addon : quêtes, réputations et compétences conservées sous un titre replié.
+- Addon : métiers consultés chez un autre joueur ignorés.
+
+### Interface
+- Toutes les pages accessibles dans une fenêtre réduite.
+- Navigation au clavier.
+- Messages d'erreur avec nouvel essai ; pages vides expliquées.
+- Nouveau réglage « Liaison en direct ».
+- Nettoyage des anciennes sauvegardes d'addons, sur confirmation.
+- Format de date unifié.
+
+Addon 0.17.0 : mise à jour depuis l'application, puis `/reload` en jeu.
 
 ## 0.16.0 (21 décembre 2026)
 - Cartes de marche livrées avec BigiTools : calcul des chemins dans l'application et en jeu sans aucun addon tiers installé.

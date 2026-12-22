@@ -450,7 +450,7 @@ const WINDS = ["nord", "nord-ouest", "ouest", "sud-ouest", "sud", "sud-est", "es
 const voy = (w) => /^[eo]/.test(w);
 const au = (w) => (voy(w) ? `à l'${w}` : `au ${w}`);
 const vers = (w) => (voy(w) ? `vers l'${w}` : `vers le ${w}`);
-const RELATIVE = ["devant toi", "devant toi, à gauche", "à ta gauche", "derrière toi, à gauche", "derrière toi", "derrière toi, à droite", "à ta droite", "devant toi, à droite"];
+const RELATIVE = ["devant", "devant, à gauche", "à gauche", "derrière, à gauche", "derrière", "derrière, à droite", "à droite", "devant, à droite"];
 
 export function mapZone(mapID) {
   const { G } = dbs();
@@ -512,7 +512,7 @@ export function screenFacts(f, charKey) {
   const zone = mapZone(f.mapID);
   const pos = Number.isFinite(f.x) && Number.isFinite(f.y) ? { x: f.x, y: f.y } : null;
   const lines = [];
-  const head = `${zone.name || `carte ${f.mapID}`}${pos ? ` (${f.x.toFixed(1)}, ${f.y.toFixed(1)})` : ""}${f.facing !== null && f.facing !== undefined ? `, tu regardes ${vers(WINDS[f.facing])}` : ""}`;
+  const head = `${zone.name || `carte ${f.mapID}`}${pos ? ` (${f.x.toFixed(1)}, ${f.y.toFixed(1)})` : ""}${f.facing !== null && f.facing !== undefined ? `, orientation : ${vers(WINDS[f.facing])}` : ""}`;
   lines.push(`📍 ${head}`);
   const targets = [];
   if (f.questID) {

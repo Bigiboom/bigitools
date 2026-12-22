@@ -72,7 +72,7 @@ export function route(charKey, from, to) {
   const FLY = 30;
   const nodes = [];
   const add = (n) => { nodes.push(n); return nodes.length - 1; };
-  const start = add({ ...from, name: "Ta position", kind: "start" });
+  const start = add({ ...from, name: "Position actuelle", kind: "start" });
   const end = add({ ...to, name: to.name || "Destination", kind: "end" });
   // Points de vol de sa faction (connus d'après l'addon si relevés)
   const known = knownTaxi(d);
