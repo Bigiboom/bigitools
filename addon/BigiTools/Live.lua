@@ -27,6 +27,7 @@
 --         2 = quête d'un membre du groupe : place 2 (0 = party1), quête 20, état 2 (0 en cours, 1 terminée, 2 plus dans son journal,
 --           3 rendue), nombre d'objectifs 3, puis fait 8 / requis 8 ; 3 = place 2, quoi 2 : 0 = oubli de cette place du groupe,
 --           1 = quête rendue à l'instant par le joueur (place ignorée) : quête 20 (QUEST_TURNED_IN : le guide la valide sans attendre le /reload)
+--     8 identité : empreinte du perso 24 | empreinte du guide chargé en jeu 24 (0 = aucun)
 --   compteur | somme de contrôle (somme de tous les champs, modulo 2^bits)
 -- Valeurs illisibles (« secrètes ») : 127, 1023… = inconnu.
 
@@ -254,10 +255,22 @@ local function PageNoms(put)
     put(#name, 5)
     for k = 1, 24 do put(name:byte(k) or 0, 8) end
 end
+-- page 8 : quel perso joue et quel guide la flèche suit (empreintes, jamais les noms) ; même calcul dans livecodec.js (liveHash)
+local function Hash(s)
+    local h = 7
+    for i = 1, #s do h = (h * 31 + s:byte(i)) % 16777213 end
+    return h
+end
+local function PageIdentite(put)
+    local S = BigiToolsSteps
+    local plan = S and S.Plan and S.Plan()
+    put(BigiToolsKey and Hash(BigiToolsKey) or 0, 24)
+    put(plan and type(plan.id) == "string" and Hash(plan.id) or 0, 24)
+end
 local PAGES = { PagePerso, PageQuete, PageCible }
 -- rotation des pages de détails ; en groupe (format couleurs), la position du groupe passe souvent et les noms de temps en temps
-local ROT_SOLO = { { 1, PagePerso }, { 2, PageQuete }, { 3, PageCible } }
-local ROT_GROUP = { { 1, PagePerso }, { 6, PageGroupe }, { 2, PageQuete }, { 6, PageGroupe }, { 3, PageCible }, { 6, PageGroupe }, { 7, PageNoms } }
+local ROT_SOLO = { { 1, PagePerso }, { 2, PageQuete }, { 3, PageCible }, { 8, PageIdentite } }
+local ROT_GROUP = { { 1, PagePerso }, { 6, PageGroupe }, { 2, PageQuete }, { 6, PageGroupe }, { 3, PageCible }, { 6, PageGroupe }, { 7, PageNoms }, { 8, PageIdentite } }
 
 -- Message en cours d'envoi (/bt) : { id, bytes, parts, order = liste des morceaux à envoyer, pos }
 local MSG_MAX, msgId, msg = 279, 0, nil -- 31 morceaux de 9 octets au plus

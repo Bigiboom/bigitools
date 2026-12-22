@@ -285,3 +285,12 @@ test("fichier du jeu : un plan par perso, écrit seulement si l'addon le connaî
   await P.writePlan({ key: "S2" });
   assert.doesNotMatch(fs.readFileSync(path.join(ADDON, "Plan.lua"), "utf8"), /\["S2"\]/, "plus de guide : plus de plan");
 });
+
+test("guide présent dans Plan.lua : relu au démarrage, pour savoir si un /reload est nécessaire", async () => {
+  const { planOnDisk, planFile } = await import("../src/guideplan.js");
+  const f = planFile(), old = fs.existsSync(f) ? fs.readFileSync(f) : null;
+  assert.ok(path.resolve(f).startsWith(path.resolve(TMP)), "jamais dans le vrai jeu");
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  fs.writeFileSync(f, 'BigiToolsPlans = {}\nBigiToolsPlans["Bob-Ici"] = function() return {v=1,key="Bob-Ici",t=1,cur={id="g1",title="Guide 1",steps={}}} end\n');
+  try { assert.deepEqual([...planOnDisk()], [["Bob-Ici", { id: "g1", title: "Guide 1" }]]); } finally { if (old) fs.writeFileSync(f, old); else fs.rmSync(f); }
+});

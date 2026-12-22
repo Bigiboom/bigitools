@@ -71,13 +71,15 @@ const mtimeOf = (f) => { try { return fs.statSync(f).mtimeMs; } catch { return 0
 const planState = (key) => `${mtimeOf(GUIDES.progressFile(key))}|${mtimeOf(PLAN.planFile())}`;
 // Le jeu ne lit Plan.lua qu'au /reload : on retient le guide écrit pour chaque perso, et celui que le jeu avait à son dernier
 // /reload. Différents = l'app affiche « fais /reload » (événement « plan »).
-const planGuide = new Map(), gameGuide = new Map();
-const planNotice = (key) => send({ event: "plan", data: { key, guide: planGuide.get(key) ?? null, game: gameGuide.get(key) ?? null, reload: gameGuide.has(key) && planGuide.get(key) !== gameGuide.get(key) } });
+// La liaison en direct, quand elle est lue, donne la réponse exacte (page 8 de Live.lua) ; ceci sert à défaut.
+const planGuide = new Map(), planIds = new Map(), gameGuide = new Map([...PLAN.planOnDisk()].map(([k, g]) => [k, g.title]));
+const planInfo = (key) => (planGuide.has(key) ? { key, guide: planGuide.get(key), ids: planIds.get(key) || [], game: gameGuide.get(key) ?? null, reload: planGuide.get(key) !== (gameGuide.get(key) ?? null) } : null);
+const planNotice = (key) => send({ event: "plan", data: planInfo(key) });
 function planWrite(p) {
   const job = async () => {
     const r = await PLAN.writePlan(p);
     planMark.set(p.key, planState(p.key));
-    if (r?.ok) { planGuide.set(p.key, r.guide || null); if (!gameGuide.has(p.key)) gameGuide.set(p.key, r.guide || null); planNotice(p.key); }
+    if (r?.ok) { planGuide.set(p.key, r.guide || null); planIds.set(p.key, r.ids || []); planNotice(p.key); }
     return r;
   };
   const run = planChain.then(job, job);
@@ -286,7 +288,7 @@ const METHODS = {
   guideSkip: guideDo(GUIDES.guideSkip),
   guideBack: guideDo(GUIDES.guideBack),
   guideSettings: (p) => { const r = GUIDES.guideSettings(p); if (p.settings) planSoon(p); return r; },
-  guideState: async (p) => { const r = await GUIDES.guideState(p); if (!r.none) planCheck({ key: p.key }); return r; },
+  guideState: async (p) => { const r = await GUIDES.guideState(p); if (!r.none) planCheck({ key: p.key }); return { ...r, plan: planInfo(p.key) }; },
   // envoi immédiat au jeu : sans les chemins d'abord (tout de suite), puis avec (quelques secondes la première fois)
   guidePlan: async (p) => { clearTimeout(planTimers.get(p.key)); planTimers.delete(p.key); const r = await planWrite({ key: p.key, routes: false }); if (r.ok) planSoon({ key: p.key }, 50); return r; },
   guideJournal: async (p) => (await import("./sessionlog.js")).logShown(p), // journal local des parties du joueur (tests/rejouer-sessions.mjs)

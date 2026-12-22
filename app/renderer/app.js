@@ -1,7 +1,7 @@
 // BigiTools : interface
 import { Marked } from "./vendor/marked.esm.js";
 import { nameMask, maskPage, pathMask } from "./masque.js";
-import { liveDecodeV, liveDecode, liveFind, liveReadAt, LIVE_CLASS } from "./livecodec.js";
+import { liveDecodeV, liveDecode, liveFind, liveReadAt, LIVE_CLASS, liveHash } from "./livecodec.js";
 
 const G = window.bigitools;
 const $ = (s, el = document) => el.querySelector(s);
@@ -405,13 +405,20 @@ async function refreshStatus() {
     $("#st-game").innerHTML = s.gameDbBuilt ? `Base du jeu : <b>${new Date(s.gameDbBuilt).toLocaleDateString("fr-FR")}</b>` : "";
   } catch (e) { if (/Base du jeu absente/.test(e.message)) $("#st-data").innerHTML = `<span class="dot warn"></span>Base du jeu à construire`; } // sinon : moteur en redémarrage
 }
-// guide choisi dans l'app mais pas encore relu par le jeu (Plan.lua n'est lu qu'au /reload) : rappel tant que ce n'est pas fait
+// flèche en jeu : suit-elle le guide affiché ? Le jeu ne lit un nouveau guide (Plan.lua) qu'au /reload.
+// Réponse exacte par la liaison en direct (guide réellement chargé), sinon d'après le dernier /reload connu du moteur.
 const PLAN_SEEN = new Map();
-function planReloadPaint() {
-  const el = $("#gd-reload"), p = state.key && PLAN_SEEN.get(state.key);
-  if (!el) return;
-  el.hidden = !p?.reload;
-  if (p?.reload) $("#gd-reload-old").textContent = p.game || "aucun guide";
+function planArrowHTML(d) {
+  const p = PLAN_SEEN.get(state.key) || d?.plan, live = LIVE.state && Date.now() - LIVE.at < 15000, id = LIVE.pages?.[8];
+  if (!d?.guideId || d.finished) return "";
+  if (live && LIVE.who && LIVE.who !== state.key) {
+    const c = state.chars.find((c) => c.key === state.key);
+    return `<div class="gd-arrow wait">Flèche en jeu : visible une fois connecté avec ${c ? esc([c.name, c.realm].filter(Boolean).join(" · ")) : "ce personnage"}.</div>`;
+  }
+  if (!p?.ids?.includes(d.guideId)) return `<div class="gd-arrow wait">Flèche en jeu : préparation du guide…</div>`;
+  const exact = live && id && Date.now() - id.at < 60000;
+  if (exact ? p.ids.some((x) => liveHash(x) === id.plan) : !p.reload) return exact ? `<div class="gd-arrow">✓ La flèche en jeu suit ce guide.</div>` : live ? `<div class="gd-arrow wait">Flèche en jeu : état non confirmé. /reload en jeu pour le vérifier.</div>` : "";
+  return `<div class="gd-arrow todo"><b>Taper /reload en jeu</b><span>La flèche ne suit pas encore ce guide${!exact && p.game ? ` (actuel : ${esc(p.game)})` : ""}.</span></div>`;
 }
 // moteur arrêté (redémarrages en échec) : visible jusqu'à son retour, avec l'erreur en infobulle
 function engineState(down) {
@@ -428,7 +435,7 @@ function engineState(down) {
 G.onService(async (m) => {
   if (m.event === "down") engineState(m.data || {});
   if (m.event === "ready") engineState(null);
-  if (m.event === "plan") { PLAN_SEEN.set(m.data.key, m.data); planReloadPaint(); }
+  if (m.event === "plan" && m.data) { PLAN_SEEN.set(m.data.key, m.data); qgRender(); }
   if (m.event === "updated" || m.event === "ready") {
     call("liveGeo").then((g) => { if (g && g.t !== LIVE.geo?.t) { LIVE.geo = g; LIVE.hintGeo = g.cols ? { cols: g.cols } : null; } }).catch(() => {});
     ACC.data = null; // accès à recalculer avec les nouvelles données
@@ -3198,6 +3205,20 @@ async function liveTick() {
   } finally { frame?.close?.(); liveBusy = false; }
 }
 window.__liveApply = (st) => liveApply(st); // diagnostic (tests)
+// Personnage connecté en jeu : choisi dans l'app à chaque changement ; un autre choix fait ensuite dans la liste est respecté.
+// Addon sans la page 8 : classe et niveau, si un seul personnage enregistré correspond.
+function liveWho(st) {
+  let who;
+  if (st.page === 8 && st.pageVals?.who) { LIVE.whoPage = true; who = state.chars?.find((c) => liveHash(c.key) === st.pageVals.who)?.key || null; }
+  else if (LIVE.whoPage || !LIVE.state?.classFile) return;
+  else {
+    const same = (state.chars || []).filter((c) => classFileOf(c.class) === LIVE.state.classFile && LIVE.state.level >= c.level && LIVE.state.level <= c.level + 1);
+    who = same.length === 1 ? same[0].key : null;
+  }
+  if (!state.chars?.length || who === LIVE.who) return;
+  LIVE.who = who;
+  if (who && who !== state.key) { state.key = who; GUIDE.data = null; loadChar().catch(() => {}); if (GUIDE.on) qgRefresh(true); }
+}
 function liveApply(st) {
   const instMap = st.mapID >= 60000 ? st.mapID - 60000 : null;
   if (instMap && instMap !== LIVE.lastInst) {
@@ -3211,6 +3232,7 @@ function liveApply(st) {
   LIVE.state = { ...st, x: st.x < 1023 ? st.x / 10 : null, y: st.y < 1023 ? st.y / 10 : null, facing: st.facing < 63 ? (st.facing / 63) * 2 * Math.PI : null,
     hp: st.hp <= 100 ? st.hp : null, mp: st.mp <= 100 ? st.mp : null, classFile: LIVE_CLASS[st.classID] || null };
   LIVE.at = Date.now();
+  liveWho(st);
   // page de détails reçue : gardée avec son heure (perso 1, quête suivie 2, cible 3)
   LIVE.pages ||= {};
   if (st.version >= 4) {
@@ -3227,7 +3249,7 @@ function liveApply(st) {
   }
   else if (st.pageVals && Object.keys(st.pageVals).length) LIVE.pages[st.page] = { ...st.pageVals, at: LIVE.at };
 
-  if (moved && state.view === "map" && MAPV.autoFrame) qgFrame(); // guide plein écran : la carte cadre le trajet
+  if (moved && MAPV.autoFrame && carteVisible()) qgFrame(); // la carte cadre le trajet du guide
   else if (moved && carteVisible() && MAPV.where !== "chat" && MAPV.follow && !MAPV.anim) mapFollowCenter(false, true);
   if (moved || st.page === 6) liveTargets();
   if (GUIDE.on && (moved || st.page === 1 || st.records)) qgRefresh(!!st.records);
@@ -3404,6 +3426,7 @@ function qgStepHTML(d, full) {
       <button class="btn small ghost" data-g="skip" title="Passer cette étape">Passer</button>
       <button class="btn small ghost" data-g="done" title="Marquer l'étape comme faite">Fait</button>
       ${full ? '<button class="btn small ghost" data-g="reset" title="Recommencer ce guide. Les étapes vérifiables par le jeu sont réévaluées.">Recommencer</button>' : '<button class="btn small ghost" data-g="close" title="Fermer le guide">✕</button>'}</div>
+    ${full ? planArrowHTML(d) : ""}
     ${full ? `<div class="gd-bar"><i style="width:${pct}%"></i></div>` : ""}
     ${d.switched ? `<div class="gd-switch">Guide suivant : ${esc(d.switched.to)} (après ${esc(d.switched.from)})</div>` : ""}
     ${qgChoiceHTML(d)}
@@ -3492,21 +3515,12 @@ function qgRender() {
     $("#gd-sub").textContent = GUIDE.on && d && !d.none && !d.error ? d.guide : "";
   }
   qgDraw();
-  if (full) qgFrame();
+  if (MAPV.autoFrame) qgFrame();
   // GPS automatique (réglage) : à chaque nouvelle étape, la commande /bt va est copiée pour le jeu
   if (GUIDE.on && d?.target?.x != null && localStorage.getItem("bt.guideGps") === "1") {
     const k = `${d.guideId}:${d.step}:${d.target.x}:${d.target.y}`; // nouvel objectif dans la même étape = nouveau GPS
     if (GUIDE.gpsAt && GUIDE.gpsAt !== k) gameSend({ uimap: d.target.uimap, x: d.target.x, y: d.target.y, npc: d.target.npc || 0, kind: d.target.npc ? "a" : "o", name: d.target.label });
     GUIDE.gpsAt = k;
-  }
-  // onglet Guide sans position en direct : la carte se cadre sur la cible de chaque nouvelle étape
-  if (state.view === "guide" && GUIDE.page === "run" && d?.target && !livePos() && MAPV.world) {
-    const k = `${d.guideId}:${d.step}`;
-    if (GUIDE.framed !== k) {
-      GUIDE.framed = k;
-      const T = blockToWorld(d.target.cont, d.target.bx, d.target.by);
-      if (T) { mapResize(); flyTo({ cx: nearX(T[0]), cy: T[1], s: Math.max(MAPV.W, 300) / 1.2 }, !GUIDE.framedOnce); GUIDE.framedOnce = true; }
-    }
   }
 }
 // chemin (ligne bleue de la position du joueur à l'entrée, pointillés jusqu'à la cible si elle est à l'intérieur) et cible
@@ -3522,7 +3536,8 @@ function guideFullSync() {
   const ia = $("#gd-ia"), host = $(".mapview"), back = $("#gd-run");
   if (on && ia && host && ia.parentElement !== host) { host.appendChild(ia); renderMessages("guide"); }
   if (!on && ia && back && ia.parentElement !== back) back.appendChild(ia);
-  if (on !== !!MAPV.autoFrame) { MAPV.autoFrame = on; GUIDE.frameKey = null; }
+  const frame = on || (GUIDE.on && state.view === "guide" && GUIDE.page === "run"); // page du guide : même cadrage qu'en plein écran
+  if (frame !== !!MAPV.autoFrame) { MAPV.autoFrame = frame; GUIDE.frameKey = null; }
   return on;
 }
 // portrait introuvable (hors ligne, ancienne version) : une icône de tête du jeu à la place, jamais un carré vide
@@ -3554,7 +3569,7 @@ function qgBannerHTML(d) {
   const extra = [...(d.also?.length ? [`En chemin : ${d.also.map((l) => l.text + (l.progress ? ` ${l.progress.have}/${l.progress.need}` : "")).join(" · ")}`] : []), ...(d.notes || []).slice(0, 2)];
   return `<div class="gb${fresh ? " fresh" : ""}">
     <div class="gb-face${fresh ? " talk" : ""}" style="${face}" title="${esc(F.name)}"></div>
-    <div class="gb-body">
+    <div class="gb-body">${planArrowHTML(d)}
       <div class="gb-kicker"><b>${F.name}</b> « ${esc(GUIDE.quote || F.lines[0])} » <span>· ${esc(d.guide)}</span></div>
       <div class="gb-lines">${(d.lines || []).map((l) => `<div class="gb-line"><i></i><span>${esc(l.text)}</span>${prog(l.progress)}${qgParty(l)}</div>`).join("")}</div>${qgMobLegend(d)}
       ${qgChoiceHTML(d)}
@@ -3592,7 +3607,7 @@ function qgFrame(force) {
   const d = GUIDE.data;
   if (!MAPV.autoFrame || !d?.target || !MAPV.world || MAPV.anim || DMAP.key) return;
   mapResize();
-  if (MAPV.W < 300 || MAPV.H < 300) return; // carte en train de changer de place : pas encore sa taille
+  if (MAPV.W < 200 || MAPV.H < 200) return; // carte en train de changer de place : pas encore sa taille
   // le joueur a bougé ou zoomé la carte : elle reste où le joueur l'a mise jusqu'à l'étape suivante (ou le bouton « Recadrer »)
   const stepKey = `${d.guideId}:${d.step}`;
   if (MAPV.userAt && MAPV.userStep == null) MAPV.userStep = stepKey;
@@ -3840,7 +3855,6 @@ function renderGuideTab() {
   else guidePage(GUIDE.page === "pick" ? "pick" : "home", GUIDE.pick);
 }
 function guidePage(page, arg) {
-  planReloadPaint();
   GUIDE.page = page;
   $("#gd-home").hidden = page !== "home"; $("#gd-pick").hidden = page !== "pick"; $("#gd-run").hidden = page !== "run";
   $("#gd-back-home").hidden = page === "home"; $("#gd-stop").hidden = page !== "run"; $("#gd-full").hidden = page !== "run";
@@ -4007,7 +4021,7 @@ function gdBindStart(box) {
     // le guide part aussi dans l'addon : flèche et consignes en jeu
     call("guidePlan", { key: state.key }).then((r) => toast(r?.ok ? "Guide envoyé au jeu. Faire <b>/reload</b> si le personnage est connecté."
       : r?.erreur === "addon à mettre à jour" ? "Flèche en jeu : addon BigiTools à mettre à jour (Réglages &gt; Installation)." : "Guide choisi. Flèche en jeu indisponible : addon BigiTools absent du jeu.")).catch(() => {});
-    GUIDE.on = true; localStorage.setItem("bt.guideOn", "1"); GUIDE.data = null; GUIDE.framed = null;
+    GUIDE.on = true; localStorage.setItem("bt.guideOn", "1"); GUIDE.data = null;
     guidePage("run");
   }));
 }
@@ -5167,7 +5181,7 @@ async function profPlanOpen(guideId, startTarget) {
       $("#pp-go").disabled = true;
       await call("guideProfStart", { key: state.key, guide: guideId, target: p.target, pos: qgBlockPos() }).catch(() => null);
       dlg.hidden = true;
-      GUIDE.on = true; localStorage.setItem("bt.guideOn", "1"); GUIDE.data = null; GUIDE.framed = null;
+      GUIDE.on = true; localStorage.setItem("bt.guideOn", "1"); GUIDE.data = null;
       guidePage("run");
       done(true);
     };

@@ -325,6 +325,12 @@ function writeIf(file, text) {
   return true;
 }
 export const planFile = () => path.join(WOW_DIR, "Interface", "AddOns", "BigiTools", "Plan.lua");
+// guides présents dans Plan.lua (perso -> { id, titre }) : ce que le jeu a pu lire avant la première écriture de cette session
+export function planOnDisk() {
+  const out = new Map();
+  try { for (const m of fs.readFileSync(planFile(), "utf8").matchAll(/BigiToolsPlans\["([^"]+)"\] = function\(\) return \{.{0,200}?cur=\{id="([^"]+)",title="([^"]+)"/g)) out.set(m[1], { id: m[2], title: m[3] }); } catch { /* pas encore écrit */ }
+  return out;
+}
 export async function writePlan({ key, pos, live, routes = true } = {}) {
   const dir = path.join(WOW_DIR, "Interface", "AddOns", "BigiTools");
   if (!key || !fs.existsSync(dir)) return { ok: false, erreur: "addon BigiTools absent du jeu" };
@@ -337,5 +343,5 @@ export async function writePlan({ key, pos, live, routes = true } = {}) {
   const known = new Set(dbs().P.prepare("SELECT key FROM character").all().map((r) => path.basename(cacheFile(r.key))));
   const parts = fs.readdirSync(CACHE).filter((f) => known.has(f)).sort().map((f) => fs.readFileSync(path.join(CACHE, f), "utf8"));
   const changed = writeIf(path.join(dir, "Plan.lua"), `${HEAD}BigiToolsPlans = {}\n${parts.join("")}`);
-  return { ok: true, changed, guide: plan?.cur.title || null, steps: plan?.cur.steps.length || 0, next: plan?.next?.title || null };
+  return { ok: true, changed, guide: plan?.cur.title || null, ids: plan ? [plan.cur.id, plan.next?.id].filter(Boolean) : [], steps: plan?.cur.steps.length || 0, next: plan?.next?.title || null };
 }

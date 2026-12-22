@@ -13,6 +13,9 @@
 - Recherche par nom : nom exact en premier.
 - Correctif : page vide après un changement d'onglet automatique, fenêtre visible mais inactive.
 - Barre d'état : date des prix TradeSkillMaster.
+- Personnage connecté en jeu sélectionné automatiquement.
+- Guide : carte cadrée sur le trajet dès l'ouverture, sans plein écran.
+- Guide : état de la flèche en jeu affiché en permanence ; rappel « /reload » corrigé pour un premier guide.
 
 ## 0.17.0 (22 décembre 2026)
 

@@ -175,3 +175,17 @@ test("groupe : un envoi refusé par le jeu est refait", () => {
   a.run('SIM.group, SIM.refuse = true, true Fire("GROUP_ROSTER_UPDATE") SENT = {} SIM.refuse = false SIM.now = SIM.now + 11 for _, f in ipairs(TICK) do f() end');
   assert.equal(a.run('return table.concat(SENT, " ")'), "1C 1Q|11:0");
 });
+
+test("bande : perso connecté et guide chargé reconnus par l'app", async () => {
+  const { liveParse, liveHash } = await import("../../app/renderer/livecodec.js");
+  const a = live('BigiToolsKey = "Bôb-Ici Là" BigiToolsSteps = { Plan = function() return PLAN end } PLAN = { id = "h--56-58-western" }');
+  const read = () => { // vraie lecture de l'app : une page mal formée serait refusée par la somme de contrôle
+    a.run("SIM.now = SIM.now + 0.21 STRIP.scripts.OnUpdate(STRIP, 0.21)");
+    const k = a.run("local t = {} for i, c in ipairs(CELLS) do t[i] = tostring(math.floor(c.k)) end return table.concat(t)");
+    return liveParse([...k.slice(4)].flatMap((c) => [...Number(c).toString(2).padStart(3, "0")].map(Number)), 4);
+  };
+  const next = () => { for (let i = 0; i < 60; i++) { const s = read(); assert.ok(s); if (s.page === 8) return s.pageVals; } };
+  assert.deepEqual(next(), { who: liveHash("Bôb-Ici Là"), plan: liveHash("h--56-58-western") });
+  a.run("PLAN = nil");
+  assert.equal(next().plan, 0);
+});

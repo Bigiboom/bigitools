@@ -15,7 +15,10 @@ export const LIVE_PAGES = {
   6: [["gN", 3], ...[1, 2, 3, 4].flatMap((k) => [[`g${k}map`, 16], [`g${k}x`, 10], [`g${k}y`, 10], [`g${k}class`, 4], [`g${k}level`, 7], [`g${k}hp`, 7], [`g${k}dead`, 1]])],
   // 7 : nom d'un membre du groupe : place (0 = party1), longueur, 24 octets UTF-8
   7: [["nSlot", 2], ["nLen", 5], ...Array.from({ length: 24 }, (_, k) => [`n${k}`, 8])],
+  // 8 : perso connecté et guide chargé en jeu (empreintes liveHash ; 0 = aucun)
+  8: [["who", 24], ["plan", 24]],
 };
+export const liveHash = (s) => { let h = 7; for (const b of new TextEncoder().encode(s)) h = (h * 31 + b) % 16777213; return h; };
 // Enregistrements de la page 5 (v4) : type sur 3 bits, puis ses champs. Type 0 = fin.
 //   1 case de sac : sac 4 (0 à 5 ; 15 = trousseau), case 6, objet 20 (0 = vide), quantité 10
 //   2 taille d'un sac : sac 4, places 6
