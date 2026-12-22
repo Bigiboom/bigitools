@@ -79,7 +79,7 @@ export function loadBaked(addonDir, log) {
       });
     }
     out[type] = { rows, fr };
-    log?.(`[gamedata] QuestieDB installée : ${type} ${rows.size} (${fr.size} en français)`);
+    log?.(`[gamedata] QuestieDB : ${type} ${rows.size} (${fr.size} en français)`);
   }
   return out;
 }

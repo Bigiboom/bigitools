@@ -1,4 +1,4 @@
-// Hôtel des ventes : de quoi gagner de l'or, à partir des prix TSM (serveur et région), d'Auctionator et des recettes.
+// Hôtel des ventes : de quoi gagner de l'or, à partir des prix TSM (serveur et région), des relevés en jeu et des recettes.
 //  - deals   : objets en vente nettement sous leur valeur habituelle, ET qui se revendent (ventes par jour), faux bons plans signalés ;
 //  - vendor  : objets en vente moins cher que ce que le PNJ en donne (gain garanti) ;
 //  - crafts  : rentabilité des recettes connues par le perso ;

@@ -45,6 +45,7 @@ import * as GOAL from "./goal.js";
 import * as DET from "./detours.js";
 import { WOW_DIR } from "./paths.js";
 import { NO_GAME_DB } from "./db.js";
+import { refreshPack } from "./packs.js";
 
 const send = (o) => process.stdout.write(JSON.stringify(o) + "\n");
 // base du jeu reconstruite mais pas encore installée (fichier occupé à ce moment-là) : installée avant toute lecture
@@ -270,7 +271,7 @@ const METHODS = {
   mapZones: () => MAP.mapZones(),
   mapWorld: () => MAP.mapWorld(),
   mapImage: ({ id }) => MAP.mapImage(id),
-  // cartes de donjon (lues dans l'addon Dungeon Journal installé)
+  // cartes de donjon (plans de Dungeon Journal, téléchargés par packs.js)
   dungeonMaps: () => DMAP.dungeonMaps(),
   dungeonMap: ({ key }) => DMAP.dungeonMap(key),
   dungeonMapImage: ({ key, floor }) => DMAP.dungeonMapImage(key, floor),
@@ -428,6 +429,7 @@ function runHotfixes() { // peut durer plusieurs minutes (Claude) : jamais atten
 }
 async function runUpdates() {
   const g = await runGame();
+  if (!g.gameData?.absent && !(g.gameData?.changed && g.gameData.installed)) refreshPack("journal", { log: upLog }).then((r) => r.changed && send({ event: "dungeonmaps" }));
   return g.gameData?.changed && g.gameData.installed ? g : { ...g, ...await runHotfixes() }; // base installée : le service redémarre, les hotfixes suivront
 }
 setTimeout(() => runUpdates(), 15 * 1000); // tôt : une base à mettre à jour (nouvelle version) se voit dès le lancement

@@ -1,68 +1,13 @@
-// Quêtes de donjon et de raid de l'addon Dungeon Journal (ForeverDungeonJournal, par Exehn), installé chez le joueur.
-// Deux sources, la première trouvée gagne :
-//  1. la copie faite en jeu par l'addon BigiTools (data/dungeon-journal.json, écrite à l'ingestion) : la liste finale,
-//     corrections de l'addon et pages de raid comprises ;
-//  2. les fichiers de l'addon (Data\Dungeons.lua et Data\QuestChains.lua) : la base, sans les corrections.
-// Rien de l'addon n'est copié dans le dépôt de BigiTools.
+// Quêtes, boss et butin des donjons et raids, d'après l'addon Dungeon Journal (Exehn). Deux sources, la plus récente gagne :
+//  1. le relevé livré avec BigiTools (engine/data/donjons-journal.json, outil donjons-journal-build.mjs) ;
+//  2. la copie faite en jeu si l'addon est installé (data/dungeon-journal.json, écrite à l'ingestion).
 import fs from "node:fs";
 import path from "node:path";
-import { DATA_DIR, WOW_DIR } from "./paths.js";
+import { DATA_DIR } from "./paths.js";
 
 export const JOURNAL_FILE = path.join(DATA_DIR, "dungeon-journal.json");
-const ADDON = path.join(WOW_DIR, "Interface", "AddOns", "ForeverDungeonJournal");
+const SHIPPED = new URL("../data/donjons-journal.json", import.meta.url);
 const SIDE = { Alliance: "A", Horde: "H", A: "A", H: "H" };
-
-// lecteur de tables Lua tolérant : commentaires, identifiants (valeur nulle), concaténation de chaînes
-function luaParse(t, start = 0) {
-  let i = start;
-  const ws = () => {
-    for (;;) {
-      while (i < t.length && /\s/.test(t[i])) i++;
-      if (t[i] === "-" && t[i + 1] === "-") { const e = t.indexOf("\n", i); i = e < 0 ? t.length : e + 1; continue; }
-      break;
-    }
-  };
-  function str() {
-    const q = t[i]; let out = ""; i++;
-    while (t[i] !== q) { if (i >= t.length) throw new Error("Lua : texte non fermé"); if (t[i] === "\\") { i++; out += t[i] === "n" ? "\n" : t[i]; } else out += t[i]; i++; }
-    i++; return out;
-  }
-  function val() {
-    ws();
-    let v;
-    if (t[i] === "{") v = table();
-    else if (t[i] === '"' || t[i] === "'") v = str();
-    else {
-      const m = /^(-?\d+(?:\.\d+)?(?:e-?\d+)?|true|false|nil|[A-Za-z_][\w.]*)/.exec(t.slice(i, i + 80));
-      if (!m) throw new Error("Lua : valeur inattendue « " + t.slice(i, i + 20) + " »");
-      i += m[0].length;
-      v = m[0] === "true" ? true : m[0] === "false" ? false : /^-?\d/.test(m[0]) ? Number(m[0]) : null;
-    }
-    ws();
-    if (t[i] === "." && t[i + 1] === ".") { i += 2; const r = val(); return `${v ?? ""}${r ?? ""}`; }
-    return v;
-  }
-  function table() {
-    i++;
-    const arr = [], obj = {};
-    let isObj = false;
-    for (;;) {
-      ws();
-      if (t[i] === "}") { i++; break; }
-      let key = null;
-      const m = /^([A-Za-z_]\w*)\s*=(?!=)/.exec(t.slice(i, i + 60));
-      if (m) { key = m[1]; i += m[0].length; } else if (t[i] === "[") { i++; key = val(); ws(); i++; ws(); i++; }
-      const v = val();
-      if (key === null) arr.push(v); else { obj[key] = v; isObj = true; }
-      ws();
-      if (t[i] === "," || t[i] === ";") i++;
-    }
-    if (!isObj) return arr;
-    arr.forEach((v, k) => (obj[k + 1] = v));
-    return obj;
-  }
-  return val();
-}
 
 // données d'un addon tiers : seulement des nombres (et un nom texte), rien qui puisse finir tel quel dans la page
 const num = (v) => (Number.isFinite(Number(v)) && v !== null && v !== "" ? Number(v) : null);
@@ -75,54 +20,18 @@ const quest = (q) => {
   return id ? { id, faction: SIDE[q.faction] || null, level: num(q.level), requires: num(q.requires), name: typeof q.name === "string" ? q.name.slice(0, 120) : null } : null;
 };
 
-function fromFiles() {
-  const dfile = path.join(ADDON, "Data", "Dungeons.lua"), cfile = path.join(ADDON, "Data", "QuestChains.lua");
-  if (!fs.existsSync(dfile)) return null;
-  const src = fs.readFileSync(dfile, "utf8");
-  const pages = {};
-  // pages : ["Nom"] = { (dans FDJ.DB = {…}, indentation 4) ou DB["Nom"] = { / FDJ.DB["Nom"] = { en début de ligne
-  const re = /^(?: {4}|(?:FDJ\.)?DB)\["([^"]+)"\] = \{/gm;
-  let m;
-  while ((m = re.exec(src))) {
-    try {
-      const p = luaParse(src, m.index + m[0].length - 1);
-      const qs = (Array.isArray(p.quests) ? p.quests : Object.values(p.quests || {})).map(quest).filter(Boolean);
-      const bosses = (Array.isArray(p.bosses) ? p.bosses : Object.values(p.bosses || {})).map(boss).filter((b) => b && b.name);
-      if (qs.length || bosses.length) pages[m[1]] = { level: p.level || null, quests: qs, bosses };
-    } catch {}
-  }
-  const chains = {};
-  try {
-    const c = fs.readFileSync(cfile, "utf8");
-    const at = c.indexOf("FDJ.QUEST_PREREQ_CHAINS = {");
-    const tbl = luaParse(c, at + "FDJ.QUEST_PREREQ_CHAINS = ".length);
-    for (const [k, list] of Object.entries(tbl || {})) {
-      const ids = (Array.isArray(list) ? list : Object.values(list || {})).map((x) => x?.id).filter(Number.isFinite);
-      if (ids.length) chains[k] = ids;
-    }
-  } catch {}
-  return Object.keys(pages).length ? { source: "fichiers de l'addon", version: null, pages, chains } : null;
-}
-
-let cache = null, sig = "";
+const newer = (a, b) => { const x = String(a || 0).split(".").map(Number), y = String(b || 0).split(".").map(Number); for (let i = 0; i < 4; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
+let cache = null, sig = null, shipped = null;
 export function journal() {
-  const st = (f) => { try { return fs.statSync(f).mtimeMs; } catch { return 0; } };
-  const s = `${st(JOURNAL_FILE)}|${st(path.join(ADDON, "Data", "Dungeons.lua"))}`;
-  if (cache !== null && s === sig) return cache;
+  let s = 0;
+  try { s = fs.statSync(JOURNAL_FILE).mtimeMs; } catch { /* aucune copie en jeu */ }
+  if (cache && s === sig) return cache;
   sig = s;
-  cache = null;
+  cache = shipped ||= JSON.parse(fs.readFileSync(SHIPPED, "utf8"));
   try {
     const j = JSON.parse(fs.readFileSync(JOURNAL_FILE, "utf8"));
-    if (j?.pages && Object.keys(j.pages).length) cache = { source: "copie en jeu", ...j };
-  } catch {}
-  if (!cache) { try { cache = fromFiles(); } catch { cache = null; } }
-  // copie en jeu faite par une version de l'addon sans les boss : on les reprend des fichiers de l'addon
-  else if (Object.values(cache.pages).some((p) => !p.bosses?.length)) {
-    try {
-      const files = fromFiles();
-      for (const [name, p] of Object.entries(cache.pages)) if (!p.bosses?.length && files?.pages?.[name]?.bosses?.length) p.bosses = files.pages[name].bosses;
-    } catch { /* fichiers illisibles */ }
-  }
+    if (newer(j.version, shipped.version) && Object.values(j.pages || {}).some((p) => p.bosses?.length)) cache = { source: "copie en jeu", ...j };
+  } catch { /* aucune copie en jeu */ }
   return cache;
 }
 

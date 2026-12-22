@@ -1402,7 +1402,8 @@ input[type="checkbox"] { width: 15px; height: 15px; margin: 0 6px 0 0; vertical-
 th.sortable { cursor: pointer; }
 .view-head h2 { white-space: nowrap; }
 /* fenêtre réduite ou derrière le jeu : aucune animation à dessiner */
-body.en-veille *, body.en-veille *::before, body.en-veille *::after { animation-play-state: paused !important; }
+/* animations sans fin seulement : un fondu d'ouverture mis en pause laisserait la page invisible */
+body.en-veille :is(.cursor, .toolchip.live img, .spinner, .live-dot, .ver-row.busy i), body.en-veille :is(.mme, .mhit)::after { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
 #goal-box:empty { display: none; }
 /* fenêtre basse : pages sur deux colonnes, toutes visibles sans défilement */

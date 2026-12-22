@@ -156,7 +156,7 @@ tool("guides_liste",
 tool("quetes_donjon",
   "Toutes les quêtes d'un DONJON pour ce perso (faction, race, classe), chacune avec la CHAÎNE COMPLÈTE des quêtes à faire avant " +
   "(dans l'ordre), l'état de chaque quête (faite, en cours, à rendre, à prendre, niveau trop bas), qui la donne et où (zone, x, y), " +
-  "et la prochaine étape. Liste des quêtes : addon Dungeon Journal (raids compris) quand il est installé, sinon base du jeu. À appeler pour « quelles quêtes prendre avant <donjon> », « suite de quêtes de <donjon> ». " +
+  "et la prochaine étape. Liste des quêtes : relevé Dungeon Journal (raids compris), sinon base du jeu. À appeler pour « quelles quêtes prendre avant <donjon> », « suite de quêtes de <donjon> ». " +
   "Pour la stratégie, les boss et le butin : savoir sujet « donjons ».", {
   perso: charArg,
   donjon: z.string().describe("Nom du donjon (FR ou EN, partiel accepté)"),
@@ -250,7 +250,7 @@ tool("objectif",
 
 // ---------------------------------------------------------------- argent : sacs, HV, métiers
 tool("sacs_valeur",
-  "Contenu des sacs, de la banque ou du courrier d'un perso, objet par objet : prix PNJ et HV (TSM serveur et région, Auctionator), ventes par jour, " +
+  "Contenu des sacs, de la banque ou du courrier d'un perso, objet par objet : prix PNJ et HV (TSM serveur et région), ventes par jour, " +
   "quantités sur les autres persos, et conseil (garder, vendre au PNJ, vendre à l'HV) avec sa raison. Totaux : ce que rapporterait la vente.", {
   perso: charArg,
   ou: z.enum(["bags", "bank", "mail", "all"]).optional().describe("bags (défaut), bank, mail, all"),
@@ -396,10 +396,10 @@ tool("wowhead",
   async ({ type, id }) => { const t = await tooltip(type, id); return { name: t.name, text: t.text, url: t.url, icon: t.icon }; });
 
 // ---------------------------------------------------------------- HV
-tool("hv_marches", "Liste des hôtels des ventes connus (Auctionator) avec la date du dernier scan.", {}, () => { fresh(); return K.ahList(); });
+tool("hv_marches", "Hôtels des ventes ayant des relevés faits en jeu, avec la date du dernier.", {}, () => { fresh(); return K.ahList(); });
 
 tool("prix",
-  "Prix HV d'un objet (nom ou ID) : valeur retenue par l'app (la même que dans les pages Sacs & banque et Hôtel des ventes), prix PNJ, conseil, puis l'historique Auctionator gardé sans limite : dernier prix, médianes 7 et 30 jours, min et max, écart à la médiane, historique jour par jour.",
+  "Prix HV d'un objet (nom ou ID) : valeur retenue par l'app (la même que dans les pages Sacs & banque et Hôtel des ventes), prix PNJ, conseil, puis l'historique des relevés faits en jeu, s'il existe : dernier prix, médianes 7 et 30 jours, min et max, écart à la médiane, historique jour par jour.",
   { objet: z.string(), jours: z.number().int().optional().describe("Historique (défaut 60)"), hv: z.string().optional() },
   ({ objet, jours, hv }) => { fresh(); const r = K.priceLookup(objet, { days: jours ?? 60, ah: hv });
     if (r.item) { const m = INV.itemMarket(r.item.id); r.valeur = { hv: m.bound ? null : m.ah, pnj: m.vendorSell, lie: m.bound, conseil: m.verdict, raison: m.keep, vendre_a: m.bound ? null : m.listAt, net: m.net, ventes_jour: m.region?.soldPerDay ?? null }; }

@@ -866,7 +866,6 @@ ipcMain.handle("setup:status", async () => {
     platform: process.platform, wowDir: WOW_DIR, wowOk: isWowDir(WOW_DIR),
     node: nodeV, nodeOk, claude: claudeV, claudeOk: !!claudeV,
     addon: { have: addonDst, want: addonSrc, ok: !!addonDst && addonDst === addonSrc },
-    questiedb: !!WOW_DIR && fs.existsSync(path.join(WOW_DIR, "Interface", "AddOns", "QuestieDB", "QuestieDB_Forever.toc")),
     assetsMissing: missing, gameDb: fs.existsSync(path.join(DATA, "game.db")), data: DATA, done: !!settings.setupDone,
   };
 });

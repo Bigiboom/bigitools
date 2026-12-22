@@ -7,9 +7,12 @@
 - Conseil garder ou vendre identique dans toutes les pages ; composants d'un métier appris et munitions conservés.
 - Plans de métier : outils et patrons inclus dans le coût, recettes introuvables évitées.
 - Améliorations d'équipement : niveau et réputation requis pris en compte.
-- Accès et Donjons : fonctionnent sans l'addon QuestieDB.
+- Aucun autre addon requis : base de quêtes complète (QuestieDB), plans et butin de donjon (Dungeon Journal, par Exehn) récupérés et tenus à jour par l'application. TradeSkillMaster reste conseillé pour les prix.
+- Première installation : étapes Questie et Dungeon Journal supprimées.
 - Fiche objet : lisible sans TradeSkillMaster ; prix marchand affiché seulement si un marchand vend l'objet.
 - Recherche par nom : nom exact en premier.
+- Correctif : page vide après un changement d'onglet automatique, fenêtre visible mais inactive.
+- Barre d'état : date des prix TradeSkillMaster.
 
 ## 0.17.0 (22 décembre 2026)
 

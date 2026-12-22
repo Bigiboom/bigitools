@@ -6,11 +6,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { extractAssignment, LuaReader } from "./lua.js";
-import { RAW_DIR, GAME_DB, WOW_DIR } from "./paths.js";
+import { RAW_DIR, GAME_DB } from "./paths.js";
 import { bakedAvailable, loadBaked } from "./questiedb-baked.js";
+import { packDir } from "./packs.js";
 
-// QuestieDB installée dans le jeu (plus récente que GitHub, avec le contenu neuf de Forever) : prioritaire si présente
-const QDB_DIR = path.join(WOW_DIR, "Interface", "AddOns", "QuestieDB");
 import { tx } from "./db.js";
 import { fetchT, saveFile } from "./files.js";
 import { SPELL_TABLES, buildSpellInfo } from "./spelldata.js";
@@ -42,7 +41,7 @@ const WAGO_TABLES = ["Item", "ItemSparse", "TaxiNodes", "TaxiPath", "AreaTable",
 // tables du client téléchargées aussi en anglais (fichier <table>.enUS.csv)
 const WAGO_EN = ["ItemSparse"];
 // nombre de fichiers téléchargés par downloadSources (pour afficher la progression : « téléchargement 12/48 »)
-export const SOURCE_COUNT = Object.keys(QUESTIE_FILES).length + WAGO_TABLES.length + WAGO_EN.length;
+export const SOURCE_COUNT = Object.keys(QUESTIE_FILES).length + WAGO_TABLES.length + WAGO_EN.length + 1; // + paquet QuestieDB
 
 const qDir = path.join(RAW_DIR, "questie");
 const wDir = path.join(RAW_DIR, "wago");
@@ -201,7 +200,8 @@ function fillGameDB(db, log) {
   const searchIns = db.prepare("INSERT INTO search (kind, id, name, name_en) VALUES (?, ?, ?, ?)");
   const J = (o) => JSON.stringify(o);
 
-  const baked = bakedAvailable(QDB_DIR) ? loadBaked(QDB_DIR, log) : null;
+  const qdb = packDir("questiedb"); // plus récente que les fichiers GitHub, avec le contenu neuf de Forever : prioritaire
+  const baked = qdb && bakedAvailable(qdb) ? loadBaked(qdb, log) : null;
   // une fiche de la QuestieDB installée remplace celle de GitHub ; sa traduction aussi
   const merge = (map, T) => { if (baked) for (const [id, o] of baked[T].rows) map.set(id, o); return map; };
   const frOf = (lookup, T, id) => baked?.[T].fr.get(id) || lookup[id];
@@ -337,6 +337,6 @@ function fillGameDB(db, log) {
     }
     const meta = db.prepare("INSERT INTO meta VALUES (?, ?)");
     meta.run("built_at", new Date().toISOString());
-    meta.run("sources", `QuestieDB (Forever${baked ? `, addon installé ${baked.version?.slice(0, 8) || ""}` : ", GitHub"}) + wago.tools wowf frFR`);
+    meta.run("sources", `QuestieDB (Forever${baked ? `, paquet ${baked.version?.slice(0, 8) || ""}` : ", GitHub"}) + wago.tools wowf frFR`);
   });
 }

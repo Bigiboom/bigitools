@@ -400,8 +400,8 @@ async function refreshStatus() {
     const g = s.files.find((f) => f.file === "BigiTools.lua") || s.files.find((f) => f.file === "Grimoire.lua");
     const fresh = g && Date.now() - new Date(g.modified).getTime() < 6 * 3600e3;
     $("#st-data").innerHTML = `<span class="dot ${fresh ? "" : "warn"}"></span>Données du jeu : <b>${g ? ago(g.modified) : "aucune"}</b>`;
-    const m = s.markets?.[0];
-    $("#st-ah").innerHTML = m ? `HV <b>${esc(m.ah)}</b> : dernier scan <b>${esc(frDay(m.lastScan))}</b>` : "HV : aucun scan";
+    const m = s.markets?.[0], tsm = (await call("tsmStatus").catch(() => null))?.realms?.find((r) => r.at);
+    $("#st-ah").innerHTML = tsm ? `Prix TSM : <b>${ago(tsm.at)}</b>` : m ? `Prix de l'HV : <b>${esc(frDay(m.lastScan))}</b>` : "Prix de l'HV : aucun";
     $("#st-game").innerHTML = s.gameDbBuilt ? `Base du jeu : <b>${new Date(s.gameDbBuilt).toLocaleDateString("fr-FR")}</b>` : "";
   } catch (e) { if (/Base du jeu absente/.test(e.message)) $("#st-data").innerHTML = `<span class="dot warn"></span>Base du jeu à construire`; } // sinon : moteur en redémarrage
 }
@@ -1506,15 +1506,15 @@ async function renderMap(opts = {}) {
   if (LIVE.lastInst && LIVE.instDungeon && !DMAP.key) showDungeon(LIVE.instDungeon, DMM.img && DMM.inst === LIVE.lastInst ? 0 : 1);
   if (GUIDE.on) qgRefresh(true);
 }
-// ---- cartes de donjon (lues dans l'addon Dungeon Journal : le jeu n'en a pas) : étage par étage, boss numérotés
+// ---- cartes de donjon (plans de Dungeon Journal : le jeu n'en a pas) : étage par étage, boss numérotés
 async function loadDungeonList() {
   if (DMAP.list) return;
   const r = await call("dungeonMaps").catch(() => null);
   if (!r) return; // échec : relu à la prochaine ouverture de la carte
   DMAP.list = r.list || [];
-  $("#map-dungeon").innerHTML = `<option value="">${DMAP.list.length ? "Donjons…" : "Donjons (indisponibles)"}</option>`
+  $("#map-dungeon").innerHTML = `<option value="">${DMAP.list.length ? "Donjons…" : "Donjons (téléchargement…)"}</option>`
     + DMAP.list.map((d) => `<option value="${esc(d.key)}">${esc(d.name)}</option>`).join("");
-  $("#map-dungeon").title = DMAP.list.length ? "Cartes de donjon" : "Cartes de donjon : lues dans l'addon Dungeon Journal, absent ici";
+  $("#map-dungeon").title = DMAP.list.length ? "Cartes de donjon" : "Plans téléchargés en arrière-plan peu après le premier lancement";
   if (DMAP.key) $("#map-dungeon").value = DMAP.key;
 }
 async function showDungeon(key, floor = 1) {
@@ -2152,7 +2152,7 @@ function renderMapSide() {
   if (DMAP.key && DMAP.data && !DMAP.data.error) {
     const d = DMAP.data;
     side.innerHTML = `<h3>${esc(d.name)}</h3>
-      <div class="ms-sub">Boss <span class="muted">${d.bosses.length}</span> ${qtip("Plans et repères des boss : addon Dungeon Journal. Dans les donjons à terrain ouvert, la position est retrouvée sur la minicarte (bouton « Position »).")}</div>
+      <div class="ms-sub">Boss <span class="muted">${d.bosses.length}</span> ${qtip("Plans et repères des boss : Dungeon Journal, par Exehn. Dans les donjons à terrain ouvert, la position est retrouvée sur la minicarte (bouton « Position »).")}</div>
       ${d.floors.map((f) => {
         const bs = d.bosses.filter((b) => b.floor === f.floor);
         return bs.length ? (d.floors.length > 1 ? `<div class="muted small" style="margin:8px 0 2px">${esc(f.label)}</div>` : "")
@@ -2476,7 +2476,7 @@ let tsmInfo = null;
 async function priceFreshness() {
   if (!tsmInfo || Date.now() - tsmInfo.t > 60000) tsmInfo = { t: Date.now(), v: await call("tsmStatus").catch(() => null) };
   const r = tsmInfo.v?.realms?.[0];
-  return tsmInfo.v?.installed && r?.at ? `prix TSM ${ago(r.at)}` : `${state.status?.markets?.length ? "prix : scans Auctionator" : "aucun prix enregistré"} ${qtip("L'application TSM fournit des prix à jour sans passage à l'HV.")}`;
+  return tsmInfo.v?.installed && r?.at ? `prix TSM ${ago(r.at)}` : `${state.status?.markets?.length ? "prix : derniers relevés en jeu" : "aucun prix enregistré"} ${qtip("L'application TSM fournit des prix à jour sans passage à l'HV.")}`;
 }
 async function renderInventory() {
   const r = state.raw, body = $("#inv-body");
@@ -2587,7 +2587,7 @@ async function renderAH() {
   $("#ah-fresh").innerHTML = await priceFreshness();
   if (tok !== AHV.tok) return;
   const box = $("#ah-body");
-  if (AHV.mode === "item") { if (AHV.item) showPrice(AHV.item); else box.innerHTML = `<div class="empty-note">Rechercher un objet ${qtip("Prix TSM (serveur et région), historique Auctionator, prix PNJ, possesseurs, fabrications.")}</div>`; return; }
+  if (AHV.mode === "item") { if (AHV.item) showPrice(AHV.item); else box.innerHTML = `<div class="empty-note">Rechercher un objet ${qtip("Prix TSM (serveur et région), relevés en jeu, prix PNJ, possesseurs, fabrications.")}</div>`; return; }
   const key = `${AHV.mode}:${state.key}`;
   if (!AHV.cache[key] || Date.now() - AHV.cache[key].t > 120000) {
     box.innerHTML = `<div class="loading">Analyse des prix…</div>`;
@@ -2722,7 +2722,7 @@ async function showPrice(id) {
       ${kpi("Conseil", c.verdict === "aucune valeur" ? "—" : VERDICT[c.verdict]?.[0] || "—", c.keep ? esc(c.keep) : c.ah ? `${moneyShort(c.net)} net à l'HV` : "")}
       ${kpi("Possédés", String(heldTot), c.held.map((h) => `${esc(charLabel(h.char))} ${h.count} (${esc(h.where)})`).join("<br>"))}
     </div>
-    ${hist ? `<h4 class="acc-h">Scans Auctionator <span class="muted small">dernier : ${esc(frDay(hist.latest.date))}</span></h4>${chartSVG(hist.history)}` : ""}
+    ${hist ? `<h4 class="acc-h">Relevés en jeu <span class="muted small">dernier : ${esc(frDay(hist.latest.date))}</span></h4>${chartSVG(hist.history)}` : ""}
     ${c.madeBy.length || c.usedIn.length ? `<h4 class="acc-h">Métiers</h4><div class="small">
       ${c.madeBy.length ? `<div>Fabriqué par : ${c.madeBy.map((m) => `${esc(m.line || "?")} (dès ${m.min} environ)`).join(", ")}</div>` : ""}
       ${c.usedIn.length ? `<div>Sert à fabriquer : ${c.usedIn.map((u) => `<span class="wowlink" ${u.item ? `data-tt="item:${u.item}" data-kind="item" data-id="${u.item}"` : `data-tt="spell:${u.spell}" data-kind="spell" data-id="${u.spell}"`}>${esc(u.name || "?")}</span> <span class="muted">(${esc(u.line || "?")})</span>`).join(", ")}</div>` : ""}</div>` : ""}`;
@@ -3003,7 +3003,7 @@ ${sndRow(cat, "done", "Son de réponse prête", "Joué quand le GPS ou la répon
     <div class="settings-row"><span class="gold">Bouton screen en jeu ${qtip("Icône longue-vue de la minicarte, puis question et Entrée (clic droit : sans question). Dans le chat : /bt suivi de la question, sans screen. Raccourcis dans Touches > AddOns.")}</span><div class="small muted">Longue-vue de la minicarte ou <span class="gold">/bt</span></div></div>
     <div class="settings-row"><span class="gold">Fichiers du jeu surveillés</span><div class="small">${(st.files || []).map((f) => `${esc(f.file)} : modifié ${ago(f.modified)}`).join("<br>") || "—"}</div></div>
     <div class="settings-row"><span class="gold">Réimporter ${qtip("Automatique à chaque /reload ou déconnexion.")}</span><div><button class="btn small" id="set-ingest">Relire les fichiers du jeu</button></div></div>
-    <div class="settings-row"><span class="gold">Base du jeu ${qtip("Questie et tables du client.")}</span><div><button class="btn small" id="set-game">Mettre à jour</button> <span class="muted small" id="set-game-st">Construite le ${st.gameDbBuilt ? new Date(st.gameDbBuilt).toLocaleString("fr-FR") : "?"}</span></div></div>
+    <div class="settings-row"><span class="gold">Base du jeu ${qtip("Quêtes, PNJ et objets : QuestieDB et tables du client. Plans et butin de donjon : Dungeon Journal, par Exehn. Téléchargés et tenus à jour automatiquement.")}</span><div><button class="btn small" id="set-game">Mettre à jour</button> <span class="muted small" id="set-game-st">Construite le ${st.gameDbBuilt ? new Date(st.gameDbBuilt).toLocaleString("fr-FR") : "?"}</span></div></div>
     <div class="settings-row"><span class="gold">Installation ${qtip("Dossier du jeu, addon, polices, base du jeu, Claude Code.")}</span><div><button class="btn small" id="set-setup">Vérifier l'installation</button></div></div>
     <div class="settings-row"><span class="gold">Addon en jeu ${qtip("Banque, courrier et métiers : à ouvrir au moins une fois par personnage pour être enregistrés.")}</span><div class="small muted"><span class="gold">/bigitools</span> : données enregistrées</div></div>`;
   $$("[data-del-note]").forEach((b) => b.addEventListener("click", async () => { await call("removeNote", { id: Number(b.dataset.delNote) }); renderSettings(); }));
@@ -4183,7 +4183,7 @@ async function chatFind(input) {
 window.__chatFind = chatFind; // diagnostic (tests)
 
 // ---- envoi au jeu par le presse-papiers : « /bt va <carte> <x> <y> <idPNJ> <a|h|o> <nom> » (addon Guide.lua)
-// En jeu : Entrée, Ctrl+V, Entrée -> flèche TomTom (ou repère natif) ; message dans le chat quand le PNJ apparaît à l'écran.
+// En jeu : Entrée, Ctrl+V, Entrée -> flèche ou repère du jeu ; message dans le chat quand le PNJ apparaît à l'écran.
 // Question posée en jeu (/bt ou bouton longue-vue) : le presse-papiers contient « /bt attente » tant que la réponse n'est pas prête, puis le GPS,
 // ou, sans lieu, « /bt dit <début de la réponse> » (l'addon l'affiche dans le chat).
 let IA = null;
@@ -4440,6 +4440,7 @@ G.onService((m) => {
       : `<b>Nouveaux hotfixes</b> : ${esc(dates)}<div class="muted small">Intégration aux fiches impossible pour l'instant${d.error ? ` (${esc(String(d.error).slice(0, 120))})` : ""} : nouvel essai dans 6 h.</div>`);
   }
   if (m.event === "gamedata-progress") { if (state.status) (state.status.game ||= {}).job = m.data; verPaint(); if (m.data?.state === "done" || m.data?.state === "idle") refreshStatus().then(() => verRefresh(true)); }
+  if (m.event === "dungeonmaps") { DMAP.list = null; if (state.view === "map") loadDungeonList(); }
   if (m.event === "gamedata") {
     const d = m.data || {};
     toast(`<b>Base du jeu mise à jour</b>${d.sig?.client ? ` : client ${esc(d.sig.client)}` : ""}<div class="muted small">${d.installed ? "Quêtes, PNJ et objets relus." : "Installée au prochain démarrage (fichier occupé)."}</div>`);
@@ -4455,33 +4456,11 @@ const SETUP_STEPS = [
     action: { label: "Installer Claude Code", run: () => G.setup.open("https://claude.com/claude-code") } },
   { key: "addon", title: "Addon BigiTools dans le jeu", ok: (s) => s.addon.ok, need: (s) => s.wowOk, info: (s) => (s.addon.ok ? `Version ${esc(s.addon.have)}` : s.addon.have ? `Version ${esc(s.addon.have)} installée, ${esc(s.addon.want)} disponible` : "Non installé"),
     action: { label: "Installer", run: () => G.setup.installAddon() } },
-  { key: "questie", title: "Addons Questie et QuestieDB (recommandé)", ok: (s) => s.questiedb, optional: true, need: (s) => s.wowOk,
-    info: (s) => (s.questiedb ? "Présents"
-      : `Absents ${qtip("Sans eux, base de quêtes moins complète (environ 4 200 quêtes au lieu de 6 100). Installation depuis CurseForge et GitHub.")}`),
-    action: { label: "Installer", run: async () => {
-      for (const ref of ["334372", "questiedb"]) { // Questie (CurseForge) puis QuestieDB (GitHub, paquet Forever)
-        const r = await call("addonInstall", { ref });
-        if (!r?.ok) return { ok: false, error: r?.error || `installation de ${ref} impossible` };
-      }
-      // base déjà construite sans QuestieDB : on la refait avec les données complètes
-      if (setupState?.gameDb) await G.setup.buildDb();
-      toast("<b>Questie et QuestieDB installés</b><div class=\"muted small\">En jeu : /reload</div>");
-      return { ok: true };
-    } } },
-  { key: "journal", title: "Addon Dungeon Journal (recommandé)", ok: (s) => (s.addonFolders || []).includes("ForeverDungeonJournal"), optional: true, need: (s) => s.wowOk,
-    info: (s) => ((s.addonFolders || []).includes("ForeverDungeonJournal") ? "Présent"
-      : `Absent ${qtip("Sans lui, l'onglet Accès et le mode donjon connaissent moins de quêtes de donjon et ignorent le butin des boss.")}`),
-    action: { label: "Installer", run: async () => {
-      const r = await call("addonInstall", { ref: "dungeonjournal" });
-      if (!r?.ok) return { ok: false, error: r?.error || "installation impossible" };
-      toast("<b>Dungeon Journal installé</b><div class=\"muted small\">En jeu : /reload</div>");
-      return { ok: true };
-    } } },
   { key: "tsm", title: "Prix de l'HV à jour : TradeSkillMaster (recommandé)", ok: (s) => !!s.tsm?.installed && !!s.tsm?.realms?.length, optional: true, need: (s) => s.wowOk,
     info: (s) => (s.tsm?.installed && s.tsm?.realms?.length ? `Prix reçus pour ${esc(s.tsm.realms.map((r) => r.name).join(", "))}`
       : (s.addonFolders || []).includes("TradeSkillMaster")
         ? `Addon présent, application TSM manquante ${qtip("Installer l'application TSM pour Windows, créer un compte gratuit, choisir le serveur Forever et la laisser ouverte pendant le jeu. Relancer WoW ensuite.")}`
-        : `Absent ${qtip("Sans TSM, les prix viennent des passages à l'HV (Auctionator). Le bouton installe l'addon TSM et ouvre la page de l'application TSM.")}`),
+        : `Absent ${qtip("Sans TSM, aucun prix d'hôtel des ventes. Le bouton installe l'addon TSM et ouvre la page de l'application TSM.")}`),
     action: { label: "Installer", run: async () => {
       if (!(setupState?.addonFolders || []).includes("TradeSkillMaster")) {
         const r = await call("addonInstall", { ref: "tradeskill-master" });
@@ -4538,7 +4517,7 @@ $("#setup-all").addEventListener("click", async (ev) => {
   try { await setupAll(); } finally { btn.disabled = false; }
 });
 async function setupAll() {
-  for (const k of ["addon", "questie", "journal", "assets", "db"]) { // Questie avant la base : elle en dépend ; TSM demande une appli et un compte : bouton à part
+  for (const k of ["addon", "assets", "db"]) { // TSM demande une appli et un compte : bouton à part
     const st = SETUP_STEPS.find((x) => x.key === k);
     if (!setupState || st.ok(setupState) || (st.need && !st.need(setupState))) continue;
     await setupRun(k, $(`[data-setup="${k}"]`));

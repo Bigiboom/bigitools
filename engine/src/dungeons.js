@@ -1,11 +1,11 @@
 // Quêtes de donjon et leurs chaînes : pour un donjon et un perso, toutes les quêtes du donjon (faction, race, classe),
 // chacune avec la chaîne complète des quêtes à faire avant, l'état de chaque quête et la prochaine étape.
-// Liste des donjons et entrées : QuestieDB installée (support\Forever\Zones\dungeons.lua).
-// Quêtes : celles de l'addon Dungeon Journal quand il est installé (dungeon-journal.js), sinon la zone des quêtes dans la base du jeu.
+// Liste des donjons et entrées : QuestieDB (support\Forever\Zones\dungeons.lua).
+// Quêtes : relevé Dungeon Journal (dungeon-journal.js), sinon la zone des quêtes dans la base du jeu.
 import fs from "node:fs";
 import path from "node:path";
 import { dbs } from "./knowledge.js";
-import { WOW_DIR } from "./paths.js";
+import { packDir } from "./packs.js";
 import { toWorld } from "./travel.js";
 import { journal, pagesFor } from "./dungeon-journal.js";
 
@@ -41,9 +41,9 @@ let dungeonsUntil = 0;
 function baseList() {
   if (DUNGEONS && Date.now() < dungeonsUntil) return DUNGEONS;
   const { G } = dbs();
-  const file = path.join(WOW_DIR, "Interface", "AddOns", "QuestieDB", "support", "Forever", "Zones", "dungeons.lua");
-  const src = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
-  // addon absent : liste fournie avec l'app
+  const qdb = packDir("questiedb"), file = qdb && path.join(qdb, "support", "Forever", "Zones", "dungeons.lua");
+  const src = file && fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
+  // QuestieDB pas encore téléchargée : liste fournie avec l'app
   const rows = src ? [...src.matchAll(/\[(\d+)\]\s*=\s*\{"([^"]+)",(nil|\{[\d,\s]*\}),(\d+),\{((?:\{[^}]*\},?\s*)*)\}\}/g)].map((m) => {
     const area = Number(m[1]), alts = m[3] === "nil" ? [] : m[3].replace(/[{}]/g, "").split(",").map(Number).filter(Boolean);
     return [area, m[2], [area, ...alts], Number(m[4]), [...m[5].matchAll(/\{(\d+),\s*([\d.]+),\s*([\d.]+)\}/g)].map((e) => [Number(e[1]), Number(e[2]), Number(e[3])])];
@@ -63,7 +63,7 @@ function baseList() {
     out.push({ area, name_en: en, name: areaName.get(area)?.name || en, zones, parent, entrances, quests, levels: lv?.a ? [lv.a, lv.b] : null });
   }
   // un même donjon peut avoir plusieurs entrées (Hache-tripes Est/Ouest/Nord) : on garde chaque aile
-  if (out.length) { DUNGEONS = out; dungeonsUntil = src ? Infinity : Date.now() + 60e3; } // addon absent ou en cours de mise à jour : relu une minute plus tard
+  if (out.length) { DUNGEONS = out; dungeonsUntil = src ? Infinity : Date.now() + 60e3; } // en cours de téléchargement : relu une minute plus tard
   return out;
 }
 

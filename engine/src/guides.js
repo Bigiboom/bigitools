@@ -347,18 +347,11 @@ function placeEnFr(en) {
   const [k, id] = r.split(":");
   return k === "zone" ? uimapFr(Number(id)) : areaFr(Number(id));
 }
-// sous-zones (quartiers de ville, auberges, grottes) : noms du client du jeu, lus sur place dans la table multilingue que l'addon
-// ForeverFishing installé chez le joueur embarque (Locales/Zones.lua, rang 2 = frFR). Jamais copiée dans le dépôt.
+// sous-zones (quartiers de ville, auberges, grottes) : tables du client (outil sous-zones-build.mjs)
 let SUBZ = null;
 function subzoneFr(en) {
-  if (!SUBZ) {
-    SUBZ = new Map();
-    try {
-      const t = fs.readFileSync(path.join(WOW_DIR, "Interface", "AddOns", "ForeverFishing", "Locales", "Zones.lua"), "utf8");
-      for (const m of t.matchAll(/^\s*\["((?:[^"\\]|\\.)+)"\] = \{[^\n]*?\[2\] = "((?:[^"\\]|\\.)+)"/gm)) SUBZ.set(m[1], m[2].replace(/’/g, "'"));
-    } catch { /* addon absent : noms anglais */ }
-  }
-  return SUBZ.get(en) || SUBZ.get(en.replace(/^The /, "")) || null;
+  SUBZ ||= JSON.parse(fs.readFileSync(new URL("../data/guides/sous-zones-fr.json", import.meta.url), "utf8"));
+  return SUBZ[en] || SUBZ[en.replace(/^The /, "")] || null;
 }
 // titre d'un guide RestedXP : « 17-22 Stonetalon/Barrens/Ashenvale » -> « Serres-Rocheuses / Les Tarides / Orneval » (niveaux affichés à part)
 const ZONE_ABBR = { Northshire: "Northshire Valley", Elwynn: "Elwynn Forest", Redridge: "Redridge Mountains", Tirisfal: "Tirisfal Glades", Stonetalon: "Stonetalon Mountains",

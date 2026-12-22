@@ -1,5 +1,5 @@
 // Mises à jour automatiques de BigiTools quand Forever change.
-// 1. Données du jeu (gratuit) : nouvelle version du client ou de la QuestieDB installée -> base du jeu reconstruite.
+// 1. Données du jeu (gratuit) : nouvelle version du client ou de QuestieDB -> base du jeu reconstruite.
 // 2. Notes de hotfix (gratuit) : le fil officiel Blizzard « WoW: Forever Hotfixes » est lu ; chaque nouvelle date est repérée.
 // 3. Savoir (un appel Sonnet par lot de nouveautés) : résumé en français dans knowledge\hotfixes.md et « ⚠ Hotfix du … »
 //    ajouté sous les passages des fiches devenus faux. Rien n'est supprimé.
@@ -10,6 +10,7 @@ import { spawn } from "node:child_process";
 import { DatabaseSync } from "node:sqlite";
 import { DATA_DIR, WOW_DIR, GAME_DB, KNOW_DIR, KNOW_LOCAL } from "./paths.js";
 import { downloadSources, buildGameDB, swapGameDB, GAMEDATA_SCHEMA } from "./gamedata.js";
+import { packDir, refreshPack } from "./packs.js";
 import { fetchT, saveFile } from "./files.js";
 import { closeGameDB } from "./knowledge.js";
 
@@ -32,11 +33,11 @@ export function sourcesSignature() {
     client = info.slice(1).map((l) => l.split("|")).find((c) => c[ip] === "wowf")?.[iv] || null;
   } catch { /* client introuvable */ }
   try {
-    const fd = fs.openSync(path.join(WOW_DIR, "Interface", "AddOns", "QuestieDB", "QuestieDB_Forever.toc"), "r");
+    const fd = fs.openSync(path.join(packDir("questiedb"), "QuestieDB_Forever.toc"), "r");
     const buf = Buffer.alloc(4096); fs.readSync(fd, buf, 0, 4096, 0); fs.closeSync(fd);
     const s = buf.toString("utf8");
     questiedb = [/## Version:\s*(\S+)/.exec(s)?.[1], /## X-BUILD-COMMIT:\s*(\S+)/.exec(s)?.[1]?.slice(0, 10)].filter(Boolean).join(" ") || null;
-  } catch { /* addon absent */ }
+  } catch { /* QuestieDB pas encore téléchargée */ }
   return { client, questiedb, schema: GAMEDATA_SCHEMA };
 }
 
@@ -65,10 +66,12 @@ export function gameDataState() {
   return { schema: st.sources?.schema ?? null, expected: GAMEDATA_SCHEMA, at: st.gameDataAt || null, client: st.sources?.client || null, questiedb: st.sources?.questiedb || null };
 }
 export async function checkGameData({ force = false, log, progress } = {}) {
-  const st = load(), sig = sourcesSignature();
-  const prev = st.sources || null, absent = !fs.existsSync(GAME_DB);
-  if (!force && !prev && absent) return { changed: false, absent: true, sig }; // première installation : construite par l'assistant
-  if (!force && !prev) { st.sources = sig; save(st); return { changed: false, first: true, sig }; } // première fois : la base actuelle sert de référence
+  const st = load(), prev = st.sources || null, absent = !fs.existsSync(GAME_DB);
+  if (!force && !prev && absent) return { changed: false, absent: true, sig: sourcesSignature() }; // première installation : construite par l'assistant
+  const had = !!packDir("questiedb");
+  await refreshPack("questiedb", { force, log, onDownload: () => progress?.({ stage: "download", msg: "QuestieDB" }) });
+  const sig = sourcesSignature();
+  if (!force && !prev && (had || !sig.questiedb)) { st.sources = sig; save(st); return { changed: false, first: true, sig }; } // première fois : la base actuelle sert de référence
   if (!force && !absent && prev.client === sig.client && prev.questiedb === sig.questiedb && prev.schema === sig.schema) return { changed: false, sig };
   log?.(`[maj] données du jeu : client ${prev?.client} -> ${sig.client}, QuestieDB ${prev?.questiedb} -> ${sig.questiedb}, schéma ${prev?.schema ?? 1} -> ${sig.schema}`);
   let downloaded = true;

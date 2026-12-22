@@ -151,7 +151,7 @@ async function githubRelease(repo) {
   if (!res.ok) throw new Error(`GitHub ${res.status} pour ${repo}`);
   return res.json();
 }
-async function githubLatest({ repo, asset }) {
+export async function githubLatest({ repo, asset }) {
   const d = await githubRelease(repo);
   const re = assetRegExp(asset);
   const a = (d.assets || []).find((x) => re.test(x.name));
@@ -321,7 +321,7 @@ function fixCamelotToc(dir) {
   return null;
 }
 
-async function downloadZip(tmp, url, name) {
+export async function downloadZip(tmp, url, name) {
   const res = await fetchT(url, { headers: { "User-Agent": "bigitools-local" }, redirect: "follow" }, 10 * 60e3);
   if (!res.ok) throw new Error(`Téléchargement ${res.status} : ${name}`);
   const zip = path.join(tmp, "addon.zip");

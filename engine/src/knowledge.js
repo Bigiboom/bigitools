@@ -188,7 +188,7 @@ function questLogEnriched(d) {
       out.turnIn = enders.slice(0, 2).map((id) => npcBrief(id));
       if (qd.nextQuestInChain) out.next = { id: qd.nextQuestInChain, name: nameOf("quest", qd.nextQuestInChain) };
     } else {
-      out.note = "Quête absente de la base Questie (nouveau contenu Forever) : voir fiche Wowhead.";
+      out.note = "Quête absente de la base du jeu (nouveau contenu Forever) : voir fiche Wowhead.";
     }
     return out;
   });
@@ -404,7 +404,7 @@ export function priceLookup(query, opts) {
 export function deals({ ah, minDrop = 30, limit = 25 } = {}) {
   const { P } = dbs();
   const market = ah || ahList()[0]?.ah;
-  if (!market) return { ah: null, deals: [], note: "Aucun relevé de l'hôtel des ventes (Auctionator) sur ce poste." };
+  if (!market) return { ah: null, deals: [], note: "Aucun relevé de l'hôtel des ventes sur ce poste." };
   const t = today();
   const rows = P.prepare(`SELECT l.item_id, l.item_key, l.price, l.last_day,
       (SELECT COUNT(*) FROM ah_price p WHERE p.ah = l.ah AND p.item_key = l.item_key AND p.day >= ?) n
@@ -589,7 +589,7 @@ export function brief(key) {
   for (const q of c.quests) {
     const obj = q.complete ? "TERMINÉE" : q.objectives.map((o) => o.replace(/^[•✔] /, "").replace(/\|4([^:;]*):([^;]*);/g, "$2")).join(" ; ") || "—";
     const turn = q.turnIn?.[0]?.name ? ` → rendre à ${q.turnIn[0].name}${q.turnIn[0].where ? ` (${q.turnIn[0].where.zone} ${q.turnIn[0].where.coords[0] || ""})` : ""}` : "";
-    out.push(`- [${q.id}] ${q.title} (niv ${q.niveau_quete ?? "?"}, ${q.zone}) : ${obj}${turn}${q.note ? " (hors base Questie)" : ""}`);
+    out.push(`- [${q.id}] ${q.title} (niv ${q.niveau_quete ?? "?"}, ${q.zone}) : ${obj}${turn}${q.note ? " (hors base du jeu)" : ""}`);
   }
   return [fiche, "", ...out].join("\n");
 }

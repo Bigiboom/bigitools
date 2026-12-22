@@ -1,6 +1,5 @@
-// Cartes de donjon (onglet Carte). Le client Forever n'en a pas dans ses tables (UiMap) : on lit celles de l'addon
-// Dungeon Journal installé chez le joueur (FDJ.DUNGEON_MAPS dans Core\Journal.lua), au moment de l'affichage.
-// Rien de l'addon n'est copié dans BigiTools ni publié : ses cartes et ses repères n'ont pas de licence libre.
+// Cartes de donjon (onglet Carte). Le client Forever n'en a pas dans ses tables (UiMap) : plans et repères de
+// Dungeon Journal, par Exehn (FDJ.DUNGEON_MAPS dans Core\Journal.lua), téléchargés à la source (packs.js).
 //  - Donjons classiques : tuiles de la carte du monde du jeu (Interface\WorldMap\...), téléchargées comme pour la carte
 //    du monde (wago.tools), avec les retouches de l'addon par-dessus (Media\MapPatches, changements de Forever).
 //  - Donjons propres à Forever : image de l'addon (Media\...Map.blp).
@@ -8,7 +7,8 @@
 // Images assemblées et gardées en PNG dans data\dungeon-maps.
 import fs from "node:fs";
 import path from "node:path";
-import { DATA_DIR, WOW_DIR } from "./paths.js";
+import { DATA_DIR } from "./paths.js";
+import { packDir } from "./packs.js";
 import { decodeBLP, encodePNG } from "../tools/blp2png.js";
 import { LuaReader } from "./lua.js";
 import { dbs } from "./knowledge.js";
@@ -16,20 +16,20 @@ import { dungeonList, } from "./dungeons.js";
 import { fetchCasc } from "./maps.js";
 import { fetchT, hasFile, saveFile } from "./files.js";
 
-const DJ_DIR = path.join(WOW_DIR, "Interface", "AddOns", "ForeverDungeonJournal");
-const JOURNAL = path.join(DJ_DIR, "Core", "Journal.lua");
+const journalFile = () => { const d = packDir("journal"); return d && path.join(d, "Core", "Journal.lua"); };
 const OUT_DIR = path.join(DATA_DIR, "dungeon-maps");
 const slug = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase();
-// chemin du jeu (Interface\AddOns\ForeverDungeonJournal\...) -> fichier de l'addon installé
-const addonFile = (p) => path.join(WOW_DIR, ...String(p).split(/[\\/]+/));
+// chemin du jeu (Interface\AddOns\ForeverDungeonJournal\...) -> fichier du paquet
+const addonFile = (p) => path.join(packDir("journal"), ...String(p).split(/[\\/]+/).slice(3));
 
 // ---------------------------------------------------------------- lecture de FDJ.DUNGEON_MAPS
 let CACHE = null;
 function readMaps() {
-  let st;
-  try { st = fs.statSync(JOURNAL); } catch { return null; }
-  if (CACHE && CACHE.mtime === st.mtimeMs) return CACHE.maps;
-  const src = fs.readFileSync(JOURNAL, "utf8");
+  const file = journalFile();
+  if (!file) return null;
+  const st = fs.statSync(file);
+  if (CACHE && CACHE.file === file && CACHE.mtime === st.mtimeMs) return CACHE.maps;
+  const src = fs.readFileSync(file, "utf8");
   const at = src.indexOf("FDJ.DUNGEON_MAPS = {");
   if (at < 0) return null;
   // bloc jusqu'à l'accolade de fin en début de ligne ; les fractions écrites en calcul (683 / 1024) sont évaluées
@@ -37,7 +37,7 @@ function readMaps() {
   const block = src.slice(start, end + 2).replace(/(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/g, (_, a, b) => String(Number(a) / Number(b)));
   const r = new LuaReader(block);
   const maps = r.readValue();
-  CACHE = { mtime: st.mtimeMs, maps };
+  CACHE = { file, mtime: st.mtimeMs, maps };
   return maps;
 }
 const list = (v) => Array.isArray(v) ? v : v && typeof v === "object" ? Object.keys(v).sort((a, b) => a - b).map((k) => v[k]) : [];
@@ -68,7 +68,7 @@ function bossFr(nameEn) {
 // ---------------------------------------------------------------- liste et détail
 export function dungeonMaps() {
   const maps = readMaps();
-  if (!maps) return { error: "Addon Dungeon Journal absent : il fournit les cartes de donjon (le jeu n'en a pas).", list: [] };
+  if (!maps) return { error: "Plans de donjon pas encore téléchargés.", list: [] };
   return {
     list: Object.entries(maps).filter(([, d]) => list(d.floors).length).map(([key, d]) => ({ key, ...frenchName(key), floors: list(d.floors).length, bosses: list(d.bosses).length }))
       .sort((a, b) => a.name.localeCompare(b.name, "fr")),
@@ -138,12 +138,15 @@ function blit(dst, W, H, src, x0, y0, x1, y1) {
     }
   }
 }
-// identifiants des tuiles d'une carte du monde (Interface\WorldMap\X\X1_ -> 1 à 12), d'après l'index des fichiers de wago.tools
+// identifiants des tuiles d'une carte du monde (Interface\WorldMap\X\X1_ -> 1 à 12), relevés (outil tuiles-donjons-build.mjs), sinon index de wago.tools
 const FDID = new Map();
+let TILES = null;
 async function tileIds(prefix) {
   const p = String(prefix).replace(/\\/g, "/").toLowerCase();
+  TILES ||= JSON.parse(fs.readFileSync(new URL("../data/tuiles-donjons.json", import.meta.url), "utf8"));
+  if (TILES[p]) return TILES[p];
   if (!FDID.has(p)) {
-    const res = await fetchT(`https://wago.tools/api/files?search=${encodeURIComponent(p)}&product=wowf`, { headers: { "User-Agent": "bigitools-local/0.1" } });
+    const res = await fetchT(`https://wago.tools/api/files?search=${encodeURIComponent(p)}&product=wowf`, { headers: { "User-Agent": "bigitools-local/0.1" } }, 60000);
     if (!res.ok) throw new Error(`wago.tools ${res.status} (index des fichiers)`);
     const j = await res.json();
     FDID.set(p, new Map(Object.entries(j).map(([id, f]) => [String(f).toLowerCase(), Number(id)])));
@@ -180,8 +183,8 @@ export async function dungeonMapImage(key, floor = 1) {
   const d = readMaps()?.[key];
   const f = list(d?.floors)[Number(floor) - 1];
   if (!f) throw new Error(`Pas d'étage ${floor} pour ${key}`);
-  const st = fs.statSync(JOURNAL);
-  const file = path.join(OUT_DIR, `${slug(key)}-${floor}-${Math.round(st.mtimeMs / 1000)}.png`); // refait si l'addon change
+  const st = fs.statSync(journalFile());
+  const file = path.join(OUT_DIR, `${slug(key)}-${floor}-${Math.round(st.mtimeMs / 1000)}.png`); // refait si les plans changent
   if (!hasFile(file)) {
     if (!building.has(file)) building.set(file, (async () => {
       const { W, H, out } = await buildFloor(f);

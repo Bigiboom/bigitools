@@ -19,7 +19,9 @@ Le premier lancement configure le dossier du jeu, l'addon et la base de données
 
 - World of Warcraft: Forever.
 - [Claude Code](https://claude.com/claude-code), connecté à un compte Claude, pour le conseiller.
-- Recommandés : Questie et QuestieDB, Dungeon Journal, TomTom, Auctionator ou [TSM](https://tradeskillmaster.com/download).
+- Recommandé : [TradeSkillMaster](https://tradeskillmaster.com/download) (addon et application), pour les prix de l'hôtel des ventes.
+
+Aucun autre addon n'est nécessaire.
 
 ## Fonctionnalités
 
@@ -46,9 +48,13 @@ Code sous licence GPL-3.0-or-later ([LICENSE](LICENSE)), sauf :
 - `engine/data/guides/polestar/` et leurs traductions : Polestar, GPL-3.
 - `engine/data/nav/` : cartes de marche de Leffe et de [Polestar](https://github.com/fitzforge/polestar), avec des portions de [Shortest Path Forever](https://github.com/cjber/shortest-path-forever) (Cillian Berragan), GPL-3.0-or-later (`engine/data/nav/CREDITS.md`).
 - `engine/data/donjons.json` : entrées des donjons, d'après [QuestieDB](https://github.com/Questie/QuestieDB), GPL-3.
+- `engine/data/donjons-journal.json` : identifiants des quêtes, boss et butins de donjon, relevés dans [Dungeon Journal](https://www.curseforge.com/wow/addons/dungeonjournal), par Exehn.
 - `engine/data/caves.json` et liste des tuiles de minicarte : [OpenMap](https://www.curseforge.com/wow/addons/openmap), MIT, © 2026 OpenMap contributors (`engine/data/caves.LICENSE`).
 - XP des quêtes et DPS des armes : EG Link (Efficient Games), CC BY 4.0.
 
-Lus sur la machine de l'utilisateur, sans copie dans ce dépôt : autres données de Questie et QuestieDB, Dungeon Journal. Tables du client : [wago.tools](https://wago.tools/).
+Téléchargés à la source par l'application, sans copie dans ce dépôt :
+- quêtes, PNJ et objets : [QuestieDB](https://github.com/Questie/QuestieDB), GPL-3 ;
+- plans de donjon et position des boss : [Dungeon Journal](https://www.curseforge.com/wow/addons/dungeonjournal), par Exehn ;
+- tables du client : [wago.tools](https://wago.tools/).
 
 World of Warcraft est une marque de Blizzard Entertainment. Projet de fan, sans lien avec Blizzard.
