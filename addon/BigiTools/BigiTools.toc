@@ -17,6 +17,7 @@ Plan.lua
 Nav.lua
 Steps.lua
 Arrow.lua
+Taxi.lua
 Radar.lua
 Tooltip.lua
 Options.lua

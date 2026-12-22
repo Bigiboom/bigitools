@@ -15,7 +15,7 @@ StaticPopupDialogs["BIGITOOLS_RELOAD"] = {
 }
 
 local f = CreateFrame("Frame", "BigiToolsOptionsFrame", UIParent, "BackdropTemplate")
-f:SetSize(430, 484)
+f:SetSize(430, 508)
 f:SetPoint("CENTER")
 f:SetFrameStrata("DIALOG")
 f:SetBackdrop({ bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background-Dark", edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
@@ -127,9 +127,10 @@ local cGuide = Check("Flèche et consignes", -368, function(on) if BigiToolsGuid
 local cArrow = Check("Flèche seule", -368, function(on) if BigiToolsGuide then BigiToolsGuide.ArrowOnly(on) end end)
 cArrow:SetPoint("TOPLEFT", 220, -368)
 local cTarget = Check("Bouton « Cibler » près du PNJ de l'étape", -392, function(on) DB().guideNoTarget = (not on) or nil end)
+local cTaxi = Check("Destination sur la carte des vols", -416, function(on) DB().noTaxiPath = (not on) or nil end)
 Button("Recentrer", 300, -394, 100, function() if BigiToolsGuide then BigiToolsGuide.ResetPosition() end end)
 
-Button("Fermer", 150, -432, 130, function() f:Hide() end)
+Button("Fermer", 150, -456, 130, function() f:Hide() end)
 
 local function Refresh()
     local db = DB()
@@ -143,6 +144,7 @@ local function Refresh()
     cGuide:SetChecked(not db.noGuide)
     cArrow:SetChecked(db.guideArrowOnly)
     cTarget:SetChecked(not db.guideNoTarget)
+    cTaxi:SetChecked(not db.noTaxiPath)
 end
 f:SetScript("OnShow", function() Refresh() if BigiToolsLive and BigiToolsLive.SetPreview then BigiToolsLive.SetPreview(true) end end)
 -- à la fermeture : fin du déplacement, et proposition de recharger si le format ou la position ont changé

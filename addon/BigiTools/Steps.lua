@@ -876,7 +876,7 @@ function S.Via(p, t, nt)
     local function isl(c, X, Y) return (r and c == r[1] and X > r[2] and X < r[4] and Y > r[3] and Y < r[5]) and 1 or 0 end
     -- points : 1 = départ, 2 = arrivée, k + 2 = point k du réseau
     local N = { { c = p.c, X = p.X, Y = p.Y, i = isl(p.c, p.X, p.Y) }, { c = t.c, X = t.X, Y = t.Y, i = isl(t.c, t.X, t.Y) } }
-    for k, n in ipairs(net.n or {}) do N[k + 2] = { c = n.c, X = n.X, Y = n.Y, i = n.i or 0, n = n.n } end
+    for k, n in ipairs(net.n or {}) do N[k + 2] = { c = n.c, X = n.X, Y = n.Y, i = n.i or 0, n = n.n, t = n.t } end
     local adj = {}
     local function link(u, v, secs, m, l) local L = adj[u] if not L then L = {} adj[u] = L end L[#L + 1] = { v, secs, m, l } end
     for _, e in ipairs(net.e or {}) do link(e[1] + 2, e[2] + 2, e[3], e[4], e[5]) end
@@ -927,13 +927,30 @@ function S.Via(p, t, nt)
     local first, h = path[1], how[path[1]]
     if h.m ~= "sol" then return { now = true, text = h.l or h.m, secs = best[2] } end
     if first == 2 then return nil end -- tout au sol : flèche droit vers la cible
-    local nx, txt = path[2] and how[path[2]], nil
+    local nx, txt, fly = path[2] and how[path[2]], nil, nil
     if nx and nx.m == "vol" then
         local k = 2
         while path[k + 1] and how[path[k + 1]].m == "vol" do k = k + 1 end -- correspondances : destination finale
         txt = ("Vol pour %s · %s"):format(N[path[k]].n or "?", N[first].n or "?")
+        fly = { from = N[first].t, to = N[path[k]].t, n = N[path[k]].n }
     elseif nx then txt = ("%s · %s"):format(nx.l or nx.m, N[first].n or "?") end
-    return { c = N[first].c, X = N[first].X, Y = N[first].Y, text = txt or N[first].n, secs = best[2] }
+    return { c = N[first].c, X = N[first].X, Y = N[first].Y, text = txt or N[first].n, secs = best[2], fly = fly }
+end
+
+-- Carte des vols ouverte (Taxi.lua) : points de vol à prendre, par ordre de préférence { { id, n }, ... } — celui que demande l'étape,
+-- puis celui du trajet le plus rapide vers la cible. 2e valeur : autre moyen conseillé (texte), sans vol à prendre d'ici.
+function S.Flights(p, here)
+    local out, other = {}, nil
+    for _, e in ipairs(cur and cur.acts or {}) do
+        if e.act == "fly" and e.a and e.a.nd and e.a.nd ~= here then out[#out + 1] = { id = e.a.nd } end
+    end
+    local t = S.state and S.state.target
+    if p and t and (p.c ~= t.c or (p.X - t.X) ^ 2 + (p.Y - t.Y) ^ 2 > 600 * 600) then
+        local v = S.Via(p, t, S.state.nt)
+        if v and v.fly and v.fly.to and (not here or v.fly.from == here) then out[#out + 1] = { id = v.fly.to, n = v.fly.n }
+        elseif v then other = v.text end
+    end
+    return out, other
 end
 
 -- Boutons : « Fait » (passe à la suite) et « Retour » (revient à l'étape d'avant)

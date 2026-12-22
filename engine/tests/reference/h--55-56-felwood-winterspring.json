@@ -71,7 +71,7 @@
   ],
   "carte": 1448,
   "en_chemin": [
-   "Prendre le vol pour Felwood auprès de Kroum"
+   "Prendre le vol pour Poste de la Vénéneuse, Gangrebois auprès de Kroum"
   ],
   "notes": [],
   "pourquoi": "Quête de niveau 54."
@@ -362,7 +362,7 @@
   ],
   "carte": 1448,
   "en_chemin": [
-   "Prendre le vol pour Felwood auprès de Yugrek"
+   "Prendre le vol pour Poste de la Vénéneuse, Gangrebois auprès de Yugrek"
   ],
   "notes": [],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 58, qui ouvre « Les gardiens sauvages »."
@@ -400,7 +400,7 @@
  {
   "step": 121,
   "lignes": [
-   "Prendre le vol pour Un'Goro Crater auprès de Bulkrek Ragefist"
+   "Prendre le vol pour Refuge des Marshal, cratère d'Un'Goro auprès de Bulkrek Ragefist"
   ],
   "carte": 1446,
   "en_chemin": [],
@@ -498,7 +498,7 @@
   ],
   "carte": 1448,
   "en_chemin": [
-   "Prendre le vol pour Felwood auprès de Yugrek"
+   "Prendre le vol pour Poste de la Vénéneuse, Gangrebois auprès de Yugrek"
   ],
   "notes": [],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 59."
@@ -649,7 +649,7 @@
  {
   "step": 173,
   "lignes": [
-   "Prendre le vol pour Felwood auprès de Yugrek"
+   "Prendre le vol pour Poste de la Vénéneuse, Gangrebois auprès de Yugrek"
   ],
   "carte": 1452,
   "en_chemin": [

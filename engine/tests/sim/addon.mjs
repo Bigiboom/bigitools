@@ -89,8 +89,9 @@ function M:RegisterEvent(e) EVENTS[e] = EVENTS[e] or {} table.insert(EVENTS[e], 
 function M:CreateTexture() return obj("Texture", nil, self) end
 function M:CreateFontString() return obj("FontString", nil, self) end
 function M:CreateLine() return obj("Line", nil, self) end
-function M:SetStartPoint(_, _, x, y) self.a = { x, y } end
-function M:SetEndPoint(_, _, x, y) self.b = { x, y } end
+function M:SetStartPoint(_, to, x, y) self.a = { x, y } self.from = to end
+function M:SetEndPoint(_, to, x, y) self.b = { x, y } self.to = to end
+function M:SetPoint(_, to) self.at = to end
 function M:SetParent(p) self.parent = p end
 function M:SetFrameLevel(l) self.level = l end
 function M:GetFrameLevel() return rawget(self, "level") or 1 end
@@ -119,7 +120,7 @@ function Arrow() for _, o in ipairs(FRAMES) do if o.kind == "Texture" and o.pare
 function Texts() local l = {} for _, o in ipairs(FRAMES) do if o.kind == "FontString" and o.parent == BigiToolsGuideFrame and o.shown and o.text then l[#l + 1] = o.text end end return table.concat(l, " / ") end
 `;
 export class AddonUI extends Addon {
-  constructor() { super(); this.run(UI, "ui"); this.run(fs.readFileSync(path.join(ADDON, "Arrow.lua"), "utf8"), "Arrow.lua"); }
+  constructor() { super(); this.run(UI, "ui"); this.run(fs.readFileSync(path.join(ADDON, "Arrow.lua"), "utf8"), "Arrow.lua"); this.run(fs.readFileSync(path.join(ADDON, "Taxi.lua"), "utf8"), "Taxi.lua"); }
   // place le joueur (yards du monde) et son regard (0 = nord, sens inverse des aiguilles d'une montre)
   at({ cont, X, Y, facing = 0, hidden = false }) { this.run(`SIM.cont = ${cont} SIM.X = ${X} SIM.Y = ${Y} SIM.facing = ${facing} SIM.hidden = ${hidden}`); }
   frame(dt = 0.6) { this.run(`Frame(${dt}) Frame(0.016)`); }

@@ -1052,6 +1052,11 @@ SlashCmdList.BIGITOOLS = function(msg)
         print("|cff9f7fffBigiTools|r tracé du chemin sur la grande carte : " .. (db.guideNoMapPath and "masqué" or "affiché"))
         return
     end
+    if msg and msg:lower():find("vol") then
+        db.noTaxiPath = not db.noTaxiPath or nil
+        print("|cff9f7fffBigiTools|r destination sur la carte des vols : " .. (db.noTaxiPath and "masquée" or "affichée"))
+        return
+    end
     if msg and msg:lower():find("chemin") then
         if BigiToolsArrowNav then for _, l in ipairs(BigiToolsArrowNav()) do print("|cff9f7fffBigiTools|r " .. l) end end
         return
@@ -1105,6 +1110,7 @@ SlashCmdList.BIGITOOLS = function(msg)
     end
     print("  Banque, courrier, recettes : enregistrés à l'ouverture de la fenêtre. Écriture sur disque au /reload ou à la déconnexion.")
     print("  |cffffd100/bigitools addons|r : addons à mettre à jour.")
+    print("  |cffffd100/bigitools vol|r : destination du guide sur la carte des vols.")
     print("  |cffffd100/bigitools direct|r : activer ou couper la liaison en direct avec l'app.")
     print("  |cffffd100/bt <question>|r : question à l'app, sans capture. Réponse : Entrée, Ctrl+V, Entrée. |cffffd100/bt stop|r : effacer le repère.")
     print("  |cffffd100/bigitools screen|r : capture d'écran envoyée à l'app. |cffffd100/bigitools bouton|r : afficher ou masquer le bouton.")

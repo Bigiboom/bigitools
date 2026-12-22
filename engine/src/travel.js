@@ -236,7 +236,7 @@ export const fmtTime = (s) => (s < 90 ? `${Math.round(s)} s` : `${Math.round(s /
 // Auberge du lieu de rappel : l'aubergiste de la zone dont fait partie le lieu de la pierre de foyer
 // Réseau de trajets d'un perso pour la flèche en jeu (guideplan.js -> Steps.lua S.Via) : mêmes points, liaisons et temps que route(),
 // sans le départ, l'arrivée ni les marches (calculées en jeu : vol d'oiseau × 1,3 à la vitesse du perso).
-// n : points { c, X, Y, n, k, i } (k : vol, quai, portail, auberge, tp ; i : île) ; e : liaisons [de, vers, secondes, mode, texte] (1 = 1er point)
+// n : points { c, X, Y, n, k, i, t } (k : vol, quai, portail, auberge, tp ; i : île ; t : point de vol du jeu) ; e : liaisons [de, vers, secondes, mode, texte] (1 = 1er point)
 export function network(d, { ground = true } = {}) {
   const { G } = dbs();
   const horde = d.faction ? d.faction === "Horde" : HORDE_RACES.has(d.raceFile);
@@ -254,6 +254,7 @@ export function network(d, { ground = true } = {}) {
     if (!(t.flags & (horde ? 2 : 1)) || /^(zz|Quest Path|Chemin de quête|Transport)/i.test(t.name)) continue;
     if (known && !known.has(t.id)) continue;
     taxi.set(t.id, add(t.continent_id, t.x, t.y, t.name.replace(/,.*$/, ""), "vol"));
+    nodes[nodes.length - 1].t = t.id;
   }
   for (const p of G.prepare("SELECT from_node, to_node FROM taxi_path").all()) {
     const a = taxi.get(p.from_node), b = taxi.get(p.to_node);

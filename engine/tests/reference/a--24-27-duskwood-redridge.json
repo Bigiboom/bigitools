@@ -46,7 +46,7 @@
   ],
   "carte": 1431,
   "en_chemin": [
-   "Prendre le vol pour Westfall auprès de Dungar Longdrink"
+   "Prendre le vol pour Colline des sentinelles, marche de l'Ouest auprès de Dungar Longdrink"
   ],
   "notes": [
    "Ne pas accepter la quête Sven's Revenge de Sven Yorgen"
@@ -429,7 +429,7 @@
   ],
   "carte": 1433,
   "en_chemin": [
-   "Prendre le vol pour Redridge auprès de Felicia Maline"
+   "Prendre le vol pour Comté-du-Lac, les Carmines auprès de Felicia Maline"
   ],
   "notes": [],
   "pourquoi": "Quête de niveau 21."
@@ -553,7 +553,7 @@
  {
   "step": 193,
   "lignes": [
-   "Prendre le vol pour Duskwood auprès de Ariena Stormfeather"
+   "Prendre le vol pour Darkshire, bois de la Pénombre auprès de Ariena Stormfeather"
   ],
   "carte": 1433,
   "en_chemin": [],
@@ -861,7 +861,7 @@
   "carte": 1431,
   "en_chemin": [
    "Utiliser la pierre de foyer",
-   "Prendre le vol pour Duskwood"
+   "Prendre le vol pour Darkshire, bois de la Pénombre"
   ],
   "notes": [],
   "pourquoi": "L'XP et la récompense de la quête. Quête de niveau 24, qui ouvre « L'épouvantail à goules »."
@@ -888,7 +888,7 @@
   "en_chemin": [
    "Rendre « Dague d’Ira » à Sirra Von'Indi",
    "Rendre « Bouclier de Grant » à Sirra Von'Indi",
-   "Prendre le vol pour Redridge auprès de Felicia Maline"
+   "Prendre le vol pour Comté-du-Lac, les Carmines auprès de Felicia Maline"
   ],
   "notes": [
    "Passer cette étape si déjà achetée"
@@ -1055,7 +1055,7 @@
  {
   "step": 319,
   "lignes": [
-   "Prendre le vol pour Stormwind auprès de Ariena Stormfeather"
+   "Prendre le vol pour Hurlevent, Elwynn auprès de Ariena Stormfeather"
   ],
   "carte": 1433,
   "en_chemin": [],

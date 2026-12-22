@@ -17,6 +17,7 @@ import { itemPrice, marketOf } from "./prices.js";
 import { route as travelRoute, toZone } from "./travel.js";
 import { tooltip } from "./wowhead.js";
 import { FR_OBJ } from "./pois.js";
+import { taxiId } from "./taxi.js";
 
 const BASE = new URL("../data/guides/", import.meta.url);
 const jparse = (s) => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
@@ -393,7 +394,11 @@ function fill(text, G) {
   }).replace(/\b([Dd])e ([AEIOUÂÉÈÊÎÔÛ])/g, "$1'$2"); // « de Orgrimmar » -> « d'Orgrimmar »
 }
 // vols : « Fly to Crossroads » -> nom du point de vol en français (le plus proche de l'arrivée, sinon le nom anglais)
-const taxiFr = (en) => { if (!en) return null; const r = one("SELECT name FROM taxi_node WHERE name LIKE ?", `%${en}%`); return r?.name || en; };
+const taxiFr = (en, horde = null, node = null) => {
+  if (!en && !node) return null;
+  const id = node || taxiId(en, horde) || taxiId(en, false); // faction inconnue : même zone, l'un ou l'autre nom convient
+  return (id && one("SELECT name FROM taxi_node WHERE id = ?", id)?.name) || en;
+};
 // XP pour passer au niveau suivant (WoW Classic, niveaux 1 à 59)
 const XP_TO_LEVEL = [0, 400, 900, 1400, 2100, 2800, 3600, 4500, 5400, 6500, 7600, 8800, 10100, 11400, 12900, 14400, 16000, 17700, 19400, 21300, 23200,
   25200, 27300, 29400, 31700, 34000, 36400, 38900, 41400, 44300, 47400, 50800, 54500, 58600, 62800, 67100, 71600, 76100, 80800, 85700, 90700,
@@ -813,7 +818,7 @@ function action(a, C, who, G) {
     case "rep": { const r = C.reps.get(a.faction); return { check: true, done: !!r && r.reaction >= a.standing, text: `Atteindre « ${STANDING[a.standing] || a.standing} » avec ${factionFr(a.faction) || a.factionName}`, progress: r ? { have: STANDING[r.reaction], need: STANDING[a.standing] } : null, note }; }
     case "fp": { const has = a.node != null && C.taxi.has(a.node); return { check: has, done: has, // pas encore dans le relevé : validée en passant sur place
  text: `Découvrir le point de vol${npc ? ` (${npc})` : ""}`, why: "Retour possible ici en vol." }; }
-    case "fly": return { check: false, done: false, text: `Prendre le vol pour ${taxiFr(a.dest) || "la destination"}${npc ? ` auprès de ${npc}` : ""}`, why: "Plus rapide qu'à pied." };
+    case "fly": return { check: false, done: false, text: `Prendre le vol pour ${taxiFr(a.dest, hordeOf(C), a.node) || "la destination"}${npc ? ` auprès de ${npc}` : ""}`, why: "Plus rapide qu'à pied." };
     case "home": { const loc = a.area ? areaFr(a.area) : a.location || a.place; return { check: !!loc && C.bind === loc, done: !!loc && C.bind === loc, text: `Lier la pierre de foyer${loc ? ` à ${loc}` : ""}${npc ? ` (${npc})` : ""}`, why: "Retour rapide pour la suite." }; }
     case "hs": return { check: false, done: false, text: "Utiliser la pierre de foyer", hs: true };
     case "deathskip": return { check: false, done: false, text: "Raccourci : se laisser mourir et ressusciter à l'esprit gardien", why: "Plus rapide que de marcher jusque-là (pas de perte d'objet, juste un peu de durabilité)." };

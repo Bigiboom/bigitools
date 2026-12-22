@@ -4,6 +4,7 @@
 //  - ce qui ne change pas pour ce perso (classe, race, faction, réglages du guide) est tranché ICI ;
 //  - ce qui change en jouant (journal, sacs, niveau, argent, zone…) part sous forme de conditions, vérifiées par l'addon.
 // Le suivi de l'addon doit donner la même étape que guides.js : contrôlé par tests/plan-jeu.test.mjs.
+import { taxiId } from "./taxi.js";
 import fs from "node:fs";
 import path from "node:path";
 import { dbs } from "./knowledge.js";
@@ -173,6 +174,7 @@ function actionRec(a, st, i, { C, V, G, who, accepts, quests }) {
     case "skill": rec.sk = skillId(a); rec.n = a.value; rec.below = a.below || undefined; break;
     case "rep": rec.fa = Number(a.faction); rec.n = a.standing; break;
     case "fp": rec.nd = a.node || undefined; break;
+    case "fly": rec.nd = a.node || taxiId(a.dest, C.me.faction === "Horde") || undefined; break;
     case "home": rec.loc = (a.area ? P.areaFr(a.area) : a.location || a.place) || undefined; break;
     case "zone": rec.z = a.zones || []; break;
     case "subzone": rec.loc = P.areaFr(a.area) || undefined; break;

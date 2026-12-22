@@ -2,7 +2,7 @@
  {
   "step": 0,
   "lignes": [
-   "Prendre le vol pour Everlook",
+   "Prendre le vol pour Long-guet, Berceau-de-l'Hiver",
    "Lier la pierre de foyer à Long-Guet (Aubergiste Vizzie)"
   ],
   "carte": 1452,
@@ -620,7 +620,7 @@
   "step": 59,
   "lignes": [
    "Découvrir le point de vol (Faustron)",
-   "Prendre le vol pour Everlook"
+   "Prendre le vol pour Long-guet, Berceau-de-l'Hiver"
   ],
   "carte": 1450,
   "en_chemin": [],
@@ -1851,7 +1851,7 @@
   "carte": null,
   "en_chemin": [],
   "notes": [
-   "En chemin : Voler vers Long-guet, Berceau-de-l'Hiver",
+   "En chemin : Voler vers Long-Guet",
    "Aubergiste Vizzie",
    "Aubergiste Vizzie est à l'auberge de Long-Guet. Elle a d'autres courriers pour le personnage dans Berceau-de-l’Hiver, hors de ce guide."
   ],
