@@ -1,6 +1,6 @@
 # Journal des changements
 
-## Prochaine version
+## 0.18.0 (22 décembre 2026)
 
 - En jeu : destination du guide entourée et tracée sur la carte des vols.
 - Guides : textes restés en anglais traduits ; destination correctement nommée lors d'un détour.
