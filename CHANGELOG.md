@@ -1,5 +1,10 @@
 # Journal des changements
 
+## 1.0.6 (24 décembre 2026)
+
+- Version Windows installée : une bibliothèque manquait pour lire les fichiers du jeu. Le relief de la carte se prépare en une minute environ au lieu d'un quart d'heure ou plus, et le personnage en 3D, les images et les sons du jeu sont disponibles.
+- L'installeur ne peut plus être construit sans cette bibliothèque.
+
 ## 1.0.5 (24 décembre 2026)
 
 - Carte vide après une nouvelle installation : corrigé. Juste après une mise à jour de WoW, l'app ne lisait plus les fichiers du jeu et téléchargeait le relief image par image. Le relief complet se prépare de nouveau en une minute environ. La vue du personnage en 3D et les sons du jeu étaient touchés aussi.

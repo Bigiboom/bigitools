@@ -10,3 +10,8 @@ test("fichiers du jeu : seul l'index le plus récent de chaque groupe est lu", a
   fs.rmSync(d, { recursive: true });
   assert.deepEqual(lus.sort(), ["00000001a2.idx", "0A00000186.idx", "0f0000017f.idx"]);
 });
+test("installeur : construction refusée si une bibliothèque du lecteur manque", async () => {
+  const { exigeBibliotheques, REQUIS } = await import("../../app/outils/avant-paquet.mjs"), d = fs.mkdtempSync(path.join(os.tmpdir(), "biblio-")), racine = new URL(`file:///${d.replace(/\\/g, "/").replace(/^\//, "")}/`);
+  for (const f of REQUIS) { fs.mkdirSync(path.dirname(path.join(d, f)), { recursive: true }); fs.writeFileSync(path.join(d, f), ""); }
+  exigeBibliotheques(racine); fs.rmSync(path.join(d, REQUIS[0])); assert.throws(() => exigeBibliotheques(racine), /vue\.cjs\.js/); fs.rmSync(d, { recursive: true });
+});

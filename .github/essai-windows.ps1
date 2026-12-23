@@ -27,6 +27,7 @@ if (-not (Test-Path D:\)) { $jeu = 'C:\Jeux été\World of Warcraft\_forever_'; 
 Installe $Tag
 $v = $Tag.TrimStart('v')
 Verifie "programme installé en $v" ($exe -and (Get-Item $exe).VersionInfo.ProductVersion -like "$v*")
+foreach ($m in 'vendor\wow.export\node_modules\vue\dist\vue.cjs.js','vendor\wow.export\node_modules\webp-wasm\package.json') { Verifie "bibliothèque du lecteur présente : $(Split-Path $m -Leaf)" (Test-Path "$(Split-Path $exe)\resources\payload\$m") }
 Lance '1-sans-jeu' "document.querySelector('#setup-all').click()"
 Verifie 'fenêtre photographiée sans jeu' (Test-Path "$T\1-sans-jeu.png")
 
