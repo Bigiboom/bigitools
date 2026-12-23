@@ -2469,7 +2469,11 @@ function moneyShortRaw(c) {
   if (g) return `${g}<i class="g"></i>${s ? ` ${s}<i class="s"></i>` : ""}`;
   return s ? `${s}<i class="s"></i>${cu ? ` ${cu}<i class="c"></i>` : ""}` : `${cu}<i class="c"></i>`;
 }
-const charLabel = (key) => String(key || "").slice(String(key || "").indexOf("-") + 1) || key;
+// « Prénom-Nom » : le prénom ; le nom quand plusieurs personnages ont le même prénom
+const charLabel = (key) => {
+  const k = String(key || ""), i = k.indexOf("-"), prenom = k.slice(0, i);
+  return i < 0 ? k : (state.chars || []).filter((c) => String(c.key).startsWith(`${prenom}-`)).length > 1 ? k.slice(i + 1) || k : prenom || k;
+};
 let invView = localStorage.getItem("bt.invView") || "liste";
 let invFilter = "tout";
 let invSort = { k: "value", dir: -1 };

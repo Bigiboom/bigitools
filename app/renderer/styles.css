@@ -1422,3 +1422,12 @@ body.en-veille :is(.cursor, .toolchip.live img, .spinner, .live-dot, .ver-row.bu
 .acc:has(#acc-detail > .empty-note:only-child) { grid-template-columns: 1fr; }
 .acc:has(#acc-detail > .empty-note:only-child) #acc-detail { display: none; }
 .acc-cell:focus-visible { outline-offset: -2px; }
+
+/* page Addons sur un écran de portable */
+@media (max-width: 1300px) {
+  .view[data-view="addons"] .view-head { flex-wrap: wrap; }
+  .addons { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .arow .acts { flex-wrap: wrap; }
+  .view[data-view="addons"] .arow { grid-template-columns: 1fr; gap: 6px; }
+  .view[data-view="addons"] :is(.btn, .pill) { white-space: nowrap; }
+}

@@ -10,6 +10,8 @@
 - Conseiller : une conversation effacée par Claude Code repart d'elle-même ; message clair quand Claude Code n'est pas connecté.
 - Liaison en direct : une page web nommée « World of Warcraft » n'est plus prise pour le jeu.
 - Base du jeu abîmée : mise de côté, puis reconstruite. Base incomplète signalée.
+- Personnages désignés par leur prénom, ou par leur nom quand plusieurs ont le même prénom.
+- Page Addons lisible sur un écran de portable.
 - Relief de la carte : arrêt après trois essais quand le disque est plein.
 - BigiUI 1.0.1 : sorts à glisser sur les lames, rangs de raid par groupe, doubles clics sans effet sur les suppressions et les paiements.
 

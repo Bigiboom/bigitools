@@ -16,11 +16,12 @@ const SRC = { "TSM serveur": 1, Auctionator: 2, "TSM serveur (moyenne)": 3, "TSM
 const WHERE = { sacs: "sacs", banque: "banque", courrier: "courrier", "équipé": "équipé", trousseau: "trousseau" };
 // chaîne Lua sûre : guillemets et barres échappés, pas de caractères de contrôle, longueur bornée
 const q = (s, n = 120) => JSON.stringify(String(s ?? "").replace(/[\u0000-\u001f]/g, " ").slice(0, n));
-const label = (key) => String(key).slice(String(key).indexOf("-") + 1) || String(key); // « Prénom-Nom » -> « Nom »
 
 export async function computeItemTips() {
   const { P } = dbs();
   const chars = P.prepare("SELECT key, data FROM character").all().map((r) => ({ key: r.key, d: jparse(r.data) || {} }));
+  // « Prénom-Nom » : le prénom ; le nom quand plusieurs personnages ont le même prénom
+  const label = (key) => { const k = String(key), i = k.indexOf("-"), p = k.slice(0, i); return i < 0 ? k : chars.filter((c) => c.key.startsWith(`${p}-`)).length > 1 ? k.slice(i + 1) || k : p || k; };
   const out = { markets: {}, held: new Map(), chars: {} };
 
   // prix : un tableau par marché utilisé par au moins un perso (« PvP Horde »…)
