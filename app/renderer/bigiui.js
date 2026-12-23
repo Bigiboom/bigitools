@@ -46,7 +46,7 @@ function ferme() {
 }
 async function charge() {
   const n = ++tour;
-  vue = "charge"; corps(`<p class="muted">Lecture des addons…</p>`);
+  vue = "charge"; P = null; corps(`<p class="muted">Lecture des addons…</p>`); pied(""); // autre client choisi : les boutons du précédent disparaissent
   const p = await A.plan(dir).catch((e) => ({ ok: false, error: e.message }));
   if (n !== tour || el.hidden) return; // un autre client a été choisi entre-temps
   if (!p.ok) { corps(`<p class="bu-alerte">${esc(p.error)}</p>`); pied(`<button class="btn ghost" data-a="recharge">Réessayer</button><span class="grow"></span><button class="btn" data-a="ferme">Fermer</button>`); return; }

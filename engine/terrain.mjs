@@ -33,14 +33,14 @@ export function init({ nativeImage, dataDir, onEvent }) {
   DIR = path.join(dataDir, "terrain");
   emit = onEvent || emit;
   fs.mkdirSync(path.join(DIR, "raw"), { recursive: true });
-  let saved = {};
-  try { saved = JSON.parse(fs.readFileSync(stateFile(), "utf8")); } catch { /* premier lancement */ }
-  if (saved.version !== VERSION) { // rendu changé : on repart de zéro
+  let saved = null;
+  try { saved = JSON.parse(fs.readFileSync(stateFile(), "utf8")); } catch { /* premier lancement, ou fichier abîmé : les tuiles restent */ }
+  if (saved && saved.version !== VERSION) { // rendu changé : on repart de zéro
     for (const c of Object.keys(list)) fs.rmSync(path.join(DIR, c), { recursive: true, force: true });
     saved = {};
   }
-  Object.assign(state.failed, saved.failed || {});
-  fs.writeFileSync(stateFile(), JSON.stringify({ version: VERSION, failed: state.failed }));
+  Object.assign(state.failed, saved?.failed || {});
+  writeState();
   for (const [c, tiles] of Object.entries(list)) {
     for (const [idx, fdid] of Object.entries(tiles)) {
       state.total++;
@@ -49,19 +49,19 @@ export function init({ nativeImage, dataDir, onEvent }) {
       queue.push({ cont: Number(c), idx: Number(idx), fdid });
     }
   }
-  // Niveaux réduits manquants (ex. arrêt de l'app en cours de route) : on les refait depuis le niveau 0
+  // Niveaux réduits manquants ou plus vieux que ce qu'ils montrent (ex. arrêt de l'app en cours de route) : on les refait depuis le niveau 0
   for (const c of Object.keys(list)) {
-    const d0 = path.join(DIR, c, "0");
-    if (!fs.existsSync(d0)) continue;
-    for (const f of fs.readdirSync(d0)) {
+    const la = Array.from({ length: LEVELS + 1 }, (_, L) => { const d = path.join(DIR, c, String(L)); try { return new Map(fs.readdirSync(d).map((f) => [f, fs.statSync(path.join(d, f)).mtimeMs])); } catch { return new Map(); } });
+    for (const f of la[0].keys()) {
       const [x, y] = f.replace(".jpg", "").split("_").map(Number);
-      if (!fs.existsSync(tileFile(c, 1, x >> 1, y >> 1))) markParent(Number(c), 0, x, y);
+      const age = (L) => la[L].get(path.basename(tileFile(c, L, x >> L, y >> L)));
+      for (let L = 1; L <= LEVELS; L++) if (!(age(L) >= age(L - 1))) { markParent(Number(c), L - 1, x >> (L - 1), y >> (L - 1)); break; } // les suivants en découlent
     }
   }
 }
 
 export function status() {
-  return { total: state.total, ready: state.ready, done: !queue.length && !active, pending: queue.length };
+  return { total: state.total, ready: state.ready, done: !queue.length && !active, pending: queue.length, plein };
 }
 
 // L'app dit où regarde le joueur : ces tuiles passent en tête de file
@@ -88,7 +88,7 @@ export function start() {
   if (state.running) return;
   state.running = true;
   sortQueue();
-  setInterval(buildDirty, 700);
+  setInterval(() => { try { buildDirty(); } catch (e) { console.error("[terrain]", e.message); } }, 700);
   setInterval(flush, 800);
   if (WEX && queue.length) startLocal().catch((e) => { console.error("[terrain] lecture locale", e); startWago(); });
   else startWago();
@@ -111,7 +111,7 @@ async function startLocal() {
       .open_local_install(${JSON.stringify(WEX.installPath)}, ${JSON.stringify(WEX.product)}); 1`);
     if (!await until(`require('./js/core').view.installType > 0`, 240000)) throw new Error("fichiers du jeu illisibles");
     const fallback = [];
-    while (queue.length) {
+    while (queue.length && !plein) {
       // par lots de 16 : un aller-retour vers la fenêtre par lot
       const batch = queue.splice(0, 16);
       const res = await js(`(async () => { const casc = require('./js/core').view.casc, out = [];
@@ -120,21 +120,28 @@ async function startLocal() {
         } return out; })()`);
       batch.forEach((t, i) => {
         if (!res[i]) { fallback.push(t); return; }
-        try { writeLevel0(t, Buffer.from(res[i])); } catch { fallback.push(t); }
+        if (plein) return;
+        try { writeLevel0(t, Buffer.from(res[i])); } catch (e) { if (e.code === "ENOSPC") disquePlein(); else fallback.push(t); }
       });
     }
-    queue.push(...fallback);
+    if (!plein) queue.push(...fallback);
   } finally {
     win.destroy();
   }
-  buildDirty(true);
+  batit();
+  if (plein) return;
   emit("terrain:status", status());
   if (queue.length) startWago(); // le reste (rare) depuis wago.tools
 }
 
+// Disque plein : tout s'arrête, le relief déjà prêt reste. Nouvel essai au prochain lancement.
+let plein = false;
+function disquePlein() { if (plein) return; plein = true; queue.length = 0; console.error("[terrain] disque plein"); emit("terrain:status", status()); }
+function batit() { try { buildDirty(true); } catch (e) { console.error("[terrain]", e.message); } }
+
 // ---------------------------------------------------------------- secours : wago.tools (débit limité)
 async function worker() {
-  while (queue.length) {
+  while (queue.length && !plein) {
     const t = queue.shift();
     active++;
     try {
@@ -142,24 +149,26 @@ async function worker() {
       if (res.status === 429 || res.status >= 500) { queue.unshift(t); await sleep(2500 + Math.random() * 2000); continue; }
       if (!res.ok) { state.failed[t.fdid] = res.status; state.ready++; saveState(); continue; }
       const lu = Buffer.from(await res.arrayBuffer());
-      try { writeLevel0(t, lu); } catch (e) { // tuile illisible ou disque plein : passée après trois essais
+      try { writeLevel0(t, lu); } catch (e) { // tuile illisible : passée après trois essais
+        if (e.code === "ENOSPC") { disquePlein(); return; }
         if ((t.essais = (t.essais || 0) + 1) < 3) throw e;
         console.error("[terrain] tuile", t.fdid, e.message);
-        if (e.code !== "ENOSPC" && e.code !== "EACCES" && e.code !== "EPERM") { state.failed[t.fdid] = "illisible"; saveState(); }
+        if (e.code !== "EACCES" && e.code !== "EPERM") { state.failed[t.fdid] = "illisible"; saveState(); }
         state.ready++;
       }
     } catch {
-      queue.push(t); await sleep(3000); // réseau coupé : on réessaiera
+      if (!plein) queue.push(t); await sleep(3000); // réseau coupé : on réessaiera
     } finally { active--; }
   }
-  if (!active) { buildDirty(true); emit("terrain:status", status()); }
+  if (!active && !plein) { batit(); emit("terrain:status", status()); }
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let saveTimer = null;
 function saveState() {
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => fs.writeFileSync(stateFile(), JSON.stringify({ version: VERSION, failed: state.failed })), 2000);
+  saveTimer = setTimeout(writeState, 2000);
 }
+function writeState() { try { saveFile(stateFile(), JSON.stringify({ version: VERSION, failed: state.failed })); } catch (e) { console.error("[terrain]", e.message); } }
 
 function writeLevel0(t, blp) {
   const x = Math.floor(t.idx / 64), y = t.idx % 64;
@@ -193,11 +202,11 @@ function markParent(c, L, x, y) {
 
 // Niveaux réduits : 4 tuiles du niveau du dessous -> une tuile. Par petits lots pour ne pas bloquer l'app.
 function buildDirty(all = false) {
-  for (let L = 1; L <= LEVELS; L++) {
+  for (let L = 1; L <= LEVELS && !plein; L++) {
     const batch = [...dirty.values()].filter((t) => t.L === L);
     for (const t of batch.slice(0, all ? Infinity : 32)) {
+      try { buildParent(t); } catch (e) { if (e.code === "ENOSPC") return disquePlein(); console.error("[terrain]", e.message); } // disque plein : refait au prochain lancement
       dirty.delete(`${t.c}/${t.L}/${t.x}_${t.y}`);
-      buildParent(t);
     }
   }
 }

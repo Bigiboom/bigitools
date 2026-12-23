@@ -14,7 +14,7 @@ contextBridge.exposeInMainWorld("bigitools", {
     prewarm: (p) => ipcRenderer.invoke("chat:prewarm", p),
     stop: () => ipcRenderer.invoke("chat:stop"),
     onSession: on("chat:session"), onDelta: on("chat:delta"), onTool: on("chat:tool"), onTurn: on("chat:turn"), onRoute: on("chat:route"),
-    onDone: on("chat:done"), onExit: on("chat:exit"),
+    onDone: on("chat:done"), onExit: on("chat:exit"), onPerdue: on("chat:perdue"),
   },
   conv: { load: () => ipcRenderer.invoke("conv:load"), save: (d) => ipcRenderer.invoke("conv:save", d) },
   settings: { get: () => ipcRenderer.invoke("settings:get"), set: (s) => ipcRenderer.invoke("settings:set", s) },

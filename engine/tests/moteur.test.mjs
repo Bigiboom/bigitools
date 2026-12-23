@@ -151,3 +151,18 @@ test("Addons : jamais de retour à une version plus ancienne", () => {
   assert.equal(A.sameVersion(pkg, { display: "1.11.0", uploaded: "2026-12-10T00:00:00Z" }), false);
   assert.equal(A.sameVersion(pkg, { display: "1.10.2", uploaded: "2026-12-10T00:00:00Z" }), true);
 });
+
+test("Métiers : langue du jeu changée, le relevé le plus récent compte quel que soit l'ordre", async () => {
+  const { enFrancais } = await import("../src/ingest.js"), vieux = { t: 10, rank: 1, recipes: [] }, neuf = { t: 20, rank: 50, recipes: [] }, skills = [{ id: 171, name: "Alchemy", rank: 50, max: 75 }];
+  for (const professions of [{ Alchimie: vieux, Alchemy: neuf }, { Alchemy: neuf, Alchimie: vieux }]) assert.deepEqual(enFrancais({ name: "X", skills, professions }).professions, { Alchimie: neuf });
+  assert.deepEqual(enFrancais({ name: "X", skills: [{ id: 171, name: "Alchimie" }], professions: { Alchimie: vieux, Alchemie: neuf } }).professions, { Alchimie: neuf }, "revenu au français");
+});
+
+test("Base du jeu en attente : ses sources ne sont annoncées qu'une fois en place", () => {
+  const data = path.join(TMP, "attente"); fs.mkdirSync(data); fs.writeFileSync(path.join(data, "updates.json"), JSON.stringify({ sources: { client: "1" }, gameDataAt: 1, attente: { sources: { client: "2" }, at: 2 } }));
+  const u = (f) => JSON.stringify(new URL(`../src/${f}`, import.meta.url).href), code = `import { DatabaseSync } from "node:sqlite"; const f = process.env.BIGITOOLS_DATA + "/game.db";
+for (const n of [f, f + ".tmp"]) { const d = new DatabaseSync(n); d.exec("CREATE TABLE meta (k, v); CREATE TABLE quest (id); CREATE TABLE r (b); INSERT INTO meta VALUES ('built_at', 1); INSERT INTO r VALUES (zeroblob(1200000))"); d.close(); }
+const U = await import(${u("updates.js")}); const a = U.gameDataState().client, ok = U.swapPendingGameDB(), s = U.gameDataState(); console.log(a, ok, s.client, s.at);`;
+  const r = spawnSync(process.execPath, ["--no-warnings", "--input-type=module", "-e", code], { encoding: "utf8", env: { ...process.env, BIGITOOLS_DATA: data } });
+  assert.equal(r.stdout.trim(), "1 true 2 2", r.stderr);
+});

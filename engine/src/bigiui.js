@@ -201,14 +201,26 @@ export async function repare(wowDir, { ouvert = jeuOuvert } = {}) {
 // Finitions après la validation, notées dans le journal pour être faites aussi après une coupure. Un échec ici ne remet rien en cause.
 async function termine(wowDir, suite) {
   const ici = (...p) => path.join(wowDir, ...p);
-  if (suite?.quoi === "installation") { tsmParDefaut(wowDir, false); actives(wowDir, TSM_JEU, false); }
+  if (suite?.quoi === "installation") { tsmParDefaut(wowDir, false); coupeTsm(wowDir);
+    const j = litEtat(wowDir), connus = []; actives(wowDir, TSM_JEU, false, { essai: true, ou: (f) => { connus.push(rang(wowDir, f)); return false; } }); // personnages d'avant l'installation
+    ecritEtat(wowDir, { ...j, tsmConnus: [...new Set([...(j.tsmConnus || []), ...connus])] });
+  }
   if (suite?.quoi === "reprise") { for (const n of suite.noms) actives(wowDir, n, true); if (suite.noms.includes(TSM_JEU)) tsmParDefaut(wowDir, true); }
   if (suite?.quoi === "retour") {
     const { cote, wtf, reglages } = suite;
     const prix = (d) => ici(d, TSM_PRIX, "AppData.lua"); // prix reçus depuis l'installation
     try { if (existe(ici(ACTIF, TSM_PRIX)) && fs.statSync(prix(cote)).size && !(fs.statSync(prix(ACTIF), { throwIfNoEntry: false })?.mtimeMs > fs.statSync(prix(cote)).mtimeMs)) fs.copyFileSync(prix(cote), prix(ACTIF)); } catch { /* absents */ }
     if (existe(ici(ACTIF, "BigiTools"))) for (const f of ECRITS) try { fs.copyFileSync(ici(cote, "BigiTools", f), ici(ACTIF, "BigiTools", f)); } catch { /* absent */ }
-    if (!reglages && wtf) for (const f of (await inventaire(ici(wtf)).catch(() => [])).filter((x) => path.basename(x.r).toLowerCase() === "addons.txt")) try { if (existe(ici("WTF", f.r))) fs.copyFileSync(ici(wtf, f.r), ici("WTF", f.r)); } catch { /* se refait dans la liste des addons du jeu */ }
+    const remis = new Set(), copies = !reglages && wtf ? (await inventaire(ici(wtf)).catch(() => [])).filter((x) => path.basename(x.r).toLowerCase() === "addons.txt") : [];
+    for (const f of copies) try { if (existe(ici("WTF", f.r))) { fs.copyFileSync(ici(wtf, f.r), ici("WTF", f.r)); remis.add(path.resolve(ici("WTF", f.r)).toLowerCase()); } } catch { /* se refait dans la liste des addons du jeu */ }
+    // Listes non remises : TSM n'est réactivé que là où BigiTools l'a désactivé, ou pour un personnage créé depuis. Un choix du joueur reste.
+    const j = litEtat(wowDir);
+    if (j.tsmCopie) await jette(wowDir, [j.tsmCopie]);
+    if (!reglages) {
+      const faits = new Set(j.tsmCoupes || []), connus = new Set([...copies.map((f) => rang(wowDir, ici("WTF", f.r))), ...(j.tsmConnus || [])]);
+      actives(wowDir, TSM_JEU, true, { ou: (f) => { const c = path.resolve(f).toLowerCase(); return !remis.has(c) && (faits.has(rang(wowDir, f)) || connus.size > 0 && !connus.has(rang(wowDir, f))); } });
+    }
+    if (j.tsmCoupes || j.tsmCopie || j.tsmConnus) ecritEtat(wowDir, { ...j, tsmCoupes: undefined, tsmConnus: undefined, tsmCopie: undefined });
   }
 }
 // Déroulé commun : journal, préparation, échanges, validation. Au moindre échec, retour à l'état d'avant.
@@ -468,7 +480,7 @@ export async function reprend(wowDir, cles, { ouvert = jeuOuvert, place = libre,
   await exigeFerme(wowDir, ouvert);
   await repare(wowDir, { ouvert });
   const ici = (...p) => path.join(wowDir, ...p), id = Date.now().toString(36), tous = liste(wowDir);
-  const demandes = tous.filter((g) => cles.includes(g.cle)), l = avecBesoins(tous, demandes.map((g) => g.cle)).filter((g) => g.manque.length);
+  const demandes = tous.filter((g) => cles.includes(g.cle)), l = avecBesoins(tous, demandes.map((g) => g.cle)).filter((g) => g.manque.length || g.desactive); // TSM déjà là mais désactivé : à réactiver
   if (!demandes.length) throw new Refus("reprise", "Addon introuvable dans l'ancien dossier.");
   if (!existe(ici(ACTIF))) throw new Refus("reprise", "Dossier AddOns introuvable.");
   const ajouts = [];
@@ -487,37 +499,50 @@ export async function reprend(wowDir, cles, { ouvert = jeuOuvert, place = libre,
   return { ...etat(wowDir), ok: true, repris: [...new Set([...demandes, ...l].map((g) => g.titre))] };
 }
 // Liste des addons actifs de chaque personnage (AddOns.txt, réécrite par le jeu à la fermeture). Un addon absent de la liste est actif.
-function actives(wowDir, nom, oui, essai = false) {
+const rang = (wowDir, f) => path.relative(wowDir, f).replace(/\\/g, "/").toLowerCase();
+function coupeTsm(wowDir) { // garde en mémoire les listes modifiées, pour « Revenir à mon ancienne interface »
+  const faits = [], n = actives(wowDir, TSM_JEU, false, { faits });
+  if (n) { const j = litEtat(wowDir); try { ecritEtat(wowDir, { ...j, tsmCoupes: [...new Set([...(j.tsmCoupes || []), ...faits])] }); } catch { /* disque plein */ } }
+  return n;
+}
+function actives(wowDir, nom, oui, { essai = false, ou = null, faits = null } = {}) {
   let n = 0;
   for (const c of comptes(wowDir)) for (const r of dossiers(c)) if (r !== "SavedVariables") for (const p of dossiers(path.join(c, r))) {
     const f = path.join(c, r, p, "AddOns.txt");
     try {
-      if (p === "SavedVariables" || !fs.existsSync(f)) continue;
+      if (p === "SavedVariables" || !fs.existsSync(f) || ou && !ou(f)) continue;
       const t = fs.readFileSync(f, "latin1"), lignes = t.split(/\r?\n/).filter(Boolean), i = lignes.findIndex((x) => x.toLowerCase().startsWith(`${nom.toLowerCase()}:`)), v = `${nom}: ${oui ? "enabled" : "disabled"}`;
       if (i < 0 ? oui : lignes[i] === v) continue;
       if (i < 0) lignes.push(v); else lignes[i] = v;
-      n++; if (essai) continue;
-      saveFile(f, Buffer.from(`${lignes.join("\r\n")}\r\n`, "latin1"));
+      if (!essai) saveFile(f, Buffer.from(`${lignes.join("\r\n")}\r\n`, "latin1"));
+      n++; faits?.push(rang(wowDir, f));
     } catch { /* se règle aussi dans la liste des addons du jeu */ }
   }
   return n;
 }
 // État de TSM pour un personnage sans liste enregistrée (nouveau personnage) : ligne « DefaultState » de sa fiche, lue par le jeu.
-function tsmParDefaut(wowDir, oui) {
-  const f = path.join(wowDir, ACTIF, TSM_JEU, `${TSM_JEU}.toc`);
-  try {
-    const t = fs.readFileSync(f, "latin1"), nu = t.replace(/^## DefaultState:.*(\r?\n)/gm, ""), voulu = oui ? nu : nu.replace(/^(## Interface.*?(\r?\n))/m, "$1## DefaultState: disabled$2");
-    if (voulu === t) return false;
-    saveFile(f, Buffer.from(voulu, "latin1")); return true;
-  } catch { return false; }
+function tsmParDefaut(wowDir, oui, essai = false) {
+  const dir = path.join(wowDir, ACTIF, TSM_JEU);
+  let n = 0, l = []; try { l = fs.readdirSync(dir).filter((f) => /\.toc$/i.test(f)); } catch { /* absent */ }
+  for (const f of l) try { // une fiche par client possible (TradeSkillMaster_Forever.toc) , avec ou sans marque UTF-8 au début
+    const t = fs.readFileSync(path.join(dir, f), "latin1"), marque = t.startsWith("\xef\xbb\xbf") ? t.slice(0, 3) : "", nu = t.slice(marque.length).replace(/^##[ \t]*DefaultState:[^\n]*(\n|$)/gm, "");
+    const voulu = marque + (oui ? nu : /^##[ \t]*Interface[^\n]*\n/m.test(nu) ? nu.replace(/^(##[ \t]*Interface[^\n]*?(\r?\n))/m, "$1## DefaultState: disabled$2") : `## DefaultState: disabled\r\n${nu}`);
+    if (voulu === t) continue;
+    if (!essai) saveFile(path.join(dir, f), Buffer.from(voulu, "latin1"));
+    n++;
+  } catch { /* fichier protégé : nouvel essai au prochain passage */ }
+  return n > 0;
 }
 // Installations faites par la 1.0.0 : elle ne gardait que TSM_PRIX. L'addon revient, désactivé, depuis le dossier mis de côté.
 async function remetTsm(wowDir) {
   const ici = (...p) => path.join(wowDir, ...p), source = anciens(wowDir).map((d) => ici(d, TSM_JEU)).find(existe);
   if (!source || !existe(ici(ACTIF, TSM_PRIX))) return false;
-  const temp = ici(`Interface/${TSM_JEU}.nouveau-${Date.now().toString(36)}`);
+  const j = litEtat(wowDir), nom = `Interface/${TSM_JEU}.nouveau-${Date.now().toString(36)}`, temp = ici(nom);
+  if (j.tsmCopie) await jette(wowDir, [j.tsmCopie]); // copie coupée la fois d'avant
+  ecritEtat(wowDir, { ...j, tsmCopie: nom });
   try { await copie(source, temp, await inventaire(source)); if (existe(ici(ACTIF, TSM_JEU))) throw new Error("déjà là"); fs.renameSync(temp, ici(ACTIF, TSM_JEU)); return true; }
-  catch { fs.rmSync(temp, { recursive: true, force: true }); return false; }
+  catch { try { fs.rmSync(temp, { recursive: true, force: true }); } catch { return false; } return false; }
+  finally { if (!existe(temp)) ecritEtat(wowDir, { ...litEtat(wowDir), tsmCopie: undefined }); }
 }
 // L'addon TSM est désactivé, sauf s'il a été repris depuis l'ancien dossier. L'application TSM peut le remplacer ou le réinstaller à
 // tout moment. Jeu ouvert : rien, il réécrirait la liste en se fermant.
@@ -531,9 +556,10 @@ export async function sansTsmEnJeu(wowDir, { ouvert = jeuOuvert } = {}) {
     return 0;
   }
   if (!la && !(existe(path.join(wowDir, ACTIF, TSM_PRIX)) && !await ouvert(wowDir) && await remetTsm(wowDir))) return 0;
+  if (!tsmParDefaut(wowDir, false, true) && !actives(wowDir, TSM_JEU, false, { essai: true })) return 0; // rien à changer : le jeu n'est pas cherché
   if (await ouvert(wowDir)) return 0;
   const fiche = tsmParDefaut(wowDir, false);
-  return actives(wowDir, TSM_JEU, false) || (fiche ? 1 : 0);
+  return coupeTsm(wowDir) || (fiche ? 1 : 0);
 }
 
 // ------------------------------------------------------------------ mise à jour du couple BigiTools + BigiUI

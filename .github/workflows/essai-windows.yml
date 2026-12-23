@@ -19,7 +19,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 30
     env:
-      TAG: ${{ github.event.release.tag_name || inputs.tag || 'v1.0.1' }}
+      TAG: ${{ github.event.release.tag_name || inputs.tag || 'v1.0.2' }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4

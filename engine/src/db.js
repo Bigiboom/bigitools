@@ -79,20 +79,24 @@ export function openPlayerDBReadOnly() {
 }
 
 export const NO_GAME_DB = "Base du jeu absente. À construire dans Réglages, « Vérifier l'installation ».";
+// Fichier vide, tronqué (plus court que la taille écrite dans son en-tête) ou sans ses tables : erreur
+function ouvreJeu(readOnly) {
+  const n = Buffer.alloc(32), fd = fs.openSync(GAME_DB, "r"), size = fs.statSync(GAME_DB).size;
+  try { fs.readSync(fd, n, 0, 32, 0); } finally { fs.closeSync(fd); }
+  const page = n.readUInt16BE(16);
+  if (size < 100 || size < (page === 1 ? 65536 : page) * n.readUInt32BE(28)) throw new Error("not a database (fichier tronqué)");
+  const db = new DatabaseSync(GAME_DB, { readOnly });
+  try { if (!db.prepare("SELECT 1 FROM sqlite_master WHERE name = 'quest'").get()) throw new Error("not a database (tables absentes)"); } catch (e) { db.close(); throw e; }
+  return db;
+}
+export function gameDBSaine() { try { ouvreJeu(true).close(); return true; } catch (e) { return !damaged(e); } }
 export function openGameDB({ readOnly = false } = {}) {
   if (!fs.existsSync(GAME_DB)) throw new Error(NO_GAME_DB);
-  try {
-    const n = Buffer.alloc(32), fd = fs.openSync(GAME_DB, "r"); // fichier plus court que la taille écrite dans son en-tête : tronqué
-    try { fs.readSync(fd, n, 0, 32, 0); } finally { fs.closeSync(fd); }
-    const page = n.readUInt16BE(16);
-    if (fs.statSync(GAME_DB).size < (page === 1 ? 65536 : page) * n.readUInt32BE(28)) throw new Error("not a database (fichier tronqué)");
-    const db = new DatabaseSync(GAME_DB, { readOnly });
-    try { db.prepare("SELECT count(*) FROM sqlite_master").get(); } catch (e) { db.close(); throw e; }
-    return db;
-  } catch (e) {
+  try { return ouvreJeu(readOnly); } catch (e) {
     if (!damaged(e)) throw e;
     // base abîmée : mise de côté, la construction automatique repart de zéro
-    for (const s of ["", "-wal", "-shm"]) if (fs.existsSync(GAME_DB + s)) fs.renameSync(GAME_DB + s, `${GAME_DB}.abimee${s}`);
+    for (const s of ["", "-wal", "-shm"]) if (fs.existsSync(GAME_DB + s)) try { fs.renameSync(GAME_DB + s, `${GAME_DB}.abimee${s}`); }
+      catch { throw new Error("Base du jeu abîmée et encore utilisée. Elle est reconstruite automatiquement ; sinon, fermer BigiTools puis le relancer."); }
     process.stderr.write(`base du jeu illisible (${e.message}) : à reconstruire\n`);
     throw new Error(NO_GAME_DB);
   }

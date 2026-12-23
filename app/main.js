@@ -272,6 +272,7 @@ function killWorker(ch) {
   try { w.proc.kill(); } catch { /* déjà arrêté */ }
 }
 
+const PERDUE = /No conversation found/i;
 function worker(ch, sessionId, mode) {
   const w = pool[ch];
   if (w && !w.busy && w.mode === mode && w.session === (sessionId || null)) return w;
@@ -299,16 +300,12 @@ function worker(ch, sessionId, mode) {
         if (c.type === "tool_use") send("chat:tool", { name: c.name, input: c.input, phase: "input" });
       }
     } else if (m.type === "result") {
+      const attendue = nw.busy; // sans question en cours : simple préchauffage, la question suivante rouvrira la conversation
+      if (!attendue) { if (m.is_error) killWorker(ch); return; } // rien à annoncer : une autre conversation peut être en cours
       nw.busy = false;
       nw.session = m.session_id || nw.session;
-      // Claude Code efface ses conversations après 30 jours : le même message repart alors dans une conversation neuve.
-      if (m.is_error && sessionId && nw.message && /No conversation found/i.test([...(m.errors || []), m.result, nw.stderr].join(" "))) {
-        const { message } = nw;
-        killWorker(ch);
-        const n2 = worker(ch, null, mode);
-        if (n2) { n2.busy = true; n2.proc.stdin.write(message); return; }
-      }
-      nw.message = null;
+      // Claude Code efface ses conversations après 30 jours : l'interface renvoie le message dans une conversation neuve.
+      if (m.is_error && sessionId && PERDUE.test([...(m.errors || []), m.result, nw.stderr].join(" "))) { killWorker(ch); return send("chat:perdue", { ch }); }
       if (win && !win.isFocused()) win.flashFrame(true); // réponse prête : la barre des tâches clignote, rien ne s'affiche par-dessus le jeu
       send("chat:done", { result: m.result, sessionId: m.session_id, cost: m.total_cost_usd, isError: m.is_error, erreur: m.is_error ? String((m.errors || [])[0] || "").slice(0, 300) : null,
         durationMs: m.duration_ms, turns: m.num_turns, contextTokens: nw.ctx });
@@ -320,6 +317,10 @@ function worker(ch, sessionId, mode) {
   proc.on("exit", (code) => {
     const wasBusy = nw.busy;
     if (pool[ch] === nw) delete pool[ch];
+    if (wasBusy && code) return void setTimeout(() => { // le texte d'erreur finit d'arriver
+      if (pool[ch]?.busy) return; // autre question partie entre-temps
+      if (sessionId && PERDUE.test(nw.stderr)) send("chat:perdue", { ch }); else send("chat:exit", { code, stderr: nw.stderr.slice(-1500) });
+    }, 200);
     if (wasBusy) send("chat:exit", { code: code ?? 0, stderr: code ? nw.stderr.slice(-1500) : "" });
   });
   proc.on("error", (err) => {
@@ -360,8 +361,7 @@ ipcMain.handle("chat:send", async (_, { ch = "main", prompt, sessionId, context,
   if (!w) return { error: "Claude Code introuvable. Installation : Réglages > Vérifier l'installation." };
   w.busy = true;
   clearTimeout(w.idleTimer);
-  w.message = JSON.stringify({ type: "user", message: { role: "user", content } }) + "\n";
-  w.proc.stdin.write(w.message);
+  w.proc.stdin.write(JSON.stringify({ type: "user", message: { role: "user", content } }) + "\n");
   return { ok: true };
 });
 ipcMain.handle("chat:stop", () => { // nombre de réponses coupées ; la sortie du processus prévient l'interface
@@ -897,9 +897,10 @@ ipcMain.handle("setup:status", async () => {
     platform: process.platform, wowDir: WOW_DIR, wowOk: isWowDir(WOW_DIR),
     node: nodeV, nodeOk, claude: claudeV, claudeOk: !!claudeV,
     addon: { have: addonDst, want: addonSrc, ok: !!addonDst && addonDst === addonSrc },
-    assetsMissing: missing, gameDb: fs.existsSync(path.join(DATA, "game.db")), data: DATA, done: !!settings.setupDone,
+    assetsMissing: missing, gameDb: baseLa(), data: DATA, done: !!settings.setupDone,
   };
 });
+const baseLa = () => { try { return fs.statSync(path.join(DATA, "game.db")).size > 1e6; } catch { return false; } }; // fichier vide après une coupure : pas une base
 ipcMain.handle("setup:chooseWow", async () => {
   const r = await dialog.showOpenDialog(win, { title: "Dossier de World of Warcraft (ou son sous-dossier _forever_)", properties: ["openDirectory"] });
   if (r.canceled || !r.filePaths[0]) return { ok: false };

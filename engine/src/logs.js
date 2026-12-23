@@ -200,7 +200,7 @@ export async function ingestLogs({ log } = {}) {
       const wim = P.prepare("SELECT 1 FROM whisper WHERE contact LIKE ? AND msg = ? AND abs(t - ?) <= 3 LIMIT 1");
       const insW = P.prepare("INSERT OR IGNORE INTO whisper (realm, character, contact, t, inbound, sender, msg, char_key) VALUES (?, ?, ?, ?, ?, ?, ?, NULL)");
       const insL = P.prepare("INSERT OR IGNORE INTO loot VALUES (?, ?, ?, ?, ?)");
-      const itemByName = G.prepare("SELECT id FROM item WHERE name = ? ORDER BY ilvl DESC LIMIT 1");
+      const parNom = G.prepare("SELECT id FROM item WHERE name = ? ORDER BY ilvl DESC LIMIT 1"), parNomEn = G.prepare("SELECT id FROM item WHERE name_en = ? ORDER BY ilvl DESC LIMIT 1"); // client anglais
       // Amis Battle.net : le journal du jeu n'écrit pas leur nom mais un code de session (« |Ks61|k »), qui change à chaque connexion.
       // Le même message est en général aussi dans WIM, sous le vrai pseudo (« Cere#2449 ») : on s'en sert pour nommer le code.
       const sameMsg = P.prepare("SELECT contact FROM whisper WHERE realm != 'journal' AND msg = ? AND abs(t - ?) <= 5 LIMIT 1");
@@ -219,7 +219,7 @@ export async function ingestLogs({ log } = {}) {
           if (wim.get(`${w.contact.split(" ")[0]}%`, w.msg, t)) continue;
           whispers += Number(insW.run("journal", "", w.contact, t, w.inbound, w.inbound ? w.contact : "moi", w.msg).changes);
         }
-        for (const l of parsed.loot) loot += Number(insL.run(null, Math.floor(l.t / 1000), itemByName.get(l.name)?.id ?? null, l.name, l.count).changes);
+        for (const l of parsed.loot) loot += Number(insL.run(null, Math.floor(l.t / 1000), (parNom.get(l.name) || parNomEn.get(l.name))?.id ?? null, l.name, l.count).changes);
         setSeen.run("WoWChatLog.txt", Math.round(st.mtimeMs), st.size, offset + cutB);
       });
     }

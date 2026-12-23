@@ -191,6 +191,34 @@ test("TSM : les prix restent, l'addon réinstallé par l'application TSM est dé
   await I.revient(w, ferme); assert.equal(fs.readFileSync(f, "utf8"), "prix récents\n");
 });
 
+test("TSM : fiches par client, marque UTF-8, module qui en dépend, personnage créé depuis", async () => {
+  const w = jeu(), a = path.join(w, "Interface/AddOns"), t = path.join(a, "TradeSkillMaster");
+  fs.renameSync(path.join(t, "TradeSkillMaster.toc"), path.join(t, "TradeSkillMaster_Vanilla.toc"));
+  ecrit(path.join(t, "TradeSkillMaster_Forever.toc"), "\ufeff## Interface: 16001\r\n## Title: TSM\r\n");
+  addon(a, "ModuleTSM", { plus: "## Dependencies: TradeSkillMaster" });
+  await I.installe(w, paquet(), ferme);
+  assert.equal(fs.readFileSync(path.join(t, "TradeSkillMaster_Forever.toc"), "utf8"), "\ufeff## Interface: 16001\r\n## DefaultState: disabled\r\n## Title: TSM\r\n");
+  assert.match(fs.readFileSync(path.join(t, "TradeSkillMaster_Vanilla.toc"), "utf8"), /DefaultState: disabled/);
+  let cherche = 0; assert.equal(await I.sansTsmEnJeu(w, { ouvert: async () => { cherche++; return false; } }), 0); assert.equal(cherche, 0, "rien à changer : le jeu n'est pas cherché");
+  // le module repris a besoin de TSM : réactivé avec lui, pour de bon
+  await I.reprend(w, ["ModuleTSM"], ferme); await I.sansTsmEnJeu(w, ferme);
+  assert.match(lire(w, "WTF/Account/COMPTE1/Royaume/Testeur/AddOns.txt"), /^TradeSkillMaster: enabled\r$/m); assert.doesNotMatch(fs.readFileSync(path.join(t, "TradeSkillMaster_Forever.toc"), "utf8"), /DefaultState/);
+  // retour à l'ancienne interface : TSM actif aussi pour un personnage créé entre-temps
+  const w2 = jeu(), neuf = "WTF/Account/COMPTE1/Royaume/Nouveau/AddOns.txt"; await I.installe(w2, paquet(), ferme);
+  ecrit(path.join(w2, neuf), "Details: enabled\r\nTradeSkillMaster: disabled\r\n"); await I.revient(w2, ferme);
+  assert.match(lire(w2, neuf), /^TradeSkillMaster: enabled\r$/m); assert.doesNotMatch(lire(w2, "WTF/Account/COMPTE1/Royaume/Testeur/AddOns.txt"), /TradeSkillMaster: disabled/);
+  // TSM désactivé par le joueur avant l'installation, copie des réglages supprimée : son choix reste, l'autre personnage retrouve TSM
+  const w3 = jeu({ comptes: ["COMPTE1", "COMPTE2"] }), choix = "WTF/Account/COMPTE1/Royaume/Testeur/AddOns.txt", autre = "WTF/Account/COMPTE2/Royaume/Autre/AddOns.txt"; ecrit(path.join(w3, choix), "TradeSkillMaster: disabled\r\n");
+  await I.installe(w3, paquet(), ferme); fs.rmSync(path.join(w3, I.etat(w3).wtf), { recursive: true }); await I.revient(w3, ferme);
+  assert.match(lire(w3, choix), /^TradeSkillMaster: disabled\r$/m); assert.match(lire(w3, autre), /^TradeSkillMaster: enabled\r$/m);
+  // même chose quand une seule liste manque dans la copie
+  const w5 = jeu({ comptes: ["COMPTE1", "COMPTE2"] }); ecrit(path.join(w5, choix), "TradeSkillMaster: disabled\r\n");
+  await I.installe(w5, paquet(), ferme); fs.rmSync(path.join(w5, I.etat(w5).wtf, choix.slice(4))); await I.revient(w5, ferme); assert.match(lire(w5, choix), /^TradeSkillMaster: disabled\r$/m);
+  // fiche minimale avec marque UTF-8, sans fin de ligne : aller et retour exacts
+  const w4 = jeu(), f4 = path.join(w4, "Interface/AddOns/TradeSkillMaster/TradeSkillMaster.toc"); ecrit(f4, "\ufeff## Interface: 16001");
+  await I.installe(w4, paquet(), ferme); assert.match(fs.readFileSync(f4, "utf8"), /DefaultState: disabled/); await I.reprend(w4, ["TradeSkillMaster"], ferme); assert.equal(fs.readFileSync(f4, "utf8"), "\ufeff## Interface: 16001");
+});
+
 test("anciens dossiers : retrouvés sans journal, le plus récent d'abord", () => {
   const w = jeu({ addons: false }), i = path.join(w, "Interface");
   for (const [d, v] of [["AddOns.old-2026-12-22", "1"], ["AddOns.old-2026-12-23", "2"], ["AddOns.old-2026-12-23-10", "4"], ["AddOns.old-2026-12-23-9", "3"], ["AddOns.sauvegarde", "9"]]) addon(path.join(i, d), "Truc", { version: v });

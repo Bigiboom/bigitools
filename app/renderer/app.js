@@ -652,6 +652,7 @@ async function sendPrompt(text, chKey = "main", { screen, label, instant, mode }
   if (!screen) { $(ch.input).value = ""; autoGrow(); }
   setBusy(true);
   renderMessages(chKey);
+  const perso = state.key; // le même jusqu'au bout, même si un autre est affiché entre-temps
   const failed = (msg) => { if (streaming?.msg !== bot) return; bot.streaming = false; bot.error = msg; streaming = null; setBusy(false); saveConv(); renderMessages(chKey); };
   try {
   const r = state.raw;
@@ -678,12 +679,23 @@ async function sendPrompt(text, chKey = "main", { screen, label, instant, mode }
     else text = `[Aucun guide en cours dans l'onglet Guide]\n\n${text}`;
   }
   // Nouvelle session : l'app joint le dossier du perso (évite à Claude d'aller le chercher)
-  if (!c.sessionId && (chKey === "main" || chKey === "guide") && state.key) {
-    const dossier = await call("brief", { key: state.key }).catch(() => "");
-    if (dossier) text = `[Dossier BigiTools : données de l'addon au dernier /reload]\n${dossier}\n[Fin du dossier]\n\n${text}`;
-  }
+  const avecDossier = async (t) => {
+    const dossier = (chKey === "main" || chKey === "guide") && perso ? await call("brief", { key: perso }).catch(() => "") : "";
+    return dossier ? `[Dossier BigiTools : données de l'addon au dernier /reload]\n${dossier}\n[Fin du dossier]\n\n${t}` : t;
+  };
+  const brut = text;
+  if (!c.sessionId) text = await avecDossier(text);
   if (streaming?.msg !== bot) return; // arrêté pendant la préparation
-  const res = await G.chat.send({ ch: chKey, prompt: text, sessionId: c.sessionId, context, screen, screens, mode: mode || chatMode, question, charKey: state.key });
+  const envoi = { ch: chKey, prompt: text, sessionId: c.sessionId, context, screen, screens, mode: mode || chatMode, question, charKey: perso };
+  streaming.renvoie = async () => { // conversation effacée par Claude Code : une seule reprise, dans une neuve
+    streaming.renvoie = null; c.sessionId = null;
+    const prompt = await avecDossier(brut);
+    if (streaming?.msg !== bot) return;
+    toast("Conversation expirée chez Claude : reprise à partir de cette question.");
+    const r2 = await G.chat.send({ ...envoi, prompt, sessionId: null }).catch((e) => ({ error: e.message }));
+    if (r2?.error) failed(r2.error);
+  };
+  const res = await G.chat.send(envoi);
   if (res?.error) failed(res.error);
   } catch (e) { bugErr(`envoi du message : ${e?.message || e}`); failed(`Message non envoyé : ${e?.message || e}`); }
 }
@@ -706,6 +718,11 @@ function setBusy(b) {
   $("#st-claude").innerHTML = b ? `<span class="dot"></span>Réponse en cours…` : "";
 }
 
+G.chat.onPerdue(({ ch: perdu }) => {
+  if (streaming?.ch !== perdu) return;
+  if (streaming.renvoie) return void streaming.renvoie();
+  const { msg, ch } = streaming; msg.streaming = false; msg.error = "Conversation introuvable chez Claude : en ouvrir une nouvelle."; streaming = null; setBusy(false); saveConv(); renderMessages(ch);
+});
 G.chat.onSession(({ sessionId, model }) => {
   if (!streaming) return;
   if (sessionId) CH[streaming.ch].conv.sessionId = sessionId;
@@ -757,7 +774,7 @@ G.chat.onDone(({ result, sessionId, cost, durationMs, isError, erreur, contextTo
   const m = streaming.msg;
   if (!m.text && result) m.text = result;
   if (isError) m.error = `Claude a signalé une erreur.${erreur ? ` ${erreur}` : ""}`;
-  if (/^(Not logged in|Invalid API key)|Please run \/login/i.test(m.text || erreur || "")) { m.text = ""; m.error = "Claude Code n'est pas connecté. Ouvrir un terminal, saisir « claude », se connecter, puis réessayer."; }
+  if (isError && /^(Not logged in|Invalid API key)|Please run \/login/i.test(m.text || erreur || "")) { m.text = ""; m.error = "Claude Code n'est pas connecté. Ouvrir un terminal, saisir « claude », se connecter, puis réessayer."; }
   m.meta = `${(durationMs / 1000).toFixed(1)} s${streaming.route ? ` · ${streaming.route}` : ""}${streaming.model ? ` · ${streaming.model}` : ""}${contextTokens ? ` · contexte ${Math.round(contextTokens / 1000)} k` : ""}${cost ? ` · équivalent API ${cost.toFixed(3)} $ (inclus dans l'abonnement)` : ""}`;
   if (IA && streaming.ch === "main") { if (!IA.gps && m.text) { clipGame(`/bt dit ${shortAnswer(m.text)}`); playReady(); } IA = null; } // question du jeu : réponse sans lieu -> résumé collable en jeu
 });
@@ -2416,6 +2433,7 @@ $("#map-here").addEventListener("click", () => { const z = zoneById(livePos()?.m
 // ---- relief en préparation : progression, et rechargement des tuiles qui arrivent à l'écran
 function mapTerrainStatus(st) {
   const box = $("#map-progress");
+  if (st?.plein) { box.hidden = false; box.textContent = "Relief incomplet : disque plein. Libérer de la place, puis relancer BigiTools."; return; }
   if (!st || st.done || st.ready >= st.total) { box.hidden = true; return; }
   box.hidden = false;
   box.innerHTML = `<span class="spinner"></span>Préparation du relief : ${Math.floor((st.ready / st.total) * 100)} %`;
@@ -3046,7 +3064,7 @@ ${sndRow(cat, "done", "Son de réponse prête", "Joué quand le GPS ou la répon
   $("#set-ingest").addEventListener("click", async (e) => { e.target.disabled = true; try { await call("ingest", { force: true }); await loadChars(); await refreshStatus(); renderSettings(); } catch (err) { toast(`Lecture impossible : ${esc(err.message)}`); } finally { e.target.disabled = false; } });
   $("#set-game").addEventListener("click", async (e) => {
     e.target.disabled = true; $("#set-game-st").textContent = "Téléchargement et construction…";
-    try { await call("rebuildGame"); $("#set-game-st").textContent = "À jour."; } catch (err) { $("#set-game-st").textContent = "Échec : " + err.message; }
+    try { const r = await call("rebuildGame"); $("#set-game-st").textContent = r?.attente ? "Construite : installée au prochain lancement de BigiTools." : "À jour."; } catch (err) { $("#set-game-st").textContent = "Échec : " + err.message; }
     e.target.disabled = false; refreshStatus();
   });
 }
@@ -4566,7 +4584,8 @@ G.onService((m) => {
 
 // ================================================================= assistant de premier lancement
 // Dossier du jeu, Claude Code, addon, polices et textures (extraites du jeu du joueur), base du jeu.
-const vieuxPrix = (s) => { const at = s.tsm?.realms?.[0]?.at; return !!at && Date.now() - new Date(at) > 864e5; }; // plus d'un jour : l'application TSM n'écrit plus
+const dernierPrix = (s) => (s.tsm?.realms || []).map((r) => r.at).filter(Boolean).sort().pop(); // l'application écrit tous ses marchés ensemble : le plus récent dit si elle tourne
+const vieuxPrix = (s) => { const at = dernierPrix(s); return !!at && Date.now() - new Date(at) > 864e5; }; // plus d'un jour : l'application TSM n'écrit plus
 const SETUP_STEPS = [
   { key: "wow", title: "Dossier du jeu", ok: (s) => s.wowOk, info: (s) => (s.wowOk ? esc(s.wowDir) : "Introuvable. Choisir le dossier World of Warcraft ou son sous-dossier _forever_."),
     action: { label: "Choisir…", run: async () => { const r = await G.setup.chooseWow(); if (r?.error) toast(esc(r.error)); return r; } } },
@@ -4578,7 +4597,7 @@ const SETUP_STEPS = [
     info: (s) => (s.bigiui?.installe ? `Version ${esc(s.bigiui.bigiui)}` : `Recommandé ${qtip("Tous les addons actuels sont mis de côté, aucun n'est supprimé. Chacun peut revenir depuis la page Addons, et l'ancienne interface d'un clic.")}`),
     action: { label: "Voir et installer", run: () => window.__openBigiui() } },
   { key: "tsm", title: "Prix de l'HV à jour : application TSM pour ordinateur (recommandé)", ok: (s) => !!s.tsm?.installed && !!s.tsm?.realms?.length && !vieuxPrix(s), optional: true, need: (s) => s.wowOk,
-    info: (s) => (vieuxPrix(s) ? `Derniers prix reçus ${esc(ago(s.tsm.realms[0].at))} ${qtip("Ouvrir l'application TSM et la laisser ouverte. Sans effet : y installer de nouveau l'addon pour Forever. Avec BigiUI, il reste désactivé en jeu.")}` : s.tsm?.installed && s.tsm?.realms?.length ? `Prix reçus pour ${esc(s.tsm.realms.map((r) => r.name).join(", "))}`
+    info: (s) => (vieuxPrix(s) ? `Derniers prix reçus ${esc(ago(dernierPrix(s)))} ${qtip("Ouvrir l'application TSM et la laisser ouverte. Sans effet : y installer de nouveau l'addon pour Forever. Avec BigiUI, il reste désactivé en jeu.")}` : s.tsm?.installed && s.tsm?.realms?.length ? `Prix reçus pour ${esc(s.tsm.realms.map((r) => r.name).join(", "))}`
       : s.tsm?.installed ? `Application détectée, aucun prix reçu ${qtip("Dans l'application TSM : se connecter, choisir le serveur Forever, y installer l'addon, puis laisser l'application ouverte. Les prix arrivent en quelques minutes.")}`
         : `Absente ${qtip("Compte TSM gratuit nécessaire. L'application TSM écrit les prix toutes les heures, BigiTools les lit. Avec BigiUI, son addon est désactivé en jeu.")}`),
     action: { label: "Télécharger", run: async () => {
@@ -4606,20 +4625,21 @@ async function renderSetup() {
   $$("[data-setup]", $("#setup-steps")).forEach((b) => b.addEventListener("click", () => setupRun(b.dataset.setup, b)));
   const essentials = ["wow", "db"].every((k) => SETUP_STEPS.find((x) => x.key === k).ok(s));
   $("#setup-ok").disabled = !essentials;
-  $("#setup-ok").title = essentials ? "" : "Dossier du jeu et base du jeu sont nécessaires";
+  $("#setup-ok").textContent = essentials && !s.addon.have ? "Continuer sans l'addon" : "Terminer";
+  $("#setup-ok").title = !essentials ? "Dossier du jeu et base du jeu sont nécessaires" : s.addon.have ? "" : "Sans l'addon BigiTools, aucun personnage ne s'affiche";
 }
 async function setupRun(key, btn) {
   const st = SETUP_STEPS.find((x) => x.key === key);
   if (btn) { btn.disabled = true; btn.textContent = "En cours…"; }
   const r = await st.action.run().catch((e) => ({ ok: false, error: e.message }));
-  if (r && r.ok === false && r.error) toast(`<b>${esc(st.title)}</b> : ${esc(r.error)}`);
+  if (r && r.ok === false && (r.error || r.failed?.length)) toast(`<b>${esc(st.title)}</b> : ${esc(r.error || `${pl(r.failed.length, "fichier")} non extraits. Fermer le jeu, puis réessayer.`)}`);
   await renderSetup();
   return r;
 }
 async function openSetup(force) {
   const s = await G.setup.status().catch(() => null);
   if (!s) return;
-  const essentials = s.wowOk && s.gameDb;
+  const essentials = s.wowOk && s.gameDb && (s.addon.have || s.done); // sans addon : montré tant que le joueur n'a pas choisi de continuer
   if (!force && essentials) { if (!s.done) G.setup.done(); return; } // tout est prêt : pas d'écran (installation existante)
   $("#setup").hidden = false;
   renderSetup();
@@ -5328,6 +5348,7 @@ function verRows() {
   // 3. la base du jeu
   if (j.state === "download" || j.state === "build") rows.push({ key: "db", busy: true, title: "Base du jeu : mise à jour en cours", pct: j.state === "download" && j.n ? Math.round((j.i / j.n) * 80) : 90,
     text: j.state === "download" ? `téléchargement des données du jeu ${j.i}/${j.n}` : "construction de la base (quêtes, PNJ, objets, sorts)…" });
+  else if (g.attente) rows.push({ key: "db", ok: true, attente: true, title: "Base du jeu", text: "nouvelle version prête : installée au prochain lancement de BigiTools" });
   else {
     const stale = g.expected && (g.schema ?? 0) < g.expected, noSpells = g.quests && !g.spells;
     const ok = !stale && !noSpells && j.state !== "error";
@@ -5349,7 +5370,7 @@ function verPaint() {
   const busy = rows.find((r) => r.busy && r.key === "db"), warn = rows.filter((r) => !r.ok && !r.busy && r.key !== "live");
   if (b) {
     b.className = `st-ver ${busy ? "busy" : warn.length ? "warn" : "ok"}`;
-    b.textContent = busy ? `Base du jeu : ${busy.text.replace(/^téléchargement des données du jeu/, "téléchargement")}` : warn.length ? `État : ${warn.length} point${warn.length > 1 ? "s" : ""} à voir` : "État : à jour ✓";
+    b.textContent = busy ? `Base du jeu : ${busy.text.replace(/^téléchargement des données du jeu/, "téléchargement")}` : warn.length ? `État : ${warn.length} point${warn.length > 1 ? "s" : ""} à voir` : rows.some((r) => r.attente) ? "État : à relancer" : "État : à jour ✓";
   }
   if ($("#ver-dlg").hidden) return;
   const html = rows.map((r, k) => `<div class="ver-row ${r.busy ? "busy" : r.ok ? "" : "warn"}"><i></i><div class="ver-t"><b>${esc(r.title)}</b><span>${esc(r.text)}</span>${r.busy && r.pct != null ? `<div class="ver-bar"><div style="width:${r.pct}%"></div></div>` : ""}</div>${r.action && (!r.ok || r.actionAlways) && !r.busy ? `<button class="btn small" data-ver="${k}">${esc(r.action[0])}</button>` : ""}</div>`).join("");
@@ -5375,7 +5396,7 @@ $("#ver-check").addEventListener("click", async (e) => {
     const r = await call("gameCheck").catch(() => null);
     if (r?.status) state.status = r.status;
     await verRefresh(true);
-    toast(r?.gameData?.changed ? "<b>Base du jeu mise à jour</b>" : "Vérification faite.");
+    toast(r?.gameData?.attente || r?.gameData?.installed === false ? "Base du jeu prête : installée au prochain lancement de BigiTools." : r?.gameData?.changed ? "<b>Base du jeu mise à jour</b>" : "Vérification faite.");
   } finally { e.currentTarget.disabled = false; }
 });
 G.appUpdate?.on(() => G.appUpdate.get().then((u) => { VER.app = u; verPaint(); }).catch(() => {}));

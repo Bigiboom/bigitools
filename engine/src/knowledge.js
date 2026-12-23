@@ -116,10 +116,12 @@ const SLOT_NAMES = { 0: "Munitions", 1: "Tête", 2: "Cou", 3: "Épaules", 4: "Ch
   16: "Main droite", 17: "Main gauche", 18: "À distance", 19: "Tabard" };
 export { SLOT_NAMES };
 
+// base du jeu, ou rien tant qu'elle n'est pas construite : le personnage s'affiche quand même
+const jeu = () => { try { return dbs().G; } catch { return null; } };
 function itemFromLink(link, extra = {}) {
   const p = parseLink(link);
   if (!p) return null;
-  const row = dbs().G.prepare("SELECT quality, ilvl, req_level, inv_type FROM item WHERE id = ?").get(p.id);
+  const row = jeu()?.prepare("SELECT quality, ilvl, req_level, inv_type FROM item WHERE id = ?").get(p.id);
   return { id: p.id, name: p.name, quality: p.quality ?? row?.quality, ilvl: row?.ilvl, reqLevel: row?.req_level, ...extra };
 }
 
@@ -173,9 +175,9 @@ function summarizeTalents(t) {
 }
 
 function questLogEnriched(d) {
-  const { G } = dbs();
+  const G = jeu();
   return (d.quests || []).map((q) => {
-    const row = q.id ? G.prepare("SELECT data FROM quest WHERE id = ?").get(q.id) : null;
+    const row = q.id && G ? G.prepare("SELECT data FROM quest WHERE id = ?").get(q.id) : null;
     const qd = jparse(row?.data);
     // « level » du journal = niveau de la QUÊTE (difficulté), pas le minimum pour la prendre : les deux, nommés sans ambiguïté
     const out = { id: q.id, title: q.title, niveau_quete: q.level, niveau_requis: qd?.requiredLevel || null, zone: q.header, complete: q.complete, failed: q.failed || undefined,
@@ -187,7 +189,7 @@ function questLogEnriched(d) {
       out.turnIn = enders.slice(0, 2).map((id) => npcBrief(id));
       if (qd.nextQuestInChain) out.next = { id: qd.nextQuestInChain, name: nameOf("quest", qd.nextQuestInChain) };
     } else {
-      out.note = "Quête absente de la base du jeu (nouveau contenu Forever) : voir fiche Wowhead.";
+      out.note = !G ? "Base du jeu en construction." : "Quête absente de la base du jeu (nouveau contenu Forever) : voir fiche Wowhead.";
     }
     return out;
   });

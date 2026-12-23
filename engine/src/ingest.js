@@ -28,13 +28,20 @@ const sha1 = (s) => crypto.createHash("sha1").update(s).digest("hex");
 const CLASSES_FR = { MAGE: ["Mage"], WARRIOR: ["Guerrier", "Guerrière"], PALADIN: ["Paladin"], HUNTER: ["Chasseur", "Chasseresse"], ROGUE: ["Voleur", "Voleuse"], PRIEST: ["Prêtre", "Prêtresse"],
   SHAMAN: ["Chaman", "Chamane"], WARLOCK: ["Démoniste"], DRUID: ["Druide", "Druidesse"] };
 const METIERS_FR = { 171: "Alchimie", 164: "Forge", 333: "Enchantement", 202: "Ingénierie", 165: "Travail du cuir", 197: "Couture", 185: "Cuisine", 129: "Secourisme", 186: "Minage", 182: "Herboristerie", 393: "Dépeçage", 356: "Pêche" };
+// Un métier enregistré dans une autre langue que celle d'aujourd'hui n'a plus d'identifiant à côté : noms anglais et allemands.
+const METIERS_AUTRES = Object.entries({ 171: "Alchemy,Alchemie", 164: "Blacksmithing,Schmiedekunst", 333: "Enchanting,Verzauberkunst", 202: "Engineering,Ingenieurskunst", 165: "Leatherworking,Lederverarbeitung",
+  197: "Tailoring,Schneiderei", 185: "Cooking,Kochkunst", 129: "First Aid,Erste Hilfe", 186: "Mining,Bergbau", 182: "Herbalism,Kräuterkunde", 393: "Skinning,Kürschnerei", 356: "Fishing,Angeln" })
+  .flatMap(([id, l]) => l.split(",").map((n) => [n, METIERS_FR[id]]));
 export function enFrancais(c) {
   const r = { ...c }, noms = CLASSES_FR[c.classFile];
   if (noms && !noms.includes(c.class)) r.class = noms[0];
   if (Array.isArray(c.skills)) {
-    const vers = new Map();
+    const vers = new Map(METIERS_AUTRES);
     r.skills = c.skills.map((s) => { const n = METIERS_FR[s?.id]; if (!n || n === s.name) return s; vers.set(s.name, n); return { ...s, name: n }; });
-    if (vers.size && c.professions && !Array.isArray(c.professions)) r.professions = Object.fromEntries(Object.entries(c.professions).map(([n, v]) => [vers.get(n) || n, v]));
+    if (c.professions && !Array.isArray(c.professions)) {
+      r.professions = {}; // langue du jeu changée : « Alchemy » et « Alchimie » ensemble, le relevé le plus récent compte
+      for (const [n, v] of Object.entries(c.professions)) { const k = vers.get(n) || n, a = r.professions[k]; if (!a || (v?.t || 0) >= (a.t || 0)) r.professions[k] = v; }
+    }
   }
   return r;
 }
@@ -60,6 +67,7 @@ const SECTIONS = {
 
 function fileChanged(db, file, force) {
   const st = fs.statSync(file);
+  file += "#2"; // à augmenter quand la lecture change : chaque fichier est alors relu une fois après la mise à jour
   const row = db.prepare("SELECT mtime, size FROM ingest_state WHERE file = ?").get(file);
   const mtime = Math.floor(st.mtimeMs);
   if (!force && row && row.mtime === mtime && row.size === st.size) return null;

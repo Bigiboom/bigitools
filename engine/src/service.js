@@ -230,7 +230,7 @@ const METHODS = {
     const r = await runGame(true);
     if (r.gameDataError) throw new Error(r.gameDataError);
     if (!fs.existsSync(GAME_DB)) throw new Error(NO_GAME_DB);
-    return status();
+    return { ...status(), attente: r.gameData?.installed === false };
   },
   gameCheck: async () => { const r = await runGame(false); if (!r.gameData?.installed) runHotfixes(); return { ...r, status: status() }; }, // « Vérifier maintenant »
   character: ({ key, sections } = {}) => K.getCharacter(key, sections),

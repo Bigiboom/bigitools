@@ -1,5 +1,17 @@
 # Journal des changements
 
+## 1.0.2 (23 décembre 2026)
+
+- Premier personnage affiché même pendant la construction de la base du jeu.
+- « Tout installer » : chaque étape en échec est expliquée. Sans l'addon BigiTools, l'assistant le signale au lieu d'annoncer que tout est prêt.
+- TSM : un addon qui en dépend le réactive avec lui. « Revenir à mon ancienne interface » garde le choix fait pour chaque personnage.
+- Conseiller : la question repart d'elle-même quand Claude Code a effacé la conversation, avec le dossier du personnage.
+- Base du jeu vide ou abîmée : reconstruite. Nouvelle base prête mais pas encore installée : indiqué dans Réglages et dans « État ».
+- Client anglais : le butin retrouve son prix. Métiers réunis quand la langue du jeu a changé.
+- Relief de la carte : disque plein signalé, la suite reprend au lancement suivant.
+- Installation : changer de client du jeu retire les boutons du client précédent.
+- BigiUI 1.0.2 : cadres de raid sans superposition en combat, bon sort avec Maj, Ctrl ou Alt selon la posture, sorts à glisser depuis le grimoire ouvert, attribution du maître du butin, confirmations protégées du double clic.
+
 ## 1.0.1 (23 décembre 2026)
 
 - Premier personnage affiché dès le `/reload` ou la déconnexion, sans relancer BigiTools.

@@ -9,6 +9,7 @@ import os from "node:os";
 import { spawn } from "node:child_process";
 import { DatabaseSync } from "node:sqlite";
 import { DATA_DIR, WOW_DIR, GAME_DB, KNOW_DIR, KNOW_LOCAL } from "./paths.js";
+import { gameDBSaine } from "./db.js";
 import { downloadSources, buildGameDB, swapGameDB, GAMEDATA_SCHEMA } from "./gamedata.js";
 import { packDir, refreshPack } from "./packs.js";
 import { fetchT, saveFile } from "./files.js";
@@ -56,6 +57,8 @@ export function swapPendingGameDB() {
     if (!ok) { for (const f of [tmp, tmp + "-journal"]) try { fs.unlinkSync(f); } catch {} return false; }
     closeGameDB();
     swapGameDB(tmp);
+    const st = load();
+    if (st.attente) { if (st.attente.sources) st.sources = st.attente.sources; st.gameDataAt = st.attente.at; delete st.attente; save(st); }
     return true;
   } catch { return false; }
 }
@@ -63,20 +66,25 @@ export function swapPendingGameDB() {
 // état de la base du jeu pour l'app : schéma construit et attendu, date, sources
 export function gameDataState() {
   const st = load();
-  return { schema: st.sources?.schema ?? null, expected: GAMEDATA_SCHEMA, at: st.gameDataAt || null, client: st.sources?.client || null, questiedb: st.sources?.questiedb || null };
+  return { schema: st.sources?.schema ?? null, expected: GAMEDATA_SCHEMA, at: st.gameDataAt || null, client: st.sources?.client || null, questiedb: st.sources?.questiedb || null, attente: !!st.attente && fs.existsSync(GAME_DB + ".tmp") };
 }
 export async function checkGameData({ force = false, log, progress } = {}) {
-  const st = load(), prev = st.sources || null, absent = !fs.existsSync(GAME_DB);
+  let st = load(), absent = !fs.existsSync(GAME_DB) || !gameDBSaine();
+  if (absent && swapPendingGameDB()) { st = load(); absent = !gameDBSaine(); } // base prête en attente : elle remplace celle qui manque
+  const prev = st.sources || null;
   if (!force && !prev && absent) return { changed: false, absent: true, sig: sourcesSignature() }; // première installation : construite par l'assistant
   const had = !!packDir("questiedb");
   const quetes = await refreshPack("questiedb", { force, log, onDownload: () => progress?.({ stage: "download", msg: "QuestieDB" }) });
   const sig = sourcesSignature();
-  if (!force && !prev && (had || !sig.questiedb)) { st.sources = sig; save(st); return { changed: false, first: true, sig }; } // première fois : la base actuelle sert de référence
-  if (!force && !absent && prev.client === sig.client && prev.questiedb === sig.questiedb && prev.schema === sig.schema) return { changed: false, sig };
+  if (!force && !prev && (had || !sig.questiedb)) { st = load(); st.sources = sig; save(st); return { changed: false, first: true, sig }; } // première fois : la base actuelle sert de référence
+  const pareil = (a) => !!a && a.client === sig.client && a.questiedb === sig.questiedb && a.schema === sig.schema;
+  if (!force && pareil(st.attente?.sources) && fs.existsSync(GAME_DB + ".tmp")) return { changed: false, attente: true, sig }; // déjà construite, installée au prochain démarrage
+  if (!force && !absent && prev && prev.client === sig.client && prev.questiedb === sig.questiedb && prev.schema === sig.schema) return { changed: false, sig };
   log?.(`[maj] données du jeu : client ${prev?.client} -> ${sig.client}, QuestieDB ${prev?.questiedb} -> ${sig.questiedb}, schéma ${prev?.schema ?? 1} -> ${sig.schema}`);
   let downloaded = true;
   try { await downloadSources((m) => progress?.({ stage: "download", msg: m })); } catch (e) { downloaded = false; log?.(`[maj] téléchargement des tables impossible (${e.message}) : on reconstruit avec les fichiers déjà là, nouvel essai au prochain contrôle`); }
   closeGameDB();
+  st = load(); if (st.attente) { delete st.attente; save(st); } // le .tmp va être remplacé : ses sources ne valent plus
   let installed = true;
   progress?.({ stage: "build" });
   await new Promise((r) => setTimeout(r, 100)); // la construction bloque le service ~20 s : « construction en cours » part avant
@@ -85,8 +93,10 @@ export async function checkGameData({ force = false, log, progress } = {}) {
     if (!e.swap) throw e;
     installed = false; // base occupée (un chat est ouvert) : la nouvelle attend en .tmp, installée au prochain démarrage du service
   }
-  if (downloaded) st.sources = sig; // sinon on retentera (tables neuves pas encore là)
-  st.gameDataAt = Date.now(); save(st);
+  // téléchargement incomplet : sources d'avant, on retentera. Base pas encore installée : son état attend avec elle.
+  const at = Date.now(); st = load();
+  if (installed) { if (downloaded) st.sources = sig; st.gameDataAt = at; delete st.attente; } else st.attente = { sources: downloaded ? sig : prev, at };
+  save(st);
   const incomplet = packDir("questiedb") ? null : quetes?.error || "téléchargement impossible"; // nouvel essai au prochain contrôle
   return { changed: true, installed, sig, prev, incomplet };
 }
@@ -152,11 +162,11 @@ export function journalDates() {
 }
 const FICHES_FROM = "2026-12-15"; // hotfixes antérieurs déjà dans les fiches
 export async function checkHotfixes({ log, integrate = true } = {}) {
-  const st = load();
   const topics = await officialTopics();
-  for (const id of st.topics || [2403040]) if (!topics.has(id)) topics.set(id, "");
-  st.topics = [...topics.keys()];
-  const sections = await hotfixSections(st.topics);
+  for (const id of load().topics || [2403040]) if (!topics.has(id)) topics.set(id, "");
+  const ids = [...topics.keys()], sections = await hotfixSections(ids);
+  const st = load(); // relu après le réseau : la base du jeu a pu être reconstruite entre-temps
+  st.topics = ids;
   const dates = Object.keys(sections).sort();
   const inJournal = journalDates();
   if (!st.seenHotfixes) { // première fois : déjà dans les fiches = antérieur à leur rédaction, ou présent dans leur journal
