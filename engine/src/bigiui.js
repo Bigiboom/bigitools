@@ -357,14 +357,14 @@ export async function installe(wowDir, paquet, cles, { ouvert = jeuOuvert, place
   avance?.({ etape: "Vérification", part: 0 });
   const taches = [];
   try {
-    const prevoit = async (src, dst, etape, filtre) => taches.push({ src, dst, etape, liste: (await inventaire(src)).filter((f) => !filtre || filtre(f.r)) });
-    if (avaitWtf) await prevoit(ici("WTF"), ici(wtfTemp), "Copie des réglages (WTF)");
+    const prevoit = async (phase, src, dst, etape, filtre) => taches.push({ phase, src, dst, etape, liste: (await inventaire(src)).filter((f) => !filtre || filtre(f.r)) });
+    if (avaitWtf) await prevoit("reglages", ici("WTF"), ici(wtfTemp), "Copie des réglages (WTF)");
     const enJeu = ici(ACTIF, "BigiTools"), repris = new Set(ECRITS.filter((f) => { try { return fs.statSync(path.join(enJeu, f)).size > 0; } catch { return false; } }));
-    await prevoit(paquet.bigitools, ici(neuf, "BigiTools"), "Préparation : BigiTools", (r) => !repris.has(r));
-    if (repris.size) await prevoit(enJeu, ici(neuf, "BigiTools"), "Préparation : BigiTools", (r) => repris.has(r));
-    await prevoit(paquet.bigiui, ici(neuf, "BIGILUA"), "Préparation : BigiUI");
+    await prevoit("paquet", paquet.bigitools, ici(neuf, "BigiTools"), "Préparation : BigiTools", (r) => !repris.has(r));
+    if (repris.size) await prevoit("paquet", enJeu, ici(neuf, "BigiTools"), "Préparation : BigiTools", (r) => repris.has(r));
+    await prevoit("paquet", paquet.bigiui, ici(neuf, "BIGILUA"), "Préparation : BigiUI");
     const navs = new Set([ACTIF, e.ancien].filter(Boolean).flatMap((b) => dossiers(ici(b))).filter((n) => /^BigiTools_Nav_/.test(n)));
-    for (const n of [...navs, ...gardes]) await prevoit(sourceDe(n), ici(neuf, n), `Préparation : ${n}`);
+    for (const [phase, l] of [["paquet", navs], ["addons", gardes]]) for (const n of l) await prevoit(phase, sourceDe(n), ici(neuf, n), `Préparation : ${n}`);
   } catch (x) { throw new Refus(x.code || "lecture", `${lisible(x, wowDir)} Rien n'a été changé.`); }
   const total = taches.reduce((s, t) => s + poids(t.liste), 0), dispo = await place(wowDir);
   if (dispo < total + MARGE) throw new Refus("ENOSPC", `Place insuffisante sur le disque : ${Math.ceil((total + MARGE) / 1e6)} Mo nécessaires, ${Math.floor(dispo / 1e6)} Mo libres. Rien n'a été changé.`);
@@ -383,14 +383,14 @@ export async function installe(wowDir, paquet, cles, { ouvert = jeuOuvert, place
     prepare: async () => {
       fs.mkdirSync(ici(neuf), { recursive: true });
       for (const t of taches) {
-        const dis = () => avance?.({ etape: t.etape, part: total ? fait / total : 1 });
+        const dis = () => avance?.({ phase: t.phase, etape: t.etape, part: total ? fait / total : 1 }); // phase : étape affichée à l'écran
         dis();
         await copie(t.src, t.dst, t.liste, (n) => { fait += n; dis(); }, crochet);
       }
       if (wim.fichiers.length) ecritWim(ici(neuf, "BIGILUA_WIM"), wim);
       verifiePaquet(ici(neuf, "BigiTools"), "BigiTools");
       verifiePaquet(ici(neuf, "BIGILUA"), "BIGILUA");
-      avance?.({ etape: "Mise en place", part: 1 });
+      avance?.({ phase: "echange", etape: "Mise en place", part: 1 });
     },
   });
   return { ...etat(wowDir), ok: true, range: avait ? ancien : null, copieWtf: wtf, gardes: groupes.map((g) => g.titre), wim: wim.messages, wimIllisible: wim.illisible > 0 };

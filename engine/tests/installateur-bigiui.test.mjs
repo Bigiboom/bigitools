@@ -7,6 +7,7 @@ import path from "node:path";
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import * as I from "../src/bigiui.js";
+import * as E from "../../app/renderer/bigiui-etapes.js";
 
 const BASE = fs.mkdtempSync(path.join(os.tmpdir(), "bigiui-essai-"));
 process.on("exit", () => { try { fs.rmSync(BASE, { recursive: true, force: true }); } catch { /* un fichier tenu par un essai */ } });
@@ -85,6 +86,26 @@ test("installation : contenu, fichiers de l'app repris, ancien dossier intact, h
   const h = lire(w, "Interface/AddOns/BIGILUA_WIM/Historique1.lua");
   assert.ok(!/^WIM3_(Data|Filters)/m.test(h)); assert.match(h, /piège é/); assert.match(h, /Vieux/);
   assert.equal(r.installe && r.retour, true);
+});
+
+test("étapes à l'écran : phases réelles du moteur, futur avant, coche seulement une fois finie, passé après", async () => {
+  const w = jeu(), p = paquet(), vues = [], la = (re, d = w) => fs.readdirSync(d).find((n) => re.test(n)), iface = path.join(w, "Interface");
+  await I.installe(w, p, defauts(w), { ...ferme, avance: ({ phase }) => {
+    if (!phase || vues.at(-1) === phase) return;
+    vues.push(phase); // au début de chaque phase, le travail de la précédente est bien fini
+    if (phase === "paquet") assert.deepEqual(photo(path.join(w, la(/^WTF\.encours-/))), photo(path.join(w, "WTF")));
+    const neuf = la(/^AddOns\.nouveau-/, iface);
+    if (phase === "addons") for (const n of ["BigiTools", "BIGILUA", "BigiTools_Nav_EK"]) assert.ok(fs.existsSync(path.join(iface, neuf, n, "Code.lua")), n);
+    if (phase === "echange") { assert.ok(fs.existsSync(path.join(iface, neuf, "DBM-GUI", "Code.lua"))); assert.ok(noms(w).includes("Details"), "ancien dossier encore en place"); assert.ok(!la(/^AddOns\.old-/, iface)); }
+  } });
+  assert.deepEqual(vues, E.PHASES);
+  const base = { wtf: "J:\\WTF", ancien: "J:\\old", addons: 30, bigitools: "1", bigiui: "2", repris: true, wim: 5, gardes: ["A", "B"], choix: true };
+  for (const i of [base, { ...base, gardes: [] }, { ...base, gardes: ["A"], wim: 1 }, { ...base, wtf: null, ancien: null, addons: 0, repris: false, wim: 0, gardes: [], choix: false }]) {
+    const l = E.etapes(i);
+    assert.deepEqual(l.map((e) => e.cle), E.PHASES.filter((c) => l.some((e) => e.cle === c)), "ordre du moteur");
+    for (const e of l) { assert.match(e.avant, /\b(sera|seront)\b/); assert.doesNotMatch(e.apres + e.encours + e.pret + (e.detailApres || ""), /\b(sera|seront)\b/); }
+  }
+  assert.deepEqual(E.PHASES.map((c) => E.etatDe(c, "addons")), ["pret", "pret", "encours", "avant"]); assert.deepEqual(E.PHASES.map((c) => E.etatDe(c, null)), ["avant", "avant", "avant", "avant"]);
 });
 
 test("premier lancement : aucun addon, ni WTF, ni dossier AddOns ; retour à l'état d'origine", async () => {

@@ -1,5 +1,6 @@
 // Écran « Installer BigiUI » : BigiTools et BigiUI mis en place en un geste, ancienne interface gardée et remise à la demande.
 // Tout le travail est fait par engine\src\bigiui.js ; ici, l'affichage seulement.
+import { etapes, etatDe } from "./bigiui-etapes.js";
 const A = window.bigitools.bigiui;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -29,10 +30,13 @@ export async function ouvre() {
   clients = Array.isArray(l) ? l : [];
   if (!clients.length) { corps(`<p>Aucun client WoW Forever trouvé. Choisir le dossier du jeu dans Réglages, « Vérifier l'installation ».</p>`); return; }
   if (!clients.some((c) => c.dir === dir)) dir = (clients.find((c) => c.actif) || clients[0]).dir;
+  peintClients();
+  await charge();
+}
+function peintClients() {
   const s = $("#bu-client");
   s.hidden = clients.length < 2;
   s.innerHTML = clients.map((c) => `<option value="${esc(c.dir)}" ${c.dir === dir ? "selected" : ""}>${esc(c.nom)} : ${pl(c.addons, "addon")}</option>`).join("");
-  await charge();
 }
 function ferme() {
   if (occupe()) return;
@@ -65,14 +69,16 @@ const JEU = `<div class="bu-alerte" id="bu-jeu" role="status" hidden>Le jeu est 
 const pris = () => { const s = new Set(choix), f = [...choix]; while (f.length) { const k = f.pop(); for (const b of P.groupes.find((g) => g.cle === k)?.besoins || []) if (!s.has(b)) { s.add(b); f.push(b); } } return s; };
 const besoin = () => { const s = pris(); return P.base + P.groupes.filter((g) => s.has(g.cle)).reduce((t, g) => t + g.taille, 0); };
 const assez = () => P.dispo == null || P.dispo >= besoin();
+// ------------------------------------------------ étapes : plan (futur), avancement, résultat (passé)
+const RETOUR = "Revenir à mon ancienne interface";
+const infos = (gardes) => ({ wtf: P.noms.wtf && chemin(P.noms.wtf), ancien: P.addons > 0 && P.noms.ancien ? chemin(P.noms.ancien) : null, addons: P.addons, bigitools: P.paquet.bigitools, bigiui: P.paquet.bigiui, repris: !!P.bigitools, wim: P.installe ? 0 : P.wim, gardes, choix: P.groupes.length > 0 });
+const gardesNoms = () => { const s = pris(); return P.groupes.filter((g) => s.has(g.cle)).map((g) => g.titre); };
+const listeEtapes = (l, etat) => l.map((e) => { const q = etat(e.cle), d = q === "apres" ? e.detailApres ?? e.detail : e.detail; return `<li class="bu-e-${q}" ${q === "encours" ? 'aria-current="step"' : ""}><b>${esc(e[q])}</b>${d && (q === "avant" || q === "apres") ? `<span class="muted small">${esc(d)}</span>` : ""}</li>`; }).join("");
 function vueChoix() {
   vue = "choix";
-  const range = P.addons > 0, ligne = (g) => `<label class="bu-addon" data-nom="${esc((g.titre + " " + g.dossiers.join(" ")).toLowerCase())}"><input type="checkbox" value="${esc(g.cle)}"><span class="bu-nom"><b>${esc(g.titre)}</b>${g.dossiers.length > 1 ? ` <span class="muted small">${g.dossiers.length} dossiers</span>` : ""}<span class="muted small bu-raison">${esc(g.raison)}</span></span><span class="muted small bu-taille">${mo(g.taille)}</span></label>`;
-  corps(`${JEU}<ol class="bu-etapes">
-      ${P.noms.wtf ? `<li><b>Réglages copiés</b><span class="muted small">${esc(chemin(P.noms.wtf))}</span></li>` : ""}
-      ${range ? `<li><b>Dossier AddOns actuel (${pl(P.addons, "addon")}) mis de côté, rien n'est supprimé</b><span class="muted small">${esc(chemin(P.noms.ancien))}</span></li>` : ""}
-      <li><b>BigiTools ${esc(P.paquet.bigitools)} et BigiUI ${esc(P.paquet.bigiui)} installés</b><span class="muted small">${[P.bigitools ? "Guide en cours et rappels de BigiTools repris." : "", P.wim && !P.installe ? `${pl(P.wim, "message")} de WIM repris dans BigiUI.` : ""].join(" ").trim()}</span></li>
-      ${P.groupes.length ? `<li><b>Addons cochés remis dans le jeu</b></li>` : ""}</ol>
+  const ligne = (g) => `<label class="bu-addon" data-nom="${esc((g.titre + " " + g.dossiers.join(" ")).toLowerCase())}"><input type="checkbox" value="${esc(g.cle)}"><span class="bu-nom"><b>${esc(g.titre)}</b>${g.dossiers.length > 1 ? ` <span class="muted small">${g.dossiers.length} dossiers</span>` : ""}<span class="muted small bu-raison">${esc(g.raison)}</span></span><span class="muted small bu-taille">${mo(g.taille)}</span></label>`;
+  corps(`${JEU}<p class="bu-avant">Rien n'est encore modifié. Après un clic sur « ${P.installe ? "Appliquer" : "Installer"} » :</p>
+    <ol class="bu-etapes" id="bu-plan"></ol>
     ${P.groupes.length ? `<div class="bu-outils"><span class="bu-compte small muted" id="bu-compte"></span><span class="grow"></span>${P.groupes.length > 12 ? `<input class="input" id="bu-filtre" type="search" placeholder="Filtrer" aria-label="Filtrer les addons">` : ""}<button class="btn ghost small" data-a="conseil">Choix conseillé</button><button class="btn ghost small" data-a="tout">Tout cocher</button></div>
     <div class="bu-liste">${P.groupes.map(ligne).join("")}</div>` : ""}`);
   pied(`<span class="small muted" id="bu-place"></span><span class="grow"></span><button class="btn ghost" data-a="${P.installe ? "accueil" : "ferme"}">${P.installe ? "Retour" : "Plus tard"}</button><button class="btn on" data-a="installe" data-ferme="place">${P.installe ? "Appliquer" : "Installer"}</button>`);
@@ -82,7 +88,8 @@ function peintChoix() {
   const s = pris();
   $$(".bu-addon input", el).forEach((c) => { const force = s.has(c.value) && !choix.has(c.value); c.checked = s.has(c.value); c.disabled = force; c.title = force ? "Nécessaire à un autre addon coché" : ""; });
   const n = P.groupes.filter((g) => s.has(g.cle)).length;
-  if ($("#bu-compte")) $("#bu-compte").textContent = `${pl(n, "addon")} gardé${n > 1 ? "s" : ""} sur ${P.groupes.length}`;
+  $("#bu-plan").innerHTML = listeEtapes(etapes(infos(gardesNoms())), () => "avant");
+  if ($("#bu-compte")) $("#bu-compte").textContent = `${pl(n, "addon")} coché${n > 1 ? "s" : ""} sur ${P.groupes.length}`;
   const pc = $("#bu-place"); pc.textContent = P.dispo == null ? "" : `${mo(besoin())} nécessaires, ${mo(P.dispo)} libres`; pc.classList.toggle("bu-rouge", !assez());
   peintJeu();
 }
@@ -95,40 +102,48 @@ function vueInstallee() {
     ${maj ? `<p class="small muted">Livrés avec l'application : BigiUI ${esc(P.paquet.bigiui)}, BigiTools ${esc(P.paquet.bigitools)}. Mise à jour automatique au lancement de BigiTools, jeu fermé.</p>` : ""}
     <div class="settings-row"><span class="gold">Ancienne interface</span><div class="small muted">${P.retour ? (P.ancien ? esc(chemin(P.ancien)) : "Aucun addon avant l'installation") : "Dossier introuvable : retour impossible"}</div></div>
     ${P.wtf ? `<div class="settings-row"><span class="gold">Copie des réglages</span><div class="small muted">${esc(chemin(P.wtf))}</div></div>` : ""}`);
-  pied(`${P.retour ? `<button class="btn ghost" data-a="retour" data-ferme>Revenir à l'ancienne interface</button>` : ""}<span class="grow"></span>${maj ? `<button class="btn" data-a="maj" data-ferme>Mettre à jour</button>` : ""}<button class="btn" data-a="choix">Changer les addons gardés</button><button class="btn on" data-a="ferme">Fermer</button>`);
+  pied(`${P.retour ? `<button class="btn ghost" data-a="retour" data-ferme>${RETOUR}</button>` : ""}<span class="grow"></span>${maj ? `<button class="btn" data-a="maj" data-ferme>Mettre à jour</button>` : ""}<button class="btn" data-a="choix">Changer les addons gardés</button><button class="btn on" data-a="ferme">Fermer</button>`);
   peintJeu();
 }
 function vueRetour() {
   vue = "retour";
-  corps(`${JEU}<p>L'ancien dossier AddOns reprend sa place. BigiUI est mis de côté, sans rien supprimer.</p>
-    ${P.wtf ? `<label class="bu-addon bu-seul"><input type="checkbox" id="bu-reglages"><span class="bu-nom"><b>Remettre aussi les réglages d'avant</b><span class="muted small bu-raison">Décoché : les réglages actuels sont gardés. Coché : ceux faits depuis l'installation ne s'appliquent plus, un exemplaire reste à côté.</span></span></label>` : ""}`);
-  pied(`<span class="grow"></span><button class="btn ghost" data-a="accueil">Annuler</button><button class="btn on" data-a="revient" data-ferme>Revenir à l'ancienne interface</button>`);
+  corps(`${JEU}<p>L'ancien dossier AddOns reprendra sa place. Le dossier avec BigiUI sera mis de côté, rien ne sera supprimé.</p>
+    ${P.wtf ? `<label class="bu-addon bu-seul"><input type="checkbox" id="bu-reglages"><span class="bu-nom"><b>Remettre aussi les réglages d'avant</b><span class="muted small bu-raison">Décoché : les réglages actuels seront gardés. Coché : ceux faits depuis l'installation ne s'appliqueront plus, un exemplaire restera à côté.</span></span></label>` : ""}`);
+  pied(`<span class="grow"></span><button class="btn ghost" data-a="accueil">Annuler</button><button class="btn on" data-a="revient" data-ferme>${RETOUR}</button>`);
   peintJeu();
 }
 
 // ------------------------------------------------ opération et résultat
-async function travaille(titre, fn, reussi) {
-  vue = "travail"; $("#bu-client").disabled = true;
-  corps(`<div class="bu-travail" role="status"><b>${esc(titre)}</b><div class="ver-bar"><div id="bu-barre" style="width:0%"></div></div><span class="small muted" id="bu-etape">Préparation…</span></div>`);
+let suivi = null; // étapes affichées pendant l'installation, phase en cours
+async function travaille(titre, fn, reussi, l = null) {
+  vue = "travail"; suivi = l && { l, phase: null }; $("#bu-client").disabled = true;
+  corps(`<div class="bu-travail"><b>${esc(titre)}</b>${l ? `<ol class="bu-etapes" id="bu-suivi" aria-live="polite">${listeEtapes(l, () => "avant")}</ol>` : ""}<div class="ver-bar"><div id="bu-barre" style="width:0%"></div></div><span class="small muted" id="bu-etape">Préparation…</span></div>`);
   pied(`<span class="small muted">Ne pas lancer le jeu pendant l'opération.</span>`);
   const r = await fn().catch((e) => ({ ok: false, error: e.message }));
+  const c = await A.clients().catch(() => null); // nombre d'addons à jour dans la liste des clients
+  if (Array.isArray(c) && c.length) { clients = c; peintClients(); }
   vue = "fin"; $("#bu-client").disabled = false;
-  if (r.ok) { corps(`<div class="bu-fin"><span class="setup-i bu-ok">✓</span><div>${reussi(r)}</div></div>`); pied(`<span class="grow"></span><button class="btn on" data-a="ferme">Fermer</button>`); }
+  if (r.ok) { corps(`<div class="bu-fin"><span class="setup-i bu-ok">✓</span><div>${reussi(r)}</div></div>`); pied(`${l && r.retour ? `<button class="btn bu-retour" data-a="retourApres">${RETOUR}</button>` : ""}<span class="grow"></span><button class="btn on" data-a="ferme">Fermer</button>`); }
   else { corps(`<div class="bu-fin"><span class="setup-i bu-ko">!</span><div><b>${esc(titre)} : arrêt</b><p>${esc(r.error)}</p></div></div>`); pied(`<span class="grow"></span><button class="btn ghost" data-a="ferme">Fermer</button><button class="btn on" data-a="recharge">Réessayer</button>`); }
   $(".btn.on", $("#bu-pied"))?.focus();
   window.dispatchEvent(new Event("bigiui-change"));
 }
-A.onAvance((a) => { if (vue !== "travail") return; $("#bu-barre").style.width = `${Math.round(a.part * 100)}%`; $("#bu-etape").textContent = a.etape; });
+A.onAvance((a) => { if (vue !== "travail") return; $("#bu-barre").style.width = `${Math.round(a.part * 100)}%`; $("#bu-etape").textContent = a.etape;
+  if (suivi && a.phase && a.phase !== suivi.phase) { suivi.phase = a.phase; $("#bu-suivi").innerHTML = listeEtapes(suivi.l, (c) => etatDe(c, a.phase)); } });
 const note = (t) => `<p class="small muted">${t}</p>`;
 const AGIT = {
-  ferme, recharge: charge, choix: vueChoix, retour: vueRetour, accueil: () => (P.installe ? vueInstallee() : vueChoix()),
+  ferme, recharge: charge, retourApres: async () => { await charge(); if (P?.retour && vue === "installee") vueRetour(); }, choix: vueChoix, retour: vueRetour, accueil: () => (P.installe ? vueInstallee() : vueChoix()),
   conseil: () => { choix = new Set(P.groupes.filter((g) => g.garde).map((g) => g.cle)); peintChoix(); },
   tout: () => { choix = new Set(P.groupes.map((g) => g.cle)); peintChoix(); },
-  installe: () => travaille(P.installe ? "Remplacement des addons" : "Installation de BigiTools et BigiUI", () => A.installe(dir, [...pris()]), (r) => `<b>BigiTools ${esc(r.bigitools)} et BigiUI ${esc(r.bigiui)} sont installés</b><p>Lancer le jeu.</p>
-    ${r.gardes.length ? note(`Addons gardés : ${esc(r.gardes.join(", "))}.`) : ""}${r.wim ? note(`${pl(r.wim, "message")} de WIM repris à la première connexion.`) : ""}${r.wimIllisible ? note("Historique de WIM illisible : non repris, fichier laissé en place.") : ""}
-    ${r.range ? note(`Dossier précédent : ${esc(chemin(r.range))}`) : ""}${note("Retour possible à tout moment : Réglages, « Interface BigiUI ».")}`),
-  revient: () => { const reglages = !!$("#bu-reglages")?.checked; return travaille("Retour à l'ancienne interface", () => A.revient(dir, reglages), (r) => `<b>Ancienne interface remise en place</b><p>Lancer le jeu.</p>${note(`BigiUI gardé à côté : ${esc(chemin(r.cote))}`)}`); },
-  maj: () => travaille("Mise à jour", () => A.maj(dir), (r) => `<b>${r.maj.length ? esc(r.maj.map((x) => `${x.nom === "BIGILUA" ? "BigiUI" : x.nom} ${x.version}`).join(", ")) + " installé" + (r.maj.length > 1 ? "s" : "") : "Déjà à jour"}</b><p>Lancer le jeu.</p>`),
+  installe: () => {
+    const noms = gardesNoms(), avantCoup = infos(noms), l = etapes(avantCoup);
+    return travaille(P.installe ? "Remplacement des addons" : "Installation de BigiTools et BigiUI", () => A.installe(dir, [...pris()]), (r) => {
+      const fait = etapes({ ...avantCoup, wtf: r.copieWtf && chemin(r.copieWtf), ancien: avantCoup.ancien && r.range ? chemin(r.range) : null, bigitools: r.bigitools, bigiui: r.bigiui, wim: P.installe ? 0 : r.wim, gardes: r.gardes });
+      return `<b>${P.installe ? "Addons remplacés" : "Installation terminée"}</b><p>Le jeu peut être lancé.</p><ol class="bu-etapes">${listeEtapes(fait, () => "apres")}</ol>${r.wimIllisible ? note("Historique de WIM illisible : non repris, fichier laissé en place.") : ""}${r.retour ? note(`« ${RETOUR} » reste disponible dans Réglages, « Interface BigiUI ».`) : ""}`;
+    }, l);
+  },
+  revient: () => { const reglages = !!$("#bu-reglages")?.checked; return travaille("Retour à l'ancienne interface", () => A.revient(dir, reglages), (r) => `<b>Ancienne interface remise en place</b><p>Le jeu peut être lancé.</p>${note(`Dossier avec BigiUI mis de côté : ${esc(chemin(r.cote))}`)}`); },
+  maj: () => travaille("Mise à jour", () => A.maj(dir), (r) => `<b>${r.maj.length ? esc(r.maj.map((x) => `${x.nom === "BIGILUA" ? "BigiUI" : x.nom} ${x.version}`).join(", ")) + " installé" + (r.maj.length > 1 ? "s" : "") : "Déjà à jour"}</b><p>Le jeu peut être lancé.</p>`),
 };
 el.addEventListener("click", (e) => { const b = e.target.closest("[data-a]"); if (b && !b.disabled) AGIT[b.dataset.a](); });
 el.addEventListener("change", (e) => {

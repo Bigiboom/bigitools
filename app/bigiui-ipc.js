@@ -19,8 +19,8 @@ module.exports = function bigiui({ app, ipcMain, shell, root, wowDir, candidats,
   const clients = async () => (await M()).clients(candidats, wowDir);
   // seuls les dossiers de jeu détectés sont acceptés
   const choisi = async (dir) => { const c = (await clients()).find((x) => x.dir === dir); if (!c) throw new Error("Dossier du jeu non reconnu."); return c.dir; };
-  let dernier = 0;
-  const avance = (a) => { const t = Date.now(); if (t - dernier < 60 && a.part < 1) return; dernier = t; send("bigiui:avance", a); };
+  let dernier = 0, phase = null;
+  const avance = (a) => { const t = Date.now(); if (t - dernier < 60 && a.part < 1 && a.phase === phase) return; dernier = t; phase = a.phase; send("bigiui:avance", a); };
   async function opere(nom, fn, moteur = true) { // moteur : à mettre en pause
     if (occupe) return { ok: false, code: "occupe", error: "Une opération est déjà en cours." };
     occupe = nom;
