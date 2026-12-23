@@ -1,5 +1,5 @@
 // BigiTools : processus principal (fenêtre, service de données, Claude, cache d'icônes).
-const { app, BrowserWindow, ipcMain, protocol, net, shell, nativeImage, desktopCapturer, clipboard, dialog } = require("electron");
+const { app, BrowserWindow, ipcMain, protocol, net, shell, nativeImage, desktopCapturer, clipboard, dialog, systemPreferences } = require("electron");
 const path = require("node:path");
 const fs = require("node:fs");
 const os = require("node:os");
@@ -88,12 +88,17 @@ const NODE_ENV = { ELECTRON_RUN_AS_NODE: "1" };
 // Claude Code : programme natif d'abord ; installé par npm sous Windows, « claude.cmd » n'est pas lançable sans shell : sa vraie cible l'est.
 // Cherché à chaque fois tant qu'il est absent : l'installer ne demande pas de relancer l'app.
 let claudeFound = null;
+// Mac : une app ouverte depuis le Finder ne reçoit pas les dossiers du Terminal. Ceux de nvm sont cherchés ici, le plus récent d'abord.
+function nodesNvm() {
+  const d = path.join(os.homedir(), ".nvm", "versions", "node");
+  try { return process.platform === "win32" ? [] : fs.readdirSync(d).sort((a, b) => b.localeCompare(a, "en", { numeric: true })).map((v) => path.join(d, v, "bin")); } catch { return []; }
+}
 function claudeCmd() {
   if (claudeFound && fs.existsSync(claudeFound.file)) return claudeFound;
   claudeFound = null;
   const isFile = (p) => { try { return fs.statSync(p).isFile(); } catch { return false; } };
-  const dirs = [path.join(os.homedir(), ".local", "bin"), ...MAC_BINS, ...(process.env.PATH || "").split(path.delimiter)].filter(Boolean);
-  if (process.platform !== "win32") { const f = dirs.map((d) => path.join(d, "claude")).find(isFile); return (claudeFound = f ? { file: f, exe: f, pre: [], env: {} } : null); }
+  const dirs = [path.join(os.homedir(), ".local", "bin"), ...MAC_BINS, ...nodesNvm(), ...(process.env.PATH || "").split(path.delimiter)].filter(Boolean);
+  if (process.platform !== "win32") { const f = dirs.map((d) => path.join(d, "claude")).find(isFile); return (claudeFound = f ? { file: f, exe: f, pre: [], env: { PATH: [...new Set([path.dirname(f), ...dirs])].join(path.delimiter) } } : null); }
   if (process.env.APPDATA) dirs.push(path.join(process.env.APPDATA, "npm"));
   for (const d of dirs) { const f = path.join(d, "claude.exe"); if (isFile(f)) return (claudeFound = { file: f, exe: f, pre: [], env: {} }); }
   for (const d of dirs) {
@@ -638,11 +643,17 @@ ipcMain.handle("clip:game", (_, text) => {
   clipboard.writeText(text);
   return true;
 });
+// Mac : lire l'écran du jeu demande une autorisation. La première lecture la fait demander par le système, une fois par lancement.
+let ecranDemande = false;
 ipcMain.handle("live:source", async () => {
+  const refus = () => process.platform === "darwin" && systemPreferences.getMediaAccessStatus("screen") !== "granted";
+  if (ecranDemande && refus()) return { refus: true };
+  ecranDemande = true;
   const list = await desktopCapturer.getSources({ types: ["window"], thumbnailSize: { width: 0, height: 0 } }).catch(() => []);
   const w = list.find((s) => /^World of Warcraft$/i.test(s.name)); // titre exact : une page web sur le jeu le contient aussi
-  return w ? { id: w.id, name: w.name } : null;
+  return w ? { id: w.id, name: w.name } : refus() ? { refus: true } : null;
 });
+ipcMain.handle("live:autorise", () => shell.openExternal("x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture"));
 let liveTimer = null, liveLast = null;
 ipcMain.handle("live:state", (_, st) => {
   liveLast = st;

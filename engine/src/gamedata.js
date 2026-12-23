@@ -55,6 +55,8 @@ async function download(url, file) {
   saveFile(file, buf);
 }
 
+// Tous les fichiers téléchargés sont là. Faux après un premier téléchargement coupé.
+export const sourcesCompletes = () => [...Object.keys(QUESTIE_FILES).map((k) => path.join(qDir, k + ".lua")), ...WAGO_TABLES.map((t) => path.join(wDir, t + ".csv")), ...WAGO_EN.map((t) => path.join(wDir, t + ".enUS.csv"))].every((f) => fs.existsSync(f));
 export async function downloadSources(log = console.log) {
   fs.mkdirSync(qDir, { recursive: true });
   fs.mkdirSync(wDir, { recursive: true });

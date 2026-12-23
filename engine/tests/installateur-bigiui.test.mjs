@@ -333,6 +333,26 @@ test("retour coupé après la remise des réglages, puis partie jouée : les ré
   await I.repare(sans, ferme); assert.ok(!fs.readdirSync(sans).some((n) => /ecarte/.test(n)), "rien de joué : rien de plus sur le disque");
 });
 
+test("retour coupé : horloge reculée, WTF recréé, TSM remis malgré une partie jouée", async () => {
+  const f = "WTF/Account/COMPTE1/SavedVariables/Details.lua", base = () => path.join(fs.mkdtempSync(path.join(BASE, "coupure-")), "_forever_");
+  const coupe = async (quand, reglages) => { const w = jeu(), d = base(); await I.installe(w, paquet(), ferme); await I.revient(w, { ...ferme, reglages, crochet: (q, de) => { if (quand(q, de) && !fs.existsSync(d)) fs.cpSync(w, d, { recursive: true, preserveTimestamps: true }); } }); return d; };
+  const joue = (d, g, t, le) => { ecrit(path.join(d, g), t); if (le) fs.utimesSync(path.join(d, g), le, le); };
+  const un = await coupe((q, de) => q === "renomme" && de === "Interface/AddOns", true); joue(un, f, "-- partie jouée, horloge remise à l'heure\n", new Date(Date.now() - 30 * 864e5));
+  assert.match((await I.repare(un, ferme)).garde, /^WTF\.ecarte-/);
+  const deux = await coupe((q, de) => q === "renomme" && /^WTF\.encours/.test(de), true); assert.ok(!fs.existsSync(path.join(deux, "WTF"))); joue(deux, f, "-- WTF recréé par le jeu\n");
+  const r = await I.repare(deux, ferme); assert.match(r.garde, /^WTF\.ecarte-/); assert.equal(lire(deux, r.garde, f.slice(4)), "-- WTF recréé par le jeu\n");
+  const liste = "WTF/Account/COMPTE1/Royaume/Testeur/AddOns.txt", trois = await coupe((q) => q === "validation", false);
+  await new Promise((ok) => setTimeout(ok, 20)); ecrit(path.join(trois, liste), lire(trois, liste) + "Choix: disabled\r\n");
+  await I.repare(trois, ferme); assert.match(lire(trois, liste), /TradeSkillMaster: enabled/); assert.match(lire(trois, liste), /Choix: disabled/);
+});
+
+test("Mac : seul le client de ce dossier compte comme ouvert", () => {
+  const d = "/applications/world of warcraft/_forever_", vrai = (l) => I.ouvertMac(`/sbin/launchd\n${l}\n`, [d]);
+  assert.ok(vrai("/Applications/World of Warcraft/_forever_/World of Warcraft Forever.app/Contents/MacOS/World of Warcraft"));
+  assert.ok(!vrai("/Applications/World of Warcraft/_retail_/World of Warcraft.app/Contents/MacOS/World of Warcraft"));
+  assert.ok(!vrai("/Applications/World of Warcraft/World of Warcraft Launcher.app/Contents/MacOS/World of Warcraft Launcher"));
+});
+
 test("coupure pendant les finitions : reprises au lancement suivant", async () => {
   const w = jeu(), liste = "WTF/Account/COMPTE1/Royaume/Testeur/AddOns.txt", journal = path.join(w, "Interface/BigiUI-installation.json");
   await I.installe(w, paquet(), ferme); ecrit(path.join(w, liste), "DBM-Core: disabled\r\n");

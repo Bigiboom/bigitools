@@ -75,12 +75,16 @@ async function programmesWow() {
     catch { throw new Refus("jeu", "Impossible de vérifier si le jeu est fermé."); }
   }
 }
+// Mac : ps donne le chemin complet de chaque programme. Seul le client de ce dossier compte, pas un autre World of Warcraft.
+export const ouvertMac = (sortie, dossiers) => sortie.split("\n").some((l) => dossiers.some((d) => l.trim().toLowerCase().startsWith(`${d}/`) && /world of warcraft/i.test(l.trim().slice(d.length))));
 // Vrai si ce client tourne. Chemin du programme illisible : relu deux fois (un autre client qui démarre ou se ferme n'a pas de
 // chemin pendant un instant), puis compté comme ouvert (jeu lancé en administrateur).
 export async function jeuOuvert(wowDir, { programmes = programmesWow, pause = 700 } = {}) {
-  if (process.platform !== "win32") return /World of Warcraft/i.test(await lance("ps", ["-axo", "comm="]).catch(() => ""));
   const ici = new Set([path.resolve(wowDir).toLowerCase()]);
   try { ici.add(fs.realpathSync.native(wowDir).toLowerCase()); } catch { /* chemin tel quel */ }
+  if (process.platform !== "win32") {
+    try { return ouvertMac(await lance("ps", ["-axo", "comm="]), [...ici]); } catch { throw new Refus("jeu", "Impossible de vérifier si le jeu est fermé."); }
+  }
   for (let reste = 2; ; reste--) {
     const l = (await programmes()).filter(([nom]) => EXE_JEU.test(nom));
     if (l.some(([, exe]) => exe && ici.has(path.dirname(exe).toLowerCase()))) return true;
@@ -170,15 +174,17 @@ async function echange(wowDir, x, crochet) {
 }
 // Marche arrière depuis n'importe quel point d'arrêt des échanges. Rejouable.
 async function defait(wowDir, l) {
+  let garde = null; // réglages (WTF) recréés par le jeu et mis de côté
   const la = (n) => existe(path.join(wowDir, n));
   for (const x of [...l].reverse()) {
     if (!la(x.neuf) && la(x.actif) && (!x.avait || la(x.ancien))) await renomme(wowDir, x.actif, x.neuf);
     if (!x.avait || !la(x.ancien)) continue;
     if (la(x.actif)) { // dossier recréé par le jeu après une coupure : mis de côté
-      try { fs.rmdirSync(path.join(wowDir, x.actif)); } catch { await renomme(wowDir, x.actif, nomLibre(wowDir, `${x.actif}.ecarte-${jourDe(new Date())}`)); }
+      try { fs.rmdirSync(path.join(wowDir, x.actif)); } catch { const n = nomLibre(wowDir, `${x.actif}.ecarte-${jourDe(new Date())}`); await renomme(wowDir, x.actif, n); if (x.actif === "WTF") garde = n; }
     }
     await renomme(wowDir, x.ancien, x.actif);
   }
+  return garde;
 }
 // Ne supprime que des dossiers créés par ce module, reconnus à leur nom
 async function jette(wowDir, noms) {
@@ -193,18 +199,23 @@ export async function repare(wowDir, { ouvert = jeuOuvert } = {}) {
   if (!c) { await finit(wowDir, { ...avant.finitions, depuis: Date.parse(avant.date) || 0 }, true); return { resultat: "terminee", quoi: avant.finitions.quoi || null }; } // coupure pendant les finitions
   const la = (n) => existe(path.join(wowDir, n)), l = c.echanges || [];
   const fini = !!c.pret && l.every((x) => !la(x.neuf) && la(x.actif) && (!x.avait || la(x.ancien)));
-  if (c.pret && !fini) await defait(wowDir, l);
+  let garde = c.pret && !fini ? await defait(wowDir, l) : null;
   // Réglages remis avant la coupure, puis partie jouée : ce dossier contient des réglages récents. Gardé à côté, jamais supprimé.
-  let garde = null;
-  if (c.pret && !fini) for (const x of l) if (x.actif === "WTF" && la(x.neuf) && await modifie(path.join(wowDir, x.neuf), Date.parse(c.le))) await renomme(wowDir, x.neuf, garde = nomLibre(wowDir, `WTF.ecarte-${jourDe(new Date())}`));
+  if (c.pret && !fini) for (const x of l) if (x.actif === "WTF" && la(x.neuf) && await modifie(path.join(wowDir, x.neuf), Date.parse(c.le), c.suite?.wtf && path.join(wowDir, c.suite.wtf))) await renomme(wowDir, x.neuf, garde = nomLibre(wowDir, `WTF.ecarte-${jourDe(new Date())}`));
   await jette(wowDir, [...(c.temporaires || []), ...(fini ? c.jetables || [] : [])]);
   ecritEtat(wowDir, fini ? { ...avant, ...c.final, finitions: c.suite || avant.finitions } : avant);
   if (fini || avant.finitions) await finit(wowDir, fini && c.suite ? { ...c.suite, depuis: Date.parse(c.final?.date || c.le) || 0 } : avant.finitions, true);
   return { resultat: fini ? "terminee" : "annulee", quoi: c.suite?.quoi || "mise à jour", ...(garde && { garde }) };
 }
-// Un fichier écrit après l'instant donné. Dossier illisible : compté comme modifié, pour ne rien perdre.
-async function modifie(dir, depuis) {
-  try { return (await inventaire(dir)).some((f) => !f.dossier && !(f.le.getTime() <= depuis)); } catch { return true; }
+// Un fichier différent de la copie d'origine (l'horloge du PC peut avoir changé) ou, sans origine, écrit après l'instant donné.
+// Dossier illisible : compté comme modifié, pour ne rien perdre.
+async function modifie(dir, depuis, origine) {
+  try {
+    if (origine) {
+      const o = new Map((await inventaire(origine)).map((f) => [f.r, f]));
+      return (await inventaire(dir)).some((f) => { const a = o.get(f.r); return !a || !f.dossier && (a.taille !== f.taille || Math.abs(a.le - f.le) > 2000); });
+    }
+    return (await inventaire(dir)).some((f) => !f.dossier && !(f.le.getTime() <= depuis)); } catch { return true; }
 }
 // Finitions, puis effacement de leur trace. Échec : retentées une fois, au lancement suivant (derniere).
 async function finit(wowDir, suite, derniere = false) {
@@ -228,7 +239,7 @@ async function termine(wowDir, suite) {
     try { if (existe(ici(ACTIF, TSM_PRIX)) && fs.statSync(prix(cote)).size && !(fs.statSync(prix(ACTIF), { throwIfNoEntry: false })?.mtimeMs > fs.statSync(prix(cote)).mtimeMs)) fs.copyFileSync(prix(cote), prix(ACTIF)); } catch { /* absents */ }
     if (existe(ici(ACTIF, "BigiTools"))) for (const f of ECRITS) try { if (!recent(ici(ACTIF, "BigiTools", f))) fs.copyFileSync(ici(cote, "BigiTools", f), ici(ACTIF, "BigiTools", f)); } catch { /* absent */ }
     const remis = new Set(), copies = !reglages && wtf ? (await inventaire(ici(wtf)).catch(() => [])).filter((x) => path.basename(x.r).toLowerCase() === "addons.txt") : [];
-    for (const f of copies) try { if (recent(ici("WTF", f.r))) remis.add(path.resolve(ici("WTF", f.r)).toLowerCase()); else if (existe(ici("WTF", f.r))) { fs.copyFileSync(ici(wtf, f.r), ici("WTF", f.r)); remis.add(path.resolve(ici("WTF", f.r)).toLowerCase()); } } catch { /* se refait dans la liste des addons du jeu */ }
+    for (const f of copies) try { if (!recent(ici("WTF", f.r)) && existe(ici("WTF", f.r))) { fs.copyFileSync(ici(wtf, f.r), ici("WTF", f.r)); remis.add(path.resolve(ici("WTF", f.r)).toLowerCase()); } } catch { /* se refait dans la liste des addons du jeu */ }
     // Listes non remises : TSM n'est réactivé que là où BigiTools l'a désactivé, ou pour un personnage créé depuis. Un choix du joueur reste.
     const j = litEtat(wowDir);
     if (j.tsmCopie) await jette(wowDir, [j.tsmCopie]);

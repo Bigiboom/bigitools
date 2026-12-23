@@ -10,7 +10,7 @@ import { spawn } from "node:child_process";
 import { DatabaseSync } from "node:sqlite";
 import { DATA_DIR, WOW_DIR, GAME_DB, KNOW_DIR, KNOW_LOCAL } from "./paths.js";
 import { gameDBSaine } from "./db.js";
-import { downloadSources, buildGameDB, swapGameDB, GAMEDATA_SCHEMA } from "./gamedata.js";
+import { downloadSources, buildGameDB, swapGameDB, sourcesCompletes, GAMEDATA_SCHEMA } from "./gamedata.js";
 import { packDir, refreshPack } from "./packs.js";
 import { fetchT, saveFile } from "./files.js";
 import { closeGameDB } from "./knowledge.js";
@@ -73,17 +73,19 @@ export async function checkGameData({ force = false, log, progress } = {}) {
   if (absent && swapPendingGameDB()) { st = load(); absent = !gameDBSaine(); } // base prête en attente : elle remplace celle qui manque
   const prev = st.sources || null;
   if (!force && !prev && absent) return { changed: false, absent: true, sig: sourcesSignature() }; // première installation : construite par l'assistant
+  // Avant la 1.0.3, une base bâtie sur un téléchargement coupé passait pour complète.
+  if (!absent && !st.incomplet && !sourcesCompletes()) { st.incomplet = true; save(st); }
   const had = !!packDir("questiedb");
   const quetes = await refreshPack("questiedb", { force, log, onDownload: () => progress?.({ stage: "download", msg: "QuestieDB" }) });
   const sig = sourcesSignature();
   if (!force && !prev && !st.incomplet && (had || !sig.questiedb)) { st = load(); st.sources = sig; save(st); return { changed: false, first: true, sig }; } // première fois : la base actuelle sert de référence
   const pareil = (a) => !!a && a.client === sig.client && a.questiedb === sig.questiedb && a.schema === sig.schema;
   if (!force && pareil(st.attente?.sources) && fs.existsSync(GAME_DB + ".tmp")) return { changed: false, attente: true, sig }; // déjà construite, installée au prochain démarrage
-  if (!force && !absent && prev && prev.client === sig.client && prev.questiedb === sig.questiedb && prev.schema === sig.schema) return { changed: false, sig };
+  if (!force && !absent && !st.incomplet && prev && prev.client === sig.client && prev.questiedb === sig.questiedb && prev.schema === sig.schema) return { changed: false, sig };
   log?.(`[maj] données du jeu : client ${prev?.client} -> ${sig.client}, QuestieDB ${prev?.questiedb} -> ${sig.questiedb}, schéma ${prev?.schema ?? 1} -> ${sig.schema}`);
   let downloaded = true;
   try { await downloadSources((m) => progress?.({ stage: "download", msg: m })); } catch (e) { downloaded = false; log?.(`[maj] téléchargement des tables impossible (${e.message}) : on reconstruit avec les fichiers déjà là, nouvel essai au prochain contrôle`); }
-  if (!downloaded && !force && !prev && !absent && !quetes?.changed) return { changed: false, sig }; // toujours hors ligne : la base partielle reste, rien à reconstruire
+  if (!downloaded && !force && (!prev || pareil(prev)) && !absent && !quetes?.changed) return { changed: false, sig }; // toujours hors ligne : la base partielle reste, rien à reconstruire
   closeGameDB();
   st = load(); if (st.attente) { delete st.attente; save(st); } // le .tmp va être remplacé : ses sources ne valent plus
   let installed = true;

@@ -23,7 +23,7 @@ contextBridge.exposeInMainWorld("bigitools", {
   onScreen: on("screen:new"),
   saveImage: (bytes) => ipcRenderer.invoke("img:save", bytes),
   char3d: { info: () => ipcRenderer.invoke("char3d:info") },
-  live: { source: () => ipcRenderer.invoke("live:source"), state: (s) => ipcRenderer.invoke("live:state", s) },
+  live: { source: () => ipcRenderer.invoke("live:source"), autorise: () => ipcRenderer.invoke("live:autorise"), state: (s) => ipcRenderer.invoke("live:state", s) },
   clipGame: (text) => ipcRenderer.invoke("clip:game", text),
   appUpdate: { get: () => ipcRenderer.invoke("app:update:get"), install: () => ipcRenderer.invoke("app:update:install"), on: on("app:update"),
     check: () => ipcRenderer.invoke("app:update:check"), version: () => ipcRenderer.invoke("app:version") },

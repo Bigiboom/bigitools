@@ -1,5 +1,12 @@
 # Journal des changements
 
+## 1.0.4 (23 décembre 2026)
+
+- Retour à l'ancienne interface coupé en cours de route : les réglages d'une partie jouée entre-temps sont gardés même si l'horloge du PC a changé, et leur dossier est toujours annoncé. TradeSkillMaster est bien réactivé.
+- Base du jeu incomplète depuis une ancienne version : détectée, puis complétée au lancement.
+- Mac : l'autorisation d'enregistrer l'écran, nécessaire à la liaison en direct, est expliquée dans l'app. Un autre World of Warcraft ouvert ne bloque plus l'installation de BigiUI. Sauvegardes d'addons dans le dossier de l'app. Claude Code installé par nvm est trouvé.
+- BigiUI 1.0.4 : menu Pause en combat, barres d'incantation ennemies, métamorphose temporaire.
+
 ## 1.0.3 (23 décembre 2026)
 
 - Liaison en direct : les sacs et les quêtes du personnage en jeu ne s'écrivent plus sur la fiche d'un autre personnage affiché dans l'app.

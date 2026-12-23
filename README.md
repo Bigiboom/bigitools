@@ -6,10 +6,11 @@ Compagnon pour **World of Warcraft: Forever** (Windows, Mac) : application de bu
 
 **Windows** : installeur `BigiTools-Setup-<version>.exe` de la [dernière version](https://github.com/Bigiboom/bigitools/releases/latest). Installeur non signé : « Informations complémentaires », puis « Exécuter quand même ». Mises à jour automatiques.
 
-**Mac** : `BigiTools-<version>-mac-arm64.zip` (Apple Silicon) ou `-mac-x64.zip` (Intel). Copier `BigiTools.app` dans Applications, puis exécuter une fois :
+**Mac** (macOS 13 ou plus récent, version encore jamais essayée en jeu) : `BigiTools-<version>-mac-arm64.zip` (Apple Silicon) ou `-mac-x64.zip` (Intel). Copier `BigiTools.app` dans Applications, puis exécuter une fois :
 ```
 xattr -cr /Applications/BigiTools.app
 ```
+À refaire après chaque mise à jour. Pour la liaison en direct, macOS demande l'autorisation d'enregistrer l'écran : l'accorder, puis relancer l'application.
 
 **BigiUI** : l'application installe aussi l'interface [BigiUI](https://github.com/Bigiboom/BigiUI) (premier lancement, ou Réglages, « Interface BigiUI »). Tous les addons présents sont mis de côté dans `Interface\AddOns.old-<date>`, sans suppression. Chacun peut revenir depuis la page Addons (« Anciens addons »), et l'ancienne interface complète depuis les Réglages. DBM est compatible.
 

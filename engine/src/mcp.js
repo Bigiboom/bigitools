@@ -445,7 +445,7 @@ tool("addon_mettre_a_jour", "Demande la mise à jour d'un addon installé (clé 
     message: "Demande envoyée à l'app : le joueur doit cliquer « Mettre à jour » dans la notification. Dis-le-lui et ne prétends pas que c'est fait." }));
 tool("addons_tout_mettre_a_jour", "Demande la mise à jour de tous les addons qui en ont besoin (sauf protégés et patchs maison). Le joueur valide d'un clic.", {},
   () => ({ confirmation_requise: true, message: "Demande envoyée à l'app : le joueur doit cliquer « Tout mettre à jour » dans la notification. Dis-le-lui et ne prétends pas que c'est fait." }));
-tool("addon_desinstaller", "Retire un addon : ses dossiers sont DÉPLACÉS dans la sauvegarde du jour (Documents\\WoW-addons-backup-<date>), rien n'est effacé. Refuse les addons protégés.",
+tool("addon_desinstaller", "Retire un addon : ses dossiers sont DÉPLACÉS dans la sauvegarde du jour (WoW-addons-backup-<date>), rien n'est effacé. Refuse les addons protégés.",
   // Sécurité : rien n'est retiré sans un clic du joueur (notification Retirer / Annuler dans l'app)
   { cle: z.string() }, ({ cle }) => ({ confirmation_requise: true, cle,
     message: "Demande envoyée à l'app : le joueur doit cliquer « Retirer » dans la notification. Dis-le-lui et ne prétends pas que c'est fait." }));

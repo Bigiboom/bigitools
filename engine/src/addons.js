@@ -15,7 +15,7 @@ import { fetchT, saveFile } from "./files.js";
 export const ADDONS_DIR = path.join(WOW_DIR, "Interface", "AddOns");
 const REGISTRY_FILE = path.join(DATA_DIR, "addons-registry.json");
 const CHECK_FILE = path.join(DATA_DIR, "addons-check.json");
-const BACKUP_BASE = process.env.BIGITOOLS_BACKUPS || path.join(os.homedir(), "Documents"); // remplaçable pour les tests
+const BACKUP_BASE = process.env.BIGITOOLS_BACKUPS || (process.platform === "darwin" ? path.join(DATA_DIR, "sauvegardes") : path.join(os.homedir(), "Documents")); // Mac : l'accès à Documents demande une autorisation ; remplaçable pour les tests
 const TOP = JSON.parse(fs.readFileSync(new URL("./addons-top.json", import.meta.url), "utf8"));
 
 // exceptions propres à ce poste : { protected: { dossier: raison }, warn: { clé: avertissement }, noAuto: { clé: raison } }

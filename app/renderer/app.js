@@ -4,6 +4,7 @@ import { nameMask, maskPage, pathMask } from "./masque.js";
 import { liveDecodeV, liveDecode, liveFind, liveReadAt, LIVE_CLASS, liveHash, ringRead, ringFind, ringSearch, ringLayout } from "./livecodec.js";
 import { habille, THEMES } from "./habillage.js";
 
+const COLLER = /Mac/.test(navigator.platform) ? "Cmd+V" : "Ctrl+V";
 const G = window.bigitools;
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -2099,7 +2100,7 @@ function planLegendHTML(p) {
   else if (!p.me) html += `<div class="lg-warn">Position inconnue. Faire /reload en jeu.</div>`;
   // détours utiles sur le chemin (quête à rendre, quête qui rapporte à l'arrivée, courrier qui expire)
   if (p.detours?.length) html += `<div class="lg-q" style="margin-top:8px">Sur le trajet</div>` + p.detours.map((d) => `<div class="lg-row"><span>${d.kind === "rendre" ? "?" : d.kind === "prendre" ? "!" : "✉"}</span><div>${esc(d.text)}<div class="muted small">${esc(d.why)}</div></div>${d.place?.uimap ? `<button class="btn small ghost" data-gps-x="${d.place.x}" data-gps-y="${d.place.y}" data-gps-m="${d.place.uimap}" data-gps-n="${esc(d.place.name || "")}" data-gps-npc="${d.place.type === "npc" ? d.place.id : 0}">GPS</button>` : ""}</div>`).join("");
-  if (gameTargetOf(p)) html += `<button class="btn small ghost lg-game" data-gamecmd title="Copie /bt va… En jeu : Entrée, Ctrl+V, Entrée.">📋 Envoyer au jeu</button>`;
+  if (gameTargetOf(p)) html += `<button class="btn small ghost lg-game" data-gamecmd title="Copie /bt va… En jeu : Entrée, ${COLLER}, Entrée.">📋 Envoyer au jeu</button>`;
   html += [...new Set(p.warnings || [])].map((w) => `<div class="lg-warn">⚠ ${esc(w)}</div>`).join("");
   return html;
 }
@@ -3033,7 +3034,7 @@ async function renderSettings() {
     <div class="settings-row"><span class="gold">Hotfixes officiels ${qtip("À chaque nouveau hotfix de Blizzard, Claude Code résume la note en français dans les fiches du Conseiller. Consomme un peu de l'abonnement Claude.")}</span><div><label class="small"><input type="checkbox" id="set-hotfix" ${s.hotfixAuto !== false ? "checked" : ""}> Intégration automatique</label></div></div>
     <div class="settings-row"><span class="gold">Listes BiS ${qtip("Sources : Method et guides Wowhead. Pas de mise à jour automatique : après un changement de guide, demander au Conseiller de relire les listes.")}</span><div class="small muted">${pl(bisSt.specs, "spé")}${bisSt.newest ? `, relevés ${ago(bisSt.newest)}` : ""}</div></div>
 ${sndRow(cat, "recv", "Son de question reçue", "Joué à la réception d'une question posée en jeu (/bt ou bouton longue-vue).")}
-${sndRow(cat, "done", "Son de réponse prête", "Joué quand le GPS ou la réponse est copié. En jeu : Entrée, Ctrl+V, Entrée.")}
+${sndRow(cat, "done", "Son de réponse prête", `Joué quand le GPS ou la réponse est copié. En jeu : Entrée, ${COLLER}, Entrée.`)}
     <div class="settings-row"><span class="gold">Bouton screen en jeu ${qtip("Icône longue-vue de la minicarte, puis question et Entrée (clic droit : sans question). Dans le chat : /bt suivi de la question, sans screen. Raccourcis dans Touches > AddOns.")}</span><div class="small muted">Longue-vue de la minicarte ou <span class="gold">/bt</span></div></div>
     <div class="settings-row"><span class="gold">Fichiers du jeu surveillés</span><div class="small">${(st.files || []).map((f) => `${esc(f.file)} : modifié ${ago(f.modified)}`).join("<br>") || "—"}</div></div>
     <div class="settings-row"><span class="gold">Réimporter ${qtip("Automatique à chaque /reload ou déconnexion.")}</span><div><button class="btn small" id="set-ingest">Relire les fichiers du jeu</button></div></div>
@@ -3108,7 +3109,8 @@ async function liveStart() {
   let stream = null;
   try {
     const src = await G.live.source();
-    if (!src) throw new Error("jeu non lancé");
+    LIVE.refus = !!src?.refus;
+    if (!src || src.refus) throw new Error("jeu non lancé");
     stream = await navigator.mediaDevices.getUserMedia({ audio: false,
       video: { mandatory: { chromeMediaSource: "desktop", chromeMediaSourceId: src.id, maxFrameRate: 10 } } });
     if (LIVE.turn !== turn) return stream.getTracks().forEach((t) => t.stop());
@@ -3513,7 +3515,7 @@ function qgStepHTML(d, full) {
     <div class="mg-line">${esc(d.text)}</div>${full ? '<button class="btn small" data-g="next">Choisir la suite</button>' : ""}`;
   const pct = d.total ? Math.round((d.doneCount / d.total) * 100) : 0;
   return `<div class="mg-head"><span class="grow">${esc(d.guide)}</span><span class="muted small">étape ${d.doneCount + 1}</span>
-      ${d.target?.x != null ? '<button class="btn small ghost" data-g="gps" title="Copie /bt va… En jeu : Entrée, Ctrl+V, Entrée.">📋 GPS</button>' : ""}
+      ${d.target?.x != null ? `<button class="btn small ghost" data-g="gps" title="Copie /bt va… En jeu : Entrée, ${COLLER}, Entrée.">📋 GPS</button>` : ""}
       ${/^ps-professions-/.test(d.guideId || "") ? '<button class="btn small ghost" data-g="plan" title="Objectif, coût et achats de ce métier">Plan</button>' : ""}
       <button class="btn small ghost" data-g="back" title="Étape précédente">↶</button>
       <button class="btn small ghost" data-g="skip" title="Passer cette étape">Passer</button>
@@ -4267,10 +4269,11 @@ function liveStatus() {
   const fresh = LIVE.state && Date.now() - LIVE.at < 10000;
   const rate = LIVE.stats?.rate;
   const rt = rate ? ` · ${rate.ok.toFixed(1).replace(".", ",")} images/s` : "";
-  const html = !LIVE.enabled ? `<span class="live-dot"></span>Direct : coupé` : fresh ? `<span class="live-dot on"></span>Direct${rt}` : LIVE.video ? `<span class="live-dot"></span>Direct : anneau de la minicarte non visible` : `<span class="live-dot"></span>Direct : jeu non détecté`;
+  const html = !LIVE.enabled ? `<span class="live-dot"></span>Direct : coupé` : fresh ? `<span class="live-dot on"></span>Direct${rt}` : LIVE.video ? `<span class="live-dot"></span>Direct : anneau de la minicarte non visible` : LIVE.refus ? `<span class="live-dot"></span>Direct : <a href="#" data-ecran>autorisation à donner</a>` : `<span class="live-dot"></span>Direct : jeu non détecté`;
   if (el.__html !== html) el.innerHTML = el.__html = html; // appelée à chaque lecture : réécrit seulement si le texte change
-  el.title = !LIVE.enabled ? "Réactivation : Réglages, « Liaison en direct »." : fresh ? "Position, vie, combat et quête suivie lus en direct sur l'écran du jeu (sans IA)." : "Nécessite le jeu lancé avec l'addon BigiTools. Désactivation : /bigitools direct.";
+  el.title = LIVE.enabled && LIVE.refus ? "Réglages Système, Confidentialité, Enregistrement de l'écran : retirer puis remettre BigiTools si la case est déjà cochée, et relancer l'app." : !LIVE.enabled ? "Réactivation : Réglages, « Liaison en direct »." : fresh ? "Position, vie, combat et quête suivie lus en direct sur l'écran du jeu (sans IA)." : "Nécessite le jeu lancé avec l'addon BigiTools. Désactivation : /bigitools direct.";
 }
+$("#st-live")?.addEventListener("click", (e) => { if (e.target.closest("[data-ecran]")) { e.preventDefault(); G.live.autorise(); } });
 setTimeout(async () => { const s = await G.settings.get().catch(() => null); LIVE.enabled = s?.live !== false; liveStart(); }, 3000);
 
 // Pages de détails de la liaison en direct, en texte pour le Conseiller (seulement les récentes : moins de 30 s)
@@ -4345,7 +4348,7 @@ async function gameSend(t) {
   if (IA) IA.gps = true;
   await clipGame(cmd);
   playReady();
-  toast(`<b>GPS copié pour le jeu</b> : ${esc(name)}<div class="muted small">En jeu : <b>Entrée</b>, <b>Ctrl+V</b>, <b>Entrée</b>${t.npc ? " · bouton « Cibler » pour le prendre en cible" : ""}</div>`);
+  toast(`<b>GPS copié pour le jeu</b> : ${esc(name)}<div class="muted small">En jeu : <b>Entrée</b>, <b>${COLLER}</b>, <b>Entrée</b>${t.npc ? " · bouton « Cibler » pour le prendre en cible" : ""}</div>`);
 }
 document.addEventListener("click", (e) => { if (e.target.closest("[data-gamecmd]")) gameSend(gameTargetOf(MAPV.plan)); });
 
@@ -5366,7 +5369,7 @@ function verRows() {
   }
   // 4. le direct (bande de pixels lue sur l'écran du jeu)
   const liveOk = LIVE.state && Date.now() - LIVE.at < 15000;
-  rows.push({ key: "live", ok: !!liveOk, title: "Direct (position, quêtes, sacs)", text: !LIVE.enabled ? "coupé : Réglages, « Liaison en direct »" : liveOk ? "actif" : "inactif : jeu fermé, ou anneau de la minicarte masqué (/bigitools direct)" });
+  rows.push({ key: "live", ok: !!liveOk, title: "Direct (position, quêtes, sacs)", text: !LIVE.enabled ? "coupé : Réglages, « Liaison en direct »" : LIVE.refus ? "inactif : enregistrement de l'écran à autoriser dans les Réglages Système, puis relancer l'app" : liveOk ? "actif" : "inactif : jeu fermé, ou anneau de la minicarte masqué (/bigitools direct)" });
   // 5. les données du dernier /reload
   const sv = (s.files || []).find((f) => f.file === "BigiTools.lua");
   rows.push({ key: "sv", ok: true, title: "Relevé complet du personnage", text: sv ? `dernier /reload ${verAgo(sv.modified)}` : "aucun : faire /reload en jeu" });
