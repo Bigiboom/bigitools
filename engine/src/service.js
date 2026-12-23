@@ -9,7 +9,7 @@ import v8 from "node:v8";
 import vm from "node:vm";
 import * as K from "./knowledge.js";
 import { tooltip } from "./wowhead.js";
-import { ingestAll } from "./ingest.js";
+import { ingestAll, themeDuJeu } from "./ingest.js";
 import { savedVariablesDirs, GAME_DB, ROOT, DATA_DIR } from "./paths.js";
 import { downloadSources, buildGameDB, SOURCE_COUNT } from "./gamedata.js";
 import * as A from "./addons.js";
@@ -220,6 +220,7 @@ const METHODS = {
   ingest: ({ force } = {}) => runIngest(!!force),
   characters: () => K.listCharacters(),
   continent: ({ mapID }) => K.continentOf(mapID),
+  themeDuJeu: ({ key } = {}) => themeDuJeu(key),
   ping: () => true, // surveillance du moteur par l'app
   engineOptions: ({ hotfix }) => { process.env.BIGITOOLS_HOTFIX = hotfix ? "1" : "0"; return true; },
   rebuildGame: async () => { // même chemin que la mise à jour automatique (progression, état enregistré)

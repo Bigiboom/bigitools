@@ -20,7 +20,7 @@
 .bu-travail .bu-etapes b, .bu-fin .bu-etapes b { font-size: 14px; font-weight: 600; line-height: 24px; }
 .bu-travail .bu-etapes { margin: 4px 0; }
 .bu-travail .bu-e-avant b { color: var(--muted); font-weight: 400; }
-.bu-travail .bu-e-encours::before { background: var(--gold); color: #1a1406; box-shadow: 0 0 0 4px rgba(233, 185, 73, .2); }
+.bu-travail .bu-e-encours::before { background: var(--gold); color: #1a1406; box-shadow: 0 0 0 4px rgb(var(--gold-rgb) / .2); }
 .bu-etapes .bu-e-pret::before, .bu-etapes .bu-e-apres::before { content: "✓"; background: rgba(108, 255, 108, .15); color: #6cff6c; }
 .bu-fin .bu-etapes { margin: 12px 0; }
 .bu-fin > div { flex: 1; min-width: 0; }

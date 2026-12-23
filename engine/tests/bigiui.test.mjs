@@ -119,3 +119,16 @@ test("messages BigiUI : reçus, envoyés, Battle.net ; ni doublon ni perso devin
   assert.equal(read(), 0, "relu sans rien ajouter");
   write("BIGILUA.lua", 'BIGILUA_DB = { ["royaume"] = "Essai" }'); assert.equal(read(), 0, "messagerie coupée");
 });
+
+test("thème de BigiUI repris pour le personnage affiché", async () => {
+  const { themeDuJeu } = await import("../src/ingest.js");
+  const f = path.join(SV, "BIGILUA.lua"), avant = fs.existsSync(f) ? fs.readFileSync(f) : null;
+  if (avant) fs.rmSync(f);
+  try {
+    assert.equal(themeDuJeu("A-Royaume"), null, "BigiUI absent");
+    fs.writeFileSync(f, `BIGILUA_DB = { ["profils"] = { ["Général"] = { ["theme"] = "braise" }, ["Soin"] = { ["theme"] = "encre" }, ["Nu"] = {}, ["Faux"] = { ["theme"] = "x" } }, ["attribue"] = { ["A-Royaume"] = "Soin", ["B-Royaume"] = "Nu", ["C-Royaume"] = "Faux", ["D-Royaume"] = "Perdu" } }`);
+    assert.deepEqual(["A-Royaume", "B-Royaume", "C-Royaume", "D-Royaume", "Inconnu-Royaume", undefined].map(themeDuJeu), ["encre", "givre", "givre", "braise", "braise", "braise"]);
+    fs.writeFileSync(f, "BIGILUA_DB = {"); // fichier coupé
+    assert.ok([null, "givre"].includes(themeDuJeu("A-Royaume")));
+  } finally { if (avant) fs.writeFileSync(f, avant); else fs.rmSync(f, { force: true }); }
+});

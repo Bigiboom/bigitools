@@ -2,6 +2,8 @@
 
 ## 0.20.0 (23 décembre 2026)
 
+- Nouvelle apparence, commune avec BigiUI : un décor et une couleur par page, boutons inclinés, titres fins, icônes au trait, messages privés en bulles.
+- Cinq thèmes : Givre, Encre, Braise, Brume et Légende. Par défaut, l'application reprend le thème choisi dans BigiUI. Réglages, « Thème ».
 - Liaison en direct : anneau de points autour de la minicarte à la place du bloc de pixels, qui reste au choix dans le menu de l'addon.
 - Position en direct 16 fois plus fine, déplacement régulier sur la carte, 30 images par seconde sur un second écran.
 - Carte du guide : plus de recadrages répétés quand le personnage s'éloigne de l'étape.

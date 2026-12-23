@@ -7,6 +7,7 @@
   <title>BigiTools</title>
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="bigiui.css" />
+  <link rel="stylesheet" href="habillage.css" />
 </head>
 <body>
   <div id="bg"></div>
@@ -49,17 +50,21 @@
       <section class="frame char-card" id="char-card"><div class="loading">Chargement…</div></section>
       <section class="frame goal-box" id="goal-box"></section>
       <nav class="frame tabs" id="tabs" aria-label="Pages">
-        <button data-view="chat" class="active"><img src="wowicon://large/inv_misc_book_09" alt="" />Conseiller</button>
-        <button data-view="guide"><img src="wowicon://large/inv_misc_book_11" alt="" />Guide</button>
-        <button data-view="character"><img src="wowicon://large/inv_chest_cloth_17" alt="" />Personnage</button>
-        <button data-view="quests"><img src="wowicon://large/inv_misc_note_01" alt="" />Journal de quêtes</button>
-        <button data-view="access"><img src="wowicon://large/inv_misc_key_03" alt="" />Accès</button>
-        <button data-view="map"><img src="wowicon://large/inv_misc_map_01" alt="" />Carte</button>
-        <button data-view="inventory"><img src="wowicon://large/inv_misc_bag_08" alt="" />Sacs &amp; banque</button>
-        <button data-view="ah"><img src="wowicon://large/inv_misc_coin_02" alt="" />Hôtel des ventes</button>
-        <button data-view="whispers"><img src="wowicon://large/inv_letter_15" alt="" />Messages privés</button>
-        <button data-view="addons"><img src="wowicon://large/trade_engineering" alt="" />Addons<span class="badge" id="addon-badge" hidden></span></button>
-        <button data-view="settings"><img src="wowicon://large/inv_misc_wrench_01" alt="" />Réglages</button>
+        <div class="grp">Partie</div>
+        <button data-view="chat" class="active"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /><path d="M20 2v4" /><path d="M22 4h-4" /><circle cx="4" cy="20" r="2" /></svg>Conseiller</button>
+        <button data-view="guide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15" /><circle cx="18" cy="19" r="3" /><circle cx="6" cy="5" r="3" /></svg>Guide</button>
+        <button data-view="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z" /><path d="M15 5.764v15" /><path d="M9 3.236v15" /></svg>Carte</button>
+        <div class="grp">Personnage</div>
+        <button data-view="character"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>Personnage</button>
+        <button data-view="quests"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 12h-5" /><path d="M15 8h-5" /><path d="M19 17V5a2 2 0 0 0-2-2H4" /><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3" /></svg>Journal de quêtes</button>
+        <button data-view="access"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /><circle cx="16.5" cy="7.5" r=".5" fill="currentColor" /></svg>Accès</button>
+        <button data-view="inventory"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" /><path d="M8 10h8" /><path d="M8 18h8" /><path d="M8 22v-6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6" /><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" /></svg>Sacs &amp; banque</button>
+        <div class="grp">Échanges</div>
+        <button data-view="ah"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5" /><path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244" /><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05" /></svg>Hôtel des ventes</button>
+        <button data-view="whispers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /><rect x="2" y="4" width="20" height="16" rx="2" /></svg>Messages privés</button>
+        <div class="grp">Application</div>
+        <button data-view="addons"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z" /></svg>Addons<span class="badge" id="addon-badge" hidden></span></button>
+        <button data-view="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /><circle cx="12" cy="12" r="3" /></svg>Réglages</button>
       </nav>
       <section class="frame alts" id="alts" hidden></section>
     </aside>

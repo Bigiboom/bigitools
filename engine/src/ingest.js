@@ -257,6 +257,23 @@ function ingestBigiUI(db, file) {
   return { newMessages: n };
 }
 
+// Thème de BigiUI pour ce personnage (profil attribué, sinon « Général »). Un profil ne garde que ce qui s'écarte du départ : sans thème, Givre.
+// null : BigiUI absent ou fichier illisible.
+const THEMES = new Set(["givre", "encre", "braise", "brume", "legende"]);
+export function themeDuJeu(key) {
+  let f = null, date = 0;
+  for (const dir of savedVariablesDirs()) {
+    const p = path.join(dir, "BIGILUA.lua"), t = fs.statSync(p, { throwIfNoEntry: false })?.mtimeMs || 0;
+    if (t > date) { f = p; date = t; }
+  }
+  if (!f) return null;
+  try {
+    const sv = parseSavedVariables(fs.readFileSync(f, "utf8")).BIGILUA_DB, profils = sv?.profils || {};
+    const t = (profils[sv?.attribue?.[key]] || profils["Général"])?.theme;
+    return THEMES.has(t) ? t : "givre";
+  } catch { return null; }
+}
+
 // ---------------------------------------------------------------- Tout
 const HANDLERS = { "BigiTools.lua": ingestBigiTools, "Grimoire.lua": ingestBigiTools, "Auctionator.lua": ingestAuctionator, "WIM.lua": ingestWim, "BIGILUA.lua": ingestBigiUI };
 

@@ -2,6 +2,7 @@
 import { Marked } from "./vendor/marked.esm.js";
 import { nameMask, maskPage, pathMask } from "./masque.js";
 import { liveDecodeV, liveDecode, liveFind, liveReadAt, LIVE_CLASS, liveHash, ringRead, ringFind, ringSearch, ringLayout } from "./livecodec.js";
+import { habille, THEMES } from "./habillage.js";
 
 const G = window.bigitools;
 const $ = (s, el = document) => el.querySelector(s);
@@ -71,10 +72,10 @@ function questColor(qLevel, pLevel) {
   if (!qLevel || !pLevel) return "#ffd100";
   const d = qLevel - pLevel;
   if (d >= 5) return "#ff1a1a";
-  if (d >= 3) return "#ff8040";
-  if (d >= -2) return "#ffff00";
+  if (d >= 3) return "#ff9a5c";
+  if (d >= -2) return "#ffe066";
   const gray = pLevel <= 5 ? 5 : pLevel <= 39 ? Math.floor(pLevel / 10) + 5 : pLevel <= 59 ? Math.floor(pLevel / 5) + 1 : 9;
-  return pLevel - qLevel > gray ? "#808080" : "#40c040";
+  return pLevel - qLevel > gray ? "#98a0a6" : "#7fd97f";
 }
 const REP = ["", "Détesté", "Hostile", "Inamical", "Neutre", "Amical", "Honoré", "Révéré", "Exalté"];
 const REP_COLORS = ["", "#cc2222", "#ff0000", "#ee6622", "#e6d200", "#00b000", "#00c87a", "#00d2b4", "#00e1ff"];
@@ -120,7 +121,9 @@ function applyTouch(pref) {
   document.body.classList.toggle("touch", TOUCH.on);
   if (!TOUCH.on) unpinTip();
 }
-G.settings.get().then((s) => applyTouch(s.touch)).catch(() => applyTouch("auto"));
+G.settings.get().then((s) => { applyTouch(s.touch); habille({ choix: s.theme || "jeu" }); }).catch(() => applyTouch("auto"));
+// thème choisi dans BigiUI, relu à chaque enregistrement du jeu
+const themeDuJeu = () => call("themeDuJeu", { key: state.key }).then((t) => habille({ jeu: t || "givre" })).catch(() => {});
 function unpinTip() { if (!TOUCH.pin) return; TOUCH.pin = null; tipFor = null; tipEl.classList.remove("show", "pinned"); }
 // position près de l'élément touché (pas de curseur à suivre)
 function placeTipAt(el) {
@@ -292,6 +295,7 @@ document.addEventListener("keydown", (e) => {
 const VIEW_BOX = { guide: "#gd-pick", addons: "#addon-installed", whispers: "#mp-log", settings: "#settings-body", inventory: "#inv-body", ah: "#ah-body", access: "#acc-grid" };
 function show(view) {
   state.view = view;
+  habille({ page: view });
   char3dLeave(view !== "character");
   if (view === "chat" && chatMapOpen) mapMount("chat"); // la carte du chat reprend sa place
   if (view === "guide" && GUIDE.page === "run") mapMount("guide");
@@ -327,6 +331,7 @@ async function loadChar({ live = false, views = LIVE_VIEWS } = {}) {
   renderSidebar();
   renderGoal();
   setBackground();
+  themeDuJeu();
   if (state.view === "chat") { if ($("#resume")) fillResume(); return; } // accueil du Conseiller : résumé du perso choisi
   if (!live) return show(state.view);
   const box = $(`.view[data-view="${state.view}"]`), busy = document.activeElement;
@@ -336,16 +341,8 @@ async function loadChar({ live = false, views = LIVE_VIEWS } = {}) {
   for (const [e, id, top] of tops) { const t = e.isConnected ? e : id && document.getElementById(id); if (t) t.scrollTop = top; }
 }
 
-async function setBackground() {
-  let file = "bg-zephras";
-  const mapID = state.raw?.position?.mapID;
-  if (mapID) {
-    const c = await call("continent", { mapID }).catch(() => null);
-    if (c?.id === 1414 || c?.id === 1464) file = "bg-kalimdor";
-    else if (c?.id === 1415 || c?.id === 1463) file = "bg-eastern-kingdoms";
-  }
-  $("#bg").style.backgroundImage = `url("btasset://a/ui/${file}.png")`;
-}
+// décor de la page et couleur : habillage.js
+function setBackground() { habille({ classe: state.raw?.classFile || "" }); }
 
 function renderSidebar() {
   const c = state.char, r = state.raw;
@@ -358,15 +355,10 @@ function renderSidebar() {
   const rested = xp.max && xp.rested ? Math.min(100 - pct, (xp.rested / xp.max) * 100) : 0;
   $("#char-card").innerHTML = `
     <div class="char-head">
-      <div style="position:relative">
-        <div class="portrait"><img src="${classIcon(r.classFile)}"></div>
-        <div class="lvl-badge">${r.level ?? "?"}</div>
-      </div>
-      <div style="min-width:0">
-        <div class="char-name" style="color:${classColor(r.classFile)}">${esc(r.name)}</div>
-        <div class="char-sub">${esc(r.race)} ${esc(r.class)} · ${esc(r.realm)}</div>
-        ${r.guild ? `<div class="char-guild">&lt;${esc(r.guild.name)}&gt;</div>` : ""}
-      </div>
+      <div class="char-name" style="color:${classColor(r.classFile)}">${esc(r.name)}</div>
+      <div class="char-niv" title="Niveau">${r.level ?? "?"}</div>
+      <div class="char-sub">${esc(r.race)} ${esc(r.class)} · ${esc(r.realm)}</div>
+      ${r.guild ? `<div class="char-guild">&lt;${esc(r.guild.name)}&gt;</div>` : ""}
     </div>
     ${r.level < 60 ? `<div class="xpbar" title="Expérience">
       <div class="fill" style="width:${pct}%"></div><div class="rested" style="left:${pct}%;width:${rested}%"></div><div class="ticks"></div>
@@ -1044,7 +1036,7 @@ async function showSkillPlan(prof) {
     <div class="plan-steps">${p.steps.map((s) => s.recipe ? `<div class="ps">
         <div class="lv">${s.from} → ${s.to}</div>
         <div class="what"><b>${s.crafts} ×</b> ${s.recipe.item ? item(s.recipe.item, s.recipe.name) : `<span class="wowlink" data-tt="spell:${s.recipe.spell}" data-kind="spell" data-id="${s.recipe.spell}">${esc(s.recipe.name)}</span>`}
-          <div class="muted small">${dot("#ff8040")}${s.recipe.colors[0]} ${dot("#ffff00")}${s.recipe.colors[1]} ${dot("#40c040")}${s.recipe.colors[2]} ${dot("#808080")}${s.recipe.colors[3]}
+          <div class="muted small">${dot("#ff9a5c")}${s.recipe.colors[0]} ${dot("#ffe066")}${s.recipe.colors[1]} ${dot("#7fd97f")}${s.recipe.colors[2]} ${dot("#98a0a6")}${s.recipe.colors[3]}
             · ${esc(s.costEach)} l'une${s.recipe.known === false ? ` · <span class="gold">à apprendre : ${esc(s.recipe.source?.text || "")}</span>` : s.recipe.known ? " · connue" : s.recipe.source ? ` · ${esc(s.recipe.source.text)}` : ""}
             ${s.recipe.source?.type === "objet" ? ` · ${item(s.recipe.source.item.id, s.recipe.source.item.name)}` : ""}</div></div>
       </div>` : `<div class="ps"><div class="lv">${s.from} → ${s.to}</div><div class="what error-text">${esc(s.note)}</div></div>`).join("")}</div>
@@ -3003,6 +2995,8 @@ async function renderSettings() {
     <div class="settings-row"><span class="gold">Modèle du mode Approfondi</span><select class="input" id="set-model">
       ${[["", "Par défaut (Opus)"], ["opus", "Opus : le plus fin"], ["sonnet", "Sonnet : plus rapide"], ["haiku", "Haiku : le plus rapide"]]
         .map(([v, l]) => `<option value="${v}" ${s.model === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+    <div class="settings-row"><span class="gold">Thème ${qtip("Les cinq thèmes de BigiUI. « Comme en jeu » reprend celui du personnage, après un /reload ou une déconnexion.")}</span><div><select class="input" id="set-theme">
+      ${THEMES.map(([v, l]) => `<option value="${v}" ${(s.theme || "jeu") === v ? "selected" : ""}>${l}</option>`).join("")}</select></div></div>
     <div class="settings-row"><span class="gold">Mode tactile ${qtip("Toucher un objet ouvre son infobulle avec ses actions. Appui long : clic droit. Boutons agrandis, carte manipulable au doigt.")}</span><div><select class="input" id="set-touch">
       ${[["auto", "Automatique (écran tactile détecté)"], ["on", "Activé (iPad en second écran, stylet)"], ["off", "Désactivé"]].map(([v, l]) => `<option value="${v}" ${(s.touch || "auto") === v ? "selected" : ""}>${l}</option>`).join("")}</select></div></div>
     <div class="settings-row"><span class="gold">Mises à jour d'addons ${qtip("Vérification sans IA au lancement, puis toutes les 6 h. Addons protégés exclus. Sauvegarde avant chaque remplacement. /reload en jeu requis.")}</span><div><label class="small"><input type="checkbox" id="set-auto" ${s.addonsAuto ? "checked" : ""}> Installation automatique</label></div></div>
@@ -3036,6 +3030,7 @@ ${sndRow(cat, "done", "Son de réponse prête", "Joué quand le GPS ou la répon
     if (LIVE.enabled) liveStart(); else liveStop(false);
   });
   $("#set-hotfix").addEventListener("change", (e) => { G.settings.set({ hotfixAuto: e.target.checked }); call("engineOptions", { hotfix: e.target.checked }).catch(() => {}); });
+  $("#set-theme").addEventListener("change", (e) => { G.settings.set({ theme: e.target.value }); habille({ choix: e.target.value }); });
   $("#set-touch").addEventListener("change", (e) => { G.settings.set({ touch: e.target.value }); applyTouch(e.target.value); });
   $("#set-ingest").addEventListener("click", async (e) => { e.target.disabled = true; await call("ingest", { force: true }); await loadChars(); await refreshStatus(); e.target.disabled = false; renderSettings(); });
   $("#set-game").addEventListener("click", async (e) => {
