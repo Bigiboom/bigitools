@@ -12,7 +12,7 @@
 // Usage : node engine/tools/controle-perso.mjs            fichiers suivis par git + nouveaux fichiers non ignorés
 //         node engine/tools/controle-perso.mjs --ref <sha> contenu d'un commit (crochet pre-push)
 //         node engine/tools/controle-perso.mjs --dossier <chemin> un dossier hors de git (paquet BigiUI avant une construction) :
-//                                                          mêmes règles, sans la base des persos
+//                                                          mêmes règles ; base des persos absente (clone neuf) : avertissement, le reste est cherché
 //         node engine/tools/controle-perso.mjs --installer pose le crochet pre-push du dépôt
 import fs from "node:fs";
 import os from "node:os";
@@ -53,8 +53,10 @@ const inGame = (w) => gameText && new RegExp(`(^|[^A-Za-z])${w.replace(/[.*+?^${
 
 const dossier = process.argv.includes("--dossier") ? path.resolve(process.argv[process.argv.indexOf("--dossier") + 1] || "") : null;
 let persos = 0;
-if (!dossier) try {
-  const db = new DatabaseSync(path.join(DATA, "bigitools.db"), { readOnly: true });
+const BASE = path.join(DATA, "bigitools.db"), sansBase = !!dossier && !fs.existsSync(BASE);
+try {
+  if (sansBase) throw new Error("absente");
+  const db = new DatabaseSync(BASE, { readOnly: true });
   for (const r of db.prepare("SELECT key, name, realm, data FROM character").all()) {
     persos++;
     addWord(r.key, "perso");
@@ -79,7 +81,8 @@ for (const scope of ["--global", "--local"]) {
 }
 try { for (const l of fs.readFileSync(path.join(DATA, "prive.txt"), "utf8").split(/\r?\n/)) if (l.trim() && !l.startsWith("#")) addWord(l.trim(), "data\\prive.txt"); } catch { /* pas de liste à la main */ }
 
-if (!persos && !dossier) {
+if (sansBase) console.error(`ATTENTION : ${BASE} absente, noms de persos et de guildes NON cherchés dans ${dossier}.`);
+else if (!persos) {
   console.error("Contrôle des données perso : aucun perso dans data\\bigitools.db, la liste est incomplète. Contrôle refusé (lance l'app une fois).");
   process.exit(1);
 }
@@ -113,4 +116,4 @@ if (found.length) {
   for (const f of found.slice(0, 50)) console.error(`  ${f.where}  (${f.why})`);
   process.exit(1);
 }
-console.log(`Contrôle des données perso : rien trouvé (${n} mots et chemins cherchés, ${dossier ? "sans la base des persos" : `${persos} perso(s)`}${ref ? `, commit ${ref.slice(0, 7)}` : ""}).`);
+console.log(`Contrôle des données perso : rien trouvé (${n} mots et chemins cherchés, ${sansBase ? "sans la base des persos" : `${persos} perso(s)`}${ref ? `, commit ${ref.slice(0, 7)}` : ""}).`);

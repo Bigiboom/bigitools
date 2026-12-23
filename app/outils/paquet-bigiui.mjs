@@ -7,7 +7,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { createHash } from "node:crypto";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -38,9 +38,10 @@ function verifie(dir, version) {
   if (intrus.length) throw new Error(`BigiUI : fichiers inattendus dans un addon : ${intrus.slice(0, 5).join(", ")}`);
   return v;
 }
-function controlePerso(dir) {
-  try { execFileSync(process.execPath, ["--no-warnings", CONTROLE, "--dossier", dir], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, ELECTRON_RUN_AS_NODE: "1" } }); }
-  catch (e) { throw new Error(`BigiUI : construction arrêtée.\n${e.stderr || e.message}`); }
+function controlePerso(dir, log) {
+  const r = spawnSync(process.execPath, ["--no-warnings", CONTROLE, "--dossier", dir], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, ELECTRON_RUN_AS_NODE: "1" } });
+  if (r.status !== 0) throw new Error(`BigiUI : construction arrêtée.\n${r.stderr || r.error?.message || ""}`);
+  if (r.stderr.trim()) log(r.stderr.trim()); // base des persos absente : dit à chaque construction
 }
 
 export function prepare({ app = APP, local = process.env.BIGITOOLS_BIGIUI, log = console.log } = {}) {
@@ -49,7 +50,7 @@ export function prepare({ app = APP, local = process.env.BIGITOOLS_BIGIUI, log =
   // déjà prêt et intact (constructions pour plusieurs machines) : revérifié, pas retéléchargé
   if (!local) try {
     const s = JSON.parse(fs.readFileSync(source, "utf8"));
-    if (!s.local && s.commit === fixe.commit && s.empreinte === empreinte(path.join(dst, "BIGILUA"))) { verifie(path.join(dst, "BIGILUA"), fixe.version); controlePerso(dst); log(`BigiUI ${s.version} déjà prêt (${s.commit.slice(0, 7)})`); return s; }
+    if (!s.local && s.commit === fixe.commit && s.empreinte === empreinte(path.join(dst, "BIGILUA"))) { verifie(path.join(dst, "BIGILUA"), fixe.version); controlePerso(dst, log); log(`BigiUI ${s.version} déjà prêt (${s.commit.slice(0, 7)})`); return s; }
   } catch (e) { if (/construction arrêtée/.test(e.message)) throw e; /* absent, incomplet ou modifié : refait */ }
   fs.rmSync(dst, { recursive: true, force: true }); // un échec ne laisse jamais un ancien paquet derrière lui
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "bigiui-paquet-"));
@@ -72,7 +73,7 @@ export function prepare({ app = APP, local = process.env.BIGITOOLS_BIGIUI, log =
     const pret = path.join(x, "addon", "BIGILUA");
     fs.renameSync(path.join(x, "LICENSE"), path.join(pret, "LICENSE"));
     const version = verifie(pret, local ? null : fixe.version);
-    controlePerso(pret);
+    controlePerso(pret, log);
     const s = { depot: fixe.depot, commit, version, local: !!local, empreinte: empreinte(pret) };
     fs.cpSync(pret, path.join(dst, "BIGILUA"), { recursive: true });
     if (empreinte(path.join(dst, "BIGILUA")) !== s.empreinte) throw new Error("BigiUI : copie incomplète.");

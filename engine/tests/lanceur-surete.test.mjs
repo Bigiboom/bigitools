@@ -137,6 +137,29 @@ test("app : paquet absent = rien à proposer ; dépôt voisin = jamais de mise �
   const c = fausseApp(dev, m.jeu, rien); await c.b.lancement(); assert.equal(lit(m), "3.0.0", "paquet préparé : mise à jour automatique");
 });
 
+test("app : changement du dossier du jeu refusé pendant l'opération", async () => {
+  const s = fs.readFileSync(path.join(APP, "main.js"), "utf8").replace(/\r/g, ""), f = /ipcMain\.handle\("setup:chooseWow", async \(\) => \{([\s\S]*?)\n\}\);/.exec(s)[1];
+  const joue = async (suite) => { // suite : réponses successives de occupe()
+    const vu = [], AF = Object.getPrototypeOf(async () => {}).constructor, reg = {};
+    const r = await new AF("bigiui", "dialog", "win", "isWowDir", "path", "settings", "writeJSON", "SETTINGS_FILE", "app", "setTimeout", f)({ occupe: () => (suite.length > 1 ? suite.shift() : suite[0]) }, { showOpenDialog: async () => ({ filePaths: ["C:/Jeu"] }) }, null, () => true, path, reg, () => vu.push("réglage"), "", { relaunch: () => vu.push("relance"), exit: () => vu.push("sortie") }, (g) => { vu.push("attend"); g(); });
+    return [r.ok, vu];
+  };
+  assert.deepEqual(await joue([true]), [false, []]); assert.deepEqual(await joue([false]), [true, ["réglage", "attend", "relance", "sortie"]]);
+  assert.deepEqual(await joue([false, true, false]), [true, ["réglage", "attend", "attend", "relance", "sortie"]], "opération lancée entre-temps : attendue");
+});
+test("contrôle perso d'un dossier : base utilisée si présente, avertissement si absente, refus si illisible", () => {
+  const d = path.join(TMP, "perso"), cible = path.join(d, "paquet"), data = path.join(d, "data"), base = path.join(data, "bigitools.db"); fs.mkdirSync(data, { recursive: true });
+  const joue = () => spawnSync(process.execPath, ["--no-warnings", path.join(ICI, "..", "tools", "controle-perso.mjs"), "--dossier", cible], { encoding: "utf8", env: { ...process.env, BIGITOOLS_DATA: data } });
+  ecrit(path.join(cible, "A.lua"), "-- merci à Zorblaxien\n");
+  let r = joue(); assert.equal(r.status, 0, r.stderr); assert.match(r.stderr, /ATTENTION.*absente.*NON cherchés/);
+  const { DatabaseSync } = require("node:sqlite"), db = new DatabaseSync(base); db.exec("CREATE TABLE character (key TEXT, name TEXT, realm TEXT, data TEXT)"); db.close();
+  assert.equal(joue().status, 1, "base vide : liste incomplète");
+  const db2 = new DatabaseSync(base); db2.prepare("INSERT INTO character VALUES (?, ?, ?, '{}')").run("Zorblaxien-Essai", "Zorblaxien", ""); db2.close();
+  r = joue(); assert.equal(r.status, 1); assert.match(r.stderr, /A\.lua:1.*nom de perso/);
+  ecrit(path.join(cible, "A.lua"), "-- propre\n"); r = joue(); assert.equal(r.status, 0, r.stderr); assert.equal(r.stderr, ""); assert.match(r.stdout, /1 perso/);
+  fs.writeFileSync(base, "abîmée"); assert.equal(joue().status, 1);
+});
+
 // ------------------------------------------------------------------ paquet
 test("paquet BigiUI : dépôt local propre accepté ; modifié, incomplet, données perso ou commit inconnu = construction arrêtée", { timeout: 120000 }, () => {
   const d = path.join(TMP, "paquet"), depot = path.join(d, "BigiUI"), app = path.join(d, "app"), g = (...a) => execFileSync("git", ["-C", depot, "-c", "user.name=essai", "-c", "user.email=essai@exemple.invalid", ...a], { stdio: ["ignore", "pipe", "ignore"] });

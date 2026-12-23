@@ -890,9 +890,11 @@ ipcMain.handle("setup:chooseWow", async () => {
   let d = r.filePaths[0];
   if (!isWowDir(d) && isWowDir(path.join(d, "_forever_"))) d = path.join(d, "_forever_");
   if (!isWowDir(d)) return { ok: false, error: "Dossier non reconnu : Interface\\AddOns ou .flavor.info attendu (en général …\\World of Warcraft\\_forever_)." };
+  if (bigiui.occupe()) return { ok: false, error: "Remplacement des addons en cours : changer de dossier une fois terminé." }; // app.exit ne passe pas par before-quit
   settings.wowDir = d.replace(/\\/g, "/");
   writeJSON(SETTINGS_FILE, settings);
-  setTimeout(() => { app.relaunch(); app.exit(0); }, 300); // tout repart avec le bon dossier
+  const repart = () => { if (bigiui.occupe()) return setTimeout(repart, 500); app.relaunch(); app.exit(0); };
+  setTimeout(repart, 300); // tout repart avec le bon dossier
   return { ok: true, wowDir: settings.wowDir };
 });
 ipcMain.handle("setup:installAddon", () => {
