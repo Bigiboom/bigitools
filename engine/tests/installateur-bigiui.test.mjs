@@ -108,6 +108,25 @@ test("étapes à l'écran : phases réelles du moteur, futur avant, coche seulem
   assert.deepEqual(E.PHASES.map((c) => E.etatDe(c, "addons")), ["pret", "pret", "encours", "avant"]); assert.deepEqual(E.PHASES.map((c) => E.etatDe(c, null)), ["avant", "avant", "avant", "avant"]);
 });
 
+test("récapitulatif : noms et nombres du plan, tout addon est gardé ou mis de côté, dossier annoncé = dossier créé", async () => {
+  const w = jeu(), p = paquet(), pl = await I.plan(w, p, ferme), court = (g) => ({ titre: g.titre, dossiers: g.dossiers.length, present: g.present });
+  const gardes = pl.groupes.filter((g) => g.garde), ecartes = pl.groupes.filter((g) => !g.garde);
+  const base = { bigitools: pl.paquet.bigitools, bigiui: pl.paquet.bigiui, repris: true, wim: pl.wim, wtf: pl.noms.wtf, range: pl.noms.ancien, addons: pl.addons };
+  const [a, b, c] = E.recap({ ...base, gardes: gardes.map(court), ecartes: ecartes.map(court) });
+  assert.deepEqual([a.titre, b.titre, c.titre], ["Installés", "Conservés", "Mis de côté"]);
+  assert.deepEqual(a.liste, [`BigiTools ${pl.paquet.bigitools}`, `BigiUI ${pl.paquet.bigiui}`]);
+  assert.equal(b.liste.length + c.liste.length, pl.groupes.length); assert.ok(gardes.length && ecartes.length);
+  assert.equal(b.noms, gardes.map((g) => g.titre).join(", ")); assert.equal(c.noms, ecartes.map((g) => g.titre).join(", "));
+  assert.equal(c.compte, `${ecartes.length} addon${ecartes.length > 1 ? "s" : ""}`); assert.ok(c.notes[0].includes(pl.noms.ancien)); assert.ok(b.notes[0].includes(pl.noms.wtf));
+  const r = await I.installe(w, p, gardes.map((g) => g.cle), ferme);
+  assert.equal(r.range, pl.noms.ancien); assert.equal(r.ancien, pl.noms.ancien); assert.equal(r.copieWtf, pl.noms.wtf); assert.deepEqual([...r.gardes].sort(), gardes.map((g) => g.titre).sort());
+  // changement d'addons : l'écran annonce toujours le dossier d'origine pour le retour
+  const pl2 = await I.plan(w, p, ferme); assert.equal(pl2.ancien, pl.noms.ancien); assert.notEqual(pl2.noms.ancien, pl2.ancien);
+  assert.match(E.recap({ ...base, gardes: [], ecartes: pl2.groupes.filter((g) => !g.present).map(court) })[2].liste[0], /déjà mis de côté$/);
+  const r2 = await I.installe(w, p, [], ferme); assert.equal(r2.ancien, pl.noms.ancien);
+  assert.equal(E.recap({ ...base, gardes: [], ecartes: [], range: null })[1].compte, "aucun");
+});
+
 test("premier lancement : aucun addon, ni WTF, ni dossier AddOns ; retour à l'état d'origine", async () => {
   const w = jeu({ addons: false, wim: false, comptes: [] }), p = paquet();
   const r = await I.installe(w, p, [], ferme);

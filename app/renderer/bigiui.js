@@ -1,6 +1,6 @@
 // Écran « Installer BigiUI » : BigiTools et BigiUI mis en place en un geste, ancienne interface gardée et remise à la demande.
 // Tout le travail est fait par engine\src\bigiui.js ; ici, l'affichage seulement.
-import { etapes, etatDe } from "./bigiui-etapes.js";
+import { etapes, etatDe, recap } from "./bigiui-etapes.js";
 const A = window.bigitools.bigiui;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -77,21 +77,34 @@ const listeEtapes = (l, etat) => l.map((e) => { const q = etat(e.cle), d = q ===
 function vueChoix() {
   vue = "choix";
   const ligne = (g) => `<label class="bu-addon" data-nom="${esc((g.titre + " " + g.dossiers.join(" ")).toLowerCase())}"><input type="checkbox" value="${esc(g.cle)}"><span class="bu-nom"><b>${esc(g.titre)}</b>${g.dossiers.length > 1 ? ` <span class="muted small">${g.dossiers.length} dossiers</span>` : ""}<span class="muted small bu-raison">${esc(g.raison)}</span></span><span class="muted small bu-taille">${mo(g.taille)}</span></label>`;
-  corps(`${JEU}<p class="bu-avant">Rien n'est encore modifié. Après un clic sur « ${P.installe ? "Appliquer" : "Installer"} » :</p>
-    <ol class="bu-etapes" id="bu-plan"></ol>
-    ${P.groupes.length ? `<div class="bu-outils"><span class="bu-compte small muted" id="bu-compte"></span><span class="grow"></span>${P.groupes.length > 12 ? `<input class="input" id="bu-filtre" type="search" placeholder="Filtrer" aria-label="Filtrer les addons">` : ""}<button class="btn ghost small" data-a="conseil">Choix conseillé</button><button class="btn ghost small" data-a="tout">Tout cocher</button></div>
-    <div class="bu-liste">${P.groupes.map(ligne).join("")}</div>` : ""}`);
+  corps(`${JEU}${P.groupes.length ? `<div class="bu-outils"><b>Addons à garder dans le jeu</b><span class="grow"></span>${P.groupes.length > 12 ? `<input class="input" id="bu-filtre" type="search" placeholder="Filtrer" aria-label="Filtrer les addons">` : ""}<button class="btn ghost small" data-a="conseil">Choix conseillé</button><button class="btn ghost small" data-a="tout">Tout cocher</button></div>
+    <div class="bu-liste">${P.groupes.map(ligne).join("")}</div>` : ""}
+    <section class="bu-recap" aria-label="Récapitulatif"><p class="small muted">Rien n'est encore modifié. Après un clic sur « ${P.installe ? "Appliquer" : "Installer"} » :</p>
+      ${["installes", "conserves", "cote"].map((c) => `<details name="bu-recap" data-r="${c}"><summary></summary><div class="small"></div></details>`).join("")}
+      <p class="small" id="bu-recap-retour"></p></section>`);
   pied(`<span class="small muted" id="bu-place"></span><span class="grow"></span><button class="btn ghost" data-a="${P.installe ? "accueil" : "ferme"}">${P.installe ? "Retour" : "Plus tard"}</button><button class="btn on" data-a="installe" data-ferme="place">${P.installe ? "Appliquer" : "Installer"}</button>`);
   peintChoix();
 }
 function peintChoix() {
   const s = pris();
   $$(".bu-addon input", el).forEach((c) => { const force = s.has(c.value) && !choix.has(c.value); c.checked = s.has(c.value); c.disabled = force; c.title = force ? "Nécessaire à un autre addon coché" : ""; });
-  const n = P.groupes.filter((g) => s.has(g.cle)).length;
-  $("#bu-plan").innerHTML = listeEtapes(etapes(infos(gardesNoms())), () => "avant");
-  if ($("#bu-compte")) $("#bu-compte").textContent = `${pl(n, "addon")} coché${n > 1 ? "s" : ""} sur ${P.groupes.length}`;
+  peintRecap(s);
   const pc = $("#bu-place"); pc.textContent = P.dispo == null ? "" : `${mo(besoin())} nécessaires, ${mo(P.dispo)} libres`; pc.classList.toggle("bu-rouge", !assez());
   peintJeu();
+}
+
+// contenu remplacé ligne par ligne : une ligne dépliée le reste quand une case change
+function peintRecap(s) {
+  const court = (g) => ({ titre: g.titre, dossiers: g.dossiers.length, present: g.present }), range = P.noms.ancien && chemin(P.noms.ancien);
+  const l = recap({ ...infos([]), range, gardes: P.groupes.filter((g) => s.has(g.cle)).map(court), ecartes: P.groupes.filter((g) => !s.has(g.cle)).map(court) });
+  for (const r of l) {
+    const d = $(`[data-r=${r.cle}]`, el);
+    $("summary", d).innerHTML = `<b>${r.titre} :</b><span>${r.compte}</span><span class="muted bu-noms">${esc(r.noms)}</span>`;
+    $("div", d).innerHTML = `${r.notes.map((x) => `<p class="muted">${esc(x)}</p>`).join("")}${r.liste.length ? `<ul>${r.liste.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}`;
+  }
+  // après un changement d'addons, le retour remet toujours le dossier d'origine
+  const dossier = P.installe && P.retour ? P.ancien && chemin(P.ancien) : range;
+  $("#bu-recap-retour").innerHTML = `Pour revenir à l'ancienne installation : Réglages, « Interface BigiUI », « ${RETOUR} ». ${dossier ? `<span class="bu-dossier">Dossier conservé : <span class="bu-chemin">${esc(dossier)}</span></span>` : "Le dossier AddOns sera remis vide, comme avant l'installation."}`;
 }
 
 // ------------------------------------------------ déjà installé
@@ -155,7 +168,7 @@ window.addEventListener("keydown", (e) => {
   if (el.hidden) return;
   if (e.key === "Escape") { e.stopPropagation(); ferme(); return; }
   if (e.key !== "Tab") return; // le focus reste dans la fenêtre
-  const f = $$("button, input, select", el).filter((x) => !x.disabled && x.offsetParent), i = f.indexOf(document.activeElement);
+  const f = $$("button, input, select, summary", el).filter((x) => !x.disabled && x.offsetParent), i = f.indexOf(document.activeElement);
   if (!f.length) return;
   if (i < 0 || (e.shiftKey && i === 0) || (!e.shiftKey && i === f.length - 1)) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
 }, true);

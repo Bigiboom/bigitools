@@ -21,3 +21,16 @@ export function etapes(i) {
 }
 // état de chaque étape pendant l'opération, d'après la phase annoncée par le moteur
 export const etatDe = (cle, phase) => { const a = PHASES.indexOf(cle), b = PHASES.indexOf(phase); return a < b ? "pret" : a === b ? "encours" : "avant"; };
+
+// Récapitulatif affiché avant l'installation. Mêmes infos que plus haut, sauf :
+// gardes, ecartes : [{ titre, dossiers : nombre, present : dans le dossier AddOns actuel }] ; range : chemin où ce dossier sera gardé, ou null
+export function recap(i) {
+  const nom = (g) => g.titre + (g.dossiers > 1 ? ` (${g.dossiers} dossiers)` : "");
+  const ligne = (cle, titre, l, liste, notes) => ({ cle, titre, compte: l.length ? pl(l.length, "addon") : "aucun", noms: l.map((g) => g.titre).join(", "), liste, notes: l.length || notes.some(Boolean) ? notes.filter(Boolean) : ["Rien à afficher."] });
+  const duo = [{ titre: `BigiTools ${i.bigitools}` }, { titre: `BigiUI ${i.bigiui}` }];
+  return [
+    ligne("installes", "Installés", duo, duo.map(nom), [i.repris && "Le guide en cours et les rappels de BigiTools seront repris.", i.wim && `${pl(i.wim, "message")} de WIM ${i.wim > 1 ? "seront repris" : "sera repris"} par BigiUI à la première connexion.`]),
+    ligne("conserves", "Conservés", i.gardes, i.gardes.map(nom), [i.wtf && `Les réglages du jeu ne changent pas. Copie prévue : ${i.wtf}`]),
+    ligne("cote", "Mis de côté", i.ecartes, i.ecartes.map((g) => nom(g) + (g.present ? "" : " : déjà mis de côté")), [i.range && `Le dossier AddOns actuel (${pl(i.addons, "dossier")}) sera gardé en entier : ${i.range}`]),
+  ];
+}
