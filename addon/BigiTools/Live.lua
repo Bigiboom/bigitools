@@ -1,4 +1,8 @@
 -- BigiTools : liaison en direct avec l'app.
+-- Deux affichages au choix (menu de l'addon), même contenu :
+--   anneau (par défaut) : points autour de la minicarte, format v5 (Ring.lua). Page de 240 bits au lieu de 480, le reste est identique.
+--   bloc : cases de couleur, format v4, décrit ci-dessous. Pris d'office si l'anneau ne peut pas faire le tour de la minicarte.
+--
 -- Un bloc de cases de 4 px, par défaut collé en haut du bord droit de l'écran. Position et forme se choisissent dans le menu
 -- de l'addon (appliquées au /reload) : colonne (2 cases de large), large (4), bloc (8) ou carré (15) : même contenu.
 -- Il commence par un marqueur de couleur (magenta, cyan, jaune, magenta) en haut à gauche, puis porte des bits, lus de haut en
@@ -58,6 +62,7 @@ local function F(t, k) if type(t) ~= "table" then return nil end local v = t[k] 
 
 local PX = 4 -- une case = 4 × 4 pixels physiques (lisible même si la capture est réduite à 60 %)
 local FORMAT = { version = 4, payload = 480, seq = 8, check = 16, bpc = 3 }
+local FORMAT_RING = { version = 5, payload = 240, seq = 8, check = 16, ring = true }
 local CORE = { 16, 10, 10, 6, 7, 4, 7, 7, 1, 1, 1, 1, 20, 1 }
 local MARK = { { 1, 0, 1 }, { 0, 1, 1 }, { 1, 1, 0 }, { 1, 0, 1 } }
 
@@ -92,6 +97,7 @@ local function SaveGeo()
     local sw, sh = GetPhysicalScreenSize()
     BigiToolsDB.liveGeo = { left = strip:GetLeft(), top = strip:GetTop(), w = strip:GetWidth(), h = strip:GetHeight(),
         screenW = sw, screenH = sh, cols = COLS, rows = ROWS, version = FMT.version, t = time() }
+    if FMT.ring then BigiToolsDB.liveGeo.ring = R(BigiToolsRing.Geometry) end -- centre et rayon, en pixels depuis le bas gauche
     -- minicarte (en donjon, l'app y retrouve la position du joueur : le jeu ne la donne pas aux addons) : en pixels de l'écran
     local mm = _G.Minimap
     if mm and mm.GetLeft and R(mm.GetLeft, mm) then
@@ -115,7 +121,7 @@ end
 -- Construit les cases (une fois par session) puis les range selon la forme choisie
 local function Build()
     if FMT then return end
-    FMT = FORMAT
+    FMT = FORMAT -- les cases sont prêtes même quand l'anneau est affiché : bascule immédiate depuis le menu
     COLS = ({ [2] = 2, [4] = 4, [8] = 8, [15] = 15 })[tonumber(BigiToolsDB and BigiToolsDB.liveCols) or 2] or 2
     NBITS = 4 + 4 + FMT.payload + FMT.seq + FMT.check
     for _, n in ipairs(CORE) do NBITS = NBITS + n end
@@ -131,6 +137,18 @@ local function Build()
     Rescale()
     Place()
 end
+
+-- Anneau ou bloc : l'anneau si le choix du menu le demande et s'il tient autour de la minicarte
+local ring = BigiToolsRing
+local function WantRing() return ring and (BigiToolsDB or {}).liveMode ~= "bloc" end
+local function PickFormat()
+    if not FMT then return end
+    local ok, placed = false, false
+    if WantRing() then ok, placed = pcall(ring.Place) if not ok and BigiToolsDB then BigiToolsDB.ringError = tostring(placed) end end
+    FMT = ok and placed and FORMAT_RING or FORMAT
+end
+
+local function Visible() return FMT ~= nil and (FMT.ring and ring.frame or strip):IsShown() end
 
 local function TrackedQuest()
     local QL = NS("C_QuestLog")
@@ -293,7 +311,7 @@ local gen, lastFull = 0, -1000
 -- rep : changement en direct, envoyé deux fois (une image perdue ne le perd pas) ; l'envoi complet, lui, part une fois
 local inFull = false
 local function Push(rec)
-    if not strip:IsShown() or qend - qpos > 2000 then return end -- bande coupée : tout est renvoyé à sa remise en route
+    if not Visible() or qend - qpos > 2000 then return end -- bande coupée : tout est renvoyé à sa remise en route
     rec.rep = not inFull
     qend = qend + 1
     queue[qend] = rec
@@ -596,6 +614,7 @@ local POW = {}
 for b = 0, 48 do POW[b] = 2 ^ b end
 local FV, FN, nf = {}, {}, 0 -- champs de l'image : valeur, nombre de bits
 local colour = {} -- couleur affichée par case (0 à 7)
+local BYTE = {} -- octets de l'anneau
 local function put(v, n)
     v = floor(tonumber(v) or 0)
     if v < 0 then v = 0 elseif v >= POW[n] then v = POW[n] - 1 end
@@ -663,6 +682,20 @@ local function Encode()
     local sum = 0
     for i = 1, nf do sum = sum + FV[i] end
     put(sum % (2 ^ FMT.check), FMT.check)
+    if FMT.ring then -- bits -> octets, poids fort d'abord
+        local at, code, k = 0, 0, 0
+        for i = 1, nf do
+            local v = FV[i]
+            for b = FN[i] - 1, 0, -1 do
+                code = code * 2 + floor(v / POW[b]) % 2
+                k = k + 1
+                if k == 8 then BYTE[at], at, code, k = code, at + 1, 0, 0 end
+            end
+        end
+        if k > 0 then BYTE[at], at = code * POW[8 - k], at + 1 end
+        for i = at, ring.BYTES - 1 do BYTE[i] = 0 end
+        return ring.Paint(BYTE)
+    end
     -- bits -> cases : 3 bits par case (rouge, vert, bleu), poids fort d'abord
     local c, code, k = #MARK, 0, 0
     for i = 1, nf do
@@ -683,7 +716,7 @@ end
 
 -- 5 images par seconde (l'app lit 10 fois par seconde : chaque image est vue au moins une fois)
 local elapsed, scanAt, bagsDirty, questsDirty, skillsDirty = 0, 0, true, true, true
-strip:SetScript("OnUpdate", function(_, dt)
+local function OnUpdate(_, dt)
     if not FMT then return end -- pas encore construite (avant la connexion du perso)
     elapsed = elapsed + dt
     if elapsed < 0.2 then return end
@@ -702,10 +735,41 @@ strip:SetScript("OnUpdate", function(_, dt)
         end
     end
     Encode()
-end)
+end
+strip:SetScript("OnUpdate", OnUpdate)
+
+-- Affiche l'anneau ou le bloc, selon le choix du menu
+local previewOn, moving = false, false
+local function ShowStrip()
+    if not FMT then return end
+    local before = FMT
+    PickFormat()
+    local on = (BigiToolsDB or {}).live ~= false or previewOn or moving
+    local cur = FMT.ring and ring.frame or strip
+    if on and (before ~= FMT or not cur:IsShown()) then Restart() end
+    strip:SetShown(on and not FMT.ring)
+    if ring then
+        local show = on and FMT.ring and true or false
+        if show or ring.frame:IsShown() then ring.Show(show) end
+    end
+end
+if ring then
+    local tick, beat = 0, 0
+    ring.frame:SetScript("OnUpdate", function(_, dt)
+        ring.Animate(dt)
+        OnUpdate(_, dt)
+        -- icônes et boutons arrivés après coup, minicarte agrandie : remis en ordre
+        tick = tick + dt
+        if tick < 1 then return end
+        tick, beat = 0, beat + 1
+        if ring.Changed() then ShowStrip() SaveGeo() elseif beat < 10 or beat % 5 == 0 then pcall(ring.Clear) end
+    end)
+end
 
 local ev = CreateFrame("Frame")
 ev:RegisterEvent("PLAYER_LOGIN")
+pcall(ev.RegisterEvent, ev, "PLAYER_ENTERING_WORLD")
+pcall(ev.RegisterEvent, ev, "PLAYER_LOGOUT")
 ev:RegisterEvent("UI_SCALE_CHANGED")
 ev:RegisterEvent("DISPLAY_SIZE_CHANGED")
 ev:RegisterEvent("BAG_UPDATE_DELAYED")
@@ -719,19 +783,14 @@ ev:SetScript("OnEvent", function(_, event, arg1)
     if event == "LEARNED_SPELL_IN_TAB" or event == "LEARNED_SPELL_IN_SKILL_LINE" or event == "NEW_RECIPE_LEARNED" then SpellLearned(arg1) return end
     if event == "PLAYER_LOGIN" then Build() end
     if not FMT then return end
+    if event == "PLAYER_LOGOUT" then SaveGeo() return end -- minicarte déplacée pendant la partie : l'app saura où regarder
     Rescale()
     Place()
-    strip:SetShown((BigiToolsDB or {}).live ~= false)
+    ShowStrip()
     SaveGeo()
 end)
 
 -- Déplacement de la colonne (depuis le menu) : poignée bien visible, glisser-déposer, position gardée
-local previewOn, moving = false, false
-local function ShowStrip()
-    local on = (BigiToolsDB or {}).live ~= false or previewOn or moving
-    if on and not strip:IsShown() then Restart() end
-    strip:SetShown(on and true or false)
-end
 local handle = CreateFrame("Frame", nil, strip, "BackdropTemplate")
 handle:SetPoint("TOPLEFT", -6, 6)
 handle:SetPoint("BOTTOMRIGHT", 6, -6)
@@ -758,7 +817,7 @@ end)
 BigiToolsLive = {
     -- envoie un texte à l'app par la bande (renvoie false si la bande est coupée)
     Send = function(text)
-        if not FMT or not strip:IsShown() then return false end
+        if not Visible() then return false end
         text = tostring(text or ""):sub(1, MSG_MAX)
         local bytes = { text:byte(1, -1) }
         local parts = math.max(1, math.ceil(#bytes / 9))
@@ -778,7 +837,7 @@ BigiToolsLive = {
     -- mode déplacement : la colonne devient attrapable et entourée d'un cadre
     SetMoving = function(on)
         if not FMT then return end
-        moving = on and true or false
+        moving = on and not FMT.ring -- l'anneau suit la minicarte : rien à déplacer
         strip:EnableMouse(moving)
         handle:SetShown((on and true or false) or previewOn)
         handleText:SetText(on and "Colonne BigiTools\nglisser pour déplacer" or "Bloc BigiTools")
@@ -790,6 +849,15 @@ BigiToolsLive = {
         SaveGeo()
     end,
     Shape = function() return COLS end,
+    -- "anneau" ou "bloc" ; renvoie ce qui est vraiment affiché
+    SetMode = function(mode)
+        BigiToolsDB = BigiToolsDB or {}
+        BigiToolsDB.liveMode = mode == "bloc" and "bloc" or nil
+        ShowStrip()
+        SaveGeo()
+        return FMT and FMT.ring and "anneau" or "bloc"
+    end,
+    Mode = function() return FMT and FMT.ring and "anneau" or "bloc" end,
     -- forme changée dans le menu : redessinée tout de suite (l'app essaie toutes les formes : la lecture continue)
     SetShape = function(cols)
         cols = ({ [2] = 2, [4] = 4, [8] = 8, [15] = 15 })[tonumber(cols)]

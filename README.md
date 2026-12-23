@@ -36,7 +36,7 @@ Aucun autre addon n'est nécessaire.
 
 ## Liaison en direct
 
-L'addon affiche une colonne de carrés au bord de l'écran, lue par l'application par capture d'écran. Aucune donnée n'est envoyée au jeu. Usage en zone grise au regard des conditions d'utilisation de Blizzard. Désactivation : `/bigitools direct`.
+L'addon affiche un anneau de points autour de la minicarte (ou un bloc de pixels, au choix), lu par l'application par capture d'écran. Aucune donnée n'est envoyée au jeu. Usage en zone grise au regard des conditions d'utilisation de Blizzard. Désactivation : `/bigitools direct`.
 
 ## Confidentialité
 

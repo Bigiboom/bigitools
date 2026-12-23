@@ -36,6 +36,7 @@ export const LIVE_RECORDS = {
 export const LIVE_FORMATS = {
   3: { cols: 2, payload: 88, seq: 4, check: 8, bpc: 1 },  // petit : 1 bit par case (noir ou blanc)
   4: { cols: [2, 4, 8, 15], payload: 480, seq: 8, check: 16, bpc: 3 }, // grand : 3 bits par case ; forme au choix (colonnes)
+  5: { payload: 240, seq: 8, check: 16 }, // anneau de points autour de la minicarte (Ring.lua) : lu par ringRead
 };
 const headBits = LIVE_HEAD.reduce((s, f) => s + f[1], 0);
 export const liveNbits = (v) => headBits + LIVE_FORMATS[v].payload + LIVE_FORMATS[v].seq + LIVE_FORMATS[v].check;
@@ -241,6 +242,168 @@ export function liveDecode(data, w, h) {
       const st = liveParse(bits, 3);
       if (st) return st;
     }
+  }
+  return null;
+}
+
+// ---------------------------------------------------------------- anneau de points autour de la minicarte (format v5)
+// 360 points en 4 teintes (2 bits), 90 octets : 46 de données, 44 de correction (22 octets faux réparés). Même règle de placement
+// et même masque que Ring.lua. Les teintes sont reconnues à leur luminosité : le flux vidéo la garde mieux que la couleur.
+const RING = { N: 360, BYTES: 90, DATA: 46, PARITY: 44, STEP: 4.8, SHADES: [46, 106, 161, 247] };
+const GF_EXP = new Uint8Array(512), GF_LOG = new Uint8Array(256), RING_MASK = new Uint8Array(RING.BYTES);
+{
+  let x = 1;
+  for (let i = 0; i < 255; i++) { GF_EXP[i] = GF_EXP[i + 255] = x; GF_LOG[x] = i; x <<= 1; if (x > 255) x ^= 0x11d; }
+  let s = 7;
+  for (let i = 0; i < RING.BYTES; i++) { s = (s * 197 + 61) % 65536; RING_MASK[i] = s >> 8; }
+}
+const gmul = (a, b) => (a && b ? GF_EXP[GF_LOG[a] + GF_LOG[b]] : 0);
+const gdiv = (a, b) => (a ? GF_EXP[(GF_LOG[a] + 255 - GF_LOG[b]) % 255] : 0);
+
+// Répare le message sur place (Berlekamp-Massey, Chien, Forney) ; nombre d'octets réparés, ou -1 si c'est irréparable
+export function rsFix(msg, parity = RING.PARITY) {
+  const n = msg.length, syn = new Uint8Array(parity);
+  const syndromes = () => { let bad = false; for (let i = 0; i < parity; i++) { let v = 0; for (let j = 0; j < n; j++) v = gmul(v, GF_EXP[i]) ^ msg[j]; syn[i] = v; if (v) bad = true; } return bad; };
+  if (!syndromes()) return 0;
+  let loc = [1], old = [1]; // du plus faible degré au plus fort
+  for (let i = 0; i < parity; i++) {
+    let d = syn[i];
+    for (let j = 1; j < loc.length; j++) d ^= gmul(loc[j], syn[i - j] || 0);
+    old = [0, ...old];
+    if (!d) continue;
+    if (old.length > loc.length) { const next = old.map((c) => gmul(c, d)); old = loc.map((c) => gdiv(c, d)); loc = next; }
+    const len = Math.max(loc.length, old.length), sum = new Array(len);
+    for (let j = 0; j < len; j++) sum[j] = (loc[j] || 0) ^ gmul(old[j] || 0, d);
+    loc = sum;
+  }
+  while (loc.length && !loc[loc.length - 1]) loc.pop();
+  const errors = loc.length - 1;
+  if (errors < 1 || errors * 2 > parity) return -1;
+  const evalAt = (poly, x) => { let v = 0; for (let j = poly.length - 1; j >= 0; j--) v = gmul(v, x) ^ poly[j]; return v; };
+  const omega = new Array(parity).fill(0);
+  for (let i = 0; i < parity; i++) for (let j = 0; j <= Math.min(i, errors); j++) omega[i] ^= gmul(loc[j], syn[i - j]);
+  const deriv = loc.map((c, j) => (j % 2 ? c : 0)).slice(1);
+  let found = 0;
+  for (let p = 0; p < n; p++) { // position p : puissance n-1-p
+    const X = GF_EXP[(n - 1 - p) % 255], inv = GF_EXP[(255 - ((n - 1 - p) % 255)) % 255];
+    if (evalAt(loc, inv)) continue;
+    const den = evalAt(deriv, inv);
+    if (!den) return -1;
+    msg[p] ^= gmul(X, gdiv(evalAt(omega, inv), den));
+    found++;
+  }
+  return found === errors && !syndromes() ? errors : -1;
+}
+
+// Points de l'anneau autour d'une minicarte de rayon R (pixels de l'écran, entier) : même calcul que Ring.lua
+const layouts = new Map();
+export function ringLayout(R) {
+  if (layouts.has(R)) return layouts.get(R);
+  const s = Math.max(1, R / 99), p = RING.STEP * s, per = [], dots = [];
+  let total = 0, left = RING.N;
+  for (let k = 0; total < RING.N; k++) { per.push(Math.floor((2 * Math.PI * (R + k * p)) / p)); total += per[k]; }
+  per.forEach((m, c) => {
+    const n = c === per.length - 1 ? left : Math.floor((RING.N * m) / total + 0.5);
+    left -= n;
+    for (let i = 0; i < n; i++) dots.push({ c, a: (i + (c % 2 ? 0.5 : 0)) / n, r: R + c * p });
+  });
+  dots.sort((x, y) => (Math.abs(x.a - y.a) > 1e-9 ? x.a - y.a : x.c - y.c));
+  const L = { s, circles: per.length, step: p, out: R + (per.length - 1) * p + 4.5 * s,
+    x: Float32Array.from(dots, (d) => Math.sin(d.a * 2 * Math.PI) * d.r), y: Float32Array.from(dots, (d) => -Math.cos(d.a * 2 * Math.PI) * d.r) };
+  layouts.set(R, L);
+  return L;
+}
+// Lecture avec un centre, un rayon et une échelle de capture donnés (k = pixels de la capture par pixel de l'écran)
+function ringTry(data, w, h, cx, cy, R, k, all) {
+  const L = ringLayout(R), lum = new Float32Array(RING.N);
+  for (let i = 0; i < RING.N; i++) {
+    const x = cx + L.x[i] * k - 0.5, y = cy + L.y[i] * k - 0.5, x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
+    if (x0 < 0 || y0 < 0 || x0 + 1 >= w || y0 + 1 >= h) { lum[i] = 0; continue; } // coupé par le bord : octet faux, réparé plus loin
+    const at = (q) => 0.299 * data[q] + 0.587 * data[q + 1] + 0.114 * data[q + 2], o = (y0 * w + x0) * 4;
+    lum[i] = (at(o) * (1 - fx) + at(o + 4) * fx) * (1 - fy) + (at(o + w * 4) * (1 - fx) + at(o + w * 4 + 4) * fx) * fy;
+  }
+  // teintes de cette image : point sombre et point clair typiques (capture adoucie, luminosité du jeu réglée)
+  // une zone cachée fausse ces mesures : d'autres rangs sont alors essayés (all)
+  const sorted = Float32Array.from(lum).sort();
+  for (const [a, b] of all ? RING_RANKS : RING_RANKS.slice(0, 1)) { const st = ringBits(lum, sorted[a], sorted[b]); if (st) { st.ring = { cx, cy, r: R, k }; return st; } }
+  return null;
+}
+const RING_RANKS = [[36, 324], [100, 324], [36, 260], [100, 260]];
+function ringBits(lum, lo, hi) {
+  if (hi - lo < 60) return null;
+  const S = RING.SHADES, span = (hi - lo) / (S[3] - S[0]);
+  const cut = [0, 1, 2].map((j) => lo + ((S[j] + S[j + 1]) / 2 - S[0]) * span);
+  const bytes = new Uint8Array(RING.BYTES);
+  for (let i = 0; i < RING.N; i++) bytes[i >> 2] = (bytes[i >> 2] << 2) | (lum[i] > cut[2] ? 3 : lum[i] > cut[1] ? 2 : lum[i] > cut[0] ? 1 : 0);
+  for (let i = 0; i < RING.BYTES; i++) bytes[i] ^= RING_MASK[i];
+  const fixed = rsFix(bytes);
+  if (fixed < 0) return null;
+  const bits = [];
+  for (let i = 0; i < RING.DATA; i++) for (let b = 7; b >= 0; b--) bits.push((bytes[i] >> b) & 1);
+  const st = liveParse(bits, 5);
+  if (st) st.fixed = fixed;
+  return st;
+}
+const RING_NEAR = []; // décalages essayés autour de la place attendue, du plus proche au plus loin
+for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) RING_NEAR.push([x * 0.5, y * 0.5]);
+RING_NEAR.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
+// Lecture autour d'une place attendue. near = false : seulement cette place (celle de la dernière image réussie)
+export function ringRead(data, w, h, { cx, cy, r, k = 1 }, near = true) {
+  const R = Math.round(r);
+  const st = ringTry(data, w, h, cx, cy, R, k, true);
+  if (st || !near) return st;
+  for (const dr of [0, -1, 1]) for (const [x, y] of RING_NEAR) { const s = ringTry(data, w, h, cx + x, cy + y, R + dr, k, Math.hypot(x, y) < 1.1); if (s) return ringCentre(data, w, h, s); }
+  return null;
+}
+// Lu, mais peut-être de travers : le centre est ajusté au demi-pixel là où il y a le moins à réparer, au milieu des places à égalité
+function ringCentre(data, w, h, st) {
+  let best = [st];
+  for (const [x, y] of RING_NEAR) {
+    const s = ringTry(data, w, h, st.ring.cx + x, st.ring.cy + y, st.ring.r, st.ring.k);
+    if (s && s.fixed < best[0].fixed) best = [s]; else if (s && s.fixed === best[0].fixed) best.push(s);
+  }
+  const mid = (f) => best.reduce((t, s) => t + s.ring[f], 0) / best.length;
+  return ringTry(data, w, h, mid("cx"), mid("cy"), st.ring.r, st.ring.k) || best[0];
+}
+
+// Cherche l'anneau dans toute l'image, sans rien savoir de sa place (minicarte déplacée ou agrandie, premier lancement).
+// L'image est résumée par carreaux de 4 pixels : sur la couronne, chaque carreau mêle un fond presque noir et des points clairs,
+// dans les bleus. Un vrai décor le fait rarement tout le long d'un cercle. Renvoie les places probables, à lire avec ringSearch.
+export function ringFind(data, W, H, F = 4) {
+  const w = Math.floor(W / F), h = Math.floor(H / F);
+  const A = 32, cos = [], sin = [];
+  for (let i = 0; i < A; i++) { const a = (((i * 13) % A) / A) * 2 * Math.PI; cos.push(Math.cos(a)); sin.push(Math.sin(a)); } // angles mélangés : un raté se voit vite
+  const band = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let lo = 255, hi = 0, r = 0, b = 0;
+    for (let j = 0; j < F; j++) for (let i = 0; i < F; i++) {
+      const o = ((y * F + j) * W + x * F + i) * 4, l = 0.299 * data[o] + 0.587 * data[o + 1] + 0.114 * data[o + 2];
+      if (l < lo) lo = l; if (l > hi) hi = l; r += data[o]; b += data[o + 2];
+    }
+    band[y * w + x] = lo < 48 && hi - lo > 26 && b > r + 60 ? 1 : 0;
+  }
+  const out = [];
+  for (let R = 60; R <= 260; R += 3) {
+    const mid = (R + ((ringLayout(R).circles - 1) * ringLayout(R).step) / 2) / F, m = Math.ceil(mid) + 1;
+    const off = cos.map((c, i) => Math.round(sin[i] * mid) * w + Math.round(c * mid));
+    for (let y = m; y < h - m; y++) for (let x = m; x < w - m; x++) {
+      const o = y * w + x;
+      let miss = 0, i = 0;
+      for (; i < A && miss < 7; i++) if (!band[o + off[i]]) miss++;
+      if (miss >= 7) continue;
+      out.push({ cx: (x + 0.5) * F, cy: (y + 0.5) * F, r: R, miss });
+    }
+  }
+  out.sort((a, b) => a.miss - b.miss);
+  const kept = [];
+  for (const c of out) { if (kept.filter((q) => Math.hypot(q.cx - c.cx, q.cy - c.cy) < 10 && Math.abs(q.r - c.r) < 7).length < 3) kept.push(c); if (kept.length >= 24) break; }
+  return kept;
+}
+// Lecture à une place seulement approchée (sortie de ringFind) : centre à ±6 pixels, rayon à ±5
+export function ringSearch(data, w, h, near) {
+  for (let d = 0; d <= 5; d++) for (const dr of d ? [-d, d] : [0]) for (let y = -6; y <= 6; y++) for (let x = -6; x <= 6; x++) {
+    const st = ringTry(data, w, h, near.cx + x, near.cy + y, Math.round(near.r) + dr, near.k || 1);
+    if (st) return ringCentre(data, w, h, st);
   }
   return null;
 }

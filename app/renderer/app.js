@@ -1,7 +1,7 @@
 // BigiTools : interface
 import { Marked } from "./vendor/marked.esm.js";
 import { nameMask, maskPage, pathMask } from "./masque.js";
-import { liveDecodeV, liveDecode, liveFind, liveReadAt, LIVE_CLASS, liveHash } from "./livecodec.js";
+import { liveDecodeV, liveDecode, liveFind, liveReadAt, LIVE_CLASS, liveHash, ringRead, ringFind, ringSearch, ringLayout } from "./livecodec.js";
 
 const G = window.bigitools;
 const $ = (s, el = document) => el.querySelector(s);
@@ -3006,7 +3006,7 @@ async function renderSettings() {
     <div class="settings-row"><span class="gold">Mode tactile ${qtip("Toucher un objet ouvre son infobulle avec ses actions. Appui long : clic droit. Boutons agrandis, carte manipulable au doigt.")}</span><div><select class="input" id="set-touch">
       ${[["auto", "Automatique (écran tactile détecté)"], ["on", "Activé (iPad en second écran, stylet)"], ["off", "Désactivé"]].map(([v, l]) => `<option value="${v}" ${(s.touch || "auto") === v ? "selected" : ""}>${l}</option>`).join("")}</select></div></div>
     <div class="settings-row"><span class="gold">Mises à jour d'addons ${qtip("Vérification sans IA au lancement, puis toutes les 6 h. Addons protégés exclus. Sauvegarde avant chaque remplacement. /reload en jeu requis.")}</span><div><label class="small"><input type="checkbox" id="set-auto" ${s.addonsAuto ? "checked" : ""}> Installation automatique</label></div></div>
-    <div class="settings-row"><span class="gold">Liaison en direct ${qtip("Position, sacs, quêtes et groupe lus sur le bloc de pixels affiché par l'addon, par capture de la fenêtre du jeu. Coupée : données mises à jour au /reload seulement, et aucune capture.")}</span><div><label class="small"><input type="checkbox" id="set-live" ${LIVE.enabled ? "checked" : ""}> Active</label></div></div>
+    <div class="settings-row"><span class="gold">Liaison en direct ${qtip("Position, sacs, quêtes et groupe lus sur l'anneau de points affiché autour de la minicarte par l'addon (ou sur le bloc de pixels, au choix dans son menu), par capture de la fenêtre du jeu. Coupée : données mises à jour au /reload seulement, et aucune capture.")}</span><div><label class="small"><input type="checkbox" id="set-live" ${LIVE.enabled ? "checked" : ""}> Active</label></div></div>
     <div class="settings-row"><span class="gold">Hotfixes officiels ${qtip("À chaque nouveau hotfix de Blizzard, Claude Code résume la note en français dans les fiches du Conseiller. Consomme un peu de l'abonnement Claude.")}</span><div><label class="small"><input type="checkbox" id="set-hotfix" ${s.hotfixAuto !== false ? "checked" : ""}> Intégration automatique</label></div></div>
     <div class="settings-row"><span class="gold">Listes BiS ${qtip("Sources : Method et guides Wowhead. Pas de mise à jour automatique : après un changement de guide, demander au Conseiller de relire les listes.")}</span><div class="small muted">${pl(bisSt.specs, "spé")}${bisSt.newest ? `, relevés ${ago(bisSt.newest)}` : ""}</div></div>
 ${sndRow(cat, "recv", "Son de question reçue", "Joué à la réception d'une question posée en jeu (/bt ou bouton longue-vue).")}
@@ -3141,6 +3141,59 @@ function liveStop(retry) {
 }
 let liveSent = 0;
 let liveBusy = false;
+function liveRate(S) {
+  const s = (Date.now() - S.t0) / 1000;
+  if (s > 3) { S.rate = { ok: S.ok / s, fail: S.fail / s }; S.ok = 0; S.fail = 0; S.t0 = Date.now(); }
+}
+// Anneau : lu à la place de la dernière image réussie, sinon à celle notée par l'addon, sinon autour de la minicarte connue,
+// sinon cherché dans toute l'image (toutes les 3 secondes au plus). Renvoie l'état lu, ou null.
+function liveRing(src, fw, fh, c, g) {
+  const cut = (at) => { // découpe autour d'une place, en pixels de la capture
+    const m = Math.ceil(ringLayout(Math.round(at.r)).out * at.k) + 10, x0 = Math.max(0, Math.floor(at.cx - m)), y0 = Math.max(0, Math.floor(at.cy - m));
+    const w = Math.min(fw - x0, 2 * m + 1), h = Math.min(fh - y0, 2 * m + 1);
+    if (w < 60 || h < 60) return null;
+    c.width = w; c.height = h;
+    g.drawImage(src, x0, y0, w, h, 0, 0, w, h);
+    return { d: g.getImageData(0, 0, w, h).data, w, h, x0, y0, near: { ...at, cx: at.cx - x0, cy: at.cy - y0 } };
+  };
+  const keep = (st, q) => {
+    const at = { ...st.ring, cx: st.ring.cx + q.x0, cy: st.ring.cy + q.y0 };
+    // la minicarte est au centre de l'anneau : place exacte pour le suivi en donjon, même si elle a bougé depuis le dernier /reload
+    if (!LIVE.ringAt || Math.hypot(LIVE.ringAt.cx - at.cx, LIVE.ringAt.cy - at.cy) > 0.5 || LIVE.ringAt.r !== at.r || LIVE.ringAt.geo !== LIVE.geo) {
+      const W = fw / at.k, H = fh / at.k, x = at.cx / at.k, y = at.cy / at.k;
+      LIVE.geo = { ...(LIVE.geo || {}), screenW: W, screenH: H, mm: { left: x - at.r, top: H - y + at.r, w: 2 * at.r, h: 2 * at.r } };
+    }
+    LIVE.ringAt = { ...at, geo: LIVE.geo }; LIVE.ringMiss = 0;
+    return st;
+  };
+  const last = LIVE.ringAt;
+  if (last) {
+    const q = cut(last), st = q && ringRead(q.d, q.w, q.h, q.near, false);
+    if (st) return keep(st, q);
+    if (++LIVE.ringMiss < 4) return null; // image cachée ou prise pendant un chargement : pas de recherche pour si peu
+  }
+  const now = Date.now();
+  if (now - (LIVE.ringTry || 0) < 1000) return null;
+  LIVE.ringTry = now;
+  const geo = LIVE.geo, spots = [];
+  if (geo?.screenH) {
+    const k = fh / geo.screenH;
+    if (geo.ring) spots.push({ cx: geo.ring.x * k, cy: (geo.screenH - geo.ring.y) * k, r: geo.ring.r, k });
+    if (geo.mm?.w) spots.push({ cx: (geo.mm.left + geo.mm.w / 2) * k, cy: (geo.screenH - geo.mm.top + geo.mm.h / 2) * k, r: Math.round(geo.mm.w / 2), k });
+  }
+  if (last) spots.unshift(last);
+  for (const at of spots) { const q = cut(at), st = q && ringRead(q.d, q.w, q.h, q.near); if (st) return keep(st, q); }
+  if (now - (LIVE.at || 0) < 2500 || now - (LIVE.ringScan || 0) < 3000) return null;
+  LIVE.ringScan = now;
+  c.width = fw; c.height = fh;
+  g.drawImage(src, 0, 0);
+  for (const p of ringFind(g.getImageData(0, 0, fw, fh).data, fw, fh)) {
+    const q = cut({ ...p, k: 1 }), st = q && ringSearch(q.d, q.w, q.h, q.near);
+    if (st) return keep(st, q);
+    if (Date.now() - now > 1200) break; // jamais plus d'une seconde de calcul d'affilée
+  }
+  return null;
+}
 async function liveTick() {
   if (liveBusy) return;
   liveBusy = true;
@@ -3154,6 +3207,10 @@ async function liveTick() {
     const fw = frame ? frame.width : LIVE.video?.videoWidth, fh = frame ? frame.height : LIVE.video?.videoHeight;
     if (!src || !fw) return;
     const c = LIVE.canvas, g = c.getContext("2d", { willReadFrequently: true });
+    // 0) l'anneau autour de la minicarte (format v5) : le plus courant, une petite découpe suffit
+    const S = (LIVE.stats ||= { ok: 0, fail: 0, t0: Date.now(), rate: null });
+    const an = liveRing(src, fw, fh, c, g);
+    if (an) { S.ok++; liveRate(S); if (LIVE.lastInst) dmmTick(src, fw, fh); liveApply(an); return; }
     // 1) là où l'addon a posé la colonne (menu, connu après le /reload) ; 2) bord droit (par défaut) ; 3) ancienne bande en haut à gauche
     let st = null, cw, ch;
     const geo = LIVE.geo;
@@ -3176,9 +3233,8 @@ async function liveTick() {
       if (st) LIVE.hintRight = st.hint;
     }
     // compteur : images lues par seconde (affiché dans la barre d'état)
-    const S = (LIVE.stats ||= { ok: 0, fail: 0, t0: Date.now(), rate: null });
     if (st) S.ok++; else S.fail++;
-    if (Date.now() - S.t0 > 3000) { S.rate = { ok: S.ok / ((Date.now() - S.t0) / 1000), fail: S.fail / ((Date.now() - S.t0) / 1000) }; S.ok = 0; S.fail = 0; S.t0 = Date.now(); }
+    liveRate(S);
     if (!st && Date.now() - (LIVE.at || 0) > 2000 && Date.now() - (LIVE.scanAt || 0) > 2000) {
       LIVE.scanAt = Date.now();
       const k = Math.min(1, 1280 / fw); // image réduite pour chercher vite
@@ -4149,7 +4205,7 @@ function liveStatus() {
   const fresh = LIVE.state && Date.now() - LIVE.at < 10000;
   const rate = LIVE.stats?.rate;
   const rt = rate ? ` · ${rate.ok.toFixed(1).replace(".", ",")} images/s` : "";
-  const html = !LIVE.enabled ? `<span class="live-dot"></span>Direct : coupé` : fresh ? `<span class="live-dot on"></span>Direct${rt}` : LIVE.video ? `<span class="live-dot"></span>Direct : bloc de pixels non visible` : `<span class="live-dot"></span>Direct : jeu non détecté`;
+  const html = !LIVE.enabled ? `<span class="live-dot"></span>Direct : coupé` : fresh ? `<span class="live-dot on"></span>Direct${rt}` : LIVE.video ? `<span class="live-dot"></span>Direct : anneau de la minicarte non visible` : `<span class="live-dot"></span>Direct : jeu non détecté`;
   if (el.__html !== html) el.innerHTML = el.__html = html; // appelée à chaque lecture : réécrit seulement si le texte change
   el.title = !LIVE.enabled ? "Réactivation : Réglages, « Liaison en direct »." : fresh ? "Position, vie, combat et quête suivie lus en direct sur l'écran du jeu (sans IA)." : "Nécessite le jeu lancé avec l'addon BigiTools. Désactivation : /bigitools direct.";
 }
@@ -5245,7 +5301,7 @@ function verRows() {
   }
   // 4. le direct (bande de pixels lue sur l'écran du jeu)
   const liveOk = LIVE.state && Date.now() - LIVE.at < 15000;
-  rows.push({ key: "live", ok: !!liveOk, title: "Direct (position, quêtes, sacs)", text: !LIVE.enabled ? "coupé : Réglages, « Liaison en direct »" : liveOk ? "actif" : "inactif : jeu fermé, ou bloc de pixels masqué (/bigitools direct)" });
+  rows.push({ key: "live", ok: !!liveOk, title: "Direct (position, quêtes, sacs)", text: !LIVE.enabled ? "coupé : Réglages, « Liaison en direct »" : liveOk ? "actif" : "inactif : jeu fermé, ou anneau de la minicarte masqué (/bigitools direct)" });
   // 5. les données du dernier /reload
   const sv = (s.files || []).find((f) => f.file === "BigiTools.lua");
   rows.push({ key: "sv", ok: true, title: "Relevé complet du personnage", text: sv ? `dernier /reload ${verAgo(sv.modified)}` : "aucun : faire /reload en jeu" });

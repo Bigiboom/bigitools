@@ -73,24 +73,36 @@ Heading("Liaison en direct avec l'app", -48)
 local cLive = Check("Activer", -66, function(on)
     if BigiToolsLive then BigiToolsLive.Toggle(on) end
 end)
--- forme du bloc : même contenu, rangé autrement (largeur × hauteur en pixels)
+-- anneau autour de la minicarte, ou bloc de pixels : même contenu, rangé autrement (largeur × hauteur en pixels)
 local SHAPES = { { 2, "Colonne (8 × 428)" }, { 4, "Large (16 × 216)" }, { 8, "Bloc (32 × 108)" }, { 15, "Carré (60 × 60)" } }
 local shapeChecks = {}
+local cRing
 local function SetShape(cols)
+    DB().liveMode = "bloc"
+    cRing:SetChecked(false)
+    if BigiToolsLive and BigiToolsLive.SetMode then BigiToolsLive.SetMode("bloc") end
     if (tonumber(DB().liveCols) or 2) ~= cols then pendingReload = true end
     DB().liveCols = cols
     for c, cb in pairs(shapeChecks) do cb:SetChecked(c == cols) end
     if BigiToolsLive and BigiToolsLive.SetShape then BigiToolsLive.SetShape(cols) end -- aperçu immédiat à l'écran
 end
+cRing = Check("Anneau autour de la minicarte", -66, function()
+    DB().liveMode = nil
+    local got = BigiToolsLive and BigiToolsLive.SetMode and BigiToolsLive.SetMode("anneau")
+    cRing:SetChecked(got == "anneau")
+    for c, cb in pairs(shapeChecks) do cb:SetChecked(got == "bloc" and c == (tonumber(DB().liveCols) or 2)) end
+end)
+cRing:SetPoint("TOPLEFT", 150, -66)
 for i, sh in ipairs(SHAPES) do
     local cb = Check(sh[2], 0, function() SetShape(sh[1]) end)
     cb:SetPoint("TOPLEFT", (i % 2 == 1) and 40 or 220, (i <= 2) and -92 or -114)
     shapeChecks[sh[1]] = cb
 end
-Note("Forme du bloc de pixels. Aperçu immédiat (cadre doré).", -140, 66)
+Note("Sans l'anneau : bloc de pixels, dans la forme choisie.", -140, 66)
 local moving = false
 local bMove
 bMove = Button("Déplacer la colonne", 44, -162, 170, function()
+    if not moving and BigiToolsLive and BigiToolsLive.Mode() == "anneau" then return end
     moving = not moving
     if BigiToolsLive then BigiToolsLive.SetMoving(moving) end
     bMove:SetText(moving and "Valider la position" or "Déplacer la colonne")
@@ -100,7 +112,7 @@ Button("Position par défaut", 222, -162, 150, function()
     if BigiToolsLive then BigiToolsLive.ResetPosition() end
     pendingReload = true
 end)
-Note("« Déplacer », glisser le bloc, puis « Valider ». Rechargement unique à la fermeture.", -192)
+Note("L'anneau suit la minicarte. Seul le bloc se déplace : « Déplacer », glisser, « Valider ».", -192)
 
 -- En jeu -------------------------------------------------------------------
 Heading("En jeu", -226)
@@ -136,7 +148,10 @@ local function Refresh()
     local db = DB()
     cLive:SetChecked(db.live ~= false)
     local cols = tonumber(db.liveCols) or 2
-    for c, cb in pairs(shapeChecks) do cb:SetChecked(c == cols) end
+    local bloc = not BigiToolsLive or not BigiToolsLive.Mode or BigiToolsLive.Mode() == "bloc"
+    cRing:SetChecked(not bloc)
+    for c, cb in pairs(shapeChecks) do cb:SetChecked(bloc and c == cols) end
+    bMove:SetEnabled(bloc)
     cTips:SetChecked(not db.noTips)
     cRadar:SetChecked(not db.noRadar)
     cLogs:SetChecked(not db.noLogs)

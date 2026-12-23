@@ -29,6 +29,9 @@ end
 -- Cadre
 ---------------------------------------------------------------------------
 local WIDTH = 270
+-- couleurs des textes ; BigiUI les remplace par les siennes (BigiToolsGuide.Style)
+local COL = { titre = "ffd100", gris = "aaaaaa", fait = "55ff55", alerte = "ffaa33", compte = "ffffff" }
+local skin
 local f = CreateFrame("Frame", "BigiToolsGuideFrame", UIParent)
 f:SetSize(WIDTH, 120)
 f:SetPoint("TOP", UIParent, "TOP", 0, -150)
@@ -84,7 +87,7 @@ local function Button(label, w)
     b:SetAlpha(0)
     return b
 end
-local bBack, bDone = Button("Retour", 70), Button("Fait", 70)
+local bBack, bDone = Button("Retour", 70), Button("Fait", 70) -- remplacés par Style
 bBack:SetPoint("TOPLEFT", 0, -4)
 bDone:SetPoint("TOPRIGHT", 0, -4)
 
@@ -95,7 +98,7 @@ local state, lastKey, route, dirty, lastTick = nil, nil, nil, true, 0
 local function Say(l)
     local t = l.text
     if l.need and l.have and l.need ~= 0 and not t:find("%d+%s*/%s*%d+") then
-        t = ("%s |cff%s%s/%s%s|r"):format(t, l.have >= l.need and "55ff55" or "ffffff", l.have, l.need, l.unit or "")
+        t = ("%s |cff%s%s/%s%s|r"):format(t, l.have >= l.need and COL.fait or COL.compte, l.have, l.need, l.unit or "")
     end
     return t
 end
@@ -112,10 +115,10 @@ local function Layout()
     elseif state and not arrowOnly then
         local all = {}
         for _, l in ipairs(state.lines) do all[#all + 1] = Say(l) end
-        for _, l in ipairs(state.also) do all[#all + 1] = "|cffaaaaaaEn chemin :|r " .. Say(l) end
+        for _, l in ipairs(state.also) do all[#all + 1] = "|cff" .. COL.gris .. "En chemin :|r " .. Say(l) end
         local n = min(#all, LINES)
         for i = 1, n do
-            lines[i]:SetText(i == LINES and #all > LINES and ("|cffaaaaaa… et %d autres (survol)|r"):format(#all - LINES + 1) or all[i])
+            lines[i]:SetText(i == LINES and #all > LINES and ("|cff" .. COL.gris .. "… et %d autres (survol)|r"):format(#all - LINES + 1) or all[i])
             shown[#shown + 1] = lines[i]
         end
         if state.next and state.next ~= state.lines[1].text then nextLine:SetText("Ensuite : " .. state.next) shown[#shown + 1] = nextLine end
@@ -124,12 +127,13 @@ local function Layout()
     nextLine:SetShown(false)
     for _, t in ipairs(shown) do
         t:ClearAllPoints()
-        t:SetPoint("TOP", prev, "BOTTOM", 0, -3)
+        t:SetPoint("TOP", prev, "BOTTOM", 0, -(skin and skin.gap or 3))
         t:SetShown(true)
-        y = y + (t:GetStringHeight() or 12) + 3
+        y = y + (t:GetStringHeight() or 12) + (skin and skin.gap or 3)
         prev = t
     end
-    f:SetHeight((arrow:IsShown() and SIZE + 2 or 26) + 16 + y)
+    f:SetHeight((arrow:IsShown() and SIZE + 2 or 26) + (skin and dist:GetStringHeight() or 16) + y)
+    if skin and skin.layout then skin.layout(#shown > 0 and prev or dist, arrow:IsShown()) end
 end
 
 -- bouton « Cibler » (Guide.lua) : le PNJ de l'étape, à son approche
@@ -263,7 +267,8 @@ local function MiniLine(i)
     if not l then
         l = Minimap:CreateLine(nil, "OVERLAY", nil, 7)
         l:SetThickness(3)
-        l:SetColorTexture(1, 0.82, 0.2, 0.9)
+        local t = skin and skin.trail or { 1, 0.82, 0.2 }
+        l:SetColorTexture(t[1], t[2], t[3], 0.9)
         mmLines[i] = l
     end
     return l
@@ -523,10 +528,10 @@ local function Paint()
     aimT = not (via and via.now) and t or nil
     if state and state.finished then text = ""
     elseif not t then text = ""
-    elseif not x then text = "|cffaaaaaaPas de position ici (donjon)|r"
-    elseif UnitOnTaxi and UnitOnTaxi("player") then text = "|cffaaaaaaEn vol|r"
-    elseif via and via.now then text = "|cffffd100" .. via.text .. "|r"
-    elseif c ~= t.c then text = "|cffffaa33Autre continent|r" .. (state.zone and (" : " .. state.zone) or "")
+    elseif not x then text = "|cff" .. COL.gris .. "Pas de position ici (donjon)|r"
+    elseif UnitOnTaxi and UnitOnTaxi("player") then text = "|cff" .. COL.gris .. "En vol|r"
+    elseif via and via.now then text = "|cff" .. COL.titre .. via.text .. "|r"
+    elseif c ~= t.c then text = "|cff" .. COL.alerte .. "Autre continent|r" .. (state.zone and (" : " .. state.zone) or "")
     else
         local ax, ay, off
         local mine = live.rt and live.key == floor(t.X) .. ":" .. floor(t.Y)
@@ -545,12 +550,12 @@ local function Paint()
         lastTrail = trail
         lastTrail.at = GetTime()
         if not wmLayer then MapLayer() end
-        if state.hunt and not via and d <= 40 then text = "|cff55ff55Zone de chasse|r · " .. state.hunt
-        elseif d <= max(6, min(t.r or 8, 15)) then text = "|cff55ff55Sur place|r"
+        if state.hunt and not via and d <= 40 then text = "|cff" .. COL.fait .. "Zone de chasse|r · " .. state.hunt
+        elseif d <= max(6, min(t.r or 8, 15)) then text = "|cff" .. COL.fait .. "Sur place|r"
         else text = d >= 1000 and ("%.1f km"):format(d / 1000):gsub("%.", ",") or ("%d m"):format(floor(d + 0.5)) end
-        if state.hunt and not via and d > 40 then text = text .. " |cffffd100" .. state.hunt .. "|r" end
-        if via then text = text .. " |cffffd100" .. via.text .. "|r"
-        elseif d > 1000 and state.zone then text = text .. " |cffaaaaaa(" .. state.zone .. ")|r" end
+        if state.hunt and not via and d > 40 then text = text .. " |cff" .. COL.titre .. state.hunt .. "|r" end
+        if via then text = text .. " |cff" .. COL.titre .. via.text .. "|r"
+        elseif d > 1000 and state.zone then text = text .. " |cff" .. COL.gris .. "(" .. state.zone .. ")|r" end
         if face then
             visible = true
             local a = atan2(ay - y, ax - x) - face -- nord = 0, sens inverse des aiguilles d'une montre, comme l'orientation du jeu
@@ -565,17 +570,18 @@ local function Paint()
                 shownA = shownA + diff * min(1, dt * 12)
                 shownA = (shownA + pi) % (2 * pi) - pi
             end
+            if skin then skin.paint(shownA, d, d <= max(6, min(t.r or 8, 15)) or (state.hunt and not via and d <= 40)) end
             arrow:SetRotation(shownA)
             if glow then glow:SetRotation(shownA) end
             local off = abs(shownA) / pi -- 0 = dans l'axe, 1 = dans le dos
             local r, g, b
             if off < 0.5 then r, g, b = 0.2 + off * 1.6, 1, 0.25 - off * 0.3 else r, g, b = 1, 1 - (off - 0.5) * 1.6, 0.1 end
             arrow:SetVertexColor(r, g, b)
-            if glow then glow:SetVertexColor(r, g, b) glow:SetAlpha(0.45 + 0.55 * max(0, 1 - abs(shownA) / 0.3)) end
+            if glow and not skin then glow:SetVertexColor(r, g, b) glow:SetAlpha(0.45 + 0.55 * max(0, 1 - abs(shownA) / 0.3)) end
         end
     end
     if arrow:IsShown() ~= visible then ShowCompass(visible) Layout() end
-    if not visible then shownA = nil end
+    if not visible then if skin and shownA then skin.paint() end shownA = nil end
     if text ~= shownText then shownText = text dist:SetText(text) end
     return d
 end
@@ -629,16 +635,19 @@ local function Over()
 end
 f:SetScript("OnEnter", function() Over() Tip() end)
 f:SetScript("OnLeave", function() GameTooltip:Hide() Over() end)
-for _, b in ipairs({ bBack, bDone }) do b:SetScript("OnEnter", Over) b:SetScript("OnLeave", Over) end
-bDone:SetScript("OnClick", function() S.Done() dirty = true end)
-bBack:SetScript("OnClick", function() if not S.Back() then say("début du guide : rien à annuler.") end dirty = true end)
+local function Wire()
+    for _, b in ipairs({ bBack, bDone }) do b:HookScript("OnEnter", Over) b:HookScript("OnLeave", Over) b:SetAlpha(0) end
+    bDone:SetScript("OnClick", function() S.Done() dirty = true end)
+    bBack:SetScript("OnClick", function() if not S.Back() then say("début du guide : rien à annuler.") end dirty = true end)
+end
+Wire()
 f:SetScript("OnDragStart", f.StartMoving)
 f:SetScript("OnDragStop", function(self)
     self:StopMovingOrSizing()
     -- haut du cadre gardé : il grandit vers le bas quand les consignes changent
     local x, top = self:GetCenter(), self:GetTop()
     if not x or not top then return end
-    DB().guidePos = { x = x, top = top }
+    DB().guidePos = { x = x, top = top, s = self:GetScale() }
     self:ClearAllPoints()
     self:SetPoint("TOP", UIParent, "BOTTOMLEFT", x, top)
 end)
@@ -646,6 +655,16 @@ end)
 ---------------------------------------------------------------------------
 -- Événements
 ---------------------------------------------------------------------------
+-- place choisie par le joueur (gardée avec l'échelle du moment : elle ne bouge pas si l'apparence change), sinon celle d'origine
+local function PlaceFrame()
+    local p, s = DB().guidePos, f:GetScale() or 1
+    f:ClearAllPoints()
+    if p and p.x and p.top then
+        local k = (p.s or 1) / s
+        f:SetPoint("TOP", UIParent, "BOTTOMLEFT", p.x * k, p.top * k)
+    else f:SetPoint("TOP", UIParent, "TOP", 0, -150) end
+end
+
 local ev = CreateFrame("Frame")
 for _, e in ipairs({ "PLAYER_LOGIN", "QUEST_ACCEPTED", "QUEST_TURNED_IN", "QUEST_REMOVED", "QUEST_LOG_UPDATE", "BAG_UPDATE_DELAYED", "PLAYER_LEVEL_UP", "PLAYER_MONEY",
     "ZONE_CHANGED", "ZONE_CHANGED_NEW_AREA", "PLAYER_ENTERING_WORLD", "PLAYER_LEAVING_WORLD", "SPELLS_CHANGED", "SKILL_LINES_CHANGED", "TAXIMAP_OPENED" }) do pcall(ev.RegisterEvent, ev, e) end
@@ -661,8 +680,7 @@ ev:SetScript("OnEvent", function(_, e, a)
                 if not ok and not failed then failed = true Log("erreur carte BigiUI", tostring(err)) end
             end)
         end
-        local p = DB().guidePos
-        if p and p.x and p.top then f:ClearAllPoints() f:SetPoint("TOP", UIParent, "BOTTOMLEFT", p.x, p.top) end
+        PlaceFrame()
         if S.Load() then
             if not DB().noGuide then say(("guide chargé : |cffffd100%s|r. Masquer la flèche : /bt guide."):format(S.Plan().title)) end
             C_Timer.After(1, Refresh) -- le journal de quêtes arrive juste après la connexion
@@ -692,5 +710,26 @@ BigiToolsGuide = {
     end,
     ArrowOnly = function(on) DB().guideArrowOnly = on or nil if S.Plan() then Refresh() end end,
     Refresh = function() if S.Plan() then Refresh() end end,
-    ResetPosition = function() DB().guidePos = nil f:ClearAllPoints() f:SetPoint("TOP", UIParent, "TOP", 0, -150) end,
+    ResetPosition = function() DB().guidePos = nil PlaceFrame() end,
+    -- Apparence fournie par BigiUI : la direction, les textes et les boutons restent ceux d'ici.
+    --   s.scale, s.size : échelle du cadre, taille de la boussole    s.col : couleurs des textes (mêmes clés que COL)
+    --   s.paint(angle, distance, arrivé) : dessine la direction à chaque image (sans argument : cachée)
+    --   s.layout(dernierTexte, boussole) : appelé quand les textes changent    s.back, s.done : boutons    s.gap : interligne    s.trail : couleur du tracé sur la minicarte
+    -- Renvoie les éléments à habiller : frame, anchor (place de la boussole), dist, lines, next.
+    Style = function(s)
+        skin = s
+        SIZE = s.size or SIZE
+        for k, v in pairs(s.col or {}) do COL[k] = v end
+        arrow:SetSize(SIZE, SIZE)
+        arrow:SetAlpha(0)
+        for _, p in ipairs(parts) do p.t:SetAlpha(0) end
+        if s.scale then f:SetScale(s.scale) PlaceFrame() end
+        if s.back then
+            bBack:Hide() bDone:Hide()
+            bBack, bDone = s.back, s.done
+            Wire()
+        end
+        shownText = nil
+        return { frame = f, anchor = arrow, dist = dist, lines = lines, next = nextLine, Refresh = function() Layout() end, Place = PlaceFrame }
+    end,
 }

@@ -355,6 +355,15 @@ local function PlaceButton(angle)
     if y > 0 then q = q + 2 end
     local shape = (type(GetMinimapShape) == "function" and GetMinimapShape()) or "ROUND"
     local quad = SHAPES[shape] or SHAPES.ROUND
+    -- anneau de la liaison en direct affiché : le bouton se pose juste à l'extérieur
+    local out = BigiToolsRing and BigiToolsRing.Radius() or 0
+    if out > 0 then
+        local _, sh = GetPhysicalScreenSize()
+        local r = out / (Minimap:GetEffectiveScale() * sh / 768) + 16
+        btn:ClearAllPoints()
+        btn:SetPoint("CENTER", Minimap, "CENTER", x * r, y * r)
+        return
+    end
     local w = Minimap:GetWidth() / 2 + 5
     local h = Minimap:GetHeight() / 2 + 5
     if quad[q] then
@@ -420,6 +429,7 @@ btn:SetScript("OnEnter", function(self)
 end)
 btn:SetScript("OnLeave", function() GameTooltip:Hide() end)
 PlaceButton(DEFAULT_ANGLE)
+function BigiToolsPlaceScreenButton() PlaceButton(BigiToolsDB and BigiToolsDB.minimapAngle) end
 
 local ev = CreateFrame("Frame")
 ev:RegisterEvent("ADDON_LOADED")
