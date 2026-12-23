@@ -106,11 +106,12 @@ writeJSON(MCP_FILE, { mcpServers: { bigitools: { command: NODE, args: ["--no-war
   env: { ...NODE_ENV, BIGITOOLS_DATA: DATA, BIGITOOLS_SHOWN: SHOWN_FILE, ...(WOW_DIR ? { BIGITOOLS_WOW_DIR: WOW_DIR } : {}) } } } });
 
 // ---------------------------------------------------------------- service de données (node système)
-let svc = null, svcSeq = 0, svcFails = 0, svcTicks = 0;
+let svc = null, svcSeq = 0, svcFails = 0, svcTicks = 0, svcPause = false;
 const pending = new Map();
 let waiting = []; // demandes faites pendant que le moteur redémarre : envoyées dès qu'il est relancé
 const failAll = (msg) => { for (const { reject } of pending.values()) reject(new Error(msg)); pending.clear(); waiting = []; };
 function startService() {
+  if (svcPause || svc) return; // en pause pendant un remplacement du dossier AddOns
   const born = Date.now(), c = claudeCmd();
   let ended = false, lastErr = "";
   const proc = svc = spawn(NODE, ["--no-warnings", path.join(ENGINE, "service.js")], { cwd: fs.existsSync(ENGINE) ? ENGINE : ROOT, windowsHide: true,
@@ -122,7 +123,7 @@ function startService() {
     if (svc === proc) svc = null;
     const late = new Set(waiting.map((l) => l.id)); // jamais envoyées : elles attendent le moteur suivant
     for (const [id, { reject }] of pending) if (!late.has(id)) { pending.delete(id); reject(new Error("Moteur redémarré : réessayer.")); }
-    if (app.isQuitting) return;
+    if (app.isQuitting || svcPause) return;
     console.error("[service] arrêt", code);
     svcFails = Date.now() - born > 60000 ? 0 : svcFails + 1; // redémarrage voulu (base reconstruite) ou panne isolée : relance immédiate
     if (svcFails >= 3) { failAll("Moteur arrêté."); send("svc:event", { event: "down", data: { fails: svcFails, error: lastErr.slice(-400) } }); }
@@ -148,6 +149,13 @@ function startService() {
   const late = waiting;
   waiting = [];
   for (const l of late) proc.stdin.write(l.line);
+}
+// Arrête le moteur et rend de quoi le relancer. Les demandes faites entre-temps attendent.
+async function pauseService() {
+  svcPause = true;
+  const p = svc;
+  if (p && p.exitCode === null) await new Promise((ok) => { const t = setTimeout(ok, 5000); p.once("exit", () => { clearTimeout(t); ok(); }); p.kill(); });
+  return () => { svcPause = false; svcFails = 0; if (!app.isQuitting) startService(); };
 }
 function call(method, params) {
   return new Promise((resolve, reject) => {
@@ -963,5 +971,7 @@ ipcMain.handle("bug:capture", async () => { // l'interface a masqué les pseudos
 ipcMain.handle("bug:info", () => ({ version: currentVersion(), installed: INSTALLED, platform: process.platform, os: require("node:os").release(), arch: process.arch, electron: process.versions.electron }));
 ipcMain.handle("bug:copy", (_, text) => { clipboard.writeText(bugScrub(text || "")); return true; });
 ipcMain.handle("bug:showShot", () => { if (bugShot) shell.showItemInFolder(bugShot.file); return !!bugShot; });
+// ---------------------------------------------------------------- BigiTools + BigiUI en un geste (écran renderer\bigiui.js)
+require("./bigiui-ipc.js")({ app, ipcMain, shell, root: ROOT, wowDir: WOW_DIR, candidats: process.env.BIGITOOLS_USERDATA ? [] : WOW_CANDIDATES, send: (...a) => send(...a), pause: pauseService }); // tests : seulement le dossier donné
 ipcMain.handle("setup:done", () => { settings.setupDone = true; writeJSON(SETTINGS_FILE, settings); return true; });
 ipcMain.handle("setup:open", (_, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return true; });

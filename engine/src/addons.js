@@ -23,6 +23,8 @@ const LOCAL = (() => { try { return JSON.parse(fs.readFileSync(path.join(DATA_DI
 export const PROTECTED = {
   ...LOCAL.protected,
   BigiTools: "Addon maison de l'app BigiTools : géré par l'app elle-même.",
+  BIGILUA: "BigiUI : installé et mis à jour par l'app BigiTools (Réglages, « Interface BigiUI »).",
+  BIGILUA_WIM: "Copie temporaire de l'historique de WIM, retirée par l'app une fois reprise.",
   Grimoire: "Ancien nom de l'addon BigiTools : retiré au passage à BigiTools.",
 };
 

@@ -4,6 +4,9 @@
 
 - Compatibilité BigiUI : chemin, zone de chasse et arrivée du guide affichés sur sa carte ; messages privés de sa messagerie lus par l'application.
 - En jeu : flèche, bouton « Cibler » et alerte du radar ne se recouvrent plus à leur place d'origine.
+- Installation de BigiUI depuis l'application : BigiTools et BigiUI mis en place en un geste. Réglages copiés, ancien dossier AddOns gardé, addons au choix remis (TradeSkillMaster et DBM par défaut), historique de WIM repris.
+- Bouton « Revenir à l'ancienne interface ». Toute opération interrompue ou en échec remet le jeu dans son état d'avant.
+- BigiUI et l'addon BigiTools mis à jour ensemble au lancement de l'application, jeu fermé.
 
 ## 0.18.0 (22 décembre 2026)
 

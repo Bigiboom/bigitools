@@ -1,0 +1,277 @@
+// Installateur unique BigiTools + BigiUI (engine/src/bigiui.js), sur un faux dossier de jeu : jamais celui du joueur.
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawn } from "node:child_process";
+import { createRequire } from "node:module";
+import * as I from "../src/bigiui.js";
+
+const BASE = fs.mkdtempSync(path.join(os.tmpdir(), "bigiui-essai-"));
+process.on("exit", () => { try { fs.rmSync(BASE, { recursive: true, force: true }); } catch { /* un fichier tenu par un essai */ } });
+const ecrit = (f, t) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); };
+const toc = (titre, version, plus = "") => `## Interface: 16001\n## Title: ${titre}\n## Version: ${version}\n${plus}\nCode.lua\n`;
+function addon(base, nom, { titre = nom, version = "1.0", plus = "" } = {}) { ecrit(path.join(base, nom, `${nom}.toc`), toc(titre, version, plus)); ecrit(path.join(base, nom, "Code.lua"), `-- ${nom}\n`); }
+
+function paquet(version = "2.0.0", ui = "0.12.0") {
+  const d = fs.mkdtempSync(path.join(BASE, "paquet-"));
+  addon(d, "BigiTools", { version }); addon(d, "BIGILUA", { titre: "BIGILUA", version: ui });
+  for (const f of ["Needs", "Reminder", "ItemTips", "Plan"]) ecrit(path.join(d, "BigiTools", `${f}.lua`), "-- vide\n");
+  ecrit(path.join(d, "BIGILUA", "Images", "fond.tga"), "image".repeat(5000));
+  return { bigitools: path.join(d, "BigiTools"), bigiui: path.join(d, "BIGILUA") };
+}
+const WIM = 'WIM3_Data = {\r\n["x"] = 1,\r\n}\r\nWIM3_History = {\r\n[""] = {\r\n["Testeur"] = {\r\n["Ami"] = {\r\n{\r\n["type"] = 1,\r\n["inbound"] = true,\r\n["msg"] = "Salut\\nWIM3_Data = piège é",\r\n["time"] = 1700000000,\r\n["from"] = "Ami",\r\n},\r\n},\r\n},\r\n},\r\n}\r\nWIM3_HistoryArchive = {\r\n[""] = {\r\n["Testeur"] = {\r\n["convos"] = {\r\n["Vieux"] = "return {{type=1,inbound=false,msg=\\"Ancien\\",time=1600000000,from=\\"Testeur\\"}}",\r\n},\r\n},\r\n},\r\n}\r\nWIM3_Filters = {\r\n}\r\n';
+function jeu({ addons = true, wim = true, comptes = ["COMPTE1"] } = {}) {
+  const racine = fs.mkdtempSync(path.join(BASE, "jeu-")), w = path.join(racine, "_forever_"), a = path.join(w, "Interface", "AddOns");
+  ecrit(path.join(w, ".flavor.info"), "Product Flavor!STRING:0\nwowf\n");
+  comptes.forEach((c, i) => {
+    ecrit(path.join(w, "WTF", "Account", c, "Royaume", i ? "Autre" : "Testeur", "AddOns.txt"), "Details: enabled\nQuestie: disabled\n");
+    ecrit(path.join(w, "WTF", "Account", c, "SavedVariables", "Details.lua"), "DetailsDB = {}\n");
+    if (wim) ecrit(path.join(w, "WTF", "Account", c, "SavedVariables", "WIM.lua"), WIM);
+  });
+  if (addons) {
+    addon(a, "BigiTools", { version: "1.5.0" });
+    for (const f of ["Needs", "Reminder", "ItemTips", "Plan"]) ecrit(path.join(a, "BigiTools", `${f}.lua`), `-- ${f} du joueur\n`);
+    addon(a, "BigiTools_Nav_EK"); addon(a, "TradeSkillMaster"); addon(a, "TradeSkillMaster_AppHelper");
+    ecrit(path.join(a, "TradeSkillMaster_AppHelper", "AppData.lua"), "prix\n");
+    for (const n of ["DBM-Core", "DBM-GUI", "DBM-Party-Vanilla", "WIM", "Questie", "Auctionator"]) addon(a, n);
+    addon(a, "Details", { titre: "|cffff0000Details!|r" }); addon(a, "Details_Streamer");
+    addon(a, "Auras"); addon(a, "AurasOptions", { plus: "## Dependencies: Auras" });
+    addon(a, "Module", { plus: "## RequiredDeps: Socle" }); addon(a, "Socle");
+  }
+  return w;
+}
+const ferme = { ouvert: async () => false };
+const noms = (w) => fs.readdirSync(path.join(w, "Interface", "AddOns")).sort();
+const lire = (w, ...p) => fs.readFileSync(path.join(w, ...p), "utf8");
+// photo complète d'un dossier : chemins et contenus, hors journal
+function photo(w) {
+  const s = {};
+  const va = (d) => { for (const n of fs.readdirSync(d)) { const p = path.join(d, n), r = path.relative(w, p); if (/BigiUI-installation\.json/.test(r)) continue; if (fs.statSync(p).isDirectory()) { s[r] = "/"; va(p); } else s[r] = fs.readFileSync(p, "latin1"); } };
+  va(w); return s;
+}
+const restes = (w) => [...fs.readdirSync(w), ...fs.readdirSync(path.join(w, "Interface"))].filter((n) => /nouveau-|encours-|remplace-|\.tmp$/.test(n));
+const defauts = (w) => I.liste(w).filter((g) => g.garde).map((g) => g.cle);
+const faute = (code, chemin) => Object.assign(new Error(code), { code, path: chemin });
+
+test("liste : regroupement, choix par défaut, dépendances", () => {
+  const w = jeu(), l = I.liste(w), g = (c) => l.find((x) => x.cle === c);
+  assert.deepEqual(defauts(w).sort(), ["DBM-Core", "TradeSkillMaster"]);
+  assert.deepEqual(g("DBM-Core").dossiers, ["DBM-Core", "DBM-GUI", "DBM-Party-Vanilla"]);
+  assert.deepEqual(g("Details").dossiers, ["Details", "Details_Streamer"]);
+  assert.equal(g("Details").titre, "Details!");
+  assert.deepEqual(g("Auras").dossiers, ["Auras", "AurasOptions"]);
+  assert.ok(!l.some((x) => /^BigiTools|BIGILUA/.test(x.cle)), "les addons de l'app ne sont pas à cocher");
+  assert.deepEqual(I.avecBesoins(l, ["Module"]).map((x) => x.cle).sort(), ["Module", "Socle"]);
+});
+
+test("installation : contenu, fichiers de l'app repris, ancien dossier intact, historique WIM", async () => {
+  const w = jeu(), p = paquet(), avant = photo(path.join(w, "Interface", "AddOns")), wtf = photo(path.join(w, "WTF"));
+  const pl = await I.plan(w, p, ferme);
+  assert.equal(pl.wim, 2); assert.equal(pl.ouvert, false); assert.match(pl.noms.ancien, /AddOns\.old-\d{4}-\d\d-\d\d$/);
+  const etapes = [];
+  const r = await I.installe(w, p, defauts(w), { ...ferme, avance: (a) => etapes.push(a.part) });
+  assert.deepEqual(noms(w), ["BIGILUA", "BIGILUA_WIM", "BigiTools", "BigiTools_Nav_EK", "DBM-Core", "DBM-GUI", "DBM-Party-Vanilla", "TradeSkillMaster", "TradeSkillMaster_AppHelper"].sort());
+  assert.match(lire(w, "Interface/AddOns/BigiTools/BigiTools.toc"), /2\.0\.0/);
+  for (const f of ["Needs", "Reminder", "ItemTips", "Plan"]) assert.equal(lire(w, `Interface/AddOns/BigiTools/${f}.lua`), `-- ${f} du joueur\n`);
+  assert.equal(r.range, pl.noms.ancien);
+  assert.deepEqual(photo(path.join(w, r.range)), avant, "ancien dossier AddOns inchangé");
+  assert.deepEqual(photo(path.join(w, r.copieWtf)), wtf, "copie de WTF exacte");
+  assert.deepEqual(photo(path.join(w, "WTF")), wtf, "WTF inchangé");
+  assert.deepEqual(restes(w), []);
+  assert.ok(etapes.every((x, i) => x >= 0 && x <= 1 && (!i || x >= etapes[i - 1])), "avancement croissant");
+  const h = lire(w, "Interface/AddOns/BIGILUA_WIM/Historique1.lua");
+  assert.ok(!/^WIM3_(Data|Filters)/m.test(h)); assert.match(h, /piège é/); assert.match(h, /Vieux/);
+  assert.equal(r.installe && r.retour, true);
+});
+
+test("premier lancement : aucun addon, ni WTF, ni dossier AddOns ; retour à l'état d'origine", async () => {
+  const w = jeu({ addons: false, wim: false, comptes: [] }), p = paquet();
+  const r = await I.installe(w, p, [], ferme);
+  assert.equal(r.range, null); assert.equal(r.copieWtf, null);
+  assert.deepEqual(noms(w), ["BIGILUA", "BigiTools"]);
+  const b = await I.revient(w, ferme);
+  assert.deepEqual(noms(w), []); assert.ok(fs.existsSync(path.join(w, b.cote, "BIGILUA")));
+});
+
+test("second passage le même jour : l'origine reste l'interface d'avant, choix repris", async () => {
+  const w = jeu(), p = paquet(), avant = photo(path.join(w, "Interface", "AddOns"));
+  const un = await I.installe(w, p, defauts(w), ferme);
+  assert.deepEqual(defauts(w).sort(), ["DBM-Core", "TradeSkillMaster"]);
+  assert.ok(I.liste(w).some((g) => g.cle === "Details" && !g.present), "addon écarté encore proposé");
+  const deux = await I.installe(w, p, ["TradeSkillMaster", "Details"], ferme);
+  assert.equal(deux.range, `${un.range}-2`); assert.equal(deux.copieWtf, `${un.copieWtf}-2`);
+  assert.ok(noms(w).includes("Details_Streamer")); assert.ok(!noms(w).includes("DBM-Core")); assert.ok(noms(w).includes("BigiTools_Nav_EK"));
+  assert.equal(deux.ancien, un.range);
+  await I.revient(w, ferme);
+  assert.deepEqual(photo(path.join(w, "Interface", "AddOns")), avant);
+  // et de nouveau, toujours le même jour
+  const trois = await I.installe(w, p, defauts(w), ferme);
+  assert.equal(trois.installe, true); assert.notEqual(trois.range, deux.range);
+});
+
+test("retour : liste des addons actifs remise, réglages seulement sur demande", async () => {
+  for (const reglages of [false, true]) {
+    const w = jeu(), p = paquet();
+    await I.installe(w, p, [], ferme);
+    ecrit(path.join(w, "WTF/Account/COMPTE1/SavedVariables/Details.lua"), "DetailsDB = { apres = 1 }\n");
+    ecrit(path.join(w, "WTF/Account/COMPTE1/Royaume/Testeur/AddOns.txt"), "BIGILUA: enabled\n");
+    ecrit(path.join(w, "Interface/AddOns/BigiTools/Plan.lua"), "-- plan récent\n");
+    const r = await I.revient(w, { ...ferme, reglages });
+    assert.equal(lire(w, "WTF/Account/COMPTE1/Royaume/Testeur/AddOns.txt"), "Details: enabled\nQuestie: disabled\n");
+    assert.equal(/apres/.test(lire(w, "WTF/Account/COMPTE1/SavedVariables/Details.lua")), !reglages);
+    assert.equal(lire(w, "Interface/AddOns/BigiTools/Plan.lua"), "-- plan récent\n");
+    assert.equal(r.installe, false); assert.deepEqual(restes(w), []);
+    if (reglages) assert.ok(fs.readdirSync(w).some((n) => /^WTF\.bigiui-/.test(n)), "réglages récents gardés à côté");
+    await assert.rejects(I.revient(w, ferme), /Aucune ancienne interface/);
+  }
+});
+
+test("jeu ouvert : refus avant, et refus s'il est lancé pendant la copie", async () => {
+  const w = jeu(), p = paquet(), avant = photo(w);
+  await assert.rejects(I.installe(w, p, [], { ouvert: async () => true }), (e) => e.code === "jeu");
+  assert.deepEqual(photo(w), avant);
+  let n = 0;
+  await assert.rejects(I.installe(w, p, [], { ouvert: async () => ++n > 1 }), (e) => e.code === "jeu" && /Rien n'a été changé/.test(e.message));
+  assert.deepEqual(photo(w), avant);
+});
+
+test("disque plein : refus avant de commencer, et retour complet en cours de copie", async () => {
+  const w = jeu(), p = paquet(), avant = photo(w);
+  await assert.rejects(I.installe(w, p, [], { ...ferme, place: async () => 1e6 }), /Place insuffisante/);
+  assert.deepEqual(photo(w), avant);
+  let n = 0;
+  await assert.rejects(I.installe(w, p, defauts(w), { ...ferme, crochet: (q, s) => { if (q === "copie" && ++n === 6) throw faute("ENOSPC", s); } }), /Disque plein.*Rien n'a été changé/s);
+  assert.deepEqual(photo(w), avant); assert.deepEqual(restes(w), []);
+});
+
+test("échec à chaque point possible : tout revient, pour l'installation, le retour et la mise à jour", async () => {
+  const p = paquet();
+  const scenarios = [
+    ["installe", (w) => w, (w, o) => I.installe(w, p, defauts(w), o)],
+    ["revient", async (w) => { await I.installe(w, p, [], ferme); }, (w, o) => I.revient(w, { ...o, reglages: true })],
+    ["metAJour", async (w) => { await I.installe(w, p, [], ferme); }, (w, o) => I.metAJour(w, paquet("3.0.0", "0.13.0"), o)],
+  ];
+  for (const [nom, avantCoup, agit] of scenarios) {
+    let points = 0;
+    { const w = jeu(); await avantCoup(w); await agit(w, { ...ferme, crochet: () => { points++; } }); }
+    assert.ok(points > 3, nom);
+    for (let k = 1; k <= points; k++) {
+      const w = jeu(); await avantCoup(w);
+      const avant = photo(w), etat = I.etat(w);
+      let n = 0;
+      await assert.rejects(agit(w, { ...ferme, crochet: () => { if (++n === k) throw faute("EIO"); } }), /Rien n'a été changé/, `${nom}, point ${k}`);
+      assert.deepEqual(photo(w), avant, `${nom}, point ${k}`);
+      assert.deepEqual(I.etat(w), etat);
+    }
+  }
+});
+
+test("coupure de courant à chaque point : la reprise annule ou termine, sans rien perdre", async () => {
+  const p = paquet();
+  // la coupure est simulée par une copie du dossier du jeu, prise au point d'arrêt
+  const vues = [];
+  const w = jeu(), avant = photo(w);
+  await I.installe(w, p, defauts(w), { ...ferme, crochet: (q, a) => { if (q === "renomme" || q === "validation") { const d = path.join(fs.mkdtempSync(path.join(BASE, "coupure-")), "_forever_"); fs.cpSync(w, d, { recursive: true }); vues.push(d); } } });
+  const apres = photo(w);
+  assert.equal(vues.length, 4);
+  for (const [i, d] of vues.entries()) {
+    assert.equal(I.etat(d).interrompu, true);
+    const r = await I.repare(d, ferme);
+    assert.equal(r, i === 3 ? "terminee" : "annulee");
+    const nu = (s) => Object.fromEntries(Object.entries(s).map(([k, v]) => [k, v.replace(/X-BigiTools-Copie: \d+/, "")]));
+    assert.deepEqual(nu(photo(d)), nu(i === 3 ? apres : avant), `coupure ${i}`);
+    assert.equal(await I.repare(d, ferme), null);
+  }
+  // le jeu relancé après la coupure a recréé un dossier AddOns : mis de côté, pas effacé
+  const d = path.join(fs.mkdtempSync(path.join(BASE, "coupure-")), "_forever_");
+  const w2 = jeu(); let pris = false;
+  await I.installe(w2, p, [], { ...ferme, crochet: (q, de) => { if (q === "renomme" && /nouveau-/.test(de) && !pris) { pris = true; fs.cpSync(w2, d, { recursive: true }); } } });
+  assert.ok(!fs.existsSync(path.join(d, "Interface/AddOns")));
+  addon(path.join(d, "Interface/AddOns"), "Ajout");
+  await I.repare(d, ferme);
+  assert.ok(noms(d).includes("Details"));
+  const cote = fs.readdirSync(path.join(d, "Interface")).find((n) => /^AddOns\.ecarte-/.test(n));
+  assert.ok(fs.existsSync(path.join(d, "Interface", cote, "Ajout")));
+});
+
+test("fichier verrouillé pour de vrai (Windows) : refus propre, puis succès une fois libéré", { skip: process.platform !== "win32" }, async () => {
+  const w = jeu(), p = paquet(), avant = photo(w);
+  const tenu = fs.openSync(path.join(w, "Interface/AddOns/Details/Code.lua"), "r"); // un fichier ouvert empêche de renommer son dossier parent
+  await assert.rejects(I.installe(w, p, [], ferme), /utilisé par un autre programme.*Rien n'a été changé/s);
+  fs.closeSync(tenu);
+  assert.deepEqual(photo(w), avant); assert.deepEqual(restes(w), []);
+  // lecture interdite dans WTF
+  const f = path.join(w, "WTF/Account/COMPTE1/SavedVariables/Details.lua");
+  const ps = spawn("powershell.exe", ["-NoProfile", "-Command", `$h=[IO.File]::Open('${f}','Open','ReadWrite','None'); 'pris'; [Console]::In.ReadLine() | Out-Null; $h.Close()`], { stdio: ["pipe", "pipe", "ignore"] });
+  await new Promise((ok) => ps.stdout.once("data", ok));
+  await assert.rejects(I.installe(w, p, [], ferme), /utilisé par un autre programme/);
+  const fin = new Promise((ok) => ps.once("exit", ok)); ps.stdin.end("\n"); await fin;
+  assert.deepEqual(photo(w), avant);
+  assert.equal((await I.installe(w, p, [], ferme)).ok, true);
+});
+
+test("paquet incomplet ou absent : refus sans changement", async () => {
+  const w = jeu(), p = paquet(), avant = photo(w);
+  fs.rmSync(path.join(p.bigiui, "Code.lua"));
+  await assert.rejects(I.installe(w, p, [], ferme), /Paquet BIGILUA incomplet/);
+  await assert.rejects(I.installe(w, { ...p, bigiui: path.join(BASE, "absent") }, [], ferme), /absent de l'application/);
+  assert.deepEqual(photo(w), avant);
+});
+
+test("mise à jour : les deux addons ensemble, fichiers de l'app gardés, jamais de retour en arrière", async () => {
+  const w = jeu();
+  assert.deepEqual(I.aMettreAJour(w, paquet("9.0.0", "9.0.0")), [], "rien tant que BigiUI n'est pas installé par l'app");
+  await I.installe(w, paquet(), ["TradeSkillMaster"], ferme);
+  assert.deepEqual(I.aMettreAJour(w, paquet("1.9.0", "0.11.9")), []);
+  const p = paquet("2.1.0", "0.12.10");
+  await assert.rejects(I.metAJour(w, p, { ouvert: async () => true }), (e) => e.code === "jeu");
+  const r = await I.metAJour(w, p, ferme);
+  assert.deepEqual(r.maj.map((x) => `${x.nom} ${x.version}`), ["BigiTools 2.1.0", "BIGILUA 0.12.10"]);
+  assert.equal(lire(w, "Interface/AddOns/BigiTools/Plan.lua"), "-- Plan du joueur\n");
+  assert.ok(noms(w).includes("TradeSkillMaster")); assert.deepEqual(restes(w), []);
+  assert.equal(I.etat(w).retour, true, "le retour reste possible après une mise à jour");
+});
+
+test("historique WIM : comptes séparés, WIM gardé, fichier abîmé, retrait après reprise", async () => {
+  const p = paquet(), w = jeu({ comptes: ["COMPTE1", "COMPTE2"] });
+  await I.installe(w, p, [], ferme);
+  const { lua, lauxlib, lualib, to_luastring } = createRequire(import.meta.url)("fengari");
+  const joue = (n, qui) => {
+    const L = lauxlib.luaL_newstate(); lualib.luaL_openlibs(L);
+    const src = `UnitName = function() return "${qui}" end\n(function()\n${lire(w, "Interface/AddOns/BIGILUA_WIM", n)}\nend)()\nr = WIM3_History and WIM3_History[""].Testeur.Ami[1].msg or "rien"`;
+    assert.equal(lauxlib.luaL_dostring(L, to_luastring(src)), 0, lua.lua_tojsstring(L, -1));
+    lua.lua_getglobal(L, to_luastring("r")); return lua.lua_tojsstring(L, -1);
+  };
+  assert.match(joue("Historique1.lua", "Testeur"), /^Salut\n/); assert.equal(joue("Historique1.lua", "Autre"), "rien"); assert.equal(joue("Historique2.lua", "Testeur"), "rien");
+  assert.equal(await I.nettoieWim(w, ferme), false, "pas encore reprise");
+  const plusTard = new Date(Date.now() + 5000);
+  for (const c of ["COMPTE1", "COMPTE2"]) { const f = path.join(w, `WTF/Account/${c}/SavedVariables/BIGILUA.lua`); ecrit(f, 'BIGILUA_DB = {\n["wimRepris"] = 1700000000,\n}\n'); fs.utimesSync(f, plusTard, plusTard); }
+  assert.equal(await I.nettoieWim(w, { ouvert: async () => true }), false);
+  assert.equal(await I.nettoieWim(w, ferme), true); assert.ok(!noms(w).includes("BIGILUA_WIM"));
+
+  const w2 = jeu(); await I.installe(w2, p, ["WIM"], ferme); assert.ok(noms(w2).includes("WIM") && !noms(w2).includes("BIGILUA_WIM"));
+  const w3 = jeu(); ecrit(path.join(w3, "WTF/Account/COMPTE1/SavedVariables/WIM.lua"), 'WIM3_History = {\n["a"] = {{{\n');
+  const r = await I.installe(w3, p, [], ferme); assert.equal(r.wimIllisible, true); assert.ok(!noms(w3).includes("BIGILUA_WIM"));
+});
+
+test("plusieurs clients : voisins Forever trouvés, autres versions du jeu ignorées", async () => {
+  const w = jeu(), racine = path.dirname(w);
+  ecrit(path.join(racine, "_forever_test_", ".flavor.info"), "Product Flavor!STRING:0\nwowf\n");
+  ecrit(path.join(racine, "_classic_era_", ".flavor.info"), "Product Flavor!STRING:0\nwow_classic_era\n");
+  const l = I.clients([w, path.join(racine, "_forever_test_")], w);
+  assert.deepEqual(l.map((c) => [c.nom, c.actif]), [["_forever_", true], ["_forever_test_", false]]);
+  await I.installe(l[1].dir, paquet(), [], ferme);
+  assert.deepEqual(I.clients([w], w).map((c) => c.installe), [false, true]);
+  await assert.rejects(I.installe(path.join(racine, "_classic_era_"), paquet(), [], ferme), /non reconnu/);
+});
+
+test("jeu ouvert : détection réelle par le chemin du programme (Windows)", { skip: process.platform !== "win32" }, async () => {
+  const w = jeu();
+  assert.equal(await I.jeuOuvert(w), false);
+  fs.copyFileSync(path.join(process.env.SystemRoot, "System32", "PING.EXE"), path.join(w, "Wow.exe"));
+  const p = spawn(path.join(w, "Wow.exe"), ["-n", "30", "127.0.0.1"], { stdio: "ignore" });
+  await new Promise((ok) => p.once("spawn", ok));
+  try { assert.equal(await I.jeuOuvert(w), true); assert.equal(await I.jeuOuvert(jeu()), false); } finally { const fin = new Promise((ok) => p.once("exit", ok)); p.kill(); await fin; }
+});

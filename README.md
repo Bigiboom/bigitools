@@ -11,6 +11,8 @@ Compagnon pour **World of Warcraft: Forever** (Windows, Mac) : application de bu
 xattr -cr /Applications/BigiTools.app
 ```
 
+**BigiUI** : l'application installe aussi l'interface [BigiUI](https://github.com/Bigiboom/BigiUI) (premier lancement, ou Réglages, « Interface BigiUI »). Les addons déplacés sont affichés avant, gardés à côté, et l'ancienne interface revient d'un clic.
+
 **Depuis les sources** : `npm install`, puis `npm start` (Node.js 22.13 ou plus).
 
 Le premier lancement configure le dossier du jeu, l'addon et la base de données du jeu.

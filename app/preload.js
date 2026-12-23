@@ -32,5 +32,8 @@ contextBridge.exposeInMainWorld("bigitools", {
   onAssets: on("assets:updated"),
   setup: { status: () => ipcRenderer.invoke("setup:status"), chooseWow: () => ipcRenderer.invoke("setup:chooseWow"), installAddon: () => ipcRenderer.invoke("setup:installAddon"),
     assets: () => ipcRenderer.invoke("setup:assets"), buildDb: () => ipcRenderer.invoke("setup:buildDb"), done: () => ipcRenderer.invoke("setup:done"), open: (u) => ipcRenderer.invoke("setup:open", u) },
+  bigiui: { clients: () => ipcRenderer.invoke("bigiui:clients"), etat: () => ipcRenderer.invoke("bigiui:etat"), plan: (dir) => ipcRenderer.invoke("bigiui:plan", { dir }), ouvert: (dir) => ipcRenderer.invoke("bigiui:ouvert", { dir }),
+    installe: (dir, cles) => ipcRenderer.invoke("bigiui:installe", { dir, cles }), revient: (dir, reglages) => ipcRenderer.invoke("bigiui:revient", { dir, reglages }), maj: (dir) => ipcRenderer.invoke("bigiui:maj", { dir }),
+    montre: (dir, dossier) => ipcRenderer.invoke("bigiui:montre", { dir, dossier }), onAvance: on("bigiui:avance"), onInfo: on("bigiui:info") },
   terrain: { status: () => ipcRenderer.invoke("terrain:status"), focus: (f) => ipcRenderer.invoke("terrain:focus", f), onTiles: on("terrain:tiles"), onStatus: on("terrain:status") },
 });

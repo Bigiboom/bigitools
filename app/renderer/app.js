@@ -2832,6 +2832,7 @@ function toast(html, onClick) {
   $("#toasts").appendChild(el);
   setTimeout(close, 9000);
 }
+window.__toast = toast; // écran BigiUI (bigiui.js)
 function setAddonBadge(r) {
   const n = r?.updates || 0;
   const b = $("#addon-badge");
@@ -3015,6 +3016,7 @@ ${sndRow(cat, "done", "Son de réponse prête", "Joué quand le GPS ou la répon
     <div class="settings-row"><span class="gold">Réimporter ${qtip("Automatique à chaque /reload ou déconnexion.")}</span><div><button class="btn small" id="set-ingest">Relire les fichiers du jeu</button></div></div>
     <div class="settings-row"><span class="gold">Base du jeu ${qtip("Quêtes, PNJ et objets : QuestieDB et tables du client. Plans et butin de donjon : Dungeon Journal, par Exehn. Téléchargés et tenus à jour automatiquement.")}</span><div><button class="btn small" id="set-game">Mettre à jour</button> <span class="muted small" id="set-game-st">Construite le ${st.gameDbBuilt ? new Date(st.gameDbBuilt).toLocaleString("fr-FR") : "?"}</span></div></div>
     <div class="settings-row"><span class="gold">Installation ${qtip("Dossier du jeu, addon, polices, base du jeu, Claude Code.")}</span><div><button class="btn small" id="set-setup">Vérifier l'installation</button></div></div>
+    <div class="settings-row"><span class="gold">Interface BigiUI ${qtip("Installation, addons gardés, retour à l'ancienne interface.")}</span><div><button class="btn small" id="set-bigiui">Ouvrir</button></div></div>
     <div class="settings-row"><span class="gold">Addon en jeu ${qtip("Banque, courrier et métiers : à ouvrir au moins une fois par personnage pour être enregistrés.")}</span><div class="small muted"><span class="gold">/bigitools</span> : données enregistrées</div></div>`;
   $$("[data-del-note]").forEach((b) => b.addEventListener("click", async () => { await call("removeNote", { id: Number(b.dataset.delNote) }); renderSettings(); }));
   $("#note-add").addEventListener("click", async () => {
@@ -3024,6 +3026,7 @@ ${sndRow(cat, "done", "Son de réponse prête", "Joué quand le GPS ou la répon
   });
   $("#set-model").addEventListener("change", (e) => G.settings.set({ model: e.target.value }));
   $("#set-setup").addEventListener("click", () => openSetup(true));
+  $("#set-bigiui").addEventListener("click", () => window.__openBigiui());
   sndBind();
   $("#set-auto").addEventListener("change", (e) => G.settings.set({ addonsAuto: e.target.checked }));
   $("#set-live").addEventListener("change", (e) => {
@@ -4474,6 +4477,9 @@ const SETUP_STEPS = [
     action: { label: "Installer Claude Code", run: () => G.setup.open("https://claude.com/claude-code") } },
   { key: "addon", title: "Addon BigiTools dans le jeu", ok: (s) => s.addon.ok, need: (s) => s.wowOk, info: (s) => (s.addon.ok ? `Version ${esc(s.addon.have)}` : s.addon.have ? `Version ${esc(s.addon.have)} installée, ${esc(s.addon.want)} disponible` : "Non installé"),
     action: { label: "Installer", run: () => G.setup.installAddon() } },
+  { key: "bigiui", title: "Interface BigiUI (remplace les addons actuels, gardés à côté)", ok: (s) => !!s.bigiui?.installe, optional: true, need: (s) => s.wowOk,
+    info: (s) => (s.bigiui?.installe ? `Version ${esc(s.bigiui.bigiui)}` : `Facultatif ${qtip("Liste des addons déplacés affichée avant tout changement. Retour à l'ancienne interface possible à tout moment.")}`),
+    action: { label: "Voir et installer", run: () => window.__openBigiui() } },
   { key: "tsm", title: "Prix de l'HV à jour : TradeSkillMaster (recommandé)", ok: (s) => !!s.tsm?.installed && !!s.tsm?.realms?.length, optional: true, need: (s) => s.wowOk,
     info: (s) => (s.tsm?.installed && s.tsm?.realms?.length ? `Prix reçus pour ${esc(s.tsm.realms.map((r) => r.name).join(", "))}`
       : (s.addonFolders || []).includes("TradeSkillMaster")
@@ -4496,6 +4502,7 @@ const SETUP_STEPS = [
 let setupState = null;
 async function renderSetup() {
   setupState = await G.setup.status();
+  setupState.bigiui = await G.bigiui.etat().catch(() => null);
   const [inst, tsm] = await Promise.all([call("addonsInstalled").catch(() => []), call("tsmStatus").catch(() => null)]);
   setupState.addonFolders = (inst || []).flatMap((a) => a.folders || []);
   setupState.tsm = tsm;
@@ -4540,7 +4547,9 @@ async function setupAll() {
     if (!setupState || st.ok(setupState) || (st.need && !st.need(setupState))) continue;
     await setupRun(k, $(`[data-setup="${k}"]`));
   }
+  if (setupState?.wowOk && setupState.bigiui?.ok && !setupState.bigiui.installe) window.__openBigiui(); // rien n'est déplacé sans accord : la liste s'affiche
 }
+window.addEventListener("bigiui-change", () => { if (!$("#setup").hidden) renderSetup(); verRefresh(true); });
 window.__openSetup = openSetup; // diagnostic (tests)
 setTimeout(() => openSetup(false), 1500);
 
@@ -5202,7 +5211,7 @@ const fmtMoney = (c) => { c = Math.max(0, Math.round(c || 0)); const g = Math.fl
 // ================================================================= État de BigiTools : appli, addon, base du jeu, direct
 // Une pastille dans la barre du bas (verte : tout est à jour ; orange : un point à voir ; bleue : base du jeu en reconstruction),
 // et un panneau qui dit pour chaque élément ce qui tourne, ce qui est attendu, avec un bouton pour le remettre à jour.
-const VER = { app: null, appv: null, setup: null };
+const VER = { app: null, appv: null, setup: null, bigiui: null };
 const verAgo = (iso) => { if (!iso) return "jamais"; const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000); return m < 2 ? "à l'instant" : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.round(m / 60)} h` : new Date(iso).toLocaleDateString("fr-FR"); };
 function verRows() {
   const s = state.status || {}, g = s.game || {}, j = g.job || {}, su = VER.setup, a = VER.app, av = VER.appv;
@@ -5219,6 +5228,9 @@ function verRows() {
     rows.push({ key: "addon", ok: !!ad.ok, title: `Addon en jeu ${ad.have || "absent"}`, text: ad.ok ? "à jour" : `version ${ad.want} livrée avec l'application : installer, puis relancer le jeu`,
       action: ad.ok ? null : ["Installer l'addon", async () => { const r = await G.setup.installAddon(); toast(r?.ok ? `<b>Addon ${esc(r.version)} installé</b><div class="muted small">Relancer le jeu s'il est ouvert : /reload ne suffit pas.</div>` : `<b>Échec</b> : ${esc(r?.error || "?")}`); verRefresh(true); }] });
   }
+  // 2 bis. BigiUI, installé par l'app
+  const bu = VER.bigiui;
+  if (bu?.installe) rows.push({ key: "bigiui", ok: !bu.maj.length, title: `BigiUI ${bu.bigiui}`, text: bu.maj.length ? "mise à jour livrée avec l'application : fermer le jeu, puis installer" : "à jour", action: ["Ouvrir", () => window.__openBigiui()], actionAlways: true });
   // 3. la base du jeu
   if (j.state === "download" || j.state === "build") rows.push({ key: "db", busy: true, title: "Base du jeu : mise à jour en cours", pct: j.state === "download" && j.n ? Math.round((j.i / j.n) * 80) : 90,
     text: j.state === "download" ? `téléchargement des données du jeu ${j.i}/${j.n}` : "construction de la base (quêtes, PNJ, objets, sorts)…" });
@@ -5255,7 +5267,7 @@ let verBusyFlag = false;
 const verBusy = (on) => { verBusyFlag = on; if (on && state.status) (state.status.game ||= {}).job = { state: "download", i: 0, n: 48 }; verPaint(); };
 async function verRefresh(full) {
   if (full) {
-    [VER.setup, VER.appv, VER.app] = await Promise.all([G.setup.status().catch(() => null), G.appUpdate.version?.().catch(() => null), G.appUpdate.get().catch(() => null)]);
+    [VER.bigiui, VER.setup, VER.appv, VER.app] = await Promise.all([G.bigiui.etat().catch(() => null), G.setup.status().catch(() => null), G.appUpdate.version?.().catch(() => null), G.appUpdate.get().catch(() => null)]);
   }
   verPaint();
 }

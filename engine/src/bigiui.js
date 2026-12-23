@@ -1,0 +1,435 @@
+// Installateur unique de BigiTools et BigiUI (dossier BIGILUA) dans un client WoW Forever.
+// Règle générale : tout ou rien. Le nouveau dossier AddOns est préparé à côté, puis échangé par renommage ; l'ancien est gardé
+// sous AddOns.old-AAAA-MM-JJ. Un journal, écrit avant le moindre changement, permet de tout remettre après une coupure.
+// Ce module ne connaît ni les réglages ni le dossier du jeu de l'app : tout lui est donné en paramètre (essais sur un faux jeu).
+import fs from "node:fs";
+import fsp from "node:fs/promises";
+import path from "node:path";
+import { execFile } from "node:child_process";
+import { saveFile } from "./files.js";
+import { parseSavedVariables } from "./lua.js";
+
+const ECRITS = ["Needs.lua", "Reminder.lua", "ItemTips.lua", "Plan.lua"]; // écrits par l'app dans l'addon BigiTools : repris, jamais remplacés
+const JOURNAL = "Interface/BigiUI-installation.json";
+const ACTIF = "Interface/AddOns";
+const MARGE = 300e6;
+const GERES = /^(BigiTools|BIGILUA|BIGILUA_WIM|Grimoire|BigiTools_Nav_.+)$/i; // fournis par l'installateur : hors de la liste à cocher
+
+const existe = (p) => { try { fs.lstatSync(p); return true; } catch { return false; } };
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+const lit = (f) => { try { return fs.readFileSync(f, "utf8"); } catch { return ""; } };
+const dossiers = (d) => { try { return fs.readdirSync(d).filter((n) => { try { return fs.statSync(path.join(d, n)).isDirectory(); } catch { return false; } }); } catch { return []; } };
+const jourDe = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+// premier nom libre : AddOns.old-2026-12-23, puis -2, -3… (plusieurs passages le même jour)
+function nomLibre(wowDir, base) {
+  for (let i = 1; ; i++) { const n = i === 1 ? base : `${base}-${i}`; if (!existe(path.join(wowDir, n))) return n; }
+}
+export function versionPlusRecente(a, b) {
+  const [x, y] = [a, b].map((v) => String(v || "0").replace(/^v/, "").split(".").map((n) => parseInt(n, 10) || 0));
+  for (let i = 0; i < 4; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+  return false;
+}
+
+// ------------------------------------------------------------------ erreurs lisibles
+export class Refus extends Error { constructor(code, message) { super(message); this.code = code; } }
+function lisible(e, wowDir) {
+  if (e instanceof Refus) return e.message;
+  const ou = e?.path ? ` (${path.relative(wowDir, e.path) || e.path})` : "";
+  if (e?.code === "ENOSPC") return "Disque plein : place insuffisante pour terminer.";
+  if (["EBUSY", "EPERM", "EACCES", "ENOTEMPTY"].includes(e?.code)) return `Fichier ou dossier utilisé par un autre programme, ou protégé${ou}. Fermer le jeu, l'application TSM, le gestionnaire d'addons et l'Explorateur, puis réessayer.`;
+  if (e?.code === "EROFS") return "Disque en lecture seule.";
+  return String(e?.message || e);
+}
+
+// ------------------------------------------------------------------ clients et jeu ouvert
+const estForever = (d) => {
+  if (!fs.existsSync(d)) return false;
+  const f = lit(path.join(d, ".flavor.info"));
+  return f ? /\bwowf\b/i.test(f) : /^_forever/i.test(path.basename(d)) && fs.existsSync(path.join(d, "Interface"));
+};
+// clients Forever : les dossiers connus et leurs voisins (…\World of Warcraft\_forever_, _forever_ptr_…)
+export function clients(connus, actif = "") {
+  const vus = new Map(), cle = (d) => path.resolve(d).toLowerCase();
+  const ajoute = (d) => { if (d && !vus.has(cle(d)) && estForever(d)) vus.set(cle(d), path.resolve(d)); };
+  for (const d of [actif, ...connus].filter(Boolean)) {
+    ajoute(d);
+    const racine = path.dirname(path.resolve(d));
+    for (const n of dossiers(racine)) if (/^_.+_$/.test(n)) ajoute(path.join(racine, n));
+  }
+  return [...vus.values()].map((dir) => ({ dir, nom: path.basename(dir), actif: !!actif && cle(dir) === cle(actif), addons: dossiers(path.join(dir, ACTIF)).length, ...etat(dir) }));
+}
+const lance = (exe, args) => new Promise((ok, ko) => execFile(exe, args, { windowsHide: true, timeout: 20000, maxBuffer: 4e6 }, (e, out) => (e ? ko(e) : ok(String(out)))));
+const EXE_JEU = /^wow(classic)?[tb]?(-64)?\.exe$/i;
+// Vrai si ce client tourne. Chemin du programme illisible (jeu lancé en administrateur) : compté comme ouvert.
+export async function jeuOuvert(wowDir) {
+  if (process.platform !== "win32") return /World of Warcraft/i.test(await lance("ps", ["-axo", "comm="]).catch(() => ""));
+  let lignes;
+  try {
+    const out = await lance("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", "[Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-CimInstance Win32_Process -Filter \"Name like 'wow%'\" -ErrorAction Stop | ForEach-Object { $_.Name + '|' + $_.ExecutablePath }; 'fin'"]);
+    if (!/fin\s*$/.test(out)) throw new Error("liste incomplète");
+    lignes = out.split(/\r?\n/).filter((l) => l.includes("|")).map((l) => { const i = l.indexOf("|"); return [l.slice(0, i), l.slice(i + 1).trim()]; });
+  } catch {
+    try { lignes = (await lance("tasklist.exe", ["/fo", "csv", "/nh"])).split(/\r?\n/).map((l) => [/^"([^"]+)"/.exec(l)?.[1] || "", ""]); }
+    catch { throw new Refus("jeu", "Impossible de vérifier si le jeu est fermé."); }
+  }
+  const ici = new Set([path.resolve(wowDir).toLowerCase()]);
+  try { ici.add(fs.realpathSync.native(wowDir).toLowerCase()); } catch { /* chemin tel quel */ }
+  return lignes.some(([nom, exe]) => EXE_JEU.test(nom) && (!exe || ici.has(path.dirname(exe).toLowerCase())));
+}
+async function exigeFerme(wowDir, ouvert) {
+  if (await ouvert(wowDir)) throw new Refus("jeu", "Le jeu est ouvert : le fermer complètement, puis réessayer.");
+}
+
+// ------------------------------------------------------------------ fiches d'addon (.toc)
+function fiche(dir) {
+  const nom = path.basename(dir);
+  let t = "";
+  for (const f of [`${nom}_Camelot.toc`, `${nom}_Forever.toc`, `${nom}.toc`]) if ((t = lit(path.join(dir, f)))) break;
+  if (!t) { try { t = lit(path.join(dir, fs.readdirSync(dir).find((f) => /\.toc$/i.test(f)) || "?")); } catch { /* illisible */ } }
+  const champ = (re) => (re.exec(t)?.[1] || "").replace(/\|T[^|]*\|t|\|A[^|]*\|a|\|c[0-9a-f]{8}|\|cn[^:]*:|\|r/gi, "").replace(/\s+/g, " ").trim();
+  return { titre: champ(/^##\s*Title:(.*)$/im) || nom, version: champ(/^##\s*Version:(.*)$/im) || null,
+    besoins: champ(/^##\s*(?:RequiredDeps|Dependencies|Dep\w*):(.*)$/im).split(",").map((s) => s.trim()).filter(Boolean) };
+}
+export const versionDe = (dir) => (existe(dir) ? fiche(dir).version : null);
+// Le paquet est complet si chaque fichier cité par le .toc est présent
+function verifiePaquet(dir, nom) {
+  const t = lit(path.join(dir, `${nom}.toc`));
+  if (!t) throw new Refus("paquet", `Paquet ${nom} absent de l'application : la réinstaller.`);
+  for (const l of t.split(/\r?\n/).map((x) => x.trim()).filter((x) => x && !x.startsWith("#"))) if (!fs.existsSync(path.join(dir, l.replace(/\\/g, "/")))) throw new Refus("paquet", `Paquet ${nom} incomplet (${l}) : réinstaller l'application.`);
+}
+
+// ------------------------------------------------------------------ état et journal
+function litEtat(wowDir) { try { return JSON.parse(fs.readFileSync(path.join(wowDir, JOURNAL), "utf8")) || {}; } catch { return {}; } }
+function ecritEtat(wowDir, e) { fs.mkdirSync(path.join(wowDir, "Interface"), { recursive: true }); saveFile(path.join(wowDir, JOURNAL), JSON.stringify(e, null, 1)); }
+export function etat(wowDir) {
+  const e = litEtat(wowDir), a = path.join(wowDir, ACTIF);
+  const installe = !!e.installe && existe(path.join(a, "BIGILUA"));
+  const o = installe && e.origine ? e.origine : null;
+  const retour = !!o && (o.dossier === null || existe(path.join(wowDir, o.dossier)));
+  return { installe, interrompu: !!e.encours, bigiui: versionDe(path.join(a, "BIGILUA")), bigitools: versionDe(path.join(a, "BigiTools")), date: installe ? e.date : null,
+    retour, ancien: retour ? o.dossier : null, wtf: retour && o.wtf && existe(path.join(wowDir, o.wtf)) ? o.wtf : null };
+}
+
+// ------------------------------------------------------------------ copies
+async function inventaire(src, l = [], rel = "") {
+  for (const n of await fsp.readdir(path.join(src, rel))) {
+    const r = path.join(rel, n), st = await fsp.stat(path.join(src, r)); // les liens sont suivis : la copie est autonome
+    if (st.isDirectory()) { l.push({ r, dossier: true, taille: 0 }); await inventaire(src, l, r); }
+    else if (st.isFile()) l.push({ r, taille: st.size, le: st.mtime });
+  }
+  return l;
+}
+const poids = (l) => l.reduce((s, f) => s + f.taille, 0);
+async function copie(src, dst, liste, avance, crochet) {
+  await fsp.mkdir(dst, { recursive: true });
+  for (const f of liste) if (f.dossier) await fsp.mkdir(path.join(dst, f.r), { recursive: true });
+  const reste = liste.filter((f) => !f.dossier);
+  let i = 0, faute = null;
+  await Promise.all(Array.from({ length: 8 }, async () => {
+    while (i < reste.length && !faute) {
+      const f = reste[i++], s = path.join(src, f.r), d = path.join(dst, f.r);
+      try {
+        await crochet?.("copie", s);
+        const avant = await fsp.stat(s);
+        await fsp.copyFile(s, d);
+        const apres = await fsp.stat(d);
+        if (apres.size !== avant.size && apres.size !== (await fsp.stat(s)).size) throw new Error(`Copie incomplète : ${f.r}`);
+        await fsp.utimes(d, f.le, f.le).catch(() => {});
+        avance?.(f.taille);
+      } catch (e) { faute ||= e; }
+    }
+  }));
+  if (faute) throw faute;
+}
+
+// ------------------------------------------------------------------ échanges par renommage, réversibles
+// Antivirus, indexation : un renommage refusé un instant est retenté pendant quelques secondes.
+async function renomme(wowDir, de, vers, crochet) {
+  for (let i = 0; ; i++) {
+    try { await crochet?.("renomme", de, vers); await fsp.rename(path.join(wowDir, de), path.join(wowDir, vers)); return; }
+    catch (e) { if (i >= 8 || !["EBUSY", "EPERM", "EACCES"].includes(e.code)) throw e; await pause(250); }
+  }
+}
+// un échange : { actif, neuf, ancien, avait } ; actif -> ancien (s'il existait), puis neuf -> actif
+async function echange(wowDir, x, crochet) {
+  if (x.avait) await renomme(wowDir, x.actif, x.ancien, crochet);
+  await renomme(wowDir, x.neuf, x.actif, crochet);
+}
+// Marche arrière depuis n'importe quel point d'arrêt des échanges. Rejouable.
+async function defait(wowDir, l) {
+  const la = (n) => existe(path.join(wowDir, n));
+  for (const x of [...l].reverse()) {
+    if (!la(x.neuf) && la(x.actif) && (!x.avait || la(x.ancien))) await renomme(wowDir, x.actif, x.neuf);
+    if (!x.avait || !la(x.ancien)) continue;
+    if (la(x.actif)) { // dossier recréé par le jeu après une coupure : mis de côté
+      try { fs.rmdirSync(path.join(wowDir, x.actif)); } catch { await renomme(wowDir, x.actif, nomLibre(wowDir, `${x.actif}.ecarte-${jourDe(new Date())}`)); }
+    }
+    await renomme(wowDir, x.ancien, x.actif);
+  }
+}
+// Ne supprime que des dossiers créés par ce module, reconnus à leur nom
+async function jette(wowDir, noms) {
+  for (const n of noms || []) if (/\.(nouveau|remplace|encours)-[a-z0-9]+$/.test(n)) await fsp.rm(path.join(wowDir, n), { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }).catch(() => {});
+}
+// Installation interrompue (coupure, arrêt de l'app). Échanges tous faits : elle est validée. Sinon tout est remis comme avant.
+// Rend null s'il n'y avait rien à faire.
+export async function repare(wowDir, { ouvert = jeuOuvert } = {}) {
+  const { encours: c, ...avant } = litEtat(wowDir);
+  if (!c) return null;
+  await exigeFerme(wowDir, ouvert);
+  const la = (n) => existe(path.join(wowDir, n)), l = c.echanges || [];
+  const fini = !!c.pret && l.every((x) => !la(x.neuf) && la(x.actif) && (!x.avait || la(x.ancien)));
+  if (c.pret && !fini) await defait(wowDir, l);
+  await jette(wowDir, [...(c.temporaires || []), ...(fini ? c.jetables || [] : [])]);
+  ecritEtat(wowDir, fini ? { ...avant, ...c.final } : avant);
+  return fini ? "terminee" : "annulee";
+}
+// Déroulé commun : journal, préparation, échanges, validation. Au moindre échec, retour à l'état d'avant.
+async function transaction(wowDir, { temporaires, jetables = [], echanges, prepare, final, ouvert, crochet, apres }) {
+  const avant = litEtat(wowDir), encours = { le: new Date().toISOString(), temporaires, jetables, echanges, final };
+  let entame = false;
+  try {
+    ecritEtat(wowDir, { ...avant, encours });
+    await prepare?.();
+    await exigeFerme(wowDir, ouvert); // le jeu a pu être lancé pendant la copie
+    ecritEtat(wowDir, { ...avant, encours: { ...encours, pret: true } });
+    entame = true;
+    for (const x of echanges) await echange(wowDir, x, crochet);
+    await crochet?.("validation");
+    ecritEtat(wowDir, { ...avant, ...final });
+  } catch (e) {
+    try { if (entame) await defait(wowDir, echanges); } catch (e2) {
+      throw new Refus("reprise", `${lisible(e, wowDir)} Retour en arrière incomplet : ${lisible(e2, wowDir)} Il sera repris au prochain lancement de BigiTools.`);
+    }
+    await jette(wowDir, temporaires);
+    try { ecritEtat(wowDir, avant); } catch { /* le journal reste : sans effet à la reprise, tout est déjà remis */ }
+    throw new Refus(e.code || "echec", `${lisible(e, wowDir)} Rien n'a été changé.`);
+  }
+  await jette(wowDir, jetables);
+  await apres?.();
+}
+
+// ------------------------------------------------------------------ historique de WIM
+// WIM n'est pas chargé : ses deux tables de messages sont recopiées dans un petit addon de données, que BigiUI lit à la connexion.
+function comptes(wowDir) {
+  const base = path.join(wowDir, "WTF", "Account");
+  return dossiers(base).filter((n) => n !== "SavedVariables").map((n) => path.join(base, n));
+}
+function persosDe(compte) {
+  const s = new Set();
+  for (const r of dossiers(compte)) { if (r === "SavedVariables") continue; s.add(r); for (const p of dossiers(path.join(compte, r))) if (p !== "SavedVariables") s.add(p); }
+  return [...s];
+}
+export function historiqueWim(wowDir) {
+  const tous = comptes(wowDir), fichiers = [];
+  let messages = 0, illisible = 0;
+  for (const c of tous) {
+    const f = path.join(c, "SavedVariables", "WIM.lua");
+    if (!fs.existsSync(f)) continue;
+    const brut = fs.readFileSync(f, "latin1"); // octets gardés tels quels
+    // une variable enregistrée commence toujours en début de ligne ; les sauts de ligne des messages sont écrits \n
+    const parts = brut.split(/^(?=[A-Za-z_]\w* = )/m).filter((p) => /^WIM3_History(Archive)? = \{/.test(p));
+    if (!parts.length) continue;
+    const texte = parts.join("\r\n");
+    try { parseSavedVariables(texte); } catch { illisible++; continue; }
+    const n = (texte.match(/\bmsg(\\?"\])?\s*=/g) || []).length;
+    if (!n) continue;
+    messages += n;
+    // plusieurs comptes sur ce PC : chacun ne reçoit que ses propres messages
+    const garde = tous.length > 1 ? `local ici = ({ ${persosDe(c).map((p) => `[${JSON.stringify(p)}] = true`).join(", ")} })[UnitName("player") or ""]\nif not ici then return end\n` : "";
+    fichiers.push(Buffer.concat([Buffer.from(`-- Copie de l'historique de WIM, faite par l'installateur de BigiTools. Lue une fois par BigiUI, puis retirée.\n${garde}`, "utf8"), Buffer.from(texte, "latin1")]));
+  }
+  return { fichiers, messages, illisible };
+}
+function ecritWim(dir, { fichiers }) {
+  fs.mkdirSync(dir, { recursive: true });
+  fichiers.forEach((b, i) => fs.writeFileSync(path.join(dir, `Historique${i + 1}.lua`), b));
+  fs.writeFileSync(path.join(dir, "BIGILUA_WIM.toc"), `## Interface: 16001\n## Title: BigiUI - historique de WIM\n## Notes: Copie temporaire, retirée par BigiTools une fois reprise.\n## Author: BigiTools\n## X-BigiTools-Copie: ${Date.now()}\n\n${fichiers.map((_, i) => `Historique${i + 1}.lua`).join("\n")}\n`);
+}
+// La copie n'est plus utile quand BigiUI a enregistré la reprise dans chaque compte concerné, après la création de la copie
+export async function nettoieWim(wowDir, { ouvert = jeuOuvert } = {}) {
+  const dir = path.join(wowDir, ACTIF, "BIGILUA_WIM");
+  const le = Number(/^## X-BigiTools-Copie: (\d+)/m.exec(lit(path.join(dir, "BIGILUA_WIM.toc")))?.[1]);
+  if (!le) return false;
+  const faits = comptes(wowDir).filter((c) => fs.existsSync(path.join(c, "SavedVariables", "WIM.lua"))).every((c) => {
+    const f = path.join(c, "SavedVariables", "BIGILUA.lua");
+    try { return fs.statSync(f).mtimeMs > le && /\["wimRepris"\] = [1-9]/.test(lit(f)); } catch { return false; }
+  });
+  if (!faits || await ouvert(wowDir)) return false;
+  if (fs.readdirSync(dir).some((n) => !/^(BIGILUA_WIM\.toc|Historique\d+\.lua)$/.test(n))) return false; // autre chose dedans : ne rien toucher
+  await fsp.rm(dir, { recursive: true, force: true });
+  return true;
+}
+
+// ------------------------------------------------------------------ ce qui va être fait (aucun changement)
+const RAISONS = [
+  [/^TradeSkillMaster/i, true, "Prix de l'hôtel des ventes, lus par BigiTools"],
+  [/^DBM-/i, true, "Alertes de boss, que BigiUI ne remplace pas"],
+  [/^Auctionator/i, false, "Prix relevés à l'hôtel des ventes, lus par BigiTools si présent"],
+  [/^WIM$/i, false, "Remplacé par les messages de BigiUI, historique repris. Coché : la messagerie de BigiUI reste inactive"],
+  [/^(Questie|ForeverDungeonJournal)/i, false, "BigiTools a déjà ces données"],
+  [/^Details/i, false, "BigiUI a son propre compteur de dégâts"],
+  [/^(OpenMap|TomTom)$/i, false, "Facultatif : BigiTools a sa propre flèche et sa propre carte"],
+];
+export function liste(wowDir) {
+  const e = etat(wowDir), actif = path.join(wowDir, ACTIF), anciens = e.ancien ? path.join(wowDir, e.ancien) : null;
+  const src = new Map();
+  for (const [base, present] of [[actif, true], [anciens, false]]) if (base) for (const n of dossiers(base)) if (!GERES.test(n) && !src.has(n)) src.set(n, { present, ...fiche(path.join(base, n)) });
+  // regroupement : un module (Details_Streamer, DBM-GUI, ForeverAurasOptions) suit son addon principal
+  const noms = [...src.keys()].sort((a, b) => a.length - b.length || a.localeCompare(b)), groupes = new Map(), chef = new Map();
+  for (const n of noms) {
+    const p = /^DBM-/i.test(n) ? noms.find((m) => /^DBM-/i.test(m) && (m === "DBM-Core" || !noms.includes("DBM-Core")))
+      : noms.find((m) => m !== n && n.toLowerCase().startsWith(m.toLowerCase()) && (/^[_-]/.test(n.slice(m.length)) || src.get(n).besoins.some((b) => b.toLowerCase() === m.toLowerCase())));
+    const c = p ? chef.get(p) || p : n;
+    chef.set(n, c);
+    if (!groupes.has(c)) groupes.set(c, []);
+    groupes.get(c).push(n);
+  }
+  return [...groupes].map(([c, l]) => {
+    const r = RAISONS.find(([re]) => re.test(c)), tous = l.map((n) => src.get(n));
+    return { cle: c, titre: /^DBM-/.test(c) ? "Deadly Boss Mods" : src.get(c).titre, version: src.get(c).version, dossiers: l.sort(), raison: r?.[2] || "",
+      present: tous.some((x) => x.present), garde: e.installe ? tous.some((x) => x.present) : !!r?.[1],
+      besoins: [...new Set(tous.flatMap((x) => x.besoins).map((b) => noms.find((n) => n.toLowerCase() === b.toLowerCase())).filter((b) => b && chef.get(b) !== c).map((b) => chef.get(b)))] };
+  }).sort((a, b) => b.garde - a.garde || !!b.raison - !!a.raison || a.titre.localeCompare(b.titre, "fr"));
+}
+// Un addon gardé entraîne ceux dont il dépend
+export function avecBesoins(groupes, cles) {
+  const pris = new Set(cles), file = [...cles];
+  while (file.length) { const k = file.pop(); for (const b of groupes.find((g) => g.cle === k)?.besoins || []) if (!pris.has(b)) { pris.add(b); file.push(b); } }
+  return groupes.filter((g) => pris.has(g.cle));
+}
+const libre = async (d) => { try { const s = await fsp.statfs(d); return s.bavail * s.bsize; } catch { return Infinity; } };
+
+export async function plan(wowDir, paquet, { ouvert = jeuOuvert, place = libre } = {}) {
+  const e = etat(wowDir), groupes = liste(wowDir), avait = existe(path.join(wowDir, ACTIF)), jour = jourDe(new Date());
+  const taille = async (d) => (d && existe(d) ? poids(await inventaire(d)) : 0);
+  const somme = async (l) => (await Promise.all(l.map(taille))).reduce((a, b) => a + b, 0);
+  const sourceDe = (n) => [ACTIF, e.ancien].filter(Boolean).map((b) => path.join(wowDir, b, n)).find(existe);
+  for (const g of groupes) g.taille = await somme(g.dossiers.map(sourceDe));
+  const base = await somme([path.join(wowDir, "WTF"), paquet.bigitools, paquet.bigiui, ...dossiers(path.join(wowDir, ACTIF)).filter((n) => /^BigiTools_Nav_/.test(n)).map(sourceDe)]);
+  const dispo = await place(wowDir);
+  let wim = 0;
+  try { wim = historiqueWim(wowDir).messages; } catch { /* illisible : signalé à l'installation */ }
+  return { ...e, ouvert: await ouvert(wowDir), groupes, avait, addons: dossiers(path.join(wowDir, ACTIF)).length, wim, dispo: Number.isFinite(dispo) ? dispo : null, base: base + MARGE,
+    paquet: { bigitools: versionDe(paquet.bigitools), bigiui: versionDe(paquet.bigiui) },
+    noms: { ancien: avait ? nomLibre(wowDir, `${ACTIF}.old-${jour}`) : null, wtf: existe(path.join(wowDir, "WTF")) ? nomLibre(wowDir, `WTF.copie-${jour}`) : null } };
+}
+
+// ------------------------------------------------------------------ installation
+export async function installe(wowDir, paquet, cles, { ouvert = jeuOuvert, place = libre, avance, crochet } = {}) {
+  if (!estForever(wowDir)) throw new Refus("client", "Dossier du jeu non reconnu.");
+  await exigeFerme(wowDir, ouvert);
+  await repare(wowDir, { ouvert });
+  verifiePaquet(paquet.bigitools, "BigiTools");
+  verifiePaquet(paquet.bigiui, "BIGILUA");
+  const ici = (...p) => path.join(wowDir, ...p);
+  const e = etat(wowDir), ancienEtat = litEtat(wowDir), avait = existe(ici(ACTIF)), id = Date.now().toString(36), jour = jourDe(new Date());
+  const groupes = avecBesoins(liste(wowDir), cles || []), gardes = groupes.flatMap((g) => g.dossiers);
+  const sourceDe = (n) => [ACTIF, e.ancien].filter(Boolean).map((b) => ici(b, n)).find(existe);
+  const neuf = `${ACTIF}.nouveau-${id}`, wtfTemp = `WTF.encours-${id}`, avaitWtf = existe(ici("WTF"));
+  const ancien = nomLibre(wowDir, `${ACTIF}.old-${jour}`), wtf = avaitWtf ? nomLibre(wowDir, `WTF.copie-${jour}`) : null;
+
+  avance?.({ etape: "Vérification", part: 0 });
+  const taches = [];
+  try {
+    const prevoit = async (src, dst, etape, filtre) => taches.push({ src, dst, etape, liste: (await inventaire(src)).filter((f) => !filtre || filtre(f.r)) });
+    if (avaitWtf) await prevoit(ici("WTF"), ici(wtfTemp), "Copie des réglages (WTF)");
+    const enJeu = ici(ACTIF, "BigiTools"), repris = new Set(ECRITS.filter((f) => { try { return fs.statSync(path.join(enJeu, f)).size > 0; } catch { return false; } }));
+    await prevoit(paquet.bigitools, ici(neuf, "BigiTools"), "Préparation : BigiTools", (r) => !repris.has(r));
+    if (repris.size) await prevoit(enJeu, ici(neuf, "BigiTools"), "Préparation : BigiTools", (r) => repris.has(r));
+    await prevoit(paquet.bigiui, ici(neuf, "BIGILUA"), "Préparation : BigiUI");
+    const navs = new Set([ACTIF, e.ancien].filter(Boolean).flatMap((b) => dossiers(ici(b))).filter((n) => /^BigiTools_Nav_/.test(n)));
+    for (const n of [...navs, ...gardes]) await prevoit(sourceDe(n), ici(neuf, n), `Préparation : ${n}`);
+  } catch (x) { throw new Refus(x.code || "lecture", `${lisible(x, wowDir)} Rien n'a été changé.`); }
+  const total = taches.reduce((s, t) => s + poids(t.liste), 0), dispo = await place(wowDir);
+  if (dispo < total + MARGE) throw new Refus("ENOSPC", `Place insuffisante sur le disque : ${Math.ceil((total + MARGE) / 1e6)} Mo nécessaires, ${Math.floor(dispo / 1e6)} Mo libres. Rien n'a été changé.`);
+
+  // WIM écarté : son historique part dans un addon de données. Un historique illisible n'empêche pas l'installation.
+  let wim = { fichiers: [], messages: 0, illisible: 0 };
+  if (!gardes.includes("WIM")) { try { wim = historiqueWim(wowDir); } catch { wim.illisible = 1; } }
+
+  let fait = 0;
+  const origine = e.installe && e.retour ? ancienEtat.origine : { dossier: avait ? ancien : null, wtf, date: jour };
+  await transaction(wowDir, {
+    ouvert, crochet, temporaires: [neuf, wtfTemp],
+    echanges: [...(avaitWtf ? [{ actif: wtf, neuf: wtfTemp, avait: false }] : []), { actif: ACTIF, neuf, ancien, avait }],
+    final: { installe: true, date: new Date().toISOString(), origine, garde: groupes.map((g) => g.cle),
+      dossiers: [...(ancienEtat.dossiers || []), ...(avait ? [{ dossier: ancien, wtf, date: jour }] : [])] },
+    prepare: async () => {
+      fs.mkdirSync(ici(neuf), { recursive: true });
+      for (const t of taches) {
+        const dis = () => avance?.({ etape: t.etape, part: total ? fait / total : 1 });
+        dis();
+        await copie(t.src, t.dst, t.liste, (n) => { fait += n; dis(); }, crochet);
+      }
+      if (wim.fichiers.length) ecritWim(ici(neuf, "BIGILUA_WIM"), wim);
+      verifiePaquet(ici(neuf, "BigiTools"), "BigiTools");
+      verifiePaquet(ici(neuf, "BIGILUA"), "BIGILUA");
+      avance?.({ etape: "Mise en place", part: 1 });
+    },
+  });
+  return { ...etat(wowDir), ok: true, range: avait ? ancien : null, copieWtf: wtf, gardes: groupes.map((g) => g.titre), wim: wim.messages, wimIllisible: wim.illisible > 0 };
+}
+
+// ------------------------------------------------------------------ retour à l'ancienne interface
+// Les réglages (WTF) ne reviennent que sur demande : les remettre efface ceux faits depuis. La liste des addons actifs par
+// personnage, elle, revient toujours : le jeu en retire les addons absents.
+export async function revient(wowDir, { reglages = false, ouvert = jeuOuvert, place = libre, avance, crochet } = {}) {
+  await exigeFerme(wowDir, ouvert);
+  await repare(wowDir, { ouvert });
+  const e = etat(wowDir), brut = litEtat(wowDir), ici = (...p) => path.join(wowDir, ...p), id = Date.now().toString(36), jour = jourDe(new Date());
+  if (!e.retour) throw new Refus("retour", "Aucune ancienne interface à remettre : le dossier gardé est introuvable.");
+  if (reglages && !e.wtf) throw new Refus("retour", "Copie des réglages introuvable.");
+  const vide = `${ACTIF}.nouveau-${id}`, wtfTemp = `WTF.encours-${id}`;
+  const cote = nomLibre(wowDir, `${ACTIF}.bigiui-${jour}`), wtfCote = nomLibre(wowDir, `WTF.bigiui-${jour}`);
+  const l = reglages ? await inventaire(ici(e.wtf)) : [];
+  if (reglages && await place(wowDir) < poids(l) + MARGE) throw new Refus("ENOSPC", "Place insuffisante sur le disque pour remettre les réglages. Rien n'a été changé.");
+  await transaction(wowDir, {
+    ouvert, crochet, temporaires: [vide, wtfTemp],
+    echanges: [...(reglages ? [{ actif: "WTF", neuf: wtfTemp, ancien: wtfCote, avait: existe(ici("WTF")) }] : []), { actif: ACTIF, neuf: e.ancien || vide, ancien: cote, avait: true }],
+    final: { installe: false, date: new Date().toISOString(), origine: null, garde: [], dossiers: [...(brut.dossiers || []).filter((d) => d.dossier !== e.ancien), { dossier: cote, wtf: reglages ? wtfCote : null, date: jour }] },
+    prepare: async () => {
+      if (!e.ancien) fs.mkdirSync(ici(vide), { recursive: true });
+      let fait = 0; const total = poids(l) || 1;
+      if (reglages) await copie(ici(e.wtf), ici(wtfTemp), l, (n) => { fait += n; avance?.({ etape: "Copie des réglages (WTF)", part: fait / total }); }, crochet);
+      avance?.({ etape: "Mise en place", part: 1 });
+    },
+    apres: async () => { // facultatif : un échec ici ne remet pas le retour en cause
+      if (existe(ici(ACTIF, "BigiTools"))) for (const f of ECRITS) try { fs.copyFileSync(ici(cote, "BigiTools", f), ici(ACTIF, "BigiTools", f)); } catch { /* absent */ }
+      if (!reglages && e.wtf) for (const f of (await inventaire(ici(e.wtf)).catch(() => [])).filter((x) => path.basename(x.r).toLowerCase() === "addons.txt")) try { if (existe(ici("WTF", f.r))) fs.copyFileSync(ici(e.wtf, f.r), ici("WTF", f.r)); } catch { /* se refait dans la liste des addons du jeu */ }
+    },
+  });
+  return { ...etat(wowDir), ok: true, cote, remis: e.ancien, reglages };
+}
+
+// ------------------------------------------------------------------ mise à jour du couple BigiTools + BigiUI
+export function aMettreAJour(wowDir, paquet) {
+  const e = etat(wowDir);
+  if (!e.installe) return [];
+  return [["BigiTools", paquet.bigitools, e.bigitools], ["BIGILUA", paquet.bigiui, e.bigiui]].filter(([, src, a]) => versionPlusRecente(versionDe(src), a)).map(([nom, src]) => ({ nom, src, version: versionDe(src) }));
+}
+export async function metAJour(wowDir, paquet, { ouvert = jeuOuvert, place = libre, avance, crochet } = {}) {
+  await repare(wowDir, { ouvert });
+  const l = aMettreAJour(wowDir, paquet);
+  if (!l.length) return { ok: true, maj: [] };
+  await exigeFerme(wowDir, ouvert);
+  const id = Date.now().toString(36), ici = (...p) => path.join(wowDir, ...p);
+  for (const x of l) {
+    verifiePaquet(x.src, x.nom);
+    const actif = `${ACTIF}/${x.nom}`;
+    Object.assign(x, { actif, neuf: `Interface/${x.nom}.nouveau-${id}`, ancien: `Interface/${x.nom}.remplace-${id}`, avait: existe(ici(actif)), liste: await inventaire(x.src) });
+  }
+  const total = l.reduce((s, x) => s + poids(x.liste), 0);
+  if (await place(wowDir) < total + MARGE) throw new Refus("ENOSPC", "Place insuffisante sur le disque pour la mise à jour. Rien n'a été changé.");
+  let fait = 0;
+  await transaction(wowDir, {
+    ouvert, crochet, temporaires: l.map((x) => x.neuf), jetables: l.map((x) => x.ancien), echanges: l.map(({ actif, neuf, ancien, avait }) => ({ actif, neuf, ancien, avait })), final: {},
+    prepare: async () => {
+      for (const x of l) {
+        await copie(x.src, ici(x.neuf), x.liste, (n) => { fait += n; avance?.({ etape: `Mise à jour : ${x.nom}`, part: fait / (total || 1) }); }, crochet);
+        if (x.nom === "BigiTools") for (const f of ECRITS) if (existe(ici(x.actif, f))) await fsp.copyFile(ici(x.actif, f), ici(x.neuf, f));
+      }
+    },
+  });
+  return { ok: true, maj: l.map(({ nom, version }) => ({ nom, version })) };
+}
