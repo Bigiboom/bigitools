@@ -1,5 +1,10 @@
 # Journal des changements
 
+## 1.0.5 (24 décembre 2026)
+
+- Carte vide après une nouvelle installation : corrigé. Juste après une mise à jour de WoW, l'app ne lisait plus les fichiers du jeu et téléchargeait le relief image par image. Le relief complet se prépare de nouveau en une minute environ. La vue du personnage en 3D et les sons du jeu étaient touchés aussi.
+- Fichiers du jeu illisibles : le téléchargement de secours démarre tout de suite, sans attente.
+
 ## 1.0.4 (23 décembre 2026)
 
 - Retour à l'ancienne interface coupé en cours de route : les réglages d'une partie jouée entre-temps sont gardés même si l'horloge du PC a changé, et leur dossier est toujours annoncé. TradeSkillMaster est bien réactivé.

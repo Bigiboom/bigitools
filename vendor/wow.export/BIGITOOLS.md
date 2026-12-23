@@ -15,6 +15,8 @@ fichiers du jeu installé sur le PC du joueur (aucun fichier de Blizzard n'est d
 - `src/js/xml.js` : `export { parse_xml }` (syntaxe module ES, gérée par leur outil de build) remplacé par `module.exports`.
 - `src/js/generics.js` : `redraw()` attendait deux `requestAnimationFrame`. Aucune image n'est dessinée quand la
   fenêtre est cachée (derrière le jeu) : le chargement restait bloqué. Délai maximum de 100 ms ajouté.
+- `src/js/casc/casc-source-local.js` : seul l'index le plus récent de chaque groupe est lu. Après une mise à jour du jeu, les anciens
+  index restent à côté des nouveaux et désignent des données périmées : l'ouverture des fichiers du jeu échouait.
 - `src/js/mmap.js` expose aussi `stats()` (nombre et taille des fichiers gardés en mémoire), pour le diagnostic.
 - `src/default_config.jsonc` : `allowCacheCollection` à `false`. wow.export envoie sinon des données de cache à son
   serveur. La cale le force aussi dans le fichier de réglages.

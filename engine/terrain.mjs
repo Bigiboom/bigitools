@@ -95,6 +95,8 @@ export function start() {
 }
 function startWago() { for (let i = 0; i < 8; i++) worker(); }
 
+// wow.export annonce un échec par un message d'erreur : inutile alors d'attendre la fin du délai
+const ECHEC = `require('./js/core').view.toast?.type === 'error'`, OUVERT = `require('./js/core').view.installType > 0 || ${ECHEC}`;
 let WEX = null, BW = null;
 export function useGameFiles({ BrowserWindow, src, shim, installPath, product }) { BW = BrowserWindow; WEX = { src, shim, installPath, product }; }
 
@@ -109,7 +111,7 @@ async function startLocal() {
     if (!await until(`!!document.querySelector('#module-container')?.firstElementChild?.__vueParentComponent`, 30000)) throw new Error("wow.export n'a pas démarré");
     await js(`document.querySelector('#module-container').firstElementChild.__vueParentComponent.proxy
       .open_local_install(${JSON.stringify(WEX.installPath)}, ${JSON.stringify(WEX.product)}); 1`);
-    if (!await until(`require('./js/core').view.installType > 0`, 240000)) throw new Error("fichiers du jeu illisibles");
+    if (!await until(OUVERT, 240000) || await js(ECHEC)) throw new Error("fichiers du jeu illisibles");
     const fallback = [];
     while (queue.length && !plein) {
       // par lots de 16 : un aller-retour vers la fenêtre par lot
@@ -250,7 +252,7 @@ export async function gameFiles(ids) {
     if (!await until(`!!document.querySelector('#module-container')?.firstElementChild?.__vueParentComponent`, 30000)) throw new Error("wow.export n'a pas démarré");
     await js(`document.querySelector('#module-container').firstElementChild.__vueParentComponent.proxy
       .open_local_install(${JSON.stringify(WEX.installPath)}, ${JSON.stringify(WEX.product)}); 1`);
-    if (!await until(`require('./js/core').view.installType > 0`, 240000)) throw new Error("fichiers du jeu illisibles");
+    if (!await until(OUVERT, 240000) || await js(ECHEC)) throw new Error("fichiers du jeu illisibles");
     // ID >= 100 000 000 : même fichier (ID - 100 000 000) dans sa version française (frFR, drapeau 0x10) ; sinon anglais (enUS, 0x2)
     const res = await js(`(async () => { const casc = require('./js/core').view.casc, out = [], keep = casc.locale;
       for (const id of ${JSON.stringify(ids)}) {

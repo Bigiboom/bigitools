@@ -2437,7 +2437,7 @@ function mapTerrainStatus(st) {
   if (st?.plein) { box.hidden = false; box.textContent = "Relief incomplet : disque plein. Libérer de la place, puis relancer BigiTools."; return; }
   if (!st || st.done || st.ready >= st.total) { box.hidden = true; return; }
   box.hidden = false;
-  box.innerHTML = `<span class="spinner"></span>Préparation du relief : ${Math.floor((st.ready / st.total) * 100)} %`;
+  box.innerHTML = `<span class="spinner"></span>Préparation du relief : ${st.ready ? `${Math.floor((st.ready / st.total) * 100)} %` : "ouverture des fichiers du jeu…"}`;
 }
 G.terrain.onTiles(({ tiles, status }) => {
   mapTerrainStatus(status);

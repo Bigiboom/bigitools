@@ -240,11 +240,22 @@ class CASCLocal extends CASC {
 		let indexCount = 0;
 
 		const entries = await fsp.readdir(this.storageDir, { withFileTypes: true });
+		// BigiTools: after a game update, older versions of each index stay on disk and point to stale data.
+		// File name = 2 hex digits (bucket) + 8 hex digits (version): only the latest version of each bucket is valid.
+		const latest = new Map();
 		for (const entry of entries) {
-			if (entry.isFile() && entry.name.endsWith('.idx')) {
-				await this.parseIndex(path.join(this.storageDir, entry.name));
-				indexCount++;
-			}
+			const name = entry.name.toLowerCase();
+			if (!entry.isFile() || !/^[0-9a-f]{10}\.idx$/.test(name))
+				continue;
+
+			const bucket = name.substring(0, 2);
+			if (!latest.has(bucket) || name > latest.get(bucket).toLowerCase())
+				latest.set(bucket, entry.name);
+		}
+
+		for (const name of latest.values()) {
+			await this.parseIndex(path.join(this.storageDir, name));
+			indexCount++;
 		}
 
 		log.timeEnd('Loaded %d entries from %d journal indexes', this.localIndexes.size, indexCount);
