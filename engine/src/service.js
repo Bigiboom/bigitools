@@ -388,7 +388,7 @@ rl.on("line", async (line) => {
     if (msg.method !== "ping") PAUSE.refuse();
     const r = fn(msg.params || {});
     // travaux déjà suivis pièce par pièce : attendre toute la demande bloquerait la pause (notes de hotfix : plusieurs minutes)
-    if (r instanceof Promise && !["updatesCheck", "gameCheck", "addonsCycle"].includes(msg.method)) PAUSE.suit("demande en cours", r);
+    if (r instanceof Promise && !["updatesCheck", "gameCheck", "addonsCycle", "cavesPrebuild"].includes(msg.method)) PAUSE.suit("demande en cours", r);
     send({ id: msg.id, result: await r });
   } catch (e) {
     process.stderr.write(`${msg.method} : ${String(e.stack || e.message || e).split("\n").slice(0, 4).join(" | ")}\n`); // journal de l'app : quelle méthode a échoué

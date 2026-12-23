@@ -467,7 +467,7 @@ export function uninstall(key) {
   const p = installed().find((x) => x.key === key || x.folders.includes(key) || x.slug === key);
   if (!p) throw new Error(`Addon introuvable : ${key}`);
   if (p.protected) throw new Error(`Refusé : ${p.title} est protégé. ${p.protected}`);
-  const backups = p.folders.map(moveToBackup).filter(Boolean);
+  const backups = p.folders.map((f) => moveToBackup(f)).filter(Boolean);
   const reg = registry();
   delete reg[p.key];
   saveRegistry(reg);

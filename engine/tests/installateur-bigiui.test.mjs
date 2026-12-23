@@ -176,9 +176,12 @@ test("TSM : les prix restent, l'addon réinstallé par l'application TSM est dé
   for (const l of [l1, l2]) assert.match(lire(w, l), /^TradeSkillMaster: disabled\r$/m);
   assert.doesNotMatch(lire(w, l1), /AppHelper/); assert.match(lire(w, l1), /^Details: enabled\r$/m);
   fs.rmSync(path.join(a, "TradeSkillMaster"), { recursive: true });
-  await I.reprend(w, ["TradeSkillMaster"], ferme); assert.match(lire(w, l1), /^TradeSkillMaster: enabled\r$/m); assert.equal(await I.sansTsmEnJeu(w, ferme), 0);
+  const tsm = () => I.liste(w).find((g) => g.cle === "TradeSkillMaster");
+  addon(a, "TradeSkillMaster"); assert.equal(tsm().present && tsm().desactive, true); await I.reprend(w, ["TradeSkillMaster"], ferme); assert.equal(tsm().desactive, false, "réactivé sur demande, déjà présent"); assert.match(lire(w, l1), /^TradeSkillMaster: enabled\r$/m); assert.equal(await I.sansTsmEnJeu(w, ferme), 0);
   assert.match(lire(w, l1), /^TradeSkillMaster: enabled\r$/m, "repris : laissé actif");
-  fs.rmSync(path.join(a, "TradeSkillMaster"), { recursive: true }); await I.sansTsmEnJeu(w, ferme); addon(a, "TradeSkillMaster");
+  fs.rmSync(path.join(a, "TradeSkillMaster"), { recursive: true }); await I.sansTsmEnJeu(w, ferme); addon(a, "TradeSkillMaster"); await I.sansTsmEnJeu(w, ferme);
+  assert.equal(await I.sansTsmEnJeu(w, ferme), 0, "absent un instant pendant une mise à jour : choix gardé");
+  fs.rmSync(path.join(a, "TradeSkillMaster"), { recursive: true }); await I.sansTsmEnJeu(w, ferme); await I.sansTsmEnJeu(w, ferme); addon(a, "TradeSkillMaster");
   assert.equal(await I.sansTsmEnJeu(w, ferme), 2, "retiré depuis, puis réinstallé par l'application TSM");
   // prix reçus entre-temps gardés au retour
   const f = path.join(a, "TradeSkillMaster_AppHelper/AppData.lua"), tard = new Date(Date.now() + 5000); ecrit(f, "prix récents\n"); fs.utimesSync(f, tard, tard);
@@ -277,6 +280,14 @@ test("coupure de courant à chaque point : la reprise annule ou termine, sans ri
   assert.ok(noms(d).includes("Details"));
   const cote = fs.readdirSync(path.join(d, "Interface")).find((n) => /^AddOns\.ecarte-/.test(n));
   assert.ok(fs.existsSync(path.join(d, "Interface", cote, "Ajout")));
+});
+
+test("coupure juste après l'échange : liste des addons, prix et fichiers de l'app remis quand même", async () => {
+  const p = paquet(), liste = "WTF/Account/COMPTE1/Royaume/Testeur/AddOns.txt";
+  const coupe = async (agit, w) => { const d = path.join(fs.mkdtempSync(path.join(BASE, "coupure-")), "_forever_"); await agit({ ...ferme, crochet: (q) => { if (q === "validation") fs.cpSync(w, d, { recursive: true }); } }); assert.equal(await I.repare(d, ferme), "terminee"); return d; };
+  const w = jeu(); await I.installe(w, p, ferme); ecrit(path.join(w, liste), "DBM-Core: disabled\r\n"); ecrit(path.join(w, "Interface/AddOns/BigiTools/Plan.lua"), "-- plan récent\n");
+  const un = await coupe((o) => I.reprend(w, ["DBM-Core"], o), w); assert.equal(lire(un, liste), "DBM-Core: enabled\r\n");
+  const deux = await coupe((o) => I.revient(w, o), w); assert.match(lire(deux, liste), /Details: enabled/); assert.equal(lire(deux, "Interface/AddOns/BigiTools/Plan.lua"), "-- plan récent\n");
 });
 
 test("fichier verrouillé pour de vrai (Windows) : refus propre, puis succès une fois libéré", { skip: process.platform !== "win32" }, async () => {

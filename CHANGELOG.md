@@ -8,6 +8,7 @@
 - Prix de l'hôtel des ventes : seule l'application TradeSkillMaster est nécessaire. Son addon en jeu est désactivé avec BigiUI, même s'il est réinstallé par l'application TSM.
 - Conseiller : connaît les addons mis de côté.
 - « Signaler un bug » : version et erreurs de BigiUI jointes au rapport.
+- Page Addons : « Retirer » enlève tous les dossiers d'un addon.
 - Correctif : réponse du Conseiller sans clignotement pendant l'écriture.
 
 ## 0.20.0 (23 décembre 2026)

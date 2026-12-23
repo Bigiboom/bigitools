@@ -39,7 +39,7 @@ module.exports = function bigiui({ app, ipcMain, shell, root, wowDir, candidats,
   });
   demande("bigiui:ouvert", async ({ dir }) => ({ ok: true, ouvert: await (await M()).jeuOuvert(await choisi(dir)) }));
   demande("bigiui:installe", ({ dir }) => opere("installation", async () => (await M()).installe(await choisi(dir), paquet, { avance })));
-  demande("bigiui:anciens", async ({ dir }) => { const m = await M(), w = await choisi(dir || (await clients()).find((x) => x.actif)?.dir); return { ok: true, dir: w, ouvert: await m.jeuOuvert(w), groupes: m.liste(w).filter((g) => g.ancien) }; });
+  demande("bigiui:anciens", async ({ dir }) => { const m = await M(), w = await choisi(dir || (await clients()).find((x) => x.actif)?.dir); return { ok: true, dir: w, ouvert: await m.jeuOuvert(w), groupes: m.liste(w).filter((g) => g.ancien || g.desactive) }; });
   demande("bigiui:reprend", ({ dir, cles }) => opere("reprise d'un addon", async () => (await M()).reprend(await choisi(dir), (cles || []).map(String), { avance })));
   demande("bigiui:revient", ({ dir, reglages }) => opere("retour", async () => (await M()).revient(await choisi(dir), { reglages: !!reglages, avance })));
   demande("bigiui:maj", ({ dir }) => opere("mise à jour", async () => (await M()).metAJour(await choisi(dir), paquet, { avance })));

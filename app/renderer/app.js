@@ -2861,7 +2861,7 @@ function renderInstalled(inst) {
           ${p.protected ? "" : `<button class="btn ghost small" data-act="remove" title="Déplace les dossiers dans la sauvegarde du jour">Retirer</button>`}</div></div>`;
     }).join("");
   G.bigiui.anciens().then((r) => { // dossier mis de côté à l'installation de BigiUI
-    const n = r?.ok ? r.groupes.filter((g) => !g.present).length : 0, p = $("#addon-installed .view-head");
+    const n = r?.ok ? r.groupes.filter((g) => !g.present || g.desactive).length : 0, p = $("#addon-installed .view-head");
     if (!r?.ok || !r.groupes.length || !p || $("#addon-anciens")) return;
     p.insertAdjacentHTML("beforeend", `<button class="btn small" id="addon-anciens" title="Remettre un addon mis de côté à l'installation de BigiUI">Anciens addons${n ? ` (${n})` : ""}</button>`);
     $("#addon-anciens").addEventListener("click", () => window.__openAnciens());
@@ -4626,6 +4626,8 @@ $("#setup-all").addEventListener("click", async (ev) => {
   try { await setupAll(); } finally { btn.disabled = false; }
 });
 async function setupAll() {
+  if (!setupState) await renderSetup();
+  if (!setupState?.wowOk) return setupRun("wow", $('[data-setup="wow"]')); // le reste dépend du dossier du jeu
   for (const k of ["addon", "assets", "db"]) { // TSM demande une appli et un compte : bouton à part
     const st = SETUP_STEPS.find((x) => x.key === k);
     if (!setupState || st.ok(setupState) || (st.need && !st.need(setupState))) continue;

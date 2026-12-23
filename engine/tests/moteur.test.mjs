@@ -94,6 +94,12 @@ test("Fiches : sections ajoutées sur le poste gardées après une mise à jour,
 });
 
 const addon = (dir, v) => { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, "Essai.toc"), `## Interface: 16001\n## Title: Essai\n## Version: ${v}\n`); };
+test("Addons : « Retirer » déplace tous les dossiers d'un addon dans la sauvegarde", () => {
+  for (const n of ["DBM-Core", "DBM-GUI", "DBM-StatusBarTimers"]) { fs.mkdirSync(path.join(AD, n), { recursive: true }); fs.writeFileSync(path.join(AD, n, `${n}.toc`), `## Interface: 16001\n## Title: ${n}\n`); }
+  const r = A.uninstall("deadly-boss-mods");
+  assert.equal(r.movedToBackup.length, 3); assert.ok(r.movedToBackup.every((d) => fs.existsSync(d))); assert.ok(!fs.readdirSync(AD).some((n) => /^DBM/.test(n)));
+  for (const d of r.movedToBackup) fs.rmSync(d, { recursive: true });
+});
 test("Addons : restauration avec sauvegarde de la version en place, puis nettoyage", async () => {
   addon(path.join(AD, "Essai"), "2.0");
   for (const [i, v] of ["1.0", "1.1", "1.2", "1.3"].entries()) addon(path.join(BK, `WoW-addons-backup-2026-01-0${i + 1}`, "Essai"), v);

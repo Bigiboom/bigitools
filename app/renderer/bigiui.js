@@ -15,13 +15,13 @@ el.innerHTML = `<div class="frame setup-box bu" role="dialog" aria-modal="true" 
 document.body.append(el);
 
 let clients = [], dir = "", P = null, L = null, vue = "", ouvert = false, minuteur = 0, tour = 0, avant = null;
-const chemin = (n) => `${P.dir}\\${String(n).replace(/\//g, "\\")}`;
+const chemin = (n) => (P.dir.startsWith("/") ? `${P.dir}/${n}` : `${P.dir}\\${String(n).replace(/\//g, "\\")}`);
 const corps = (h) => { $(".bu", el).classList.toggle("bu-haut", vue === "anciens" && L?.groupes.length > 6); $("#bu-corps").innerHTML = h; $("#bu-corps").scrollTop = 0; };
 const pied = (h) => { $("#bu-pied").innerHTML = h; };
 const occupe = () => vue === "travail";
 
 let versAnciens = false;
-export const ouvreAnciens = () => { versAnciens = true; return ouvre(); };
+export const ouvreAnciens = () => { versAnciens = true; dir = ""; return ouvre(); };
 export async function ouvre() {
   if (occupe()) { versAnciens = false; return; }
   if (el.hidden) avant = document.activeElement;
@@ -90,8 +90,8 @@ async function vueAnciens() {
   const r = await A.anciens(dir).catch((e) => ({ ok: false, error: e.message }));
   if (vue !== "anciens" || el.hidden) return;
   L = r.ok ? r : { groupes: [] };
-  const l = [...L.groupes].sort((a, b) => a.present - b.present);
-  const ligne = (g) => `<div class="bu-addon" data-nom="${esc((g.titre + " " + g.dossiers.join(" ")).toLowerCase())}"><span class="bu-nom"><b>${esc(g.titre)}</b>${g.dossiers.length > 1 ? ` <span class="muted small">${g.dossiers.length} dossiers</span>` : ""}<span class="muted small bu-raison">${esc(g.raison)}</span></span>${g.present ? `<span class="muted small">Dans le jeu</span>` : `<button class="btn small" data-a="reprend" data-cle="${esc(g.cle)}" data-ferme aria-label="Remettre ${esc(g.titre)}">Remettre</button>`}</div>`;
+  const l = [...L.groupes].sort((a, b) => (a.present && !a.desactive) - (b.present && !b.desactive));
+  const ligne = (g) => `<div class="bu-addon" data-nom="${esc((g.titre + " " + g.dossiers.join(" ")).toLowerCase())}"><span class="bu-nom"><b>${esc(g.titre)}</b>${g.dossiers.length > 1 ? ` <span class="muted small">${g.dossiers.length} dossiers</span>` : ""}<span class="muted small bu-raison">${esc(g.desactive ? `Désactivé en jeu par BigiTools. ${g.raison}` : g.raison)}</span></span>${g.present && !g.desactive ? `<span class="muted small">Dans le jeu</span>` : `<button class="btn small" data-a="reprend" data-cle="${esc(g.cle)}" data-ferme aria-label="${g.desactive ? "Réactiver" : "Remettre"} ${esc(g.titre)}">${g.desactive ? "Réactiver" : "Remettre"}</button>`}</div>`;
   corps(`${JEU}${!r.ok ? `<p class="bu-alerte">${esc(r.error)}</p>` : !l.length ? `<p>Aucun ancien addon : aucun dossier mis de côté.</p>` : `<div class="bu-outils"><b>${pl(l.length, "addon")} dans l'ancien dossier</b><span class="grow"></span>${l.length > 12 ? `<input class="input" id="bu-filtre" type="search" placeholder="Filtrer" aria-label="Filtrer les addons">` : ""}</div>
     <p class="small muted">BigiTools et BigiUI n'ont besoin d'aucun d'eux. Un addon remis est une copie : l'ancien dossier reste entier. Pour l'enlever : page Addons, « Retirer ».</p><div class="bu-liste">${l.map(ligne).join("")}</div>`}`);
   pied(`<span class="grow"></span><button class="btn ghost" data-a="accueil">Retour</button><button class="btn on" data-a="ferme">Fermer</button>`);
