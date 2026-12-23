@@ -1,5 +1,10 @@
 # Journal des changements
 
+## Prochaine version
+
+- Compatibilité BigiUI : chemin, zone de chasse et arrivée du guide affichés sur sa carte ; messages privés de sa messagerie lus par l'application.
+- En jeu : flèche, bouton « Cibler » et alerte du radar ne se recouvrent plus à leur place d'origine.
+
 ## 0.18.0 (22 décembre 2026)
 
 - En jeu : destination du guide entourée et tracée sur la carte des vols.

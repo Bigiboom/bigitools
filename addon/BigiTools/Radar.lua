@@ -57,7 +57,17 @@ end
 alert:SetMovable(true)
 alert:EnableMouse(true)
 alert:RegisterForDrag("RightButton")
-alert:SetScript("OnDragStart", alert.StartMoving)
+alert:SetClampedToScreen(true)
+local moved = false -- déplacée à la main : sa place est gardée jusqu'au /reload
+alert:SetScript("OnDragStart", function(self) moved = true self:StartMoving() end)
+-- à gauche de la flèche et du bouton « Cibler » s'ils occupent leur place d'origine, sinon au centre
+local function Place()
+    if moved then return end
+    local db, g, m = BigiToolsDB or {}, BigiToolsGuideFrame, BigiToolsMarkButton
+    local busy = (g and g:IsShown() and not db.guidePos) or (m and m:IsShown() and not db.markPos)
+    alert:ClearAllPoints()
+    alert:SetPoint("TOP", UIParent, "TOP", busy and -360 or 0, -120)
+end
 alert:SetScript("OnDragStop", alert.StopMovingOrSizing)
 local title = alert:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 title:SetPoint("TOPLEFT", 10, -8)
@@ -87,6 +97,7 @@ local function show(author, need, msg)
         if open and pcall(open, author) then alert:Hide() end
     end)
     hideAt = GetTime() + 25
+    Place()
     alert:Show()
     if PlaySound then pcall(PlaySound, SOUNDKIT and SOUNDKIT.TELL_MESSAGE or 3081) end
     print(("|cff9f7fffBigiTools|r groupe pour |cffffd100%s|r : %s · « %s » (|cff9a8d6d%s|r)"):format(need.name, author, plain(msg, 120), need.why or ""))

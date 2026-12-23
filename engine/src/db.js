@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS ah_latest (
   PRIMARY KEY (ah, item_key)
 );
 CREATE INDEX IF NOT EXISTS ah_latest_item ON ah_latest (item_id, last_day);
--- MP (WIM), gardés sans limite
+-- MP (WIM, BigiUI), gardés sans limite
 CREATE TABLE IF NOT EXISTS whisper (
   realm TEXT, character TEXT, contact TEXT, t INTEGER, inbound INTEGER, sender TEXT, msg TEXT,
   UNIQUE (realm, character, contact, t, inbound, msg)

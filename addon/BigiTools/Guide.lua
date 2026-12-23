@@ -33,7 +33,7 @@ local pending -- macro à poser après le combat ("" = cacher le bouton)
 -- Bouton « Cibler »
 local btn = CreateFrame("Button", "BigiToolsMarkButton", UIParent, "SecureActionButtonTemplate,BackdropTemplate")
 btn:SetSize(230, 34)
-btn:SetPoint("TOP", UIParent, "TOP", 0, -140)
+btn:SetPoint("TOP", UIParent, "TOP", 0, -112) -- juste au-dessus de la flèche (Arrow.lua, -150)
 btn:SetMovable(true)
 btn:SetClampedToScreen(true)
 btn:RegisterForClicks("AnyUp", "AnyDown")

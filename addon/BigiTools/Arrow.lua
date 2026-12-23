@@ -346,6 +346,7 @@ end
 local wmLayer, wmLines, wmAt, wmVec, wmErr = nil, {}, 0, nil, false
 local wmDots = {} -- points d'apparition de la zone de chasse
 local lastTrail -- dernier chemin suivi (la flèche peut être cachée pendant que la carte est ouverte)
+local viaCur -- autre continent : passage choisi (Paint)
 -- OpenMap (carte assemblée de tout Azeroth) : ses images recouvrent la toile ; on place les points avec son API et on passe au-dessus
 -- de ses images (OpenMapAPI.CanvasFromWorldPos, ArtTopLevel ; voir OpenMap\API.lua)
 local function Stitched()
@@ -383,14 +384,38 @@ local function OMShowing()
     local ok, v = pcall(A.Showing)
     return ok and v or nil
 end
+-- chemin suivi, depuis la position actuelle (la flèche peut ne plus être dessinée pendant que la carte est ouverte)
+local function CurrentTrail()
+    if not (state and state.target) or DB().noGuide or DB().guideNoMapPath then return nil end
+    local tr = lastTrail
+    local px, py, pc = Where()
+    return tr and px and pc == tr.t.c and { rt = tr.rt, t = tr.t, p = { X = px, Y = py } } or nil
+end
+-- Carte de BigiUI (addon BIGILUA) : elle remplace celle du jeu et dessine elle-même le chemin reçu par BigiUI.Trace.
+-- Envoi à l'ouverture de la carte puis à chaque changement (une table neuve à chaque fois) ; effacé même carte fermée.
+local uiSent -- signature du dernier envoi ; nil = rien d'affiché
+function BigiToolsArrowBigiUI()
+    local U = BigiUI
+    if type(U) ~= "table" or U.api ~= 1 or not U.Trace or not U.CarteVisible then return end
+    local tr = CurrentTrail()
+    if not tr then
+        if uiSent then uiSent = nil U.Trace("bigitools") end
+        return
+    end
+    if not U.CarteVisible() then return end
+    local t = tr.t
+    local via = viaCur and not viaCur.now and viaCur.X == t.X and viaCur.Y == t.Y and viaCur.text
+    local name = via or (state.lines and state.lines[1] and state.lines[1].text) or state.guide
+    local sig = table.concat({ t.c, t.X, t.Y, floor(tr.p.X), floor(tr.p.Y), tostring(tr.rt), tr.rt and tr.rt.e or 0, tr.rt and tr.rt.jx or 0, tostring(state.mz), name or "" }, ":")
+    if sig == uiSent then return end
+    local dots = {}
+    for _, m in ipairs(state.mz or {}) do for _, v in ipairs(m.p) do dots[#dots + 1] = v end end
+    if U.Trace("bigitools", { c = t.c, pts = S.Trail(tr.p, t, tr.rt), points = dots[1] and dots or nil, but = { t.X, t.Y, name } }) then uiSent = sig end
+end
 function BigiToolsArrowWorldMap()
     local n = 0
     local W = WorldMapFrame
-    -- chemin suivi, depuis la position actuelle (la flèche peut ne plus être dessinée pendant que la carte est ouverte)
-    local tr = lastTrail
-    local px, py, pc = Where()
-    if tr and px and pc == tr.t.c then tr = { rt = tr.rt, t = tr.t, p = { X = px, Y = py } } else tr = nil end
-    if not (state and state.target) or DB().noGuide then tr = nil end
+    local tr = CurrentTrail()
     local showing = OMShowing()
     local pad = showing == "pad" and OpenMapAPI.GetPadMap and select(2, pcall(OpenMapAPI.GetPadMap)) or nil
     local canvas = pad or (W and W.GetCanvas and W:GetCanvas())
@@ -400,7 +425,7 @@ function BigiToolsArrowWorldMap()
         wmLayer:SetAllPoints(canvas)
     end
     local combatView = OpenMapAPI and OpenMapAPI.IsStitched and InCombatLockdown and InCombatLockdown() and showing ~= "pad" and canvas and canvas.GetAlpha and canvas:GetAlpha() == 0
-    if wmLayer and W and W:IsShown() and tr and C_Map and C_Map.GetMapPosFromWorldPos and not DB().guideNoMapPath and not combatView then
+    if wmLayer and W and W:IsShown() and tr and C_Map and C_Map.GetMapPosFromWorldPos and not combatView then
         local mapID = W:GetMapID()
         local w, h = canvas:GetWidth(), canvas:GetHeight()
         local scale = (not pad and W.GetCanvasScale and W:GetCanvasScale()) or (canvas.GetScale and canvas:GetScale()) or 1
@@ -476,7 +501,7 @@ end
 
 -- à chaque image : direction et distance seulement (le reste deux fois par seconde)
 local shownText, shownA, shownAt
-local viaCur, viaAt, viaFor, aimT -- autre continent : passage choisi (revu chaque seconde) ; point réellement visé
+local viaAt, viaFor, aimT -- autre continent : passage choisi (revu chaque seconde) ; point réellement visé
 local function Paint()
     trail = nil
     local t = state and state.target
@@ -626,6 +651,16 @@ for _, e in ipairs({ "PLAYER_LOGIN", "QUEST_ACCEPTED", "QUEST_TURNED_IN", "QUEST
     "ZONE_CHANGED", "ZONE_CHANGED_NEW_AREA", "PLAYER_ENTERING_WORLD", "PLAYER_LEAVING_WORLD", "SPELLS_CHANGED", "SKILL_LINES_CHANGED", "TAXIMAP_OPENED" }) do pcall(ev.RegisterEvent, ev, e) end
 ev:SetScript("OnEvent", function(_, e, a)
     if e == "PLAYER_LOGIN" then
+        -- cadre à part : celui de la flèche s'arrête quand le guide est coupé, et il faut encore effacer le chemin
+        if type(BigiUI) == "table" then
+            local at, failed = 0, false
+            CreateFrame("Frame"):SetScript("OnUpdate", function()
+                if GetTime() - at < 0.4 then return end
+                at = GetTime()
+                local ok, err = pcall(BigiToolsArrowBigiUI)
+                if not ok and not failed then failed = true Log("erreur carte BigiUI", tostring(err)) end
+            end)
+        end
         local p = DB().guidePos
         if p and p.x and p.top then f:ClearAllPoints() f:SetPoint("TOP", UIParent, "BOTTOMLEFT", p.x, p.top) end
         if S.Load() then

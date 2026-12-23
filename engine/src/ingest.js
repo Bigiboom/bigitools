@@ -1,4 +1,4 @@
-// Lit les SavedVariables (BigiTools, Auctionator, WIM) et les range dans bigitools.db.
+// Lit les SavedVariables (BigiTools, Auctionator, WIM, BigiUI) et les range dans bigitools.db.
 // Tout est cumulatif : rien n'est jamais effacé de la base.
 import { saveFromGame } from "./dungeon-journal.js";
 import fs from "node:fs";
@@ -224,8 +224,41 @@ function ingestWim(db, file) {
   return { newMessages: n };
 }
 
+// ---------------------------------------------------------------- BigiUI (MP) : addon BIGILUA, qui remplace WIM
+// messages[clé] = { nom, bnet, l = { { t, m = 1 si envoyé, s = texte, p = nom court du perso, k = sa clé complète (facultative) } } } ; i = 1 : ligne d'interface.
+// L'historique repris de WIM est déjà connu par WIM.lua, et un message peut venir du journal du jeu : reconnu à 3 s près, jamais doublé.
+function ingestBigiUI(db, file) {
+  const sv = parseSavedVariables(fs.readFileSync(file, "utf8")).BIGILUA_DB;
+  if (!sv?.messages || typeof sv.messages !== "object") return { newMessages: 0 };
+  const realm = typeof sv.royaume === "string" && sv.royaume ? sv.royaume : "BigiUI";
+  const first = (contact) => String(contact || "").split(/[ #-]/)[0].toLowerCase();
+  const id = (contact, inbound, msg) => `${first(contact)}|${inbound}|${msg}`;
+  const known = new Map(); // message -> heures déjà en base
+  for (const r of db.prepare("SELECT contact, t, inbound, msg FROM whisper").all()) {
+    const k = id(r.contact, r.inbound, r.msg), l = known.get(k);
+    if (l) l.push(r.t); else known.set(k, [r.t]);
+  }
+  const chars = new Set(db.prepare("SELECT key FROM character").all().map((r) => r.key));
+  const ins = db.prepare("INSERT OR IGNORE INTO whisper (realm, character, contact, t, inbound, sender, msg, char_key) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+  let n = 0;
+  tx(db, () => {
+    for (const [key, c] of Object.entries(sv.messages)) {
+      if (!c || typeof c !== "object") continue;
+      const contact = c.bnet && key.startsWith("bn:") ? key.slice(3) : typeof c.nom === "string" && c.nom ? c.nom : key;
+      for (const r of asList(c.l)) {
+        if (!r || typeof r !== "object" || r.i || typeof r.s !== "string" || typeof r.t !== "number") continue;
+        const inbound = r.m === 1 ? 0 : 1;
+        if (known.get(id(contact, inbound, r.s))?.some((t) => Math.abs(t - r.t) <= 3)) continue;
+        // p seul est ambigu (plusieurs persos au même nom court) : sans k, perso retrouvé d'après les sessions de jeu (logs.js)
+        n += Number(ins.run(realm, typeof r.p === "string" ? r.p : "", contact, r.t, inbound, inbound ? contact : "moi", r.s, chars.has(r.k) ? r.k : null).changes);
+      }
+    }
+  });
+  return { newMessages: n };
+}
+
 // ---------------------------------------------------------------- Tout
-const HANDLERS = { "BigiTools.lua": ingestBigiTools, "Grimoire.lua": ingestBigiTools, "Auctionator.lua": ingestAuctionator, "WIM.lua": ingestWim };
+const HANDLERS = { "BigiTools.lua": ingestBigiTools, "Grimoire.lua": ingestBigiTools, "Auctionator.lua": ingestAuctionator, "WIM.lua": ingestWim, "BIGILUA.lua": ingestBigiUI };
 
 export function ingestAll({ force = false, db = null, log = console.log } = {}) {
   if (!db) { const own = openPlayerDB(); try { return ingestAll({ force, db: own, log }); } finally { own.close(); } }

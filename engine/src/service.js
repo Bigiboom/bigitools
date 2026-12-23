@@ -160,7 +160,7 @@ try {
   });
 } catch { /* pas de dossier Logs */ }
 
-const WATCHED = new Set(["BigiTools.lua", "Grimoire.lua", "Auctionator.lua", "WIM.lua"]);
+const WATCHED = new Set(["BigiTools.lua", "Grimoire.lua", "Auctionator.lua", "WIM.lua", "BIGILUA.lua"]);
 let timer = null;
 for (const dir of savedVariablesDirs()) {
   try {
