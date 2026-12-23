@@ -1,0 +1,35 @@
+# Essai de l'installeur Windows sur une machine neuve : installation, premier lancement sur un faux jeu, installation de BigiUI,
+# retour d'un ancien addon, mise à jour depuis une version plus ancienne, désinstallation. Aucun fichier du jeu n'est utilisé.
+name: Essai Windows
+
+on:
+  release:
+    types: [published]
+  push:
+    branches: [essai-windows]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Version à essayer, brouillon compris"
+        required: true
+
+permissions:
+  contents: write # lire une version encore en brouillon
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag || 'v1.0.0' }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Essai complet
+        shell: pwsh
+        run: .github/essai-windows.ps1 -Tag $env:TAG -Avant v0.18.0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: essai-windows
+          path: ${{ runner.temp }}/essai
