@@ -61,21 +61,30 @@ export function clients(connus, actif = "") {
 }
 const lance = (exe, args) => new Promise((ok, ko) => execFile(exe, args, { windowsHide: true, timeout: 20000, maxBuffer: 4e6 }, (e, out) => (e ? ko(e) : ok(String(out)))));
 const EXE_JEU = /^wow(classic)?[tb]?(-64)?\.exe$/i;
-// Vrai si ce client tourne. Chemin du programme illisible (jeu lancé en administrateur) : compté comme ouvert.
-export async function jeuOuvert(wowDir) {
-  if (process.platform !== "win32") return /World of Warcraft/i.test(await lance("ps", ["-axo", "comm="]).catch(() => ""));
-  let lignes;
+// programmes nommés wow… : [nom, chemin], chemin vide s'il est illisible
+async function programmesWow() {
   try {
     const out = await lance("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", "[Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-CimInstance Win32_Process -Filter \"Name like 'wow%'\" -ErrorAction Stop | ForEach-Object { $_.Name + '|' + $_.ExecutablePath }; 'fin'"]);
     if (!/fin\s*$/.test(out)) throw new Error("liste incomplète");
-    lignes = out.split(/\r?\n/).filter((l) => l.includes("|")).map((l) => { const i = l.indexOf("|"); return [l.slice(0, i), l.slice(i + 1).trim()]; });
+    return out.split(/\r?\n/).filter((l) => l.includes("|")).map((l) => { const i = l.indexOf("|"); return [l.slice(0, i), l.slice(i + 1).trim()]; });
   } catch {
-    try { lignes = (await lance("tasklist.exe", ["/fo", "csv", "/nh"])).split(/\r?\n/).map((l) => [/^"([^"]+)"/.exec(l)?.[1] || "", ""]); }
+    try { return (await lance("tasklist.exe", ["/fo", "csv", "/nh"])).split(/\r?\n/).map((l) => [/^"([^"]+)"/.exec(l)?.[1] || "", ""]); }
     catch { throw new Refus("jeu", "Impossible de vérifier si le jeu est fermé."); }
   }
+}
+// Vrai si ce client tourne. Chemin du programme illisible : relu deux fois (un autre client qui démarre ou se ferme n'a pas de
+// chemin pendant un instant), puis compté comme ouvert (jeu lancé en administrateur).
+export async function jeuOuvert(wowDir, { programmes = programmesWow, pause = 700 } = {}) {
+  if (process.platform !== "win32") return /World of Warcraft/i.test(await lance("ps", ["-axo", "comm="]).catch(() => ""));
   const ici = new Set([path.resolve(wowDir).toLowerCase()]);
   try { ici.add(fs.realpathSync.native(wowDir).toLowerCase()); } catch { /* chemin tel quel */ }
-  return lignes.some(([nom, exe]) => EXE_JEU.test(nom) && (!exe || ici.has(path.dirname(exe).toLowerCase())));
+  for (let reste = 2; ; reste--) {
+    const l = (await programmes()).filter(([nom]) => EXE_JEU.test(nom));
+    if (l.some(([, exe]) => exe && ici.has(path.dirname(exe).toLowerCase()))) return true;
+    if (l.every(([, exe]) => exe)) return false;
+    if (!reste) return true;
+    await new Promise((ok) => setTimeout(ok, pause));
+  }
 }
 async function exigeFerme(wowDir, ouvert) {
   if (await ouvert(wowDir)) throw new Refus("jeu", "Le jeu est ouvert : le fermer complètement, puis réessayer.");

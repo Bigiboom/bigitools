@@ -304,6 +304,14 @@ test("plusieurs clients : voisins Forever trouvés, autres versions du jeu ignor
   await assert.rejects(I.installe(path.join(racine, "_classic_era_"), paquet(), [], ferme), /non reconnu/);
 });
 
+test("jeu ouvert : autre client qui démarre ou se ferme relu, chemin toujours illisible = ouvert", { skip: process.platform !== "win32" }, async () => {
+  const w = jeu(), ici = ["Wow.exe", path.join(w, "Wow.exe")], autre = ["Wow.exe", "J:\\Autre\\Wow.exe"], flou = ["Wow.exe", ""];
+  const joue = async (...suite) => { let n = 0; const r = await I.jeuOuvert(w, { pause: 1, programmes: async () => suite[Math.min(n++, suite.length - 1)] }); return [r, n]; };
+  assert.deepEqual(await joue([]), [false, 1]); assert.deepEqual(await joue([autre]), [false, 1]); assert.deepEqual(await joue([flou, ici]), [true, 1]);
+  assert.deepEqual(await joue([flou], [autre]), [false, 2]); assert.deepEqual(await joue([flou, autre], []), [false, 2]); assert.deepEqual(await joue([flou], [ici]), [true, 2]);
+  assert.deepEqual(await joue([flou]), [true, 3]);
+});
+
 test("jeu ouvert : détection réelle par le chemin du programme (Windows)", { skip: process.platform !== "win32" }, async () => {
   const w = jeu();
   assert.equal(await I.jeuOuvert(w), false);
