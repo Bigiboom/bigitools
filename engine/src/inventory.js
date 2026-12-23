@@ -28,7 +28,7 @@ function contents(d) {
   const push = (it, where) => { const p = parseLink(it?.link); const id = it?.id || p?.id; if (id) out.push({ id, count: it.count || 1, where, link: it.link }); };
   for (const [bag, b] of Object.entries(d.bags || {})) for (const it of Object.values(b?.items || {})) push(it, Number(bag) === -2 ? "trousseau" : "sacs");
   for (const b of Object.values(bankOf(d))) for (const it of Object.values(b?.items || {})) push(it, "banque");
-  for (const ml of Array.isArray(d.mail) ? d.mail : []) for (const it of ml.items || []) push(it, "courrier");
+  for (const ml of Array.isArray(d.mail) ? d.mail : []) if (!(ml.cod > 0)) for (const it of ml.items || []) push(it, "courrier"); // contre remboursement : pas encore payé
   return out;
 }
 function slots(src) {

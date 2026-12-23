@@ -914,11 +914,26 @@ ipcMain.handle("setup:chooseWow", async () => {
   setTimeout(repart, 300); // tout repart avec le bon dossier
   return { ok: true, wowDir: settings.wowDir };
 });
-ipcMain.handle("setup:installAddon", () => {
+ipcMain.handle("setup:installAddon", async () => {
   if (!isWowDir(WOW_DIR)) return { ok: false, error: "Dossier du jeu inconnu." };
   const dst = path.join(WOW_DIR, "Interface", "AddOns", "BigiTools");
-  const keep = new Set(["Needs.lua", "Reminder.lua", "ItemTips.lua", "Plan.lua"].filter((f) => fs.existsSync(path.join(dst, f)))); // écrits par l'app : on garde ceux du jeu
-  fs.cpSync(path.join(ROOT, "addon", "BigiTools"), dst, { recursive: true, force: true, filter: (src) => !keep.has(path.basename(src)) });
+  // Préparé à côté, puis échangé : une coupure ou un fichier bloqué ne laisse jamais un addon à moitié copié.
+  const base = path.join(WOW_DIR, "Interface"), neuf = path.join(base, ".BigiTools.installation"), ancien = path.join(base, ".BigiTools.remplace");
+  if (bigiui.occupe()) return { ok: false, error: "Remplacement des addons en cours : réessayer une fois terminé." };
+  try {
+    if (!fs.existsSync(dst) && fs.existsSync(ancien)) fs.renameSync(ancien, dst); // échange coupé la fois d'avant
+    const keep = new Set(["Needs.lua", "Reminder.lua", "ItemTips.lua", "Plan.lua"].filter((f) => fs.existsSync(path.join(dst, f)))); // écrits par l'app : on garde ceux du jeu
+    for (const d of [neuf, ancien]) fs.rmSync(d, { recursive: true, force: true });
+    fs.cpSync(path.join(ROOT, "addon", "BigiTools"), neuf, { recursive: true });
+    for (const f of keep) fs.copyFileSync(path.join(dst, f), path.join(neuf, f));
+    fs.mkdirSync(path.dirname(dst), { recursive: true });
+    if (fs.existsSync(dst)) fs.renameSync(dst, ancien);
+    try { fs.renameSync(neuf, dst); } catch (e) { if (fs.existsSync(ancien)) fs.renameSync(ancien, dst); throw e; }
+    try { fs.rmSync(ancien, { recursive: true, force: true }); } catch { /* retiré la prochaine fois */ }
+  } catch (e) {
+    try { fs.rmSync(neuf, { recursive: true, force: true }); } catch { /* retiré la prochaine fois */ }
+    return { ok: false, error: `Installation de l'addon impossible (${e.code || e.message}). Fermer le jeu, puis réessayer.` };
+  }
   return { ok: true, version: tocVersion(path.join(dst, "BigiTools.toc")) };
 });
 ipcMain.handle("setup:assets", async () => {

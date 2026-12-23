@@ -128,6 +128,13 @@ test("thème de BigiUI repris pour le personnage affiché", async () => {
     assert.equal(themeDuJeu("A-Royaume"), null, "BigiUI absent");
     fs.writeFileSync(f, `BIGILUA_DB = { ["profils"] = { ["Général"] = { ["theme"] = "braise" }, ["Soin"] = { ["theme"] = "encre" }, ["Nu"] = {}, ["Faux"] = { ["theme"] = "x" } }, ["attribue"] = { ["A-Royaume"] = "Soin", ["B-Royaume"] = "Nu", ["C-Royaume"] = "Faux", ["D-Royaume"] = "Perdu" } }`);
     assert.deepEqual(["A-Royaume", "B-Royaume", "C-Royaume", "D-Royaume", "Inconnu-Royaume", undefined].map(themeDuJeu), ["encre", "givre", "givre", "braise", "braise", "braise"]);
+    // deux comptes : le plus récent n'impose pas son thème au personnage de l'autre
+    const autre = path.join(path.dirname(path.dirname(SV)), "AUTRE"), sien = path.join(path.dirname(SV), "Royaume", "A-Royaume");
+    try {
+      fs.mkdirSync(path.join(autre, "SavedVariables"), { recursive: true }); fs.mkdirSync(sien, { recursive: true });
+      const g = path.join(autre, "SavedVariables", "BIGILUA.lua"); fs.writeFileSync(g, 'BIGILUA_DB = { ["profils"] = { ["Général"] = { ["theme"] = "brume" } } }'); fs.utimesSync(g, new Date(), new Date(Date.now() + 60e3));
+      assert.equal(themeDuJeu("A-Royaume"), "encre"); assert.equal(themeDuJeu("Inconnu-Royaume"), "brume");
+    } finally { fs.rmSync(autre, { recursive: true, force: true }); fs.rmSync(sien, { recursive: true, force: true }); }
     fs.writeFileSync(f, "BIGILUA_DB = {"); // fichier coupé
     assert.ok([null, "givre"].includes(themeDuJeu("A-Royaume")));
   } finally { if (avant) fs.writeFileSync(f, avant); else fs.rmSync(f, { force: true }); }

@@ -284,8 +284,11 @@ function ingestBigiUI(db, file) {
 // null : BigiUI absent ou fichier illisible.
 const THEMES = new Set(["givre", "encre", "braise", "brume", "legende"]);
 export function themeDuJeu(key) {
+  // Plusieurs comptes : seul celui du personnage compte. Son dossier est WTF\Account\<compte>\<royaume>\<personnage>.
+  const tous = savedVariablesDirs(), nom = String(key || "").toLowerCase();
+  const sien = tous.filter((dir) => { try { const c = path.dirname(dir); return fs.readdirSync(c, { withFileTypes: true }).some((r) => r.isDirectory() && r.name !== "SavedVariables" && fs.readdirSync(path.join(c, r.name)).some((p) => p.toLowerCase() === nom || p.toLowerCase() === nom.split("-")[0])); } catch { return false; } });
   let f = null, date = 0;
-  for (const dir of savedVariablesDirs()) {
+  for (const dir of sien.length ? sien : tous) {
     const p = path.join(dir, "BIGILUA.lua"), t = fs.statSync(p, { throwIfNoEntry: false })?.mtimeMs || 0;
     if (t > date) { f = p; date = t; }
   }

@@ -119,7 +119,7 @@ export function etat(wowDir) {
   const installe = !!e.installe && existe(path.join(a, "BIGILUA"));
   const o = installe && e.origine ? e.origine : null;
   const retour = !!o && (o.dossier === null || existe(path.join(wowDir, o.dossier)));
-  return { installe, interrompu: !!e.encours, bigiui: versionDe(path.join(a, "BIGILUA")), bigitools: versionDe(path.join(a, "BigiTools")), date: installe ? e.date : null,
+  return { installe, interrompu: !!e.encours || !!e.finitions, bigiui: versionDe(path.join(a, "BIGILUA")), bigitools: versionDe(path.join(a, "BigiTools")), date: installe ? e.date : null,
     retour, ancien: retour ? o.dossier : null, wtf: retour && o.wtf && existe(path.join(wowDir, o.wtf)) ? o.wtf : null };
 }
 
@@ -185,18 +185,33 @@ async function jette(wowDir, noms) {
   for (const n of noms || []) if (/\.(nouveau|remplace|encours)-[a-z0-9]+$/.test(n)) await fsp.rm(path.join(wowDir, n), { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }).catch(() => {});
 }
 // Installation interrompue (coupure, arrêt de l'app). Échanges tous faits : elle est validée. Sinon tout est remis comme avant.
-// Rend null s'il n'y avait rien à faire.
+// Rend null s'il n'y avait rien à faire, sinon { resultat, quoi } : quoi est le type d'opération (installation, retour, reprise, mise à jour).
 export async function repare(wowDir, { ouvert = jeuOuvert } = {}) {
   const { encours: c, ...avant } = litEtat(wowDir);
-  if (!c) return null;
+  if (!c && !avant.finitions) return null;
   await exigeFerme(wowDir, ouvert);
+  if (!c) { await finit(wowDir, { ...avant.finitions, depuis: Date.parse(avant.date) || 0 }, true); return { resultat: "terminee", quoi: avant.finitions.quoi || null }; } // coupure pendant les finitions
   const la = (n) => existe(path.join(wowDir, n)), l = c.echanges || [];
   const fini = !!c.pret && l.every((x) => !la(x.neuf) && la(x.actif) && (!x.avait || la(x.ancien)));
   if (c.pret && !fini) await defait(wowDir, l);
+  // Réglages remis avant la coupure, puis partie jouée : ce dossier contient des réglages récents. Gardé à côté, jamais supprimé.
+  let garde = null;
+  if (c.pret && !fini) for (const x of l) if (x.actif === "WTF" && la(x.neuf) && await modifie(path.join(wowDir, x.neuf), Date.parse(c.le))) await renomme(wowDir, x.neuf, garde = nomLibre(wowDir, `WTF.ecarte-${jourDe(new Date())}`));
   await jette(wowDir, [...(c.temporaires || []), ...(fini ? c.jetables || [] : [])]);
-  ecritEtat(wowDir, fini ? { ...avant, ...c.final } : avant);
-  if (fini) await termine(wowDir, c.suite);
-  return fini ? "terminee" : "annulee";
+  ecritEtat(wowDir, fini ? { ...avant, ...c.final, finitions: c.suite || avant.finitions } : avant);
+  if (fini || avant.finitions) await finit(wowDir, fini && c.suite ? { ...c.suite, depuis: Date.parse(c.final?.date || c.le) || 0 } : avant.finitions, true);
+  return { resultat: fini ? "terminee" : "annulee", quoi: c.suite?.quoi || "mise à jour", ...(garde && { garde }) };
+}
+// Un fichier écrit après l'instant donné. Dossier illisible : compté comme modifié, pour ne rien perdre.
+async function modifie(dir, depuis) {
+  try { return (await inventaire(dir)).some((f) => !f.dossier && !(f.le.getTime() <= depuis)); } catch { return true; }
+}
+// Finitions, puis effacement de leur trace. Échec : retentées une fois, au lancement suivant (derniere).
+async function finit(wowDir, suite, derniere = false) {
+  if (!suite) return;
+  try { await termine(wowDir, suite); } catch (e) { console.error("[bigiui] finitions", e); if (!derniere) return; }
+  // L'opération est déjà validée : un journal impossible à écrire n'en fait pas un échec, la trace est reprise au lancement suivant.
+  try { const { finitions, ...e } = litEtat(wowDir); if (finitions) ecritEtat(wowDir, e); } catch (e) { console.error("[bigiui] finitions", e); }
 }
 // Finitions après la validation, notées dans le journal pour être faites aussi après une coupure. Un échec ici ne remet rien en cause.
 async function termine(wowDir, suite) {
@@ -207,12 +222,13 @@ async function termine(wowDir, suite) {
   }
   if (suite?.quoi === "reprise") { for (const n of suite.noms) actives(wowDir, n, true); if (suite.noms.includes(TSM_JEU)) tsmParDefaut(wowDir, true); }
   if (suite?.quoi === "retour") {
-    const { cote, wtf, reglages } = suite;
+    const { cote, wtf, reglages, depuis = 0 } = suite; // depuis : reprise après coupure, ce qui a été écrit après l'opération est plus récent
+    const recent = (f) => depuis > 0 && (fs.statSync(f, { throwIfNoEntry: false })?.mtimeMs || 0) > depuis;
     const prix = (d) => ici(d, TSM_PRIX, "AppData.lua"); // prix reçus depuis l'installation
     try { if (existe(ici(ACTIF, TSM_PRIX)) && fs.statSync(prix(cote)).size && !(fs.statSync(prix(ACTIF), { throwIfNoEntry: false })?.mtimeMs > fs.statSync(prix(cote)).mtimeMs)) fs.copyFileSync(prix(cote), prix(ACTIF)); } catch { /* absents */ }
-    if (existe(ici(ACTIF, "BigiTools"))) for (const f of ECRITS) try { fs.copyFileSync(ici(cote, "BigiTools", f), ici(ACTIF, "BigiTools", f)); } catch { /* absent */ }
+    if (existe(ici(ACTIF, "BigiTools"))) for (const f of ECRITS) try { if (!recent(ici(ACTIF, "BigiTools", f))) fs.copyFileSync(ici(cote, "BigiTools", f), ici(ACTIF, "BigiTools", f)); } catch { /* absent */ }
     const remis = new Set(), copies = !reglages && wtf ? (await inventaire(ici(wtf)).catch(() => [])).filter((x) => path.basename(x.r).toLowerCase() === "addons.txt") : [];
-    for (const f of copies) try { if (existe(ici("WTF", f.r))) { fs.copyFileSync(ici(wtf, f.r), ici("WTF", f.r)); remis.add(path.resolve(ici("WTF", f.r)).toLowerCase()); } } catch { /* se refait dans la liste des addons du jeu */ }
+    for (const f of copies) try { if (recent(ici("WTF", f.r))) remis.add(path.resolve(ici("WTF", f.r)).toLowerCase()); else if (existe(ici("WTF", f.r))) { fs.copyFileSync(ici(wtf, f.r), ici("WTF", f.r)); remis.add(path.resolve(ici("WTF", f.r)).toLowerCase()); } } catch { /* se refait dans la liste des addons du jeu */ }
     // Listes non remises : TSM n'est réactivé que là où BigiTools l'a désactivé, ou pour un personnage créé depuis. Un choix du joueur reste.
     const j = litEtat(wowDir);
     if (j.tsmCopie) await jette(wowDir, [j.tsmCopie]);
@@ -235,7 +251,7 @@ async function transaction(wowDir, { temporaires, jetables = [], echanges, prepa
     entame = true;
     for (const x of echanges) await echange(wowDir, x, crochet);
     await crochet?.("validation");
-    ecritEtat(wowDir, { ...avant, ...final });
+    ecritEtat(wowDir, { ...avant, ...final, finitions: suite || avant.finitions });
   } catch (e) {
     try { if (entame) await defait(wowDir, echanges); } catch (e2) {
       throw new Refus("reprise", `${lisible(e, wowDir)} Retour en arrière incomplet : ${lisible(e2, wowDir)} Il sera repris au prochain lancement de BigiTools.`);
@@ -245,7 +261,7 @@ async function transaction(wowDir, { temporaires, jetables = [], echanges, prepa
     throw new Refus(e.code || "echec", `${lisible(e, wowDir)} Rien n'a été changé.`);
   }
   await jette(wowDir, jetables);
-  await termine(wowDir, suite);
+  await finit(wowDir, suite);
 }
 
 // ------------------------------------------------------------------ historique de WIM
@@ -259,7 +275,7 @@ function persosDe(compte) {
   for (const r of dossiers(compte)) { if (r === "SavedVariables") continue; for (const p of dossiers(path.join(compte, r))) if (p !== "SavedVariables") s.add(p); }
   return [...s];
 }
-// Plusieurs comptes sur ce PC : chacun ne reçoit que ses propres messages. Les dossiers de personnages s'appellent « Nom-Suite » :
+// Chaque compte ne reçoit que ses propres messages, même s'il est seul sur ce PC : un autre peut s'y connecter avant le nettoyage. Les dossiers de personnages s'appellent « Nom-Suite » :
 // c'est UnitFullName qui rend les deux parties, parfois seulement à la connexion (BigiUI lit l'historique à ce moment-là, après
 // ce fichier). Suite encore inconnue à la connexion : le nom court suffit s'il n'existe que dans ce compte.
 function gardeCompte(persos, autres) {
@@ -297,7 +313,7 @@ export function historiqueWim(wowDir) {
     const n = (texte.match(/\bmsg(\\?"\])?\s*=/g) || []).length;
     if (!n) continue;
     messages += n;
-    const [avant, apres] = tous.length > 1 ? gardeCompte(persosDe(c), tous.filter((x) => x !== c).flatMap(persosDe)) : ["", ""];
+    const [avant, apres] = gardeCompte(persosDe(c), tous.filter((x) => x !== c).flatMap(persosDe));
     fichiers.push(Buffer.concat([Buffer.from(`-- Copie de l'historique de WIM, faite par l'installateur de BigiTools. Lue une fois par BigiUI, puis retirée.\n${avant}`, "utf8"), Buffer.from(texte, "latin1"), Buffer.from(apres, "utf8")]));
     copies.push(path.basename(c));
   }

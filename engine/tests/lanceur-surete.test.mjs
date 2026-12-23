@@ -115,7 +115,7 @@ test("app : occupée pendant toute l'opération, pause refusée = rien ne bouge"
   assert.match((await c.h["bigiui:installe"]({ dir: m2.jeu, cles: [] })).error, /travail en cours/); assert.equal(versions(m2), "v1,v1"); assert.equal(c.b.occupe(), false);
   // vraie coupure : reprise et annoncée au lancement
   const m3 = monde(); ecrit(path.join(m3.jeu, "Interface", "BigiUI-installation.json"), JSON.stringify({ encours: { temporaires: [], echanges: [] } }));
-  const d = fausseApp(root, m3.jeu, async () => () => {}); await d.b.lancement(); assert.deepEqual(d.recu, [["bigiui:info", { type: "reprise", resultat: "annulee" }]]);
+  const d = fausseApp(root, m3.jeu, async () => () => {}); await d.b.lancement(); assert.deepEqual(d.recu, [["bigiui:info", { type: "reprise", resultat: { resultat: "annulee", quoi: "mise à jour" } }]]);
 });
 test("app : redémarrage pour mise à jour et fermeture refusés pendant l'opération", () => {
   const s = fs.readFileSync(path.join(APP, "main.js"), "utf8");

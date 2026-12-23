@@ -166,13 +166,16 @@ window.addEventListener("keydown", (e) => {
 }, true);
 
 // ------------------------------------------------ messages au lancement
+const reprise = (r) => (r?.resultat === "terminee" ? "Opération terminée au redémarrage."
+  : r?.resultat !== "annulee" ? esc(r?.error || "")
+  : r.quoi === "retour" ? "BigiUI est toujours en place. Le retour est à relancer." + (r.garde ? ` Réglages de la dernière partie gardés dans ${esc(r.garde)}.` : "") : r.quoi === "installation" ? "L'interface d'avant a été remise en place." : "Rien n'a changé dans le jeu. À relancer.");
 A.onInfo((d) => {
   const liste = (d.maj || []).map((x) => `${x.nom === "BIGILUA" ? "BigiUI" : x.nom} ${x.version}`).join(", ");
   if (d.type === "maj" && d.ok) toast(`<b>${esc(liste)} installé${d.maj.length > 1 ? "s" : ""} dans le jeu</b>`);
   else if (d.type === "maj") toast(`<b>Mise à jour de BigiUI impossible</b><div class="muted small">${esc(d.error)}</div>`, ouvre);
   else if (d.type === "attente") toast(`<b>${esc(liste)} disponible${d.maj.length > 1 ? "s" : ""}</b><div class="muted small">Installation au prochain lancement de BigiTools, jeu fermé.</div>`);
   else if (d.type === "refus") toast("<b>Remplacement des addons en cours</b><div class=\"muted small\">Mise à jour de BigiTools possible une fois terminé.</div>");
-  else if (d.type === "reprise") toast(`<b>Installation interrompue</b><div class="muted small">${d.resultat === "terminee" ? "Elle a été terminée." : d.resultat === "annulee" ? "L'interface d'avant a été remise en place." : esc(d.resultat?.error)}</div>`, ouvre);
+  else if (d.type === "reprise") toast(`<b>${{ retour: "Retour à l'ancienne interface interrompu", reprise: "Remise d'un ancien addon interrompue", "mise à jour": "Mise à jour interrompue" }[d.resultat?.quoi] || "Installation interrompue"}</b><div class="muted small">${reprise(d.resultat)}</div>`, ouvre);
   window.dispatchEvent(new Event("bigiui-change"));
 });
 // proposé une seule fois aux installations existantes ; ensuite : Réglages ou panneau d'état

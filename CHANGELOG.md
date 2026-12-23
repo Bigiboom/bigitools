@@ -1,5 +1,17 @@
 # Journal des changements
 
+## 1.0.3 (23 décembre 2026)
+
+- Liaison en direct : les sacs et les quêtes du personnage en jeu ne s'écrivent plus sur la fiche d'un autre personnage affiché dans l'app.
+- Premier téléchargement de la base coupé : signalé, puis repris au lancement suivant. Sans internet, l'assistant laisse continuer et donne accès à BigiUI.
+- Retour à l'ancienne interface coupé en cours de route : les réglages d'une partie jouée entre-temps sont gardés à côté, et le message dit ce qui est en place.
+- Retirer un addon dont un fichier est bloqué : l'addon reste entier, sans sauvegarde à moitié faite.
+- Installation de l'addon BigiTools : tout ou rien, même après une coupure.
+- Vendre mon stock : un prix par hôtel des ventes. Courrier contre remboursement non compté.
+- Plusieurs comptes : l'historique de WIM et le thème de BigiUI restent ceux de chaque compte.
+- « Tout vérifier » peut être relancé. Niveau absent affiché « ? ».
+- BigiUI 1.0.3 : lettres identiques distinguées, sorts de véhicule visibles, réglages utilisables après une ouverture en combat.
+
 ## 1.0.2 (23 décembre 2026)
 
 - Premier personnage affiché même pendant la construction de la base du jeu.

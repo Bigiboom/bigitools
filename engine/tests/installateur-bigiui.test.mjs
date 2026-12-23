@@ -296,7 +296,7 @@ test("coupure de courant à chaque point : la reprise annule ou termine, sans ri
   for (const [i, d] of vues.entries()) {
     assert.equal(I.etat(d).interrompu, true);
     const r = await I.repare(d, ferme);
-    assert.equal(r, i === 3 ? "terminee" : "annulee");
+    assert.deepEqual(r, { resultat: i === 3 ? "terminee" : "annulee", quoi: "installation" });
     const nu = (s) => Object.fromEntries(Object.entries(s).map(([k, v]) => [k, v.replace(/X-BigiTools-Copie: \d+/, "")]));
     assert.deepEqual(nu(photo(d)), nu(i === 3 ? apres : avant), `coupure ${i}`);
     assert.equal(await I.repare(d, ferme), null);
@@ -315,10 +315,45 @@ test("coupure de courant à chaque point : la reprise annule ou termine, sans ri
 
 test("coupure juste après l'échange : liste des addons, prix et fichiers de l'app remis quand même", async () => {
   const p = paquet(), liste = "WTF/Account/COMPTE1/Royaume/Testeur/AddOns.txt";
-  const coupe = async (agit, w) => { const d = path.join(fs.mkdtempSync(path.join(BASE, "coupure-")), "_forever_"); await agit({ ...ferme, crochet: (q) => { if (q === "validation") fs.cpSync(w, d, { recursive: true }); } }); assert.equal(await I.repare(d, ferme), "terminee"); return d; };
+  const coupe = async (agit, w) => { const d = path.join(fs.mkdtempSync(path.join(BASE, "coupure-")), "_forever_"); await agit({ ...ferme, crochet: (q) => { if (q === "validation") fs.cpSync(w, d, { recursive: true, preserveTimestamps: true }); } }); assert.equal((await I.repare(d, ferme)).resultat, "terminee"); return d; };
   const w = jeu(); await I.installe(w, p, ferme); ecrit(path.join(w, liste), "DBM-Core: disabled\r\n"); ecrit(path.join(w, "Interface/AddOns/BigiTools/Plan.lua"), "-- plan récent\n");
   const un = await coupe((o) => I.reprend(w, ["DBM-Core"], o), w); assert.equal(lire(un, liste), "DBM-Core: enabled\r\n");
   const deux = await coupe((o) => I.revient(w, o), w); assert.match(lire(deux, liste), /Details: enabled/); assert.equal(lire(deux, "Interface/AddOns/BigiTools/Plan.lua"), "-- plan récent\n");
+});
+
+test("retour coupé après la remise des réglages, puis partie jouée : les réglages récents sont gardés", async () => {
+  const w = jeu(), d = path.join(fs.mkdtempSync(path.join(BASE, "coupure-")), "_forever_"), f = "WTF/Account/COMPTE1/SavedVariables/Details.lua";
+  await I.installe(w, paquet(), ferme); ecrit(path.join(w, f), "-- réglages avec BigiUI\n");
+  await I.revient(w, { ...ferme, reglages: true, crochet: (q, de) => { if (q === "renomme" && de === "Interface/AddOns") fs.cpSync(w, d, { recursive: true, preserveTimestamps: true }); } });
+  const sans = path.join(path.dirname(d), "sans"); fs.cpSync(d, sans, { recursive: true, preserveTimestamps: true });
+  await new Promise((ok) => setTimeout(ok, 20)); ecrit(path.join(d, f), "-- partie jouée après la coupure\n");
+  const r = await I.repare(d, ferme); assert.deepEqual([r.resultat, r.quoi], ["annulee", "retour"]); assert.match(r.garde, /^WTF\.ecarte-/);
+  assert.equal(lire(d, f), "-- réglages avec BigiUI\n"); assert.equal(I.etat(d).installe, true); assert.deepEqual(restes(d), []);
+  const cote = fs.readdirSync(d).filter((n) => /^WTF\.ecarte-/.test(n)); assert.equal(cote.length, 1); assert.equal(lire(d, cote[0], f.slice(4)), "-- partie jouée après la coupure\n");
+  await I.repare(sans, ferme); assert.ok(!fs.readdirSync(sans).some((n) => /ecarte/.test(n)), "rien de joué : rien de plus sur le disque");
+});
+
+test("coupure pendant les finitions : reprises au lancement suivant", async () => {
+  const w = jeu(), liste = "WTF/Account/COMPTE1/Royaume/Testeur/AddOns.txt", journal = path.join(w, "Interface/BigiUI-installation.json");
+  await I.installe(w, paquet(), ferme); ecrit(path.join(w, liste), "DBM-Core: disabled\r\n");
+  let avant; await I.reprend(w, ["DBM-Core"], { ...ferme, crochet: (q) => { if (q === "validation") avant = JSON.parse(fs.readFileSync(journal, "utf8")); } });
+  assert.equal(JSON.parse(fs.readFileSync(journal, "utf8")).finitions, undefined);
+  const { encours, ...reste } = avant; fs.writeFileSync(journal, JSON.stringify({ ...reste, ...encours.final, finitions: encours.suite })); ecrit(path.join(w, liste), "DBM-Core: disabled\r\n"); // courant coupé juste après la validation
+  assert.equal(I.etat(w).interrompu, true); assert.deepEqual(await I.repare(w, ferme), { resultat: "terminee", quoi: "reprise" });
+  assert.equal(lire(w, liste), "DBM-Core: enabled\r\n"); assert.equal(I.etat(w).interrompu, false); assert.equal(await I.repare(w, ferme), null);
+});
+
+test("finitions du retour reprises après une partie jouée : les fichiers plus récents restent", async () => {
+  const w = jeu(), d = path.join(fs.mkdtempSync(path.join(BASE, "coupure-")), "_forever_"), liste = "WTF/Account/COMPTE1/Royaume/Testeur/AddOns.txt", plan = "Interface/AddOns/BigiTools/Plan.lua";
+  await I.installe(w, paquet(), ferme);
+  await I.revient(w, { ...ferme, crochet: (q) => { if (q === "validation") fs.cpSync(w, d, { recursive: true, preserveTimestamps: true }); } });
+  await new Promise((ok) => setTimeout(ok, 20)); ecrit(path.join(d, liste), "Details: disabled\r\n"); ecrit(path.join(d, plan), "-- plan neuf\n");
+  assert.equal((await I.repare(d, ferme)).resultat, "terminee"); assert.equal(lire(d, liste), "Details: disabled\r\n"); assert.equal(lire(d, plan), "-- plan neuf\n");
+});
+
+test("historique WIM : un seul compte à l'installation, un autre s'y connecte ensuite", () => {
+  const h = I.historiqueWim(jeu()); assert.equal(h.fichiers.length, 1);
+  assert.match(h.fichiers[0].toString("utf8"), /local complets, courts = \{ \["Testeur"\] = true \}/); assert.match(h.fichiers[0].toString("utf8"), /if ici\(\) then pose\(\)/);
 });
 
 test("fichier verrouillé pour de vrai (Windows) : refus propre, puis succès une fois libéré", { skip: process.platform !== "win32" }, async () => {

@@ -66,7 +66,7 @@ export function swapPendingGameDB() {
 // état de la base du jeu pour l'app : schéma construit et attendu, date, sources
 export function gameDataState() {
   const st = load();
-  return { schema: st.sources?.schema ?? null, expected: GAMEDATA_SCHEMA, at: st.gameDataAt || null, client: st.sources?.client || null, questiedb: st.sources?.questiedb || null, attente: !!st.attente && fs.existsSync(GAME_DB + ".tmp") };
+  return { schema: st.sources?.schema ?? null, expected: GAMEDATA_SCHEMA, at: st.gameDataAt || null, client: st.sources?.client || null, questiedb: st.sources?.questiedb || null, incomplet: !!st.incomplet, attente: !!st.attente && fs.existsSync(GAME_DB + ".tmp") };
 }
 export async function checkGameData({ force = false, log, progress } = {}) {
   let st = load(), absent = !fs.existsSync(GAME_DB) || !gameDBSaine();
@@ -76,13 +76,14 @@ export async function checkGameData({ force = false, log, progress } = {}) {
   const had = !!packDir("questiedb");
   const quetes = await refreshPack("questiedb", { force, log, onDownload: () => progress?.({ stage: "download", msg: "QuestieDB" }) });
   const sig = sourcesSignature();
-  if (!force && !prev && (had || !sig.questiedb)) { st = load(); st.sources = sig; save(st); return { changed: false, first: true, sig }; } // première fois : la base actuelle sert de référence
+  if (!force && !prev && !st.incomplet && (had || !sig.questiedb)) { st = load(); st.sources = sig; save(st); return { changed: false, first: true, sig }; } // première fois : la base actuelle sert de référence
   const pareil = (a) => !!a && a.client === sig.client && a.questiedb === sig.questiedb && a.schema === sig.schema;
   if (!force && pareil(st.attente?.sources) && fs.existsSync(GAME_DB + ".tmp")) return { changed: false, attente: true, sig }; // déjà construite, installée au prochain démarrage
   if (!force && !absent && prev && prev.client === sig.client && prev.questiedb === sig.questiedb && prev.schema === sig.schema) return { changed: false, sig };
   log?.(`[maj] données du jeu : client ${prev?.client} -> ${sig.client}, QuestieDB ${prev?.questiedb} -> ${sig.questiedb}, schéma ${prev?.schema ?? 1} -> ${sig.schema}`);
   let downloaded = true;
   try { await downloadSources((m) => progress?.({ stage: "download", msg: m })); } catch (e) { downloaded = false; log?.(`[maj] téléchargement des tables impossible (${e.message}) : on reconstruit avec les fichiers déjà là, nouvel essai au prochain contrôle`); }
+  if (!downloaded && !force && !prev && !absent && !quetes?.changed) return { changed: false, sig }; // toujours hors ligne : la base partielle reste, rien à reconstruire
   closeGameDB();
   st = load(); if (st.attente) { delete st.attente; save(st); } // le .tmp va être remplacé : ses sources ne valent plus
   let installed = true;
@@ -96,8 +97,10 @@ export async function checkGameData({ force = false, log, progress } = {}) {
   // téléchargement incomplet : sources d'avant, on retentera. Base pas encore installée : son état attend avec elle.
   const at = Date.now(); st = load();
   if (installed) { if (downloaded) st.sources = sig; st.gameDataAt = at; delete st.attente; } else st.attente = { sources: downloaded ? sig : prev, at };
+  if (downloaded) delete st.incomplet; else if (!prev) st.incomplet = true; // premier téléchargement coupé : la base partielle ne sert pas de référence
   save(st);
-  const incomplet = packDir("questiedb") ? null : quetes?.error || "téléchargement impossible"; // nouvel essai au prochain contrôle
+  // nouvel essai au prochain contrôle
+  const incomplet = !packDir("questiedb") ? quetes?.error || "téléchargement impossible" : !downloaded && !prev ? "tables du jeu" : null;
   return { changed: true, installed, sig, prev, incomplet };
 }
 

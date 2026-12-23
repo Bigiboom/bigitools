@@ -185,10 +185,11 @@ export function stockToSell() {
       if (r.verdict === "garder") { keepIds.add(r.id); continue; }
       if (r.verdict === "pnj") { pnj += r.vendorTotal; pnjCount += r.count; continue; }
       if (r.verdict !== "hv") continue;
-      const e = rows.get(r.id) || { id: r.id, name: r.name, quality: r.quality, count: 0, where: [], ah: r.ah, perDay: r.soldPerDay, saleRate: r.saleRate, vendor: r.vendor, market: marketOf(fac) };
+      const ou = marketOf(fac), rang = `${r.id} ${ou}`; // un prix par hôtel des ventes
+      const e = rows.get(rang) || { id: r.id, name: r.name, quality: r.quality, count: 0, where: [], ah: r.ah, perDay: r.soldPerDay, saleRate: r.saleRate, vendor: r.vendor, market: ou };
       e.count += r.count;
       e.where.push({ char: c.key, count: r.count, places: r.places });
-      rows.set(r.id, e);
+      rows.set(rang, e);
     }
   }
   const out = [];

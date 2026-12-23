@@ -287,10 +287,13 @@ function moveToBackup(folder, dst = null, etape = () => {}) {
   if (!fs.existsSync(src)) return null;
   dst ||= backupPath(folder);
   try { fs.renameSync(src, dst); } catch { // autre disque, ou fichier tenu par le jeu
-    fs.cpSync(src, dst, { recursive: true });
+    try { fs.cpSync(src, dst, { recursive: true }); }
+    catch (e) { try { fs.rmSync(dst, { recursive: true, force: true }); } catch { /* sauvegarde partielle */ } throw new Error(`${folder} : dossier utilisé par un autre programme (${e.code || e.message}). Fermer le jeu et réessayer.`); }
     etape("retrait"); // sauvegarde complète : à partir d'ici, c'est elle qui fait foi
     try { fs.rmSync(src, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 }); }
-    catch (e) { fs.cpSync(dst, src, { recursive: true }); throw new Error(`${folder} : dossier utilisé par un autre programme (${e.code || e.message}). Fermer le jeu et réessayer.`); }
+    catch (e) {
+      try { fs.cpSync(dst, src, { recursive: true }); fs.rmSync(dst, { recursive: true, force: true }); } catch { /* fichier encore tenu : la sauvegarde reste */ }
+      throw new Error(`${folder} : dossier utilisé par un autre programme (${e.code || e.message}). Fermer le jeu et réessayer.`); }
   }
   return dst;
 }
@@ -469,7 +472,17 @@ export function uninstall(key) {
   const p = installed().find((x) => x.key === key || x.folders.includes(key) || x.slug === key);
   if (!p) throw new Error(`Addon introuvable : ${key}`);
   if (p.protected) throw new Error(`Refusé : ${p.title} est protégé. ${p.protected}`);
-  const backups = p.folders.map((f) => moveToBackup(f)).filter(Boolean);
+  const faits = [];
+  try { for (const f of p.folders) { const b = moveToBackup(f); if (b) faits.push([f, b]); } }
+  catch (e) { // un dossier bloqué : les autres reviennent, l'addon reste entier
+    for (const [f, b] of faits.reverse()) {
+      const dst = path.join(ADDONS_DIR, f);
+      try { try { fs.renameSync(b, dst); } catch { fs.cpSync(b, dst, { recursive: true }); fs.rmSync(b, { recursive: true, force: true }); } }
+      catch (e2) { e.message += ` ${f} non remis en place (copie : ${b}) : ${e2.message}`; }
+    }
+    throw e;
+  }
+  const backups = faits.map(([, b]) => b);
   const reg = registry();
   delete reg[p.key];
   saveRegistry(reg);

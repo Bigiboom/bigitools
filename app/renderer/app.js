@@ -55,7 +55,7 @@ function moneyHTML(c) {
   return `<span class="money">${out}</span>`;
 }
 function ago(iso) {
-  if (!iso) return "jamais";
+  if (!iso || !(new Date(iso).getTime() > 0)) return "jamais";
   const d = (Date.now() - new Date(iso).getTime()) / 1000;
   if (d < 60) return "à l'instant";
   if (d < 3600) return `il y a ${Math.floor(d / 60)} min`;
@@ -990,7 +990,7 @@ function renderCharacter() {
   $("#char-bottom").innerHTML = PAPERDOLL_BOTTOM.map((s) => line(s)).join("");
   $("#char-title").innerHTML = `<img class="crest" src="${classIcon(r.classFile)}">
     <div><h2 style="color:${classColor(r.classFile)}">${esc(r.name)}</h2>
-    <div class="muted">Niveau ${r.level} · ${esc(r.race)} ${esc(r.class)}</div></div>`;
+    <div class="muted">Niveau ${r.level ?? "?"} · ${esc(r.race || "")} ${esc(r.class || "")}</div></div>`;
   $("#char-rest").innerHTML = `
     <div class="frame panel char-stats">
       <div class="statbox">
@@ -1329,7 +1329,7 @@ function renderQuests() {
       return `<div class="qzone"><span>${esc(z)}</span><span class="n">${list.length}</span></div>` + list.map((q) => {
         const col = questColor(q.level, r.level);
         return `<div class="qitem ${selQuest === q.id ? "active" : ""}" ${KEYS} data-id="${q.id}">
-          <span class="lv" style="color:${col}">${q.level}</span>
+          <span class="lv" style="color:${col}">${q.level ?? "?"}</span>
           <span class="tt" style="color:${col}">${esc(q.title)}</span>
           ${q.complete ? '<span class="tag ok">Terminée</span>' : q.failed ? '<span class="tag ko">Échouée</span>' : ""}
         </div>`;
@@ -1361,7 +1361,7 @@ async function renderQuestDetail(q, enriched) {
     <div class="qhead">
       <h2>${esc(q.title)}</h2>
       <div class="qmeta">
-        <span class="lvl" style="--c:${lvColor}">Niveau ${q.level}</span>
+        <span class="lvl" style="--c:${lvColor}">Niveau ${q.level ?? "?"}</span>
         ${q.group ? `<span class="pill">Groupe de ${q.group}</span>` : ""}
         <span>${esc(q.header || "")}</span>
         ${q.complete ? `<span class="pill ok">Prête à rendre</span>` : q.failed ? `<span class="pill ko">Échouée</span>` : ""}
@@ -3302,8 +3302,10 @@ function liveWho(st) {
     const same = (state.chars || []).filter((c) => classFileOf(c.class) === LIVE.state.classFile && LIVE.state.level >= c.level && LIVE.state.level <= c.level + 1);
     who = same.length === 1 ? same[0].key : null;
   }
+  if (state.chars?.length) LIVE.sur = who; // personnage reconnu depuis la dernière coupure du signal
   if (!state.chars?.length || who === LIVE.who) return;
   LIVE.who = who;
+  liveInvReset(); LIVE.invKey = who || state.key; // sacs et quêtes lus jusque-là : ceux du personnage d'avant
   if (who && who !== state.key) { state.key = who; GUIDE.data = null; loadChar().catch(() => {}); if (GUIDE.on) qgRefresh(true); }
 }
 function liveApply(st) {
@@ -3319,6 +3321,7 @@ function liveApply(st) {
   LIVE.state = { ...st, x: st.x < 1023 ? st.x / 10 : null, y: st.y < 1023 ? st.y / 10 : null, facing: st.facing < 63 ? (st.facing / 63) * 2 * Math.PI : null,
     hp: st.hp <= 100 ? st.hp : null, mp: st.mp <= 100 ? st.mp : null, classFile: LIVE_CLASS[st.classID] || null };
   if (Date.now() - LIVE.at > 15000) LIVE.since = Date.now();
+  if (Date.now() - LIVE.at > 6000) { LIVE.sur = undefined; liveInvReset(); LIVE.invKey = state.key; } // écran de chargement ou de sélection : le personnage a pu changer
   LIVE.at = Date.now();
   liveWho(st);
   // page de détails reçue : gardée avec son heure (perso 1, quête suivie 2, cible 3)
@@ -3395,6 +3398,8 @@ async function liveOverlaySend() {
   if (!I.dirty || !state.key || !L) return;
   const key = state.key;
   if (LIVE.invKey !== key || L.classFile !== state.raw?.classFile || Math.abs((L.level || 0) - (state.raw?.level || 0)) > 1) { liveInvReset(); LIVE.invKey = key; return; } // autre personnage en jeu que celui affiché
+  if (LIVE.sur === undefined) { I.timer = setTimeout(liveOverlaySend, 2000); return; } // pas encore reconnu : on attend
+  if (LIVE.sur !== key) { liveInvReset(); LIVE.invKey = key; return; } // la fiche affichée n'est pas celle du personnage en jeu
   I.dirty = false;
   const bags = I.fullBags ? Object.fromEntries(Object.entries(I.bags).map(([b, x]) => [b, { size: x.size, slots: { ...x.slots }, full: true }]))
     : Object.keys(I.delta).length ? I.delta : null;
@@ -4574,7 +4579,7 @@ G.onService((m) => {
       ? `<b>Patch intégré</b> : hotfixes du ${esc(dates)}<div class="muted small">${esc(String(d.summary || "").slice(0, 220))}</div>`
       : `<b>Nouveaux hotfixes</b> : ${esc(dates)}<div class="muted small">Intégration aux fiches impossible pour l'instant${d.error ? ` (${esc(String(d.error).slice(0, 120))})` : ""} : nouvel essai dans 6 h.</div>`);
   }
-  if (m.event === "gamedata-progress") { if (state.status) (state.status.game ||= {}).job = m.data; verPaint(); if (m.data?.incomplet) toast("<b>Base du jeu incomplète</b><div class=\"muted small\">QuestieDB n'a pas pu être téléchargé : il manque des quêtes et des PNJ. Nouvel essai automatique.</div>"); if (m.data?.state === "done" || m.data?.state === "idle") refreshStatus().then(() => verRefresh(true)); }
+  if (m.event === "gamedata-progress") { if (state.status) (state.status.game ||= {}).job = m.data; verPaint(); if (m.data?.incomplet) toast(`<b>Base du jeu incomplète</b><div class="muted small">${m.data.incomplet === "tables du jeu" ? "Téléchargement interrompu : carte et sorts incomplets." : "QuestieDB n'a pas pu être téléchargé : il manque des quêtes et des PNJ."} Nouvel essai au prochain lancement, ou avec « Tout vérifier ».</div>`); if (m.data?.state === "done" || m.data?.state === "idle") refreshStatus().then(() => verRefresh(true)); }
   if (m.event === "dungeonmaps") { DMAP.list = null; if (state.view === "map") loadDungeonList(); }
   if (m.event === "gamedata") {
     const d = m.data || {};
@@ -4588,14 +4593,14 @@ const dernierPrix = (s) => (s.tsm?.realms || []).map((r) => r.at).filter(Boolean
 const vieuxPrix = (s) => { const at = dernierPrix(s); return !!at && Date.now() - new Date(at) > 864e5; }; // plus d'un jour : l'application TSM n'écrit plus
 const SETUP_STEPS = [
   { key: "wow", title: "Dossier du jeu", ok: (s) => s.wowOk, info: (s) => (s.wowOk ? esc(s.wowDir) : "Introuvable. Choisir le dossier World of Warcraft ou son sous-dossier _forever_."),
-    action: { label: "Choisir…", run: async () => { const r = await G.setup.chooseWow(); if (r?.error) toast(esc(r.error)); return r; } } },
+    action: { label: "Choisir…", run: async () => { return G.setup.chooseWow(); } } },
   { key: "claude", title: "Claude Code, pour le Conseiller (compte Claude connecté)", optional: true, ok: (s) => s.claudeOk, info: (s) => (s.claudeOk ? `Version ${esc(s.claude)} ${qtip("Conseiller sans réponse : ouvrir un terminal, saisir claude et se connecter.")}` : `Absent : le Conseiller ne répond pas, tout le reste fonctionne ${qtip("Installer Claude Code, saisir claude dans un terminal pour se connecter (abonnement Claude), puis relancer BigiTools.")}`),
     action: { label: "Installer Claude Code", run: () => G.setup.open("https://claude.com/claude-code") } },
   { key: "addon", title: "Addon BigiTools dans le jeu", ok: (s) => s.addon.ok, need: (s) => s.wowOk, info: (s) => (s.addon.ok ? `Version ${esc(s.addon.have)}` : s.addon.have ? `Version ${esc(s.addon.have)} installée, ${esc(s.addon.want)} disponible` : "Non installé"),
     action: { label: "Installer", run: () => G.setup.installAddon() } },
   { key: "bigiui", masque: (s) => !s.bigiui?.livre && !s.bigiui?.installe, title: "Interface BigiUI (remplace les addons actuels, gardés à côté)", ok: (s) => !!s.bigiui?.installe, optional: true, need: (s) => s.wowOk,
     info: (s) => (s.bigiui?.installe ? `Version ${esc(s.bigiui.bigiui)}` : `Recommandé ${qtip("Tous les addons actuels sont mis de côté, aucun n'est supprimé. Chacun peut revenir depuis la page Addons, et l'ancienne interface d'un clic.")}`),
-    action: { label: "Voir et installer", run: () => window.__openBigiui() } },
+    action: { label: "Voir et installer", toujours: "Gérer", run: () => window.__openBigiui() } },
   { key: "tsm", title: "Prix de l'HV à jour : application TSM pour ordinateur (recommandé)", ok: (s) => !!s.tsm?.installed && !!s.tsm?.realms?.length && !vieuxPrix(s), optional: true, need: (s) => s.wowOk,
     info: (s) => (vieuxPrix(s) ? `Derniers prix reçus ${esc(ago(dernierPrix(s)))} ${qtip("Ouvrir l'application TSM et la laisser ouverte. Sans effet : y installer de nouveau l'addon pour Forever. Avec BigiUI, il reste désactivé en jeu.")}` : s.tsm?.installed && s.tsm?.realms?.length ? `Prix reçus pour ${esc(s.tsm.realms.map((r) => r.name).join(", "))}`
       : s.tsm?.installed ? `Application détectée, aucun prix reçu ${qtip("Dans l'application TSM : se connecter, choisir le serveur Forever, y installer l'addon, puis laisser l'application ouverte. Les prix arrivent en quelques minutes.")}`
@@ -4610,7 +4615,7 @@ const SETUP_STEPS = [
   { key: "db", title: "Base du jeu (quêtes, PNJ, objets, carte)", ok: (s) => s.gameDb, need: (s) => s.wowOk, info: (s) => (s.gameDb ? `Prête ${qtip("Mise à jour automatique à chaque changement du jeu.")}` : "À construire (1 à 3 minutes)"),
     action: { label: "Construire", run: () => G.setup.buildDb() } },
 ];
-let setupState = null;
+let setupState = null, baseEchec = false;
 async function renderSetup() {
   setupState = await G.setup.status();
   setupState.bigiui = await G.bigiui.etat().catch(() => null);
@@ -4620,19 +4625,21 @@ async function renderSetup() {
     const ok = st.ok(s), blocked = st.need && !st.need(s);
     return `<div class="setup-step ${ok ? "ok" : st.optional ? "opt" : "ko"}"><span class="setup-i">${ok ? "✓" : st.optional ? "○" : "!"}</span>
       <div class="grow"><b>${esc(st.title)}</b><div class="small muted">${st.info(s)}</div></div>
-      ${st.action && !ok ? `<button class="btn small" data-setup="${st.key}" ${blocked ? "disabled title=\"Étape précédente requise\"" : ""}>${esc(st.action.label)}</button>` : ""}</div>`;
+      ${st.action && (!ok || st.action.toujours) ? `<button class="btn small" data-setup="${st.key}" ${blocked ? "disabled title=\"Étape précédente requise\"" : ""}>${esc(ok ? st.action.toujours : st.action.label)}</button>` : ""}</div>`;
   }).join("");
   $$("[data-setup]", $("#setup-steps")).forEach((b) => b.addEventListener("click", () => setupRun(b.dataset.setup, b)));
   const essentials = ["wow", "db"].every((k) => SETUP_STEPS.find((x) => x.key === k).ok(s));
-  $("#setup-ok").disabled = !essentials;
-  $("#setup-ok").textContent = essentials && !s.addon.have ? "Continuer sans l'addon" : "Terminer";
-  $("#setup-ok").title = !essentials ? "Dossier du jeu et base du jeu sont nécessaires" : s.addon.have ? "" : "Sans l'addon BigiTools, aucun personnage ne s'affiche";
+  const sansBase = !essentials && s.wowOk && baseEchec; // hors ligne : l'écran ne bloque pas, il revient au prochain lancement
+  $("#setup-ok").disabled = !essentials && !sansBase;
+  $("#setup-ok").textContent = sansBase ? "Continuer sans la base" : essentials && !s.addon.have ? "Continuer sans l'addon" : "Terminer";
+  $("#setup-ok").title = sansBase ? "Quêtes, objets et carte resteront vides. Nouvel essai au prochain lancement." : !essentials ? "Dossier du jeu et base du jeu sont nécessaires" : s.addon.have ? "" : "Sans l'addon BigiTools, aucun personnage ne s'affiche";
 }
 async function setupRun(key, btn) {
   const st = SETUP_STEPS.find((x) => x.key === key);
   if (btn) { btn.disabled = true; btn.textContent = "En cours…"; }
   const r = await st.action.run().catch((e) => ({ ok: false, error: e.message }));
   if (r && r.ok === false && (r.error || r.failed?.length)) toast(`<b>${esc(st.title)}</b> : ${esc(r.error || `${pl(r.failed.length, "fichier")} non extraits. Fermer le jeu, puis réessayer.`)}`);
+  if (key === "db") baseEchec = r?.ok === false;
   await renderSetup();
   return r;
 }
@@ -5350,11 +5357,11 @@ function verRows() {
     text: j.state === "download" ? `téléchargement des données du jeu ${j.i}/${j.n}` : "construction de la base (quêtes, PNJ, objets, sorts)…" });
   else if (g.attente) rows.push({ key: "db", ok: true, attente: true, title: "Base du jeu", text: "nouvelle version prête : installée au prochain lancement de BigiTools" });
   else {
-    const stale = g.expected && (g.schema ?? 0) < g.expected, noSpells = g.quests && !g.spells;
-    const ok = !stale && !noSpells && j.state !== "error";
+    const stale = !g.incomplet && g.expected && (g.schema ?? 0) < g.expected, noSpells = g.quests && !g.spells;
+    const ok = !stale && !g.incomplet && !noSpells && j.state !== "error";
     rows.push({ key: "db", ok, title: "Base du jeu", text: j.state === "error" ? `échec de la mise à jour : ${j.error}` : ok
       ? `à jour : ${g.quests ? `${g.quests.toLocaleString("fr-FR")} quêtes, ${(g.spells || 0).toLocaleString("fr-FR")} sorts détaillés, ` : ""}construite ${verAgo(s.gameDbBuilt)}`
-      : `ancienne (version ${g.schema ?? "?"}, attendue ${g.expected}) : à reconstruire`,
+      : !stale ? "incomplète : téléchargement interrompu, à reprendre" : `ancienne (version ${g.schema ?? "?"}, attendue ${g.expected}) : à reconstruire`,
       action: ["Mettre à jour", async () => { verBusy(true); try { await call("rebuildGame"); } catch (e) { toast(`<b>Échec</b> : ${esc(e.message)}`); } verBusy(false); await refreshStatus(); verRefresh(true); }], actionAlways: ok });
   }
   // 4. le direct (bande de pixels lue sur l'écran du jeu)
@@ -5390,14 +5397,15 @@ $("#st-ver").addEventListener("click", async () => { $("#ver-dlg").hidden = fals
 $("#ver-x").addEventListener("click", () => ($("#ver-dlg").hidden = true));
 $("#ver-dlg").addEventListener("click", (e) => { if (e.target.id === "ver-dlg") $("#ver-dlg").hidden = true; });
 $("#ver-check").addEventListener("click", async (e) => {
-  e.currentTarget.disabled = true;
+  const b = e.currentTarget; // vide après une attente
+  b.disabled = true;
   try {
     VER.app = await G.appUpdate.check?.().catch(() => VER.app);
     const r = await call("gameCheck").catch(() => null);
     if (r?.status) state.status = r.status;
     await verRefresh(true);
     toast(r?.gameData?.attente || r?.gameData?.installed === false ? "Base du jeu prête : installée au prochain lancement de BigiTools." : r?.gameData?.changed ? "<b>Base du jeu mise à jour</b>" : "Vérification faite.");
-  } finally { e.currentTarget.disabled = false; }
+  } finally { b.disabled = false; }
 });
 G.appUpdate?.on(() => G.appUpdate.get().then((u) => { VER.app = u; verPaint(); }).catch(() => {}));
 setTimeout(() => verRefresh(true), 3000);

@@ -3,7 +3,7 @@ import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { TMP, loadChars, cleanup } from "./env.mjs";
 
 const WOW = path.join(TMP, "wow-moteur"), AD = path.join(WOW, "Interface", "AddOns"), BK = path.join(TMP, "sauvegardes");
@@ -116,6 +116,15 @@ test("Addons : « Retirer » déplace tous les dossiers d'un addon dans la sauve
   const r = A.uninstall("deadly-boss-mods");
   assert.equal(r.movedToBackup.length, 3); assert.ok(r.movedToBackup.every((d) => fs.existsSync(d))); assert.ok(!fs.readdirSync(AD).some((n) => /^DBM/.test(n)));
   for (const d of r.movedToBackup) fs.rmSync(d, { recursive: true });
+});
+test("Addons : « Retirer » avec un dossier bloqué, l'addon reste entier et aucune sauvegarde partielle ne reste", { skip: process.platform !== "win32" }, async () => {
+  for (const n of ["DBM-Core", "DBM-GUI", "DBM-StatusBarTimers"]) { fs.mkdirSync(path.join(AD, n), { recursive: true }); fs.writeFileSync(path.join(AD, n, `${n}.toc`), `## Interface: 16001\n## Title: ${n}\n`); }
+  const avant = A.listBackups().length, f = path.join(AD, "DBM-StatusBarTimers", "Code.lua"); fs.writeFileSync(f, "-- code");
+  const ps = spawn("powershell.exe", ["-NoProfile", "-Command", `$h=[IO.File]::Open('${f}','Open','ReadWrite','None'); 'pris'; [Console]::In.ReadLine() | Out-Null; $h.Close()`], { stdio: ["pipe", "pipe", "ignore"] });
+  await new Promise((ok) => ps.stdout.once("data", ok));
+  try { assert.throws(() => A.uninstall("deadly-boss-mods"), /Fermer le jeu et réessayer/); } finally { const fin = new Promise((ok) => ps.once("exit", ok)); ps.stdin.end("\n"); await fin; }
+  assert.equal(fs.readdirSync(AD).filter((n) => /^DBM/.test(n)).length, 3); assert.equal(A.listBackups().length, avant);
+  for (const d of A.uninstall("deadly-boss-mods").movedToBackup) fs.rmSync(d, { recursive: true });
 });
 test("Addons : restauration avec sauvegarde de la version en place, puis nettoyage", async () => {
   addon(path.join(AD, "Essai"), "2.0");
