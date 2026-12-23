@@ -38,7 +38,9 @@ module.exports = function bigiui({ app, ipcMain, shell, root, wowDir, candidats,
     return { ok: true, dir: w, ...(await m.plan(w, paquet)) };
   });
   demande("bigiui:ouvert", async ({ dir }) => ({ ok: true, ouvert: await (await M()).jeuOuvert(await choisi(dir)) }));
-  demande("bigiui:installe", ({ dir, cles }) => opere("installation", async () => (await M()).installe(await choisi(dir), paquet, (cles || []).map(String), { avance })));
+  demande("bigiui:installe", ({ dir }) => opere("installation", async () => (await M()).installe(await choisi(dir), paquet, { avance })));
+  demande("bigiui:anciens", async ({ dir }) => { const m = await M(), w = await choisi(dir || (await clients()).find((x) => x.actif)?.dir); return { ok: true, dir: w, ouvert: await m.jeuOuvert(w), groupes: m.liste(w).filter((g) => g.ancien) }; });
+  demande("bigiui:reprend", ({ dir, cles }) => opere("reprise d'un addon", async () => (await M()).reprend(await choisi(dir), (cles || []).map(String), { avance })));
   demande("bigiui:revient", ({ dir, reglages }) => opere("retour", async () => (await M()).revient(await choisi(dir), { reglages: !!reglages, avance })));
   demande("bigiui:maj", ({ dir }) => opere("mise à jour", async () => (await M()).metAJour(await choisi(dir), paquet, { avance })));
   demande("bigiui:etat", async () => { const m = await M(), c = (await clients()).find((x) => x.actif); return c ? { ok: true, ...c, maj: m.aMettreAJour(c.dir, paquet).map(({ nom, version }) => ({ nom, version })), livre: m.versionDe(paquet.bigiui) } : { ok: false }; });
@@ -61,6 +63,7 @@ module.exports = function bigiui({ app, ipcMain, shell, root, wowDir, candidats,
         }
         if (!m.etat(dir).installe) continue;
         await opere("historique WIM", () => m.nettoieWim(dir), false);
+        await opere("TSM", () => m.sansTsmEnJeu(dir), false);
         const l = voisin ? [] : m.aMettreAJour(dir, paquet);
         if (!l.length) continue;
         if (ouvert) { send("bigiui:info", { type: "attente", maj: l.map(({ nom, version }) => ({ nom, version })) }); continue; }
@@ -70,6 +73,8 @@ module.exports = function bigiui({ app, ipcMain, shell, root, wowDir, candidats,
       } catch (e) { console.error("[bigiui] lancement", e); }
     }
   }
+  // l'application TSM peut réinstaller son addon à tout moment
+  setInterval(async () => { try { const m = await M(); for (const { dir, installe } of await clients()) if (installe && !occupe) await opere("TSM", () => m.sansTsmEnJeu(dir), false); } catch (e) { console.error("[bigiui] TSM", e); } }, 5 * 60e3).unref?.();
   if (!attente) auLancement.fini = auLancement(); else setTimeout(auLancement, attente);
   // Fermeture demandée en pleine opération : attendue. Une coupure franche est reprise au lancement suivant.
   app.on("before-quit", (e) => { if (occupe) { e.preventDefault(); quitter = true; } });

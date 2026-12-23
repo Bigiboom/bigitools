@@ -11,7 +11,7 @@ Compagnon pour **World of Warcraft: Forever** (Windows, Mac) : application de bu
 xattr -cr /Applications/BigiTools.app
 ```
 
-**BigiUI** : l'application installe aussi l'interface [BigiUI](https://github.com/Bigiboom/BigiUI) (premier lancement, ou Réglages, « Interface BigiUI »). Les addons déplacés sont affichés avant, gardés à côté, et l'ancienne interface revient d'un clic.
+**BigiUI** : l'application installe aussi l'interface [BigiUI](https://github.com/Bigiboom/BigiUI) (premier lancement, ou Réglages, « Interface BigiUI »). Tous les addons présents sont mis de côté dans `Interface\AddOns.old-<date>`, sans suppression. Chacun peut revenir depuis la page Addons (« Anciens addons »), et l'ancienne interface complète depuis les Réglages. DBM est compatible.
 
 **Depuis les sources** : `npm install`, puis `npm start` (Node.js 22.13 ou plus).
 
@@ -21,7 +21,7 @@ Le premier lancement configure le dossier du jeu, l'addon et la base de données
 
 - World of Warcraft: Forever.
 - [Claude Code](https://claude.com/claude-code), connecté à un compte Claude, pour le conseiller.
-- Recommandé : [TradeSkillMaster](https://tradeskillmaster.com/download) (addon et application), pour les prix de l'hôtel des ventes.
+- Recommandé : l'[application TradeSkillMaster](https://tradeskillmaster.com/download) pour ordinateur, source des prix de l'hôtel des ventes. Son addon en jeu ne sert pas ; avec BigiUI, il est désactivé.
 
 Aucun autre addon n'est nécessaire.
 
@@ -31,7 +31,8 @@ Aucun autre addon n'est nécessaire.
 - 578 guides pas à pas, dans l'application et en jeu : flèche, consignes, chemin sur la minicarte et la carte.
 - Fiches personnage et compte, sacs et banque avec prix, hôtel des ventes, accès aux donjons et raids, messages privés.
 - Carte en relief générée à partir des fichiers du jeu.
-- Gestionnaire d'addons : mises à jour CurseForge et GitHub, sauvegarde avant remplacement.
+- Interface BigiUI : installation, mise à jour et retour en arrière en un clic.
+- Gestionnaire d'addons : anciens addons remis à la demande, mises à jour CurseForge et GitHub, sauvegarde avant remplacement.
 - Radar de groupes et mode donjon en jeu.
 
 ## Liaison en direct

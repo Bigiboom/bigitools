@@ -96,7 +96,8 @@ export function installed() {
   for (const t of tocs) {
     if (/^BigiTools_Nav_/.test(t.folder)) continue; // cartes de marche écrites par l'app (navpack.js) : pas un addon à gérer
     const regEntry = Object.values(reg).find((r) => r.folders?.includes(t.folder));
-    if (PROTECTED[t.folder]) { claim(t.folder, { protected: PROTECTED[t.folder], title: t.title }, t.folder); continue; }
+    if (PROTECTED[t.folder]) { claim(t.folder, { protected: PROTECTED[t.folder], title: t.folder === "BIGILUA" ? "BigiUI" : t.title }, t.folder); continue; }
+    if (t.folder === "TradeSkillMaster_AppHelper" && !byFolder.TradeSkillMaster) { claim(t.folder, { protected: "Prix écrits par l'application TSM. Rien ne s'affiche en jeu.", title: "Prix de l'application TSM" }, t.folder); continue; }
     if (regEntry) { claim(regEntry.key, { slug: regEntry.slug, projectId: regEntry.projectId, github: githubSpec(regEntry.github, regEntry.key), title: regEntry.title }, t.folder); continue; }
     const known = KNOWN.find((k) => k.match.test(t.folder));
     if (known) { claim(known.key, { slug: known.github ? null : known.key, projectId: known.projectId, github: known.github, title: known.title || null }, t.folder); continue; }

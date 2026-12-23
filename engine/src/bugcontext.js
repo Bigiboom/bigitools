@@ -4,10 +4,25 @@ import fs from "node:fs";
 import path from "node:path";
 import { dbs, questInfo } from "./knowledge.js";
 import { SESSIONS_DIR } from "./sessionlog.js";
+import { WOW_DIR } from "./paths.js";
 
 const MAX_EVENTS = 60;
 const name = (id) => { const n = questInfo(Number(id))?.name; return n ? `« ${n} » (${id})` : `quête ${id}`; };
 const hour = (t) => new Date(t).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+// BigiUI : version chargée et erreurs notées à la dernière session (BIGILUA_DB.journal, écrit par le jeu à la déconnexion ou au
+// /reload). Seules ces lignes sortent du fichier, qui contient aussi les messages privés.
+export function bigiuiErreurs(wowDir = WOW_DIR) {
+  const base = path.join(wowDir, "WTF", "Account");
+  let f = null;
+  try { for (const c of fs.readdirSync(base)) { const p = path.join(base, c, "SavedVariables", "BIGILUA.lua"), st = fs.statSync(p, { throwIfNoEntry: false }); if (st && (!f || st.mtimeMs > f.t)) f = { p, t: st.mtimeMs }; } } catch { /* pas de compte */ }
+  if (!f) return null;
+  try {
+    const bloc = /^\["journal"\] = \{\r?\n([\s\S]*?)^\},/m.exec(fs.readFileSync(f.p, "utf8"))?.[1] || "";
+    const l = bloc.split(/\r?\n/).map((x) => /^"(\d\d:\d\d:\d\d .*)",?(?: -- \[\d+\])?$/.exec(x)?.[1]?.replace(/\\n/g, " ").replace(/\\(["\\])/g, "$1")).filter(Boolean);
+    return { version: /version : (\S+?),/.exec(l.find((x) => / version : /.test(x)) || "")?.[1] || "?", session: hour(f.t), erreurs: l.filter((x) => /^\S+ ERREUR /.test(x)).slice(-15).map((x) => x.slice(0, 400)) };
+  } catch { return null; }
+}
 
 export function bugContext({ key } = {}) {
   if (!key) return { quests: [], events: [] };

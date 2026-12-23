@@ -29,7 +29,8 @@
 .bu-outils b { font-weight: 600; }
 .bu-outils .input { width: 150px; padding: 4px 9px; }
 .bu-liste { flex: 1; min-height: 150px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--s0); }
-.bu-addon { display: flex; align-items: center; gap: 12px; padding: 8px 14px; cursor: pointer; border-bottom: 1px solid var(--line); }
+.bu-addon { display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-bottom: 1px solid var(--line); }
+label.bu-addon { cursor: pointer; }
 .bu-addon[hidden] { display: none; }
 .bu-addon:last-child { border-bottom: 0; }
 .bu-addon:hover { background: var(--s2); }
@@ -38,7 +39,6 @@
 .bu-nom b { font-weight: 600; }
 .bu-raison { display: block; line-height: 1.4; }
 .bu-raison:empty { display: none; }
-.bu-taille { flex: none; font-variant-numeric: tabular-nums; }
 .bu-recap { flex: none; margin-top: 12px; }
 .bu-recap p { margin: 0; overflow-wrap: anywhere; }
 .bu-recap details { border-bottom: 1px solid var(--line); }
@@ -51,7 +51,7 @@
 .bu-recap details > div { padding: 0 0 8px 18px; max-height: 150px; overflow: auto; user-select: text; }
 .bu-recap ul { margin: 4px 0 0; padding: 0; list-style: none; columns: 2; column-gap: 20px; }
 .bu-recap li { break-inside: avoid; line-height: 1.6; }
-.bu-recap #bu-recap-retour { margin-top: 8px; line-height: 1.5; }
+.bu-recap > p:last-child { margin-top: 8px; line-height: 1.5; }
 .bu-recap details[open] .bu-noms { visibility: hidden; }
 .bu-dossier { display: block; }
 .bu-chemin { user-select: text; color: var(--gold); }

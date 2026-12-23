@@ -1,12 +1,14 @@
 // « Signaler un bug » : contexte joint sans donnée perso, et relais (relais\worker.js) avec un faux GitHub.
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
-import { loadChars, cleanup } from "./env.mjs";
+import fs from "node:fs";
+import path from "node:path";
+import { loadChars, cleanup, TMP } from "./env.mjs";
 
 await loadChars();
 const LO = await import("../src/liveoverlay.js");
 const SL = await import("../src/sessionlog.js");
-const { bugContext } = await import("../src/bugcontext.js");
+const { bugContext, bigiuiErreurs } = await import("../src/bugcontext.js");
 const W = await import("../../relais/worker.js");
 after(cleanup);
 const KEY = "Testeur-Alpha";
@@ -23,6 +25,17 @@ test("Contexte : quêtes en cours, étapes affichées et actions du perso, sans 
 });
 
 test("Contexte : sans perso, vide et sans erreur", () => assert.deepEqual(bugContext({}), { quests: [], events: [] }));
+
+test("Contexte : erreurs de BigiUI de la session la plus récente, jamais les messages privés", () => {
+  const w = fs.mkdtempSync(path.join(TMP, "jeu-")), f = (c) => path.join(w, "WTF/Account", c, "SavedVariables/BIGILUA.lua");
+  assert.equal(bigiuiErreurs(w), null);
+  for (const [c, v] of [["A", "0.9.0"], ["B", "1.0.0"]]) { fs.mkdirSync(path.dirname(f(c)), { recursive: true });
+    fs.writeFileSync(f(c), `BIGILUA_DB = {\r\n["messages"] = {\r\n"12:00:00 ERREUR secret de Kiara",\r\n},\r\n["journal"] = {\r\n"16:07:34 version : ${v}, client 1.60.1",\r\n"16:07:35 suivi : prêt",\r\n"16:09:00 ERREUR carte : Interface/AddOns/BIGILUA/Carte.lua:12: attempt to index \\"x\\" (nil)\\nsuite",\r\n},\r\n}\r\n`); }
+  fs.utimesSync(f("A"), 1, 1);
+  const r = bigiuiErreurs(w);
+  assert.equal(r.version, "1.0.0"); assert.deepEqual(r.erreurs, ['16:09:00 ERREUR carte : Interface/AddOns/BIGILUA/Carte.lua:12: attempt to index "x" (nil) suite']);
+  assert.ok(!JSON.stringify(r).includes("Kiara"));
+});
 
 const ID = "0b0e7a52-6a0c-4c3e-9a51-1c2d3e4f5a6b";
 const oui = { limit: async () => ({ success: true }) }, non = { limit: async () => ({ success: false }) };

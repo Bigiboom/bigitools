@@ -488,7 +488,7 @@ const TOOLS = {
   bonnes_affaires: ["Bonnes affaires", "inv_misc_coin_03"], mp: ["Messages privés", "inv_letter_15"], mp_contacts: ["Contacts", "inv_letter_15"],
   sql: ["Archives", "inv_misc_gear_01"],
   addons_installes: ["Addons installés", "trade_engineering"], addons_verifier_maj: ["Vérification des mises à jour", "inv_misc_pocketwatch_01"],
-  addons_top: ["Top 50", "inv_misc_book_11"], addon_fiche: ["Fiche CurseForge", "inv_misc_note_01"],
+  addons_anciens: ["Anciens addons", "inv_misc_bag_08"], addons_top: ["Addons populaires", "inv_misc_book_11"], addon_fiche: ["Fiche CurseForge", "inv_misc_note_01"],
   addon_installer: ["Installation de l'addon", "inv_misc_enggizmos_01"], addon_mettre_a_jour: ["Mise à jour", "inv_misc_enggizmos_01"],
   addons_tout_mettre_a_jour: ["Mise à jour globale", "inv_misc_enggizmos_01"], carte: ["Carte", "inv_misc_map_01"], savoir: ["Fiches Forever", "inv_misc_book_09"],
   plan_metier: ["Plan de métier", "trade_engineering"], recolte: ["Zones de récolte", "trade_mining"], trouver: ["Recherche du plus proche", "inv_misc_spyglass_02"], addon_desinstaller: ["Désinstallation de l'addon", "inv_misc_bag_10"], WebSearch: ["Recherche web", "inv_misc_map_01"], WebFetch: ["Lecture d'une page web", "inv_misc_map02"],
@@ -618,7 +618,7 @@ function renderStreaming() {
     const i = c.messages.indexOf(streaming.msg);
     const el = $(`.msg[data-i="${i}"]`, box);
     const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
-    if (el) el.outerHTML = msgHTML(streaming.msg, i); else renderMessages(streaming.ch);
+    if (el) el.outerHTML = msgHTML(streaming.msg, i).replace('"msg bot', '"msg bot suite'); else renderMessages(streaming.ch);
     hydrateIcons(box);
     colorItemLinks(box);
     if (atBottom) box.scrollTop = box.scrollHeight;
@@ -2529,8 +2529,8 @@ function invSummary(v, fresh) {
   const on = (f) => (invFilter === f ? "on" : "");
   return `<div class="inv-sum">
     <button class="inv-card ${on("tout")}" data-invf="tout" title="Estimation : prix HV récents et prix PNJ, pas une vente garantie"><span>Valeur estimée</span><b>${moneyShort(t.ah)}</b><i>au mieux · ${moneyShort(t.vendor)} au PNJ</i></button>
-    <button class="inv-card v-hv ${on("hv")}" data-invf="hv"><span>À vendre à l'HV</span><b>${moneyShort(t.sellHv)}</b><i>${n("hv")} objets · net de la commission</i></button>
-    <button class="inv-card v-pnj ${on("pnj")}" data-invf="pnj"><span>À vendre au PNJ</span><b>${moneyShort(t.sellPnj)}</b><i>${n("pnj")} objets</i></button>
+    <button class="inv-card v-hv ${on("hv")}" data-invf="hv"><span>À vendre à l'HV</span><b>${moneyShort(t.sellHv)}</b><i>${pl(n("hv"), "objet")} · net de la commission</i></button>
+    <button class="inv-card v-pnj ${on("pnj")}" data-invf="pnj"><span>À vendre au PNJ</span><b>${moneyShort(t.sellPnj)}</b><i>${pl(n("pnj"), "objet")}</i></button>
     <button class="inv-card v-keep ${on("garder")}" data-invf="garder"><span>À garder</span><b>${n("garder")}</b><i>quêtes, métiers, accès, consommables</i></button>
     ${sp ? `<div class="inv-card static"><span>Place</span><b>${sp.free} libres</b><i>sur ${sp.size}</i></div>` : ""}
   </div>
@@ -2620,8 +2620,8 @@ function oppTable(v) {
   const vendor = v.kind === "vendor";
   const rows = sortRows(v.rows, { name: (r) => r.name, gain: (r) => r.gain, buy: (r) => r.buy, perday: (r) => r.perDay, auctions: (r) => r.auctions });
   const intro = vendor
-    ? `${v.count} objets moins chers à l'HV que le prix de rachat PNJ ${qtip("Achat à l'HV, revente au marchand. Clic sur une ligne : fiche de l'objet.")}`
-    : `${v.count} objets sous leur valeur habituelle ${qtip("Comparaison avec le marché du serveur, l'historique et le prix de vente réel sur la région. Seuls les objets vendus au moins une fois par jour sur la région sont retenus. Clic sur une ligne : fiche de l'objet.")}`;
+    ? `${pl(v.count, "objet moins cher", "objets moins chers")} à l'HV que le prix de rachat PNJ ${qtip("Achat à l'HV, revente au marchand. Clic sur une ligne : fiche de l'objet.")}`
+    : `${pl(v.count, "objet")} sous leur valeur habituelle ${qtip("Comparaison avec le marché du serveur, l'historique et le prix de vente réel sur la région. Seuls les objets vendus au moins une fois par jour sur la région sont retenus. Clic sur une ligne : fiche de l'objet.")}`;
   if (!rows.length) return `<p class="muted">${intro}</p><div class="empty-note">Rien pour l'instant.</div>`;
   return `<p class="ah-intro muted">${intro} · Prix TSM de ${esc(v.realm)}, ${esc(ago(v.at))}</p>
   <table class="inv-t"><thead><tr>${ahTh("name", "Objet")}${ahTh("buy", "Prix actuel", "num")}<th class="num">${vendor ? "PNJ" : "Valeur"}</th>${ahTh("gain", "Gain / unité", "num")}${ahTh("auctions", "En vente", "num")}${ahTh("perday", "Ventes/j", "num")}<th>Pourquoi</th></tr></thead><tbody>
@@ -2632,8 +2632,8 @@ function oppTable(v) {
 function stockTable(v) {
   const rows = sortRows(v.rows, { name: (r) => r.name, total: (r) => r.total, count: (r) => r.count, perday: (r) => r.perDay, score: (r) => r.total });
   if (!rows.length) return `<div class="empty-note">Aucun objet à vendre à l'HV.</div>`;
-  return `<div class="inv-sum"><div class="inv-card static"><span>À vendre à l'HV</span><b>${moneyShort(v.total)}</b><i>${rows.length} objets, tous personnages, net de la commission</i></div>
-      <div class="inv-card static"><span>Au PNJ en plus</span><b>${moneyShort(v.pnj.total)}</b><i>${v.pnj.count} objets</i></div></div>
+  return `<div class="inv-sum"><div class="inv-card static"><span>À vendre à l'HV</span><b>${moneyShort(v.total)}</b><i>${pl(rows.length, "objet")}, tous personnages, net de la commission</i></div>
+      <div class="inv-card static"><span>Au PNJ en plus</span><b>${moneyShort(v.pnj.total)}</b><i>${pl(v.pnj.count, "objet")}</i></div></div>
     <table class="inv-t"><thead><tr>${ahTh("name", "Objet")}<th>Sur</th>${ahTh("count", "Qté", "num")}<th class="num">Prix conseillé ${qtip("1 pc sous l'enchère la moins chère si elle est proche de la valeur habituelle, sinon la valeur habituelle. Total estimé, vente non garantie.")}</th>${ahTh("total", "Total", "num")}${ahTh("perday", "Ventes/j", "num")}<th class="num">En vente</th><th>Note</th></tr></thead><tbody>
     ${rows.map((r) => `<tr data-open-item="${r.id}" class="clickable"><td>${itemCell(r.id, r.name, r.quality)}</td><td class="small">${r.where.map((w) => `${esc(charLabel(w.char))} ${w.count}`).join(", ")}</td>
       <td class="num">${r.count}</td><td class="num">${moneyShort(r.price)}</td><td class="num gain">${moneyShort(r.total)}</td><td class="num">${perDayTxt(r.perDay)}</td><td class="num">${r.auctions ?? "—"}</td><td class="small muted">${esc(r.note)}</td></tr>`).join("")}</tbody></table>`;
@@ -2860,6 +2860,12 @@ function renderInstalled(inst) {
           ${st === "update" ? `<button class="btn small" data-act="update">Mettre à jour</button>` : ""}
           ${p.protected ? "" : `<button class="btn ghost small" data-act="remove" title="Déplace les dossiers dans la sauvegarde du jour">Retirer</button>`}</div></div>`;
     }).join("");
+  G.bigiui.anciens().then((r) => { // dossier mis de côté à l'installation de BigiUI
+    const n = r?.ok ? r.groupes.filter((g) => !g.present).length : 0, p = $("#addon-installed .view-head");
+    if (!r?.ok || !r.groupes.length || !p || $("#addon-anciens")) return;
+    p.insertAdjacentHTML("beforeend", `<button class="btn small" id="addon-anciens" title="Remettre un addon mis de côté à l'installation de BigiUI">Anciens addons${n ? ` (${n})` : ""}</button>`);
+    $("#addon-anciens").addEventListener("click", () => window.__openAnciens());
+  }).catch(() => {});
   $$("#addon-installed [data-act]").forEach((b) => b.addEventListener("click", () => addonAction(b)));
 }
 
@@ -2888,7 +2894,7 @@ const topDetails = new Map();
 async function renderTop() {
   topCache = await call("addonsTop");
   const box = $("#addon-top");
-  box.innerHTML = `<div class="view-head" style="padding:0 0 4px"><h3>Top 50 Forever</h3><span class="grow"></span><span class="pill">CurseForge · téléchargements</span></div>`
+  box.innerHTML = `<div class="view-head" style="padding:0 0 4px"><h3>Addons populaires</h3><span class="grow"></span><span class="pill">CurseForge · téléchargements</span></div>`
     + topCache.map((t) => {
       const d = topDetails.get(t.slug);
       return `<div class="trow" data-slug="${esc(t.slug)}"><span class="rk">${t.rank}</span>
@@ -3010,7 +3016,7 @@ ${sndRow(cat, "done", "Son de réponse prête", "Joué quand le GPS ou la répon
     <div class="settings-row"><span class="gold">Réimporter ${qtip("Automatique à chaque /reload ou déconnexion.")}</span><div><button class="btn small" id="set-ingest">Relire les fichiers du jeu</button></div></div>
     <div class="settings-row"><span class="gold">Base du jeu ${qtip("Quêtes, PNJ et objets : QuestieDB et tables du client. Plans et butin de donjon : Dungeon Journal, par Exehn. Téléchargés et tenus à jour automatiquement.")}</span><div><button class="btn small" id="set-game">Mettre à jour</button> <span class="muted small" id="set-game-st">Construite le ${st.gameDbBuilt ? new Date(st.gameDbBuilt).toLocaleString("fr-FR") : "?"}</span></div></div>
     <div class="settings-row"><span class="gold">Installation ${qtip("Dossier du jeu, addon, polices, base du jeu, Claude Code.")}</span><div><button class="btn small" id="set-setup">Vérifier l'installation</button></div></div>
-    <div class="settings-row" id="set-bigiui-row" hidden><span class="gold">Interface BigiUI ${qtip("Installation, addons gardés, retour à l'ancienne interface.")}</span><div><button class="btn small" id="set-bigiui">Ouvrir</button></div></div>
+    <div class="settings-row" id="set-bigiui-row" hidden><span class="gold">Interface BigiUI ${qtip("Installation, anciens addons, retour à l'ancienne interface.")}</span><div><button class="btn small" id="set-bigiui">Ouvrir</button></div></div>
     <div class="settings-row"><span class="gold">Addon en jeu ${qtip("Banque, courrier et métiers : à ouvrir au moins une fois par personnage pour être enregistrés.")}</span><div class="small muted"><span class="gold">/bigitools</span> : données enregistrées</div></div>`;
   $$("[data-del-note]").forEach((b) => b.addEventListener("click", async () => { await call("removeNote", { id: Number(b.dataset.delNote) }); renderSettings(); }));
   $("#note-add").addEventListener("click", async () => {
@@ -4563,20 +4569,15 @@ const SETUP_STEPS = [
   { key: "addon", title: "Addon BigiTools dans le jeu", ok: (s) => s.addon.ok, need: (s) => s.wowOk, info: (s) => (s.addon.ok ? `Version ${esc(s.addon.have)}` : s.addon.have ? `Version ${esc(s.addon.have)} installée, ${esc(s.addon.want)} disponible` : "Non installé"),
     action: { label: "Installer", run: () => G.setup.installAddon() } },
   { key: "bigiui", masque: (s) => !s.bigiui?.livre && !s.bigiui?.installe, title: "Interface BigiUI (remplace les addons actuels, gardés à côté)", ok: (s) => !!s.bigiui?.installe, optional: true, need: (s) => s.wowOk,
-    info: (s) => (s.bigiui?.installe ? `Version ${esc(s.bigiui.bigiui)}` : `Facultatif ${qtip("Liste des addons déplacés affichée avant tout changement. Retour à l'ancienne interface possible à tout moment.")}`),
+    info: (s) => (s.bigiui?.installe ? `Version ${esc(s.bigiui.bigiui)}` : `Recommandé ${qtip("Tous les addons actuels sont mis de côté, aucun n'est supprimé. Chacun peut revenir depuis la page Addons, et l'ancienne interface d'un clic.")}`),
     action: { label: "Voir et installer", run: () => window.__openBigiui() } },
-  { key: "tsm", title: "Prix de l'HV à jour : TradeSkillMaster (recommandé)", ok: (s) => !!s.tsm?.installed && !!s.tsm?.realms?.length, optional: true, need: (s) => s.wowOk,
+  { key: "tsm", title: "Prix de l'HV à jour : application TSM pour ordinateur (recommandé)", ok: (s) => !!s.tsm?.installed && !!s.tsm?.realms?.length, optional: true, need: (s) => s.wowOk,
     info: (s) => (s.tsm?.installed && s.tsm?.realms?.length ? `Prix reçus pour ${esc(s.tsm.realms.map((r) => r.name).join(", "))}`
-      : (s.addonFolders || []).includes("TradeSkillMaster")
-        ? `Addon présent, application TSM manquante ${qtip("Installer l'application TSM pour Windows, créer un compte gratuit, choisir le serveur Forever et la laisser ouverte pendant le jeu. Relancer WoW ensuite.")}`
-        : `Absent ${qtip("Sans TSM, aucun prix d'hôtel des ventes. Le bouton installe l'addon TSM et ouvre la page de l'application TSM.")}`),
-    action: { label: "Installer", run: async () => {
-      if (!(setupState?.addonFolders || []).includes("TradeSkillMaster")) {
-        const r = await call("addonInstall", { ref: "tradeskill-master" });
-        if (!r?.ok) return { ok: false, error: r?.error || "installation de l'addon TSM impossible" };
-      }
+      : s.tsm?.installed ? `Application détectée, aucun prix reçu ${qtip("Dans l'application TSM : se connecter, choisir le serveur Forever, puis laisser l'application ouverte. Les prix arrivent en quelques minutes.")}`
+        : `Absente ${qtip("Compte TSM gratuit nécessaire. L'application TSM écrit les prix toutes les heures, BigiTools les lit. Son addon en jeu ne sert pas : avec BigiUI, il est désactivé.")}`),
+    action: { label: "Télécharger", run: async () => {
       G.setup.open("https://tradeskillmaster.com/download");
-      toast("<b>Addon TSM installé</b><div class=\"muted small\">Installer l'application TSM, choisir le serveur, puis relancer WoW.</div>");
+      toast("<b>Application TSM</b><div class=\"muted small\">L'installer, se connecter, choisir le serveur Forever et la laisser ouverte.</div>");
       return { ok: true };
     } } },
   { key: "assets", title: "Polices et images du jeu", ok: (s) => s.assetsMissing === 0, need: (s) => s.wowOk, info: (s) => (s.assetsMissing === 0 ? "Extraites du jeu" : `${s.assetsMissing ?? "?"} fichiers à extraire du jeu ${qtip("Fichiers Blizzard, non distribués par BigiTools.")}`),
@@ -4588,9 +4589,7 @@ let setupState = null;
 async function renderSetup() {
   setupState = await G.setup.status();
   setupState.bigiui = await G.bigiui.etat().catch(() => null);
-  const [inst, tsm] = await Promise.all([call("addonsInstalled").catch(() => []), call("tsmStatus").catch(() => null)]);
-  setupState.addonFolders = (inst || []).flatMap((a) => a.folders || []);
-  setupState.tsm = tsm;
+  setupState.tsm = await call("tsmStatus").catch(() => null);
   const s = setupState;
   $("#setup-steps").innerHTML = SETUP_STEPS.filter((st) => !st.masque?.(s)).map((st) => {
     const ok = st.ok(s), blocked = st.need && !st.need(s);
@@ -4632,9 +4631,9 @@ async function setupAll() {
     if (!setupState || st.ok(setupState) || (st.need && !st.need(setupState))) continue;
     await setupRun(k, $(`[data-setup="${k}"]`));
   }
-  if (setupState?.wowOk && setupState.bigiui?.livre && !setupState.bigiui.installe) window.__openBigiui(); // rien n'est déplacé sans accord : la liste s'affiche
+  if (setupState?.wowOk && setupState.bigiui?.livre && !setupState.bigiui.installe) window.__openBigiui(); // rien n'est déplacé sans accord : le récapitulatif s'affiche
 }
-window.addEventListener("bigiui-change", () => { if (!$("#setup").hidden) renderSetup(); verRefresh(true); });
+window.addEventListener("bigiui-change", () => { if (state.view === "addons") loadAddons(); if (!$("#setup").hidden) renderSetup(); verRefresh(true); });
 window.__openSetup = openSetup; // diagnostic (tests)
 setTimeout(() => openSetup(false), 1500);
 
@@ -4998,7 +4997,7 @@ async function fillResume() {
     ${r.ready.length ? `<div class="small"><b class="ok">${r.ready.length} à rendre</b></div>${r.ready.slice(0, 4).map((q) => `<div class="small">• ${qlink(q.id, q.title)}${q.to ? ` <span class="muted">→ ${esc(q.to.name)}</span>${gps(q.to)}` : ""}</div>`).join("")}` : ""}
     ${r.almost.length ? `<div class="small" style="margin-top:4px"><b>Presque finies</b></div>${r.almost.map((q) => `<div class="small">• ${qlink(q.id, q.title)} <span class="muted">${q.pct} %</span></div>`).join("")}` : ""}</div>`);
   const acts = [...r.todo.map((t) => `<div class="small t-${t.level}">• ${esc(t.text)}</div>`)];
-  if (r.sell && (r.sell.hv || r.sell.pnj)) acts.push(`<div class="small">• Vente des sacs : <b>≈ ${moneyShort(r.sell.hv)}</b> à l'HV (${r.sell.nHv} objets) + ${moneyShort(r.sell.pnj)} au PNJ <button class="btn small ghost" id="rs-sell">Voir</button></div>`);
+  if (r.sell && (r.sell.hv || r.sell.pnj)) acts.push(`<div class="small">• Vente des sacs : <b>≈ ${moneyShort(r.sell.hv)}</b> à l'HV (${pl(r.sell.nHv, "objet")}) + ${moneyShort(r.sell.pnj)} au PNJ <button class="btn small ghost" id="rs-sell">Voir</button></div>`);
   if (acts.length) cards.push(`<div class="rs-card"><h4>À faire</h4>${acts.join("")}</div>`);
   if (r.patches?.length) cards.push(`<div class="rs-card wide"><h4>Changements récents <span class="muted small">hotfixes officiels</span></h4>
     ${r.patches.map((p) => `<div class="small rs-patch"><span class="muted">${esc(frDay(p.date))} · ${esc(p.why)}</span><div>${esc(p.line.replace(/\*\*/g, ""))}</div></div>`).join("")}</div>`);
@@ -5192,12 +5191,14 @@ async function bugReport(text) {
     GUIDE.on && d && !d.none ? `Guide : ${d.guide || "?"} (${d.guideId || "?"}), étape ${d.step ?? "?"}${d.lines?.length ? ` : « ${d.lines.map((l) => l.text).join(" | ").slice(0, 200)} »` : ""}` : null].filter(Boolean);
   const tech = [`BigiTools ${info.version || "?"}${info.installed ? " (installé)" : ""} · ${info.platform === "win32" ? "Windows" : info.platform === "darwin" ? "Mac" : info.platform} ${info.os || ""} ${info.arch || ""}`,
     r ? `Personnage : ${r.race || "?"} ${r.class || r.classFile || "?"} niv. ${r.level ?? "?"} (${r.faction || "?"})` : null,
+    ctx.bigiui ? `BigiUI ${ctx.bigiui.version}, session enregistrée le ${ctx.bigiui.session}` : null,
     state.status?.dataAge ? `Données du jeu : ${state.status.dataAge}` : null].filter(Boolean);
   const errs = BUG_ERRS.slice(-12);
   const body = [`### Ce qui s'est passé`, text || "(à compléter)", "", `### Où`, ...where.map((x) => `- ${x}`),
     ...(bugShot?.ok ? [] : ["", `(capture impossible : ${bugShot?.error || "?"})`]),
     "", "### Quêtes en cours", ...(ctx.quests.length ? ctx.quests.map((x) => `- ${x}`) : [ctx.error ? `(illisibles : ${ctx.error})` : "(aucune)"]),
     "", "### Infos techniques", ...tech.map((x) => `- ${x}`), ...(errs.length ? ["", "Dernières erreurs :", "```", ...errs, "```"] : []),
+    ...(ctx.bigiui?.erreurs.length ? ["", "Erreurs de BigiUI :", "```", ...ctx.bigiui.erreurs, "```"] : []),
     "", "### Dernières actions", "```", ...(ctx.events.length ? ctx.events : ["(aucune)"]), "```"].join("\n");
   return bugClean(body);
 }

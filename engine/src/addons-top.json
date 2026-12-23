@@ -42,11 +42,10 @@
  {"rank": 41, "slug": "skillup-forever", "name": "SkillUp Forever", "cat": "Métiers", "desc": "Chances de progression, coût des recettes, parcours de montée et listes de courses.", "folders": ["SkillUpForever"]},
  {"rank": 42, "slug": "bartender4", "name": "Bartender4", "cat": "Interface", "desc": "Barres d'action entièrement configurables.", "folders": ["Bartender4"]},
  {"rank": 43, "slug": "spoken-audio-places", "name": "Spoken Audio : Lieux", "cat": "Audio", "desc": "Narration des zones et sous-zones (nécessite Spoken).", "folders": []},
- {"rank": 44, "slug": "tradeskill-master", "name": "TradeSkillMaster", "cat": "HV", "desc": "Outil complet pour faire de l'or : artisanat, ventes, achats.", "folders": ["TradeSkillMaster"]},
- {"rank": 45, "slug": "all-the-things", "name": "ALL THE THINGS", "cat": "Collection", "desc": "Suivi de collection et de complétion du compte.", "folders": ["AllTheThings"]},
- {"rank": 46, "slug": "platynator", "name": "Platynator", "cat": "Interface", "desc": "Barres de nom simples et performantes.", "folders": ["Platynator"]},
- {"rank": 47, "slug": "dialogueui", "name": "Dialogue UI", "cat": "Quêtes", "desc": "Dialogues de quêtes immersifs avec caméra.", "folders": ["DialogueUI"]},
- {"rank": 48, "slug": "forever-leveling-bis", "name": "Forever Leveling BiS", "cat": "Stuff", "desc": "Meilleur objet par emplacement pendant le leveling, selon ta race, classe et niveau.", "folders": ["ForeverLevelingBiS"], "id": 1719370},
- {"rank": 49, "slug": "foreverauras", "name": "ForeverAuras", "cat": "Combat", "desc": "Fork de WeakAuras pour Forever.", "folders": ["ForeverAuras"]},
- {"rank": 50, "slug": "simulationcraft", "name": "Simulationcraft", "cat": "Outils", "desc": "Exporte ton perso pour les simulations SimulationCraft.", "folders": ["Simulationcraft"]}
+ {"rank": 44, "slug": "all-the-things", "name": "ALL THE THINGS", "cat": "Collection", "desc": "Suivi de collection et de complétion du compte.", "folders": ["AllTheThings"]},
+ {"rank": 45, "slug": "platynator", "name": "Platynator", "cat": "Interface", "desc": "Barres de nom simples et performantes.", "folders": ["Platynator"]},
+ {"rank": 46, "slug": "dialogueui", "name": "Dialogue UI", "cat": "Quêtes", "desc": "Dialogues de quêtes immersifs avec caméra.", "folders": ["DialogueUI"]},
+ {"rank": 47, "slug": "forever-leveling-bis", "name": "Forever Leveling BiS", "cat": "Stuff", "desc": "Meilleur objet par emplacement pendant le leveling, selon ta race, classe et niveau.", "folders": ["ForeverLevelingBiS"], "id": 1719370},
+ {"rank": 48, "slug": "foreverauras", "name": "ForeverAuras", "cat": "Combat", "desc": "Fork de WeakAuras pour Forever.", "folders": ["ForeverAuras"]},
+ {"rank": 49, "slug": "simulationcraft", "name": "Simulationcraft", "cat": "Outils", "desc": "Exporte ton perso pour les simulations SimulationCraft.", "folders": ["Simulationcraft"]}
 ]

@@ -53,18 +53,17 @@ function photo(w) {
   va(w); return s;
 }
 const restes = (w) => [...fs.readdirSync(w), ...fs.readdirSync(path.join(w, "Interface"))].filter((n) => /nouveau-|encours-|remplace-|\.tmp$/.test(n));
-const defauts = (w) => I.liste(w).filter((g) => g.garde).map((g) => g.cle);
 const faute = (code, chemin) => Object.assign(new Error(code), { code, path: chemin });
 
-test("liste : regroupement, choix par défaut, dépendances", () => {
+test("liste : regroupement, dépendances", () => {
   const w = jeu(), l = I.liste(w), g = (c) => l.find((x) => x.cle === c);
-  assert.deepEqual(defauts(w).sort(), ["DBM-Core", "TradeSkillMaster"]);
+  assert.ok(l.every((x) => x.present && x.enJeu && !x.ancien), "aucun ancien dossier");
   assert.deepEqual(g("DBM-Core").dossiers, ["DBM-Core", "DBM-GUI", "DBM-Party-Vanilla"]);
   assert.deepEqual(g("Details").dossiers, ["Details", "Details_Streamer"]);
   assert.equal(g("Details").titre, "Details!");
   assert.deepEqual(g("Auras").dossiers, ["Auras", "AurasOptions"]);
   fs.mkdirSync(path.join(w, "Interface/AddOns/.Details.installation")); assert.equal(I.liste(w).length, l.length, "préparations de l'app ignorées");
-  assert.ok(!l.some((x) => /^BigiTools|BIGILUA/.test(x.cle)), "les addons de l'app ne sont pas à cocher");
+  assert.ok(!l.some((x) => /^BigiTools|BIGILUA/.test(x.cle)), "les addons de l'app ne sont pas listés");
   assert.deepEqual(I.avecBesoins(l, ["Module"]).map((x) => x.cle).sort(), ["Module", "Socle"]);
 });
 
@@ -73,8 +72,9 @@ test("installation : contenu, fichiers de l'app repris, ancien dossier intact, h
   const pl = await I.plan(w, p, ferme);
   assert.equal(pl.wim, 2); assert.equal(pl.ouvert, false); assert.match(pl.noms.ancien, /AddOns\.old-\d{4}-\d\d-\d\d$/);
   const etapes = [];
-  const r = await I.installe(w, p, defauts(w), { ...ferme, avance: (a) => etapes.push(a.part) });
-  assert.deepEqual(noms(w), ["BIGILUA", "BIGILUA_WIM", "BigiTools", "BigiTools_Nav_EK", "DBM-Core", "DBM-GUI", "DBM-Party-Vanilla", "TradeSkillMaster", "TradeSkillMaster_AppHelper"].sort());
+  const r = await I.installe(w, p, { ...ferme, avance: (a) => etapes.push(a.part) });
+  assert.deepEqual(noms(w), ["BIGILUA", "BIGILUA_WIM", "BigiTools", "BigiTools_Nav_EK", "TradeSkillMaster_AppHelper"], "tout est mis de côté, sauf les prix TSM");
+  assert.equal(lire(w, "Interface/AddOns/TradeSkillMaster_AppHelper/AppData.lua"), "prix\n");
   assert.match(lire(w, "Interface/AddOns/BigiTools/BigiTools.toc"), /2\.0\.0/);
   for (const f of ["Needs", "Reminder", "ItemTips", "Plan"]) assert.equal(lire(w, `Interface/AddOns/BigiTools/${f}.lua`), `-- ${f} du joueur\n`);
   assert.equal(r.range, pl.noms.ancien);
@@ -90,72 +90,113 @@ test("installation : contenu, fichiers de l'app repris, ancien dossier intact, h
 
 test("étapes à l'écran : phases réelles du moteur, futur avant, coche seulement une fois finie, passé après", async () => {
   const w = jeu(), p = paquet(), vues = [], la = (re, d = w) => fs.readdirSync(d).find((n) => re.test(n)), iface = path.join(w, "Interface");
-  await I.installe(w, p, defauts(w), { ...ferme, avance: ({ phase }) => {
+  await I.installe(w, p, { ...ferme, avance: ({ phase }) => {
     if (!phase || vues.at(-1) === phase) return;
     vues.push(phase); // au début de chaque phase, le travail de la précédente est bien fini
     if (phase === "paquet") assert.deepEqual(photo(path.join(w, la(/^WTF\.encours-/))), photo(path.join(w, "WTF")));
     const neuf = la(/^AddOns\.nouveau-/, iface);
-    if (phase === "addons") for (const n of ["BigiTools", "BIGILUA", "BigiTools_Nav_EK"]) assert.ok(fs.existsSync(path.join(iface, neuf, n, "Code.lua")), n);
-    if (phase === "echange") { assert.ok(fs.existsSync(path.join(iface, neuf, "DBM-GUI", "Code.lua"))); assert.ok(noms(w).includes("Details"), "ancien dossier encore en place"); assert.ok(!la(/^AddOns\.old-/, iface)); }
+    if (phase === "echange") { for (const n of ["BigiTools", "BIGILUA", "BigiTools_Nav_EK"]) assert.ok(fs.existsSync(path.join(iface, neuf, n, "Code.lua")), n); assert.ok(noms(w).includes("Details"), "ancien dossier encore en place"); assert.ok(!la(/^AddOns\.old-/, iface)); }
   } });
   assert.deepEqual(vues, E.PHASES);
-  const base = { wtf: "J:\\WTF", ancien: "J:\\old", addons: 30, bigitools: "1", bigiui: "2", repris: true, wim: 5, gardes: ["A", "B"], choix: true };
-  for (const i of [base, { ...base, gardes: [] }, { ...base, gardes: ["A"], wim: 1 }, { ...base, wtf: null, ancien: null, addons: 0, repris: false, wim: 0, gardes: [], choix: false }]) {
+  const base = { wtf: "J:\\WTF", ancien: "J:\\old", addons: 30, bigitools: "1", bigiui: "2", repris: true, wim: 5 };
+  for (const i of [base, { ...base, wim: 1 }, { ...base, wtf: null, ancien: null, addons: 0, repris: false, wim: 0 }]) {
     const l = E.etapes(i);
     assert.deepEqual(l.map((e) => e.cle), E.PHASES.filter((c) => l.some((e) => e.cle === c)), "ordre du moteur");
     for (const e of l) { assert.match(e.avant, /\b(sera|seront)\b/); assert.doesNotMatch(e.apres + e.encours + e.pret + (e.detailApres || ""), /\b(sera|seront)\b/); }
   }
-  assert.deepEqual(E.PHASES.map((c) => E.etatDe(c, "addons")), ["pret", "pret", "encours", "avant"]); assert.deepEqual(E.PHASES.map((c) => E.etatDe(c, null)), ["avant", "avant", "avant", "avant"]);
+  assert.deepEqual(E.PHASES.map((c) => E.etatDe(c, "paquet")), ["pret", "encours", "avant"]); assert.deepEqual(E.PHASES.map((c) => E.etatDe(c, null)), ["avant", "avant", "avant"]);
 });
 
-test("récapitulatif : noms et nombres du plan, tout addon est gardé ou mis de côté, dossier annoncé = dossier créé", async () => {
-  const w = jeu(), p = paquet(), pl = await I.plan(w, p, ferme), court = (g) => ({ titre: g.titre, dossiers: g.dossiers.length, present: g.present });
-  const gardes = pl.groupes.filter((g) => g.garde), ecartes = pl.groupes.filter((g) => !g.garde);
-  const base = { bigitools: pl.paquet.bigitools, bigiui: pl.paquet.bigiui, repris: true, wim: pl.wim, wtf: pl.noms.wtf, range: pl.noms.ancien, addons: pl.addons };
-  const [a, b, c] = E.recap({ ...base, gardes: gardes.map(court), ecartes: ecartes.map(court) });
-  assert.deepEqual([a.titre, b.titre, c.titre], ["Installés", "Conservés", "Mis de côté"]);
+test("récapitulatif : noms et nombres du plan, dossier annoncé = dossier créé", async () => {
+  const w = jeu(), p = paquet(), pl = await I.plan(w, p, ferme), addons = pl.groupes.filter((g) => g.enJeu).map((g) => ({ titre: g.titre, dossiers: g.dossiers.length }));
+  assert.equal(pl.tsm, true);
+  const [a, b] = E.recap({ bigitools: pl.paquet.bigitools, bigiui: pl.paquet.bigiui, repris: true, wim: pl.wim, wtf: pl.noms.wtf, range: pl.noms.ancien, dossiers: pl.addons, addons, tsm: pl.tsm });
+  assert.deepEqual([a.titre, b.titre], ["Installés", "Mis de côté"]);
   assert.deepEqual(a.liste, [`BigiTools ${pl.paquet.bigitools}`, `BigiUI ${pl.paquet.bigiui}`]);
-  assert.equal(b.liste.length + c.liste.length, pl.groupes.length); assert.ok(gardes.length && ecartes.length);
-  assert.equal(b.noms, gardes.map((g) => g.titre).join(", ")); assert.equal(c.noms, ecartes.map((g) => g.titre).join(", "));
-  assert.equal(c.compte, `${ecartes.length} addon${ecartes.length > 1 ? "s" : ""}`); assert.ok(c.notes[0].includes(pl.noms.ancien)); assert.ok(b.notes[0].includes(pl.noms.wtf));
-  const r = await I.installe(w, p, gardes.map((g) => g.cle), ferme);
-  assert.equal(r.range, pl.noms.ancien); assert.equal(r.ancien, pl.noms.ancien); assert.equal(r.copieWtf, pl.noms.wtf); assert.deepEqual([...r.gardes].sort(), gardes.map((g) => g.titre).sort());
-  // changement d'addons : l'écran annonce toujours le dossier d'origine pour le retour
-  const pl2 = await I.plan(w, p, ferme); assert.equal(pl2.ancien, pl.noms.ancien); assert.notEqual(pl2.noms.ancien, pl2.ancien);
-  assert.match(E.recap({ ...base, gardes: [], ecartes: pl2.groupes.filter((g) => !g.present).map(court) })[2].liste[0], /déjà mis de côté$/);
-  const r2 = await I.installe(w, p, [], ferme); assert.equal(r2.ancien, pl.noms.ancien);
-  assert.equal(E.recap({ ...base, gardes: [], ecartes: [], range: null })[1].compte, "aucun");
+  assert.equal(b.liste.length, pl.groupes.length); assert.equal(b.compte, `${addons.length} addons`);
+  const notes = b.notes.join("\n"); for (const x of [pl.noms.ancien, pl.noms.wtf, "Anciens addons", "TSM"]) assert.ok(notes.includes(x), x);
+  const r = await I.installe(w, p, ferme);
+  assert.equal(r.range, pl.noms.ancien); assert.equal(r.ancien, pl.noms.ancien); assert.equal(r.copieWtf, pl.noms.wtf);
+  assert.equal(E.recap({ bigitools: "1", bigiui: "2", addons: [], dossiers: 0, range: null })[1].compte, "aucun");
 });
 
 test("premier lancement : aucun addon, ni WTF, ni dossier AddOns ; retour à l'état d'origine", async () => {
   const w = jeu({ addons: false, wim: false, comptes: [] }), p = paquet();
-  const r = await I.installe(w, p, [], ferme);
+  const r = await I.installe(w, p, ferme);
   assert.equal(r.range, null); assert.equal(r.copieWtf, null);
   assert.deepEqual(noms(w), ["BIGILUA", "BigiTools"]);
   const b = await I.revient(w, ferme);
   assert.deepEqual(noms(w), []); assert.ok(fs.existsSync(path.join(w, b.cote, "BIGILUA")));
 });
 
-test("second passage le même jour : l'origine reste l'interface d'avant, choix repris", async () => {
+test("second passage le même jour : l'origine reste l'interface d'avant", async () => {
   const w = jeu(), p = paquet(), avant = photo(path.join(w, "Interface", "AddOns"));
-  const un = await I.installe(w, p, defauts(w), ferme);
-  assert.deepEqual(defauts(w).sort(), ["DBM-Core", "TradeSkillMaster"]);
-  assert.ok(I.liste(w).some((g) => g.cle === "Details" && !g.present), "addon écarté encore proposé");
-  const deux = await I.installe(w, p, ["TradeSkillMaster", "Details"], ferme);
+  const un = await I.installe(w, p, ferme), deux = await I.installe(w, p, ferme);
   assert.equal(deux.range, `${un.range}-2`); assert.equal(deux.copieWtf, `${un.copieWtf}-2`);
-  assert.ok(noms(w).includes("Details_Streamer")); assert.ok(!noms(w).includes("DBM-Core")); assert.ok(noms(w).includes("BigiTools_Nav_EK"));
-  assert.equal(deux.ancien, un.range);
+  assert.ok(noms(w).includes("BigiTools_Nav_EK")); assert.equal(deux.ancien, un.range);
   await I.revient(w, ferme);
   assert.deepEqual(photo(path.join(w, "Interface", "AddOns")), avant);
   // et de nouveau, toujours le même jour
-  const trois = await I.installe(w, p, defauts(w), ferme);
+  const trois = await I.installe(w, p, ferme);
   assert.equal(trois.installe, true); assert.notEqual(trois.range, deux.range);
+});
+
+test("ancien addon repris : copie exacte, addons nécessaires compris, ancien dossier intact, réactivé", async () => {
+  const w = jeu(), p = paquet(), origine = photo(path.join(w, "Interface/AddOns")), liste = "WTF/Account/COMPTE1/Royaume/Testeur/AddOns.txt";
+  const { ancien } = await I.installe(w, p, ferme), g = (c) => I.liste(w).find((x) => x.cle === c), base = noms(w);
+  assert.ok(I.liste(w).every((x) => x.ancien && !x.present)); assert.equal(I.liste(w).length, 9); assert.equal(g("TradeSkillMaster").enJeu, true, "ses prix sont restés");
+  ecrit(path.join(w, liste), "BIGILUA: enabled\r\nDBM-GUI: disabled\r\nDetails: disabled\r\n");
+  await assert.rejects(I.reprend(w, ["DBM-Core"], { ouvert: async () => true }), (e) => e.code === "jeu");
+  await assert.rejects(I.reprend(w, ["Inconnu"], ferme), /introuvable/);
+  await assert.rejects(I.reprend(w, ["DBM-Core"], { ...ferme, place: async () => 1e6 }), /Place insuffisante/);
+  assert.deepEqual(noms(w), base);
+  const parts = [], r = await I.reprend(w, ["DBM-Core"], { ...ferme, avance: (a) => parts.push(a.part) });
+  assert.deepEqual(r.repris, ["Deadly Boss Mods"]); assert.equal(parts.at(-1), 1);
+  assert.deepEqual(noms(w), [...base, "DBM-Core", "DBM-GUI", "DBM-Party-Vanilla"].sort()); assert.equal(g("DBM-Core").present, true);
+  for (const n of ["DBM-Core", "DBM-GUI"]) assert.deepEqual(photo(path.join(w, "Interface/AddOns", n)), photo(path.join(w, ancien, n)));
+  assert.equal(lire(w, liste), "BIGILUA: enabled\r\nDBM-GUI: enabled\r\nDetails: disabled\r\n", "les autres lignes ne changent pas");
+  assert.deepEqual((await I.reprend(w, ["Module"], ferme)).repris, ["Module", "Socle"]); assert.ok(noms(w).includes("Socle"));
+  assert.deepEqual(photo(path.join(w, ancien)), origine); assert.deepEqual(restes(w), []);
+  // modifié depuis dans le jeu : jamais remplacé, seul ce qui manque revient
+  ecrit(path.join(w, "Interface/AddOns/DBM-Core/Code.lua"), "-- plus récent\n"); fs.rmSync(path.join(w, "Interface/AddOns/DBM-GUI"), { recursive: true });
+  assert.equal(g("DBM-Core").present, false); await I.reprend(w, ["DBM-Core"], ferme);
+  assert.equal(lire(w, "Interface/AddOns/DBM-Core/Code.lua"), "-- plus récent\n"); assert.ok(noms(w).includes("DBM-GUI"));
+  // retour puis nouvelle installation : l'ancien dossier d'origine reste celui proposé
+  await I.metAJour(w, paquet("3.0.0", "0.13.0"), ferme); assert.ok(noms(w).includes("DBM-Core"), "gardé par une mise à jour");
+  await I.revient(w, ferme); assert.deepEqual(photo(path.join(w, "Interface/AddOns")), origine);
+});
+
+test("TSM : les prix restent, l'addon réinstallé par l'application TSM est désactivé, sauf s'il a été repris", async () => {
+  const w = jeu({ comptes: ["COMPTE1", "COMPTE2"] }), p = paquet(), a = path.join(w, "Interface/AddOns"), l1 = "WTF/Account/COMPTE1/Royaume/Testeur/AddOns.txt", l2 = "WTF/Account/COMPTE2/Royaume/Autre/AddOns.txt";
+  assert.equal(await I.sansTsmEnJeu(w, ferme), 0, "rien sans BigiUI");
+  await I.installe(w, p, ferme); assert.ok(!noms(w).includes("TradeSkillMaster")); assert.equal(await I.sansTsmEnJeu(w, ferme), 0);
+  addon(a, "TradeSkillMaster");
+  assert.equal(await I.sansTsmEnJeu(w, { ouvert: async () => true }), 0); assert.doesNotMatch(lire(w, l1), /TradeSkill/);
+  assert.equal(await I.sansTsmEnJeu(w, ferme), 2); assert.equal(await I.sansTsmEnJeu(w, ferme), 0, "déjà fait");
+  for (const l of [l1, l2]) assert.match(lire(w, l), /^TradeSkillMaster: disabled\r$/m);
+  assert.doesNotMatch(lire(w, l1), /AppHelper/); assert.match(lire(w, l1), /^Details: enabled\r$/m);
+  fs.rmSync(path.join(a, "TradeSkillMaster"), { recursive: true });
+  await I.reprend(w, ["TradeSkillMaster"], ferme); assert.match(lire(w, l1), /^TradeSkillMaster: enabled\r$/m); assert.equal(await I.sansTsmEnJeu(w, ferme), 0);
+  assert.match(lire(w, l1), /^TradeSkillMaster: enabled\r$/m, "repris : laissé actif");
+  fs.rmSync(path.join(a, "TradeSkillMaster"), { recursive: true }); await I.sansTsmEnJeu(w, ferme); addon(a, "TradeSkillMaster");
+  assert.equal(await I.sansTsmEnJeu(w, ferme), 2, "retiré depuis, puis réinstallé par l'application TSM");
+  // prix reçus entre-temps gardés au retour
+  const f = path.join(a, "TradeSkillMaster_AppHelper/AppData.lua"), tard = new Date(Date.now() + 5000); ecrit(f, "prix récents\n"); fs.utimesSync(f, tard, tard);
+  await I.revient(w, ferme); assert.equal(fs.readFileSync(f, "utf8"), "prix récents\n");
+});
+
+test("anciens dossiers : retrouvés sans journal, le plus récent d'abord", () => {
+  const w = jeu({ addons: false }), i = path.join(w, "Interface");
+  for (const [d, v] of [["AddOns.old-2026-12-22", "1"], ["AddOns.old-2026-12-23", "2"], ["AddOns.old-2026-12-23-10", "4"], ["AddOns.old-2026-12-23-9", "3"], ["AddOns.sauvegarde", "9"]]) addon(path.join(i, d), "Truc", { version: v });
+  addon(path.join(i, "AddOns.old-2026-12-22"), "Vieux");
+  const l = I.liste(w), t = l.find((g) => g.cle === "Truc");
+  assert.equal(t.version, "4"); assert.deepEqual(t.manque, ["Interface/AddOns.old-2026-12-23-10/Truc"]); assert.ok(l.some((g) => g.cle === "Vieux"));
 });
 
 test("retour : liste des addons actifs remise, réglages seulement sur demande", async () => {
   for (const reglages of [false, true]) {
     const w = jeu(), p = paquet();
-    await I.installe(w, p, [], ferme);
+    await I.installe(w, p, ferme);
     ecrit(path.join(w, "WTF/Account/COMPTE1/SavedVariables/Details.lua"), "DetailsDB = { apres = 1 }\n");
     ecrit(path.join(w, "WTF/Account/COMPTE1/Royaume/Testeur/AddOns.txt"), "BIGILUA: enabled\n");
     ecrit(path.join(w, "Interface/AddOns/BigiTools/Plan.lua"), "-- plan récent\n");
@@ -171,28 +212,29 @@ test("retour : liste des addons actifs remise, réglages seulement sur demande",
 
 test("jeu ouvert : refus avant, et refus s'il est lancé pendant la copie", async () => {
   const w = jeu(), p = paquet(), avant = photo(w);
-  await assert.rejects(I.installe(w, p, [], { ouvert: async () => true }), (e) => e.code === "jeu");
+  await assert.rejects(I.installe(w, p, { ouvert: async () => true }), (e) => e.code === "jeu");
   assert.deepEqual(photo(w), avant);
   let n = 0;
-  await assert.rejects(I.installe(w, p, [], { ouvert: async () => ++n > 1 }), (e) => e.code === "jeu" && /Rien n'a été changé/.test(e.message));
+  await assert.rejects(I.installe(w, p, { ouvert: async () => ++n > 1 }), (e) => e.code === "jeu" && /Rien n'a été changé/.test(e.message));
   assert.deepEqual(photo(w), avant);
 });
 
 test("disque plein : refus avant de commencer, et retour complet en cours de copie", async () => {
   const w = jeu(), p = paquet(), avant = photo(w);
-  await assert.rejects(I.installe(w, p, [], { ...ferme, place: async () => 1e6 }), /Place insuffisante/);
+  await assert.rejects(I.installe(w, p, { ...ferme, place: async () => 1e6 }), /Place insuffisante/);
   assert.deepEqual(photo(w), avant);
   let n = 0;
-  await assert.rejects(I.installe(w, p, defauts(w), { ...ferme, crochet: (q, s) => { if (q === "copie" && ++n === 6) throw faute("ENOSPC", s); } }), /Disque plein.*Rien n'a été changé/s);
+  await assert.rejects(I.installe(w, p, { ...ferme, crochet: (q, s) => { if (q === "copie" && ++n === 6) throw faute("ENOSPC", s); } }), /Disque plein.*Rien n'a été changé/s);
   assert.deepEqual(photo(w), avant); assert.deepEqual(restes(w), []);
 });
 
 test("échec à chaque point possible : tout revient, pour l'installation, le retour et la mise à jour", async () => {
   const p = paquet();
   const scenarios = [
-    ["installe", (w) => w, (w, o) => I.installe(w, p, defauts(w), o)],
-    ["revient", async (w) => { await I.installe(w, p, [], ferme); }, (w, o) => I.revient(w, { ...o, reglages: true })],
-    ["metAJour", async (w) => { await I.installe(w, p, [], ferme); }, (w, o) => I.metAJour(w, paquet("3.0.0", "0.13.0"), o)],
+    ["installe", (w) => w, (w, o) => I.installe(w, p, o)],
+    ["reprend", async (w) => { await I.installe(w, p, ferme); }, (w, o) => I.reprend(w, ["Module", "DBM-Core"], o)],
+    ["revient", async (w) => { await I.installe(w, p, ferme); }, (w, o) => I.revient(w, { ...o, reglages: true })],
+    ["metAJour", async (w) => { await I.installe(w, p, ferme); }, (w, o) => I.metAJour(w, paquet("3.0.0", "0.13.0"), o)],
   ];
   for (const [nom, avantCoup, agit] of scenarios) {
     let points = 0;
@@ -214,7 +256,7 @@ test("coupure de courant à chaque point : la reprise annule ou termine, sans ri
   // la coupure est simulée par une copie du dossier du jeu, prise au point d'arrêt
   const vues = [];
   const w = jeu(), avant = photo(w);
-  await I.installe(w, p, defauts(w), { ...ferme, crochet: (q, a) => { if (q === "renomme" || q === "validation") { const d = path.join(fs.mkdtempSync(path.join(BASE, "coupure-")), "_forever_"); fs.cpSync(w, d, { recursive: true }); vues.push(d); } } });
+  await I.installe(w, p, { ...ferme, crochet: (q, a) => { if (q === "renomme" || q === "validation") { const d = path.join(fs.mkdtempSync(path.join(BASE, "coupure-")), "_forever_"); fs.cpSync(w, d, { recursive: true }); vues.push(d); } } });
   const apres = photo(w);
   assert.equal(vues.length, 4);
   for (const [i, d] of vues.entries()) {
@@ -228,7 +270,7 @@ test("coupure de courant à chaque point : la reprise annule ou termine, sans ri
   // le jeu relancé après la coupure a recréé un dossier AddOns : mis de côté, pas effacé
   const d = path.join(fs.mkdtempSync(path.join(BASE, "coupure-")), "_forever_");
   const w2 = jeu(); let pris = false;
-  await I.installe(w2, p, [], { ...ferme, crochet: (q, de) => { if (q === "renomme" && /nouveau-/.test(de) && !pris) { pris = true; fs.cpSync(w2, d, { recursive: true }); } } });
+  await I.installe(w2, p, { ...ferme, crochet: (q, de) => { if (q === "renomme" && /nouveau-/.test(de) && !pris) { pris = true; fs.cpSync(w2, d, { recursive: true }); } } });
   assert.ok(!fs.existsSync(path.join(d, "Interface/AddOns")));
   addon(path.join(d, "Interface/AddOns"), "Ajout");
   await I.repare(d, ferme);
@@ -240,48 +282,48 @@ test("coupure de courant à chaque point : la reprise annule ou termine, sans ri
 test("fichier verrouillé pour de vrai (Windows) : refus propre, puis succès une fois libéré", { skip: process.platform !== "win32" }, async () => {
   const w = jeu(), p = paquet(), avant = photo(w);
   const tenu = fs.openSync(path.join(w, "Interface/AddOns/Details/Code.lua"), "r"); // un fichier ouvert empêche de renommer son dossier parent
-  await assert.rejects(I.installe(w, p, [], ferme), /utilisé par un autre programme.*Rien n'a été changé/s);
+  await assert.rejects(I.installe(w, p, ferme), /utilisé par un autre programme.*Rien n'a été changé/s);
   fs.closeSync(tenu);
   assert.deepEqual(photo(w), avant); assert.deepEqual(restes(w), []);
   // lecture interdite dans WTF
   const f = path.join(w, "WTF/Account/COMPTE1/SavedVariables/Details.lua");
   const ps = spawn("powershell.exe", ["-NoProfile", "-Command", `$h=[IO.File]::Open('${f}','Open','ReadWrite','None'); 'pris'; [Console]::In.ReadLine() | Out-Null; $h.Close()`], { stdio: ["pipe", "pipe", "ignore"] });
   await new Promise((ok) => ps.stdout.once("data", ok));
-  await assert.rejects(I.installe(w, p, [], ferme), /utilisé par un autre programme/);
+  await assert.rejects(I.installe(w, p, ferme), /utilisé par un autre programme/);
   const fin = new Promise((ok) => ps.once("exit", ok)); ps.stdin.end("\n"); await fin;
   assert.deepEqual(photo(w), avant);
-  assert.equal((await I.installe(w, p, [], ferme)).ok, true);
+  assert.equal((await I.installe(w, p, ferme)).ok, true);
 });
 
 test("paquet incomplet ou absent : refus sans changement", async () => {
   const w = jeu(), p = paquet(), avant = photo(w);
   fs.rmSync(path.join(p.bigiui, "Code.lua"));
-  await assert.rejects(I.installe(w, p, [], ferme), /Paquet BIGILUA incomplet/);
-  await assert.rejects(I.installe(w, { ...p, bigiui: path.join(BASE, "absent") }, [], ferme), /absent de l'application/);
+  await assert.rejects(I.installe(w, p, ferme), /Paquet BIGILUA incomplet/);
+  await assert.rejects(I.installe(w, { ...p, bigiui: path.join(BASE, "absent") }, ferme), /absent de l'application/);
   assert.deepEqual(photo(w), avant);
 });
 
 test("mise à jour : les deux addons ensemble, fichiers de l'app gardés, jamais de retour en arrière", async () => {
   const w = jeu();
   assert.deepEqual(I.aMettreAJour(w, paquet("9.0.0", "9.0.0")), [], "rien tant que BigiUI n'est pas installé par l'app");
-  await I.installe(w, paquet(), ["TradeSkillMaster"], ferme);
+  await I.installe(w, paquet(), ferme);
   assert.deepEqual(I.aMettreAJour(w, paquet("1.9.0", "0.11.9")), []);
   const p = paquet("2.1.0", "0.12.10");
   await assert.rejects(I.metAJour(w, p, { ouvert: async () => true }), (e) => e.code === "jeu");
   const r = await I.metAJour(w, p, ferme);
   assert.deepEqual(r.maj.map((x) => `${x.nom} ${x.version}`), ["BigiTools 2.1.0", "BIGILUA 0.12.10"]);
   assert.equal(lire(w, "Interface/AddOns/BigiTools/Plan.lua"), "-- Plan du joueur\n");
-  assert.ok(noms(w).includes("TradeSkillMaster")); assert.deepEqual(restes(w), []);
+  assert.ok(noms(w).includes("TradeSkillMaster_AppHelper")); assert.deepEqual(restes(w), []);
   assert.equal(I.etat(w).retour, true, "le retour reste possible après une mise à jour");
 });
 
-test("historique WIM : comptes séparés, WIM gardé, fichier abîmé, retrait après reprise", async () => {
+test("historique WIM : comptes séparés, fichier abîmé, retrait après reprise", async () => {
   // dossiers comme dans le jeu : royaume numérique, personnage « Nom-Suite » ; un troisième compte a un WIM.lua sans message
   const p = paquet(), w = jeu({ comptes: ["COMPTE1", "COMPTE2", "COMPTE3"] }), perso = (c, n) => ecrit(path.join(w, `WTF/Account/${c}/93/${n}/AddOns.txt`), "");
   fs.rmSync(path.join(w, "WTF/Account/COMPTE1/Royaume"), { recursive: true }); fs.rmSync(path.join(w, "WTF/Account/COMPTE2/Royaume"), { recursive: true });
   perso("COMPTE1", "Testeur-Essai"); perso("COMPTE1", "Double-Un"); perso("COMPTE2", "Autre-Essai"); perso("COMPTE2", "Double-Deux");
   ecrit(path.join(w, "WTF/Account/COMPTE3/SavedVariables/WIM.lua"), "WIM3_History = {\n}\n");
-  await I.installe(w, p, [], ferme);
+  await I.installe(w, p, ferme);
   assert.ok(!fs.existsSync(path.join(w, "Interface/AddOns/BIGILUA_WIM/Historique3.lua")));
   const { lua, lauxlib, lualib, to_luastring } = createRequire(import.meta.url)("fengari");
   // avant, apres : ce que rend UnitFullName au chargement, puis à la connexion
@@ -307,9 +349,8 @@ test("historique WIM : comptes séparés, WIM gardé, fichier abîmé, retrait a
   assert.equal(await I.nettoieWim(w, { ouvert: async () => true }), false);
   assert.equal(await I.nettoieWim(w, ferme), true, "le compte sans message ne bloque pas"); assert.ok(!noms(w).includes("BIGILUA_WIM"));
 
-  const w2 = jeu(); await I.installe(w2, p, ["WIM"], ferme); assert.ok(noms(w2).includes("WIM") && !noms(w2).includes("BIGILUA_WIM"));
   const w3 = jeu(); ecrit(path.join(w3, "WTF/Account/COMPTE1/SavedVariables/WIM.lua"), 'WIM3_History = {\n["a"] = {{{\n');
-  const r = await I.installe(w3, p, [], ferme); assert.equal(r.wimIllisible, true); assert.ok(!noms(w3).includes("BIGILUA_WIM"));
+  const r = await I.installe(w3, p, ferme); assert.equal(r.wimIllisible, true); assert.ok(!noms(w3).includes("BIGILUA_WIM"));
 });
 
 test("plusieurs clients : voisins Forever trouvés, autres versions du jeu ignorées", async () => {
@@ -318,9 +359,9 @@ test("plusieurs clients : voisins Forever trouvés, autres versions du jeu ignor
   ecrit(path.join(racine, "_classic_era_", ".flavor.info"), "Product Flavor!STRING:0\nwow_classic_era\n");
   const l = I.clients([w, path.join(racine, "_forever_test_")], w);
   assert.deepEqual(l.map((c) => [c.nom, c.actif]), [["_forever_", true], ["_forever_test_", false]]);
-  await I.installe(l[1].dir, paquet(), [], ferme);
+  await I.installe(l[1].dir, paquet(), ferme);
   assert.deepEqual(I.clients([w], w).map((c) => c.installe), [false, true]);
-  await assert.rejects(I.installe(path.join(racine, "_classic_era_"), paquet(), [], ferme), /non reconnu/);
+  await assert.rejects(I.installe(path.join(racine, "_classic_era_"), paquet(), ferme), /non reconnu/);
 });
 
 test("jeu ouvert : autre client qui démarre ou se ferme relu, chemin toujours illisible = ouvert", { skip: process.platform !== "win32" }, async () => {

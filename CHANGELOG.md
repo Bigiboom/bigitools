@@ -1,5 +1,15 @@
 # Journal des changements
 
+## 1.0.0 (23 décembre 2026)
+
+- Un seul installeur pour BigiTools et l'interface BigiUI 1.0.0.
+- Installation de BigiUI sans choix à faire : tout le dossier AddOns est mis de côté, rien n'est supprimé.
+- Page Addons, « Anciens addons » : chaque addon mis de côté peut revenir dans le jeu, avec ceux dont il dépend.
+- Prix de l'hôtel des ventes : seule l'application TradeSkillMaster est nécessaire. Son addon en jeu est désactivé avec BigiUI, même s'il est réinstallé par l'application TSM.
+- Conseiller : connaît les addons mis de côté.
+- « Signaler un bug » : version et erreurs de BigiUI jointes au rapport.
+- Correctif : réponse du Conseiller sans clignotement pendant l'écriture.
+
 ## 0.20.0 (23 décembre 2026)
 
 - Nouvelle apparence, commune avec BigiUI : un décor et une couleur par page, boutons inclinés, titres fins, icônes au trait, messages privés en bulles.
@@ -13,7 +23,7 @@
 
 - Compatibilité BigiUI : chemin, zone de chasse et arrivée du guide affichés sur sa carte ; messages privés de sa messagerie lus par l'application.
 - En jeu : flèche, bouton « Cibler » et alerte du radar ne se recouvrent plus à leur place d'origine.
-- Installation de BigiUI depuis l'application : BigiTools et BigiUI mis en place en un geste. Réglages copiés, ancien dossier AddOns gardé, addons au choix remis (TradeSkillMaster et DBM par défaut), historique de WIM repris.
+- Installation de BigiUI depuis l'application : BigiTools et BigiUI mis en place en un geste. Réglages copiés, ancien dossier AddOns gardé, historique de WIM repris.
 - Bouton « Revenir à mon ancienne interface ». Toute opération interrompue ou en échec remet le jeu dans son état d'avant.
 - BigiUI et l'addon BigiTools mis à jour ensemble au lancement de l'application, jeu fermé.
 

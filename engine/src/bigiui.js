@@ -13,7 +13,10 @@ const ECRITS = ["Needs.lua", "Reminder.lua", "ItemTips.lua", "Plan.lua"]; // éc
 const JOURNAL = "Interface/BigiUI-installation.json";
 const ACTIF = "Interface/AddOns";
 const MARGE = 300e6;
-const GERES = /^(BigiTools|BIGILUA|BIGILUA_WIM|Grimoire|BigiTools_Nav_.+)$/i; // fournis par l'installateur : hors de la liste à cocher
+// Dossier où l'application TSM écrit les prix. Il reste dans le jeu sans l'addon TradeSkillMaster, dont il dépend : le jeu ne le
+// charge pas et rien ne s'affiche. TSM_JEU : l'addon lui-même, que l'application TSM peut réinstaller seule.
+const TSM_PRIX = "TradeSkillMaster_AppHelper", TSM_JEU = "TradeSkillMaster";
+const GERES = /^(BigiTools|BIGILUA|BIGILUA_WIM|Grimoire|BigiTools_Nav_.+)$/i; // fournis par l'installateur : hors de la liste des anciens addons
 
 const existe = (p) => { try { fs.lstatSync(p); return true; } catch { return false; } };
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -297,18 +300,29 @@ export async function nettoieWim(wowDir, { ouvert = jeuOuvert } = {}) {
 
 // ------------------------------------------------------------------ ce qui va être fait (aucun changement)
 const RAISONS = [
-  [/^TradeSkillMaster/i, true, "Prix de l'hôtel des ventes, lus par BigiTools"],
-  [/^DBM-/i, true, "Alertes de boss, que BigiUI ne remplace pas"],
-  [/^Auctionator/i, false, "Prix relevés à l'hôtel des ventes, lus par BigiTools si présent"],
-  [/^WIM$/i, false, "Remplacé par les messages de BigiUI, historique repris. Coché : la messagerie de BigiUI reste inactive"],
-  [/^(Questie|ForeverDungeonJournal)/i, false, "BigiTools a déjà ces données"],
-  [/^Details/i, false, "BigiUI a son propre compteur de dégâts"],
-  [/^(OpenMap|TomTom)$/i, false, "Facultatif : BigiTools a sa propre flèche et sa propre carte"],
+  [/^TradeSkillMaster/i, "Fenêtres de TSM en jeu. Inutile pour les prix : l'application TSM suffit"],
+  [/^DBM-/i, "Alertes de boss, compatibles avec BigiUI"],
+  [/^Auctionator/i, "Relevés de l'hôtel des ventes, lus par BigiTools"],
+  [/^WIM$/i, "Remplacé par les messages de BigiUI, qui se désactivent s'il revient"],
+  [/^(Questie|ForeverDungeonJournal)/i, "BigiTools a déjà ces données"],
+  [/^Details/i, "BigiUI a son propre compteur de dégâts"],
+  [/^(OpenMap|TomTom)$/i, "BigiUI et BigiTools ont leur carte et leur flèche"],
+  [/^(ElvUI|Bartender|Dominos|ShadowedUF|Bagnon|Plater|Leatrix_Plus)/i, "Peut recouvrir ou contredire BigiUI"],
 ];
+// dossiers mis de côté, du plus utile au plus ancien : celui d'origine d'abord, puis les autres, le plus récent en tête
+function anciens(wowDir) {
+  const o = etat(wowDir).ancien, l = [];
+  for (const n of dossiers(path.join(wowDir, "Interface"))) { const m = /^AddOns\.(?:old|bigiui)-(\d{4}-\d\d-\d\d)(?:-(\d+))?$/.exec(n); if (m) l.push([m[1], Number(m[2] || 1), `Interface/${n}`]); }
+  l.sort((a, b) => (a[0] === b[0] ? b[1] - a[1] : a[0] < b[0] ? 1 : -1));
+  return [...new Set([o, ...l.map((x) => x[2])].filter(Boolean))];
+}
 export function liste(wowDir) {
-  const e = etat(wowDir), actif = path.join(wowDir, ACTIF), anciens = e.ancien ? path.join(wowDir, e.ancien) : null;
   const src = new Map();
-  for (const [base, present] of [[actif, true], [anciens, false]]) if (base) for (const n of dossiers(base)) if (!GERES.test(n) && !src.has(n)) src.set(n, { present, ...fiche(path.join(base, n)) });
+  for (const rel of [ACTIF, ...anciens(wowDir)]) for (const n of dossiers(path.join(wowDir, rel))) {
+    if (GERES.test(n)) continue;
+    if (!src.has(n)) src.set(n, { present: rel === ACTIF, garde: null, ...fiche(path.join(wowDir, rel, n)) });
+    if (rel !== ACTIF) src.get(n).garde ||= rel; // dossier d'où il peut revenir
+  }
   // regroupement : un module (Details_Streamer, DBM-GUI, ForeverAurasOptions) suit son addon principal
   const noms = [...src.keys()].sort((a, b) => a.length - b.length || a.localeCompare(b)), groupes = new Map(), chef = new Map();
   for (const n of noms) {
@@ -321,12 +335,13 @@ export function liste(wowDir) {
   }
   return [...groupes].map(([c, l]) => {
     const r = RAISONS.find(([re]) => re.test(c)), tous = l.map((n) => src.get(n));
-    return { cle: c, titre: /^DBM-/.test(c) ? "Deadly Boss Mods" : src.get(c).titre, version: src.get(c).version, dossiers: l.sort(), raison: r?.[2] || "",
-      present: tous.some((x) => x.present), garde: e.installe ? tous.some((x) => x.present) : !!r?.[1],
+    return { cle: c, titre: /^DBM-/.test(c) ? "Deadly Boss Mods" : src.get(c).titre, version: src.get(c).version, dossiers: l.sort(), raison: r?.[1] || "",
+      enJeu: tous.some((x) => x.present), present: tous.every((x) => x.present), // dans le dossier AddOns actuel : en partie, en entier
+      ancien: tous.some((x) => x.garde), manque: l.filter((n) => !src.get(n).present && src.get(n).garde).map((n) => `${src.get(n).garde}/${n}`),
       besoins: [...new Set(tous.flatMap((x) => x.besoins).map((b) => noms.find((n) => n.toLowerCase() === b.toLowerCase())).filter((b) => b && chef.get(b) !== c).map((b) => chef.get(b)))] };
-  }).sort((a, b) => b.garde - a.garde || !!b.raison - !!a.raison || a.titre.localeCompare(b.titre, "fr"));
+  }).sort((a, b) => a.titre.localeCompare(b.titre, "fr"));
 }
-// Un addon gardé entraîne ceux dont il dépend
+// Un addon repris entraîne ceux dont il dépend
 export function avecBesoins(groupes, cles) {
   const pris = new Set(cles), file = [...cles];
   while (file.length) { const k = file.pop(); for (const b of groupes.find((g) => g.cle === k)?.besoins || []) if (!pris.has(b)) { pris.add(b); file.push(b); } }
@@ -338,19 +353,18 @@ export async function plan(wowDir, paquet, { ouvert = jeuOuvert, place = libre }
   const e = etat(wowDir), groupes = liste(wowDir), avait = existe(path.join(wowDir, ACTIF)), jour = jourDe(new Date());
   const taille = async (d) => (d && existe(d) ? poids(await inventaire(d)) : 0);
   const somme = async (l) => (await Promise.all(l.map(taille))).reduce((a, b) => a + b, 0);
-  const sourceDe = (n) => [ACTIF, e.ancien].filter(Boolean).map((b) => path.join(wowDir, b, n)).find(existe);
-  for (const g of groupes) g.taille = await somme(g.dossiers.map(sourceDe));
-  const base = await somme([path.join(wowDir, "WTF"), paquet.bigitools, paquet.bigiui, ...dossiers(path.join(wowDir, ACTIF)).filter((n) => /^BigiTools_Nav_/.test(n)).map(sourceDe)]);
+  const base = await somme([path.join(wowDir, "WTF"), paquet.bigitools, paquet.bigiui, ...dossiers(path.join(wowDir, ACTIF)).filter((n) => n === TSM_PRIX || /^BigiTools_Nav_/.test(n)).map((n) => path.join(wowDir, ACTIF, n))]);
   const dispo = await place(wowDir);
   let wim = 0;
   try { wim = historiqueWim(wowDir).messages; } catch { /* illisible : signalé à l'installation */ }
-  return { ...e, ouvert: await ouvert(wowDir), groupes, avait, addons: dossiers(path.join(wowDir, ACTIF)).length, wim, dispo: Number.isFinite(dispo) ? dispo : null, base: base + MARGE,
+  return { ...e, ouvert: await ouvert(wowDir), groupes, avait, addons: dossiers(path.join(wowDir, ACTIF)).length, tsm: existe(path.join(wowDir, ACTIF, TSM_PRIX)), wim, dispo: Number.isFinite(dispo) ? dispo : null, base: base + MARGE,
     paquet: { bigitools: versionDe(paquet.bigitools), bigiui: versionDe(paquet.bigiui) },
     noms: { ancien: avait ? nomLibre(wowDir, `${ACTIF}.old-${jour}`) : null, wtf: existe(path.join(wowDir, "WTF")) ? nomLibre(wowDir, `WTF.copie-${jour}`) : null } };
 }
 
 // ------------------------------------------------------------------ installation
-export async function installe(wowDir, paquet, cles, { ouvert = jeuOuvert, place = libre, avance, crochet } = {}) {
+// Aucun autre addon n'est gardé : tout le dossier AddOns est mis de côté. « reprend » en remet un à la demande.
+export async function installe(wowDir, paquet, { ouvert = jeuOuvert, place = libre, avance, crochet } = {}) {
   if (!estForever(wowDir)) throw new Refus("client", "Dossier du jeu non reconnu.");
   await exigeFerme(wowDir, ouvert);
   await repare(wowDir, { ouvert });
@@ -358,7 +372,6 @@ export async function installe(wowDir, paquet, cles, { ouvert = jeuOuvert, place
   verifiePaquet(paquet.bigiui, "BIGILUA");
   const ici = (...p) => path.join(wowDir, ...p);
   const e = etat(wowDir), ancienEtat = litEtat(wowDir), avait = existe(ici(ACTIF)), id = Date.now().toString(36), jour = jourDe(new Date());
-  const groupes = avecBesoins(liste(wowDir), cles || []), gardes = groupes.flatMap((g) => g.dossiers);
   const sourceDe = (n) => [ACTIF, e.ancien].filter(Boolean).map((b) => ici(b, n)).find(existe);
   const neuf = `${ACTIF}.nouveau-${id}`, wtfTemp = `WTF.encours-${id}`, avaitWtf = existe(ici("WTF"));
   const ancien = nomLibre(wowDir, `${ACTIF}.old-${jour}`), wtf = avaitWtf ? nomLibre(wowDir, `WTF.copie-${jour}`) : null;
@@ -373,21 +386,21 @@ export async function installe(wowDir, paquet, cles, { ouvert = jeuOuvert, place
     if (repris.size) await prevoit("paquet", enJeu, ici(neuf, "BigiTools"), "Préparation : BigiTools", (r) => repris.has(r));
     await prevoit("paquet", paquet.bigiui, ici(neuf, "BIGILUA"), "Préparation : BigiUI");
     const navs = new Set([ACTIF, e.ancien].filter(Boolean).flatMap((b) => dossiers(ici(b))).filter((n) => /^BigiTools_Nav_/.test(n)));
-    for (const [phase, l] of [["paquet", navs], ["addons", gardes]]) for (const n of l) await prevoit(phase, sourceDe(n), ici(neuf, n), `Préparation : ${n}`);
+    for (const n of [...navs, ...(sourceDe(TSM_PRIX) ? [TSM_PRIX] : [])]) await prevoit("paquet", sourceDe(n), ici(neuf, n), `Préparation : ${n}`);
   } catch (x) { throw new Refus(x.code || "lecture", `${lisible(x, wowDir)} Rien n'a été changé.`); }
   const total = taches.reduce((s, t) => s + poids(t.liste), 0), dispo = await place(wowDir);
   if (dispo < total + MARGE) throw new Refus("ENOSPC", `Place insuffisante sur le disque : ${Math.ceil((total + MARGE) / 1e6)} Mo nécessaires, ${Math.floor(dispo / 1e6)} Mo libres. Rien n'a été changé.`);
 
-  // WIM écarté : son historique part dans un addon de données. Un historique illisible n'empêche pas l'installation.
+  // L'historique de WIM part dans un addon de données. Un historique illisible n'empêche pas l'installation.
   let wim = { fichiers: [], messages: 0, illisible: 0 };
-  if (!gardes.includes("WIM")) { try { wim = historiqueWim(wowDir); } catch { wim.illisible = 1; } }
+  try { wim = historiqueWim(wowDir); } catch { wim.illisible = 1; }
 
   let fait = 0;
   const origine = e.installe && e.retour ? ancienEtat.origine : { dossier: avait ? ancien : null, wtf, date: jour };
   await transaction(wowDir, {
     ouvert, crochet, temporaires: [neuf, wtfTemp],
     echanges: [...(avaitWtf ? [{ actif: wtf, neuf: wtfTemp, avait: false }] : []), { actif: ACTIF, neuf, ancien, avait }],
-    final: { installe: true, date: new Date().toISOString(), origine, garde: groupes.map((g) => g.cle),
+    final: { installe: true, date: new Date().toISOString(), origine, repris: [],
       dossiers: [...(ancienEtat.dossiers || []), ...(avait ? [{ dossier: ancien, wtf, date: jour }] : [])] },
     prepare: async () => {
       fs.mkdirSync(ici(neuf), { recursive: true });
@@ -402,7 +415,7 @@ export async function installe(wowDir, paquet, cles, { ouvert = jeuOuvert, place
       avance?.({ phase: "echange", etape: "Mise en place", part: 1 });
     },
   });
-  return { ...etat(wowDir), ok: true, range: avait ? ancien : null, copieWtf: wtf, gardes: groupes.map((g) => g.titre), wim: wim.messages, wimIllisible: wim.illisible > 0 };
+  return { ...etat(wowDir), ok: true, range: avait ? ancien : null, copieWtf: wtf, wim: wim.messages, wimIllisible: wim.illisible > 0 };
 }
 
 // ------------------------------------------------------------------ retour à l'ancienne interface
@@ -421,7 +434,7 @@ export async function revient(wowDir, { reglages = false, ouvert = jeuOuvert, pl
   await transaction(wowDir, {
     ouvert, crochet, temporaires: [vide, wtfTemp],
     echanges: [...(reglages ? [{ actif: "WTF", neuf: wtfTemp, ancien: wtfCote, avait: existe(ici("WTF")) }] : []), { actif: ACTIF, neuf: e.ancien || vide, ancien: cote, avait: true }],
-    final: { installe: false, date: new Date().toISOString(), origine: null, garde: [], dossiers: [...(brut.dossiers || []).filter((d) => d.dossier !== e.ancien), { dossier: cote, wtf: reglages ? wtfCote : null, date: jour }] },
+    final: { installe: false, date: new Date().toISOString(), origine: null, repris: [], dossiers: [...(brut.dossiers || []).filter((d) => d.dossier !== e.ancien), { dossier: cote, wtf: reglages ? wtfCote : null, date: jour }] },
     prepare: async () => {
       if (!e.ancien) fs.mkdirSync(ici(vide), { recursive: true });
       let fait = 0; const total = poids(l) || 1;
@@ -429,11 +442,64 @@ export async function revient(wowDir, { reglages = false, ouvert = jeuOuvert, pl
       avance?.({ etape: "Mise en place", part: 1 });
     },
     apres: async () => { // facultatif : un échec ici ne remet pas le retour en cause
+      const prix = (d) => ici(d, TSM_PRIX, "AppData.lua"); // prix reçus depuis l'installation
+      try { if (existe(ici(ACTIF, TSM_PRIX)) && fs.statSync(prix(cote)).size && !(fs.statSync(prix(ACTIF), { throwIfNoEntry: false })?.mtimeMs > fs.statSync(prix(cote)).mtimeMs)) fs.copyFileSync(prix(cote), prix(ACTIF)); } catch { /* absents */ }
       if (existe(ici(ACTIF, "BigiTools"))) for (const f of ECRITS) try { fs.copyFileSync(ici(cote, "BigiTools", f), ici(ACTIF, "BigiTools", f)); } catch { /* absent */ }
       if (!reglages && e.wtf) for (const f of (await inventaire(ici(e.wtf)).catch(() => [])).filter((x) => path.basename(x.r).toLowerCase() === "addons.txt")) try { if (existe(ici("WTF", f.r))) fs.copyFileSync(ici(e.wtf, f.r), ici("WTF", f.r)); } catch { /* se refait dans la liste des addons du jeu */ }
     },
   });
   return { ...etat(wowDir), ok: true, cote, remis: e.ancien, reglages };
+}
+
+// ------------------------------------------------------------------ anciens addons repris à la demande
+// Copie depuis le dossier mis de côté, qui reste entier. Seuls les dossiers absents du jeu sont ajoutés, avec les addons nécessaires.
+export async function reprend(wowDir, cles, { ouvert = jeuOuvert, place = libre, avance, crochet } = {}) {
+  await exigeFerme(wowDir, ouvert);
+  await repare(wowDir, { ouvert });
+  const ici = (...p) => path.join(wowDir, ...p), id = Date.now().toString(36), tous = liste(wowDir);
+  const demandes = tous.filter((g) => cles.includes(g.cle)), l = avecBesoins(tous, demandes.map((g) => g.cle)).filter((g) => g.manque.length);
+  if (!demandes.length) throw new Refus("reprise", "Addon introuvable dans l'ancien dossier.");
+  if (!existe(ici(ACTIF))) throw new Refus("reprise", "Dossier AddOns introuvable.");
+  const ajouts = [];
+  try {
+    for (const g of l) for (const rel of g.manque) { const n = path.basename(rel); ajouts.push({ src: ici(rel), actif: `${ACTIF}/${n}`, neuf: `Interface/${n}.nouveau-${id}`, ancien: null, avait: false, titre: g.titre, liste: await inventaire(ici(rel)) }); }
+  } catch (x) { throw new Refus(x.code || "lecture", `${lisible(x, wowDir)} Rien n'a été changé.`); }
+  const total = ajouts.reduce((s, x) => s + poids(x.liste), 0), brut = litEtat(wowDir);
+  if (await place(wowDir) < total + MARGE) throw new Refus("ENOSPC", "Place insuffisante sur le disque pour remettre cet addon. Rien n'a été changé.");
+  let fait = 0;
+  await transaction(wowDir, {
+    ouvert, crochet, temporaires: ajouts.map((x) => x.neuf), echanges: ajouts.map(({ actif, neuf, ancien, avait }) => ({ actif, neuf, ancien, avait })),
+    final: { repris: [...new Set([...(brut.repris || []), ...demandes.map((g) => g.cle), ...l.map((g) => g.cle)])] },
+    prepare: async () => { for (const x of ajouts) await copie(x.src, ici(x.neuf), x.liste, (n) => { fait += n; avance?.({ etape: `Copie : ${x.titre}`, part: total ? fait / total : 1 }); }, crochet); },
+    apres: async () => { for (const g of [...demandes, ...l]) for (const n of g.dossiers) actives(wowDir, n, true); }, // il a pu être désactivé avant d'être mis de côté
+  });
+  return { ...etat(wowDir), ok: true, repris: [...new Set([...demandes, ...l].map((g) => g.titre))] };
+}
+// Liste des addons actifs de chaque personnage (AddOns.txt, réécrite par le jeu à la fermeture). Un addon absent de la liste est actif.
+function actives(wowDir, nom, oui, essai = false) {
+  let n = 0;
+  for (const c of comptes(wowDir)) for (const r of dossiers(c)) if (r !== "SavedVariables") for (const p of dossiers(path.join(c, r))) {
+    const f = path.join(c, r, p, "AddOns.txt");
+    try {
+      if (p === "SavedVariables" || !fs.existsSync(f)) continue;
+      const t = fs.readFileSync(f, "latin1"), lignes = t.split(/\r?\n/).filter(Boolean), i = lignes.findIndex((x) => x.toLowerCase().startsWith(`${nom.toLowerCase()}:`)), v = `${nom}: ${oui ? "enabled" : "disabled"}`;
+      if (i < 0 ? oui : lignes[i] === v) continue;
+      if (i < 0) lignes.push(v); else lignes[i] = v;
+      n++; if (essai) continue;
+      saveFile(f, Buffer.from(`${lignes.join("\r\n")}\r\n`, "latin1"));
+    } catch { /* se règle aussi dans la liste des addons du jeu */ }
+  }
+  return n;
+}
+// L'application TSM réinstalle parfois son addon en jeu : il est désactivé, sauf s'il a été repris depuis l'ancien dossier. Les prix
+// restent écrits dans TSM_PRIX. Jeu ouvert : rien, il réécrirait la liste en se fermant.
+export async function sansTsmEnJeu(wowDir, { ouvert = jeuOuvert } = {}) {
+  const e = litEtat(wowDir);
+  if (!e.installe || e.encours) return 0;
+  const la = existe(path.join(wowDir, ACTIF, TSM_JEU));
+  if (e.repris?.includes(TSM_JEU)) { if (!la) ecritEtat(wowDir, { ...e, repris: e.repris.filter((x) => x !== TSM_JEU) }); return 0; } // repris, puis retiré
+  if (!la || !actives(wowDir, TSM_JEU, false, true) || await ouvert(wowDir)) return 0;
+  return actives(wowDir, TSM_JEU, false);
 }
 
 // ------------------------------------------------------------------ mise à jour du couple BigiTools + BigiUI

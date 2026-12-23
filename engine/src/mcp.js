@@ -8,6 +8,8 @@ import * as SP from "./spells.js";
 import { tooltip } from "./wowhead.js";
 import { ingestAll } from "./ingest.js";
 import * as A from "./addons.js";
+import { liste as ancienDossier } from "./bigiui.js";
+import { WOW_DIR } from "./paths.js";
 import fs from "node:fs";
 import * as PRO from "./professions.js";
 import * as TR from "./travel.js";
@@ -423,7 +425,10 @@ tool("addons_installes", "Addons installés dans WoW Forever, regroupés par paq
   {}, () => A.installed());
 tool("addons_verifier_maj", "Vérifie les mises à jour de tous les addons installés (CurseForge via cfwidget, GitHub). Met aussi à jour le rappel affiché en jeu.",
   {}, () => A.checkUpdates());
-tool("addons_top", "Top 50 des addons Forever les plus téléchargés sur CurseForge (slug, description, déjà installé ou non).", {}, () => A.top());
+tool("addons_anciens", "Addons mis de côté à l'installation de BigiUI, gardés dans l'ancien dossier AddOns : nom, dossiers, déjà revenus dans le jeu ou non. Pour en remettre un : page Addons, bouton « Anciens addons », " +
+  "jeu fermé. TradeSkillMaster en jeu ne sert pas aux prix : l'application TSM suffit.", {},
+  () => ancienDossier(WOW_DIR).filter((g) => g.ancien).map(({ titre, version, dossiers, raison, present }) => ({ titre, version, dossiers, note: raison || undefined, dans_le_jeu: present })));
+tool("addons_top", "Addons Forever les plus téléchargés sur CurseForge (slug, description, déjà installé ou non).", {}, () => A.top());
 tool("addon_fiche", "Fiche CurseForge d'un addon (slug, ID de projet ou URL CurseForge) : résumé, téléchargements, fichiers publiés et dernier fichier compatible Forever.",
   { ref: z.string() }, async ({ ref }) => { const cf = await A.cfProject(ref); return { ...cf, files: cf.files.slice(0, 15), latestForever: A.pickForeverFile(cf.files) }; });
 tool("addon_installer",

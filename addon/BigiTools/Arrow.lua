@@ -682,7 +682,7 @@ ev:SetScript("OnEvent", function(_, e, a)
         end
         PlaceFrame()
         if S.Load() then
-            if not DB().noGuide then say(("guide chargé : |cffffd100%s|r. Masquer la flèche : /bt guide."):format(S.Plan().title)) end
+            if not DB().noGuide then say(("guide chargé : |cffffd100%s|r. Réglage de la flèche : Options du jeu, AddOns, BigiTools."):format(S.Plan().title)) end
             C_Timer.After(1, Refresh) -- le journal de quêtes arrive juste après la connexion
         end
         return
