@@ -5,8 +5,6 @@ name: Essai Windows
 on:
   release:
     types: [published]
-  push:
-    branches: [essai-windows]
   workflow_dispatch:
     inputs:
       tag:
@@ -21,7 +19,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 30
     env:
-      TAG: ${{ github.event.release.tag_name || inputs.tag || 'v1.0.0' }}
+      TAG: ${{ github.event.release.tag_name || inputs.tag || 'v1.0.1' }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4

@@ -23,6 +23,21 @@ export function luaKeyed(v) {
 const sha1 = (s) => crypto.createHash("sha1").update(s).digest("hex");
 
 // Section d'historique -> (champs du snapshot, clé d'horodatage dans c.ts)
+// Client anglais, allemand… : classe et métiers rangés sous leur nom français, celui qu'attend tout le reste de BigiTools.
+// Les identifiants relevés par l'addon (classFile, skillID) ne dépendent pas de la langue.
+const CLASSES_FR = { MAGE: ["Mage"], WARRIOR: ["Guerrier", "Guerrière"], PALADIN: ["Paladin"], HUNTER: ["Chasseur", "Chasseresse"], ROGUE: ["Voleur", "Voleuse"], PRIEST: ["Prêtre", "Prêtresse"],
+  SHAMAN: ["Chaman", "Chamane"], WARLOCK: ["Démoniste"], DRUID: ["Druide", "Druidesse"] };
+const METIERS_FR = { 171: "Alchimie", 164: "Forge", 333: "Enchantement", 202: "Ingénierie", 165: "Travail du cuir", 197: "Couture", 185: "Cuisine", 129: "Secourisme", 186: "Minage", 182: "Herboristerie", 393: "Dépeçage", 356: "Pêche" };
+export function enFrancais(c) {
+  const r = { ...c }, noms = CLASSES_FR[c.classFile];
+  if (noms && !noms.includes(c.class)) r.class = noms[0];
+  if (Array.isArray(c.skills)) {
+    const vers = new Map();
+    r.skills = c.skills.map((s) => { const n = METIERS_FR[s?.id]; if (!n || n === s.name) return s; vers.set(s.name, n); return { ...s, name: n }; });
+    if (vers.size && c.professions && !Array.isArray(c.professions)) r.professions = Object.fromEntries(Object.entries(c.professions).map(([n, v]) => [vers.get(n) || n, v]));
+  }
+  return r;
+}
 const SECTIONS = {
   identity: { pick: (c) => ({ name: c.name, realm: c.realm, class: c.class, race: c.race, faction: c.faction,
     level: c.level, guild: c.guild ?? null, bind: c.bind ?? null }), ts: "identity" },
@@ -84,7 +99,7 @@ function ingestBigiTools(db, file) {
   tx(db, () => {
     for (const [key, c] of Object.entries(g.chars)) {
       const realm = key.includes("-") ? key.slice(key.indexOf("-") + 1) : c.realm;
-      const { events, ...snapshot } = c;
+      const { events, ...snapshot } = enFrancais(c);
       snapshot.realm = realm;
       // Les tables Lua par emplacement (1 = tête…) arrivent en tableau JS (index 0) : on remet les vraies clés
       for (const f of ["equipment", "durability"]) if (snapshot[f]) snapshot[f] = luaKeyed(snapshot[f]);
@@ -105,7 +120,7 @@ function ingestBigiTools(db, file) {
         const xp = good("xp", (v) => v && v.max > 0);
         if (xp) { snapshot.xp = xp; const m = good("money", (v) => typeof v === "number" && v > 0); if (m !== undefined && !snapshot.money) snapshot.money = m; }
       }
-      upChar.run(key, c.name ?? null, realm, c.class ?? null, c.race ?? null, c.faction ?? null,
+      upChar.run(key, c.name ?? null, realm, snapshot.class ?? null, c.race ?? null, c.faction ?? null,
         c.level ?? null, c.updated ?? 0, JSON.stringify(snapshot));
       for (const [section, def] of Object.entries(SECTIONS)) {
         const value = def.pick(snapshot);

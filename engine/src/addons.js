@@ -89,6 +89,8 @@ export function installed() {
   const tocs = folders.map(readToc).filter(Boolean);
   const byFolder = Object.fromEntries(tocs.map((t) => [t.folder, t]));
   const pkgs = new Map();
+  let sansTsm = false; // avec BigiUI, TSM est désactivé en jeu, sauf s'il a été remis à la demande
+  try { const j = JSON.parse(fs.readFileSync(path.join(ADDONS_DIR, "..", "BigiUI-installation.json"), "utf8")); sansTsm = !!j.installe && !j.repris?.includes("TradeSkillMaster"); } catch { /* BigiUI absent */ }
   const claim = (key, base, folder) => {
     if (!pkgs.has(key)) pkgs.set(key, { key, folders: [], ...base });
     pkgs.get(key).folders.push(folder);
@@ -97,7 +99,7 @@ export function installed() {
     if (/^BigiTools_Nav_/.test(t.folder)) continue; // cartes de marche écrites par l'app (navpack.js) : pas un addon à gérer
     const regEntry = Object.values(reg).find((r) => r.folders?.includes(t.folder));
     if (PROTECTED[t.folder]) { claim(t.folder, { protected: PROTECTED[t.folder], title: t.folder === "BIGILUA" ? "BigiUI" : t.title }, t.folder); continue; }
-    if (t.folder === "TradeSkillMaster_AppHelper" && !byFolder.TradeSkillMaster) { claim(t.folder, { protected: "Prix écrits par l'application TSM. Rien ne s'affiche en jeu.", title: "Prix de l'application TSM" }, t.folder); continue; }
+    if (/^TradeSkillMaster(_AppHelper)?$/.test(t.folder) && (sansTsm || !byFolder.TradeSkillMaster)) { claim("TradeSkillMaster_AppHelper", { protected: "Garde les prix de l'application TSM à jour. Désactivé en jeu : rien ne s'affiche.", title: "Prix de l'application TSM" }, t.folder); continue; }
     if (regEntry) { claim(regEntry.key, { slug: regEntry.slug, projectId: regEntry.projectId, github: githubSpec(regEntry.github, regEntry.key), title: regEntry.title }, t.folder); continue; }
     const known = KNOWN.find((k) => k.match.test(t.folder));
     if (known) { claim(known.key, { slug: known.github ? null : known.key, projectId: known.projectId, github: known.github, title: known.title || null }, t.folder); continue; }

@@ -141,7 +141,13 @@ async function worker() {
       const res = await fetchT(`https://wago.tools/api/casc/${t.fdid}?download&product=wowf`, {}, 60000);
       if (res.status === 429 || res.status >= 500) { queue.unshift(t); await sleep(2500 + Math.random() * 2000); continue; }
       if (!res.ok) { state.failed[t.fdid] = res.status; state.ready++; saveState(); continue; }
-      writeLevel0(t, Buffer.from(await res.arrayBuffer()));
+      const lu = Buffer.from(await res.arrayBuffer());
+      try { writeLevel0(t, lu); } catch (e) { // tuile illisible ou disque plein : passée après trois essais
+        if ((t.essais = (t.essais || 0) + 1) < 3) throw e;
+        console.error("[terrain] tuile", t.fdid, e.message);
+        if (e.code !== "ENOSPC" && e.code !== "EACCES" && e.code !== "EPERM") { state.failed[t.fdid] = "illisible"; saveState(); }
+        state.ready++;
+      }
     } catch {
       queue.push(t); await sleep(3000); // réseau coupé : on réessaiera
     } finally { active--; }

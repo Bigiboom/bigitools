@@ -750,13 +750,14 @@ function describeInput(i) {
   const v = i.objet ?? i.texte ?? i.lieu ?? i.contact ?? i.perso ?? i.query ?? i.ref ?? i.cle ?? i.url ?? (i.id ? `#${i.id}` : null) ?? i.section ?? "";
   return String(v).slice(0, 60);
 }
-G.chat.onDone(({ result, sessionId, cost, durationMs, isError, contextTokens }) => {
+G.chat.onDone(({ result, sessionId, cost, durationMs, isError, erreur, contextTokens }) => {
   if (!streaming) return;
   if (sessionId) CH[streaming.ch].conv.sessionId = sessionId;
   if (contextTokens) CH[streaming.ch].conv.ctx = contextTokens;
   const m = streaming.msg;
   if (!m.text && result) m.text = result;
-  if (isError) m.error = "Claude a signalé une erreur.";
+  if (isError) m.error = `Claude a signalé une erreur.${erreur ? ` ${erreur}` : ""}`;
+  if (/^(Not logged in|Invalid API key)|Please run \/login/i.test(m.text || erreur || "")) { m.text = ""; m.error = "Claude Code n'est pas connecté. Ouvrir un terminal, saisir « claude », se connecter, puis réessayer."; }
   m.meta = `${(durationMs / 1000).toFixed(1)} s${streaming.route ? ` · ${streaming.route}` : ""}${streaming.model ? ` · ${streaming.model}` : ""}${contextTokens ? ` · contexte ${Math.round(contextTokens / 1000)} k` : ""}${cost ? ` · équivalent API ${cost.toFixed(3)} $ (inclus dans l'abonnement)` : ""}`;
   if (IA && streaming.ch === "main") { if (!IA.gps && m.text) { clipGame(`/bt dit ${shortAnswer(m.text)}`); playReady(); } IA = null; } // question du jeu : réponse sans lieu -> résumé collable en jeu
 });
@@ -2921,7 +2922,7 @@ async function renderTop() {
       const row = $(`#addon-top .trow[data-slug="${CSS.escape(t.slug)}"]`);
       if (row && d?.thumbnail) row.querySelector("img.th").src = d.thumbnail;
       if (row && d?.downloads) row.querySelector(".d").textContent = `${t.desc} · ${(d.downloads / 1e6).toFixed(1)} M téléchargements`;
-    });
+    }).catch(() => topDetails.delete(t.slug)); // hors connexion : nouvel essai à la prochaine ouverture
   }
 }
 
@@ -3018,7 +3019,7 @@ ${sndRow(cat, "done", "Son de réponse prête", "Joué quand le GPS ou la répon
     <div class="settings-row"><span class="gold">Installation ${qtip("Dossier du jeu, addon, polices, base du jeu, Claude Code.")}</span><div><button class="btn small" id="set-setup">Vérifier l'installation</button></div></div>
     <div class="settings-row" id="set-bigiui-row" hidden><span class="gold">Interface BigiUI ${qtip("Installation, anciens addons, retour à l'ancienne interface.")}</span><div><button class="btn small" id="set-bigiui">Ouvrir</button></div></div>
     <div class="settings-row"><span class="gold">Addon en jeu ${qtip("Banque, courrier et métiers : à ouvrir au moins une fois par personnage pour être enregistrés.")}</span><div class="small muted"><span class="gold">/bigitools</span> : données enregistrées</div></div>`;
-  $$("[data-del-note]").forEach((b) => b.addEventListener("click", async () => { await call("removeNote", { id: Number(b.dataset.delNote) }); renderSettings(); }));
+  $$("[data-del-note]").forEach((b) => b.addEventListener("click", async () => { try { await call("removeNote", { id: Number(b.dataset.delNote) }); renderSettings(); } catch (err) { toast(`Suppression impossible : ${esc(err.message)}`); } }));
   $("#note-add").addEventListener("click", async () => {
     const text = $("#note-text").value.trim();
     if (!text) return;
@@ -3038,7 +3039,7 @@ ${sndRow(cat, "done", "Son de réponse prête", "Joué quand le GPS ou la répon
   $("#set-hotfix").addEventListener("change", (e) => { G.settings.set({ hotfixAuto: e.target.checked }); call("engineOptions", { hotfix: e.target.checked }).catch(() => {}); });
   $("#set-theme").addEventListener("change", (e) => { G.settings.set({ theme: e.target.value }); habille({ choix: e.target.value }); });
   $("#set-touch").addEventListener("change", (e) => { G.settings.set({ touch: e.target.value }); applyTouch(e.target.value); });
-  $("#set-ingest").addEventListener("click", async (e) => { e.target.disabled = true; await call("ingest", { force: true }); await loadChars(); await refreshStatus(); e.target.disabled = false; renderSettings(); });
+  $("#set-ingest").addEventListener("click", async (e) => { e.target.disabled = true; try { await call("ingest", { force: true }); await loadChars(); await refreshStatus(); renderSettings(); } catch (err) { toast(`Lecture impossible : ${esc(err.message)}`); } finally { e.target.disabled = false; } });
   $("#set-game").addEventListener("click", async (e) => {
     e.target.disabled = true; $("#set-game-st").textContent = "Téléchargement et construction…";
     try { await call("rebuildGame"); $("#set-game-st").textContent = "À jour."; } catch (err) { $("#set-game-st").textContent = "Échec : " + err.message; }
@@ -4551,7 +4552,7 @@ G.onService((m) => {
       ? `<b>Patch intégré</b> : hotfixes du ${esc(dates)}<div class="muted small">${esc(String(d.summary || "").slice(0, 220))}</div>`
       : `<b>Nouveaux hotfixes</b> : ${esc(dates)}<div class="muted small">Intégration aux fiches impossible pour l'instant${d.error ? ` (${esc(String(d.error).slice(0, 120))})` : ""} : nouvel essai dans 6 h.</div>`);
   }
-  if (m.event === "gamedata-progress") { if (state.status) (state.status.game ||= {}).job = m.data; verPaint(); if (m.data?.state === "done" || m.data?.state === "idle") refreshStatus().then(() => verRefresh(true)); }
+  if (m.event === "gamedata-progress") { if (state.status) (state.status.game ||= {}).job = m.data; verPaint(); if (m.data?.incomplet) toast("<b>Base du jeu incomplète</b><div class=\"muted small\">QuestieDB n'a pas pu être téléchargé : il manque des quêtes et des PNJ. Nouvel essai automatique.</div>"); if (m.data?.state === "done" || m.data?.state === "idle") refreshStatus().then(() => verRefresh(true)); }
   if (m.event === "dungeonmaps") { DMAP.list = null; if (state.view === "map") loadDungeonList(); }
   if (m.event === "gamedata") {
     const d = m.data || {};
@@ -4561,6 +4562,7 @@ G.onService((m) => {
 
 // ================================================================= assistant de premier lancement
 // Dossier du jeu, Claude Code, addon, polices et textures (extraites du jeu du joueur), base du jeu.
+const vieuxPrix = (s) => { const at = s.tsm?.realms?.[0]?.at; return !!at && Date.now() - new Date(at) > 864e5; }; // plus d'un jour : l'application TSM n'écrit plus
 const SETUP_STEPS = [
   { key: "wow", title: "Dossier du jeu", ok: (s) => s.wowOk, info: (s) => (s.wowOk ? esc(s.wowDir) : "Introuvable. Choisir le dossier World of Warcraft ou son sous-dossier _forever_."),
     action: { label: "Choisir…", run: async () => { const r = await G.setup.chooseWow(); if (r?.error) toast(esc(r.error)); return r; } } },
@@ -4571,13 +4573,13 @@ const SETUP_STEPS = [
   { key: "bigiui", masque: (s) => !s.bigiui?.livre && !s.bigiui?.installe, title: "Interface BigiUI (remplace les addons actuels, gardés à côté)", ok: (s) => !!s.bigiui?.installe, optional: true, need: (s) => s.wowOk,
     info: (s) => (s.bigiui?.installe ? `Version ${esc(s.bigiui.bigiui)}` : `Recommandé ${qtip("Tous les addons actuels sont mis de côté, aucun n'est supprimé. Chacun peut revenir depuis la page Addons, et l'ancienne interface d'un clic.")}`),
     action: { label: "Voir et installer", run: () => window.__openBigiui() } },
-  { key: "tsm", title: "Prix de l'HV à jour : application TSM pour ordinateur (recommandé)", ok: (s) => !!s.tsm?.installed && !!s.tsm?.realms?.length, optional: true, need: (s) => s.wowOk,
-    info: (s) => (s.tsm?.installed && s.tsm?.realms?.length ? `Prix reçus pour ${esc(s.tsm.realms.map((r) => r.name).join(", "))}`
-      : s.tsm?.installed ? `Application détectée, aucun prix reçu ${qtip("Dans l'application TSM : se connecter, choisir le serveur Forever, puis laisser l'application ouverte. Les prix arrivent en quelques minutes.")}`
-        : `Absente ${qtip("Compte TSM gratuit nécessaire. L'application TSM écrit les prix toutes les heures, BigiTools les lit. Son addon en jeu ne sert pas : avec BigiUI, il est désactivé.")}`),
+  { key: "tsm", title: "Prix de l'HV à jour : application TSM pour ordinateur (recommandé)", ok: (s) => !!s.tsm?.installed && !!s.tsm?.realms?.length && !vieuxPrix(s), optional: true, need: (s) => s.wowOk,
+    info: (s) => (vieuxPrix(s) ? `Derniers prix reçus ${esc(ago(s.tsm.realms[0].at))} ${qtip("Ouvrir l'application TSM et la laisser ouverte. Sans effet : y installer de nouveau l'addon pour Forever. Avec BigiUI, il reste désactivé en jeu.")}` : s.tsm?.installed && s.tsm?.realms?.length ? `Prix reçus pour ${esc(s.tsm.realms.map((r) => r.name).join(", "))}`
+      : s.tsm?.installed ? `Application détectée, aucun prix reçu ${qtip("Dans l'application TSM : se connecter, choisir le serveur Forever, y installer l'addon, puis laisser l'application ouverte. Les prix arrivent en quelques minutes.")}`
+        : `Absente ${qtip("Compte TSM gratuit nécessaire. L'application TSM écrit les prix toutes les heures, BigiTools les lit. Avec BigiUI, son addon est désactivé en jeu.")}`),
     action: { label: "Télécharger", run: async () => {
       G.setup.open("https://tradeskillmaster.com/download");
-      toast("<b>Application TSM</b><div class=\"muted small\">L'installer, se connecter, choisir le serveur Forever et la laisser ouverte.</div>");
+      toast("<b>Application TSM</b><div class=\"muted small\">L'installer, se connecter, choisir le serveur Forever, y installer l'addon et la laisser ouverte.</div>");
       return { ok: true };
     } } },
   { key: "assets", title: "Polices et images du jeu", ok: (s) => s.assetsMissing === 0, need: (s) => s.wowOk, info: (s) => (s.assetsMissing === 0 ? "Extraites du jeu" : `${s.assetsMissing ?? "?"} fichiers à extraire du jeu ${qtip("Fichiers Blizzard, non distribués par BigiTools.")}`),
@@ -4604,7 +4606,7 @@ async function renderSetup() {
 }
 async function setupRun(key, btn) {
   const st = SETUP_STEPS.find((x) => x.key === key);
-  if (btn) { btn.disabled = true; btn.textContent = "…"; }
+  if (btn) { btn.disabled = true; btn.textContent = "En cours…"; }
   const r = await st.action.run().catch((e) => ({ ok: false, error: e.message }));
   if (r && r.ok === false && r.error) toast(`<b>${esc(st.title)}</b> : ${esc(r.error)}`);
   await renderSetup();
@@ -4628,12 +4630,12 @@ $("#setup-all").addEventListener("click", async (ev) => {
 async function setupAll() {
   if (!setupState) await renderSetup();
   if (!setupState?.wowOk) return setupRun("wow", $('[data-setup="wow"]')); // le reste dépend du dossier du jeu
-  for (const k of ["addon", "assets", "db"]) { // TSM demande une appli et un compte : bouton à part
+  for (const k of ["addon", "bigiui", "assets", "db"]) { // TSM demande une appli et un compte : bouton à part. BigiUI avant la base, longue à construire
+    if (k === "bigiui") { if (setupState?.wowOk && setupState.bigiui?.livre && !setupState.bigiui.installe) { await window.__openBigiui(); await window.__bigiuiFerme(); await renderSetup(); } continue; } // rien n'est déplacé sans accord : le récapitulatif s'affiche
     const st = SETUP_STEPS.find((x) => x.key === k);
     if (!setupState || st.ok(setupState) || (st.need && !st.need(setupState))) continue;
     await setupRun(k, $(`[data-setup="${k}"]`));
   }
-  if (setupState?.wowOk && setupState.bigiui?.livre && !setupState.bigiui.installe) window.__openBigiui(); // rien n'est déplacé sans accord : le récapitulatif s'affiche
 }
 window.addEventListener("bigiui-change", () => { if (state.view === "addons") loadAddons(); if (!$("#setup").hidden) renderSetup(); verRefresh(true); });
 window.__openSetup = openSetup; // diagnostic (tests)

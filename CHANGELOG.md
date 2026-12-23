@@ -1,5 +1,18 @@
 # Journal des changements
 
+## 1.0.1 (23 décembre 2026)
+
+- Premier personnage affiché dès le `/reload` ou la déconnexion, sans relancer BigiTools.
+- « Tout installer » : BigiUI est proposé avant la base du jeu, plus longue à construire.
+- Prix TSM : l'addon de l'application TSM reste en place, désactivé en jeu. Prix trop anciens signalés dans « Vérifier l'installation ».
+- Dossier du jeu trouvé sur n'importe quel disque grâce à Battle.net.
+- Clients anglais et allemand : classe, métiers et messages du journal de chat reconnus.
+- Conseiller : une conversation effacée par Claude Code repart d'elle-même ; message clair quand Claude Code n'est pas connecté.
+- Liaison en direct : une page web nommée « World of Warcraft » n'est plus prise pour le jeu.
+- Base du jeu abîmée : mise de côté, puis reconstruite. Base incomplète signalée.
+- Relief de la carte : arrêt après trois essais quand le disque est plein.
+- BigiUI 1.0.1 : sorts à glisser sur les lames, rangs de raid par groupe, doubles clics sans effet sur les suppressions et les paiements.
+
 ## 1.0.0 (23 décembre 2026)
 
 - Un seul installeur pour BigiTools et l'interface BigiUI 1.0.0.

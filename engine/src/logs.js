@@ -152,9 +152,9 @@ export function parseChat(text, fileTime) { // les lignes n'ont pas d'année : c
     const t = at(year) > fileTime + 86400e3 ? at(year - 1) : at(year);
     const msg = m[7];
     let w;
-    if ((w = /^(?:\[[^\]]*\]\s*)?([^:\[\]]+?) chuchote\s*:\s(.*)$/.exec(msg))) out.whispers.push({ t, contact: w[1].trim(), inbound: 1, msg: w[2] });
-    else if ((w = /^À ([^:]+?)\s*:\s(.*)$/.exec(msg))) out.whispers.push({ t, contact: w[1].trim(), inbound: 0, msg: w[2] });
-    else if ((w = /^Vous recevez (?:le butin|l'objet|l’objet)\s*:\s(.+?)(?:\s?x(\d+))?\.?$/.exec(msg))) out.loot.push({ t, name: w[1].replace(/[\[\]]/g, "").trim(), count: Number(w[2]) || 1 });
+    if ((w = /^(?:\[[^\]]*\]\s*)?([^:\[\]]+?) (?:chuchote|whispers|flüstert)\s*:\s(.*)$/.exec(msg))) out.whispers.push({ t, contact: w[1].trim(), inbound: 1, msg: w[2] });
+    else if ((w = /^(?:À|To|Zu) ([^:]+?)\s*:\s(.*)$/.exec(msg))) out.whispers.push({ t, contact: w[1].trim(), inbound: 0, msg: w[2] });
+    else if ((w = /^(?:Vous recevez (?:le butin|l'objet|l’objet)|You receive (?:loot|item)|Ihr (?:bekommt Beute|erhaltet Beute|erhaltet einen Gegenstand))\s*:\s(.+?)(?:\s?x(\d+))?\.?$/.exec(msg))) out.loot.push({ t, name: w[1].replace(/[\[\]]/g, "").trim(), count: Number(w[2]) || 1 });
   }
   return out;
 }

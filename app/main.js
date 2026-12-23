@@ -56,10 +56,17 @@ backup(SETTINGS_FILE);
 // Dossier du jeu (…\World of Warcraft\_forever_) : variable d'environnement, sinon choix fait à l'installation, sinon
 // emplacements habituels. Vide : l'assistant de premier lancement le demande.
 const isWowDir = (d) => !!d && (fs.existsSync(path.join(d, ".flavor.info")) || fs.existsSync(path.join(d, "Interface", "AddOns")));
-const WOW_CANDIDATES = process.platform === "darwin"
+// Dossiers où Battle.net a installé WoW, quel que soit le disque (le registre, lui, peut désigner un autre client).
+function wowBattleNet() {
+  try {
+    const t = fs.readFileSync(process.platform === "darwin" ? "/Users/Shared/Battle.net/Agent/product.db" : path.join(process.env.ProgramData || "C:/ProgramData", "Battle.net", "Agent", "product.db"), "utf8");
+    return [...new Set(t.match(process.platform === "darwin" ? /\/[^\0-\x1f]*?World of Warcraft/g : /[A-Za-z]:[\\/][^\0-\x1f:]*?World of Warcraft/g) || [])].map((d) => `${d}/_forever_`);
+  } catch { return []; } // Battle.net absent
+}
+const WOW_CANDIDATES = [...(process.env.BIGITOOLS_USERDATA ? [] : wowBattleNet()), ...(process.platform === "darwin"
   ? ["/Applications/World of Warcraft/_forever_", path.join(os.homedir(), "Applications", "World of Warcraft", "_forever_")]
   : ["C:/Program Files (x86)/World of Warcraft/_forever_", "C:/Program Files/World of Warcraft/_forever_",
-    ...["C", "D", "E", "F"].flatMap((l) => [`${l}:/World of Warcraft/_forever_`, `${l}:/Games/World of Warcraft/_forever_`, `${l}:/Jeux/World of Warcraft/_forever_`])];
+    ...["C", "D", "E", "F"].flatMap((l) => [`${l}:/World of Warcraft/_forever_`, `${l}:/Games/World of Warcraft/_forever_`, `${l}:/Jeux/World of Warcraft/_forever_`])])];
 const WOW_DIR = process.env.BIGITOOLS_WOW_DIR || (isWowDir(settings.wowDir) ? settings.wowDir : WOW_CANDIDATES.find(isWowDir)) || "";
 // Données (base du jeu, persos, carte, sons) : le dossier data du projet s'il est déjà rempli (installation existante),
 // sinon le dossier utilisateur de l'app (installation d'un autre joueur, dossier du programme pas forcément modifiable)
@@ -294,8 +301,16 @@ function worker(ch, sessionId, mode) {
     } else if (m.type === "result") {
       nw.busy = false;
       nw.session = m.session_id || nw.session;
+      // Claude Code efface ses conversations après 30 jours : le même message repart alors dans une conversation neuve.
+      if (m.is_error && sessionId && nw.message && /No conversation found/i.test([...(m.errors || []), m.result, nw.stderr].join(" "))) {
+        const { message } = nw;
+        killWorker(ch);
+        const n2 = worker(ch, null, mode);
+        if (n2) { n2.busy = true; n2.proc.stdin.write(message); return; }
+      }
+      nw.message = null;
       if (win && !win.isFocused()) win.flashFrame(true); // réponse prête : la barre des tâches clignote, rien ne s'affiche par-dessus le jeu
-      send("chat:done", { result: m.result, sessionId: m.session_id, cost: m.total_cost_usd, isError: m.is_error,
+      send("chat:done", { result: m.result, sessionId: m.session_id, cost: m.total_cost_usd, isError: m.is_error, erreur: m.is_error ? String((m.errors || [])[0] || "").slice(0, 300) : null,
         durationMs: m.duration_ms, turns: m.num_turns, contextTokens: nw.ctx });
       send("chat:exit", { code: 0, stderr: "" }); // fin du tour : le processus reste ouvert pour la suite
       restWorker(ch, nw, 30);
@@ -345,7 +360,8 @@ ipcMain.handle("chat:send", async (_, { ch = "main", prompt, sessionId, context,
   if (!w) return { error: "Claude Code introuvable. Installation : Réglages > Vérifier l'installation." };
   w.busy = true;
   clearTimeout(w.idleTimer);
-  w.proc.stdin.write(JSON.stringify({ type: "user", message: { role: "user", content } }) + "\n");
+  w.message = JSON.stringify({ type: "user", message: { role: "user", content } }) + "\n";
+  w.proc.stdin.write(w.message);
   return { ok: true };
 });
 ipcMain.handle("chat:stop", () => { // nombre de réponses coupées ; la sortie du processus prévient l'interface
@@ -624,7 +640,7 @@ ipcMain.handle("clip:game", (_, text) => {
 });
 ipcMain.handle("live:source", async () => {
   const list = await desktopCapturer.getSources({ types: ["window"], thumbnailSize: { width: 0, height: 0 } }).catch(() => []);
-  const w = list.find((s) => /^World of Warcraft$/i.test(s.name)) || list.find((s) => /World of Warcraft/i.test(s.name));
+  const w = list.find((s) => /^World of Warcraft$/i.test(s.name)); // titre exact : une page web sur le jeu le contient aussi
   return w ? { id: w.id, name: w.name } : null;
 });
 let liveTimer = null, liveLast = null;

@@ -21,7 +21,7 @@ Le premier lancement configure le dossier du jeu, l'addon et la base de données
 
 - World of Warcraft: Forever.
 - [Claude Code](https://claude.com/claude-code), connecté à un compte Claude, pour le conseiller.
-- Recommandé : l'[application TradeSkillMaster](https://tradeskillmaster.com/download) pour ordinateur, source des prix de l'hôtel des ventes. Son addon en jeu ne sert pas ; avec BigiUI, il est désactivé.
+- Recommandé : l'[application TradeSkillMaster](https://tradeskillmaster.com/download) pour ordinateur, source des prix de l'hôtel des ventes. L'application a besoin de son addon pour écrire les prix : à installer depuis TSM. Avec BigiUI, il reste désactivé et rien ne s'affiche en jeu.
 
 Aucun autre addon n'est nécessaire.
 

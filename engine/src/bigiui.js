@@ -13,8 +13,8 @@ const ECRITS = ["Needs.lua", "Reminder.lua", "ItemTips.lua", "Plan.lua"]; // éc
 const JOURNAL = "Interface/BigiUI-installation.json";
 const ACTIF = "Interface/AddOns";
 const MARGE = 300e6;
-// Dossier où l'application TSM écrit les prix. Il reste dans le jeu sans l'addon TradeSkillMaster, dont il dépend : le jeu ne le
-// charge pas et rien ne s'affiche. TSM_JEU : l'addon lui-même, que l'application TSM peut réinstaller seule.
+// TSM_PRIX : dossier où l'application TSM écrit les prix. TSM_JEU : son addon. Les deux restent en place, sinon l'application TSM
+// pourrait ne plus rien écrire. L'addon est désactivé en jeu : rien ne s'affiche, et TSM_PRIX, qui en dépend, n'est pas chargé.
 const TSM_PRIX = "TradeSkillMaster_AppHelper", TSM_JEU = "TradeSkillMaster";
 const GERES = /^(BigiTools|BIGILUA|BIGILUA_WIM|Grimoire|BigiTools_Nav_.+)$/i; // fournis par l'installateur : hors de la liste des anciens addons
 
@@ -201,7 +201,8 @@ export async function repare(wowDir, { ouvert = jeuOuvert } = {}) {
 // Finitions après la validation, notées dans le journal pour être faites aussi après une coupure. Un échec ici ne remet rien en cause.
 async function termine(wowDir, suite) {
   const ici = (...p) => path.join(wowDir, ...p);
-  if (suite?.quoi === "reprise") for (const n of suite.noms) actives(wowDir, n, true);
+  if (suite?.quoi === "installation") { tsmParDefaut(wowDir, false); actives(wowDir, TSM_JEU, false); }
+  if (suite?.quoi === "reprise") { for (const n of suite.noms) actives(wowDir, n, true); if (suite.noms.includes(TSM_JEU)) tsmParDefaut(wowDir, true); }
   if (suite?.quoi === "retour") {
     const { cote, wtf, reglages } = suite;
     const prix = (d) => ici(d, TSM_PRIX, "AppData.lua"); // prix reçus depuis l'installation
@@ -367,7 +368,7 @@ export async function plan(wowDir, paquet, { ouvert = jeuOuvert, place = libre }
   const e = etat(wowDir), groupes = liste(wowDir), avait = existe(path.join(wowDir, ACTIF)), jour = jourDe(new Date());
   const taille = async (d) => (d && existe(d) ? poids(await inventaire(d)) : 0);
   const somme = async (l) => (await Promise.all(l.map(taille))).reduce((a, b) => a + b, 0);
-  const base = await somme([path.join(wowDir, "WTF"), paquet.bigitools, paquet.bigiui, ...dossiers(path.join(wowDir, ACTIF)).filter((n) => n === TSM_PRIX || /^BigiTools_Nav_/.test(n)).map((n) => path.join(wowDir, ACTIF, n))]);
+  const base = await somme([path.join(wowDir, "WTF"), paquet.bigitools, paquet.bigiui, ...dossiers(path.join(wowDir, ACTIF)).filter((n) => n === TSM_PRIX || n === TSM_JEU || /^BigiTools_Nav_/.test(n)).map((n) => path.join(wowDir, ACTIF, n))]);
   const dispo = await place(wowDir);
   let wim = 0;
   try { wim = historiqueWim(wowDir).messages; } catch { /* illisible : signalé à l'installation */ }
@@ -400,7 +401,7 @@ export async function installe(wowDir, paquet, { ouvert = jeuOuvert, place = lib
     if (repris.size) await prevoit("paquet", enJeu, ici(neuf, "BigiTools"), "Préparation : BigiTools", (r) => repris.has(r));
     await prevoit("paquet", paquet.bigiui, ici(neuf, "BIGILUA"), "Préparation : BigiUI");
     const navs = new Set([ACTIF, e.ancien].filter(Boolean).flatMap((b) => dossiers(ici(b))).filter((n) => /^BigiTools_Nav_/.test(n)));
-    for (const n of [...navs, ...(sourceDe(TSM_PRIX) ? [TSM_PRIX] : [])]) await prevoit("paquet", sourceDe(n), ici(neuf, n), `Préparation : ${n}`);
+    for (const n of [...navs, ...[TSM_PRIX, TSM_JEU].filter(sourceDe)]) await prevoit("paquet", sourceDe(n), ici(neuf, n), `Préparation : ${n}`);
   } catch (x) { throw new Refus(x.code || "lecture", `${lisible(x, wowDir)} Rien n'a été changé.`); }
   const total = taches.reduce((s, t) => s + poids(t.liste), 0), dispo = await place(wowDir);
   if (dispo < total + MARGE) throw new Refus("ENOSPC", `Place insuffisante sur le disque : ${Math.ceil((total + MARGE) / 1e6)} Mo nécessaires, ${Math.floor(dispo / 1e6)} Mo libres. Rien n'a été changé.`);
@@ -412,6 +413,7 @@ export async function installe(wowDir, paquet, { ouvert = jeuOuvert, place = lib
   let fait = 0;
   const origine = e.installe && e.retour ? ancienEtat.origine : { dossier: avait ? ancien : null, wtf, date: jour };
   await transaction(wowDir, {
+    suite: { quoi: "installation" },
     ouvert, crochet, temporaires: [neuf, wtfTemp],
     echanges: [...(avaitWtf ? [{ actif: wtf, neuf: wtfTemp, avait: false }] : []), { actif: ACTIF, neuf, ancien, avait }],
     final: { installe: true, date: new Date().toISOString(), origine, repris: [],
@@ -500,8 +502,25 @@ function actives(wowDir, nom, oui, essai = false) {
   }
   return n;
 }
-// L'application TSM réinstalle parfois son addon en jeu : il est désactivé, sauf s'il a été repris depuis l'ancien dossier. Les prix
-// restent écrits dans TSM_PRIX. Jeu ouvert : rien, il réécrirait la liste en se fermant.
+// État de TSM pour un personnage sans liste enregistrée (nouveau personnage) : ligne « DefaultState » de sa fiche, lue par le jeu.
+function tsmParDefaut(wowDir, oui) {
+  const f = path.join(wowDir, ACTIF, TSM_JEU, `${TSM_JEU}.toc`);
+  try {
+    const t = fs.readFileSync(f, "latin1"), nu = t.replace(/^## DefaultState:.*(\r?\n)/gm, ""), voulu = oui ? nu : nu.replace(/^(## Interface.*?(\r?\n))/m, "$1## DefaultState: disabled$2");
+    if (voulu === t) return false;
+    saveFile(f, Buffer.from(voulu, "latin1")); return true;
+  } catch { return false; }
+}
+// Installations faites par la 1.0.0 : elle ne gardait que TSM_PRIX. L'addon revient, désactivé, depuis le dossier mis de côté.
+async function remetTsm(wowDir) {
+  const ici = (...p) => path.join(wowDir, ...p), source = anciens(wowDir).map((d) => ici(d, TSM_JEU)).find(existe);
+  if (!source || !existe(ici(ACTIF, TSM_PRIX))) return false;
+  const temp = ici(`Interface/${TSM_JEU}.nouveau-${Date.now().toString(36)}`);
+  try { await copie(source, temp, await inventaire(source)); if (existe(ici(ACTIF, TSM_JEU))) throw new Error("déjà là"); fs.renameSync(temp, ici(ACTIF, TSM_JEU)); return true; }
+  catch { fs.rmSync(temp, { recursive: true, force: true }); return false; }
+}
+// L'addon TSM est désactivé, sauf s'il a été repris depuis l'ancien dossier. L'application TSM peut le remplacer ou le réinstaller à
+// tout moment. Jeu ouvert : rien, il réécrirait la liste en se fermant.
 export async function sansTsmEnJeu(wowDir, { ouvert = jeuOuvert } = {}) {
   const e = litEtat(wowDir);
   if (!e.installe || e.encours) return 0;
@@ -511,8 +530,10 @@ export async function sansTsmEnJeu(wowDir, { ouvert = jeuOuvert } = {}) {
     else if (e.tsmAbsent) ecritEtat(wowDir, { ...e, tsmAbsent: undefined });
     return 0;
   }
-  if (!la || !actives(wowDir, TSM_JEU, false, true) || await ouvert(wowDir)) return 0;
-  return actives(wowDir, TSM_JEU, false);
+  if (!la && !(existe(path.join(wowDir, ACTIF, TSM_PRIX)) && !await ouvert(wowDir) && await remetTsm(wowDir))) return 0;
+  if (await ouvert(wowDir)) return 0;
+  const fiche = tsmParDefaut(wowDir, false);
+  return actives(wowDir, TSM_JEU, false) || (fiche ? 1 : 0);
 }
 
 // ------------------------------------------------------------------ mise à jour du couple BigiTools + BigiUI

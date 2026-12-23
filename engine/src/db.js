@@ -81,7 +81,21 @@ export function openPlayerDBReadOnly() {
 export const NO_GAME_DB = "Base du jeu absente. À construire dans Réglages, « Vérifier l'installation ».";
 export function openGameDB({ readOnly = false } = {}) {
   if (!fs.existsSync(GAME_DB)) throw new Error(NO_GAME_DB);
-  return new DatabaseSync(GAME_DB, { readOnly });
+  try {
+    const n = Buffer.alloc(32), fd = fs.openSync(GAME_DB, "r"); // fichier plus court que la taille écrite dans son en-tête : tronqué
+    try { fs.readSync(fd, n, 0, 32, 0); } finally { fs.closeSync(fd); }
+    const page = n.readUInt16BE(16);
+    if (fs.statSync(GAME_DB).size < (page === 1 ? 65536 : page) * n.readUInt32BE(28)) throw new Error("not a database (fichier tronqué)");
+    const db = new DatabaseSync(GAME_DB, { readOnly });
+    try { db.prepare("SELECT count(*) FROM sqlite_master").get(); } catch (e) { db.close(); throw e; }
+    return db;
+  } catch (e) {
+    if (!damaged(e)) throw e;
+    // base abîmée : mise de côté, la construction automatique repart de zéro
+    for (const s of ["", "-wal", "-shm"]) if (fs.existsSync(GAME_DB + s)) fs.renameSync(GAME_DB + s, `${GAME_DB}.abimee${s}`);
+    process.stderr.write(`base du jeu illisible (${e.message}) : à reconstruire\n`);
+    throw new Error(NO_GAME_DB);
+  }
 }
 
 export function tx(db, fn) {

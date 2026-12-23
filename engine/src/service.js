@@ -160,25 +160,28 @@ async function readLogs() {
   } catch (e) { send({ event: "error", data: `journaux : ${e.message || e}` }); }
   finally { logsBusy = false; }
 }
-try {
-  let lt = null;
-  fs.watch(path.join(WOW_DIR, "Logs"), (_, file) => {
-    if (!/^WoW(Combat|Chat)Log/i.test(String(file || ""))) return;
-    clearTimeout(lt); lt = setTimeout(runLogs, 5000);
-  });
-} catch { /* pas de dossier Logs */ }
+// Dossiers écrits par le jeu. Sur un jeu neuf, ils n'apparaissent qu'à la première connexion : recherchés toutes les 15 s.
+const suivis = new Map();
+function suit(dir, quand) {
+  if (suivis.has(dir) || !fs.existsSync(dir)) return false;
+  try {
+    const w = fs.watch(dir, (_, file) => quand(file && path.basename(String(file))));
+    w.on("error", () => { w.close(); suivis.delete(dir); }); // dossier supprimé ou renommé
+    suivis.set(dir, w);
+    return true;
+  } catch { return false; } // dossier inaccessible
+}
+let lt = null;
 
 const WATCHED = new Set(["BigiTools.lua", "Grimoire.lua", "Auctionator.lua", "WIM.lua", "BIGILUA.lua"]);
 let timer = null;
-for (const dir of savedVariablesDirs()) {
-  try {
-    fs.watch(dir, (_, file) => {
-      if (file && !WATCHED.has(path.basename(String(file)))) return;
-      clearTimeout(timer);
-      timer = setTimeout(() => { try { runIngest(); } catch (e) { send({ event: "error", data: String(e.message || e) }); } }, 2000);
-    });
-  } catch { /* dossier inaccessible */ }
+const relit = () => { clearTimeout(timer); timer = setTimeout(() => { try { runIngest(); } catch (e) { send({ event: "error", data: String(e.message || e) }); } }, 2000); };
+function suitJeu(debut) {
+  let l = []; try { l = savedVariablesDirs(); } catch { /* dossier illisible */ }
+  for (const dir of l) if (suit(dir, (f) => { if (!f || WATCHED.has(f)) relit(); }) && !debut) relit();
+  if (suit(path.join(WOW_DIR, "Logs"), (f) => { if (/^WoW(Combat|Chat)Log/i.test(f || "")) { clearTimeout(lt); lt = setTimeout(runLogs, 5000); } }) && !debut) runLogs();
 }
+suitJeu(true); setInterval(() => suitJeu(false), Number(process.env.BIGITOOLS_SUIVI || 15000));
 
 // ---------------------------------------------------------------- infobulles en file d'attente (4 en parallèle)
 const queue = [];
@@ -406,7 +409,7 @@ function bisStatus() {
   // listes livrées avec BigiTools + copies locales plus récentes, comptées une fois par spé
   const specs = new Set(); let newest = 0;
   for (const dir of [path.join(ROOT, "engine", "data", "bis"), path.join(DATA_DIR, "bis-raw")]) {
-    try { for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".json"))) { specs.add(f); newest = Math.max(newest, fs.statSync(path.join(dir, f)).mtimeMs); } } catch {}
+    try { for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".json"))) { specs.add(f); const j = path.join(dir, f); newest = Math.max(newest, Date.parse(/"relevé":"(\d{4}-\d\d-\d\d)"/.exec(fs.readFileSync(j, "utf8").slice(0, 300))?.[1]) || fs.statSync(j).mtimeMs); } } catch {}
   }
   return { specs: specs.size, newest: newest ? new Date(newest).toISOString() : null };
 }
@@ -427,7 +430,7 @@ function runGame(force = false) {
         if (p.stage === "download") jobSet({ state: "download", i: ++got, n: SOURCE_COUNT });
         else if (gameJob.state !== "build") jobSet({ state: "build" });
       } });
-      if (out.gameData.changed) jobSet({ state: "done", changed: true, installed: out.gameData.installed });
+      if (out.gameData.changed) jobSet({ state: "done", changed: true, installed: out.gameData.installed, incomplet: out.gameData.incomplet || null });
       else if (gameJob.state !== "idle") jobSet({ state: "idle" });
       if (out.gameData.changed) {
         send({ event: "gamedata", data: out.gameData });

@@ -69,7 +69,7 @@ export async function checkGameData({ force = false, log, progress } = {}) {
   const st = load(), prev = st.sources || null, absent = !fs.existsSync(GAME_DB);
   if (!force && !prev && absent) return { changed: false, absent: true, sig: sourcesSignature() }; // première installation : construite par l'assistant
   const had = !!packDir("questiedb");
-  await refreshPack("questiedb", { force, log, onDownload: () => progress?.({ stage: "download", msg: "QuestieDB" }) });
+  const quetes = await refreshPack("questiedb", { force, log, onDownload: () => progress?.({ stage: "download", msg: "QuestieDB" }) });
   const sig = sourcesSignature();
   if (!force && !prev && (had || !sig.questiedb)) { st.sources = sig; save(st); return { changed: false, first: true, sig }; } // première fois : la base actuelle sert de référence
   if (!force && !absent && prev.client === sig.client && prev.questiedb === sig.questiedb && prev.schema === sig.schema) return { changed: false, sig };
@@ -87,7 +87,8 @@ export async function checkGameData({ force = false, log, progress } = {}) {
   }
   if (downloaded) st.sources = sig; // sinon on retentera (tables neuves pas encore là)
   st.gameDataAt = Date.now(); save(st);
-  return { changed: true, installed, sig, prev };
+  const incomplet = packDir("questiedb") ? null : quetes?.error || "téléchargement impossible"; // nouvel essai au prochain contrôle
+  return { changed: true, installed, sig, prev, incomplet };
 }
 
 // ---------------------------------------------------------------- 2. notes de hotfix officielles

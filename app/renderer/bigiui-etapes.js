@@ -28,7 +28,7 @@ export function recap(i) {
   return [
     ligne("installes", "Installés", duo, duo.map(nom), [i.repris && "Le guide en cours et les rappels de BigiTools seront repris.", i.wim && `${pl(i.wim, "message")} de WIM ${i.wim > 1 ? "seront repris" : "sera repris"} par BigiUI à la première connexion.`]),
     ligne("cote", "Mis de côté", i.addons, i.addons.map(nom), [i.range && `Le dossier AddOns actuel (${pl(i.dossiers, "dossier")}) sera gardé en entier : ${i.range}`,
-      i.addons.length && "Ensuite, un addon peut revenir à tout moment : page Addons, « Anciens addons ».", i.tsm && "Les prix de l'application TSM continueront d'arriver, sans TSM en jeu.",
+      i.addons.length && "Ensuite, un addon peut revenir à tout moment : page Addons, « Anciens addons ».", i.tsm && "TSM reste en place pour ses prix, désactivé : rien ne s'affiche en jeu.",
       i.wtf && `Les réglages du jeu ne changent pas. Copie prévue : ${i.wtf}`]),
   ];
 }

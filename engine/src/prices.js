@@ -10,10 +10,26 @@ import path from "node:path";
 import { WOW_DIR } from "./paths.js";
 import { dbs, today, dayToDate } from "./knowledge.js";
 
-const TSM_FILE = path.join(WOW_DIR, "Interface", "AddOns", "TradeSkillMaster_AppHelper", "AppData.lua");
 let TSM = null, tsmMtime = 0;
+// L'application TSM n'écrit que dans les clients qu'elle connaît. Pour un autre client Forever (test, PTR), ses prix sont lus à côté.
+const TSM_REL = ["Interface", "AddOns", "TradeSkillMaster_AppHelper", "AppData.lua"];
+let fichier = null, cherche = 0;
+function tsmFile() {
+  if (fichier && Date.now() - cherche < 60000) return fichier;
+  const plein = (f) => { try { const s = fs.statSync(f); return s.size > 200 ? s.mtimeMs : 0; } catch { return 0; } };
+  const ici = path.join(WOW_DIR, ...TSM_REL); let choix = ici;
+  if (!plein(ici)) {
+    let l = [];
+    try { l = fs.readdirSync(path.dirname(WOW_DIR)).filter((n) => /^_forever/i.test(n)).map((n) => path.join(path.dirname(WOW_DIR), n, ...TSM_REL)).filter(plein).sort((a, b) => plein(b) - plein(a)); } catch { /* dossier illisible */ }
+    choix = l[0] || ici;
+  }
+  if (choix !== fichier) TSM = null;
+  fichier = choix; cherche = Date.now();
+  return fichier;
+}
 
 function loadTSM() {
+  const TSM_FILE = tsmFile();
   let st;
   try { st = fs.statSync(TSM_FILE); } catch { TSM = null; return null; }
   if (TSM && st.mtimeMs === tsmMtime) return TSM;

@@ -73,14 +73,14 @@ test("installation : contenu, fichiers de l'app repris, ancien dossier intact, h
   assert.equal(pl.wim, 2); assert.equal(pl.ouvert, false); assert.match(pl.noms.ancien, /AddOns\.old-\d{4}-\d\d-\d\d$/);
   const etapes = [];
   const r = await I.installe(w, p, { ...ferme, avance: (a) => etapes.push(a.part) });
-  assert.deepEqual(noms(w), ["BIGILUA", "BIGILUA_WIM", "BigiTools", "BigiTools_Nav_EK", "TradeSkillMaster_AppHelper"], "tout est mis de côté, sauf les prix TSM");
+  assert.deepEqual(noms(w), ["BIGILUA", "BIGILUA_WIM", "BigiTools", "BigiTools_Nav_EK", "TradeSkillMaster", "TradeSkillMaster_AppHelper"], "tout est mis de côté, sauf les prix TSM");
   assert.equal(lire(w, "Interface/AddOns/TradeSkillMaster_AppHelper/AppData.lua"), "prix\n");
   assert.match(lire(w, "Interface/AddOns/BigiTools/BigiTools.toc"), /2\.0\.0/);
   for (const f of ["Needs", "Reminder", "ItemTips", "Plan"]) assert.equal(lire(w, `Interface/AddOns/BigiTools/${f}.lua`), `-- ${f} du joueur\n`);
   assert.equal(r.range, pl.noms.ancien);
   assert.deepEqual(photo(path.join(w, r.range)), avant, "ancien dossier AddOns inchangé");
   assert.deepEqual(photo(path.join(w, r.copieWtf)), wtf, "copie de WTF exacte");
-  assert.deepEqual(photo(path.join(w, "WTF")), wtf, "WTF inchangé");
+  assert.deepEqual(Object.entries(photo(path.join(w, "WTF"))).filter(([k, v]) => v !== wtf[k]).map(([k, v]) => [path.basename(k), v]), [["AddOns.txt", "Details: enabled\r\nQuestie: disabled\r\nTradeSkillMaster: disabled\r\n"]], "WTF : seul TSM est désactivé");
   assert.deepEqual(restes(w), []);
   assert.ok(etapes.every((x, i) => x >= 0 && x <= 1 && (!i || x >= etapes[i - 1])), "avancement croissant");
   const h = lire(w, "Interface/AddOns/BIGILUA_WIM/Historique1.lua");
@@ -144,7 +144,7 @@ test("second passage le même jour : l'origine reste l'interface d'avant", async
 test("ancien addon repris : copie exacte, addons nécessaires compris, ancien dossier intact, réactivé", async () => {
   const w = jeu(), p = paquet(), origine = photo(path.join(w, "Interface/AddOns")), liste = "WTF/Account/COMPTE1/Royaume/Testeur/AddOns.txt";
   const { ancien } = await I.installe(w, p, ferme), g = (c) => I.liste(w).find((x) => x.cle === c), base = noms(w);
-  assert.ok(I.liste(w).every((x) => x.ancien && !x.present)); assert.equal(I.liste(w).length, 9); assert.equal(g("TradeSkillMaster").enJeu, true, "ses prix sont restés");
+  assert.ok(I.liste(w).every((x) => x.ancien && (!x.present || x.desactive))); assert.equal(I.liste(w).length, 9); assert.equal(g("TradeSkillMaster").desactive, true, "gardé pour ses prix, désactivé");
   ecrit(path.join(w, liste), "BIGILUA: enabled\r\nDBM-GUI: disabled\r\nDetails: disabled\r\n");
   await assert.rejects(I.reprend(w, ["DBM-Core"], { ouvert: async () => true }), (e) => e.code === "jeu");
   await assert.rejects(I.reprend(w, ["Inconnu"], ferme), /introuvable/);
@@ -169,7 +169,9 @@ test("ancien addon repris : copie exacte, addons nécessaires compris, ancien do
 test("TSM : les prix restent, l'addon réinstallé par l'application TSM est désactivé, sauf s'il a été repris", async () => {
   const w = jeu({ comptes: ["COMPTE1", "COMPTE2"] }), p = paquet(), a = path.join(w, "Interface/AddOns"), l1 = "WTF/Account/COMPTE1/Royaume/Testeur/AddOns.txt", l2 = "WTF/Account/COMPTE2/Royaume/Autre/AddOns.txt";
   assert.equal(await I.sansTsmEnJeu(w, ferme), 0, "rien sans BigiUI");
-  await I.installe(w, p, ferme); assert.ok(!noms(w).includes("TradeSkillMaster")); assert.equal(await I.sansTsmEnJeu(w, ferme), 0);
+  await I.installe(w, p, ferme); assert.match(lire(w, "Interface/AddOns/TradeSkillMaster/TradeSkillMaster.toc"), /^## Interface: 16001\n## DefaultState: disabled\n/, "nouveau personnage : désactivé aussi");
+  for (const l of [l1, l2]) assert.match(lire(w, l), /^TradeSkillMaster: disabled\r$/m, "désactivé dès l'installation"); assert.equal(await I.sansTsmEnJeu(w, ferme), 0);
+  for (const l of [l1, l2]) ecrit(path.join(w, l), "Details: enabled\r\n"); // réinstallé par l'application TSM
   addon(a, "TradeSkillMaster");
   assert.equal(await I.sansTsmEnJeu(w, { ouvert: async () => true }), 0); assert.doesNotMatch(lire(w, l1), /TradeSkill/);
   assert.equal(await I.sansTsmEnJeu(w, ferme), 2); assert.equal(await I.sansTsmEnJeu(w, ferme), 0, "déjà fait");
@@ -177,7 +179,8 @@ test("TSM : les prix restent, l'addon réinstallé par l'application TSM est dé
   assert.doesNotMatch(lire(w, l1), /AppHelper/); assert.match(lire(w, l1), /^Details: enabled\r$/m);
   fs.rmSync(path.join(a, "TradeSkillMaster"), { recursive: true });
   const tsm = () => I.liste(w).find((g) => g.cle === "TradeSkillMaster");
-  addon(a, "TradeSkillMaster"); assert.equal(tsm().present && tsm().desactive, true); await I.reprend(w, ["TradeSkillMaster"], ferme); assert.equal(tsm().desactive, false, "réactivé sur demande, déjà présent"); assert.match(lire(w, l1), /^TradeSkillMaster: enabled\r$/m); assert.equal(await I.sansTsmEnJeu(w, ferme), 0);
+  await I.sansTsmEnJeu(w, ferme); assert.ok(noms(w).includes("TradeSkillMaster"), "installation de la 1.0.0 : remis, désactivé"); assert.match(lire(a, "TradeSkillMaster/TradeSkillMaster.toc"), /DefaultState: disabled/);
+  addon(a, "TradeSkillMaster"); assert.equal(tsm().present && tsm().desactive, true); await I.reprend(w, ["TradeSkillMaster"], ferme); assert.equal(tsm().desactive, false, "réactivé sur demande, déjà présent"); assert.doesNotMatch(lire(a, "TradeSkillMaster/TradeSkillMaster.toc"), /DefaultState/); assert.match(lire(w, l1), /^TradeSkillMaster: enabled\r$/m); assert.equal(await I.sansTsmEnJeu(w, ferme), 0);
   assert.match(lire(w, l1), /^TradeSkillMaster: enabled\r$/m, "repris : laissé actif");
   fs.rmSync(path.join(a, "TradeSkillMaster"), { recursive: true }); await I.sansTsmEnJeu(w, ferme); addon(a, "TradeSkillMaster"); await I.sansTsmEnJeu(w, ferme);
   assert.equal(await I.sansTsmEnJeu(w, ferme), 0, "absent un instant pendant une mise à jour : choix gardé");

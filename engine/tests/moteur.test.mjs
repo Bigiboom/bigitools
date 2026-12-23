@@ -3,6 +3,7 @@ import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
 import { TMP, loadChars, cleanup } from "./env.mjs";
 
 const WOW = path.join(TMP, "wow-moteur"), AD = path.join(WOW, "Interface", "AddOns"), BK = path.join(TMP, "sauvegardes");
@@ -55,6 +56,22 @@ test("Étape « Achats » d'un guide de métier : liste affichée sans erreur, a
   assert.ok(st.target, "pas de cible");
 });
 
+test("Prix TSM : client inconnu de l'application TSM, prix lus dans le client Forever voisin", () => {
+  const racine = fs.mkdtempSync(path.join(TMP, "clients-")), rel = "Interface/AddOns/TradeSkillMaster_AppHelper/AppData.lua", test = path.join(racine, "_forever_test_");
+  for (const [d, t] of [["_forever_", fs.readFileSync(path.join(AD, "TradeSkillMaster_AppHelper", "AppData.lua"), "utf8")], ["_forever_test_", ""], ["_classic_era_", "x".repeat(500)]]) { fs.mkdirSync(path.dirname(path.join(racine, d, rel)), { recursive: true }); fs.writeFileSync(path.join(racine, d, rel), t); }
+  const r = spawnSync(process.execPath, ["--no-warnings", "--input-type=module", "-e", `const P = await import(${JSON.stringify(new URL("../src/prices.js", import.meta.url).href)}); console.log(JSON.stringify(P.tsmStatus()))`], { encoding: "utf8", env: { ...process.env, BIGITOOLS_WOW_DIR: test } });
+  assert.ok(JSON.parse(r.stdout.trim().split("\n").pop()).realms.length > 0, r.stderr);
+});
+test("Client anglais : classe et métiers rangés en français, client français inchangé", async () => {
+  const { enFrancais } = await import("../src/ingest.js");
+  const r = enFrancais({ class: "Warlock", classFile: "WARLOCK", skills: [{ id: 171, name: "Alchemy", rank: 80, max: 150 }, { id: 95, name: "Defense", rank: 5 }], professions: { Alchemy: { rank: 80, recipes: [] } } });
+  assert.equal(r.class, "Démoniste"); assert.deepEqual(r.skills.map((s) => s.name), ["Alchimie", "Defense"]); assert.deepEqual(Object.keys(r.professions), ["Alchimie"]);
+  const fr = { class: "Guerrière", classFile: "WARRIOR", skills: [{ id: 164, name: "Forge" }], professions: { Forge: {} } }; assert.deepEqual(enFrancais(fr), fr);
+});
+test("Journal de chat : client anglais", async () => {
+  const L = await import("../src/logs.js"), r = L.parseChat("12/22 10:00:00.000  Ami-Realm whispers: hello\n12/22 10:00:01.000  To Ami-Realm: hi\n12/22 10:00:02.000  You receive loot: [Linen Cloth]x2.", new Date(2026, 11, 22, 12).getTime());
+  assert.deepEqual(r.whispers.map((w) => [w.contact, w.inbound, w.msg]), [["Ami-Realm", 1, "hello"], ["Ami-Realm", 0, "hi"]]); assert.deepEqual([r.loot[0].name, r.loot[0].count], ["Linen Cloth", 2]);
+});
 test("Plan de métier : prix TSM quand Auctionator n'a rien relevé", () => {
   const p = PF.skillPlan("Testeur-Alpha", "Couture", 40);
   assert.equal(p.ah, "PvP Horde");

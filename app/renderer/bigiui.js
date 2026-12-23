@@ -42,7 +42,7 @@ function peintClients() {
 }
 function ferme() {
   if (occupe()) return;
-  el.hidden = true; versAnciens = false; clearInterval(minuteur); minuteur = 0; vue = ""; avant?.focus?.();
+  el.hidden = true; versAnciens = false; el.dispatchEvent(new Event("ferme")); clearInterval(minuteur); minuteur = 0; vue = ""; avant?.focus?.();
 }
 async function charge() {
   const n = ++tour;
@@ -185,3 +185,4 @@ setTimeout(async () => {
 }, 30000);
 window.__openAnciens = ouvreAnciens;
 window.__openBigiui = ouvre;
+window.__bigiuiFerme = () => new Promise((ok) => (el.hidden ? ok() : el.addEventListener("ferme", () => ok(), { once: true })));

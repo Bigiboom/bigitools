@@ -20,8 +20,7 @@ export function continentOf(mapID) {
 
 export function dbs() {
   if (!P) P = openPlayerDB();
-  if (!G) G = openGameDB({ readOnly: true });
-  return { P, G };
+  return { P, get G() { return (G ||= openGameDB({ readOnly: true })); } }; // les personnages se lisent aussi sans base du jeu
 }
 
 // PNJ par nom, en mémoire : la table npc n'a pas d'index sur les noms, chaque recherche la relisait en entier.
