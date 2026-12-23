@@ -110,3 +110,16 @@ test("anneau ou bloc : le choix du menu est suivi, et le bloc revient seul si la
   a.run('Fire("PLAYER_LOGOUT")');
   assert.equal(a.run("local r = BigiToolsDB.liveGeo.ring return r.x .. ' ' .. r.y .. ' ' .. r.r"), "1793.5 923.5 99");
 });
+
+test("anneau : position au seizième de millième, orientation au quart de cran, valeurs inconnues gardées", () => {
+  const a = ringAddon("function GetPlayerFacing() return FACE end FACE = 1 PX, PY = .4, .5 C_Map.GetPlayerMapPosition = function() return PX and { GetXY = function() return PX, PY end } end");
+  for (const [x, y, f] of [[0.123456, 0.987654, 0.5], [0.40003, 0.50009, 3.1], [0, 1, 6.28], [0.69999, 0.00004, 2.2]]) {
+    a.run(`PX, PY, FACE = ${x}, ${y}, ${f}`);
+    const st = [...frames(a, 1)].map((dots) => ringRead(...view(W, H, AT, dots)))[0];
+    assert.ok(Math.abs(st.x / 1000 - x) <= 1 / 32000 + 1e-9, `x ${x} lu ${st.x}`); assert.ok(Math.abs(st.y / 1000 - y) <= 1 / 32000 + 1e-9, `y ${y} lu ${st.y}`);
+    const d = Math.abs((st.facing / 63) * 2 * Math.PI - f); assert.ok(Math.min(d, 2 * Math.PI - d) < 0.013, `orientation ${f} lue ${st.facing}`);
+  }
+  a.run("PX, FACE = nil, nil");
+  const st = ringRead(...view(W, H, AT, [...frames(a, 1)][0]));
+  assert.equal(st.x, 1023); assert.equal(st.y, 1023); assert.equal(st.facing, 63);
+});

@@ -1,6 +1,7 @@
 -- BigiTools : liaison en direct avec l'app.
 -- Deux affichages au choix (menu de l'addon), même contenu :
---   anneau (par défaut) : points autour de la minicarte, format v5 (Ring.lua). Page de 240 bits au lieu de 480, le reste est identique.
+--   anneau (par défaut) : points autour de la minicarte, format v5 (Ring.lua). Page de 230 bits au lieu de 480, et 10 bits de plus après
+--     la base : x 4, y 4 (seizièmes de millième), orientation 2 (quarts de cran). Le reste est identique.
 --   bloc : cases de couleur, format v4, décrit ci-dessous. Pris d'office si l'anneau ne peut pas faire le tour de la minicarte.
 --
 -- Un bloc de cases de 4 px, par défaut collé en haut du bord droit de l'écran. Position et forme se choisissent dans le menu
@@ -62,7 +63,7 @@ local function F(t, k) if type(t) ~= "table" then return nil end local v = t[k] 
 
 local PX = 4 -- une case = 4 × 4 pixels physiques (lisible même si la capture est réduite à 60 %)
 local FORMAT = { version = 4, payload = 480, seq = 8, check = 16, bpc = 3 }
-local FORMAT_RING = { version = 5, payload = 240, seq = 8, check = 16, ring = true }
+local FORMAT_RING = { version = 5, payload = 230, seq = 8, check = 16, ring = true }
 local CORE = { 16, 10, 10, 6, 7, 4, 7, 7, 1, 1, 1, 1, 20, 1 }
 local MARK = { { 1, 0, 1 }, { 0, 1, 1 }, { 1, 1, 0 }, { 1, 0, 1 } }
 
@@ -658,6 +659,13 @@ local function Encode()
         if type(instID) == "number" and instID > 0 and instID < 5000 then mapID = 60000 + instID x, y = nil, nil end
     end
     put(mapID or 0, 16)
+    -- anneau : position 16 fois plus fine, orientation 4 fois ; le bloc garde le millième arrondi
+    local fx, fy, ff = 0, 0, 0
+    if FMT.ring then
+        if x then x = math.floor(x * 16000 + 0.5) fx = x % 16 x = (x - fx) / 16000 end
+        if y then y = math.floor(y * 16000 + 0.5) fy = y % 16 y = (y - fy) / 16000 end
+        if type(f) == "number" then f = math.floor(f / (2 * math.pi) * 252 + 0.5) % 252 ff = f % 4 f = (f - ff) / 252 * 2 * math.pi end
+    end
     put(x and math.floor(x * 1000 + 0.5) or 1023, 10)
     put(y and math.floor(y * 1000 + 0.5) or 1023, 10)
     put(type(f) == "number" and (math.floor(f / (2 * math.pi) * 63 + 0.5) % 63) or 63, 6)
@@ -671,6 +679,7 @@ local function Encode()
     put(R(UnitOnTaxi, "player") and 1 or 0, 1)
     put(qid or 0, 20)
     put(done and 1 or 0, 1)
+    if FMT.ring then put(fx, 4) put(fy, 4) put(ff, 2) end
     -- page, complétée par des zéros jusqu'à la taille de la charge
     local head = nf
     if not pcall(fn, put) then nf = head end

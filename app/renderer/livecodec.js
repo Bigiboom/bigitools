@@ -36,10 +36,10 @@ export const LIVE_RECORDS = {
 export const LIVE_FORMATS = {
   3: { cols: 2, payload: 88, seq: 4, check: 8, bpc: 1 },  // petit : 1 bit par case (noir ou blanc)
   4: { cols: [2, 4, 8, 15], payload: 480, seq: 8, check: 16, bpc: 3 }, // grand : 3 bits par case ; forme au choix (colonnes)
-  5: { payload: 240, seq: 8, check: 16 }, // anneau de points autour de la minicarte (Ring.lua) : lu par ringRead
+  5: { payload: 230, seq: 8, check: 16, fine: [["xf", 4], ["yf", 4], ["ff", 2]] }, // anneau de points autour de la minicarte (Ring.lua) : lu par ringRead
 };
 const headBits = LIVE_HEAD.reduce((s, f) => s + f[1], 0);
-export const liveNbits = (v) => headBits + LIVE_FORMATS[v].payload + LIVE_FORMATS[v].seq + LIVE_FORMATS[v].check;
+export const liveNbits = (v) => headBits + (LIVE_FORMATS[v].fine || []).reduce((s, f) => s + f[1], 0) + LIVE_FORMATS[v].payload + LIVE_FORMATS[v].seq + LIVE_FORMATS[v].check;
 export const LIVE_CLASS = { 1: "WARRIOR", 2: "PALADIN", 3: "HUNTER", 4: "ROGUE", 5: "PRIEST", 6: "DEATHKNIGHT", 7: "SHAMAN", 8: "MAGE", 9: "WARLOCK", 10: "MONK", 11: "DRUID" };
 
 // Couleurs du marqueur, tolérantes : le flux vidéo de la capture bave sur les couleurs (FFDE5D pour un jaune pur)
@@ -54,6 +54,13 @@ export function liveParse(bits, v = 3) {
   const read = (n) => { let x = 0; for (let k = 0; k < n; k++) x = x * 2 + bits[i++]; return x; };
   for (const [name, n] of LIVE_HEAD) { st[name] = read(n); sum += st[name]; }
   if (st.version !== v) return null;
+  if (F.fine) { // seizièmes de millième, quarts de cran : ajoutés aux valeurs de base (1023 et 63 = inconnu, inchangés)
+    const e = {};
+    for (const [name, n] of F.fine) { e[name] = read(n); sum += e[name]; }
+    if (st.x < 1023) st.x += e.xf / 16;
+    if (st.y < 1023) st.y += e.yf / 16;
+    if (st.facing < 63) st.facing += e.ff / 4;
+  }
   // page : ses champs, puis des zéros jusqu'à la fin de la charge (la somme de contrôle se fait champ par champ, comme dans l'addon)
   const start = i, end = start + F.payload;
   const pageVals = {};

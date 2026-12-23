@@ -669,7 +669,7 @@ async function sendPrompt(text, chKey = "main", { screen, label, instant, mode }
   if (lv) {
     await mapEnsure().catch(() => {}); // noms des zones
     const zn = zoneById(lv.mapID)?.name || `carte ${lv.mapID}`;
-    context += `. EN DIRECT (il y a ${Math.round((Date.now() - LIVE.at) / 1000)} s) : ${zn} ${lv.x}, ${lv.y}, niveau ${lv.level}`
+    context += `. EN DIRECT (il y a ${Math.round((Date.now() - LIVE.at) / 1000)} s) : ${zn} ${lv.x.toFixed(1)}, ${lv.y.toFixed(1)}, niveau ${lv.level}`
       + (lv.hp != null ? `, vie ${lv.hp} %` : "") + (lv.mp != null ? `, mana ${lv.mp} %` : "") + (lv.combat ? ", EN COMBAT" : "") + (lv.dead ? ", MORT" : "")
       + (lv.taxi ? ", en vol" : lv.mounted ? ", à monture" : "") + (lv.quest ? `, quête suivie #${lv.quest}${lv.questDone ? " (terminée)" : ""}` : "") + liveDetails();
   }
@@ -807,7 +807,7 @@ async function nextScreen() {
       const L = LIVE.state && Date.now() - LIVE.at < 15000 ? LIVE.state : null;
       let instant = null, zone = null;
       if (L?.mapID) {
-        const facts = { mapID: L.mapID, x: L.x, y: L.y, facing: L.facing != null ? Math.round((L.facing / (2 * Math.PI)) * 8) % 8 : null, level: L.level, questID: L.quest || null, questComplete: !!L.questDone };
+        const facts = { mapID: L.mapID, x: L.x == null ? null : Math.round(L.x * 10) / 10, y: L.y == null ? null : Math.round(L.y * 10) / 10, facing: L.facing != null ? Math.round((L.facing / (2 * Math.PI)) * 8) % 8 : null, level: L.level, questID: L.quest || null, questComplete: !!L.questDone };
         zone = await call("zoneName", { mapID: L.mapID }).catch(() => null);
         instant = (await call("screenFacts", { facts, key: state.key }).catch(() => null))?.text || null;
       }
@@ -1716,7 +1716,7 @@ function flyToZone(z, instant) {
   flyTo({ cx: nearX((z.g[0] + z.g[2]) / 2), cy: (z.g[1] + z.g[3]) / 2, s: fit }, instant);
 }
 // Vol de la vue vers un centre et un zoom (instantané à la première ouverture)
-function flyTo(target, instant) {
+function flyTo(target, instant, slow) { // slow : durée imposée, en ms
   cancelAnimationFrame(MAPV.anim); MAPV.anim = null;
   if (!(target.s > 0) || !Number.isFinite(target.cx) || !Number.isFinite(target.cy)) return; // vue invalide : on garde l'actuelle
   if (!(MAPV.s > 0) || !Number.isFinite(MAPV.s) || !Number.isFinite(MAPV.cx) || !Number.isFinite(MAPV.cy)) instant = true; // vue cassée : on saute
@@ -1724,7 +1724,7 @@ function flyTo(target, instant) {
   // vol : on dézoome un peu en route si la destination est loin
   const from = { cx: MAPV.cx, cy: MAPV.cy, s: MAPV.s }, t0 = performance.now();
   const far = Math.hypot(target.cx - from.cx, target.cy - from.cy) * Math.min(from.s, target.s) / Math.max(MAPV.W, MAPV.H);
-  const dur = far > 1.5 ? 900 : 420, dip = far > 1.5 ? Math.min(far, 12) : 1;
+  const dur = slow || (far > 1.5 ? 900 : 420), dip = far > 1.5 ? Math.min(far, 12) : 1;
   const step = (now) => {
     const k = Math.min(1, (now - t0) / dur), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
     MAPV.cx = from.cx + (target.cx - from.cx) * e; MAPV.cy = from.cy + (target.cy - from.cy) * e;
@@ -3315,7 +3315,7 @@ function liveApply(st) {
 
   if (moved && MAPV.autoFrame && carteVisible()) qgFrame(); // la carte cadre le trajet du guide
   else if (moved && carteVisible() && MAPV.where !== "chat" && MAPV.follow && !MAPV.anim) mapFollowCenter(false, true);
-  if (moved || st.page === 6) liveTargets();
+  if (moved || st.page === 6 || LIVEDOT.me?.q) liveTargets(st);
   if (GUIDE.on && (moved || st.page === 1 || st.records)) qgRefresh(!!st.records);
   if (moved || st.page === 1) caveAuto();
   if (moved && carteVisible()) mapRedraw();
@@ -3709,13 +3709,16 @@ function qgFrame(force) {
   const inView = (() => { const hw = MAPV.W / 2 / MAPV.s, hh = MAPV.H / 2 / MAPV.s, vx0 = MAPV.cx - hw + pad.l / MAPV.s, vx1 = MAPV.cx + hw - pad.r / MAPV.s, vy0 = MAPV.cy - hh + pad.t / MAPV.s, vy1 = MAPV.cy + hh - pad.b / MAPV.s;
     return nearX(x0) >= vx0 && nearX(x1) <= vx1 && y0 >= vy0 && y1 <= vy1; })();
   if (!force && GUIDE.frameKey === key && inView) return;
+  const same = GUIDE.frameKey === key;
   GUIDE.frameKey = key;
   const w = Math.max(x1 - x0, minSpan), h = Math.max(y1 - y0, minSpan);
-  const s = Math.min((MAPV.W - pad.l - pad.r) / w, (MAPV.H - pad.t - pad.b) / h, MAPV.cave ? TILE * 8 : TILE * 1.25);
+  // recadrage en marche : de l'air autour, sinon le joueur, au ras du cadre, en ressort au pas suivant et la carte saute sans arrêt
+  const air = !force && same ? 1.35 : 1;
+  const s = Math.min((MAPV.W - pad.l - pad.r) / w, (MAPV.H - pad.t - pad.b) / h, MAPV.cave ? TILE * 8 : TILE * 1.25) / air;
   const cx = (x0 + x1) / 2 - (pad.l - pad.r) / 2 / s, cy = (y0 + y1) / 2 - (pad.t - pad.b) / 2 / s;
   MAPV.frameDbg = { x0, x1, y0, y1, w, h, s, cx, cy, pad, n: set.length, tight, me, first: set[0], last: set[set.length - 1] }; // diagnostic (tests)
   if (!(s > 0) || !Number.isFinite(s) || !Number.isFinite(cx) || !Number.isFinite(cy)) return;
-  flyTo({ cx: nearX(cx), cy, s });
+  flyTo({ cx: nearX(cx), cy, s }, false, same && !force ? 1100 : 0);
 }
 // ---- chemin DANS une grotte : la carte de surface ne voit pas l'intérieur (le chemin passerait par-dessus la colline, à travers
 // les murs). On le calcule sur l'image de la carte de la grotte :
@@ -4098,20 +4101,50 @@ $("#gd-ia-new").addEventListener("click", () => { if (streaming?.ch === "guide")
 // ---- points vivants (le joueur, le groupe) : les positions arrivent par à-coups (5 par seconde pour le joueur, 1 ou 2 pour le groupe) ;
 // chaque point glisse vers sa dernière position, 60 fois par seconde, au rythme où elles arrivent. La carte suit en douceur.
 const LIVEDOT = { me: null, grp: new Map(), raf: 0, last: 0 };
-function liveTargets() {
+// Le joueur : l'addon numérote ses images et les envoie à cadence régulière, mais l'app les lit à son propre rythme. Elles sont donc
+// rejouées d'après leur numéro, avec un peu plus d'une image de retard : vitesse constante, sans à-coups.
+window.__LIVEDOT = LIVEDOT; // diagnostic (tests)
+const TRACK_LATE = 1.4; // en images de l'addon
+function trackPush(d, seq, mod) {
+  const now = performance.now(), q = (d.q ||= []), last = q.at(-1);
+  const p = { x: d.tx, y: d.ty, rot: d.trot };
+  if (!last || d.jump || now - d.qAt > 2000) { q.length = 0; q.push({ n: 0, ...p }); d.u = 0; d.seq = seq; d.qAt = now; d.P ||= 210; d.jump = false; return; }
+  const k = (seq - d.seq + mod) % mod;
+  if (!k) return; // même image, déjà lue
+  d.P += (Math.min(600, Math.max(100, (now - d.qAt) / k)) - d.P) * 0.08;
+  d.seq = seq; d.qAt = now;
+  q.push({ n: last.n + k, ...p });
+  if (d.still) { d.u = Math.max(d.u, last.n + k - TRACK_LATE); d.still = false; }
+  while (q.length > 2 && q[1].n <= d.u) q.shift();
+}
+const turn = (a) => ((((a + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI; // plus court chemin
+function trackStep(d, dt) { // avance dans les images reçues ; renvoie false une fois arrivé et immobile
+  const q = d.q, end = q.at(-1), late = end.n - TRACK_LATE - d.u;
+  if (late > 4) d.u = end.n - TRACK_LATE; // liaison coupée un moment : pas de course pour rattraper
+  // la cadence s'ajuste de 25 % au plus : le retard se résorbe sans se voir
+  d.u = Math.min(end.n, d.u + ((dt * 1000) / d.P) * (1 + Math.max(-0.25, Math.min(0.25, late * 0.12))));
+  let i = 0;
+  while (i < q.length - 2 && q[i + 1].n <= d.u) i++;
+  const a = q[i], b = q[i + 1] || a, k = b === a ? 1 : Math.min(1, Math.max(0, (d.u - a.n) / (b.n - a.n)));
+  d.x = a.x + (b.x - a.x) * k; d.y = a.y + (b.y - a.y) * k;
+  d.rot = b.rot == null ? null : a.rot == null ? b.rot : a.rot + turn(b.rot - a.rot) * k;
+  d.still = q.every((p) => p.n < d.u - 1 || (p.x === end.x && p.y === end.y && p.rot === end.rot));
+  return !d.still;
+}
+function liveTargets(st) {
   if (!MAPV.zones) return;
   const now = performance.now();
   const upd = (cur, wx, wy, rot, extra) => {
     if (!cur) return { x: wx, y: wy, rot, tx: wx, ty: wy, trot: rot, at: now, dt: 200, ...extra };
     if (cur.tx !== wx || cur.ty !== wy) { cur.dt = Math.min(1500, Math.max(60, now - cur.at)); cur.at = now; }
-    if (Math.hypot(wx - cur.x, wy - cur.y) > 0.25) { cur.x = wx; cur.y = wy; } // saut (pierre de foyer, autre zone) : pas de glissade
+    if (Math.hypot(wx - cur.x, wy - cur.y) > 0.25) { cur.x = wx; cur.y = wy; cur.jump = true; } // saut (pierre de foyer, autre zone) : pas de glissade
     Object.assign(cur, { tx: wx, ty: wy, trot: rot }, extra);
     return cur;
   };
   const lv = livePos();
   const pos = lv ? { mapID: lv.mapID, x: lv.x, y: lv.y } : state.raw?.position;
   const z = zoneById(pos?.mapID);
-  if (z?.g && pos?.x != null) { const [ax, ay] = zonePt(z, pos.x, pos.y); LIVEDOT.me = upd(LIVEDOT.me, ax, ay, lv?.facing ?? null, { live: !!lv }); }
+  if (z?.g && pos?.x != null) { const [ax, ay] = zonePt(z, pos.x, pos.y); LIVEDOT.me = upd(LIVEDOT.me, ax, ay, lv?.facing ?? null, { live: !!lv }); if (!lv) LIVEDOT.me.q = null; else if (st?.version >= 4) trackPush(LIVEDOT.me, st.seq, 256); }
   else LIVEDOT.me = null;
   const seen = new Set();
   for (const g of liveGroup()) {
@@ -4141,7 +4174,7 @@ function liveDotsFrame(now) {
       if (Math.abs(a) > 1e-3) { d.rot += a * (1 - Math.exp(-dt / 0.08)); moving = true; }
     }
   };
-  if (LIVEDOT.me) step(LIVEDOT.me);
+  if (LIVEDOT.me?.q) moving = trackStep(LIVEDOT.me, dt); else if (LIVEDOT.me) step(LIVEDOT.me);
   for (const d of LIVEDOT.grp.values()) step(d);
   // suivi : la carte glisse avec le joueur
   // (pas quand le guide cadre lui-même la carte : les deux se renverraient la vue en boucle, effet « vomito »)
@@ -4150,7 +4183,7 @@ function liveDotsFrame(now) {
     if (Math.abs(nx - MAPV.cx) + Math.abs(LIVEDOT.me.y - MAPV.cy) > 1e-7) { MAPV.cx = nx; MAPV.cy = LIVEDOT.me.y; drawMap(); }
   }
   liveDotsRender();
-  if (moving) LIVEDOT.raf = WIN.focus ? requestAnimationFrame(liveDotsFrame) : setTimeout(() => liveDotsFrame(performance.now()), 66); // fenêtre à l'arrière-plan : 15 images par seconde
+  if (moving) LIVEDOT.raf = WIN.focus ? requestAnimationFrame(liveDotsFrame) : setTimeout(() => liveDotsFrame(performance.now()), 30); // second écran, jeu au premier plan : 30 images par seconde
 }
 // éléments gardés d'une image à l'autre : seules leurs coordonnées changent (pas de réécriture de la carte)
 function liveDotsRender() {

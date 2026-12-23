@@ -1,5 +1,12 @@
 # Journal des changements
 
+## 0.20.0 (23 décembre 2026)
+
+- Liaison en direct : anneau de points autour de la minicarte à la place du bloc de pixels, qui reste au choix dans le menu de l'addon.
+- Position en direct 16 fois plus fine, déplacement régulier sur la carte, 30 images par seconde sur un second écran.
+- Carte du guide : plus de recadrages répétés quand le personnage s'éloigne de l'étape.
+- Flèche du guide : dessin confié à BigiUI quand il est installé.
+
 ## 0.19.0 (23 décembre 2026)
 
 - Compatibilité BigiUI : chemin, zone de chasse et arrivée du guide affichés sur sa carte ; messages privés de sa messagerie lus par l'application.
