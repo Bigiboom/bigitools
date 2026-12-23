@@ -274,28 +274,64 @@ function backupDir() {
   fs.mkdirSync(dir, { recursive: true });
   return dir;
 }
-function moveToBackup(folder) {
+function backupPath(folder) {
+  const dst = path.join(backupDir(), folder);
+  return fs.existsSync(dst) ? `${dst}-${Date.now()}` : dst;
+}
+// etape(nom) : noté avant chaque changement par swapIn, pour pouvoir remettre l'addon après une coupure
+function moveToBackup(folder, dst = null, etape = () => {}) {
   const src = path.join(ADDONS_DIR, folder);
   if (!fs.existsSync(src)) return null;
-  let dst = path.join(backupDir(), folder);
-  if (fs.existsSync(dst)) dst = `${dst}-${Date.now()}`;
+  dst ||= backupPath(folder);
   try { fs.renameSync(src, dst); } catch { // autre disque, ou fichier tenu par le jeu
     fs.cpSync(src, dst, { recursive: true });
+    etape("retrait"); // sauvegarde complète : à partir d'ici, c'est elle qui fait foi
     try { fs.rmSync(src, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 }); }
     catch (e) { fs.cpSync(dst, src, { recursive: true }); throw new Error(`${folder} : dossier utilisé par un autre programme (${e.code || e.message}). Fermer le jeu et réessayer.`); }
   }
   return dst;
 }
+// Échange coupé au milieu (coupure de courant, arrêt forcé) : remis d'après le journal écrit par swapIn. Tous les nouveaux dossiers
+// en place : l'échange est gardé. Sinon les anciens reviennent. Un dossier inattendu à la place de l'ancien est gardé à côté, sous .Nom.ecarte-<heure>.
+const SWAP_FILE = path.join(DATA_DIR, "addons-echange.json");
+export function repareEchange() {
+  const j = readJSON(SWAP_FILE, null), remis = [];
+  if (!j?.etapes || path.resolve(j.dossier) !== path.resolve(ADDONS_DIR)) return remis;
+  if (!fs.existsSync(ADDONS_DIR)) return remis; // remplacement complet du dossier en cours (bigiui.js) : repris d'abord
+  const la = (p) => !!p && fs.existsSync(p), fini = j.etapes.every((s) => !la(s.ready) && la(path.join(ADDONS_DIR, s.f)));
+  if (!fini) for (const { f, ready, backup, etape } of [...j.etapes].reverse()) {
+    if (!etape) continue; // pas encore commencé
+    const dst = path.join(ADDONS_DIR, f);
+    if (etape === "copie" && la(dst)) { if (backup) fs.rmSync(backup, { recursive: true, force: true }); continue; } // ancien dossier encore entier, sauvegarde peut-être incomplète
+    if (la(dst) && (la(backup) || !la(ready))) { if (!la(ready)) fs.renameSync(dst, ready); else fs.renameSync(dst, path.join(ADDONS_DIR, `.${f}.ecarte-${Date.now()}`)); }
+    if (!la(backup) || la(dst)) continue;
+    try { fs.renameSync(backup, dst); } catch { // autre disque : copie à côté, puis renommage
+      const tmp = path.join(ADDONS_DIR, `.${f}.reprise`);
+      fs.rmSync(tmp, { recursive: true, force: true });
+      fs.cpSync(backup, tmp, { recursive: true });
+      fs.renameSync(tmp, dst);
+    }
+    remis.push(f);
+  }
+  for (const { ready } of j.etapes) try { fs.rmSync(ready, { recursive: true, force: true }); } catch { /* préparation : refaite à la prochaine mise à jour */ }
+  fs.rmSync(SWAP_FILE, { force: true });
+  return remis;
+}
 // met les dossiers préparés en place, tous ou aucun : stage = Map(dossier -> chemin préparé dans AddOns)
 function swapIn(stage) {
-  const done = [];
+  try { repareEchange(); } catch (e) { throw new Error(`Un addon reste à remettre en place après une coupure (${e.code || e.message}). Fermer le jeu et réessayer.`); }
+  const done = [], etapes = [...stage].map(([f, ready]) => ({ f, ready, backup: fs.existsSync(path.join(ADDONS_DIR, f)) ? backupPath(f) : null, etape: null }));
+  const note = (s, etape) => { s.etape = etape; writeJSON(SWAP_FILE, { dossier: ADDONS_DIR, etapes }); };
   try {
-    for (const [f, ready] of stage) {
-      const step = { f, backup: moveToBackup(f), placed: false };
+    for (const s of etapes) {
+      note(s, "copie");
+      const step = { f: s.f, backup: moveToBackup(s.f, s.backup, (x) => note(s, x)), placed: false };
       done.push(step);
-      fs.renameSync(ready, path.join(ADDONS_DIR, f));
+      note(s, "retrait");
+      fs.renameSync(s.ready, path.join(ADDONS_DIR, s.f));
       step.placed = true;
     }
+    fs.rmSync(SWAP_FILE, { force: true });
   } catch (e) {
     for (const { f, backup, placed } of done.reverse()) {
       const dst = path.join(ADDONS_DIR, f);
@@ -304,6 +340,7 @@ function swapIn(stage) {
         if (backup) { try { fs.renameSync(backup, dst); } catch { fs.cpSync(backup, dst, { recursive: true }); } }
       } catch (e2) { e.message += ` ; ${f} non remis en place (copie : ${backup}) : ${e2.message}`; }
     }
+    try { fs.rmSync(SWAP_FILE, { force: true }); } catch { /* relu au prochain démarrage : sans effet, tout est remis */ }
     throw e;
   }
   return done.map((x) => x.backup).filter(Boolean);
@@ -412,10 +449,11 @@ const NO_AUTO = { ...LOCAL.noAuto };
 const NO_AUTO_FOLDERS = { RXPGuides: "la version publique remplace les guides d'une version payante" };
 const byFolder = (row) => (row.folders || []).map((f) => NO_AUTO_FOLDERS[f]).find(Boolean) || null;
 
-export async function updateAll({ check, auto = false } = {}) {
+export async function updateAll({ check, auto = false, stop } = {}) {
   check ||= await checkUpdates();
   const results = [];
   for (const r of check.addons.filter((x) => x.status === "update")) {
+    if (stop?.()) return { updated: results, remaining: check.updates - results.length };
     const why = byFolder(r) || (auto && NO_AUTO[r.key]);
     if (why) { results.push({ ok: false, skipped: true, addon: r.title, error: `à mettre à jour séparément (${why})` }); continue; }
     try { results.push(await update(r.key)); } catch (e) { results.push({ ok: false, addon: r.title, error: String(e.message || e) }); }

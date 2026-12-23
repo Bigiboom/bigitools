@@ -18,7 +18,8 @@ const GERES = /^(BigiTools|BIGILUA|BIGILUA_WIM|Grimoire|BigiTools_Nav_.+)$/i; //
 const existe = (p) => { try { fs.lstatSync(p); return true; } catch { return false; } };
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 const lit = (f) => { try { return fs.readFileSync(f, "utf8"); } catch { return ""; } };
-const dossiers = (d) => { try { return fs.readdirSync(d).filter((n) => { try { return fs.statSync(path.join(d, n)).isDirectory(); } catch { return false; } }); } catch { return []; } };
+const dossiers = (d) => { try { return fs.readdirSync(d).filter((n) => { if (n.startsWith(".")) return false; // préparations de l'app (.Nom.installation)
+   try { return fs.statSync(path.join(d, n)).isDirectory(); } catch { return false; } }); } catch { return []; } };
 const jourDe = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 // premier nom libre : AddOns.old-2026-12-23, puis -2, -3… (plusieurs passages le même jour)
 function nomLibre(wowDir, base) {
@@ -217,11 +218,34 @@ function comptes(wowDir) {
 }
 function persosDe(compte) {
   const s = new Set();
-  for (const r of dossiers(compte)) { if (r === "SavedVariables") continue; s.add(r); for (const p of dossiers(path.join(compte, r))) if (p !== "SavedVariables") s.add(p); }
+  for (const r of dossiers(compte)) { if (r === "SavedVariables") continue; for (const p of dossiers(path.join(compte, r))) if (p !== "SavedVariables") s.add(p); }
   return [...s];
 }
+// Plusieurs comptes sur ce PC : chacun ne reçoit que ses propres messages. Les dossiers de personnages s'appellent « Nom-Suite » :
+// c'est UnitFullName qui rend les deux parties, parfois seulement à la connexion (BigiUI lit l'historique à ce moment-là, après
+// ce fichier). Suite encore inconnue à la connexion : le nom court suffit s'il n'existe que dans ce compte.
+function gardeCompte(persos, autres) {
+  const table = (l) => `{ ${[...new Set(l)].map((p) => `[${JSON.stringify(p)}] = true`).join(", ")} }`, court = (p) => p.split("-")[0];
+  const pris = new Set(autres.map(court));
+  return [`local complets, courts = ${table(persos)}, ${table(persos.map(court).filter((n) => !pris.has(n)))}
+local function ici(connecte)
+  local nom, suite = UnitFullName("player")
+  if not nom then return end
+  if suite and suite ~= "" then return complets[nom .. "-" .. suite] or complets[nom] and courts[nom] end
+  return complets[nom] or connecte and courts[nom]
+end
+local function pose()
+`, `
+end
+if ici() then pose() else
+  local f = CreateFrame("Frame")
+  f:RegisterEvent("PLAYER_LOGIN")
+  f:SetScript("OnEvent", function() if ici(true) then pose() end end)
+end
+`];
+}
 export function historiqueWim(wowDir) {
-  const tous = comptes(wowDir), fichiers = [];
+  const tous = comptes(wowDir), fichiers = [], copies = [];
   let messages = 0, illisible = 0;
   for (const c of tous) {
     const f = path.join(c, "SavedVariables", "WIM.lua");
@@ -235,23 +259,24 @@ export function historiqueWim(wowDir) {
     const n = (texte.match(/\bmsg(\\?"\])?\s*=/g) || []).length;
     if (!n) continue;
     messages += n;
-    // plusieurs comptes sur ce PC : chacun ne reçoit que ses propres messages
-    const garde = tous.length > 1 ? `local ici = ({ ${persosDe(c).map((p) => `[${JSON.stringify(p)}] = true`).join(", ")} })[UnitName("player") or ""]\nif not ici then return end\n` : "";
-    fichiers.push(Buffer.concat([Buffer.from(`-- Copie de l'historique de WIM, faite par l'installateur de BigiTools. Lue une fois par BigiUI, puis retirée.\n${garde}`, "utf8"), Buffer.from(texte, "latin1")]));
+    const [avant, apres] = tous.length > 1 ? gardeCompte(persosDe(c), tous.filter((x) => x !== c).flatMap(persosDe)) : ["", ""];
+    fichiers.push(Buffer.concat([Buffer.from(`-- Copie de l'historique de WIM, faite par l'installateur de BigiTools. Lue une fois par BigiUI, puis retirée.\n${avant}`, "utf8"), Buffer.from(texte, "latin1"), Buffer.from(apres, "utf8")]));
+    copies.push(path.basename(c));
   }
-  return { fichiers, messages, illisible };
+  return { fichiers, messages, illisible, comptes: copies };
 }
-function ecritWim(dir, { fichiers }) {
+function ecritWim(dir, { fichiers, comptes: copies }) {
   fs.mkdirSync(dir, { recursive: true });
   fichiers.forEach((b, i) => fs.writeFileSync(path.join(dir, `Historique${i + 1}.lua`), b));
-  fs.writeFileSync(path.join(dir, "BIGILUA_WIM.toc"), `## Interface: 16001\n## Title: BigiUI - historique de WIM\n## Notes: Copie temporaire, retirée par BigiTools une fois reprise.\n## Author: BigiTools\n## X-BigiTools-Copie: ${Date.now()}\n\n${fichiers.map((_, i) => `Historique${i + 1}.lua`).join("\n")}\n`);
+  fs.writeFileSync(path.join(dir, "BIGILUA_WIM.toc"), `## Interface: 16001\n## Title: BigiUI - historique de WIM\n## Notes: Copie temporaire, retirée par BigiTools une fois reprise.\n## Author: BigiTools\n## X-BigiTools-Copie: ${Date.now()}\n## X-BigiTools-Comptes: ${copies.map(encodeURIComponent).join(" ")}\n\n${fichiers.map((_, i) => `Historique${i + 1}.lua`).join("\n")}\n`);
 }
 // La copie n'est plus utile quand BigiUI a enregistré la reprise dans chaque compte concerné, après la création de la copie
 export async function nettoieWim(wowDir, { ouvert = jeuOuvert } = {}) {
   const dir = path.join(wowDir, ACTIF, "BIGILUA_WIM");
-  const le = Number(/^## X-BigiTools-Copie: (\d+)/m.exec(lit(path.join(dir, "BIGILUA_WIM.toc")))?.[1]);
+  const toc = lit(path.join(dir, "BIGILUA_WIM.toc")), le = Number(/^## X-BigiTools-Copie: (\d+)/m.exec(toc)?.[1]);
   if (!le) return false;
-  const faits = comptes(wowDir).filter((c) => fs.existsSync(path.join(c, "SavedVariables", "WIM.lua"))).every((c) => {
+  const copies = (/^## X-BigiTools-Comptes: (.*)$/m.exec(toc)?.[1] || "").trim().split(" ").map(decodeURIComponent);
+  const faits = comptes(wowDir).filter((c) => copies.includes(path.basename(c))).every((c) => {
     const f = path.join(c, "SavedVariables", "BIGILUA.lua");
     try { return fs.statSync(f).mtimeMs > le && /\["wimRepris"\] = [1-9]/.test(lit(f)); } catch { return false; }
   });

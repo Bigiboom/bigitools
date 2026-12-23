@@ -3016,7 +3016,7 @@ ${sndRow(cat, "done", "Son de réponse prête", "Joué quand le GPS ou la répon
     <div class="settings-row"><span class="gold">Réimporter ${qtip("Automatique à chaque /reload ou déconnexion.")}</span><div><button class="btn small" id="set-ingest">Relire les fichiers du jeu</button></div></div>
     <div class="settings-row"><span class="gold">Base du jeu ${qtip("Quêtes, PNJ et objets : QuestieDB et tables du client. Plans et butin de donjon : Dungeon Journal, par Exehn. Téléchargés et tenus à jour automatiquement.")}</span><div><button class="btn small" id="set-game">Mettre à jour</button> <span class="muted small" id="set-game-st">Construite le ${st.gameDbBuilt ? new Date(st.gameDbBuilt).toLocaleString("fr-FR") : "?"}</span></div></div>
     <div class="settings-row"><span class="gold">Installation ${qtip("Dossier du jeu, addon, polices, base du jeu, Claude Code.")}</span><div><button class="btn small" id="set-setup">Vérifier l'installation</button></div></div>
-    <div class="settings-row"><span class="gold">Interface BigiUI ${qtip("Installation, addons gardés, retour à l'ancienne interface.")}</span><div><button class="btn small" id="set-bigiui">Ouvrir</button></div></div>
+    <div class="settings-row" id="set-bigiui-row" hidden><span class="gold">Interface BigiUI ${qtip("Installation, addons gardés, retour à l'ancienne interface.")}</span><div><button class="btn small" id="set-bigiui">Ouvrir</button></div></div>
     <div class="settings-row"><span class="gold">Addon en jeu ${qtip("Banque, courrier et métiers : à ouvrir au moins une fois par personnage pour être enregistrés.")}</span><div class="small muted"><span class="gold">/bigitools</span> : données enregistrées</div></div>`;
   $$("[data-del-note]").forEach((b) => b.addEventListener("click", async () => { await call("removeNote", { id: Number(b.dataset.delNote) }); renderSettings(); }));
   $("#note-add").addEventListener("click", async () => {
@@ -3027,6 +3027,7 @@ ${sndRow(cat, "done", "Son de réponse prête", "Joué quand le GPS ou la répon
   $("#set-model").addEventListener("change", (e) => G.settings.set({ model: e.target.value }));
   $("#set-setup").addEventListener("click", () => openSetup(true));
   $("#set-bigiui").addEventListener("click", () => window.__openBigiui());
+  G.bigiui.etat().then((s) => { const r = $("#set-bigiui-row"); if (r) r.hidden = !s?.livre && !s?.installe; }).catch(() => {}); // app construite sans BigiUI : rien à proposer
   sndBind();
   $("#set-auto").addEventListener("change", (e) => G.settings.set({ addonsAuto: e.target.checked }));
   $("#set-live").addEventListener("change", (e) => {
@@ -4477,7 +4478,7 @@ const SETUP_STEPS = [
     action: { label: "Installer Claude Code", run: () => G.setup.open("https://claude.com/claude-code") } },
   { key: "addon", title: "Addon BigiTools dans le jeu", ok: (s) => s.addon.ok, need: (s) => s.wowOk, info: (s) => (s.addon.ok ? `Version ${esc(s.addon.have)}` : s.addon.have ? `Version ${esc(s.addon.have)} installée, ${esc(s.addon.want)} disponible` : "Non installé"),
     action: { label: "Installer", run: () => G.setup.installAddon() } },
-  { key: "bigiui", title: "Interface BigiUI (remplace les addons actuels, gardés à côté)", ok: (s) => !!s.bigiui?.installe, optional: true, need: (s) => s.wowOk,
+  { key: "bigiui", masque: (s) => !s.bigiui?.livre && !s.bigiui?.installe, title: "Interface BigiUI (remplace les addons actuels, gardés à côté)", ok: (s) => !!s.bigiui?.installe, optional: true, need: (s) => s.wowOk,
     info: (s) => (s.bigiui?.installe ? `Version ${esc(s.bigiui.bigiui)}` : `Facultatif ${qtip("Liste des addons déplacés affichée avant tout changement. Retour à l'ancienne interface possible à tout moment.")}`),
     action: { label: "Voir et installer", run: () => window.__openBigiui() } },
   { key: "tsm", title: "Prix de l'HV à jour : TradeSkillMaster (recommandé)", ok: (s) => !!s.tsm?.installed && !!s.tsm?.realms?.length, optional: true, need: (s) => s.wowOk,
@@ -4507,7 +4508,7 @@ async function renderSetup() {
   setupState.addonFolders = (inst || []).flatMap((a) => a.folders || []);
   setupState.tsm = tsm;
   const s = setupState;
-  $("#setup-steps").innerHTML = SETUP_STEPS.map((st) => {
+  $("#setup-steps").innerHTML = SETUP_STEPS.filter((st) => !st.masque?.(s)).map((st) => {
     const ok = st.ok(s), blocked = st.need && !st.need(s);
     return `<div class="setup-step ${ok ? "ok" : st.optional ? "opt" : "ko"}"><span class="setup-i">${ok ? "✓" : st.optional ? "○" : "!"}</span>
       <div class="grow"><b>${esc(st.title)}</b><div class="small muted">${st.info(s)}</div></div>
@@ -4547,7 +4548,7 @@ async function setupAll() {
     if (!setupState || st.ok(setupState) || (st.need && !st.need(setupState))) continue;
     await setupRun(k, $(`[data-setup="${k}"]`));
   }
-  if (setupState?.wowOk && setupState.bigiui?.ok && !setupState.bigiui.installe) window.__openBigiui(); // rien n'est déplacé sans accord : la liste s'affiche
+  if (setupState?.wowOk && setupState.bigiui?.livre && !setupState.bigiui.installe) window.__openBigiui(); // rien n'est déplacé sans accord : la liste s'affiche
 }
 window.addEventListener("bigiui-change", () => { if (!$("#setup").hidden) renderSetup(); verRefresh(true); });
 window.__openSetup = openSetup; // diagnostic (tests)

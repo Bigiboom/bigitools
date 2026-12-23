@@ -11,6 +11,8 @@
 //
 // Usage : node engine/tools/controle-perso.mjs            fichiers suivis par git + nouveaux fichiers non ignorés
 //         node engine/tools/controle-perso.mjs --ref <sha> contenu d'un commit (crochet pre-push)
+//         node engine/tools/controle-perso.mjs --dossier <chemin> un dossier hors de git (paquet BigiUI avant une construction) :
+//                                                          mêmes règles, sans la base des persos
 //         node engine/tools/controle-perso.mjs --installer pose le crochet pre-push du dépôt
 import fs from "node:fs";
 import os from "node:os";
@@ -49,8 +51,9 @@ let gameText = "";
 try { gameText = fs.readFileSync(path.join(DATA, "game.db")).toString("latin1"); } catch { /* sans base du jeu : tout est cherché */ }
 const inGame = (w) => gameText && new RegExp(`(^|[^A-Za-z])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^A-Za-z]|$)`).test(gameText);
 
+const dossier = process.argv.includes("--dossier") ? path.resolve(process.argv[process.argv.indexOf("--dossier") + 1] || "") : null;
 let persos = 0;
-try {
+if (!dossier) try {
   const db = new DatabaseSync(path.join(DATA, "bigitools.db"), { readOnly: true });
   for (const r of db.prepare("SELECT key, name, realm, data FROM character").all()) {
     persos++;
@@ -70,13 +73,13 @@ for (const w of WTF) {
 const home = os.homedir(), user = os.userInfo().username;
 for (const p of [home, ROOT, path.dirname(ROOT)]) for (const v of [p, p.replace(/\\/g, "/"), p.replace(/\\/g, "\\\\")]) addExact(v, "chemin du PC");
 addExact(`Users\\${user}`, "chemin du PC"); addExact(`Users/${user}`, "chemin du PC"); addExact(`Users\\\\${user}`, "chemin du PC");
-for (const seg of path.dirname(ROOT).split(/[\\/]/)) if (seg.length >= 8 && !/^(Documents|Desktop|Program Files.*|Users)$/i.test(seg)) addWord(seg, "dossier du PC");
+for (const seg of path.dirname(ROOT).split(/[\\/]/)) if (seg.length >= 8 && !/^(bigitools|Documents|Desktop|Program Files.*|Users)$/i.test(seg)) addWord(seg, "dossier du PC");
 for (const scope of ["--global", "--local"]) {
   try { const m = execFileSync("git", ["-C", ROOT, "config", scope, "user.email"], { encoding: "utf8" }).trim(); if (m && !/users\.noreply\.github\.com$/i.test(m)) { addExact(m, "e-mail"); addWord(m.split("@")[0], "e-mail"); } } catch { /* pas réglé */ }
 }
 try { for (const l of fs.readFileSync(path.join(DATA, "prive.txt"), "utf8").split(/\r?\n/)) if (l.trim() && !l.startsWith("#")) addWord(l.trim(), "data\\prive.txt"); } catch { /* pas de liste à la main */ }
 
-if (!persos) {
+if (!persos && !dossier) {
   console.error("Contrôle des données perso : aucun perso dans data\\bigitools.db, la liste est incomplète. Contrôle refusé (lance l'app une fois).");
   process.exit(1);
 }
@@ -87,6 +90,10 @@ const pat = (list) => list.flatMap((w) => ["-e", w]);
 function search(list, wordMode) {
   if (!list.length) return [];
   // noms : majuscules comprises, comme en jeu (une étiquette de guide en capitales n'est pas un royaume) ; chemins, e-mail : sans
+  // dossier à part : chemins et e-mail cherchés aussi dans les fichiers binaires (métadonnées d'image)
+  if (dossier) {
+    try { return git("-C", dossier, "grep", "--no-index", "-n", "-F", ...(wordMode ? ["-I", "-w"] : ["-a", "-i"]), ...pat(list), "--", ".").split("\n").filter(Boolean); } catch (e) { if (e.status === 1) return []; throw e; }
+  }
   const args = ["grep", "-I", "-n", "-F", ...(wordMode ? ["-w"] : ["-i"]), ...pat(list)];
   if (ref) args.push(ref); else args.push("--untracked");
   args.push("--", ".");
@@ -106,4 +113,4 @@ if (found.length) {
   for (const f of found.slice(0, 50)) console.error(`  ${f.where}  (${f.why})`);
   process.exit(1);
 }
-console.log(`Contrôle des données perso : rien trouvé (${n} mots et chemins cherchés, ${persos} perso(s)${ref ? `, commit ${ref.slice(0, 7)}` : ""}).`);
+console.log(`Contrôle des données perso : rien trouvé (${n} mots et chemins cherchés, ${dossier ? "sans la base des persos" : `${persos} perso(s)`}${ref ? `, commit ${ref.slice(0, 7)}` : ""}).`);

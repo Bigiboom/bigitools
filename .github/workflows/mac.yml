@@ -61,6 +61,7 @@ jobs:
           codesign --verify --deep --strict "$APP" && echo "signature ad hoc valide"
           for A in mac-arm64 mac; do codesign --verify --deep --strict "$A/BigiTools.app" && echo "$A : signature ad hoc valide"; done
           test -d "$APP/Contents/Resources/payload/engine" && echo "moteur présent"
+          for A in mac-arm64 mac; do test -f "$A/BigiTools.app/Contents/Resources/payload/bigiui/BIGILUA/BIGILUA.toc" && echo "$A : BigiUI présent"; done
           ELECTRON_RUN_AS_NODE=1 "$APP/Contents/MacOS/BigiTools" -e "require('node:sqlite'); console.log('moteur : Node', process.versions.node, 'et SQLite OK')"
 
       - name: Serveur d'outils du Conseiller (doit lister ses outils)

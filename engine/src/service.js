@@ -46,14 +46,19 @@ import * as DET from "./detours.js";
 import { WOW_DIR } from "./paths.js";
 import { NO_GAME_DB } from "./db.js";
 import { refreshPack } from "./packs.js";
+import { creePause } from "./pause.js";
 
 const send = (o) => process.stdout.write(JSON.stringify(o) + "\n");
+const PAUSE = creePause(); // remplacement du dossier AddOns par l'app : voir pause.js
+// échange d'addons coupé au milieu (arrêt brutal) : l'ancien dossier est remis avant toute autre chose
+try { const r = A.repareEchange(); if (r.length) process.stderr.write(`addons remis après une coupure : ${r.join(", ")}\n`); } catch (e) { send({ event: "error", data: `addon à remettre en place : ${e.message || e}` }); }
 // base du jeu reconstruite mais pas encore installée (fichier occupé à ce moment-là) : installée avant toute lecture
 UP.swapPendingGameDB();
 
 // ---------------------------------------------------------------- ingestion + surveillance
 let lastIngestAt = null;
 function runIngest(force = false) {
+  if (PAUSE.differe("relevé", () => runIngest(force))) return {};
   const report = ingestAll({ force, log: null });
   lastIngestAt = Date.now();
   if (Object.keys(report).length) { INV.invalidateHoldings(); send({ event: "updated", data: report }); }
@@ -76,13 +81,14 @@ const planGuide = new Map(), planIds = new Map(), gameGuide = new Map([...PLAN.p
 const planInfo = (key) => (planGuide.has(key) ? { key, guide: planGuide.get(key), ids: planIds.get(key) || [], game: gameGuide.get(key) ?? null, reload: planGuide.get(key) !== (gameGuide.get(key) ?? null) } : null);
 const planNotice = (key) => send({ event: "plan", data: planInfo(key) });
 function planWrite(p) {
+  if (PAUSE.differe(`guide ${p.key}`, () => planSoon(p))) return Promise.resolve({ ok: false });
   const job = async () => {
     const r = await PLAN.writePlan(p);
     planMark.set(p.key, planState(p.key));
     if (r?.ok) { planGuide.set(p.key, r.guide || null); planIds.set(p.key, r.ids || []); planNotice(p.key); }
     return r;
   };
-  const run = planChain.then(job, job);
+  const run = PAUSE.suit("guide en jeu", planChain.then(job, job));
   planChain = run.catch(() => {});
   restSoon();
   return run;
@@ -120,7 +126,7 @@ function navPack() {
   const dir = path.join(WOW_DIR, "Interface", "AddOns");
   if (!fs.existsSync(path.join(dir, "BigiTools", "Nav.lua"))) return; // addon absent, ou d'avant le calcul en jeu
   navPacked = true;
-  setTimeout(() => { try { NAVPACK.packAll(dir); } catch (e) { navPacked = false; send({ event: "error", data: `cartes de la flèche : ${e.message || e}` }); } }, 4000);
+  setTimeout(() => { if (PAUSE.differe("cartes", navPack)) { navPacked = false; return; } try { NAVPACK.packAll(dir); } catch (e) { navPacked = false; send({ event: "error", data: `cartes de la flèche : ${e.message || e}` }); } }, 4000);
 }
 function planAll() {
   navPack();
@@ -134,7 +140,8 @@ function planAll() {
 const guideDo = (fn) => (p) => { const r = fn(p); planSoon(p); return r; };
 // besoins de chaque perso pour le radar de groupes de l'addon (Needs.lua, lu au prochain /reload)
 let needsBusy = false, needsDone = false;
-async function runNeeds() {
+const runNeeds = () => (PAUSE.differe("besoins", runNeeds) ? null : PAUSE.suit("infos pour l'addon", writeNeedsAndTips()));
+async function writeNeedsAndTips() {
   if (needsBusy) return;
   needsBusy = true;
   try { await NEEDS.writeNeeds(); needsDone = true; } catch (e) { send({ event: "error", data: `radar : ${e.message || e}` }); }
@@ -143,7 +150,8 @@ async function runNeeds() {
 }
 // journaux du jeu (écrits à la fermeture du jeu) : lus en tâche de fond, puis MP et butin rangés par perso
 let logsBusy = false;
-async function runLogs() {
+const runLogs = () => (PAUSE.differe("journaux", runLogs) ? null : PAUSE.suit("journaux du jeu", readLogs()));
+async function readLogs() {
   if (logsBusy) return;
   logsBusy = true;
   try {
@@ -328,17 +336,19 @@ const METHODS = {
 // ---------------------------------------------------------------- addons
 let checking = null;
 function runAddonCheck() {
+  if (PAUSE.differe("vérification des addons", runAddonCheck)) return Promise.resolve(A.lastCheck());
   if (!checking) {
-    checking = A.checkUpdates({ onProgress: (i, n, title) => send({ event: "addons-progress", data: { i, n, title } }) })
+    checking = PAUSE.suit("vérification des addons", A.checkUpdates({ onProgress: (i, n, title) => send({ event: "addons-progress", data: { i, n, title } }) })
       .then((r) => { send({ event: "addons", data: r }); return r; })
       .catch((e) => ({ error: String(e.message || e) }))
-      .finally(() => { checking = null; });
+      .finally(() => { checking = null; }));
   }
   return checking;
 }
 // une opération sur les addons à la fois : le registre et les dossiers du jeu sont partagés
 let addonChain = Promise.resolve();
-const addonJob = (fn) => (p) => (addonChain = addonChain.catch(() => {}).then(() => fn(p || {})));
+const addonJob = (fn) => (p) => { PAUSE.refuse(); return PAUSE.suit("addons", addonChain = addonChain.catch(() => {}).then(() => fn(p || {}))); };
+const stop = () => PAUSE.active; // « tout mettre à jour » s'arrête entre deux addons, jamais pendant
 Object.assign(METHODS, {
   addonsInstalled: () => A.installed(),
   addonBackups: () => A.listBackups(),
@@ -350,12 +360,12 @@ Object.assign(METHODS, {
   addonTopDetails: ({ slug }) => A.topDetails(slug),
   addonInstall: addonJob(async ({ ref, fileId }) => { const r = await A.install(ref, fileId ? { fileId } : undefined); runAddonCheck(); return r; }),
   addonUpdate: addonJob(async ({ key }) => { const r = await A.update(key); runAddonCheck(); return r; }),
-  addonUpdateAll: addonJob(async () => { const r = await A.updateAll(); send({ event: "addons", data: A.lastCheck() }); return r; }),
+  addonUpdateAll: addonJob(async () => { const r = await A.updateAll({ stop }); send({ event: "addons", data: A.lastCheck() }); return r; }),
   // Cycle lancé par l'app au démarrage puis toutes les 6 h : vérifie, et met à jour si l'option est cochée
   addonsCycle: async ({ auto } = {}) => {
     const check = await runAddonCheck();
     if (!auto || !check.updates) return { check, updated: [] };
-    const r = await addonJob(() => A.updateAll({ check, auto: true }))();
+    const r = await addonJob(() => A.updateAll({ check, auto: true, stop }))();
     const after = A.lastCheck();
     send({ event: "addons", data: after });
     send({ event: "addons-auto", data: r });
@@ -369,10 +379,16 @@ rl.on("close", () => process.exit(0)); // l'app s'est fermée (ou a planté) : p
 rl.on("line", async (line) => {
   let msg;
   try { msg = JSON.parse(line); } catch { return; }
+  if (msg.method === "pause") return send({ id: msg.id, result: await PAUSE.pause(msg.params?.delai) });
+  if (msg.method === "reprise") return send({ id: msg.id, result: PAUSE.reprise() });
   const fn = METHODS[msg.method];
   if (!fn) return send({ id: msg.id, error: "Méthode inconnue : " + msg.method });
   try {
-    send({ id: msg.id, result: await fn(msg.params || {}) });
+    if (msg.method !== "ping") PAUSE.refuse();
+    const r = fn(msg.params || {});
+    // travaux déjà suivis pièce par pièce : attendre toute la demande bloquerait la pause (notes de hotfix : plusieurs minutes)
+    if (r instanceof Promise && !["updatesCheck", "gameCheck", "addonsCycle"].includes(msg.method)) PAUSE.suit("demande en cours", r);
+    send({ id: msg.id, result: await r });
   } catch (e) {
     process.stderr.write(`${msg.method} : ${String(e.stack || e.message || e).split("\n").slice(0, 4).join(" | ")}\n`); // journal de l'app : quelle méthode a échoué
     send({ id: msg.id, error: String(e.message || e) });
@@ -400,8 +416,9 @@ const upLog = (m) => process.stderr.write(m + "\n");
 // données du jeu ; force pendant une simple vérification : la construction demandée suit
 function runGame(force = false) {
   if (gameRun) return force && !gameRun.force ? gameRun.then((o) => (o.gameData?.changed ? o : runGame(true))) : gameRun;
+  if (PAUSE.differe("base du jeu", () => runGame(force))) return Promise.resolve({});
   const log = upLog;
-  const run = (async () => {
+  const run = PAUSE.suit("base du jeu", (async () => {
     const out = {};
     try {
       let got = 0;
@@ -418,12 +435,13 @@ function runGame(force = false) {
       }
     } catch (e) { out.gameDataError = String(e.message || e); jobSet({ state: "error", error: out.gameDataError }); }
     return out;
-  })().finally(() => { gameRun = null; });
+  })().finally(() => { gameRun = null; }));
   gameRun = run;
   gameRun.force = force;
   return run;
 }
-function runHotfixes() { // peut durer plusieurs minutes (Claude) : jamais attendu par la base du jeu
+function runHotfixes() { // peut durer plusieurs minutes (Claude) : jamais attendu par la base du jeu, ni par une pause (n'écrit pas dans le jeu)
+  if (PAUSE.active) return Promise.resolve({});
   return (hotRun ||= UP.checkHotfixes({ log: upLog })
     .then((r) => { if (r.fresh?.length) send({ event: "patch", data: r }); return { hotfixes: r }; })
     .catch((e) => ({ hotfixesError: String(e.message || e) }))
@@ -431,7 +449,7 @@ function runHotfixes() { // peut durer plusieurs minutes (Claude) : jamais atten
 }
 async function runUpdates() {
   const g = await runGame();
-  if (!g.gameData?.absent && !(g.gameData?.changed && g.gameData.installed)) refreshPack("journal", { log: upLog }).then((r) => r.changed && send({ event: "dungeonmaps" }));
+  if (!g.gameData?.absent && !(g.gameData?.changed && g.gameData.installed)) PAUSE.active || PAUSE.suit("plans de donjon", refreshPack("journal", { log: upLog })).then((r) => r.changed && send({ event: "dungeonmaps" }));
   return g.gameData?.changed && g.gameData.installed ? g : { ...g, ...await runHotfixes() }; // base installée : le service redémarre, les hotfixes suivront
 }
 setTimeout(() => runUpdates(), 15 * 1000); // tôt : une base à mettre à jour (nouvelle version) se voit dès le lancement

@@ -62,6 +62,7 @@ test("liste : regroupement, choix par défaut, dépendances", () => {
   assert.deepEqual(g("Details").dossiers, ["Details", "Details_Streamer"]);
   assert.equal(g("Details").titre, "Details!");
   assert.deepEqual(g("Auras").dossiers, ["Auras", "AurasOptions"]);
+  fs.mkdirSync(path.join(w, "Interface/AddOns/.Details.installation")); assert.equal(I.liste(w).length, l.length, "préparations de l'app ignorées");
   assert.ok(!l.some((x) => /^BigiTools|BIGILUA/.test(x.cle)), "les addons de l'app ne sont pas à cocher");
   assert.deepEqual(I.avecBesoins(l, ["Module"]).map((x) => x.cle).sort(), ["Module", "Socle"]);
 });
@@ -235,21 +236,36 @@ test("mise à jour : les deux addons ensemble, fichiers de l'app gardés, jamais
 });
 
 test("historique WIM : comptes séparés, WIM gardé, fichier abîmé, retrait après reprise", async () => {
-  const p = paquet(), w = jeu({ comptes: ["COMPTE1", "COMPTE2"] });
+  // dossiers comme dans le jeu : royaume numérique, personnage « Nom-Suite » ; un troisième compte a un WIM.lua sans message
+  const p = paquet(), w = jeu({ comptes: ["COMPTE1", "COMPTE2", "COMPTE3"] }), perso = (c, n) => ecrit(path.join(w, `WTF/Account/${c}/93/${n}/AddOns.txt`), "");
+  fs.rmSync(path.join(w, "WTF/Account/COMPTE1/Royaume"), { recursive: true }); fs.rmSync(path.join(w, "WTF/Account/COMPTE2/Royaume"), { recursive: true });
+  perso("COMPTE1", "Testeur-Essai"); perso("COMPTE1", "Double-Un"); perso("COMPTE2", "Autre-Essai"); perso("COMPTE2", "Double-Deux");
+  ecrit(path.join(w, "WTF/Account/COMPTE3/SavedVariables/WIM.lua"), "WIM3_History = {\n}\n");
   await I.installe(w, p, [], ferme);
+  assert.ok(!fs.existsSync(path.join(w, "Interface/AddOns/BIGILUA_WIM/Historique3.lua")));
   const { lua, lauxlib, lualib, to_luastring } = createRequire(import.meta.url)("fengari");
-  const joue = (n, qui) => {
+  // avant, apres : ce que rend UnitFullName au chargement, puis à la connexion
+  const joue = (n, avant, apres) => {
     const L = lauxlib.luaL_newstate(); lualib.luaL_openlibs(L);
-    const src = `UnitName = function() return "${qui}" end\n(function()\n${lire(w, "Interface/AddOns/BIGILUA_WIM", n)}\nend)()\nr = WIM3_History and WIM3_History[""].Testeur.Ami[1].msg or "rien"`;
+    const rend = (x) => `UnitFullName = function() return ${x.map((v) => (v === null ? "nil" : JSON.stringify(v))).join(", ")} end\n`;
+    const src = `${rend(avant)}local cb\nCreateFrame = function() return { RegisterEvent = function(_, e) assert(e == "PLAYER_LOGIN") end, SetScript = function(_, _, f) cb = f end } end\n(function()\n${lire(w, "Interface/AddOns/BIGILUA_WIM", n)}\nend)()\ntot = WIM3_History and "oui" or "non"\n${rend(apres)}if cb then cb() end\nr = tot .. "|" .. (WIM3_History and WIM3_History[""].Testeur.Ami[1].msg or "rien")`;
     assert.equal(lauxlib.luaL_dostring(L, to_luastring(src)), 0, lua.lua_tojsstring(L, -1));
-    lua.lua_getglobal(L, to_luastring("r")); return lua.lua_tojsstring(L, -1);
+    lua.lua_getglobal(L, to_luastring("r")); return lua.lua_tojsstring(L, -1).split("\n")[0];
   };
-  assert.match(joue("Historique1.lua", "Testeur"), /^Salut\n/); assert.equal(joue("Historique1.lua", "Autre"), "rien"); assert.equal(joue("Historique2.lua", "Testeur"), "rien");
+  const T = ["Testeur", "Essai"], A = ["Autre", "Essai"];
+  assert.equal(joue("Historique1.lua", T, T), "oui|Salut", "connu dès le chargement");
+  assert.equal(joue("Historique1.lua", ["Testeur", null], T), "non|Salut", "suite connue à la connexion");
+  assert.equal(joue("Historique1.lua", [null], T), "non|Salut");
+  assert.equal(joue("Historique1.lua", ["Testeur", null], ["Testeur", null]), "non|Salut", "jamais connue, nom propre à ce compte");
+  assert.equal(joue("Historique1.lua", ["Double", null], ["Double", null]), "non|rien", "même prénom dans deux comptes : rien au hasard");
+  assert.equal(joue("Historique1.lua", ["Double", "Un"], ["Double", "Un"]), "oui|Salut"); assert.equal(joue("Historique1.lua", ["Double", "Deux"], ["Double", "Deux"]), "non|rien");
+  assert.equal(joue("Historique1.lua", A, A), "non|rien"); assert.equal(joue("Historique2.lua", T, T), "non|rien"); assert.equal(joue("Historique2.lua", A, A), "oui|Salut");
   assert.equal(await I.nettoieWim(w, ferme), false, "pas encore reprise");
-  const plusTard = new Date(Date.now() + 5000);
-  for (const c of ["COMPTE1", "COMPTE2"]) { const f = path.join(w, `WTF/Account/${c}/SavedVariables/BIGILUA.lua`); ecrit(f, 'BIGILUA_DB = {\n["wimRepris"] = 1700000000,\n}\n'); fs.utimesSync(f, plusTard, plusTard); }
+  const plusTard = new Date(Date.now() + 5000), repris = (c) => { const f = path.join(w, `WTF/Account/${c}/SavedVariables/BIGILUA.lua`); ecrit(f, 'BIGILUA_DB = {\n["wimRepris"] = 1700000000,\n}\n'); fs.utimesSync(f, plusTard, plusTard); };
+  repris("COMPTE1"); assert.equal(await I.nettoieWim(w, ferme), false, "le second compte n'a pas encore lu sa copie");
+  repris("COMPTE2");
   assert.equal(await I.nettoieWim(w, { ouvert: async () => true }), false);
-  assert.equal(await I.nettoieWim(w, ferme), true); assert.ok(!noms(w).includes("BIGILUA_WIM"));
+  assert.equal(await I.nettoieWim(w, ferme), true, "le compte sans message ne bloque pas"); assert.ok(!noms(w).includes("BIGILUA_WIM"));
 
   const w2 = jeu(); await I.installe(w2, p, ["WIM"], ferme); assert.ok(noms(w2).includes("WIM") && !noms(w2).includes("BIGILUA_WIM"));
   const w3 = jeu(); ecrit(path.join(w3, "WTF/Account/COMPTE1/SavedVariables/WIM.lua"), 'WIM3_History = {\n["a"] = {{{\n');

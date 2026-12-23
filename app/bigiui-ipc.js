@@ -4,24 +4,28 @@ const path = require("node:path");
 const fs = require("node:fs");
 const { pathToFileURL } = require("node:url");
 
-module.exports = function bigiui({ app, ipcMain, shell, root, wowDir, candidats, send, pause }) {
+// voisin : dossier de travail de BigiUI, installable à la main en développement, jamais tout seul
+function trouve(root) {
+  const la = (d) => fs.existsSync(path.join(d, "BIGILUA.toc")), livre = [path.join(root, "bigiui", "BIGILUA"), path.join(root, "app", "paquet-bigiui", "BIGILUA")];
+  const pret = livre.find(la), dev = path.join(root, "..", "BIGILUA", "addon", "BIGILUA"), voisin = !pret && la(dev);
+  return { bigitools: path.join(root, "addon", "BigiTools"), bigiui: pret || (voisin ? dev : livre[0]), voisin };
+}
+
+module.exports = function bigiui({ app, ipcMain, shell, root, wowDir, candidats, send, pause, attente = 9000 }) {
   let mod = null, occupe = null, quitter = false;
   const M = async () => (mod ||= await import(pathToFileURL(path.join(root, "engine", "src", "bigiui.js")).href));
   // BigiUI : livré dans l'installeur (payload\bigiui) ; en développement, paquet préparé ou dépôt voisin
-  const paquet = {
-    bigitools: path.join(root, "addon", "BigiTools"),
-    bigiui: [path.join(root, "bigiui", "BIGILUA"), path.join(root, "app", "paquet-bigiui", "BIGILUA"), path.join(root, "..", "BIGILUA", "addon", "BIGILUA")].find((d) => fs.existsSync(path.join(d, "BIGILUA.toc"))) || path.join(root, "bigiui", "BIGILUA"),
-  };
+  const { voisin, ...paquet } = trouve(root);
   const clients = async () => (await M()).clients(candidats, wowDir);
   // seuls les dossiers de jeu détectés sont acceptés
   const choisi = async (dir) => { const c = (await clients()).find((x) => x.dir === dir); if (!c) throw new Error("Dossier du jeu non reconnu."); return c.dir; };
   let dernier = 0;
   const avance = (a) => { const t = Date.now(); if (t - dernier < 60 && a.part < 1) return; dernier = t; send("bigiui:avance", a); };
-  async function opere(nom, fn) {
-    if (occupe) return { ok: false, error: "Une opération est déjà en cours." };
+  async function opere(nom, fn, moteur = true) { // moteur : à mettre en pause
+    if (occupe) return { ok: false, code: "occupe", error: "Une opération est déjà en cours." };
     occupe = nom;
     let reprend = null;
-    try { reprend = await pause(); return await fn(); }
+    try { if (moteur) reprend = await pause(); return await fn(); }
     catch (e) { console.error("[bigiui]", nom, e); return { ok: false, code: e.code || null, error: String(e.message || e) }; }
     finally { occupe = null; reprend?.(); if (quitter) app.quit(); }
   }
@@ -43,21 +47,32 @@ module.exports = function bigiui({ app, ipcMain, shell, root, wowDir, candidats,
   // Au lancement : opération interrompue reprise, copie de l'historique WIM retirée une fois lue, BigiUI mis à jour avec l'app.
   // Jeu ouvert : rien n'est touché, la mise à jour reste proposée dans le panneau d'état.
   async function auLancement() {
-    const m = await M();
-    for (const c of await clients()) {
+    const m = await M(), plusTard = () => setTimeout(auLancement, 5000).unref?.(); // opération lancée depuis l'écran : son journal n'est pas celui d'une coupure
+    for (const { dir } of await clients()) {
       try {
-        if (c.interrompu) { if (await m.jeuOuvert(c.dir)) continue; const r = await opere("reprise", () => m.repare(c.dir)); send("bigiui:info", { type: "reprise", resultat: r }); }
-        if (!m.etat(c.dir).installe) continue;
-        await m.nettoieWim(c.dir);
-        const l = m.aMettreAJour(c.dir, paquet);
+        if (occupe) return plusTard();
+        const ouvert = await m.jeuOuvert(dir);
+        if (occupe) return plusTard();
+        if (m.etat(dir).interrompu) {
+          if (ouvert) continue;
+          const r = await opere("reprise", () => m.repare(dir));
+          if (r?.code === "occupe") return plusTard();
+          if (r) send("bigiui:info", { type: "reprise", resultat: r });
+        }
+        if (!m.etat(dir).installe) continue;
+        await opere("historique WIM", () => m.nettoieWim(dir), false);
+        const l = voisin ? [] : m.aMettreAJour(dir, paquet);
         if (!l.length) continue;
-        if (await m.jeuOuvert(c.dir)) { send("bigiui:info", { type: "attente", maj: l.map(({ nom, version }) => ({ nom, version })) }); continue; }
-        const r = await opere("mise à jour", () => m.metAJour(c.dir, paquet));
+        if (ouvert) { send("bigiui:info", { type: "attente", maj: l.map(({ nom, version }) => ({ nom, version })) }); continue; }
+        const r = await opere("mise à jour", () => m.metAJour(dir, paquet));
+        if (r?.code === "occupe") return plusTard();
         send("bigiui:info", { type: "maj", ...r });
       } catch (e) { console.error("[bigiui] lancement", e); }
     }
   }
-  setTimeout(auLancement, 9000);
+  if (!attente) auLancement.fini = auLancement(); else setTimeout(auLancement, attente);
   // Fermeture demandée en pleine opération : attendue. Une coupure franche est reprise au lancement suivant.
   app.on("before-quit", (e) => { if (occupe) { e.preventDefault(); quitter = true; } });
+  return { occupe: () => !!occupe, lancement: () => auLancement.fini, auLancement };
 };
+module.exports.trouve = trouve;

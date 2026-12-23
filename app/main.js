@@ -153,15 +153,21 @@ function startService() {
 // Arrête le moteur et rend de quoi le relancer. Les demandes faites entre-temps attendent.
 async function pauseService() {
   svcPause = true;
-  const p = svc;
-  if (p && p.exitCode === null) await new Promise((ok) => { const t = setTimeout(ok, 5000); p.once("exit", () => { clearTimeout(t); ok(); }); p.kill(); });
-  return () => { svcPause = false; svcFails = 0; if (!app.isQuitting) startService(); };
+  const p = svc, relance = () => {
+    svcPause = false; svcFails = 0;
+    if (app.isQuitting) return;
+    if (!svc) return startService();
+    const l = waiting; waiting = []; // pause refusée : le moteur continue, les demandes gardées repartent
+    for (const x of l) svc.stdin.write(x.line);
+  };
+  try { if (p && p.exitCode === null) await require("./pause-moteur.js")(p, (m, a) => call(m, a, true)); } catch (e) { relance(); throw e; }
+  return relance;
 }
-function call(method, params) {
+function call(method, params, direct = false) { // direct : envoyé même en pause
   return new Promise((resolve, reject) => {
     const id = ++svcSeq, line = JSON.stringify({ id, method, params }) + "\n";
     pending.set(id, { resolve, reject });
-    if (svc?.stdin.writable && svc.exitCode === null) svc.stdin.write(line);
+    if (svc?.stdin.writable && svc.exitCode === null && (direct || !svcPause)) svc.stdin.write(line);
     else if (svcFails >= 3) { pending.delete(id); reject(new Error("Moteur arrêté.")); }
     else waiting.push({ id, line });
   });
@@ -170,7 +176,7 @@ function call(method, params) {
 setInterval(() => {
   if (!svc || app.isQuitting) return;
   if (++svcTicks > 8) { console.error("[service] sans réponse : relancé"); svcTicks = 0; svc.kill(); return; }
-  call("ping").catch(() => {});
+  call("ping", {}, true).catch(() => {});
 }, 30000).unref();
 ipcMain.handle("svc:call", (_, method, params) => call(method, params));
 
@@ -809,12 +815,13 @@ ipcMain.handle("app:update:get", () => appUpdate);
 ipcMain.handle("app:update:check", async () => (appUpdateCheck ? appUpdateCheck() : { state: "dev", version: currentVersion() })); // exe de développement : pas de mise à jour
 ipcMain.handle("app:version", () => ({ version: currentVersion(), installed: INSTALLED }));
 ipcMain.handle("app:update:install", () => {
+  if (bigiui.occupe()) { send("bigiui:info", { type: "refus" }); return false; } // redémarrer couperait le remplacement des addons
   if (!INSTALLED || process.platform !== "win32" || appUpdate?.state !== "ready") return false;
   app.isQuitting = true;
   require("electron-updater").autoUpdater.quitAndInstall(true, true); // electron-updater 6 : (silencieux, relancer après) ; fermeture, installation, relance
   return true;
 });
-app.on("before-quit", () => { app.isQuitting = true; svc?.kill(); for (const ch of Object.keys(pool)) killWorker(ch); });
+app.on("before-quit", () => { if (bigiui.occupe()) return; app.isQuitting = true; svc?.kill(); for (const ch of Object.keys(pool)) killWorker(ch); });
 app.on("window-all-closed", () => app.quit());
 // une erreur isolée est notée sans fermer l'app ; avant l'ouverture de la fenêtre, elle est affichée
 let opened = false;
@@ -972,6 +979,6 @@ ipcMain.handle("bug:info", () => ({ version: currentVersion(), installed: INSTAL
 ipcMain.handle("bug:copy", (_, text) => { clipboard.writeText(bugScrub(text || "")); return true; });
 ipcMain.handle("bug:showShot", () => { if (bugShot) shell.showItemInFolder(bugShot.file); return !!bugShot; });
 // ---------------------------------------------------------------- BigiTools + BigiUI en un geste (écran renderer\bigiui.js)
-require("./bigiui-ipc.js")({ app, ipcMain, shell, root: ROOT, wowDir: WOW_DIR, candidats: process.env.BIGITOOLS_USERDATA ? [] : WOW_CANDIDATES, send: (...a) => send(...a), pause: pauseService }); // tests : seulement le dossier donné
+const bigiui = require("./bigiui-ipc.js")({ app, ipcMain, shell, root: ROOT, wowDir: WOW_DIR, candidats: process.env.BIGITOOLS_USERDATA ? [] : WOW_CANDIDATES, send: (...a) => send(...a), pause: pauseService }); // tests : seulement le dossier donné
 ipcMain.handle("setup:done", () => { settings.setupDone = true; writeJSON(SETTINGS_FILE, settings); return true; });
 ipcMain.handle("setup:open", (_, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return true; });
