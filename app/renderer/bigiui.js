@@ -15,7 +15,7 @@ document.body.append(el);
 
 let clients = [], dir = "", P = null, choix = new Set(), vue = "", ouvert = false, minuteur = 0, tour = 0, avant = null;
 const chemin = (n) => `${P.dir}\\${String(n).replace(/\//g, "\\")}`;
-const corps = (h) => { $(".bu", el).classList.toggle("bu-haut", vue === "choix"); $("#bu-corps").innerHTML = h; $("#bu-corps").scrollTop = 0; };
+const corps = (h) => { $(".bu", el).classList.toggle("bu-haut", vue === "choix" && P.groupes.length > 6); $("#bu-corps").innerHTML = h; $("#bu-corps").scrollTop = 0; };
 const pied = (h) => { $("#bu-pied").innerHTML = h; };
 const occupe = () => vue === "travail";
 
@@ -71,7 +71,7 @@ function vueChoix() {
   corps(`${JEU}<ol class="bu-etapes">
       ${P.noms.wtf ? `<li><b>Réglages copiés</b><span class="muted small">${esc(chemin(P.noms.wtf))}</span></li>` : ""}
       ${range ? `<li><b>Dossier AddOns actuel (${pl(P.addons, "addon")}) mis de côté, rien n'est supprimé</b><span class="muted small">${esc(chemin(P.noms.ancien))}</span></li>` : ""}
-      <li><b>BigiTools ${esc(P.paquet.bigitools)} et BigiUI ${esc(P.paquet.bigiui)} installés</b><span class="muted small">Guide en cours et rappels de BigiTools repris.${P.wim && !P.installe ? ` ${pl(P.wim, "message")} de WIM repris dans BigiUI.` : ""}</span></li>
+      <li><b>BigiTools ${esc(P.paquet.bigitools)} et BigiUI ${esc(P.paquet.bigiui)} installés</b><span class="muted small">${[P.bigitools ? "Guide en cours et rappels de BigiTools repris." : "", P.wim && !P.installe ? `${pl(P.wim, "message")} de WIM repris dans BigiUI.` : ""].join(" ").trim()}</span></li>
       ${P.groupes.length ? `<li><b>Addons cochés remis dans le jeu</b></li>` : ""}</ol>
     ${P.groupes.length ? `<div class="bu-outils"><span class="bu-compte small muted" id="bu-compte"></span><span class="grow"></span>${P.groupes.length > 12 ? `<input class="input" id="bu-filtre" type="search" placeholder="Filtrer" aria-label="Filtrer les addons">` : ""}<button class="btn ghost small" data-a="conseil">Choix conseillé</button><button class="btn ghost small" data-a="tout">Tout cocher</button></div>
     <div class="bu-liste">${P.groupes.map(ligne).join("")}</div>` : ""}`);
