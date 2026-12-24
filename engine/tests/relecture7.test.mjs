@@ -102,7 +102,7 @@ test("retour à l'ancienne interface, listes d'addons occupées : annoncé parti
   for (const n of ["Questie", "TradeSkillMaster", "TradeSkillMaster_AppHelper"]) addon(a, n);
   addon(p, "BigiTools", "2.0"); addon(p, "BIGILUA", "1.0");
   await I.installe(w, { bigitools: path.join(p, "BigiTools"), bigiui: path.join(p, "BIGILUA") }, ferme);
-  fs.writeFileSync(liste, "Questie: disabled\nTradeSkillMaster: disabled\n");
+  fs.writeFileSync(liste, "Questie: disabled\nTradeSkillMaster: disabled\n"); fs.utimesSync(liste, new Date(Date.now() - 60e3), new Date(Date.now() - 60e3)); // écrite par le jeu avant le retour
   const vrais = { copyFileSync: fs.copyFileSync, writeFileSync: fs.writeFileSync, renameSync: fs.renameSync };
   for (const [n, f] of Object.entries(vrais)) fs[n] = (...x) => { if (x.slice(0, 2).some((y) => /AddOns\.txt/i.test(String(y)) && String(y).includes("COMPTE1") && !/WTF\.|WTF-/.test(String(y)))) throw Object.assign(new Error("EBUSY"), { code: "EBUSY", path: liste }); return f(...x); };
   let r; try { r = await I.revient(w, ferme); } finally { Object.assign(fs, vrais); }
