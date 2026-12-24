@@ -390,8 +390,8 @@ local function OMShowing()
     return ok and v or nil
 end
 -- chemin suivi, depuis la position actuelle (la flèche peut ne plus être dessinée pendant que la carte est ouverte)
-local function CurrentTrail()
-    if not (state and state.target) or DB().noGuide or DB().guideNoMapPath then return nil end
+local function CurrentTrail(sol)
+    if not (state and state.target) or DB().noGuide or DB().guideNoMapPath and not sol then return nil end
     local tr = lastTrail
     local px, py, pc = Where()
     return tr and px and pc == tr.t.c and { rt = tr.rt, t = tr.t, p = { X = px, Y = py } } or nil
@@ -402,20 +402,23 @@ local uiSent -- signature du dernier envoi ; nil = rien d'affiché
 function BigiToolsArrowBigiUI()
     local U = BigiUI
     if type(U) ~= "table" or U.api ~= 1 or not U.Trace or not U.CarteVisible then return end
-    local tr = CurrentTrail()
+    local sol = U.VeutTrace and U.VeutTrace() or false -- la traînée au sol suit le même itinéraire, carte fermée ou chemin sur la carte coupé
+    local tr = CurrentTrail(sol)
     if not tr then
         if uiSent then uiSent = nil U.Trace("bigitools") end
         return
     end
-    if not U.CarteVisible() and not (U.VeutTrace and U.VeutTrace()) then return end -- la traînée au sol suit le même itinéraire, carte fermée
+    local ouverte = U.CarteVisible()
+    if not ouverte and (not sol or InCombatLockdown and InCombatLockdown()) then return end
     local t = tr.t
     local via = viaCur and not viaCur.now and viaCur.X == t.X and viaCur.Y == t.Y and viaCur.text
     local name = via or (state.lines and state.lines[1] and state.lines[1].text) or state.guide
-    local sig = table.concat({ t.c, t.X, t.Y, floor(tr.p.X), floor(tr.p.Y), tostring(tr.rt), tr.rt and tr.rt.e or 0, tr.rt and tr.rt.jx or 0, tostring(state.mz), name or "" }, ":")
+    local pas = ouverte and 1 or 40 -- carte fermée, le même chemin sert quarante mètres : BigiUI y retrouve la place du joueur
+    local sig = table.concat({ t.c, t.X, t.Y, floor(tr.p.X / pas), floor(tr.p.Y / pas), tostring(tr.rt), ouverte and tr.rt and tr.rt.e or 0, ouverte and tr.rt and tr.rt.jx or 0, tostring(DB().guideNoMapPath), tostring(state.mz), name or "" }, ":")
     if sig == uiSent then return end
     local dots = {}
     for _, m in ipairs(state.mz or {}) do for _, v in ipairs(m.p) do dots[#dots + 1] = v end end
-    if U.Trace("bigitools", { c = t.c, pts = S.Trail(tr.p, t, tr.rt), points = dots[1] and dots or nil, but = { t.X, t.Y, name } }) then uiSent = sig end
+    if U.Trace("bigitools", { c = t.c, pts = S.Trail(tr.p, t, tr.rt), points = dots[1] and dots or nil, but = { t.X, t.Y, name }, cache = DB().guideNoMapPath or nil }) then uiSent = sig end
 end
 function BigiToolsArrowWorldMap()
     local n = 0

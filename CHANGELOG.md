@@ -1,5 +1,10 @@
 # Journal des changements
 
+## 1.0.11 (24 décembre 2026)
+
+- BigiUI 1.0.11 inclus : traînée au sol vers la prochaine étape, aura des objets de quête, dégâts à venir sur la vie ennemie, cadres de groupe et de raid plus lisibles, ajout direct à la roue, petites aides.
+- Addon : le chemin de la flèche est transmis à BigiUI même carte fermée, avec la hauteur du sol.
+
 ## 1.0.10 (24 décembre 2026)
 
 - BigiUI 1.0.10 inclus : les onglets de la page Personnage (Compétences, Réputations, Honneur, Monnaies) répondent de nouveau au clic. Lignes et boutons du marchand, du maître et des collections actifs sur toute leur surface.
