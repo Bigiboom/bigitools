@@ -1,5 +1,21 @@
 # Journal des changements
 
+## 1.0.9 (24 décembre 2026)
+
+- Addons : une installation ou un retrait coupé plusieurs fois de suite ne perd plus aucun dossier.
+- Données en direct : rien n'est enregistré tant que le personnage en jeu n'est pas identifié.
+- Questions posées en jeu et captures : la réponse utilise le personnage qui joue, pas celui affiché dans l'app.
+- Import en échec (disque plein, fichier occupé) : l'app le dit, garde la date du dernier relevé lu et réessaie seule.
+- Fichiers : une écriture impossible ne touche plus au fichier d'origine.
+- Données du jeu : un téléchargement coupé ne mélange plus deux versions, il reprend au lancement suivant.
+- Rapport de bug : les pseudos sont masqués même si le moteur est en panne. L'envoi attend la liste complète.
+- Messages privés : un message destiné à un homonyme d'un autre royaume n'est plus attribué au hasard. Plus de message affiché deux fois.
+- Sacs : un objet lié et le même objet vendable ont chacun leur conseil. Plus de vente à l'hôtel des ventes conseillée quand tous les exemplaires sont liés.
+- Groupe : « inconnu » pour un coéquipier qui ne transmet pas ses quêtes, à la place de « pas prise ».
+- Quête répétable rendue puis reprise aussitôt : elle reste dans le journal.
+- Sans internet : « mise à jour non vérifiée » à la place de « à jour ».
+- BigiUI 1.0.9 inclus : clic droit avec Maj, achats et courrier plus sûrs, roue et compteur en combat.
+
 ## 1.0.8 (24 décembre 2026)
 
 - Carte : choisir une zone, une quête ou un résultat de recherche arrête le suivi du personnage, la vue ne revient plus aussitôt en arrière. Le panneau de droite montre toujours la zone affichée.
