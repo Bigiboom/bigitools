@@ -349,7 +349,11 @@ local SHAPES = {
 local DEFAULT_ANGLE = 200
 
 local function PlaceButton(angle)
-    local a = math.rad(angle or DEFAULT_ANGLE)
+    angle = (angle or DEFAULT_ANGLE) % 360
+    -- BigiUI pose son bouton à 230° : celui-ci s'écarte pour rester cliquable, l'angle choisi reste enregistré
+    local autre = _G.BIGILUALanceur
+    if autre and autre:IsShown() and math.abs(angle - 230) < 20 then angle = angle < 230 and 210 or 250 end
+    local a = math.rad(angle)
     local x, y, q = math.cos(a), math.sin(a), 1
     if x < 0 then q = q + 1 end
     if y > 0 then q = q + 2 end
@@ -433,6 +437,7 @@ function BigiToolsPlaceScreenButton() PlaceButton(BigiToolsDB and BigiToolsDB.mi
 
 local ev = CreateFrame("Frame")
 ev:RegisterEvent("ADDON_LOADED")
+ev:RegisterEvent("PLAYER_ENTERING_WORLD")
 ev:RegisterEvent("SCREENSHOT_SUCCEEDED")
 ev:RegisterEvent("SCREENSHOT_FAILED")
 ev:SetScript("OnEvent", function(_, event, arg)
@@ -441,6 +446,8 @@ ev:SetScript("OnEvent", function(_, event, arg)
         local db = BigiToolsDB
         PlaceButton(db and db.minimapAngle)
         if db and db.screenBtnHidden then btn:Hide() end
+    elseif event == "PLAYER_ENTERING_WORLD" then
+        C_Timer.After(3, BigiToolsPlaceScreenButton) -- le bouton de BigiUI est créé à la connexion
     elseif event == "SCREENSHOT_SUCCEEDED" then
         Finish(true)
     elseif event == "SCREENSHOT_FAILED" then

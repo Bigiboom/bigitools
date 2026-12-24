@@ -120,3 +120,11 @@ test("11. quête répétable reprise : son ancien rendu n'est plus renvoyé ; in
   const a = f(); f(); f(); lache(); await a; assert.equal(n, 2);
   assert.match(lit("engine/src/professions.js"), /itemPrice\(r\.items\[0\], \{ market: marche/);
 });
+
+test("12. bouton BigiTools placé au même endroit que celui de BigiUI : il s'écarte, l'angle choisi ne change pas", async () => {
+  const { AddonUI } = await import("./sim/addon.mjs"), a = new AddonUI(), src = lit("addon/BigiTools/Screen.lua"), code = src.slice(src.indexOf("local SHAPES = {"), src.indexOf('btn = CreateFrame("Button", "BigiToolsScreenButton"'));
+  const angle = (n, bigiui) => a.run(`local X, Y local btn = { ClearAllPoints = function() end, SetPoint = function(_, _, _, _, x, y) X, Y = x, y end } GetMinimapShape, BigiToolsRing = nil, nil Minimap = { GetWidth = function() return 140 end, GetHeight = function() return 140 end }
+    BIGILUALanceur = ${bigiui ? "{ IsShown = function() return true end }" : "nil"} ${code} PlaceButton(${n}) return math.floor(math.deg((math.atan2 or math.atan)(Y, X)) % 360 + .5)`);
+  assert.equal(angle(235, true), 250); assert.equal(angle(225, true), 210); assert.equal(angle(-125, true), 250); assert.equal(angle(235, false), 235); assert.equal(angle(90, true), 90); assert.equal(angle("nil", true), 200);
+  assert.match(src, /PLAYER_ENTERING_WORLD" then\s+C_Timer\.After\(3, BigiToolsPlaceScreenButton\)/);
+});
