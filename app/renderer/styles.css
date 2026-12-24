@@ -853,6 +853,9 @@ nav.tabs button { position: relative; }
 .acct-card:hover { border-color: rgba(255, 255, 255, 0.248); }
 .acct-h { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
 .acct-h b { font-size: 16px; }
+.acct-h .grow { flex: 1; }
+.acct-x { opacity: 0; transition: opacity .15s; }
+.acct-card:hover .acct-x, .acct-x:focus-visible, .acct-x[data-armed="1"] { opacity: 1; }
 .acct-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13px; margin: 3px 0; }
 .acct-row .k { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; min-width: 72px; }
 .restbar { position: relative; width: 160px; height: 14px; border-radius: 3px; background: rgba(0, 0, 0, .5); border: 1px solid #3c2a63; overflow: hidden; }

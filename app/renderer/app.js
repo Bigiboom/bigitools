@@ -369,7 +369,7 @@ function renderSidebar() {
     </div>
     ${r.level < 60 ? `<div class="xpbar" title="Expérience">
       <div class="fill" style="width:${pct}%"></div><div class="rested" style="left:${pct}%;width:${rested}%"></div><div class="ticks"></div>
-      <div class="txt">${(xp.cur ?? 0).toLocaleString("fr-FR")} / ${(xp.max ?? 0).toLocaleString("fr-FR")} (${pct.toFixed(1)} %)${xp.rested ? ` · repos ${xp.rested.toLocaleString("fr-FR")}` : ""}</div>
+      <div class="txt">${(xp.cur ?? 0).toLocaleString("fr-FR")} / ${(xp.max ?? 0).toLocaleString("fr-FR")} (${pct.toFixed(1).replace(".", ",")} %)${xp.rested ? ` · repos ${xp.rested.toLocaleString("fr-FR")}` : ""}</div>
     </div>` : ""}
     <div class="char-meta">
       <div class="row"><span>Or</span><span>${moneyHTML(r.money)}</span></div>
@@ -5042,11 +5042,11 @@ async function renderAccount() {
   if (d.error) { box.innerHTML = `<div class="empty-note">${esc(d.error)}</div>`; return; }
   const restTxt = (r) => !r ? `<span class="muted">niveau max</span>` : `<div class="restbar ${r.full ? "full" : ""}" title="${r.inn ? "en auberge : 5 % d'un niveau par 8 h" : "hors auberge : 4 fois moins vite"}"><i style="width:${Math.min(100, r.pctOfLevel / 1.5)}%"></i><b>${r.pctOfLevel} %</b></div>`;
   box.innerHTML = `<div class="inv-sum">
-      <div class="inv-card static"><span>Or du compte</span><b>${moneyShort(d.totalMoney)}</b><i>${d.chars.length} personnages</i></div>
+      <div class="inv-card static"><span>Or du compte</span><b>${moneyShort(d.totalMoney)}</b><i>${d.chars.length} personnage${d.chars.length > 1 ? "s" : ""}</i></div>
       ${d.restPick ? `<div class="inv-card static"><span>À jouer pour son repos</span><b>${esc(charLabel(d.restPick.key))}</b><i>${d.restPick.pct} % d'un niveau en XP doublée</i></div>` : ""}
     </div>
     <div class="acct-grid">${d.chars.map((c) => `<div class="acct-card" data-ck="${esc(c.key)}">
-      <div class="acct-h"><b style="color:${classColor(classFileOf(c.cls))}">${esc(charLabel(c.key))}</b><span class="muted small">niv. ${c.level}${c.xpPct != null && c.level < 60 ? ` · ${c.xpPct} %` : ""} · ${esc(c.zone || "")}</span><span class="grow"></span><span class="muted small">${esc(ago(c.lastSeen))}</span><button class="btn small ghost acct-x" data-retire="${esc(c.key)}" title="Personnage supprimé, renommé ou transféré : ne plus le compter. Son historique est gardé, et il revient s'il est rejoué.">Retirer</button></div>
+      <div class="acct-h"><b style="color:${classColor(classFileOf(c.cls))}">${esc(charLabel(c.key))}</b><span class="muted small">niv. ${c.level}${c.xpPct != null && c.level < 60 ? ` · ${String(c.xpPct).replace(".", ",")} %` : ""} · ${esc(c.zone || "")}</span><span class="grow"></span><span class="muted small">${esc(ago(c.lastSeen))}</span><button class="btn small ghost acct-x" data-retire="${esc(c.key)}" title="Personnage supprimé, renommé ou transféré : ne plus le compter. Son historique est gardé, et il revient s'il est rejoué.">Retirer</button></div>
       <div class="acct-row"><span class="k" title="Estimé à cette minute : le repos monte hors ligne">Repos ≈</span>${restTxt(c.rested)}</div>
       <div class="acct-row"><span class="k">Or</span>${moneyShort(c.money)}<span class="k" style="margin-left:14px">Sacs</span>${c.bags.free}/${c.bags.size} libres${c.minDura != null ? `<span class="k" style="margin-left:14px">Usure</span><span class="${c.minDura <= 25 ? "warn" : ""}">${c.minDura} %</span>` : ""}</div>
       <div class="acct-row"><span class="k">Recharges</span>${c.cooldownsKnown ? (c.cooldowns.length ? c.cooldowns.map((x) => `<span class="tag ${x.ready ? "c-green" : ""}">${esc(x.name)} : ${x.ready ? "prête" : `${x.inH} h`}</span>`).join(" ") : `<span class="muted">aucune</span>`) : `<span class="muted">au prochain /reload</span>`}</div>
