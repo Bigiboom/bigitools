@@ -8,6 +8,7 @@
 - Cartes de marche : refaites quand elles changent, y compris après une mise à jour du jeu.
 - Personnages : nom complet reconnu partout, noms accentués et plusieurs comptes compris. Le Conseiller refuse un nom inconnu au lieu de répondre sur un autre personnage.
 - Dossier d'une autre version de World of Warcraft refusé avec une explication.
+- Guides : environ 340 créatures de plus portent leur nom français.
 - Icône de BigiTools dans la liste des add-ons du jeu.
 - BigiUI 1.0.5 : première version essayée dans le vrai jeu. Réglages propres à chaque personnage, portraits stables, hôtel des ventes habillé, écran d'absence.
 

@@ -330,11 +330,14 @@ function readWdb(file) {
   } catch { /* pas de cache (client anglais, jeu jamais lancé) */ }
   return WDB;
 }
+const HOMO = new Map();
+const homonyme = (en) => { if (!HOMO.has(en)) HOMO.set(en, one("SELECT name FROM npc WHERE name_en = ? AND name <> name_en LIMIT 1", en)?.name || null); return HOMO.get(en); };
 const npcById = (id) => {
   if (!id) return null;
   const r = one("SELECT name, name_en FROM npc WHERE id = ?", id);
   if (!r) return wdbNames().get(id) || null;
-  return r.name === r.name_en ? wdbNames().get(id) || npcNoms()[r.name_en] || r.name : r.name;
+  // sans nom français dans la base : celui vu en jeu, celui livré, puis celui d'une créature du même nom déjà traduite
+  return r.name === r.name_en ? wdbNames().get(id) || npcNoms()[r.name_en] || homonyme(r.name_en) || r.name : r.name;
 };
 const itemFr = (id, fallback) => one("SELECT name FROM item WHERE id = ?", id)?.name || fallback || `objet ${id}`;
 const bracket = (t) => /\[([^\]]+)\]/.exec(String(t || ""))?.[1] || null; // « Use the [Nom] » des guides RestedXP
