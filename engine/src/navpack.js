@@ -109,7 +109,7 @@ export function packMap(cont, addonsDir) {
     + `BigiToolsNavData = BigiToolsNavData or {}\nBigiToolsNavData[${cont}] = { ${Object.entries(m).map(([k, v]) => `${k} = ${typeof v === "string" ? JSON.stringify(v) : v}`).join(", ")},\n  lifts = { ${lifts.join(", ")} },\n  under = { ${under.join(", ")} },\n  pages = { grid = {}, height = {}, floor = {}, class = {}, graph = {}, trail = {} } }\n`);
   fs.writeFileSync(path.join(tmp, `${name}.toc`), [`## Interface: ${interfaceDe(WOW_DIR)}`, `## Title: BigiTools - cartes de marche (${TITLES[cont]})`,
     `## Notes: Cartes de marche de la flèche BigiTools, chargées sur ce continent. Cartes de Leffe via Polestar_Nav (GPL-3).`,
-    "## Author: BigiTools", `## Version: ${meta.ver}`, "## LoadOnDemand: 1", "## Dependencies: BigiTools", "", "Meta.lua", ...names, ""].join("\n"));
+    "## IconTexture: Interface\\AddOns\\BigiTools\\Icon", "## Author: BigiTools", `## Version: ${meta.ver}`, "## LoadOnDemand: 1", "## Dependencies: BigiTools", "", "Meta.lua", ...names, ""].join("\n"));
   fs.rmSync(dir, { recursive: true, force: true });
   fs.renameSync(tmp, dir);
   return { dir, files: names.length, bytes: files.reduce((s, b) => s + b.length, 0) };

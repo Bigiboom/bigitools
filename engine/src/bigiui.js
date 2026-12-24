@@ -356,7 +356,7 @@ export function historiqueWim(wowDir) {
 function ecritWim(dir, { fichiers, comptes: copies }, wowDir) {
   fs.mkdirSync(dir, { recursive: true });
   fichiers.forEach((b, i) => fs.writeFileSync(path.join(dir, `Historique${i + 1}.lua`), b));
-  fs.writeFileSync(path.join(dir, "BIGILUA_WIM.toc"), `## Interface: ${interfaceDe(wowDir)}\n## Title: BigiUI - historique de WIM\n## Notes: Copie temporaire, retirée par BigiTools une fois reprise.\n## Author: BigiTools\n## X-BigiTools-Copie: ${Date.now()}\n## X-BigiTools-Comptes: ${copies.map(encodeURIComponent).join(" ")}\n\n${fichiers.map((_, i) => `Historique${i + 1}.lua`).join("\n")}\n`);
+  fs.writeFileSync(path.join(dir, "BIGILUA_WIM.toc"), `## Interface: ${interfaceDe(wowDir)}\n## Title: BigiUI - historique de WIM\n## IconTexture: Interface\\AddOns\\BIGILUA\\Images\\logo\n## Notes: Copie temporaire, retirée par BigiTools une fois reprise.\n## Author: BigiTools\n## X-BigiTools-Copie: ${Date.now()}\n## X-BigiTools-Comptes: ${copies.map(encodeURIComponent).join(" ")}\n\n${fichiers.map((_, i) => `Historique${i + 1}.lua`).join("\n")}\n`);
 }
 // La copie n'est plus utile quand BigiUI a enregistré la reprise dans chaque compte concerné, après la création de la copie
 export async function nettoieWim(wowDir, { ouvert = jeuOuvert } = {}) {
