@@ -110,6 +110,16 @@ function ingestBigiTools(db, file) {
     ON CONFLICT(key) DO UPDATE SET name=excluded.name, realm=excluded.realm, class=excluded.class, race=excluded.race,
     faction=excluded.faction, level=excluded.level, updated=excluded.updated, data=excluded.data
     WHERE excluded.updated >= character.updated`);
+  // Même relevé relu (bouton des réglages, nouvelle version) : ce que la liaison directe a apporté depuis est plus récent, il reste.
+  const enBase = db.prepare("SELECT updated, data FROM character WHERE key = ?");
+  const gardeDirect = (key, c, s) => {
+    const r = enBase.get(key); if (!r || r.updated !== (c.updated ?? 0)) return s;
+    let d; try { d = JSON.parse(r.data); } catch { return s; }
+    const o = { ...s, ts: { ...s.ts } };
+    for (const [marque, sections] of [["liveBags", ["bags"]], ["liveQuests", ["quests", "completedQuests"]], ["liveSkills", ["skills", "spells"]]])
+      if ((d.ts?.[marque] || 0) > r.updated) for (const x of [...sections, marque]) { const [de, vers] = x === marque ? [d.ts, o.ts] : [d, o]; if (de[x] !== undefined) vers[x] = de[x]; if (d.ts[x] !== undefined) o.ts[x] = d.ts[x]; }
+    return o;
+  };
   let changes = 0;
   // renommé : même identifiant de personnage, deux noms dans le fichier. Seul le plus récent compte, avec tout l'historique de l'ancien.
   const parGuid = new Map(), renommes = [];
@@ -148,7 +158,7 @@ function ingestBigiTools(db, file) {
         if (xp) { snapshot.xp = xp; const m = good("money", (v) => typeof v === "number" && v > 0); if (m !== undefined && !snapshot.money) snapshot.money = m; }
       }
       upChar.run(key, c.name ?? null, realm, snapshot.class ?? null, c.race ?? null, c.faction ?? null,
-        c.level ?? null, c.updated ?? 0, JSON.stringify(snapshot));
+        c.level ?? null, c.updated ?? 0, JSON.stringify(gardeDirect(key, c, snapshot)));
       for (const [section, def] of Object.entries(SECTIONS)) {
         const value = def.pick(snapshot);
         if (value === null || value === undefined) continue;
@@ -243,11 +253,23 @@ export function memeContact(a, b) {
   const [x, sx, rx] = p(a), [y, sy, ry] = p(b);
   return x === y && (!rx || !ry || sx !== sy || rx === ry);
 }
-// Personnages connus, anciens noms compris (vers : clé actuelle). serveur : relevé par l'addon.
+// Tous les personnages du compte, relevés ou non : le jeu garde un dossier « Prénom-Nom » pour chacun (WTF\Account\<compte>\<royaume>).
+function dossiersDuJeu() {
+  const vus = new Set(), sous = (d) => { try { return fs.readdirSync(d, { withFileTypes: true }).filter((x) => x.isDirectory() && x.name !== "SavedVariables").map((x) => x.name); } catch { return []; } };
+  for (const sv of savedVariablesDirs()) { const c = path.dirname(sv); for (const r of sous(c)) for (const n of sous(path.join(c, r))) vus.add(n.includes("-") ? n : `${n}-${r.replace(/\s+/g, "")}`); }
+  return [...vus].sort();
+}
+// Personnages connus, anciens noms compris (vers : clé actuelle). serveur : relevé par l'addon. releve : déjà dans l'app, même retiré ensuite.
+// jeu : le jeu a un dossier à son nom.
 export function connus(db) {
-  const l = db.prepare("SELECT key, data FROM character").all().map((r) => { let s = null; try { s = JSON.parse(r.data).serveur || null; } catch { /* relevé illisible */ } return { key: r.key, vers: r.key, serveur: s }; });
+  const l = db.prepare("SELECT key, data FROM character").all().map((r) => { let s = null; try { s = JSON.parse(r.data).serveur || null; } catch { /* relevé illisible */ } return { key: r.key, vers: r.key, serveur: s, releve: true }; });
   const par = new Map(l.map((p) => [p.key, p]));
-  for (const { vieux, neuf } of db.prepare("SELECT vieux, neuf FROM renomme").all()) if (!par.has(vieux) && par.has(neuf)) l.push({ key: vieux, vers: neuf, serveur: par.get(neuf).serveur });
+  for (const { vieux, neuf } of db.prepare("SELECT vieux, neuf FROM renomme").all()) if (!par.has(vieux) && par.has(neuf)) l.push({ key: vieux, vers: neuf, serveur: par.get(neuf).serveur, releve: true });
+  const deja = new Set(l.map((p) => p.key)), ajoute = (key, o) => { if (!deja.has(key)) { deja.add(key); l.push({ key, vers: key, serveur: null, ...o }); } };
+  for (const { key } of db.prepare("SELECT key FROM retire").all()) ajoute(key, { releve: true }); // retiré de l'app : ses messages restent les siens
+  const jeu = dossiersDuJeu(), la = new Set(jeu);
+  for (const key of jeu) ajoute(key, { releve: false });
+  for (const p of l) p.jeu = la.has(p.key);
   return l;
 }
 // Personnages que peut désigner une messagerie (royaume + nom ; nom court, « Nom-Suite » ou « Nom Suite »). Un nom complet ou un royaume
@@ -263,6 +285,15 @@ export function possibles(persos, realm, nom) {
   const exact = l.filter((p) => suite(p.key) === r);
   if (exact.length || persos.some((p) => suite(p.key) === r)) return cles(exact);
   return cles(l.filter((p) => !p.serveur || plat(p.serveur) === r));
+}
+// À qui est cette messagerie ? seul : clé certaine, sinon null ; l : personnages possibles, à départager par l'heure de jeu.
+// Un prénom sans royaume ne suffit que si le jeu n'a qu'un seul personnage de ce prénom : « le seul connu de l'app » n'est pas une preuve.
+export function designe(persos, realm, nom) {
+  const l = possibles(persos, realm, nom), releves = new Set(persos.filter((p) => p.releve).map((p) => p.vers));
+  if (l.length !== 1) return { seul: null, l: l.filter((k) => releves.has(k)) };
+  if (!releves.has(l[0])) return { seul: null, l: [] }; // pas encore relevé : le message attend son arrivée
+  const complet = /[\s-]/.test(String(nom || "").trim()) || persos.some((p) => p.key === nom), sansRoyaume = !realm || realm === "BigiUI";
+  return { seul: complet || !sansRoyaume || persos.some((p) => p.vers === l[0] && p.jeu) ? l[0] : null, l };
 }
 function ingestWim(db, file) {
   const sv = parseSavedVariables(fs.readFileSync(file, "utf8"));
@@ -303,7 +334,7 @@ function ingestWim(db, file) {
         vus.add(`${realm}\n${character}`);
       }
     }
-    for (const v of vus) { const [realm, character] = v.split("\n"), l = possibles(persos, realm, character); if (l.length === 1) range.run(l[0], realm, character); else libere.run(realm, character, JSON.stringify(l)); }
+    for (const v of vus) { const [realm, character] = v.split("\n"), { seul, l } = designe(persos, realm, character); if (seul) range.run(seul, realm, character); else libere.run(realm, character, JSON.stringify(l)); }
   });
   return { newMessages: n };
 }
@@ -323,7 +354,7 @@ function ingestBigiUI(db, file) {
   const court = (n) => String(n || "").split(/[ -]/)[0].toLowerCase();
   for (const r of db.prepare("SELECT rowid, realm, contact, t, inbound, msg, char_key, character FROM whisper").all()) garde(id(r.contact, r.inbound, r.msg), { rowid: r.rowid, t: r.t, k: r.char_key, p: court(r.character || r.char_key), qui: r.contact, libre: r.realm === "journal" && !r.character });
   const memePerso = (a, k, p) => a.libre || (a.k && k ? a.k === k : !a.p || !p || a.p === p);
-  const chars = new Map(connus(db).map((c) => [c.key, c.vers]));
+  const chars = new Map(connus(db).filter((c) => c.releve).map((c) => [c.key, c.vers]));
   const ins = db.prepare("INSERT OR IGNORE INTO whisper (realm, character, contact, t, inbound, sender, msg, char_key) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
   const attribue = db.prepare("UPDATE whisper SET char_key = ?1, character = CASE WHEN character = '' THEN ?2 ELSE character END WHERE rowid = ?3");
   let n = 0;

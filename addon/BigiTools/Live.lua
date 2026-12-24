@@ -511,6 +511,9 @@ end
 -- tout ce qu'on sait du groupe, renvoyé à l'app (envoi complet, et quand le groupe change : les places bougent)
 local function ForwardAll(full)
     inFull = full and true or false
+    local QL = NS("C_QuestLog")
+    -- quête répétable reprise depuis : elle est de nouveau au journal, son ancien rendu n'est plus renvoyé
+    if full then for i = #myTurned, 1, -1 do if QL and R(QL.IsOnQuest, myTurned[i]) then table.remove(myTurned, i) end end end
     if full then for _, qid in ipairs(myTurned) do Push({ { 7, 3 }, { 3, 2 }, { 0, 2 }, { 1, 2 }, { qid, 20 } }) end end
     for k, u in ipairs(GroupUnits()) do
         Push({ { 7, 3 }, { 3, 2 }, { k - 1, 2 }, { 0, 2 } })

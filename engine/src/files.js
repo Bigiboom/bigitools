@@ -1,5 +1,6 @@
 // Écritures et téléchargements sûrs, communs au moteur.
 import fs from "node:fs";
+import path from "node:path";
 
 const nap = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 // Journaux de reprise seulement (lent) : contenu écrit pour de bon avant le renommage. Une coupure de courant pourrait sinon laisser
@@ -26,3 +27,10 @@ export const ancienneCle = (key) => String(key).replace(/[^\w-]+/g, "_");
 export const hasFile = (file) => { try { return fs.statSync(file).size > 0; } catch { return false; } };
 // un serveur qui accepte sans répondre ne bloque pas l'appelant (délai corps compris)
 export const fetchT = (url, opts = {}, ms = 15000) => fetch(url, { ...opts, signal: AbortSignal.timeout(ms) });
+
+// Copie d'un dossier entier, ou d'un fichier. fs.cpSync arrête Node 24.13 d'un coup, sans erreur, dès qu'un chemin contient un accent.
+export function copieDossier(src, dst) {
+  if (!fs.statSync(src).isDirectory()) return fs.copyFileSync(src, dst);
+  fs.mkdirSync(dst, { recursive: true });
+  for (const n of fs.readdirSync(src)) copieDossier(path.join(src, n), path.join(dst, n));
+}

@@ -5,7 +5,7 @@
 //  - « pendant que le joueur est là » : 3 quêtes à prendre dans sa zone, prérequis remplis, à son niveau, avec leur récompense
 //    (ou celle de la fin de leur chaîne) : la récompense est toujours montrée.
 import { dbs, resolveChar } from "./knowledge.js";
-import { charState, questInfo, raceOK, classOK, placeOf, by } from "./dungeons.js";
+import { charState, questInfo, raceOK, classOK, placeOf, by, fermee } from "./dungeons.js";
 import { accountDashboard } from "./account.js";
 import { inventoryView } from "./inventory.js";
 import { questRewards } from "./questrewards.js";
@@ -84,6 +84,7 @@ export function pickableQuests(charKey, areas, n = 3) {
     const single = (q.qd.preQuestSingle || []).filter(Boolean), group = (q.qd.preQuestGroup || []).filter(Boolean);
     if (single.length && !single.some((p) => st.done.has(p))) continue;
     if (group.length && !group.every((p) => st.done.has(p))) continue;
+    if (fermee(q.qd, st.done, inLog)) continue;
     const [nn, oo] = by(q.qd.startedBy);
     if (!nn.length && !oo.length) continue;
     const from = placeOf("npc", nn) || placeOf("object", oo);

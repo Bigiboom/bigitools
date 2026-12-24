@@ -140,6 +140,12 @@ function itemFromLink(link, extra = {}) {
   return { id: p.id, name: p.name, quality: p.quality ?? row?.quality, ilvl: row?.ilvl, reqLevel: row?.req_level, ...extra };
 }
 
+// objet d'un sac : son lien, ou à défaut son numéro (déplacé ou ramassé depuis le relevé : la liaison directe n'envoie que le numéro)
+function objet(it, extra) {
+  const x = itemFromLink(it?.link, extra); if (x) return x;
+  const id = Number(it?.id), row = id > 0 && jeu()?.prepare("SELECT name, quality, ilvl, req_level FROM item WHERE id = ?").get(id);
+  return id > 0 ? { id, name: row?.name || it.name || `Objet ${id}`, quality: row?.quality, ilvl: row?.ilvl, reqLevel: row?.req_level, ...extra } : null;
+}
 export function getCharacter(key, sections) {
   const k = resolveChar(key);
   if (!k) return null;
@@ -160,11 +166,11 @@ export function getCharacter(key, sections) {
   }
   const flatBags = (bags) => Object.entries(bags || {}).flatMap(([bag, b]) =>
     (b?.items ? (Array.isArray(b.items) ? b.items : Object.values(b.items)) : [])
-      .map((it) => itemFromLink(it.link, { count: it.count, bag: Number(bag) })).filter(Boolean));
+      .map((it) => objet(it, { count: it.count, bag: Number(bag) })).filter(Boolean));
   if (want("bags")) out.bags = flatBags(d.bags);
   if (want("bank")) out.bank = flatBags(d.bank);
   if (want("mail")) out.mail = (Array.isArray(d.mail) ? d.mail : []).map((m) => ({ ...m, money: money(m.money),
-    items: (Array.isArray(m.items) ? m.items : []).map((it) => itemFromLink(it.link, { count: it.count })) }));
+    items: (Array.isArray(m.items) ? m.items : []).map((it) => objet(it, { count: it.count })).filter(Boolean) }));
   if (want("quests")) out.quests = questLogEnriched(d);
   if (want("reputations")) out.reputations = d.reputations;
   if (want("skills")) out.skills = d.skills;

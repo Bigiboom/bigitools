@@ -8,9 +8,10 @@ import fs from "node:fs";
 import os from "node:os";
 import fsp from "node:fs/promises";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
+import zlib from "node:zlib";
+import { createHash } from "node:crypto";
 import { WOW_DIR, DATA_DIR } from "./paths.js";
-import { fetchT, saveFile } from "./files.js";
+import { fetchT, saveFile, copieDossier } from "./files.js";
 import { compatible } from "./interface.js";
 
 export const ADDONS_DIR = path.join(WOW_DIR, "Interface", "AddOns");
@@ -94,7 +95,7 @@ export function installed() {
   const byFolder = Object.fromEntries(tocs.map((t) => [t.folder, t]));
   const pkgs = new Map();
   let sansTsm = false; // avec BigiUI, TSM est désactivé en jeu, sauf s'il a été remis à la demande
-  try { const j = JSON.parse(fs.readFileSync(path.join(ADDONS_DIR, "..", "BigiUI-installation.json"), "utf8")); sansTsm = !!j.installe && !j.repris?.includes("TradeSkillMaster"); } catch { /* BigiUI absent */ }
+  try { const j = JSON.parse(fs.readFileSync(path.join(ADDONS_DIR, "..", "BigiUI-installation.json"), "utf8")); sansTsm = !!j.installe && fs.existsSync(path.join(ADDONS_DIR, "BIGILUA")) && !j.repris?.includes("TradeSkillMaster"); } catch { /* BigiUI absent */ }
   const claim = (key, base, folder) => {
     if (!pkgs.has(key)) pkgs.set(key, { key, folders: [], ...base });
     pkgs.get(key).folders.push(folder);
@@ -200,13 +201,15 @@ export function parseRef(input) {
 }
 
 // Numéro de version extrait d'un texte : « Polestar-0.4.5.1.zip » -> 0.4.5.1, « DBM-Dungeons-r274 » -> r274
-function versionToken(s) {
+// jeu : versions du jeu annoncées par le fichier. « Mon addon 2.1.0 (1.60.1) » est en version 2.1.0.
+function versionToken(s, jeu = []) {
   const t = String(s || "").toLowerCase();
-  const dotted = t.match(/\d+(?:\.\d+)+/g);
-  if (dotted) return dotted.sort((a, b) => b.length - a.length)[0];
-  const r = t.match(/\br?\d{2,}\b/);
-  return r ? r[0] : null;
+  const dotted = (t.match(/\d+(?:\.\d+)+/g) || []).sort((a, b) => b.length - a.length), siennes = dotted.filter((v) => !/^1\.60(\.|$)/.test(v) && !jeu.includes(v));
+  if (siennes.length) return siennes[0];
+  const r = t.replace(/\d+(?:\.\d+)+/g, " ").match(/\br?\d{2,}\b/);
+  return r ? r[0] : dotted[0] || null;
 }
+const versionFichier = (f) => versionToken(f.display, f.versions) || versionToken(f.name, f.versions);
 // a plus récente que b ? (« 1.10.2 » après « 1.9 », « r274 » après « r270 »)
 function newerVersion(a, b) {
   const p = (v) => v.replace(/^r/, "").split(".").map(Number), x = p(a), y = p(b);
@@ -215,7 +218,7 @@ function newerVersion(a, b) {
 }
 // true = à jour, false = mise à jour, null = impossible à dire
 export function sameVersion(pkg, file) {
-  const a = versionToken(pkg.tocVersion), b = versionToken(file.display) || versionToken(file.name);
+  const a = versionToken(pkg.tocVersion), b = versionFichier(file);
   // version installée plus récente que la fiche (fiche en retard) : jamais remplacée par l'ancienne
   if (a && b) return a === b || (newerVersion(a, b) && !!pkg.installedAt && !!file.uploaded && new Date(pkg.installedAt) >= new Date(file.uploaded));
   // Pas de numéro lisible : on compare la date d'installation à la date de publication
@@ -257,14 +260,14 @@ export async function checkUpdates({ onProgress, stop } = {}) {
       const same = p.fileId ? p.fileId === latest.id : sameVersion(p, latest);
       row.status = same === null ? "unknown" : same ? "ok" : "update";
       // publiée après, mais de numéro inférieur (correctif d'une ancienne branche) : proposée au clic, jamais posée d'office
-      const ici = versionToken(p.fileId ? p.version : p.tocVersion), la = versionToken(latest.display) || versionToken(latest.name);
+      const ici = versionToken(p.fileId ? p.version : p.tocVersion), la = versionFichier(latest);
       row.inferieure = row.status === "update" && !!ici && !!la && newerVersion(ici, la);
       const remis = row.status === "update" ? p.folders.map((f) => remisParJoueur(f)).filter(Boolean) : [];
       if (remis.length === p.folders.length && !registry()[p.key] && p.projectId && Object.values(registry()).some((r) => r.projectId === p.projectId)) { row.status = "ok"; row.note = "Module remis depuis une sauvegarde : la version actuelle de l'addon ne le contient plus."; }
       const warnKey = p.key === "cf-334372" ? "questie" : p.key;
       const warn = WARN[warnKey] || p.folders.map((f) => NO_AUTO_FOLDERS[f]).find(Boolean);
       if (warn) row.warning = warn;
-      if (row.status === "update" && (remis.some((r) => !latest.uploaded || Date.parse(latest.uploaded) <= r.quand) || p.refus && (p.refus.id ? p.refus.id === latest.id : versionToken(p.refus.display) === versionToken(latest.display)))) {
+      if (row.status === "update" && (remis.some((r) => !latest.uploaded || Date.parse(latest.uploaded) <= r.quand) || p.refus && (p.refus.id ? p.refus.id === latest.id : versionToken(p.refus.display, latest.versions) === versionToken(latest.display, latest.versions)))) {
         row.refusee = true;
         row.note = "Version remplacée par une sauvegarde : jamais remise automatiquement.";
       } else if (row.inferieure) row.note = `Version publiée de numéro inférieur à celle installée (${row.installed}) : jamais installée automatiquement.`;
@@ -319,19 +322,26 @@ function moveToBackup(folder, dst = null, etape = () => {}) {
   if (!fs.existsSync(src)) return null;
   dst ||= backupPath(folder);
   try { fs.renameSync(src, dst); } catch { // autre disque, ou fichier tenu par le jeu
-    try { fs.cpSync(src, dst, { recursive: true }); }
+    try { copieDossier(src, dst); }
     catch (e) { try { fs.rmSync(dst, { recursive: true, force: true }); } catch { /* sauvegarde partielle */ } throw bloque(folder, e); }
     etape("retrait"); // sauvegarde complète : à partir d'ici, c'est elle qui fait foi
     try { fs.rmSync(src, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 }); }
     catch (e) {
-      try { fs.cpSync(dst, src, { recursive: true }); fs.rmSync(dst, { recursive: true, force: true }); } catch { /* fichier encore tenu : la sauvegarde reste */ }
+      try { copieDossier(dst, src); fs.rmSync(dst, { recursive: true, force: true }); } catch { /* fichier encore tenu : la sauvegarde reste */ }
       throw bloque(folder, e); }
   }
   return dst;
 }
 // Échange coupé au milieu (coupure de courant, arrêt forcé) : remis d'après le journal écrit par swapIn. Tous les nouveaux dossiers
 // en place : l'échange est gardé. Sinon les anciens reviennent. Un dossier inattendu à la place de l'ancien est gardé à côté, sous .Nom.ecarte-<heure>.
-const SWAP_FILE = path.join(DATA_DIR, "addons-echange.json");
+// Un journal par dossier de jeu : changer de dossier n'efface pas celui d'un autre, resté à reprendre.
+const SWAP_ANCIEN = path.join(DATA_DIR, "addons-echange.json"); // nom unique, jusqu'à la 1.0.6
+const SWAP_FILE = path.join(DATA_DIR, `addons-echange-${createHash("sha1").update(path.resolve(ADDONS_DIR).toLowerCase()).digest("hex").slice(0, 10)}.json`);
+// Remplacement complet du dossier AddOns coupé en plein milieu (bigiui.js) : un addon posé maintenant partirait avec le dossier provisoire.
+function exigeEntier() {
+  let j = null; try { j = JSON.parse(fs.readFileSync(path.join(ADDONS_DIR, "..", "BigiUI-installation.json"), "utf8")); } catch { return; }
+  if (j?.encours) throw new Error("L'installation de BigiUI a été interrompue et doit d'abord être reprise. Fermer complètement le jeu : BigiTools la termine aussitôt, puis réessayer.");
+}
 // Copie coupée avant l'échange : la préparation, inutile, est retirée. Plus d'une heure : pas celle d'une opération en cours.
 function nettoiePreparations() {
   let l = [];
@@ -339,9 +349,9 @@ function nettoiePreparations() {
   for (const n of l) try { const d = path.join(ADDONS_DIR, n); if (Date.now() - fs.statSync(d).mtimeMs > 3600e3) fs.rmSync(d, { recursive: true, force: true }); } catch { /* occupé : au prochain lancement */ }
 }
 export function repareEchange() {
-  const j = readJSON(SWAP_FILE, null), remis = [];
-  if (!j) nettoiePreparations();
-  if (!j?.etapes || path.resolve(j.dossier) !== path.resolve(ADDONS_DIR)) return remis;
+  const ici = (x) => x?.etapes && path.resolve(x.dossier).toLowerCase() === path.resolve(ADDONS_DIR).toLowerCase();
+  const j = [SWAP_FILE, SWAP_ANCIEN].map((f) => readJSON(f, null)).find(ici), remis = [];
+  if (!j) { nettoiePreparations(); return remis; }
   if (!fs.existsSync(ADDONS_DIR)) return remis; // remplacement complet du dossier en cours (bigiui.js) : repris d'abord
   const la = (p) => !!p && fs.existsSync(p), fini = j.etapes.every((s) => !la(s.ready) && la(path.join(ADDONS_DIR, s.f)) !== !!s.retire);
   if (!fini) for (const { f, ready, backup, etape } of [...j.etapes].reverse()) {
@@ -353,18 +363,20 @@ export function repareEchange() {
     try { fs.renameSync(backup, dst); } catch { // autre disque : copie à côté, puis renommage
       const tmp = path.join(ADDONS_DIR, `.${f}.reprise`);
       fs.rmSync(tmp, { recursive: true, force: true });
-      fs.cpSync(backup, tmp, { recursive: true });
+      copieDossier(backup, tmp);
       fs.renameSync(tmp, dst);
     }
     remis.push(f);
   }
   for (const { ready } of j.etapes) try { fs.rmSync(ready, { recursive: true, force: true }); } catch { /* préparation : refaite à la prochaine mise à jour */ }
   fs.rmSync(SWAP_FILE, { force: true });
+  if (ici(readJSON(SWAP_ANCIEN, null))) fs.rmSync(SWAP_ANCIEN, { force: true });
   return remis;
 }
 // met les dossiers préparés en place, tous ou aucun : stage = Map(dossier -> chemin préparé dans AddOns)
 // retires : dossiers à mettre en sauvegarde dans le même échange, sans remplaçant
 function swapIn(stage, retires = []) {
+  exigeEntier();
   try { repareEchange(); } catch (e) { throw new Error(`Un addon reste à remettre en place après une coupure (${e.code || e.message}). Fermer le jeu et réessayer.`); }
   const done = [], etapes = [...stage, ...retires.map((f) => [f, path.join(ADDONS_DIR, `.${f}.installation`), true])].map(([f, ready, retire]) => ({ f, ready, ...(retire && { retire }), backup: fs.existsSync(path.join(ADDONS_DIR, f)) ? backupPath(f) : null, etape: null }));
   const note = (s, etape) => { s.etape = etape; saveFile(SWAP_FILE, JSON.stringify({ dossier: ADDONS_DIR, etapes }), { journal: true }); };
@@ -384,7 +396,7 @@ function swapIn(stage, retires = []) {
       const dst = path.join(ADDONS_DIR, f);
       try {
         if (placed) fs.rmSync(dst, { recursive: true, force: true });
-        if (backup) { try { fs.renameSync(backup, dst); } catch { fs.cpSync(backup, dst, { recursive: true }); } }
+        if (backup) { try { fs.renameSync(backup, dst); } catch { copieDossier(backup, dst); } }
       } catch (e2) { e.message += ` ; ${f} non remis en place (copie : ${backup}) : ${e2.message}`; }
     }
     try { fs.rmSync(SWAP_FILE, { force: true }); } catch { /* relu au prochain démarrage : sans effet, tout est remis */ }
@@ -407,6 +419,29 @@ function fixCamelotToc(dir) {
   return null;
 }
 
+// Décompression sans programme extérieur : le tar de Windows refuse les chemins et les noms de fichiers hors de l'alphabet du système.
+export function dezippe(b, out) {
+  const abime = () => new Error("Archive illisible ou incomplète : réessayer le téléchargement.");
+  let fin = b.length - 22; while (fin >= 0 && b.readUInt32LE(fin) !== 0x06054b50) fin--;
+  if (fin < 0) throw abime();
+  const n = b.readUInt16LE(fin + 10), racine = path.resolve(out) + path.sep; let o = b.readUInt32LE(fin + 16);
+  if (n === 0xffff || o === 0xffffffff) throw new Error("Archive trop grande pour un addon.");
+  const texte = (x) => { try { return new TextDecoder("utf-8", { fatal: true }).decode(x); } catch { return x.toString("latin1"); } };
+  for (let i = 0; i < n; i++) {
+    if (o + 46 > b.length || b.readUInt32LE(o) !== 0x02014b50) throw abime();
+    const drapeaux = b.readUInt16LE(o + 8), mode = b.readUInt16LE(o + 10), crc = b.readUInt32LE(o + 16), serre = b.readUInt32LE(o + 20), taille = b.readUInt32LE(o + 24), l = b.readUInt16LE(o + 28), la = b.readUInt32LE(o + 42);
+    const nom = texte(b.subarray(o + 46, o + 46 + l)).replace(/\\/g, "/"); o += 46 + l + b.readUInt16LE(o + 30) + b.readUInt16LE(o + 32);
+    const dst = path.resolve(out, nom);
+    if (!`${dst}${path.sep}`.startsWith(racine) || /^[a-z]:|^\//i.test(nom)) throw new Error(`Archive refusée : chemin interdit (${nom}).`);
+    if (nom.endsWith("/")) { fs.mkdirSync(dst, { recursive: true }); continue; }
+    if (drapeaux & 1 || ![0, 8].includes(mode)) throw new Error("Archive protégée ou de format inconnu.");
+    if (la + 30 > b.length || b.readUInt32LE(la) !== 0x04034b50) throw abime();
+    const de = la + 30 + b.readUInt16LE(la + 26) + b.readUInt16LE(la + 28), brut = b.subarray(de, de + serre);
+    let d; try { d = mode ? zlib.inflateRawSync(brut, { maxOutputLength: Math.max(1, taille) }) : brut; } catch { throw abime(); }
+    if (d.length !== taille || zlib.crc32(d) !== crc) throw abime();
+    fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.writeFileSync(dst, d);
+  }
+}
 export async function downloadZip(tmp, url, name) {
   const res = await fetchT(url, { headers: { "User-Agent": "bigitools-local" }, redirect: "follow" }, 10 * 60e3);
   if (!res.ok) throw new Error(`Téléchargement ${res.status} : ${name}`);
@@ -414,11 +449,12 @@ export async function downloadZip(tmp, url, name) {
   fs.writeFileSync(zip, Buffer.from(await res.arrayBuffer()));
   const out = path.join(tmp, "x");
   fs.mkdirSync(out);
-  execFileSync(process.env.SystemRoot ? path.join(process.env.SystemRoot, "System32", "tar.exe") : "tar", ["-xf", zip, "-C", out], { windowsHide: true });
+  dezippe(fs.readFileSync(zip), out);
   return out;
 }
 
 export async function install(ref, { fileId } = {}) {
+  exigeEntier();
   const reg = registry();
   ref = String(ref).trim();
   if (/[/:.]/.test(ref) && !KNOWN.some((k) => k.github?.repo === ref)) { // lien collé
@@ -450,7 +486,7 @@ export async function install(ref, { fileId } = {}) {
     let roots = fs.readdirSync(out, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
     // zip avec un seul dossier parent qui contient les vrais dossiers d'addon
     if (roots.length === 1 && !fs.readdirSync(path.join(out, roots[0])).some((f) => f.toLowerCase().endsWith(".toc"))) {
-      const base = path.join(out, roots[0]);
+      const base = path.join(tmp, "parent"); fs.renameSync(path.join(out, roots[0]), base); // renommé d'abord : il peut contenir un dossier du même nom
       for (const d of fs.readdirSync(base)) fs.renameSync(path.join(base, d), path.join(out, d));
       roots = fs.readdirSync(out, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
     }
@@ -459,6 +495,7 @@ export async function install(ref, { fileId } = {}) {
     if (!keep.length) throw new Error(`${meta.title} : le fichier ${file.name} ne contient aucun dossier compatible Forever.`);
     const blocked = keep.filter((f) => PROTECTED[f]);
     if (blocked.length) throw new Error(`Refusé : ${blocked.join(", ")} est protégé (${PROTECTED[blocked[0]]})`);
+    exigeEntier(); // relu : le téléchargement a pu durer
     // copie complète à côté d'abord : un disque plein ou une coupure ne touche pas l'addon en place
     fs.mkdirSync(ADDONS_DIR, { recursive: true });
     const fixes = [];
@@ -466,7 +503,7 @@ export async function install(ref, { fileId } = {}) {
       const ready = path.join(ADDONS_DIR, `.${f}.installation`);
       stage.set(f, ready);
       fs.rmSync(ready, { recursive: true, force: true });
-      fs.cpSync(path.join(out, f), ready, { recursive: true });
+      copieDossier(path.join(out, f), ready);
       const cam = fixCamelotToc(ready);
       if (cam) fixes.push(`${f}/${cam}`);
     }
@@ -595,11 +632,12 @@ export function restoreBackup(backupPath) {
   const folder = path.basename(p).replace(/-\d{13}$/, "");
   if (folder === "BigiTools") return { error: "L'addon BigiTools est géré par l'app : pas de restauration." };
   if (PROTECTED[folder]) return { error: `${folder} est protégé (${PROTECTED[folder]}) : pas de restauration automatique.` };
+  exigeEntier();
   // copie d'abord à côté, puis échange : si la copie échoue, l'addon en place n'est pas touché
   const tmp = path.join(ADDONS_DIR, `.${folder}.restauration`);
   fs.rmSync(tmp, { recursive: true, force: true });
   let saved;
-  try { fs.cpSync(p, tmp, { recursive: true }); [saved = null] = swapIn(new Map([[folder, tmp]])); }
+  try { copieDossier(p, tmp); [saved = null] = swapIn(new Map([[folder, tmp]])); }
   finally { fs.rmSync(tmp, { recursive: true, force: true }); }
   // le registre décrit la version téléchargée : il suit celle qui vient d'être remise, sinon la page Addons annonce encore la nouvelle
   writeJSON(REMIS_FILE, { ...readJSON(REMIS_FILE, {}), [folder.toLowerCase()]: { version: readToc(folder)?.version ?? null, quand: Date.now() } });

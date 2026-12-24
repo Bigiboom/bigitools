@@ -155,6 +155,8 @@ export function chainOf(id, st, seen = new Set(), out = []) {
   return out;
 }
 
+// Variante exclusive, ou introduction vers une quête déjà prise ou rendue : plus disponible, pour de bon
+export const fermee = (d, faites, journal) => [...(d?.exclusiveTo || []), ...(d?.breadcrumbForQuestId ? [d.breadcrumbForQuestId] : [])].map(Number).some((x) => x && (faites.has(x) || journal.has(x)));
 export function statusOf(q, st) {
   if (st.done.has(q.id)) return "faite";
   const inLog = st.log.get(q.id);
@@ -182,6 +184,7 @@ export function dungeonQuests(charKey, query, { light = false, state = null } = 
   for (const id of ids) {
     const q = questInfo(id);
     if (!q || !raceOK(q.qd, st) || !classOK(q.qd, st)) continue;
+    if (!st.done.has(id) && !st.log.has(id) && fermee(q.qd, st.done, st.log)) continue;
     // chaîne : celle du journal (prérequis vérifiés en jeu par son auteur) complétée par celle de la base
     const base = chainOf(id, st);
     const jc = !st.done.has(id) && !st.log.has(id) ? jchains[id] : null;

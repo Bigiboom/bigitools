@@ -13,7 +13,7 @@ import { dbs } from "./knowledge.js";
 import { tx } from "./db.js";
 import { itemPrice, marketOf } from "./prices.js";
 import { XP_TO_LEVEL } from "./guides.js";
-import { connus, memeContact, possibles } from "./ingest.js";
+import { connus, memeContact, designe } from "./ingest.js";
 
 const LOGS = path.join(WOW_DIR, "Logs");
 const CHAT = path.join(LOGS, "WoWChatLog.txt");
@@ -256,7 +256,7 @@ export function attributeAll() {
   const upL = P.prepare("UPDATE loot SET char_key = ? WHERE rowid = ?");
   tx(P, () => {
     for (const r of rows) { // nom noté par WIM ou BigiUI : jamais rangé chez un autre
-      const l = r.character ? possibles(persos, r.realm, r.character) : null, k = l?.length === 1 ? l[0] : l?.length === 0 ? null : charAt(r.t);
+      const { seul, l } = r.character ? designe(persos, r.realm, r.character) : { seul: null, l: null }, k = seul || (l?.length === 0 ? null : charAt(r.t));
       if (k && (!l || l.includes(k))) { upW.run(k, r.rowid); n++; }
     }
     for (const r of loots) { const k = charAt(r.t); if (k) { upL.run(k, r.rowid); n++; } }
@@ -336,6 +336,6 @@ function sessionsRaw(charKey, { limit = 30 } = {}) {
       combat: { minutes: Math.round(d.combatMs / 60000), dps: d.dps, dmgDone: d.dmgDone, dmgTaken: d.dmgTaken, healDone: d.healDone, fights: d.fights },
       kills: d.kills || [], killsTotal: (d.kills || []).reduce((s, k) => s + k.n, 0), deaths: d.deaths || [], spells: d.spells || [], bigFights: d.bigFights || [],
       loot, lootValue, perHour: { loot: Math.round(lootValue / hours), xp: xpGain != null ? Math.round(xpGain / hours) : null, kills: Math.round(((d.kills || []).reduce((s, k) => s + k.n, 0)) / hours) },
-      xpGain, moneyGain, quests: events.filter((e) => e.kind === "quest_turnin" || e.kind === "questTurnIn" || /quest/i.test(e.kind)).length, levelUps: events.filter((e) => /level/i.test(e.kind)).length };
+      xpGain, moneyGain, quests: events.filter((e) => /^quest_?turn/i.test(e.kind)).length, levelUps: events.filter((e) => /level/i.test(e.kind)).length };
   });
 }

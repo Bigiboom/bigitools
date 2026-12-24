@@ -36,7 +36,7 @@ module.exports = function bigiui({ app, ipcMain, shell, root, wowDir, candidats,
     const m = await M(), w = await choisi(dir);
     let r = null;
     if (!occupe && m.etat(w).interrompu) r = await opere("reprise", () => m.repare(w, { compte: false }));
-    return { ok: true, dir: w, ...(r?.ok === false && r.code !== "jeu" && { refus: r.error }), ...(await m.plan(w, paquet)) };
+    return { ok: true, dir: w, ...(r?.ok === false && r.code !== "jeu" && { refus: m.lisible(Object.assign(new Error(r.error), { code: r.code }), w) }), ...(await m.plan(w, paquet)) };
   });
   demande("bigiui:ouvert", async ({ dir }) => ({ ok: true, ouvert: await (await M()).jeuOuvert(await choisi(dir)) }));
   demande("bigiui:installe", ({ dir }) => opere("installation", async () => (await M()).installe(await choisi(dir), paquet, { avance })));
@@ -66,6 +66,13 @@ module.exports = function bigiui({ app, ipcMain, shell, root, wowDir, candidats,
           }
           const r = await opere("reprise", () => m.repare(dir));
           if (r?.code === "occupe") return plusTard();
+          // fichier tenu par un antivirus ou un autre programme : nouvel essai tout seul, annoncé une seule fois
+          if (r?.ok === false || m.etat(dir).coupe) {
+            attend = true;
+            if (!annonces.has(`echec ${dir}`)) { annonces.add(`echec ${dir}`); send("bigiui:info", { type: "reprise", resultat: { ...r, error: `${m.lisible(Object.assign(new Error(r?.error || ""), { code: r?.code }), dir)} Nouvel essai automatique toutes les ${Math.round(relance / 1000)} secondes.` } }); }
+            continue;
+          }
+          annonces.delete(`echec ${dir}`);
           if (r) send("bigiui:info", { type: "reprise", resultat: r });
         }
         if (!m.etat(dir).installe) continue;

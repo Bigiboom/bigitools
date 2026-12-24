@@ -38,6 +38,12 @@
 - Personnages : nom complet reconnu partout, noms accentués et plusieurs comptes compris. Le Conseiller refuse un nom inconnu au lieu de répondre sur un autre personnage.
 - Dossier d'une autre version de World of Warcraft refusé avec une explication.
 - Guides : environ 340 créatures de plus portent leur nom français.
+- Personnages au même prénom : un message privé n'est rattaché à l'un d'eux que si le jeu ou l'heure de jeu le prouve. Un personnage retiré de l'app garde les siens.
+- Conseiller : sacs justes après un tri ou un ramassage, sans attendre le /reload. Une relecture forcée ne ramène plus un ancien contenu.
+- Quêtes : une variante devenue impossible n'est plus proposée. Une quête répétable reprise reste au journal.
+- Addons : « 2.1.0 (1.60.1) » est lu comme la version 2.1.0. Archives avec des noms en toutes langues acceptées, archive incomplète refusée.
+- Installation de BigiUI interrompue : si un fichier est occupé, l'app réessaie seule. Aucun autre addon n'est posé avant la fin.
+- Dossier BIGILUA effacé à la main : l'ancienne interface peut toujours être remise.
 - Icône de BigiTools dans la liste des add-ons du jeu.
 - BigiUI 1.0.5 : première version essayée dans le vrai jeu. Réglages propres à chaque personnage, portraits stables, hôtel des ventes habillé, écran d'absence.
 

@@ -87,7 +87,7 @@ function vueAvant() {
     <section class="bu-recap" aria-label="Récapitulatif"><p class="small muted">Rien n'est encore modifié. Après un clic sur « Installer » :</p>
       ${recap({ ...infos(), addons, dossiers: P.addons, range, tsm: P.tsm }).map((r) => `<details name="bu-recap"><summary><b>${r.titre} :</b><span>${r.compte}</span><span class="muted bu-noms">${esc(r.noms)}</span></summary><div class="small">${r.notes.map((x) => `<p class="muted">${esc(x)}</p>`).join("")}${r.liste.length ? `<ul>${r.liste.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</div></details>`).join("")}
       <p class="small">Retour possible à tout moment : Réglages, « Interface BigiUI », « ${RETOUR} ».${range ? ` <span class="bu-dossier">Dossier conservé : <span class="bu-chemin">${esc(range)}</span></span>` : ""}</p></section>`);
-  pied(`<span class="small muted ${assez() ? "" : "bu-rouge"}">${P.dispo == null ? "" : `${mo(P.base)} nécessaires, ${mo(P.dispo)} libres`}</span><span class="grow"></span><button class="btn ghost" data-a="ferme">Plus tard</button><button class="btn on" data-a="installe" data-ferme="place">Installer</button>`);
+  pied(`${P.retour ? `<button class="btn ghost" data-a="retour" data-ferme>${RETOUR}</button>` : ""}<span class="small muted ${assez() ? "" : "bu-rouge"}">${P.dispo == null ? "" : `${mo(P.base)} nécessaires, ${mo(P.dispo)} libres`}</span><span class="grow"></span><button class="btn ghost" data-a="ferme">Plus tard</button><button class="btn on" data-a="installe" data-ferme="place">Installer</button>`);
   peintJeu();
 }
 

@@ -37,7 +37,7 @@ export function versionPlusRecente(a, b) {
 
 // ------------------------------------------------------------------ erreurs lisibles
 export class Refus extends Error { constructor(code, message) { super(message); this.code = code; } }
-function lisible(e, wowDir) {
+export function lisible(e, wowDir) {
   if (e instanceof Refus) return e.message;
   const ou = e?.path ? ` (${path.relative(wowDir, e.path) || e.path})` : "";
   if (e?.code === "ENOSPC") return "Disque plein : place insuffisante pour terminer.";
@@ -64,7 +64,7 @@ export function clients(connus, actif = "") {
   return [...vus.values()].map((dir) => ({ dir, nom: path.basename(dir), actif: !!actif && cle(dir) === cle(actif), addons: dossiers(path.join(dir, ACTIF)).length, ...etat(dir) }));
 }
 const lance = (exe, args) => new Promise((ok, ko) => execFile(exe, args, { windowsHide: true, timeout: 20000, maxBuffer: 4e6 }, (e, out) => (e ? ko(e) : ok(String(out)))));
-const EXE_JEU = /^wow(classic)?[tb]?(-64)?\.exe$/i;
+const EXE_JEU = /^wow(classic|forever)?[tb]?(-64|-arm64)?\.exe$/i;
 // programmes nommés wow… : [nom, chemin], chemin vide s'il est illisible
 async function programmesWow() {
   try {
@@ -127,7 +127,7 @@ function ecritEtat(wowDir, e) { fs.mkdirSync(path.join(wowDir, "Interface"), { r
 export function etat(wowDir) {
   const e = litEtat(wowDir), a = path.join(wowDir, ACTIF);
   const installe = !!e.installe && existe(path.join(a, "BIGILUA"));
-  const o = installe && e.origine ? e.origine : null;
+  const o = e.installe && e.origine ? e.origine : null; // BIGILUA effacé à la main : l'ancienne interface peut toujours revenir
   const retour = !!o && (o.dossier === null || existe(path.join(wowDir, o.dossier)));
   return { installe, interrompu: !!e.encours || !!e.finitions || !!e.listes, coupe: !!e.encours, bigiui: versionDe(path.join(a, "BIGILUA")), bigitools: versionDe(path.join(a, "BigiTools")), date: installe ? e.date : null,
     retour, ancien: retour ? o.dossier : null, wtf: retour && o.wtf && existe(path.join(wowDir, o.wtf)) ? o.wtf : null };
@@ -455,7 +455,7 @@ function anciens(wowDir) {
   return [...new Set([o, ...l.map((x) => x[2])].filter(Boolean))];
 }
 export function liste(wowDir) {
-  const j = litEtat(wowDir), sansTsm = !!j.installe && !j.repris?.includes(TSM_JEU), src = new Map();
+  const j = litEtat(wowDir), sansTsm = etat(wowDir).installe && !j.repris?.includes(TSM_JEU), src = new Map();
   for (const rel of [ACTIF, ...anciens(wowDir)]) for (const n of dossiers(path.join(wowDir, rel))) {
     if (GERES.test(n)) continue;
     if (!src.has(n)) src.set(n, { present: rel === ACTIF, garde: null, ...fiche(path.join(wowDir, rel, n)) });
@@ -577,7 +577,7 @@ export async function revient(wowDir, { reglages = false, collecte = false, ouve
   if (reglages && await place(wowDir) < poids(l) + MARGE) throw new Refus("ENOSPC", "Place insuffisante sur le disque pour remettre les réglages. Rien n'a été changé.");
   const restes = await transaction(wowDir, {
     ouvert, crochet, temporaires: [vide, wtfTemp],
-    echanges: [...(reglages ? [{ actif: "WTF", neuf: wtfTemp, ancien: wtfCote, avait: existe(ici("WTF")) }] : []), { actif: ACTIF, neuf: e.ancien || vide, ancien: cote, avait: true }],
+    echanges: [...(reglages ? [{ actif: "WTF", neuf: wtfTemp, ancien: wtfCote, avait: existe(ici("WTF")) }] : []), { actif: ACTIF, neuf: e.ancien || vide, ancien: cote, avait: existe(ici(ACTIF)) }],
     final: { installe: false, date: new Date().toISOString(), origine: null, repris: [], dossiers: [...(brut.dossiers || []).filter((d) => d.dossier !== e.ancien), { dossier: cote, wtf: reglages ? wtfCote : null, date: jour }] },
     prepare: async () => {
       if (!e.ancien) fs.mkdirSync(ici(vide), { recursive: true });

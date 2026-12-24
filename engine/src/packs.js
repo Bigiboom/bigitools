@@ -7,7 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import { DATA_DIR, WOW_DIR } from "./paths.js";
 import { cfProject, pickForeverFile, githubLatest, downloadZip } from "./addons.js";
-import { saveFile } from "./files.js";
+import { saveFile, copieDossier } from "./files.js";
 
 const DIR = path.join(DATA_DIR, "packs");
 const STATE = path.join(DIR, "etat.json");
@@ -72,7 +72,7 @@ function place(key, root) {
     const src = path.join(root, rel), dst = path.join(stage, rel);
     if (!fs.existsSync(src)) continue;
     fs.mkdirSync(path.dirname(dst), { recursive: true });
-    fs.cpSync(src, dst, { recursive: true });
+    copieDossier(src, dst);
   }
   if (fs.existsSync(own(key))) fs.renameSync(own(key), old);
   try { fs.renameSync(stage, own(key)); } catch (e) { if (fs.existsSync(old)) fs.renameSync(old, own(key)); throw e; }
