@@ -364,9 +364,10 @@ ipcMain.handle("chat:send", async (_, { ch = "main", prompt, sessionId, context,
   if (sending || Object.values(pool).some((w) => w.busy)) return { error: "Une réponse est déjà en cours." };
   const sansMcp = mcpPret();
   if (sansMcp) return { error: sansMcp };
-  if (charKey) { // les outils du Conseiller lisent ce fichier : sans lui, la réponse porterait sur le personnage d'avant
-    try { writeJSON(SHOWN_FILE, { key: charKey, t: Date.now() }); }
-    catch (e) { if (readJSON(SHOWN_FILE, {})?.key !== charKey) return { error: `Question non envoyée, le personnage affiché n'a pas pu être enregistré. ${disque(e)}` }; }
+  if (charKey !== undefined) { // les outils du Conseiller lisent ce fichier : sans lui, la réponse porterait sur le personnage d'avant. null : pas encore enregistré
+    const vu = charKey ? { key: charKey } : { key: null, aucun: true };
+    try { writeJSON(SHOWN_FILE, { ...vu, t: Date.now() }); }
+    catch (e) { const s = readJSON(SHOWN_FILE, {}); if (s?.key !== vu.key || !!s?.aucun !== !!vu.aucun) return { error: `Question non envoyée, le personnage affiché n'a pas pu être enregistré. ${disque(e)}` }; }
   }
   let route = null;
   const stop0 = stops;
@@ -1056,6 +1057,7 @@ ipcMain.handle("bug:capture", async () => { // l'interface a masqué les pseudos
   } catch (e) { return { ok: false, error: String(e.message || e) }; }
 });
 ipcMain.handle("bug:info", () => ({ version: currentVersion(), installed: INSTALLED, platform: process.platform, os: require("node:os").release(), arch: process.arch, electron: process.versions.electron }));
+ipcMain.handle("bug:apercu", (_, text) => bugScrub(text || "")); // texte exact que « copier » mettra dans le presse-papiers
 ipcMain.handle("bug:copy", (_, text) => { clipboard.writeText(bugScrub(text || "")); return true; });
 ipcMain.handle("bug:showShot", () => { if (bugShot) shell.showItemInFolder(bugShot.file); return !!bugShot; });
 // ---------------------------------------------------------------- BigiTools + BigiUI en un geste (écran renderer\bigiui.js)

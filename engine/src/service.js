@@ -58,16 +58,18 @@ try { termineSources(); } catch (e) { send({ event: "error", data: `tables du je
 UP.swapPendingGameDB();
 
 // ---------------------------------------------------------------- ingestion + surveillance
-let lastIngestAt = null, reessai = null;
+let lastIngestAt = null, reessai = null, rates = "", tours = 0;
 const importsRates = new Map(); // fichier du jeu -> cause : ses données restent celles du dernier import réussi
 function runIngest(force = false) {
   if (PAUSE.differe("relevé", () => runIngest(force))) return {};
   const tout = ingestAll({ force, log: null }), report = Object.fromEntries(Object.entries(tout).filter(([, r]) => r.lus));
   lastIngestAt = Date.now();
-  const avant = importsRates.size; importsRates.clear(); for (const r of Object.values(tout)) for (const e of r.echecs || []) importsRates.set(e.file, e.error);
+  importsRates.clear(); for (const r of Object.values(tout)) for (const e of r.echecs || []) importsRates.set(e.file, e.error);
   clearTimeout(reessai);
-  if (importsRates.size || avant) send({ event: "importRate", data: [...importsRates].map(([f, cause]) => ({ file: path.basename(f), cause })) });
-  if (importsRates.size) reessai = setTimeout(relit, 60000); // le disque a pu être libéré entre-temps
+  const vus = importsRates.size ? JSON.stringify([...importsRates].map(([f, cause]) => [f, cause, mtimeOf(f)])) : "", change = vus !== rates;
+  tours = change ? 0 : tours + 1; rates = vus;
+  if (change) send({ event: "importRate", data: [...importsRates].map(([f, cause]) => ({ file: path.basename(f), cause })) });
+  if (importsRates.size) reessai = setTimeout(relit, Math.min(60000 * 2 ** tours, 30 * 60000)); // le disque a pu être libéré ; même fichier, même échec : de plus en plus espacé
   if (Object.keys(report).length) { INV.invalidateHoldings(); send({ event: "updated", data: report }); }
   runLogs();
   if (Object.keys(report).length || !needsDone) runNeeds();
@@ -293,7 +295,7 @@ const METHODS = {
   whispers: (p = {}) => K.whispers(p),
   contacts: ({ key } = {}) => K.whisperContacts({ charKey: key ? K.resolveChar(key) : null }),
   tooltip: ({ kind, id }) => tooltipQueued(kind, id),
-  screenFacts: ({ facts, key }) => K.screenFacts(facts, K.resolveChar(key)),
+  screenFacts: ({ facts, key }) => K.screenFacts(facts, key === null ? null : K.resolveChar(key)), // null : personnage pas encore enregistré, jamais un autre
   zoneName: ({ mapID }) => K.mapZone(mapID).name,
   mapZones: () => MAP.mapZones(),
   mapWorld: () => MAP.mapWorld(),

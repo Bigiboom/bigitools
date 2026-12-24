@@ -30,7 +30,7 @@ contextBridge.exposeInMainWorld("bigitools", {
   appUpdate: { get: () => ipcRenderer.invoke("app:update:get"), install: () => ipcRenderer.invoke("app:update:install"), on: on("app:update"),
     check: () => ipcRenderer.invoke("app:update:check"), version: () => ipcRenderer.invoke("app:version") },
   bug: { capture: () => ipcRenderer.invoke("bug:capture"), info: () => ipcRenderer.invoke("bug:info"), send: (r) => ipcRenderer.invoke("bug:send", r),
-    copy: (t) => ipcRenderer.invoke("bug:copy", t), showShot: () => ipcRenderer.invoke("bug:showShot") },
+    copy: (t) => ipcRenderer.invoke("bug:copy", t), apercu: (t) => ipcRenderer.invoke("bug:apercu", t), showShot: () => ipcRenderer.invoke("bug:showShot") },
   onAssets: on("assets:updated"), onDisque: on("app:disque"),
   setup: { status: () => ipcRenderer.invoke("setup:status"), chooseWow: () => ipcRenderer.invoke("setup:chooseWow"), installAddon: () => ipcRenderer.invoke("setup:installAddon"),
     assets: () => ipcRenderer.invoke("setup:assets"), buildDb: () => ipcRenderer.invoke("setup:buildDb"), done: () => ipcRenderer.invoke("setup:done"), open: (u) => ipcRenderer.invoke("setup:open", u) },

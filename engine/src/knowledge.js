@@ -103,6 +103,7 @@ export function resolveChar(key) {
   }
   // sans perso nommé : celui affiché dans l'app (BIGITOOLS_SHOWN) ; le dernier mis à jour seulement hors de l'app
   const shown = shownChar();
+  if (shown === false) return null; // le personnage qui joue n'est pas encore enregistré : jamais un autre à sa place
   if (shown) { const r = P.prepare("SELECT key FROM character WHERE key = ?").get(shown); if (r) return r.key; }
   return P.prepare("SELECT key FROM character ORDER BY updated DESC LIMIT 1").get()?.key ?? null;
 }
@@ -111,7 +112,7 @@ export function resolveChar(key) {
 export function charNomme(nom) {
   const plat = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[\s-]+/g, " ").trim();
   const n = plat(nom);
-  if (!n) return resolveChar();
+  if (!n) { if (shownChar() === false) throw new Error("Le personnage en jeu n'est pas encore enregistré (il le sera au prochain /reload) : aucune donnée sur lui. Ne pas répondre avec celles d'un autre. Rien n'a été fait."); return resolveChar(); }
   const tous = dbs().P.prepare("SELECT key, name FROM character ORDER BY updated DESC").all();
   const exact = tous.filter((r) => r.key === String(nom).trim());
   let l = exact.length ? exact : tous.filter((r) => plat(r.key) === n);
@@ -121,10 +122,11 @@ export function charNomme(nom) {
   throw new Error(l.length ? `Plusieurs personnages correspondent à « ${nom} » : ${l.map((r) => r.key).join(", ")}. Préciser la clé complète. Rien n'a été fait.`
     : `Aucun personnage ne correspond à « ${nom} ». Personnages connus : ${tous.map((r) => r.key).join(", ") || "aucun"}. Rien n'a été fait.`);
 }
+// clé ; false : « aucun », écrit par l'app quand le personnage qui joue n'est pas enregistré ; null : rien d'indiqué
 export function shownChar() {
   const f = process.env.BIGITOOLS_SHOWN;
   if (!f) return null;
-  try { return JSON.parse(fs.readFileSync(f, "utf8")).key || null; } catch { return null; }
+  try { const s = JSON.parse(fs.readFileSync(f, "utf8")); return s.aucun ? false : s.key || null; } catch { return null; }
 }
 
 const SLOT_NAMES = { 0: "Munitions", 1: "Tête", 2: "Cou", 3: "Épaules", 4: "Chemise", 5: "Torse", 6: "Taille", 7: "Jambes",

@@ -54,7 +54,7 @@ async function download(url, file) {
   const buf = Buffer.from(await res.arrayBuffer());
   const head = buf.subarray(0, 4000).toString("utf8");
   if (!buf.length || /^\s*</.test(head) || (file.endsWith(".csv") && !/\bID\b/.test(head.split("\n")[0]))) throw new Error(`Réponse inattendue : ${url}`); // page d'erreur : l'ancienne table reste
-  saveFile(file, buf);
+  saveFile(file, buf, { journal: true }); // écrit sur le disque pour de bon : « complet » ne doit jamais précéder une table encore en mémoire
 }
 
 // Tous les fichiers téléchargés sont là. Faux après un premier téléchargement coupé.

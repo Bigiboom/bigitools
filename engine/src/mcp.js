@@ -215,7 +215,7 @@ tool("obtenir",
   objet: z.string().describe("ID ou nom de l'objet"),
 }, ({ perso, objet }) => { fresh(); const id = /^\d+$/.test(objet) ? Number(objet) : K.search(objet, "item", 1)[0]?.id;
   if (!id) return { error: `Objet introuvable : ${objet}` };
-  return OB.howToGet(id, K.charNomme(perso)); });
+  return OB.howToGet(id, perso ? K.charNomme(perso) : K.resolveChar()); }); // sans personnage enregistré : les sources seules
 
 tool("sessions",
   "Bilans des sessions de jeu d'un perso, tirés des journaux du jeu (écrits à la fermeture du jeu) : durée, zone, monstres tués (et par heure), " +

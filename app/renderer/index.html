@@ -40,7 +40,8 @@
       <div class="bug-head"><img src="btasset://a/ui/bug-help.png" alt="" class="bug-ic"><b>Signaler un bug</b><span class="qtip" tabindex="0" role="button" aria-label="Aide" data-tip="Envoyé avec le message : capture de BigiTools et contexte (guide, étape, quêtes, dernières actions, version). Pseudos masqués, messages privés floutés. Aucun compte requis.">?</span><span class="grow"></span><button class="btn small ghost" id="bug-x" title="Fermer">✕</button></div>
       <label class="bug-l" for="bug-txt">Problème constaté et résultat attendu</label>
       <textarea class="input" id="bug-txt" rows="5" placeholder="Ex. : guide Durotar, étape « Rendre la quête » non validée après le rendu."></textarea>
-      <details class="bug-prev"><summary>Voir ce qui sera envoyé</summary><img id="bug-thumb" alt="Capture de BigiTools, pseudos masqués" hidden><pre id="bug-prev"></pre></details>
+      <p class="small warn" id="bug-avert" hidden></p>
+      <details class="bug-prev" id="bug-det"><summary>Voir ce qui sera envoyé</summary><img id="bug-thumb" alt="Capture de BigiTools, pseudos masqués" hidden><pre id="bug-prev"></pre></details>
       <div class="bug-btns"><button class="btn small ghost" id="bug-copy" title="Pour un envoi par un autre canal">Copier le rapport</button><span class="grow"></span><button class="btn" id="bug-send">Envoyer</button></div>
     </div>
   </div>

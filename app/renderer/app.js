@@ -5341,8 +5341,8 @@ async function bugNames() {
     ...(Array.isArray(raw.mail) ? raw.mail : []).flatMap((m) => parts(m.sender)), ...(bugConnus?.noms || []).flatMap(parts), ...(bugConnus?.entiers || []),
     ...[...(LIVE.groupVus || []), ...Object.values(LIVE.groupNames || {}), ...liveGroup().map((g) => g.name)].flatMap(parts)]); };
   pose();
-  const r = await call("bugNoms").catch((e) => { if (!bugConnus) throw e; });
-  if (r) { bugConnus = r; pose(); }
+  const lu = call("bugNoms").then((r) => { if (r) { bugConnus = r; pose(); } }); // moteur muet : pas plus de 5 s d'attente, sa réponse servira quand même
+  await Promise.race([lu, new Promise((_, non) => setTimeout(non, 5000, new Error("Moteur sans réponse.")))]).catch((e) => { if (!bugConnus) throw e; });
 }
 const bugClean = (t) => bugMask(pathMask(t), "<pseudo>");
 // capture de l'app au moment du clic : pseudos masqués ; messages privés et screens du jeu collés, floutés en entier
@@ -5360,7 +5360,7 @@ async function bugCapture() {
 async function bugReport(text) {
   await bugNames().catch(() => {}); // liste incomplète : l'aperçu masque ce qui est connu, l'envoi et la copie sont refusés
   const info = await G.bug.info().catch(() => ({}));
-  const ctx = await call("bugContext", { key: state.key }).catch((e) => ({ quests: [], events: [], error: e?.message || String(e) }));
+  const ctx = await Promise.race([call("bugContext", { key: state.key }), new Promise((_, non) => setTimeout(non, 5000, new Error("Moteur sans réponse.")))]).catch((e) => ({ quests: [], events: [], error: e?.message || String(e) }));
   const r = state.raw, d = GUIDE.data;
   const VIEW_FR = { chat: "Conseiller", guide: "Guide", character: "Personnage", quests: "Journal de quêtes", access: "Accès", map: "Carte", inventory: "Sacs et banque", ah: "Hôtel des ventes", whispers: "Messages privés", addons: "Addons", settings: "Réglages" };
   const where = [`Onglet : ${VIEW_FR[state.view] || state.view}${document.body.classList.contains("map-full") ? " (plein écran)" : ""}`,
@@ -5378,26 +5378,53 @@ async function bugReport(text) {
     "", "### Dernières actions", "```", ...(ctx.events.length ? ctx.events : ["(aucune)"]), "```"].join("\n");
   return bugClean(body);
 }
+// Moteur jamais démarré : la liste des pseudos manque, le rapport complet n'est pas sûr. Rapport réduit, seulement à copier : texte tapé, versions,
+// erreurs dont chaque mot est connu (BUG_MOTS). Les passages entre guillemets sont retirés ; un chemin, un nom ou un mot inconnu écarte la ligne entière.
+const BUG_MOTS = new Set(`a absente app arrêté at aucune base bigiui busy call constant copyfile Cannot database data date de defined directory disk disque du end Error EACCES EBUSY EIO ENOENT ENOSPC ENOTFOUND EPERM
+  ECONNREFUSED ECONNRESET ETIMEDOUT exceeded Failed failed fetch fichier file full function image in input interface Invalid is iterable jeu js JSON length locked loop malformed Maximum mkdir Moteur moteur no not null number object of open or
+  operation permitted plein position properties property pseudo RangeError read reading redémarré ReferenceError rename réessayer réponse resource sans Script set setting size SQLITE_BUSY SQLITE_CORRUPT SQLITE_FULL stack string such SyntaxError
+  table the timeout to token TypeError undefined Unexpected unlink value`.split(/\s+/));
+function bugErreurSure(l) {
+  const t = bugClean(l).replace(/^\d\d:\d\d:\d\d moteur [a-z]\w* : /i, (m) => m.replace(/ moteur \w+/, " moteur")) // nom de la demande : inutile
+    .replace(/«[^«»]*»|“[^“”]*”|"[^"]*"|'[^']*'|`[^`]*`/g, "[…]");
+  return (t.match(/[\p{L}\p{N}_]+/gu) || []).every((m) => /^\d{1,5}$/.test(m) || BUG_MOTS.has(m)) ? t : null;
+}
+async function bugReduit(text) {
+  const info = await G.bug.info().catch(() => ({})), errs = BUG_ERRS.slice(-12), sures = errs.map(bugErreurSure).filter(Boolean), hors = errs.length - sures.length;
+  const corps = bugClean([`### Ce qui s'est passé`, text || "(à compléter)", "", "### Versions", `- BigiTools ${info.version || "?"}${info.installed ? " (installé)" : ""} · ${info.platform === "win32" ? "Windows" : info.platform === "darwin" ? "Mac" : info.platform || "?"} ${info.os || ""} ${info.arch || ""}`,
+    "", "### Dernières erreurs", ...(sures.length ? ["```", ...sures, "```"] : ["(aucune)"]), ...(hors ? [`(${hors} ligne${hors > 1 ? "s" : ""} laissée${hors > 1 ? "s" : ""} de côté)`] : []), "", "(rapport réduit : moteur indisponible)"].join("\n"));
+  return G.bug.apercu ? G.bug.apercu(corps).catch(() => corps) : corps; // dernier filtre de main.js compris : l'aperçu est le texte copié
+}
+let bugVu = null; // { texte, corps } : rapport réduit affiché, copié tel quel au clic suivant
+function bugMontre(vu) {
+  bugVu = vu;
+  $("#bug-copy").textContent = vu ? "Copier ce rapport réduit" : "Copier le rapport";
+  $("#bug-avert").hidden = !vu;
+  $("#bug-avert").textContent = vu ? "Moteur indisponible : envoi impossible, la liste des pseudos à masquer manque. Rapport réduit ci-dessous, sans capture, sans quêtes ni actions. Un pseudo tapé dans le texte peut y rester : à relire avant de copier. Rien n'est encore copié." : "";
+  $("#bug-thumb").hidden = !!vu || !bugShot?.thumb;
+  if (vu) { $("#bug-prev").textContent = vu.corps; $("#bug-det").open = true; }
+}
 async function bugOpen() {
   $("#w-bug").disabled = true;
   bugShot = await bugCapture(); // l'écran tel qu'il était au moment du clic, avant le formulaire
-  $("#bug-thumb").hidden = !bugShot.thumb; $("#bug-thumb").src = bugShot.thumb || "";
+  bugMontre(null); $("#bug-thumb").src = bugShot.thumb || "";
   $("#w-bug").disabled = false;
   $("#bug-dlg").hidden = false;
   $("#bug-txt").focus();
-  $("#bug-prev").textContent = await bugReport($("#bug-txt").value.trim());
+  await bugApercu();
 }
+async function bugApercu() { const t = await bugReport($("#bug-txt").value.trim()); if (!bugVu) $("#bug-prev").textContent = t; }
 $("#w-bug").addEventListener("click", bugOpen);
 $("#bug-x").addEventListener("click", () => ($("#bug-dlg").hidden = true));
 $("#bug-dlg").addEventListener("click", (e) => { if (e.target.id === "bug-dlg") $("#bug-dlg").hidden = true; });
-$("#bug-txt").addEventListener("change", async () => { $("#bug-prev").textContent = await bugReport($("#bug-txt").value.trim()); });
-const bugPret = (corps) => { if (bugConnus) return true; $("#bug-prev").textContent = corps; toast("Rapport non transmis : la liste des pseudos à masquer n'est pas disponible. Réessayer dans un instant, ou relancer BigiTools."); return false; };
+$("#bug-txt").addEventListener("change", bugApercu);
+$("#bug-txt").addEventListener("input", () => { if (bugVu) bugMontre(null); }); // texte changé : l'aperçu ne vaut plus
 $("#bug-send").addEventListener("click", async () => {
   const text = $("#bug-txt").value.trim();
   if (text.length < 5) { $("#bug-txt").focus(); return toast("Description du problème requise."); }
   const btn = $("#bug-send"); btn.disabled = true; btn.textContent = "Envoi…";
   const body = await bugReport(text);
-  if (!bugPret(body)) { btn.disabled = false; btn.textContent = "Envoyer"; return; }
+  if (!bugConnus) { btn.disabled = false; btn.textContent = "Envoyer"; return toast("Rapport non envoyé : la liste des pseudos à masquer n'est pas disponible. Réessayer dans un instant, ou « Copier le rapport » pour une version réduite."); }
   const r = await G.bug.send({ title: bugClean(`[Bug] ${text.replace(/\s+/g, " ").slice(0, 70)}`), body, withShot: !!bugShot?.ok }).catch((e) => ({ ok: false, error: e?.message || String(e) }));
   btn.disabled = false; btn.textContent = "Envoyer";
   if (!r.ok) return toast(`Envoi impossible (${esc(r.error)}). Utiliser « Copier le rapport ».`); // le texte reste dans la fenêtre
@@ -5406,8 +5433,11 @@ $("#bug-send").addEventListener("click", async () => {
 });
 $("#bug-copy").addEventListener("click", async () => {
   const text = $("#bug-txt").value.trim();
+  if (bugVu?.texte === text) { await G.bug.copy(bugVu.corps); return toast("Rapport réduit copié, sans capture."); }
+  const btn = $("#bug-copy"); btn.disabled = true;
+  try { await bugNames().catch(() => {}); if (!bugConnus) return bugMontre({ texte: text, corps: await bugReduit(text) }); } finally { btn.disabled = false; }
   const body = await bugReport(text);
-  if (!bugPret(body)) return;
+  bugMontre(null);
   await G.bug.copy(body);
   toast("Rapport copié. Capture enregistrée à part : clic pour ouvrir son dossier.", () => G.bug.showShot());
 });

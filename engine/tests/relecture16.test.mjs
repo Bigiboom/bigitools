@@ -1,4 +1,5 @@
-// Défauts trouvés à la seizième relecture (coupures, écritures, identité en direct, messages privés) : chaque essai échoue sur le code d'avant. Personnages inventés.
+// Défauts trouvés à la seizième relecture (coupures, écritures, identité en direct, messages privés) . Les essais échouent sur le code d'avant (199fa11), sauf trois des quatre
+// « addons : … coupé à chaque étape » (retrait sur un autre disque, remplacement) : ils y passaient déjà et gardent ce comportement. Personnages inventés.
 import test, { after } from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs"; import path from "node:path"; import { spawnSync } from "node:child_process";
 import { TMP, cleanup } from "./env.mjs"; after(cleanup);
 const W = process.env.BIGITOOLS_WOW_DIR = path.join(TMP, "wow16"), SAUVE = process.env.BIGITOOLS_BACKUPS = path.join(TMP, "sauve16"), AD = path.join(W, "Interface", "AddOns"); fs.mkdirSync(AD, { recursive: true });
@@ -44,7 +45,8 @@ function avec({ coupe = 0, tenu = null, autreDisque = false }, f) {
     if (m === "rmSync" && la && VRAI.statSync(a).isDirectory() && ++n === coupe) { for (const x of VRAI.readdirSync(a).slice(0, 1)) VRAI.rmSync(path.join(a, x), { recursive: true }); stop(); }
     const x = VRAI[m](a, ...r); if (la && ++n === coupe) stop(); return x;
   };
-  try { f(); return { mort, n }; } catch (e) { return { mort, n, e }; } finally { for (const m of MUETS) fs[m] = VRAI[m]; }
+  const attente = Atomics.wait; Atomics.wait = () => "timed-out"; // les nouveaux essais de renommage, sans les pauses
+  try { f(); return { mort, n }; } catch (e) { return { mort, n, e }; } finally { Atomics.wait = attente; for (const m of MUETS) fs[m] = VRAI[m]; }
 }
 const NOMS = ["Aa", "Aa_B", "Aa_C"], entier = (d, v) => ["A.lua", "B.lua", "Z.lua"].every((f) => { try { return fs.readFileSync(path.join(d, f), "utf8") === v; } catch { return false; } });
 const pose = (d, n, v) => { ecrit(path.join(d, n, `${n}.toc`), `## Interface: 16001\n## Title: ${n}\n## Version: ${v}\n## X-Curse-Project-ID: 1016\n`); for (const f of ["A", "B", "Z"]) ecrit(path.join(d, n, `${f}.lua`), v); };
