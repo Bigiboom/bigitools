@@ -643,7 +643,7 @@ function priceTxt(C, item, n = 1) {
   try {
     const p = itemPrice(item, { market: marketOf(C.d) });
     const sold = (jparse(one("SELECT data FROM item WHERE id = ?", item)?.data)?.vendors || []).length > 0;
-    const hv = p.ah?.value, pnj = sold ? p.vendorBuy : 0;
+    const hv = C.sansHV ? null : p.ah?.value, pnj = sold ? p.vendorBuy : 0;
     const parts = [];
     if (pnj) parts.push(`${money(pnj * n)} chez le marchand`);
     if (hv) parts.push(`≈ ${money(Math.round(hv * n))} à l'HV`);

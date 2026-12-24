@@ -80,7 +80,8 @@ async function compileTout(part, parts, sortie) {
     let titre = null, suites = {};
     for (const f of g.faction ? [g.faction] : ["Horde", "Alliance"]) for (const race of RACES[f]) for (const CLASS of CLASSES) {
       const C = G.__test.charState("guides-addon");
-      C.me = { CLASS, race, faction: f, level: 60, sex: 2 }; C.level = 60;
+      C.me = { CLASS, race, faction: f, level: 60, sex: 2 }; C.level = 60; C.sansHV = true; // un prix d'hôtel des ventes figé serait faux dès le lendemain
+     
       C.d = { ...C.d, classFile: CLASS, raceFile: race, faction: f };
       C.s = { ...C.s, settings: { ...C.s.settings, groupQuests: false, dungeons: g.withDungeons || g.category === "donjon" ? DONJONS : [], reagents: "farm", profTarget: {} } };
       if (!G.__plan.fits(g, C)) continue;

@@ -86,6 +86,7 @@ end
 local function Draw()
     Clear()
     if DB().noGuide or DB().noTaxiPath or not S.Plan() then return true end
+    if type(BigiUI) == "table" and BigiUI.GuideActif and BigiUI.GuideActif() then return true end -- guide suivi par BigiUI
     local win, area, modern = Window()
     if not win then return false end
     local nodes, here = Nodes(), nil
