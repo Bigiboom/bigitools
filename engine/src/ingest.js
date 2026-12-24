@@ -66,14 +66,17 @@ const SECTIONS = {
   stats: { pick: (c) => c.stats ?? null, ts: "stats" },
 };
 
+const cleEtat = (file) => file + "#4"; // à augmenter quand la lecture change : chaque fichier est alors relu une fois après la mise à jour
 function fileChanged(db, file, force) {
-  const st = fs.statSync(file);
-  file += "#3"; // à augmenter quand la lecture change : chaque fichier est alors relu une fois après la mise à jour
-  const row = db.prepare("SELECT mtime, size FROM ingest_state WHERE file = ?").get(file);
+  const st = fs.statSync(file), row = etatImport(db, file);
   const mtime = Math.floor(st.mtimeMs);
   if (!force && row && row.mtime === mtime && row.size === st.size) return null;
-  return () => db.prepare("INSERT OR REPLACE INTO ingest_state VALUES (?, ?, ?, ?)").run(file, mtime, st.size, Date.now());
+  const mark = () => db.prepare("INSERT OR REPLACE INTO ingest_state VALUES (?, ?, ?, ?)").run(cleEtat(file), mtime, st.size, Date.now());
+  mark.premier = !row;
+  return mark;
 }
+// dernier import réussi d'un fichier (mtime : version du fichier réellement lue), ou null
+export const etatImport = (db, file) => db.prepare("SELECT mtime, size, t FROM ingest_state WHERE file = ?").get(cleEtat(file)) || null;
 
 // ---------------------------------------------------------------- BigiTools
 // plus compté ni listé ; son historique reste dans la base
@@ -238,6 +241,7 @@ function ingestAuctionator(db, file) {
 }
 
 // ---------------------------------------------------------------- WIM (MP)
+export const AMI_BNET = "Ami Battle.net"; // ami dont le journal du jeu ne donne pas le nom
 function parseBlob(blob) {
   if (typeof blob !== "string" || !blob) return null;
   try {
@@ -274,8 +278,9 @@ export function connus(db) {
 }
 // Personnages que peut désigner une messagerie (royaume + nom ; nom court, « Nom-Suite » ou « Nom Suite »). Un nom complet ou un royaume
 // connu fait foi : un personnage pas encore relevé n'est jamais remplacé par un homonyme.
+const plat = (s) => String(s || "").toLowerCase().replace(/[\s'’-]+/g, ""), suite = (k) => plat(k.slice(k.split("-")[0].length));
 export function possibles(persos, realm, nom) {
-  const n = String(nom || "").trim().replace(/\s+/g, "-"), court = n.split("-")[0], plat = (s) => String(s || "").toLowerCase().replace(/[\s'’-]+/g, ""), suite = (k) => plat(k.slice(k.split("-")[0].length));
+  const n = String(nom || "").trim().replace(/\s+/g, "-"), court = n.split("-")[0];
   const cles = (l) => [...new Set(l.map((p) => p.vers))];
   if (!n) return [];
   const entier = persos.filter((p) => p.key === n);
@@ -288,20 +293,30 @@ export function possibles(persos, realm, nom) {
 }
 // À qui est cette messagerie ? seul : clé certaine, sinon null ; l : personnages possibles, à départager par l'heure de jeu.
 // Un prénom sans royaume ne suffit que si le jeu n'a qu'un seul personnage de ce prénom : « le seul connu de l'app » n'est pas une preuve.
+// Avec un royaume, il faut qu'un de ces personnages y soit pour de bon, ou soit le seul de ce prénom dans le jeu : sinon le message attend.
 export function designe(persos, realm, nom) {
   const l = possibles(persos, realm, nom), releves = new Set(persos.filter((p) => p.releve).map((p) => p.vers));
+  const complet = /[\s-]/.test(String(nom || "").trim()) || persos.some((p) => p.key === nom), sansRoyaume = !realm || realm === "BigiUI", r = plat(realm);
+  if (!complet && !sansRoyaume && !persos.some((p) => l.includes(p.vers) && (suite(p.key) === r || plat(p.serveur) === r || (l.length === 1 && p.jeu)))) return { seul: null, l: [] };
   if (l.length !== 1) return { seul: null, l: l.filter((k) => releves.has(k)) };
   if (!releves.has(l[0])) return { seul: null, l: [] }; // pas encore relevé : le message attend son arrivée
-  const complet = /[\s-]/.test(String(nom || "").trim()) || persos.some((p) => p.key === nom), sansRoyaume = !realm || realm === "BigiUI";
   return { seul: complet || !sansRoyaume || persos.some((p) => p.vers === l[0] && p.jeu) ? l[0] : null, l };
 }
-function ingestWim(db, file) {
+function ingestWim(db, file, premier) {
   const sv = parseSavedVariables(fs.readFileSync(file, "utf8"));
   const persos = connus(db);
   // aussi les messages déjà en base, rangés jusqu'à la 1.0.6 chez le personnage connecté à cette heure-là
   const range = db.prepare("UPDATE whisper SET char_key = ?1 WHERE realm = ?2 AND character = ?3 AND char_key IS NOT ?1");
   const ins = db.prepare("INSERT OR IGNORE INTO whisper (realm, character, contact, t, inbound, sender, msg) VALUES (?, ?, ?, ?, ?, ?, ?)");
   const libere = db.prepare("UPDATE whisper SET char_key = NULL WHERE realm = ?1 AND character = ?2 AND char_key IS NOT NULL AND char_key NOT IN (SELECT value FROM json_each(?3))"); // personnage inconnu : jamais chez un autre
+  // le journal du jeu a pu être lu avant WIM : la ligne du même message (3 s près, un pour un) laisse sa place. premier : doublons d'avant la 1.0.9.
+  const journal = new Map(), retire = db.prepare("DELETE FROM whisper WHERE rowid = ?");
+  for (const j of db.prepare("SELECT rowid, contact, t, inbound, msg FROM whisper WHERE realm = 'journal' AND character = ''").all()) { const k = `${j.inbound}|${j.msg}`; if (journal.has(k)) journal.get(k).push(j); else journal.set(k, [j]); }
+  const double = (convo, r) => {
+    const t = r.time ?? 0, l = journal.get(`${r.inbound ? 1 : 0}|${r.msg}`) || [];
+    const j = l.filter((x) => Math.abs(x.t - t) <= 3 && (memeContact(x.contact, convo) || (x.contact === AMI_BNET && convo.includes("#")))).sort((a, b) => Math.abs(a.t - t) - Math.abs(b.t - t))[0];
+    if (j) { retire.run(j.rowid); l.splice(l.indexOf(j), 1); n--; }
+  };
   let n = 0;
   const vus = new Set();
   const addConvo = (realm, character, convo, tbl) => {
@@ -309,6 +324,7 @@ function ingestWim(db, file) {
       if (!r || typeof r !== "object" || typeof r.msg !== "string") continue;
       const res = ins.run(realm, character, convo, r.time ?? 0, r.inbound ? 1 : 0, r.from ?? null, r.msg);
       n += Number(res.changes);
+      if (res.changes || premier) double(convo, r);
     }
   };
   tx(db, () => {
@@ -336,7 +352,7 @@ function ingestWim(db, file) {
     }
     for (const v of vus) { const [realm, character] = v.split("\n"), { seul, l } = designe(persos, realm, character); if (seul) range.run(seul, realm, character); else libere.run(realm, character, JSON.stringify(l)); }
   });
-  return { newMessages: n };
+  return { newMessages: Math.max(0, n) };
 }
 
 // ---------------------------------------------------------------- BigiUI (MP) : addon BIGILUA, qui remplace WIM
@@ -422,12 +438,13 @@ export function ingestAll({ force = false, db = null, log = console.log } = {}) 
       if (!fs.existsSync(file)) continue;
       const mark = fileChanged(db, file, relire);
       if (!mark) continue;
-      const t0 = Date.now();
+      // plusieurs comptes : la réussite de l'un ne cache pas l'échec d'un autre. lus : fichiers importés ; echecs : ceux dont les données ne sont pas à jour
+      const t0 = Date.now(), r = (report[name] ||= { lus: 0 });
       try {
-        report[name] = { ...fn(db, file), ms: Date.now() - t0 };
-        mark();
+        Object.assign(r, fn(db, file, mark.premier), { ms: Date.now() - t0 });
+        mark(); r.lus++;
       } catch (e) {
-        report[name] = { error: String(e.message || e) };
+        r.error = String(e.message || e); (r.echecs ||= []).push({ file, error: r.error });
       }
       log?.(`[ingest] ${name}`, report[name]);
     }

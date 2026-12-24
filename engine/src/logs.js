@@ -13,12 +13,11 @@ import { dbs } from "./knowledge.js";
 import { tx } from "./db.js";
 import { itemPrice, marketOf } from "./prices.js";
 import { XP_TO_LEVEL } from "./guides.js";
-import { connus, memeContact, designe } from "./ingest.js";
+import { AMI_BNET as BNET_FRIEND, connus, memeContact, designe } from "./ingest.js";
 
 const LOGS = path.join(WOW_DIR, "Logs");
 const CHAT = path.join(LOGS, "WoWChatLog.txt");
 const BNET_CODE = /^\|K[a-z]\d+\|k$/; // ami Battle.net dans le journal du jeu : code de session, pas un nom
-const BNET_FRIEND = "Ami Battle.net";
 const VIES = "vies", PASSAGES = "passages"; // marques dans log_file
 // Nettoie les MP d'amis Battle.net déjà importés sous leur code : doublons d'un message de WIM retirés, le reste renommé.
 function cleanBnetCodes() {

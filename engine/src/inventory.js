@@ -49,6 +49,7 @@ export function accountHoldings() {
       const list = m.get(it.id) || [];
       const same = list.find((x) => x.char === c.key && x.where === it.where);
       if (same) same.count += it.count; else list.push({ char: c.key, where: it.where, count: it.count });
+      if (it.lie) { const x = same || list.at(-1); x.lies = (x.lies || 0) + it.count; }
       m.set(it.id, list);
     }
     for (const link of Object.values(d.equipment || {})) {
@@ -177,9 +178,11 @@ export function keepFor(id, key, held) {
     const d = jparse(dbs().P.prepare("SELECT data FROM character WHERE key = ?").get(key)?.data) || {};
     KEEP = { key, level: d.level || 1, cls: d.class, reasons: keepReasons(d) }; keepAt = Date.now();
   }
-  const it = dbs().G.prepare("SELECT id, class, subclass, req_level FROM item WHERE id = ?").get(id);
+  const it = dbs().G.prepare("SELECT id, class, subclass, req_level, sell_price FROM item WHERE id = ?").get(id);
   const keep = staticReason(it, KEEP.level, KEEP.cls) || KEEP.reasons.get(id);
-  return keep ? { verdict: "garder", keep } : {};
+  if (keep) return { verdict: "garder", keep };
+  const miens = held.filter((h) => h.char === key && h.where !== "équipé"); // tous déjà liés : l'HV n'est pas possible
+  return miens.every((h) => h.lies === h.count) ? { lie: true, verdict: it?.sell_price ? "pnj" : "aucune valeur" } : {};
 }
 let HOLD = null, holdAt = 0;
 function accountHoldingsCached() {

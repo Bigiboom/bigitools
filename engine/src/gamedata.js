@@ -11,7 +11,7 @@ import { bakedAvailable, loadBaked } from "./questiedb-baked.js";
 import { packDir } from "./packs.js";
 
 import { tx } from "./db.js";
-import { fetchT, saveFile } from "./files.js";
+import { fetchT, saveFile, renomme } from "./files.js";
 import { SPELL_TABLES, buildSpellInfo } from "./spelldata.js";
 
 const QUESTIE_BASE = "https://raw.githubusercontent.com/Questie/QuestieDB/HEAD/";
@@ -59,21 +59,39 @@ async function download(url, file) {
 
 // Tous les fichiers téléchargés sont là. Faux après un premier téléchargement coupé.
 export const sourcesCompletes = () => [...Object.keys(QUESTIE_FILES).map((k) => path.join(qDir, k + ".lua")), ...WAGO_TABLES.map((t) => path.join(wDir, t + ".csv")), ...WAGO_EN.map((t) => path.join(wDir, t + ".enUS.csv"))].every((f) => fs.existsSync(f));
+// Tout est d'abord téléchargé à part : un arrêt au milieu ne mélange jamais des tables de deux versions du client. « complet » autorise la bascule.
+const NOUVEAU = path.join(RAW_DIR, ".nouveau"), COMPLET = path.join(NOUVEAU, "complet");
+// Bascule du lot complet, fichier par fichier. Coupée : reprise au lancement suivant et avant toute construction de la base.
+export function termineSources() {
+  if (!fs.existsSync(COMPLET)) return false;
+  for (const [nom, dir] of [["questie", qDir], ["wago", wDir]]) {
+    fs.mkdirSync(dir, { recursive: true });
+    for (const f of fs.existsSync(path.join(NOUVEAU, nom)) ? fs.readdirSync(path.join(NOUVEAU, nom)) : []) renomme(path.join(NOUVEAU, nom, f), path.join(dir, f));
+  }
+  try { fs.rmSync(NOUVEAU, { recursive: true, force: true }); } catch { /* occupé : vide, retiré au prochain téléchargement */ }
+  return true;
+}
 export async function downloadSources(log = console.log) {
-  fs.mkdirSync(qDir, { recursive: true });
-  fs.mkdirSync(wDir, { recursive: true });
-  for (const [k, rel] of Object.entries(QUESTIE_FILES)) {
-    await download(QUESTIE_BASE + rel, path.join(qDir, k + ".lua"));
-    log?.("[gamedata] Questie", k);
-  }
-  for (const t of WAGO_TABLES) {
-    await download(`https://wago.tools/db2/${t}/csv?product=wowf&locale=frFR`, path.join(wDir, t + ".csv"));
-    log?.("[gamedata] wago", t);
-  }
-  for (const t of WAGO_EN) {
-    await download(`https://wago.tools/db2/${t}/csv?product=wowf&locale=enUS`, path.join(wDir, t + ".enUS.csv"));
-    log?.("[gamedata] wago (anglais)", t);
-  }
+  termineSources();
+  fs.rmSync(NOUVEAU, { recursive: true, force: true }); // téléchargement précédent coupé
+  const q = path.join(NOUVEAU, "questie"), w = path.join(NOUVEAU, "wago");
+  for (const d of [q, w]) fs.mkdirSync(d, { recursive: true });
+  try {
+    for (const [k, rel] of Object.entries(QUESTIE_FILES)) {
+      await download(QUESTIE_BASE + rel, path.join(q, k + ".lua"));
+      log?.("[gamedata] Questie", k);
+    }
+    for (const t of WAGO_TABLES) {
+      await download(`https://wago.tools/db2/${t}/csv?product=wowf&locale=frFR`, path.join(w, t + ".csv"));
+      log?.("[gamedata] wago", t);
+    }
+    for (const t of WAGO_EN) {
+      await download(`https://wago.tools/db2/${t}/csv?product=wowf&locale=enUS`, path.join(w, t + ".enUS.csv"));
+      log?.("[gamedata] wago (anglais)", t);
+    }
+    saveFile(COMPLET, "1", { journal: true });
+  } catch (e) { try { fs.rmSync(NOUVEAU, { recursive: true, force: true }); } catch { /* retiré au prochain téléchargement */ } throw e; }
+  termineSources();
 }
 
 // --------------------------------------------------------------- lecture
@@ -186,6 +204,7 @@ export function swapGameDB(tmp = GAME_DB + ".tmp") {
   fs.rmSync(old, { force: true });
 }
 export function buildGameDB(log = console.log) {
+  termineSources();
   const tmp = GAME_DB + ".tmp";
   for (const f of [tmp, tmp + "-journal"]) fs.rmSync(f, { force: true });
   const db = new DatabaseSync(tmp);

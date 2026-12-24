@@ -256,12 +256,12 @@ function placeTip(e) {
   tipEl.style.top = Math.max(8, y) + "px";
 }
 
-function slotHTML({ id, link, count, quality, empty, dura, title } = {}) {
+function slotHTML({ id, link, count, quality, empty, dura, title, lie } = {}) {
   const p = link ? parseLink(link) : null;
   const itemId = id ?? p?.id;
   const q = quality ?? p?.quality;
   if (!itemId) return `<div class="slot empty" style="background-image:url('${empty || "btasset://a/ui/empty-slot.png"}')" ${title ? `title="${esc(title)}"` : ""}></div>`;
-  return `<div class="slot q${q ?? 1}" data-tt="item:${itemId}"><img class="icon" src="${icon()}" data-icon="item:${itemId}">${count > 1 ? `<span class="count">${count}</span>` : ""}${dura ? `<span class="dura">${dura}</span>` : ""}</div>`;
+  return `<div class="slot q${q ?? 1}" data-tt="item:${itemId}"${lie ? ' data-lie="1"' : ""}><img class="icon" src="${icon()}" data-icon="item:${itemId}">${count > 1 ? `<span class="count">${count}</span>` : ""}${dura ? `<span class="dura">${dura}</span>` : ""}</div>`;
 }
 
 // ================================================================= fenêtre et navigation
@@ -324,13 +324,13 @@ function persoChange() { GUIDE.data = GUIDE.frameKey = null; guideChain = null; 
 async function loadChar({ live = false, views = LIVE_VIEWS } = {}) {
   const tok = ++loadSeq, key = state.key;
   if (key !== persoSuivi) { persoSuivi = key; persoChange(); }
-  if (!key) { state.char = state.raw = null; renderSidebar(); return; }
+  if (!key) { state.char = state.raw = state.rawKey = null; renderSidebar(); return; }
   let r;
   try { r = await Promise.all([call("character", { key }), call("rawCharacter", { key })]); }
   catch (e) { if (tok === loadSeq && !live) toast(`Personnage non chargé : ${esc(e.message)}`); return; }
   if (tok !== loadSeq) return;
   if (LIVE.inv && LIVE.invKey !== key) { liveInvReset(); LIVE.invKey = key; }
-  [state.char, state.raw] = r;
+  [state.char, state.raw] = r; state.rawKey = key;
   if (state.raw?.bank) { delete state.raw.bank["-1"]; if (!Object.keys(state.raw.bank).length) state.raw.bank = null; } // trousseau enregistré comme banque (addon jusqu'à 0.16)
   MAPV.markers = {}; MAPV.pois = {}; // quêtes et métiers ont pu changer : repères relus à l'affichage
   guideRefresh(); // guide de donjon : le /reload confirme les étapes
@@ -393,13 +393,19 @@ const CLASS_FR = { Mage: "MAGE", Guerrier: "WARRIOR", Guerrière: "WARRIOR", Pal
 const classFileOf = (name) => CLASS_FR[name] || "MAGE";
 
 // ================================================================= barre d'état
+// relevé le plus récent réellement importé, tous comptes confondus ; echec : un fichier au moins n'a pas pu l'être
+function releveLu(s) {
+  const de = (n) => (s.files || []).filter((f) => f.file === n), l = de("BigiTools.lua").length ? de("BigiTools.lua") : de("Grimoire.lua");
+  return { at: l.map((f) => f.lu || (f.echec ? null : f.modified)).filter(Boolean).sort().pop() || null, echec: l.find((f) => f.echec)?.echec || null };
+}
+const causeImport = (e) => (/disk is full|ENOSPC/i.test(e) ? "Disque plein : libérer de la place." : `Relevé non importé (${e}).`);
 async function refreshStatus() {
   try {
     state.status = await call("status");
     const s = state.status;
-    const g = s.files.find((f) => f.file === "BigiTools.lua") || s.files.find((f) => f.file === "Grimoire.lua");
-    const fresh = g && Date.now() - new Date(g.modified).getTime() < 6 * 3600e3;
-    $("#st-data").innerHTML = `<span class="dot ${fresh ? "" : "warn"}"></span>Données du jeu : <b>${g ? ago(g.modified) : "aucune"}</b>`;
+    const g = releveLu(s), fresh = g.at && !g.echec && Date.now() - new Date(g.at).getTime() < 6 * 3600e3;
+    $("#st-data").innerHTML = `<span class="dot ${fresh ? "" : "warn"}"></span>Données du jeu : <b>${g.echec ? "import en échec" : g.at ? ago(g.at) : "aucune"}</b>`;
+    $("#st-data").title = g.echec ? `${causeImport(g.echec)} Dernier relevé lu : ${g.at ? ago(g.at) : "aucun"}.` : "";
     const m = s.markets?.[0], tsm = (await call("tsmStatus").catch(() => null))?.realms?.find((r) => r.at);
     $("#st-ah").innerHTML = tsm ? `Prix TSM : <b>${ago(tsm.at)}</b>` : m ? `Prix de l'HV : <b>${esc(frDay(m.lastScan))}</b>` : "Prix de l'HV : aucun";
     $("#st-game").innerHTML = s.gameDbBuilt ? `Base du jeu : <b>${new Date(s.gameDbBuilt).toLocaleDateString("fr-FR")}</b>` : "";
@@ -439,10 +445,12 @@ function engineState(down) {
 G.onService(async (m) => {
   if (m.event === "down") engineState(m.data || {});
   if (m.event === "ready") engineState(null);
+  if (m.event === "importRate") refreshStatus();
   if (m.event === "plan" && m.data) { PLAN_SEEN.set(m.data.key, m.data); qgRender(); }
   if (m.event === "updated" || m.event === "ready") {
     call("liveGeo").then((g) => { if (g && g.t !== LIVE.geo?.t) { LIVE.geo = g; LIVE.hintGeo = g.cols ? { cols: g.cols } : null; } }).catch(() => {});
     ACC.data = null; // accès à recalculer avec les nouvelles données
+    bugNames().catch(() => {}); // pseudos à masquer, prêts même si le moteur tombe en panne ensuite
     await loadChars({ live: true, views: RELOAD_VIEWS }).catch(() => {});
     refreshStatus();
   }
@@ -636,7 +644,8 @@ function renderStreaming() {
   });
 }
 
-async function sendPrompt(text, chKey = "main", { screen, label, instant, mode } = {}) {
+// qui : personnage en jeu d'où vient la question (false : pas encore enregistré) ; absent : le personnage affiché
+async function sendPrompt(text, chKey = "main", { screen, label, instant, mode, qui } = {}) {
   text = String(text || "").trim();
   if (streaming) return;
   // Images collées ou glissées : jointes au message tapé (pas aux screens du bouton ni aux suggestions)
@@ -664,14 +673,15 @@ async function sendPrompt(text, chKey = "main", { screen, label, instant, mode }
   setBusy(true);
   saveConv(); // la question est gardée même si l'app se ferme avant la réponse
   renderMessages(chKey);
-  const perso = state.key; // le même jusqu'au bout, même si un autre est affiché entre-temps
+  const perso = qui === undefined ? state.key : qui || null; // le même jusqu'au bout, même si un autre est affiché entre-temps
   const failed = (msg) => { if (streaming?.msg !== bot) return; bot.streaming = false; bot.error = msg; streaming = null; setBusy(false); saveConv(); renderMessages(chKey); jeuSansReponse(chKey); };
   try {
-  const r = state.raw;
-  let context = r ? `perso affiché = ${state.key} (${r.race} ${r.class} niveau ${r.level}, ${r.position?.subzone || ""} ${r.position?.zone || ""})` : "";
+  const r = perso === state.rawKey ? state.raw : perso ? await call("rawCharacter", { key: perso }).catch(() => null) : null;
+  let context = qui === false ? "la question vient d'un personnage que BigiTools n'a pas encore enregistré (il le sera au prochain /reload) : ne jamais répondre avec les données d'un autre personnage"
+    : r ? `${perso === state.key ? "perso affiché" : "perso en jeu, qui pose la question"} = ${perso} (${r.race} ${r.class} niveau ${r.level}, ${r.position?.subzone || ""} ${r.position?.zone || ""})` : "";
   // état lu en direct sur l'écran du jeu (liaison Live.lua) : plus frais que le dernier /reload
-  const lv = liveState();
-  if (lv) {
+  const lv = qui === undefined ? liveState() : quiJoue() === qui || (!qui && !quiJoue()) ? LIVE.state : null;
+  if (lv && Date.now() - LIVE.at < 10000) {
     await mapEnsure().catch(() => {}); // noms des zones
     const zn = zoneById(lv.mapID)?.name || `carte ${lv.mapID}`;
     context += `. EN DIRECT (il y a ${Math.round((Date.now() - LIVE.at) / 1000)} s) : ${zn} ${lv.x == null ? "(position inconnue)" : `${lv.x.toFixed(1)}, ${lv.y.toFixed(1)}`}, niveau ${lv.level}`
@@ -679,8 +689,8 @@ async function sendPrompt(text, chKey = "main", { screen, label, instant, mode }
       + (lv.taxi ? ", en vol" : lv.mounted ? ", à monture" : "") + (lv.quest ? `, quête suivie #${lv.quest}${lv.questDone ? " (terminée)" : ""}` : "") + liveDetails();
   }
   // objectif actif du perso : le Conseiller oriente sa réponse vers sa prochaine étape
-  if (chKey === "main" && state.key) {
-    const g = await call("goalStatus", { key: state.key }).catch(() => null);
+  if (chKey === "main" && perso) {
+    const g = await call("goalStatus", { key: perso }).catch(() => null);
     if (g && !g.done) context += `. OBJECTIF ACTIF du joueur : ${g.label}${g.progress ? ` (${g.progress})` : ""}${g.next ? `, prochaine étape : ${g.next.text}` : ""}`;
   }
   if (chKey === "addons") context = `console de gestion des addons de l'app. ${context}`;
@@ -823,10 +833,15 @@ const SCREEN_PROMPT = "Je t'envoie un screen pris en jeu avec le bouton BigiTool
 let tgaDit = false;
 G.onScreenPlein?.(() => toast("Capture non enregistrée : disque plein ou dossier protégé."));
 G.onScreenFormat?.(() => { if (tgaDit) return; tgaDit = true; toast("Capture au format TGA : illisible par l'app. Choisir JPG dans les options du jeu."); });
-G.onScreen((s) => { screenQueue.push(s); nextScreen(); });
+G.onScreen((s) => { screenQueue.push({ ...s, qui: quiJoue() }); nextScreen(); });
 let screenBusy = false;
 // une question tapée dans l'app est partie pendant la préparation : celle du jeu attend son tour
 const occupe = (s) => { if (streaming) { screenQueue.unshift(s); IA = null; } return !!streaming; };
+// personnage qui a posé la question ou pris la capture, noté à ce moment-là ; pas encore annoncé : attendu quelques secondes
+async function quiDemande(s) {
+  for (let i = 0; s.qui === null && i < 32; i++) { await new Promise((r) => setTimeout(r, 250)); const q = quiJoue(); if (q === undefined) break; s.qui = q; }
+  return s.qui === null ? false : s.qui;
+}
 async function nextScreen() {
   if (streaming || screenBusy || !screenQueue.length) return;
   screenBusy = true;
@@ -835,35 +850,36 @@ async function nextScreen() {
     IA = { gps: false }; clipGame("/bt attente"); playSound("recv"); // un Ctrl+V trop tôt ne colle pas un vieux texte dans le chat
     if (state.view !== "chat") show("chat");
     const heure = new Date(s.at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+    const qui = await quiDemande(s), fiche = qui === undefined ? state.key : qui || null; // jeu non lu : personnage affiché
     if (s.kind === "question") {
       // question tapée en jeu (/bt) : pas d'image ; la position en direct sert à la carte instantanée
-      const L = LIVE.state && Date.now() - LIVE.at < 15000 ? LIVE.state : null;
+      const L = LIVE.state && Date.now() - LIVE.at < 15000 && (!qui || quiJoue() === qui) ? LIVE.state : null; // un autre joue depuis : pas sa position
       let instant = null, zone = null;
       if (L?.mapID) {
         const facts = { mapID: L.mapID, x: L.x == null ? null : Math.round(L.x * 10) / 10, y: L.y == null ? null : Math.round(L.y * 10) / 10, facing: L.facing != null ? Math.round((L.facing / (2 * Math.PI)) * 8) % 8 : null, level: L.level, questID: L.quest || null, questComplete: !!L.questDone };
         zone = await call("zoneName", { mapID: L.mapID }).catch(() => null);
-        instant = (await call("screenFacts", { facts, key: state.key }).catch(() => null))?.text || null;
+        instant = (await call("screenFacts", { facts, key: fiche }).catch(() => null))?.text || null;
       }
       if (occupe(s)) return;
       newConversation(`En jeu${zone ? ` : ${zone}` : ""} (${heure})`, true);
       const prompt = `Question posée en jeu (commande /bt, sans screen) : ${s.text}${instant ? `\n\n[Faits calculés par l'app d'après la position en direct, déjà affichés au joueur]\n${instant}` : ""}`;
-      await sendPrompt(prompt, "main", { label: `En jeu : ${s.text}`, instant, mode: chatMode });
+      await sendPrompt(prompt, "main", { label: `En jeu : ${s.text}`, instant, mode: chatMode, qui });
       return;
     }
     // Données lues dans le code-barres de la bande : carte instantanée calculée sans IA
     let instant = null, zone = null;
     if (s.facts?.mapID) {
       zone = await call("zoneName", { mapID: s.facts.mapID }).catch(() => null);
-      const f = await call("screenFacts", { facts: s.facts, key: state.key }).catch(() => null);
+      const f = await call("screenFacts", { facts: s.facts, key: fiche }).catch(() => null);
       instant = f?.text || null;
     }
     // Chaque screen ouvre une conversation neuve : contexte court, donc réponse rapide. Les questions de suite s'y enchaînent.
     if (occupe(s)) return;
     newConversation(`Screen${zone ? ` : ${zone}` : ""} (${heure})`, true);
     let prompt = instant ? `${SCREEN_PROMPT}\n\n[Faits calculés par l'app, déjà affichés au joueur]\n${instant}` : SCREEN_PROMPT;
-    const lvl = s.facts?.level, dbLvl = state.raw?.level;
+    const lvl = s.facts?.level, dbLvl = qui === undefined ? state.raw?.level : state.chars?.find((c) => c.key === qui)?.level;
     if (lvl && dbLvl && lvl !== dbLvl) prompt += `\n\n[Niveau en direct sur la bande : ${lvl}. Le dossier dit ${dbLvl} car il date du dernier /reload : le bon est ${lvl}.]`;
-    await sendPrompt(prompt, "main", { screen: s.name, label: `Screen du jeu (${heure})`, instant, mode: "rapide" });
+    await sendPrompt(prompt, "main", { screen: s.name, label: `Screen du jeu (${heure})`, instant, mode: "rapide", qui });
   } finally { screenBusy = false; }
 }
 document.addEventListener("click", (e) => {
@@ -2515,7 +2531,7 @@ function containerHTML(title, bagLink, data) {
   const items = data?.items ? (Array.isArray(data.items) ? data.items : Object.values(data.items)) : [];
   const bySlot = Object.fromEntries(items.map((it) => [it.slot, it]));
   const cells = [];
-  for (let s = 1; s <= (data?.size || items.length); s++) cells.push(bySlot[s] ? slotHTML({ id: bySlot[s].id, link: bySlot[s].link, count: bySlot[s].count, quality: bySlot[s].link ? undefined : INV_Q.get(Number(bySlot[s].id)) }) : slotHTML({}));
+  for (let s = 1; s <= (data?.size || items.length); s++) cells.push(bySlot[s] ? slotHTML({ id: bySlot[s].id, link: bySlot[s].link, count: bySlot[s].count, lie: bySlot[s].bound === true, quality: bySlot[s].link ? undefined : INV_Q.get(Number(bySlot[s].id)) }) : slotHTML({}));
   const bp = bagLink ? parseLink(bagLink) : null;
   return `<div class="bag"><div class="bt">${bp ? `<img src="${icon()}" data-icon="item:${bp.id}" style="width:20px;height:20px;border-radius:3px">` : ""}${esc(bp?.name || title)} <span class="muted small">${items.length}/${data?.size ?? "?"}</span></div><div class="grid">${cells.join("")}</div></div>`;
 }
@@ -2584,9 +2600,9 @@ async function renderInventory() {
   } else main = invTable(rows);
   body.innerHTML = invSummary(v, fresh) + main;
   if (invView === "grille" && invTab !== "mail") {
-    const verdict = new Map(v.rows.map((x) => [String(x.id), x.verdict]));
+    const verdict = new Map(v.rows.map((x) => [`${x.id}${x.lie ? " lié" : ""}`, x.verdict])); // même objet lié et non lié : deux conseils
     $$(".bag .slot[data-tt]", body).forEach((el) => {
-      const vd = verdict.get(el.dataset.tt.split(":")[1]);
+      const vd = verdict.get(`${el.dataset.tt.split(":")[1]}${el.dataset.lie ? " lié" : ""}`);
       if (vd) { el.classList.add("vm", VERDICT[vd][1]); if (invFilter !== "tout" && vd !== invFilter) el.classList.add("dim"); }
     });
   }
@@ -2794,7 +2810,7 @@ async function showPrice(id) {
     <h4 class="acc-h">Inventaire</h4>
     <div class="kpis">
       ${kpi("Prix PNJ", c.vendorSell ? moneyShort(c.vendorSell) : "—", c.vendorBuy ? `vendu ${moneyShort(c.vendorBuy)} par les marchands` : "")}
-      ${kpi("Conseil", c.verdict === "aucune valeur" ? "—" : VERDICT[c.verdict]?.[0] || "—", c.keep ? esc(c.keep) : c.ah ? `${moneyShort(c.net)} net à l'HV` : "")}
+      ${kpi("Conseil", c.verdict === "aucune valeur" ? "—" : VERDICT[c.verdict]?.[0] || "—", c.keep ? esc(c.keep) : c.lie ? "exemplaires liés, invendables à l'HV" : c.ah ? `${moneyShort(c.net)} net à l'HV` : "")}
       ${kpi("Possédés", String(heldTot), c.held.map((h) => `${esc(charLabel(h.char))} ${h.count} (${esc(h.where)})`).join("<br>"))}
     </div>
     ${hist ? `<h4 class="acc-h">Relevés en jeu <span class="muted small">dernier : ${esc(frDay(hist.latest.date))}</span></h4>${chartSVG(hist.history)}` : ""}
@@ -3086,7 +3102,7 @@ async function renderSettings() {
 ${sndRow(cat, "recv", "Son de question reçue", "Joué à la réception d'une question posée en jeu (/bt ou bouton longue-vue).")}
 ${sndRow(cat, "done", "Son de réponse prête", `Joué quand le GPS ou la réponse est copié. En jeu : Entrée, ${COLLER}, Entrée.`)}
     <div class="settings-row"><span class="gold">Bouton screen en jeu ${qtip("Icône longue-vue de la minicarte, puis question et Entrée (clic droit : sans question). Dans le chat : /bt suivi de la question, sans screen. Raccourcis dans Touches > AddOns.")}</span><div class="small muted">Longue-vue de la minicarte ou <span class="gold">/bt</span></div></div>
-    <div class="settings-row"><span class="gold">Fichiers du jeu surveillés</span><div class="small">${(st.files || []).map((f) => `${esc(f.file)} : modifié ${ago(f.modified)}`).join("<br>") || "—"}</div></div>
+    <div class="settings-row"><span class="gold">Fichiers du jeu surveillés</span><div class="small">${(st.files || []).map((f) => `${esc(f.file)} : modifié ${ago(f.modified)}${f.echec ? `, <b>import en échec</b> : ${esc(causeImport(f.echec))}` : ""}`).join("<br>") || "—"}</div></div>
     <div class="settings-row"><span class="gold">Réimporter ${qtip("Automatique à chaque /reload ou déconnexion.")}</span><div><button class="btn small" id="set-ingest">Relire les fichiers du jeu</button></div></div>
     <div class="settings-row"><span class="gold">Base du jeu ${qtip("Quêtes, PNJ et objets : QuestieDB et tables du client. Plans et butin de donjon : Dungeon Journal, par Exehn. Téléchargés et tenus à jour automatiquement.")}</span><div><button class="btn small" id="set-game">Mettre à jour</button> <span class="muted small" id="set-game-st">Construite le ${st.gameDbBuilt ? new Date(st.gameDbBuilt).toLocaleString("fr-FR") : "?"}</span></div></div>
     <div class="settings-row"><span class="gold">Installation ${qtip("Dossier du jeu, addon, polices, base du jeu, Claude Code.")}</span><div><button class="btn small" id="set-setup">Vérifier l'installation</button></div></div>
@@ -3347,11 +3363,12 @@ async function liveTick() {
 }
 window.__liveApply = (st) => liveApply(st); // diagnostic (tests)
 // Personnage connecté en jeu : choisi dans l'app à chaque changement ; un autre choix fait ensuite dans la liste est respecté.
-// Addon sans la page 8 : classe et niveau, si un seul personnage enregistré correspond.
+// Addon sans la page 8 : classe et niveau, si un seul personnage enregistré correspond. Sert à l'affichage ; rien n'est écrit sur cette base.
 function liveWho(st) {
   let who;
-  if (st.page === 8 && st.pageVals?.who) { LIVE.whoPage = true; who = state.chars?.find((c) => liveHash(c.key) === st.pageVals.who)?.key || null; }
-  else if (LIVE.whoPage || !LIVE.state?.classFile) return;
+  if (st.version >= 5) LIVE.whoPage = true; // l'anneau n'existe que dans des addons qui annoncent leur personnage : jamais deviné
+  if (st.page === 8 && st.pageVals?.who) { LIVE.whoPage = true; LIVE.douteux = !state.chars?.length; who = state.chars?.find((c) => liveHash(c.key) === st.pageVals.who)?.key || null; }
+  else if (LIVE.whoPage || !LIVE.state?.classFile || Date.now() - LIVE.since < 10000) return; // les premières secondes, la page 8 peut encore venir
   else {
     const same = (state.chars || []).filter((c) => classFileOf(c.class) === LIVE.state.classFile && LIVE.state.level >= c.level && LIVE.state.level <= c.level + 1);
     who = same.length === 1 ? same[0].key : null;
@@ -3376,6 +3393,7 @@ function liveApply(st) {
     hp: st.hp <= 100 ? st.hp : null, mp: st.mp <= 100 ? st.mp : null, classFile: LIVE_CLASS[st.classID] || null };
   if (Date.now() - LIVE.at > 15000) LIVE.since = Date.now();
   if (Date.now() - LIVE.at > 6000) { LIVE.sur = undefined; LIVE.pages = {}; liveInvReset(); LIVE.invKey = state.key; } // écran de chargement ou de sélection : le personnage a pu changer
+  if (Date.now() - LIVE.at > 2000) LIVE.douteux = true; // signal coupé un instant : rien n'est écrit avant la prochaine annonce du personnage
   LIVE.at = Date.now();
   liveWho(st);
   // page de détails reçue : gardée avec son heure (perso 1, quête suivie 2, cible 3)
@@ -3402,7 +3420,7 @@ function liveApply(st) {
   if (GUIDE.on && (moved || st.page === 1 || st.records)) qgRefresh(!!st.records);
   if (moved || st.page === 1) caveAuto();
   if (moved && carteVisible()) mapRedraw();
-  if (Date.now() - liveSent > 2000) { liveSent = Date.now(); G.live.state({ ...LIVE.state, pageVals: undefined, pages: LIVE.pages, identite: !!LIVE.whoPage, at: LIVE.at }).catch(() => {}); }
+  if (Date.now() - liveSent > 2000) { liveSent = Date.now(); G.live.state({ ...LIVE.state, pageVals: undefined, pages: LIVE.douteux ? { ...LIVE.pages, 8: undefined } : LIVE.pages, identite: !!LIVE.whoPage || Date.now() - LIVE.since < 10000, at: LIVE.at }).catch(() => {}); }
   liveStatus();
 }
 // Sacs et quêtes en direct (format grand) : enregistrements appliqués à une copie locale, puis envoyés au moteur (toutes les 2 s au plus)
@@ -3454,8 +3472,9 @@ async function liveOverlaySend() {
   I.timer = null;
   if (!I.dirty || !state.key || !L) return;
   const key = state.key;
-  if (LIVE.invKey !== key || L.classFile !== state.raw?.classFile || (!LIVE.whoPage && Math.abs((L.level || 0) - (state.raw?.level || 0)) > 1)) { liveInvReset(); LIVE.invKey = key; return; } // autre personnage en jeu que celui affiché
-  if (LIVE.sur === undefined) { I.timer = setTimeout(liveOverlaySend, 2000); return; } // pas encore reconnu : on attend
+  if (LIVE.invKey !== key || L.classFile !== state.raw?.classFile) { liveInvReset(); LIVE.invKey = key; return; } // autre personnage en jeu que celui affiché
+  // personnage pas encore annoncé (page 8) : on attend. Même classe et même niveau ne prouvent rien ; un addon trop vieux pour l'annoncer passe par le /reload.
+  if (!LIVE.whoPage || LIVE.douteux || LIVE.sur === undefined) { I.timer = setTimeout(liveOverlaySend, 2000); return; }
   if (LIVE.sur !== key) { liveInvReset(); LIVE.invKey = key; return; } // la fiche affichée n'est pas celle du personnage en jeu
   I.dirty = false;
   const bags = I.fullBags ? Object.fromEntries(Object.entries(I.bags).map(([b, x]) => [b, { size: x.size, slots: { ...x.slots }, full: true }]))
@@ -3463,7 +3482,7 @@ async function liveOverlaySend() {
   // lot sorti avant l'appel : ce qui arrive pendant l'attente part au suivant ; en cas d'échec, le lot est remis
   const lot = { delta: I.delta, full: I.fullBags, removed: [...I.removed], spells: [...I.spells], turned: [...I.turned] };
   I.removed.clear(); I.delta = {}; I.fullBags = false; I.spells.clear(); I.turned.clear();
-  const r = await call("liveOverlay", { key, level: L.level, classFile: L.classFile, identite: !!LIVE.whoPage,
+  const r = await call("liveOverlay", { key, level: L.level, classFile: L.classFile, identite: true,
     bags, quests: [...I.quests.values()], questsAll: I.questsAll, removed: lot.removed, skills: [...I.skills.values()], spells: lot.spells, turned: lot.turned }).catch(() => null);
   if (I !== LIVE.inv) return;
   if (!r) {
@@ -3495,7 +3514,7 @@ function liveMessage(v) {
   for (let p = 0; p < cur.total; p++) bytes.push(...(cur.parts[p] || []));
   while (bytes.length && bytes[bytes.length - 1] === 0) bytes.pop();
   const text = new TextDecoder("utf-8").decode(new Uint8Array(bytes)).trim();
-  if (text) { screenQueue.push({ kind: "question", text, at: Date.now() }); nextScreen(); }
+  if (text) { screenQueue.push({ kind: "question", text, qui: quiJoue(), at: Date.now() }); nextScreen(); }
 }
 
 // ---- suiveur de quêtes : étape du guide d'après l'état réel du perso (moteur guides.js), chemin qui suit les routes
@@ -3526,7 +3545,7 @@ const blockToWorld = (cont, bx, by) => { const t = MAPV.world?.conts[cont]; retu
 async function qgRefresh(force) {
   if (GUIDE.busy && force) { GUIDE.pending = true; return; } // une demande en cours : celle-ci repart juste après
   if (!GUIDE.on || GUIDE.busy || !state.key) return;
-  if (!force && Date.now() - GUIDE.at < 1200) return;
+  if (!force && (Date.now() - GUIDE.at < 1200 || (LIVE.whoPage && LIVE.douteux && livePos()))) return; // personnage à confirmer : la progression attend
   GUIDE.busy = true; GUIDE.at = Date.now();
   try {
     if (!MAPV.world) await mapEnsure().catch(() => {});
@@ -3558,7 +3577,7 @@ function qgParty(l) {
     if (!m || !name || slot >= n) return;
     const q = m.get(l.quest);
     let t, ok = false;
-    if (!q) t = "pas prise";
+    if (!q) t = m.size ? "pas prise" : "inconnu"; // aucune quête reçue de ce membre : addon absent, ou pas encore de réponse
     else if (q.st === 3) { t = "rendue"; ok = true; }
     else if (q.st === 2) t = "plus dans son journal";
     else if (l.act === "accept") { t = "prise"; ok = true; }
@@ -4344,9 +4363,16 @@ function liveState() {
   const s = LIVE.state;
   if (!s || Date.now() - LIVE.at > 10000) return null;
   if (LIVE.whoPage) return LIVE.sur && LIVE.sur === state.key ? s : null;
+  if (Date.now() - LIVE.since < 10000) return null; // le personnage va peut-être être annoncé
   const r = state.raw;
   if (r && (s.classFile !== r.classFile || Math.abs(s.level - (r.level || 0)) > 1)) return null;
   return s;
+}
+// Personnage qui joue en ce moment : sa clé ; false : pas encore enregistré dans l'app ; null : pas encore annoncé ; undefined : jeu non lu
+function quiJoue() {
+  if (!LIVE.state || Date.now() - LIVE.at > 15000) return undefined;
+  if (LIVE.whoPage ? LIVE.douteux || LIVE.sur === undefined : Date.now() - LIVE.since < 10000) return null;
+  return LIVE.sur || false;
 }
 function liveStatus() {
   const el = $("#st-live");
@@ -4639,7 +4665,7 @@ async function guideAnnounce(force) {
 // direct : la quête suivie en jeu fait avancer l'étape (prise, objectifs remplis, rendue)
 setInterval(() => {
   const g = guideGet(), lv = livePos();
-  if (!g || !guideChain || g.key !== state.key) return;
+  if (!g || !guideChain || g.key !== state.key || (LIVE.whoPage && LIVE.douteux)) return;
   let changed = false;
   // rendue : seulement si le jeu l'a dit (QUEST_TURNED_IN) ; suivre une autre quête ne prouve rien. À défaut, le prochain /reload le confirme.
   if (LIVE.whoPage ? LIVE.sur === g.key : lv) for (const c of guideChain.chain) if (LIVE.inv.rendues.has(c.id) && c.status !== "faite" && g.local[c.id] !== "faite") { g.local[c.id] = "faite"; changed = true; }
@@ -5307,13 +5333,16 @@ async function openBackups() {
 // ================================================================= Signaler un bug
 // Rapport préparé ici et envoyé en un clic par main.js (bug:send), sans compte. « Voir ce qui sera envoyé » montre le texte exact.
 // Pseudos cachés partout, dans le texte et dans la capture : les persos du joueur, leur royaume et leur guilde, les contacts de MP, les expéditeurs de courrier.
-let bugMask = nameMask([]);
+let bugMask = nameMask([]), bugConnus = null; // bugConnus : noms rendus par le moteur, gardés s'il tombe en panne ensuite. null : liste incomplète, rien ne part
 async function bugNames() {
-  const r = await call("contacts", {}); // en échec : pas de capture (bugOpen), plutôt qu'une capture avec des pseudos
   const raw = state.raw || {}, parts = (n) => [n, String(n || "").split("-")[0], String(n || "").trim().split(/[ -]/)[0]]; // « Joueur-Royaume », « Prénom Nom » affiché par son prénom
-  bugMask = nameMask([...(state.chars || []).flatMap((c) => [c.key, c.name, c.realm, String(c.key || "").split("-").pop()]), raw.name, raw.realm, raw.guild?.name,
-    ...(r.contacts || []).flatMap((c) => parts(c.contact)), ...(Array.isArray(raw.mail) ? raw.mail : []).flatMap((m) => parts(m.sender)),
-    ...[...(LIVE.groupVus || []), ...Object.values(LIVE.groupNames || {}), ...liveGroup().map((g) => g.name)].flatMap(parts)]);
+  // ce que l'interface connaît est masqué tout de suite, moteur en panne ou non
+  const pose = () => { bugMask = nameMask([...(state.chars || []).flatMap((c) => [c.key, c.name, c.realm, String(c.key || "").split("-").pop()]), raw.name, raw.realm, raw.guild?.name,
+    ...(Array.isArray(raw.mail) ? raw.mail : []).flatMap((m) => parts(m.sender)), ...(bugConnus?.noms || []).flatMap(parts), ...(bugConnus?.entiers || []),
+    ...[...(LIVE.groupVus || []), ...Object.values(LIVE.groupNames || {}), ...liveGroup().map((g) => g.name)].flatMap(parts)]); };
+  pose();
+  const r = await call("bugNoms").catch((e) => { if (!bugConnus) throw e; });
+  if (r) { bugConnus = r; pose(); }
 }
 const bugClean = (t) => bugMask(pathMask(t), "<pseudo>");
 // capture de l'app au moment du clic : pseudos masqués ; messages privés et screens du jeu collés, floutés en entier
@@ -5329,6 +5358,7 @@ async function bugCapture() {
   } catch (e) { return { ok: false, error: e?.message || String(e) }; } finally { undo?.(); }
 }
 async function bugReport(text) {
+  await bugNames().catch(() => {}); // liste incomplète : l'aperçu masque ce qui est connu, l'envoi et la copie sont refusés
   const info = await G.bug.info().catch(() => ({}));
   const ctx = await call("bugContext", { key: state.key }).catch((e) => ({ quests: [], events: [], error: e?.message || String(e) }));
   const r = state.raw, d = GUIDE.data;
@@ -5361,11 +5391,14 @@ $("#w-bug").addEventListener("click", bugOpen);
 $("#bug-x").addEventListener("click", () => ($("#bug-dlg").hidden = true));
 $("#bug-dlg").addEventListener("click", (e) => { if (e.target.id === "bug-dlg") $("#bug-dlg").hidden = true; });
 $("#bug-txt").addEventListener("change", async () => { $("#bug-prev").textContent = await bugReport($("#bug-txt").value.trim()); });
+const bugPret = (corps) => { if (bugConnus) return true; $("#bug-prev").textContent = corps; toast("Rapport non transmis : la liste des pseudos à masquer n'est pas disponible. Réessayer dans un instant, ou relancer BigiTools."); return false; };
 $("#bug-send").addEventListener("click", async () => {
   const text = $("#bug-txt").value.trim();
   if (text.length < 5) { $("#bug-txt").focus(); return toast("Description du problème requise."); }
   const btn = $("#bug-send"); btn.disabled = true; btn.textContent = "Envoi…";
-  const r = await G.bug.send({ title: bugClean(`[Bug] ${text.replace(/\s+/g, " ").slice(0, 70)}`), body: await bugReport(text), withShot: !!bugShot?.ok }).catch((e) => ({ ok: false, error: e?.message || String(e) }));
+  const body = await bugReport(text);
+  if (!bugPret(body)) { btn.disabled = false; btn.textContent = "Envoyer"; return; }
+  const r = await G.bug.send({ title: bugClean(`[Bug] ${text.replace(/\s+/g, " ").slice(0, 70)}`), body, withShot: !!bugShot?.ok }).catch((e) => ({ ok: false, error: e?.message || String(e) }));
   btn.disabled = false; btn.textContent = "Envoyer";
   if (!r.ok) return toast(`Envoi impossible (${esc(r.error)}). Utiliser « Copier le rapport ».`); // le texte reste dans la fenêtre
   $("#bug-dlg").hidden = true; $("#bug-txt").value = "";
@@ -5373,7 +5406,9 @@ $("#bug-send").addEventListener("click", async () => {
 });
 $("#bug-copy").addEventListener("click", async () => {
   const text = $("#bug-txt").value.trim();
-  await G.bug.copy(`${await bugReport(text)}`);
+  const body = await bugReport(text);
+  if (!bugPret(body)) return;
+  await G.bug.copy(body);
   toast("Rapport copié. Capture enregistrée à part : clic pour ouvrir son dossier.", () => G.bug.showShot());
 });
 // icône : celle de l'aide de Blizzard, extraite du jeu ; en attendant, un insecte dessiné
@@ -5450,13 +5485,13 @@ const fmtMoney = (c) => { c = Math.max(0, Math.round(c || 0)); const g = Math.fl
 const VER = { app: null, appv: null, setup: null, bigiui: null };
 const verAgo = (iso) => { if (!iso) return "jamais"; const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000); return m < 2 ? "à l'instant" : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.round(m / 60)} h` : new Date(iso).toLocaleDateString("fr-FR"); };
 function verRows() {
-  const s = state.status || {}, g = s.game || {}, j = g.job || {}, su = VER.setup, a = VER.app, av = VER.appv;
+  const s = state.status || {}, g = s.game || {}, j = g.job || {}, su = VER.setup, av = VER.appv, a = VER.app || (av?.installed === false ? { state: "dev" } : null);
   const rows = [];
   // 1. l'appli
   const appTxt = !a ? "pas encore vérifiée" : a.state === "uptodate" ? "à jour" : a.state === "dev" ? "version de développement (pas de mise à jour automatique)"
     : a.state === "available" ? `version ${a.version} disponible` : a.state === "downloading" ? `version ${a.version} en téléchargement${a.percent != null ? ` (${a.percent} %)` : ""}`
-    : a.state === "ready" ? `version ${a.version} prête : redémarrer pour l'installer` : a.state === "error" ? `vérification impossible (${a.error || "réseau"})` : "à jour";
-  rows.push({ key: "app", ok: !a || ["uptodate", "dev", "error"].includes(a.state), busy: a?.state === "downloading", title: `Application BigiTools ${av?.version || ""}`, text: appTxt,
+    : a.state === "ready" ? `version ${a.version} prête : redémarrer pour l'installer` : a.state === "error" ? `non vérifiée (${a.error || "réseau"})` : "à jour";
+  rows.push({ key: "app", ok: !a || ["uptodate", "dev", "error"].includes(a.state), inconnu: !a || a.state === "error", busy: a?.state === "downloading", title: `Application BigiTools ${av?.version || ""}`, text: appTxt,
     action: a?.state === "available" ? ["Télécharger", () => G.openExternal(a.url)] : a?.state === "ready" ? ["Installer et redémarrer", () => G.appUpdate.install()] : null });
   // 2. l'addon en jeu
   if (su?.wowOk) {
@@ -5484,16 +5519,16 @@ function verRows() {
   const liveOk = LIVE.state && Date.now() - LIVE.at < 15000;
   rows.push({ key: "live", ok: !!liveOk, title: "Direct (position, quêtes, sacs)", text: !LIVE.enabled ? "coupé : Réglages, « Liaison en direct »" : LIVE.refus ? "inactif : enregistrement de l'écran à autoriser dans les Réglages Système, puis relancer l'app" : liveOk ? "actif" : "inactif : jeu fermé, ou anneau de la minicarte masqué (/bigitools direct)" });
   // 5. les données du dernier /reload
-  const sv = (s.files || []).find((f) => f.file === "BigiTools.lua");
-  rows.push({ key: "sv", ok: true, title: "Relevé complet du personnage", text: sv ? `dernier /reload ${verAgo(sv.modified)}` : "aucun : faire /reload en jeu" });
+  const sv = releveLu(s), lu = sv.at ? `dernier /reload ${sv.echec ? "lu " : ""}${verAgo(sv.at)}` : null;
+  rows.push({ key: "sv", ok: !sv.echec, title: "Relevé complet du personnage", text: sv.echec ? `import en échec. ${causeImport(sv.echec)} ${lu || "Aucun relevé lu"}` : lu || "aucun : faire /reload en jeu" });
   return rows;
 }
 function verPaint() {
   const rows = verRows(), b = $("#st-ver");
   const busy = rows.find((r) => r.busy && r.key === "db"), warn = rows.filter((r) => !r.ok && !r.busy && r.key !== "live");
   if (b) {
-    b.className = `st-ver ${busy ? "busy" : warn.length ? "warn" : "ok"}`;
-    b.textContent = busy ? `Base du jeu : ${busy.text.replace(/^téléchargement des données du jeu/, "téléchargement")}` : warn.length ? `État : ${warn.length} point${warn.length > 1 ? "s" : ""} à voir` : rows.some((r) => r.attente) ? "État : à relancer" : "État : à jour ✓";
+    b.className = `st-ver ${busy ? "busy" : warn.length ? "warn" : rows.some((r) => r.inconnu) ? "" : "ok"}`;
+    b.textContent = busy ? `Base du jeu : ${busy.text.replace(/^téléchargement des données du jeu/, "téléchargement")}` : warn.length ? `État : ${warn.length} point${warn.length > 1 ? "s" : ""} à voir` : rows.some((r) => r.attente) ? "État : à relancer" : rows.some((r) => r.inconnu) ? "État : mise à jour non vérifiée" : "État : à jour ✓";
   }
   if ($("#ver-dlg").hidden) return;
   const html = rows.map((r, k) => `<div class="ver-row ${r.busy ? "busy" : r.ok ? "" : "warn"}"><i></i><div class="ver-t"><b>${esc(r.title)}</b><span>${esc(r.text)}</span>${r.busy && r.pct != null ? `<div class="ver-bar"><div style="width:${r.pct}%"></div></div>` : ""}</div>${r.action && (!r.ok || r.actionAlways) && !r.busy ? `<button class="btn small" data-ver="${k}">${esc(r.action[0])}</button>` : ""}</div>`).join("");

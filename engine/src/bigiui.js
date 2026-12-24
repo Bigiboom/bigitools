@@ -6,7 +6,7 @@ import fs from "node:fs";
 import fsp from "node:fs/promises";
 import path from "node:path";
 import { execFile } from "node:child_process";
-import { saveFile } from "./files.js";
+import { saveFile, copieFichier } from "./files.js";
 import { interfaceDe } from "./interface.js";
 import { parseSavedVariables } from "./lua.js";
 
@@ -303,22 +303,22 @@ async function termine(wowDir, suite) {
       const neuf = `Interface/BigiTools.nouveau-${id}`, vieux = `Interface/BigiTools-retour.remplace-${id}`;
       try {
         await copie(src, ici(neuf), await inventaire(src));
-        for (const f of ECRITS) if (recent(path.join(dst, f))) fs.copyFileSync(path.join(dst, f), ici(neuf, f));
+        for (const f of ECRITS) if (recent(path.join(dst, f))) copieFichier(path.join(dst, f), ici(neuf, f));
         if (existe(dst)) await renomme(wowDir, `${ACTIF}/BigiTools`, vieux);
         try { await renomme(wowDir, neuf, `${ACTIF}/BigiTools`); } catch (e) { if (existe(ici(vieux))) await renomme(wowDir, vieux, `${ACTIF}/BigiTools`); throw e; }
         await jette(wowDir, [vieux]);
       } catch { await jette(wowDir, [neuf]); rates.push(`${ACTIF}/BigiTools`); }
     }
     const prix = (d) => ici(d, TSM_PRIX, "AppData.lua"); // prix reçus depuis l'installation
-    try { if (existe(ici(ACTIF, TSM_PRIX)) && fs.statSync(prix(cote)).size && !(fs.statSync(prix(ACTIF), { throwIfNoEntry: false })?.mtimeMs > fs.statSync(prix(cote)).mtimeMs)) fs.copyFileSync(prix(cote), prix(ACTIF)); } catch { /* absents */ }
-    if (existe(dst) && !ancienne()) for (const f of ECRITS) try { if (!recent(ici(ACTIF, "BigiTools", f))) fs.copyFileSync(ici(cote, "BigiTools", f), ici(ACTIF, "BigiTools", f)); } catch { /* absent */ }
+    try { if (existe(ici(ACTIF, TSM_PRIX)) && fs.statSync(prix(cote)).size && !(fs.statSync(prix(ACTIF), { throwIfNoEntry: false })?.mtimeMs > fs.statSync(prix(cote)).mtimeMs)) copieFichier(prix(cote), prix(ACTIF)); } catch { /* absents */ }
+    if (existe(dst) && !ancienne()) for (const f of ECRITS) try { if (!recent(ici(ACTIF, "BigiTools", f))) copieFichier(ici(cote, "BigiTools", f), ici(ACTIF, "BigiTools", f)); } catch { /* absent */ }
     const remis = new Set(), copies = !reglages && wtf ? (await inventaire(ici(wtf)).catch((e) => { if (existe(ici(wtf))) rates.push(lisible(e, wowDir)); return []; })).filter((x) => path.basename(x.r).toLowerCase() === "addons.txt") : [];
     for (const f of copies) {
       const de = ici(wtf, f.r), vers = ici("WTF", f.r), cle = path.resolve(vers).toLowerCase();
       try {
         if (!existe(vers)) continue;
         if (recent(vers)) { if (fs.readFileSync(vers).equals(fs.readFileSync(de))) remis.add(cle); continue; } // déjà remise à l'essai d'avant, ou réécrite par le jeu depuis
-        fs.copyFileSync(de, vers); remis.add(cle);
+        copieFichier(de, vers); remis.add(cle);
       } catch { rates.push(rang(wowDir, vers)); remis.add(cle); } // un seul essai par passage, la suite n'y touche pas
     }
     // Listes non remises : TSM n'est réactivé que là où BigiTools l'a désactivé, ou pour un personnage créé depuis. Un choix du joueur reste.

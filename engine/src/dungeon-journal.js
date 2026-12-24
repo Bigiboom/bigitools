@@ -4,6 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DATA_DIR } from "./paths.js";
+import { saveFile } from "./files.js";
 
 export const JOURNAL_FILE = path.join(DATA_DIR, "dungeon-journal.json");
 const SHIPPED = new URL("../data/donjons-journal.json", import.meta.url);
@@ -55,7 +56,7 @@ export function saveFromGame(j) {
   if (!Object.keys(pages).length) return false;
   const out = JSON.stringify({ version: j.v || null, t: j.t || null, pages, chains });
   try { if (fs.readFileSync(JOURNAL_FILE, "utf8") === out) return false; } catch {}
-  fs.writeFileSync(JOURNAL_FILE, out);
+  saveFile(JOURNAL_FILE, out);
   return true;
 }
 

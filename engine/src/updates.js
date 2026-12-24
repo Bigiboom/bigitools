@@ -224,7 +224,7 @@ function findClaude() { // trouvé par l'app (claudeCmd, main.js) ; sinon progra
 function ensureHotfixFile() {
   const f = path.join(KNOW, "hotfixes.md");
   fs.mkdirSync(KNOW, { recursive: true });
-  if (!fs.existsSync(f)) fs.writeFileSync(f, `# Hotfixes et patchs : WoW Forever : journal tenu à jour automatiquement
+  if (!fs.existsSync(f)) saveFile(f, `# Hotfixes et patchs : WoW Forever : journal tenu à jour automatiquement
 
 > **Consigne pour l'assistant** : la section la plus récente est en haut. Un changement listé ici l'emporte sur les fiches s'il les contredit (les fiches portent aussi des lignes « ⚠ Hotfix du … »). Source : fil officiel Blizzard « WoW: Forever Hotfixes », lu par BigiTools ; textes bruts dans knowledge\\_hotfixes-bruts.
 

@@ -7,7 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import { DATA_DIR, WOW_DIR } from "./paths.js";
 import { cfProject, pickForeverFile, githubLatest, downloadZip } from "./addons.js";
-import { saveFile, copieDossier } from "./files.js";
+import { saveFile, renomme, copieDossier } from "./files.js";
 
 const DIR = path.join(DATA_DIR, "packs");
 const STATE = path.join(DIR, "etat.json");
@@ -64,6 +64,11 @@ function mapImages(root) {
   return [...out];
 }
 
+// remplacement coupé entre les deux renommages : la copie d'avant revient
+function reprend(key) {
+  const old = own(key) + ".ancien";
+  if (!fs.existsSync(own(key)) && complete(old, PACKS[key])) renomme(old, own(key));
+}
 function place(key, root) {
   const p = PACKS[key], stage = own(key) + ".nouveau", old = own(key) + ".ancien";
   if (!complete(root, p)) throw new Error(`${p.addon} : contenu du paquet inattendu`);
@@ -86,6 +91,7 @@ export function refreshPack(key, { force = false, log, onDownload } = {}) {
   return running.get(key);
 }
 async function refresh(key, { force, log, onDownload }) {
+  try { reprend(key); } catch { /* dossier occupé : au prochain contrôle */ }
   if (process.env.BIGITOOLS_OFFLINE === "1") return { changed: false };
   const p = PACKS[key], st = state()[key] || {}, have = complete(own(key), p);
   if (have && !force && Date.now() - (st.checked || 0) < p.every) return { changed: false, version: st.version };

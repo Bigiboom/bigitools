@@ -318,7 +318,7 @@ const wdbNames = (file = "creaturecache.wdb") => {
     const now = readWdb(file), keep = path.join(DATA_DIR, `noms-vus-${file.replace(/\.wdb$/, "")}.json`);
     let old = {}; try { old = JSON.parse(fs.readFileSync(keep, "utf8")); } catch { /* première fois */ }
     const all = new Map([...Object.entries(old).map(([k, v]) => [Number(k), v]), ...now]);
-    if (all.size > Object.keys(old).length) { try { fs.writeFileSync(keep, JSON.stringify(Object.fromEntries(all))); } catch { /* disque plein : relu la prochaine fois */ } }
+    if (all.size > Object.keys(old).length) { try { saveFile(keep, JSON.stringify(Object.fromEntries(all))); } catch { /* disque plein : relu la prochaine fois */ } }
     WDBS.set(file, all);
   }
   return WDBS.get(file);

@@ -9,6 +9,7 @@ import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
 import { DATA_DIR, RAW_DIR, WOW_DIR } from "./paths.js";
+import { saveFile } from "./files.js";
 import { fetchCasc } from "./maps.js";
 import * as GRID from "./navgrid.js";
 
@@ -50,13 +51,12 @@ async function tile(cont, tx, ty) {
   if (TILES.has(key)) return TILES.get(key);
   const file = path.join(OUT, `${key}.bin`);
   let t;
-  if (fs.existsSync(file)) {
+  if (fs.statSync(file, { throwIfNoEntry: false })?.size === 129 * 129 * 4 + 2 * N * N) { // taille fausse : écriture coupée, bloc relu
     const b = fs.readFileSync(file);
     t = { H: new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + 129 * 129 * 4)), R: new Uint8Array(b.subarray(129 * 129 * 4, 129 * 129 * 4 + N * N)), HOLE: new Uint8Array(b.subarray(129 * 129 * 4 + N * N)) };
   } else {
     t = await readTile(cont, tx, ty);
-    fs.mkdirSync(OUT, { recursive: true });
-    fs.writeFileSync(file, Buffer.concat([Buffer.from(t.H.buffer), Buffer.from(t.R), Buffer.from(t.HOLE)]));
+    try { fs.mkdirSync(OUT, { recursive: true }); saveFile(file, Buffer.concat([Buffer.from(t.H.buffer), Buffer.from(t.R), Buffer.from(t.HOLE)])); } catch { /* disque plein : relu la prochaine fois */ }
   }
   TILES.set(key, t);
   return t;

@@ -173,7 +173,7 @@ const compte = (n, f, t) => ecrit(path.join(WOW, "WTF/Account", n, "SavedVariabl
 const lus = (w, ...a) => K.dbs().P.prepare(`SELECT char_key, character FROM whisper WHERE ${w} ORDER BY char_key`).all(...a).map((r) => r.char_key);
 const relit = () => { for (const x of Object.values(ingestAll({ force: true, log: null }))) assert.equal(x?.error, undefined); };
 test("messages privés : le personnage noté par WIM fait foi, pas l'heure", () => {
-  perso("Kiara-Essai"); perso("Lioren-Essai"); const { P } = K.dbs();
+  perso("Kiara-Essai", { serveur: "Royaume" }); perso("Lioren-Essai", { serveur: "Royaume" }); const { P } = K.dbs();
   P.prepare("INSERT INTO char_event (char_key, t, kind, data) VALUES ('Lioren-Essai', 500000, 'x', '{}')").run();
   // déjà en base et rangé chez l'autre par une version précédente
   P.prepare("INSERT INTO whisper (realm, character, contact, t, inbound, sender, msg, char_key) VALUES ('Royaume', 'Kiara', 'Voisin', 500000, 1, 'Voisin', 'de WIM', 'Lioren-Essai')").run();
@@ -194,12 +194,12 @@ test("messages privés : même texte au même instant sur deux comptes, chacun g
 test("rapport de bug : prénoms et noms du groupe masqués, dans le texte et la capture", async () => {
   const { nameMask } = await import("../../app/renderer/masque.js");
   const masque = await joue({ call: async () => ({ contacts: [] }), state: { raw: {}, chars: [] }, nameMask, LIVE: { groupNames: { 0: "Calyra Dorsan", 1: "Bromir-Royaume" }, groupVus: new Set(["Ysolde Parti"]) }, liveGroup: () => [] },
-    `let bugMask; ${fonction(APP, "bugNames")}\nreturn bugNames().then(() => bugMask);`);
+    `let bugMask, bugConnus; ${fonction(APP, "bugNames")}\nreturn bugNames().then(() => bugMask);`);
   for (const n of ["Calyra", "Calyra Dorsan", "Bromir", "Ysolde"]) assert.ok(!masque(`Avec ${n} : 3/8`).includes(n), n);
 });
 
 test("question en jeu : même numéro après un /reload = nouvelle question, un envoi répété n'est posé qu'une fois", () => {
-  const LIVE = {}, screenQueue = [], pose = joue({ LIVE, screenQueue, nextScreen() {} }, `${fonction(APP, "liveMessage")}\nreturn liveMessage;`);
+  const LIVE = {}, screenQueue = [], pose = joue({ LIVE, screenQueue, nextScreen() {}, quiJoue: () => null }, `${fonction(APP, "liveMessage")}\nreturn liveMessage;`);
   const envoie = (id, t) => { const o = [...Buffer.from(t)], total = Math.ceil(o.length / 9); for (let tour = 0; tour < 2; tour++) for (let p = 0; p < total; p++) pose({ mId: id, mTotal: total, mPart: p, ...Object.fromEntries(Array.from({ length: 9 }, (_, k) => [`b${k}`, o[p * 9 + k] || 0])) }); };
   envoie(1, "Où est la banque ?"); envoie(1, "Où est la forge ??"); envoie(2, "Où est la forge ??");
   assert.deepEqual(screenQueue.map((x) => x.text), ["Où est la banque ?", "Où est la forge ??", "Où est la forge ??"]);

@@ -10,6 +10,7 @@ import { gatherPoints } from "./gather.js";
 import fs from "node:fs";
 import path from "node:path";
 import { DATA_DIR } from "./paths.js";
+import { saveFile } from "./files.js";
 import crypto from "node:crypto";
 // startedBy / finishedBy : tableau [pnj, objets, objets du sac], ou table Lua clairsemée ({"3": [...]})
 const byQ = (v) => (Array.isArray(v) ? [v[0] || [], v[1] || []] : v && typeof v === "object" ? [v[1] || v["1"] || [], v[2] || v["2"] || []] : [[], []]);
@@ -311,7 +312,7 @@ function groundPairs(nodes, horde) {
     if (!r) continue;
     others.forEach((b, k) => out.push(a + 1, b + 1, r[k].yards < Infinity ? Math.round(r[k].yards) : -1));
   }
-  try { fs.mkdirSync(NETG, { recursive: true }); fs.writeFileSync(file, JSON.stringify(out)); } catch { /* recalculé la prochaine fois */ }
+  try { fs.mkdirSync(NETG, { recursive: true }); saveFile(file, JSON.stringify(out)); } catch { /* recalculé la prochaine fois */ }
   return out;
 }
 // Vrais trajets au sol entre la cible d'une étape et les points du réseau de son continent : [point, mètres, …] (-1 = injoignable).
@@ -328,7 +329,7 @@ function tgtLoad(net, horde) {
 }
 export function saveTargetCache() {
   if (!tgtFile || !tgtDirty) return;
-  try { fs.mkdirSync(NETG, { recursive: true }); fs.writeFileSync(tgtFile, JSON.stringify(Object.fromEntries(TGT))); tgtDirty = 0; } catch { /* au prochain coup */ }
+  try { fs.mkdirSync(NETG, { recursive: true }); saveFile(tgtFile, JSON.stringify(Object.fromEntries(TGT))); tgtDirty = 0; } catch { /* au prochain coup */ }
 }
 export function targetGround(net, to, horde) {
   tgtLoad(net, horde);

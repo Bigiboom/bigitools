@@ -335,7 +335,7 @@ function moveToBackup(folder, dst = null, etape = () => {}) {
     etape("retrait"); // sauvegarde complète : à partir d'ici, c'est elle qui fait foi
     try { fs.rmSync(src, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 }); }
     catch (e) {
-      try { copieDossier(dst, src); fs.rmSync(dst, { recursive: true, force: true }); } catch { /* fichier encore tenu : la sauvegarde reste */ }
+      try { copieDossier(dst, src); etape("copie"); fs.rmSync(dst, { recursive: true, force: true }); } catch { /* fichier encore tenu : la sauvegarde reste, swapIn remet l'addon */ }
       throw bloque(folder, e); }
   }
   return dst;
@@ -358,16 +358,32 @@ function nettoiePreparations() {
 }
 export function repareEchange() {
   const ici = (x) => x?.etapes && path.resolve(x.dossier).toLowerCase() === path.resolve(ADDONS_DIR).toLowerCase();
-  const j = [SWAP_FILE, SWAP_ANCIEN].map((f) => readJSON(f, null)).find(ici), remis = [];
+  const fichier = [SWAP_FILE, SWAP_ANCIEN].find((f) => ici(readJSON(f, null))), j = fichier && readJSON(fichier, null), remis = [];
   if (!j) { nettoiePreparations(); return remis; }
   if (!fs.existsSync(ADDONS_DIR)) return remis; // remplacement complet du dossier en cours (bigiui.js) : repris d'abord
-  const la = (p) => !!p && fs.existsSync(p), fini = j.etapes.every((s) => !la(s.ready) && la(path.join(ADDONS_DIR, s.f)) !== !!s.retire);
-  if (!fini) for (const { f, ready, backup, etape } of [...j.etapes].reverse()) {
-    if (!etape) continue; // pas encore commencé
-    const dst = path.join(ADDONS_DIR, f);
-    if (etape === "copie" && la(dst)) { if (backup) fs.rmSync(backup, { recursive: true, force: true }); continue; } // ancien dossier encore entier, sauvegarde peut-être incomplète
-    if (la(dst) && (la(backup) || !la(ready))) { if (!la(ready)) fs.renameSync(dst, ready); else fs.renameSync(dst, path.join(ADDONS_DIR, `.${f}.ecarte-${Date.now()}`)); }
-    if (!la(backup) || la(dst)) continue;
+  const fini = j.etapes.every((s) => !la(s.ready) && la(path.join(ADDONS_DIR, s.f)) !== !!s.retire);
+  const rates = fini ? [] : remets(j.etapes, (s, etape) => { s.etape = etape; saveFile(fichier, JSON.stringify(j), { journal: true }); }, remis);
+  if (rates.length) throw new Error(rates.join(" ; ")); // le journal reste : nouvel essai au prochain lancement
+  for (const { ready } of j.etapes) try { fs.rmSync(ready, { recursive: true, force: true }); } catch { /* préparation : refaite à la prochaine mise à jour */ }
+  fs.rmSync(SWAP_FILE, { force: true });
+  if (ici(readJSON(SWAP_ANCIEN, null))) fs.rmSync(SWAP_ANCIEN, { force: true });
+  return remis;
+}
+const la = (p) => !!p && fs.existsSync(p);
+// Remet les anciens dossiers, du dernier au premier. Peut être coupé et repris autant de fois que nécessaire : rien n'est effacé ici, sauf une
+// sauvegarde dont l'original est entier. Étape « reprise » : la place est libérée, un dossier qui s'y trouve est donc l'ancien, déjà revenu.
+// Rend les dossiers non remis, avec leur cause ; un dossier occupé n'empêche pas les autres de revenir.
+function remets(etapes, note, remis = []) {
+  const rates = [];
+  for (const s of [...etapes].reverse()) try {
+    const { f, ready, backup, retire } = s, dst = path.join(ADDONS_DIR, f);
+    if (!s.etape) continue; // pas encore commencé
+    if (s.etape === "copie" && la(dst)) { if (backup) fs.rmSync(backup, { recursive: true, force: true }); continue; } // ancien dossier encore entier, sauvegarde peut-être incomplète
+    if (s.etape === "reprise" && la(dst)) continue;
+    if (la(dst) && (backup ? la(backup) : !retire && !la(ready))) fs.renameSync(dst, la(ready) ? path.join(ADDONS_DIR, `.${f}.ecarte-${Date.now()}`) : ready);
+    if (la(dst) || !backup) continue; // sauvegarde absente : le dossier en place est la seule copie
+    if (!la(backup)) { if (la(ready)) fs.renameSync(ready, dst); continue; }
+    try { note(s, "reprise"); } catch { /* disque plein : le retour reste possible */ }
     try { fs.renameSync(backup, dst); } catch { // autre disque : copie à côté, puis renommage
       const tmp = path.join(ADDONS_DIR, `.${f}.reprise`);
       fs.rmSync(tmp, { recursive: true, force: true });
@@ -375,42 +391,34 @@ export function repareEchange() {
       fs.renameSync(tmp, dst);
     }
     remis.push(f);
-  }
-  for (const { ready } of j.etapes) try { fs.rmSync(ready, { recursive: true, force: true }); } catch { /* préparation : refaite à la prochaine mise à jour */ }
-  fs.rmSync(SWAP_FILE, { force: true });
-  if (ici(readJSON(SWAP_ANCIEN, null))) fs.rmSync(SWAP_ANCIEN, { force: true });
-  return remis;
+  } catch (e) { rates.push(`${s.f} non remis en place (copie : ${s.backup}) : ${e.code || e.message}`); }
+  return rates;
 }
 // met les dossiers préparés en place, tous ou aucun : stage = Map(dossier -> chemin préparé dans AddOns)
 // retires : dossiers à mettre en sauvegarde dans le même échange, sans remplaçant
 function swapIn(stage, retires = []) {
   exigeEntier();
   try { repareEchange(); } catch (e) { throw new Error(`Un addon reste à remettre en place après une coupure (${e.code || e.message}). Fermer le jeu et réessayer.`); }
-  const done = [], etapes = [...stage, ...retires.map((f) => [f, path.join(ADDONS_DIR, `.${f}.installation`), true])].map(([f, ready, retire]) => ({ f, ready, ...(retire && { retire }), backup: fs.existsSync(path.join(ADDONS_DIR, f)) ? backupPath(f) : null, etape: null }));
+  const etapes = [...stage, ...retires.map((f) => [f, path.join(ADDONS_DIR, `.${f}.installation`), true])].map(([f, ready, retire]) => ({ f, ready, ...(retire && { retire }), backup: fs.existsSync(path.join(ADDONS_DIR, f)) ? backupPath(f) : null, etape: null }));
   const note = (s, etape) => { s.etape = etape; saveFile(SWAP_FILE, JSON.stringify({ dossier: ADDONS_DIR, etapes }), { journal: true }); };
   try {
     for (const s of etapes) {
       note(s, "copie");
-      const step = { f: s.f, backup: moveToBackup(s.f, s.backup, (x) => note(s, x)), placed: false };
-      done.push(step);
+      moveToBackup(s.f, s.backup, (x) => note(s, x));
       note(s, "retrait");
-      if (s.retire) continue;
-      fs.renameSync(s.ready, path.join(ADDONS_DIR, s.f));
-      step.placed = true;
+      if (!s.retire) fs.renameSync(s.ready, path.join(ADDONS_DIR, s.f));
     }
     fs.rmSync(SWAP_FILE, { force: true });
   } catch (e) {
-    for (const { f, backup, placed } of done.reverse()) {
-      const dst = path.join(ADDONS_DIR, f);
-      try {
-        if (placed) fs.rmSync(dst, { recursive: true, force: true });
-        if (backup) { try { fs.renameSync(backup, dst); } catch { copieDossier(backup, dst); } }
-      } catch (e2) { e.message += ` ; ${f} non remis en place (copie : ${backup}) : ${e2.message}`; }
+    const rates = remets(etapes, note);
+    if (rates.length) e.message += ` ; ${rates.join(" ; ")}`; // le journal reste : nouvel essai au prochain lancement
+    else {
+      for (const { ready } of etapes) try { fs.rmSync(ready, { recursive: true, force: true }); } catch { /* préparation : refaite à la prochaine mise à jour */ }
+      try { fs.rmSync(SWAP_FILE, { force: true }); } catch { /* relu au prochain démarrage : sans effet, tout est remis */ }
     }
-    try { fs.rmSync(SWAP_FILE, { force: true }); } catch { /* relu au prochain démarrage : sans effet, tout est remis */ }
     throw e;
   }
-  return done.map((x) => x.backup).filter(Boolean);
+  return etapes.map((x) => x.backup).filter(Boolean);
 }
 
 function isForeverFolder(dir) {

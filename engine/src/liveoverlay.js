@@ -119,7 +119,8 @@ export function liveOverlay(p = {}) {
     const done = new Set((d.completedQuests || []).map(Number));
     const add = p.turned.map(Number).filter((id) => id > 0 && !done.has(id));
     if (add.length) { d.completedQuests = [...(d.completedQuests || []), ...add]; changed = true; journal.turned.push(...add); }
-    if (Array.isArray(d.quests)) { const t = new Set(p.turned.map(Number)); const kept = d.quests.filter((q) => !t.has(Number(q.id))); if (kept.length !== d.quests.length) { d.quests = kept; changed = true; } }
+    // rendue puis reprise dans le même lot (quête répétable) : l'app l'a remise dans la liste, elle reste au journal
+    if (Array.isArray(d.quests)) { const la = new Set((p.quests || []).map((q) => Number(q.id))), t = new Set(p.turned.map(Number).filter((id) => !la.has(id))); const kept = d.quests.filter((q) => !t.has(Number(q.id))); if (kept.length !== d.quests.length) { d.quests = kept; changed = true; } }
     d.ts.liveTurned = now;
   }
   if (journal.taken.length || journal.turned.length || journal.removed.length) {

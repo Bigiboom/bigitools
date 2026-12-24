@@ -32,18 +32,14 @@ const ICON_CACHE = path.join(USER, "icons");
 const CONV_FILE = path.join(USER, "conversations.json");
 const SETTINGS_FILE = path.join(USER, "settings.json");
 const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
-// écrit à côté puis renomme : une coupure ne laisse jamais de fichier tronqué. Renommage refusé un instant (antivirus) : quelques essais.
+// écrit à côté puis renomme : jamais de fichier tronqué, même disque plein. Renommage refusé un instant (antivirus) : une dizaine d'essais,
+// puis l'erreur, et l'original reste. Même règle que engine/src/files.js.
 function saveFile(f, data) {
   const tmp = `${f}.${process.pid}.tmp`;
-  try { fs.writeFileSync(tmp, data); } catch (e) { try { fs.rmSync(tmp, { force: true }); } catch { /* reste */ } throw e; } // disque plein : l'ancien fichier est intact
-  for (let i = 0; ; i++) {
-    try { fs.renameSync(tmp, f); return; }
-    catch (e) {
-      if (i < 5) { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 40); continue; }
-      try { fs.writeFileSync(f, data); } finally { fs.rmSync(tmp, { force: true }); }
-      return;
-    }
-  }
+  try {
+    fs.writeFileSync(tmp, data);
+    for (let i = 0; ; i++) try { fs.renameSync(tmp, f); return; } catch (e) { if (i >= 10 || !/^(EPERM|EACCES|EBUSY)$/.test(e.code)) throw e; Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 40); }
+  } catch (e) { try { fs.rmSync(tmp, { force: true }); } catch { /* fichier provisoire occupé */ } throw e; }
 }
 const writeJSON = (f, v) => saveFile(f, JSON.stringify(v, null, 1));
 // Enregistrement demandé par l'interface : un échec (disque plein, dossier protégé) est affiché, l'app continue avec la valeur en mémoire.
@@ -56,7 +52,7 @@ function enregistre(f, v) {
 const hasFile = (f) => { try { return fs.statSync(f).size > 0; } catch { return false; } }; // un fichier vide compte comme absent
 // copie de secours, relue si le fichier principal est illisible
 const readSafe = (f, d) => readJSON(f, null) || readJSON(f + ".bak", d);
-const backup = (f) => { try { if (readJSON(f, null)) fs.copyFileSync(f, f + ".bak"); } catch { /* disque plein : la copie précédente reste */ } };
+const backup = (f) => { try { if (readJSON(f, null)) saveFile(f + ".bak", fs.readFileSync(f)); } catch { /* disque plein : la copie précédente reste */ } };
 let settings = { model: "", ...readSafe(SETTINGS_FILE, {}) };
 backup(SETTINGS_FILE);
 

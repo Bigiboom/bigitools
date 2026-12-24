@@ -9,9 +9,9 @@ import v8 from "node:v8";
 import vm from "node:vm";
 import * as K from "./knowledge.js";
 import { tooltip } from "./wowhead.js";
-import { ingestAll, retirePerso, themeDuJeu } from "./ingest.js";
+import { AMI_BNET, ingestAll, etatImport, retirePerso, themeDuJeu } from "./ingest.js";
 import { savedVariablesDirs, GAME_DB, ROOT, DATA_DIR } from "./paths.js";
-import { downloadSources, buildGameDB, SOURCE_COUNT } from "./gamedata.js";
+import { downloadSources, buildGameDB, termineSources, SOURCE_COUNT } from "./gamedata.js";
 import * as A from "./addons.js";
 import * as MAP from "./maps.js";
 import * as DMAP from "./dungeonmaps.js";
@@ -52,15 +52,22 @@ const send = (o) => process.stdout.write(JSON.stringify(o) + "\n");
 const PAUSE = creePause(); // remplacement du dossier AddOns par l'app : voir pause.js
 // échange d'addons coupé au milieu (arrêt brutal) : l'ancien dossier est remis avant toute autre chose
 try { const r = A.repareEchange(); if (r.length) process.stderr.write(`addons remis après une coupure : ${r.join(", ")}\n`); } catch (e) { send({ event: "error", data: `addon à remettre en place : ${e.message || e}` }); }
+// tables du jeu téléchargées en entier, bascule coupée : terminée
+try { termineSources(); } catch (e) { send({ event: "error", data: `tables du jeu à remettre en place : ${e.message || e}` }); }
 // base du jeu reconstruite mais pas encore installée (fichier occupé à ce moment-là) : installée avant toute lecture
 UP.swapPendingGameDB();
 
 // ---------------------------------------------------------------- ingestion + surveillance
-let lastIngestAt = null;
+let lastIngestAt = null, reessai = null;
+const importsRates = new Map(); // fichier du jeu -> cause : ses données restent celles du dernier import réussi
 function runIngest(force = false) {
   if (PAUSE.differe("relevé", () => runIngest(force))) return {};
-  const report = ingestAll({ force, log: null });
+  const tout = ingestAll({ force, log: null }), report = Object.fromEntries(Object.entries(tout).filter(([, r]) => r.lus));
   lastIngestAt = Date.now();
+  const avant = importsRates.size; importsRates.clear(); for (const r of Object.values(tout)) for (const e of r.echecs || []) importsRates.set(e.file, e.error);
+  clearTimeout(reessai);
+  if (importsRates.size || avant) send({ event: "importRate", data: [...importsRates].map(([f, cause]) => ({ file: path.basename(f), cause })) });
+  if (importsRates.size) reessai = setTimeout(relit, 60000); // le disque a pu être libéré entre-temps
   if (Object.keys(report).length) { INV.invalidateHoldings(); send({ event: "updated", data: report }); }
   runLogs();
   if (Object.keys(report).length || !needsDone) runNeeds();
@@ -208,7 +215,9 @@ function status() {
   for (const dir of savedVariablesDirs()) {
     for (const f of WATCHED) {
       const p = path.join(dir, f);
-      if (fs.existsSync(p)) files.push({ file: f, modified: fs.statSync(p).mtime.toISOString() });
+      if (!fs.existsSync(p)) continue;
+      const lu = etatImport(K.dbs().P, p)?.mtime, echec = importsRates.get(p); // lu : date du relevé réellement importé
+      files.push({ file: f, modified: fs.statSync(p).mtime.toISOString(), lu: lu ? new Date(lu).toISOString() : null, ...(echec && { echec }) });
     }
   }
   return { files, lastIngestAt: lastIngestAt && new Date(lastIngestAt).toISOString(),
@@ -308,6 +317,14 @@ const METHODS = {
   // envoi immédiat au jeu : sans les chemins d'abord (tout de suite), puis avec (quelques secondes la première fois)
   guidePlan: async (p) => { clearTimeout(planTimers.get(p.key)); planTimers.delete(p.key); const r = await planWrite({ key: p.key, routes: false }); if (r.ok) planSoon({ key: p.key }, 50); return r; },
   guideJournal: async (p) => (await import("./sessionlog.js")).logShown(p), // journal local des parties du joueur (tests/rejouer-sessions.mjs)
+  // pseudos à masquer dans un rapport : contacts, expéditeurs, guildes et personnages de tout le compte. entiers : jamais coupés en prénoms.
+  bugNoms: () => {
+    const { P } = K.dbs(), c = P.prepare("SELECT key, name, realm, data FROM character").all().map((r) => { let d = {}; try { d = JSON.parse(r.data) || {}; } catch { /* relevé illisible */ } return { ...r, d }; });
+    const noms = new Set([...P.prepare("SELECT contact n FROM whisper UNION SELECT sender FROM whisper UNION SELECT character FROM whisper UNION SELECT vieux FROM renomme UNION SELECT key FROM retire").all().map((r) => r.n),
+      ...c.flatMap((x) => [x.key, x.name, ...(Array.isArray(x.d.mail) ? x.d.mail : []).map((m) => m?.sender)])]);
+    for (const n of ["", null, undefined, "moi", AMI_BNET]) noms.delete(n);
+    return { noms: [...noms], entiers: [...new Set(c.flatMap((x) => [x.realm, x.d.serveur, x.d.guild?.name]).filter(Boolean))] };
+  },
   bugContext: async (p) => { const m = await import("./bugcontext.js"); return { ...m.bugContext(p), bigiui: m.bigiuiErreurs() }; }, // joint à « Signaler un bug »
   guideMark: guideDo(GUIDES.guideMark),
   guideReset: guideDo(GUIDES.guideReset),
