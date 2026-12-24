@@ -7,7 +7,8 @@
 -- /bigitools infobulle : couper ou remettre.
 
 local SRC = { "TSM serveur", "Auctionator", "TSM (moyenne)", "TSM région" }
-local VERDICT = { g = { "Garder", 1, 0.82, 0 }, h = { "Vendre à l'HV", 0.25, 1, 0.25 }, p = { "Vendre au PNJ", 0.7, 0.7, 0.7 } }
+local VERDICT = { g = { "Garder", 1, 0.82, 0 }, h = { "Vendre à l'HV", 0.25, 1, 0.25 }, p = { "Vendre au PNJ", 0.7, 0.7, 0.7 },
+    m = { "Selon l'exemplaire", 1, 0.82, 0 } } -- un lié et un non lié, conseils différents
 local PURPLE = "|cff9f7fff"
 
 local function charKey()
@@ -83,8 +84,8 @@ local function Add(tt, data)
         local V = VERDICT[code]
         if V then
             -- conseil court : le gain net pour l'HV, la raison pour garder, rien de plus
-            local short = code == "h" and why:match("^(.-) net") or code == "g" and why or nil
-            if short and #short > 46 then short = short:sub(1, 44) .. "…" end
+            local short = code == "h" and why:match("^(.-) net") or (code == "g" or code == "m") and why or nil
+            if short and code ~= "m" and #short > 46 then short = short:sub(1, 44) .. "…" end
             tt:AddLine(V[1] .. (short and short ~= "" and (" : " .. (code == "h" and (short .. " net") or short)) or ""), V[2], V[3], V[4])
         end
     end

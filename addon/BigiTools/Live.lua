@@ -32,6 +32,8 @@
 --         2 = quête d'un membre du groupe : place 2 (0 = party1), quête 20, état 2 (0 en cours, 1 terminée, 2 plus dans son journal,
 --           3 rendue), nombre d'objectifs 3, puis fait 8 / requis 8 ; 3 = place 2, quoi 2 : 0 = oubli de cette place du groupe,
 --           1 = quête rendue à l'instant par le joueur (place ignorée) : quête 20 (QUEST_TURNED_IN : le guide la valide sans attendre le /reload)
+--           2 = case de sac occupée, avec son état lié (place ignorée) : sac 4, case 6, objet 20, quantité 10, lié 1. Le type 1 sert aux
+--           cases vides et aux objets dont le jeu ne dit pas s'ils sont liés
 --     8 identité : empreinte du perso 24 | empreinte du guide chargé en jeu 24 (0 = aucun)
 --   compteur | somme de contrôle (somme de tous les champs, modulo 2^bits)
 -- Valeurs illisibles (« secrètes ») : 127, 1023… = inconnu.
@@ -333,11 +335,17 @@ local function ScanBags(full)
             for slot = 1, math.min(n, 63) do
                 local info = R(CC.GetContainerItemInfo, bag, slot)
                 local id, count = tonumber(F(info, "itemID")) or 0, tonumber(F(info, "stackCount")) or 0
-                if id == 0 then count = 0 end
-                local key, val = bag * 100 + slot, id * 1024 + math.min(count, 1023)
+                local lie = F(info, "isBound") -- absent ou illisible : non dit
+                if id == 0 then count, lie = 0, nil end
+                local su = lie == true and 2 or lie == false and 1 or 0
+                local key, val = bag * 100 + slot, (id * 1024 + math.min(count, 1023)) * 4 + su
                 if full or lastSlot[key] ~= val then
                     lastSlot[key] = val
-                    Push({ { 1, 3 }, { bag, 4 }, { slot, 6 }, { id, 20 }, { math.min(count, 1023), 10 } })
+                    if su > 0 then
+                        Push({ { 7, 3 }, { 3, 2 }, { 0, 2 }, { 2, 2 }, { bag, 4 }, { slot, 6 }, { id, 20 }, { math.min(count, 1023), 10 }, { su - 1, 1 } })
+                    else
+                        Push({ { 1, 3 }, { bag, 4 }, { slot, 6 }, { id, 20 }, { math.min(count, 1023), 10 } })
+                    end
                 end
             end
         end

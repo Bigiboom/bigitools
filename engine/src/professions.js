@@ -124,7 +124,7 @@ export function skillPlan(key, prof, to) {
   // Couleur vue en jeu au moment de l'enregistrement (Enum.TradeskillRelativeDifficulty : 0 orange, 1 jaune, 2 vert, 3 gris)
   const seenColor = new Map((rec?.recipes || []).map((r) => [r.id, r.difficulty]));
   const knownListed = known.size > 0;
-  const ah = marketOf(d.faction) ?? P.prepare("SELECT ah FROM ah_price GROUP BY ah ORDER BY MAX(day) DESC LIMIT 1").get()?.ah ?? null;
+  const ah = marketOf(d) ?? P.prepare("SELECT ah FROM ah_price GROUP BY ah ORDER BY MAX(day) DESC LIMIT 1").get()?.ah ?? null;
   const side = d.faction === "Horde" ? "H" : d.faction === "Alliance" ? "A" : null;
   const cache = new Map();
   const recipes = data().recipes.filter((r) => r.line === line).map((r) => {

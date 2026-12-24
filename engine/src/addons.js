@@ -256,6 +256,9 @@ export async function checkUpdates({ onProgress, stop } = {}) {
       row.latestDate = latest.uploaded;
       const same = p.fileId ? p.fileId === latest.id : sameVersion(p, latest);
       row.status = same === null ? "unknown" : same ? "ok" : "update";
+      // publiée après, mais de numéro inférieur (correctif d'une ancienne branche) : proposée au clic, jamais posée d'office
+      const ici = versionToken(p.fileId ? p.version : p.tocVersion), la = versionToken(latest.display) || versionToken(latest.name);
+      row.inferieure = row.status === "update" && !!ici && !!la && newerVersion(ici, la);
       const remis = row.status === "update" ? p.folders.map((f) => remisParJoueur(f)).filter(Boolean) : [];
       if (remis.length === p.folders.length && !registry()[p.key] && p.projectId && Object.values(registry()).some((r) => r.projectId === p.projectId)) { row.status = "ok"; row.note = "Module remis depuis une sauvegarde : la version actuelle de l'addon ne le contient plus."; }
       const warnKey = p.key === "cf-334372" ? "questie" : p.key;
@@ -264,14 +267,14 @@ export async function checkUpdates({ onProgress, stop } = {}) {
       if (row.status === "update" && (remis.some((r) => !latest.uploaded || Date.parse(latest.uploaded) <= r.quand) || p.refus && (p.refus.id ? p.refus.id === latest.id : versionToken(p.refus.display) === versionToken(latest.display)))) {
         row.refusee = true;
         row.note = "Version remplacée par une sauvegarde : jamais remise automatiquement.";
-      }
+      } else if (row.inferieure) row.note = `Version publiée de numéro inférieur à celle installée (${row.installed}) : jamais installée automatiquement.`;
       if (row.status === "unknown") row.note = "Version installée illisible : une mise à jour la rendra suivie.";
     } catch (e) {
       const c = connus.get(p.key);
       if (e.absent) joints++; else pannes++;
       if (/^(TimeoutError|AbortError|TypeError)$/.test(e.name)) muettes[source]++;
       // source injoignable : ce qui était connu de cette même version reste valable
-      if (!e.absent && c?.latest && c.installed === p.version) Object.assign(row, c, { folders: p.folders, ancien: true, ...(!c.refusee && { note: "Source injoignable : dernier état connu." }) });
+      if (!e.absent && c?.latest && c.installed === p.version) Object.assign(row, c, { folders: p.folders, ancien: true, ...(!c.refusee && !c.inferieure && { note: "Source injoignable : dernier état connu." }) });
       else { row.status = "error"; row.note = String(e.message || e); }
     }
     out.push(row);
@@ -507,7 +510,8 @@ export async function updateAll({ check, auto = false, stop } = {}) {
   for (const r of check.addons.filter((x) => x.status === "update")) {
     if (stop?.()) return { updated: results, remaining: check.updates - results.length };
     if (auto && (r.refusee || r.ancien)) continue; // restauré par le joueur, ou source injoignable
-    const why = byFolder(r) || (auto && NO_AUTO[r.key]);
+    if (auto && r.inferieure) continue;
+    const why = byFolder(r) || (r.inferieure ? "numéro inférieur à la version installée" : auto && NO_AUTO[r.key]);
     if (why) { results.push({ ok: false, skipped: true, addon: r.title, error: `à mettre à jour séparément (${why})` }); continue; }
     try { results.push(await update(r.key)); } catch (e) { results.push({ ok: false, addon: r.title, error: String(e.message || e) }); }
   }

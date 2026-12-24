@@ -118,7 +118,7 @@ export function inventoryView(charKey, where = "bags") {
   const d = jparse(row.data) || {};
   const { G } = dbs();
   const itemRow = G.prepare("SELECT id, name, quality, class, subclass, inv_type, bonding, ilvl, req_level FROM item WHERE id = ?");
-  const market = marketOf(d.faction); // nom de marché Auctionator (« PvP Horde »)
+  const market = marketOf(d); // nom de marché Auctionator (« PvP Horde »)
   const holdings = accountHoldings();
   const reasons = keepReasons(d);
   const wanted = where === "all" ? null : where === "bags" ? new Set(["sacs", "trousseau"]) : new Set([PLACE[where]]);
@@ -152,7 +152,7 @@ export function inventoryView(charKey, where = "bags") {
     rows.push({ id: a.id, name: it?.name || p.name || `#${a.id}`, quality: it?.quality ?? p.quality ?? 1, count: a.count, places: a.places,
       others: others.map((o) => ({ char: o.char, where: o.where, count: o.count })), othersTotal: others.reduce((s, o) => s + o.count, 0),
       vendor: p.vendorSell, ah: p.ah, soldPerDay: p.region?.soldPerDay ?? null, saleRate: p.region?.saleRate ?? null, liquidity: p.liquidity,
-      bound: p.bound, verdict, why, vendorTotal, ahTotal });
+      bound: p.bound, lie: a.lie, verdict, why, vendorTotal, ahTotal });
   }
   rows.sort((x, y) => Math.max(y.ahTotal, y.vendorTotal) - Math.max(x.ahTotal, x.vendorTotal));
   const ts = d.ts || {};
@@ -164,8 +164,8 @@ export function inventoryView(charKey, where = "bags") {
 // pour l'infobulle de n'importe quel objet : prix et possessions sur le compte
 export function itemMarket(id, charKey) {
   const key = resolveChar(charKey);
-  const fac = key && dbs().P.prepare("SELECT faction FROM character WHERE key = ?").get(key)?.faction;
-  const p = itemPrice(Number(id), { market: marketOf(fac) });
+  const d = key ? jparse(dbs().P.prepare("SELECT data FROM character WHERE key = ?").get(key)?.data) : null;
+  const p = itemPrice(Number(id), { market: marketOf(d) });
   const held = accountHoldingsCached().get(Number(id)) || [];
   return { ...p, ...keepFor(Number(id), key, held), held };
 }
@@ -195,7 +195,7 @@ export function accountOverview() {
   const out = [];
   for (const c of dbs().P.prepare("SELECT key, name, class, level, faction, updated, data FROM character ORDER BY level DESC").all()) {
     const d = jparse(c.data) || {};
-    const market = marketOf(d.faction);
+    const market = marketOf(d);
     let bags = 0, bank = 0;
     for (const it of contents(d)) {
       const p = prixDe(it.id, market, it.lie);

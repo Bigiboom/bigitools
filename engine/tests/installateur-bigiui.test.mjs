@@ -52,6 +52,8 @@ function photo(w) {
   const va = (d) => { for (const n of fs.readdirSync(d)) { const p = path.join(d, n), r = path.relative(w, p); if (/BigiUI-installation\.json/.test(r)) continue; if (fs.statSync(p).isDirectory()) { s[r] = "/"; va(p); } else s[r] = fs.readFileSync(p, "latin1"); } };
   va(w); return s;
 }
+// après un retour : tout est identique au fichier près, sauf l'addon BigiTools, qui reste à la version la plus récente
+const recentBT = (p, v) => { const k = path.join("BigiTools", "BigiTools.toc"); assert.match(p[k], /Version: 1\.5\.0/); return { ...p, [k]: p[k].replace("1.5.0", v) }; };
 const restes = (w) => [...fs.readdirSync(w), ...fs.readdirSync(path.join(w, "Interface"))].filter((n) => /nouveau-|encours-|remplace-|\.tmp$/.test(n));
 const faute = (code, chemin) => Object.assign(new Error(code), { code, path: chemin });
 
@@ -135,7 +137,7 @@ test("second passage le même jour : l'origine reste l'interface d'avant", async
   assert.equal(deux.range, `${un.range}-2`); assert.equal(deux.copieWtf, `${un.copieWtf}-2`);
   assert.ok(noms(w).includes("BigiTools_Nav_EK")); assert.equal(deux.ancien, un.range);
   await I.revient(w, ferme);
-  assert.deepEqual(photo(path.join(w, "Interface", "AddOns")), avant);
+  assert.deepEqual(photo(path.join(w, "Interface", "AddOns")), recentBT(avant, "2.0.0"));
   // et de nouveau, toujours le même jour
   const trois = await I.installe(w, p, ferme);
   assert.equal(trois.installe, true); assert.notEqual(trois.range, deux.range);
@@ -163,7 +165,7 @@ test("ancien addon repris : copie exacte, addons nécessaires compris, ancien do
   assert.equal(lire(w, "Interface/AddOns/DBM-Core/Code.lua"), "-- plus récent\n"); assert.ok(noms(w).includes("DBM-GUI"));
   // retour puis nouvelle installation : l'ancien dossier d'origine reste celui proposé
   await I.metAJour(w, paquet("3.0.0", "0.13.0"), ferme); assert.ok(noms(w).includes("DBM-Core"), "gardé par une mise à jour");
-  await I.revient(w, ferme); assert.deepEqual(photo(path.join(w, "Interface/AddOns")), origine);
+  await I.revient(w, ferme); assert.deepEqual(photo(path.join(w, "Interface/AddOns")), recentBT(origine, "3.0.0"));
 });
 
 test("TSM : les prix restent, l'addon réinstallé par l'application TSM est désactivé, sauf s'il a été repris", async () => {

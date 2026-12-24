@@ -319,7 +319,7 @@ let loadSeq = 0; // une réponse arrivée après un autre choix de personnage es
 const LIVE_VIEWS = new Set(["character", "quests", "inventory", "access"]), RELOAD_VIEWS = new Set([...LIVE_VIEWS, "guide", "ah", "whispers"]);
 // autre personnage : ce qui était calculé pour le précédent ne doit ni s'afficher ni servir
 let persoSuivi = null;
-function persoChange() { GUIDE.data = GUIDE.frameKey = null; guideChain = null; guideLive = { quest: 0, done: 0 }; QD.data = null; qgRender(); }
+function persoChange() { GUIDE.data = GUIDE.frameKey = null; guideChain = null; QD.data = null; qgRender(); }
 async function loadChar({ live = false, views = LIVE_VIEWS } = {}) {
   const tok = ++loadSeq, key = state.key;
   if (key !== persoSuivi) { persoSuivi = key; persoChange(); }
@@ -416,7 +416,8 @@ function planArrowHTML(d) {
   }
   if (!p?.ids?.includes(d.guideId)) return `<div class="gd-arrow wait">Flèche en jeu : préparation du guide…</div>`;
   const exact = live && id && Date.now() - id.at < 60000;
-  if (exact && p.ids.some((x) => liveHash(x) === id.plan)) return `<div class="gd-arrow">✓ La flèche en jeu suit ce guide.</div>`;
+  if (exact && liveHash(d.guideId) === id.plan) return `<div class="gd-arrow">✓ La flèche en jeu suit ce guide.</div>`;
+  if (exact && p.ids.some((x) => liveHash(x) === id.plan)) return `<div class="gd-arrow wait">Flèche en jeu : elle suit déjà un autre guide de la suite, pas celui affiché ici.</div>`;
   if (live && !exact && Date.now() - LIVE.since < 8000) return `<div class="gd-arrow wait">Flèche en jeu : vérification…</div>`;
   if (!live && !p.reload) return `<div class="gd-arrow wait">Flèche en jeu : vérifiée dès que le jeu est ouvert.</div>`;
   // jeu lu en direct sans page 8 : l'addon chargé date d'avant sa mise à jour, seul un /reload règle les deux
@@ -784,7 +785,7 @@ G.chat.onDone(({ result, sessionId, cost, durationMs, isError, erreur, contextTo
   if (isError) m.error = `Claude a signalé une erreur.${erreur ? ` ${erreur}` : ""}`;
   if (isError && /^(Not logged in|Invalid API key)|Please run \/login/i.test(m.text || erreur || "")) { m.text = ""; m.error = "Claude Code n'est pas connecté. Ouvrir un terminal, saisir « claude », se connecter, puis réessayer."; }
   m.meta = `${(durationMs / 1000).toFixed(1)} s${streaming.route ? ` · ${streaming.route}` : ""}${streaming.model ? ` · ${streaming.model}` : ""}${contextTokens ? ` · contexte ${Math.round(contextTokens / 1000)} k` : ""}${cost ? ` · équivalent API ${cost.toFixed(3)} $ (inclus dans l'abonnement)` : ""}`;
-  if (IA && streaming.ch === "main" && (IA.gps || m.text)) { if (!IA.gps) { clipGame(`/bt dit ${shortAnswer(m.text)}`); playReady(); } IA = null; } // question du jeu : réponse sans lieu -> résumé collable en jeu
+  if (IA && streaming.ch === "main" && (IA.gps || m.text)) { if (!IA.gps) clipGame(`/bt dit ${shortAnswer(m.text)}`).then((ok) => { if (ok) playReady(); else toast("<b>Réponse non copiée pour le jeu</b><div class=\"muted small\">Presse-papiers occupé par un autre programme. La réponse reste lisible ici.</div>"); }); IA = null; } // question du jeu : réponse sans lieu -> résumé collable en jeu
 });
 G.chat.onExit(({ code, stderr }) => {
   const chKey = streaming?.ch || "main";
@@ -2850,8 +2851,8 @@ G.appUpdate?.get().then(showAppUpdate).catch(() => {});
 // addon en jeu plus ancien que celui livré avec cette version : proposé une fois par lancement
 setTimeout(async () => {
   const s = await G.setup.status().catch(() => null);
-  if (!s?.wowOk || !s.addon?.have || s.addon.ok) return;
-  toast(`<b>Addon BigiTools ${esc(s.addon.want)} disponible</b><div class="muted small">Version installée : ${esc(s.addon.have)}. Clic pour installer, puis relancer le jeu.</div>`, async () => {
+  if (!s?.wowOk || !(s.addon?.have || s.addon?.coupe) || s.addon.ok) return;
+  toast(`<b>Addon BigiTools ${s.addon.have ? `${esc(s.addon.want)} disponible` : "absent du jeu"}</b><div class="muted small">${s.addon.have ? `Version installée : ${esc(s.addon.have)}.` : "Sa mise à jour a été interrompue."} Clic pour installer, puis relancer le jeu.</div>`, async () => {
     const r = await G.setup.installAddon();
     toast(r?.ok ? `<b>Addon ${esc(r.version)} installé</b><div class="muted small">Relancer le jeu s'il est ouvert : /reload ne suffit pas.</div>` : `<b>Échec</b> : ${esc(r?.error || "?")}`);
   });
@@ -3083,7 +3084,7 @@ ${sndRow(cat, "done", "Son de réponse prête", `Joué quand le GPS ou la répon
   $("#set-ingest").addEventListener("click", async (e) => { e.target.disabled = true; try { await call("ingest", { force: true }); await loadChars(); await refreshStatus(); renderSettings(); } catch (err) { toast(`Lecture impossible : ${esc(err.message)}`); } finally { e.target.disabled = false; } });
   $("#set-game").addEventListener("click", async (e) => {
     e.target.disabled = true; $("#set-game-st").textContent = "Téléchargement et construction…";
-    try { const r = await call("rebuildGame"); $("#set-game-st").textContent = r?.attente ? "Construite : installée au prochain lancement de BigiTools." : "À jour."; } catch (err) { $("#set-game-st").textContent = "Échec : " + err.message; }
+    try { const r = await call("rebuildGame"); $("#set-game-st").textContent = r?.attente ? "Construite : installée au prochain lancement de BigiTools." : r?.game?.retard ? `Reconstruite avec les données du client ${r.game.retard.de || "?"} : ${retardTxt(r.game.retard)}.` : "À jour."; } catch (err) { $("#set-game-st").textContent = "Échec : " + err.message; }
     e.target.disabled = false; refreshStatus();
   });
 }
@@ -3343,7 +3344,7 @@ function liveApply(st) {
   LIVE.state = { ...st, x: st.x < 1023 ? st.x / 10 : null, y: st.y < 1023 ? st.y / 10 : null, facing: st.facing < 63 ? (st.facing / 63) * 2 * Math.PI : null,
     hp: st.hp <= 100 ? st.hp : null, mp: st.mp <= 100 ? st.mp : null, classFile: LIVE_CLASS[st.classID] || null };
   if (Date.now() - LIVE.at > 15000) LIVE.since = Date.now();
-  if (Date.now() - LIVE.at > 6000) { LIVE.sur = undefined; liveInvReset(); LIVE.invKey = state.key; } // écran de chargement ou de sélection : le personnage a pu changer
+  if (Date.now() - LIVE.at > 6000) { LIVE.sur = undefined; LIVE.pages = {}; liveInvReset(); LIVE.invKey = state.key; } // écran de chargement ou de sélection : le personnage a pu changer
   LIVE.at = Date.now();
   liveWho(st);
   // page de détails reçue : gardée avec son heure (perso 1, quête suivie 2, cible 3)
@@ -3370,7 +3371,7 @@ function liveApply(st) {
   if (GUIDE.on && (moved || st.page === 1 || st.records)) qgRefresh(!!st.records);
   if (moved || st.page === 1) caveAuto();
   if (moved && carteVisible()) mapRedraw();
-  if (Date.now() - liveSent > 2000) { liveSent = Date.now(); G.live.state({ ...LIVE.state, pageVals: undefined, pages: LIVE.pages, at: LIVE.at }).catch(() => {}); }
+  if (Date.now() - liveSent > 2000) { liveSent = Date.now(); G.live.state({ ...LIVE.state, pageVals: undefined, pages: LIVE.pages, identite: !!LIVE.whoPage, at: LIVE.at }).catch(() => {}); }
   liveStatus();
 }
 // Sacs et quêtes en direct (format grand) : enregistrements appliqués à une copie locale, puis envoyés au moteur (toutes les 2 s au plus)
@@ -3379,7 +3380,7 @@ function liveApply(st) {
 // Après un envoi complet sans image perdue, les sacs entiers partent en « complets » (remplacent ce que l'app avait).
 function liveInvReset() {
   clearTimeout(LIVE.inv?.timer);
-  LIVE.inv = { bags: {}, delta: {}, fullBags: false, quests: new Map(), removed: new Set(), pass: {}, questsAll: false, lastSeq: null, dirty: false, timer: null, skills: new Map(), spells: new Set(), turned: new Set() };
+  LIVE.inv = { bags: {}, delta: {}, fullBags: false, quests: new Map(), removed: new Set(), pass: {}, questsAll: false, lastSeq: null, dirty: false, timer: null, skills: new Map(), spells: new Set(), turned: new Set(), rendues: new Set() };
 }
 liveInvReset();
 function liveRecords(st) {
@@ -3390,8 +3391,9 @@ function liveRecords(st) {
   for (const r of st.records) {
     if (r.type === 1) {
       const b = (I.bags[r.bag] ||= { size: null, slots: {} });
-      if (r.item) b.slots[r.slot] = [r.item, r.count]; else delete b.slots[r.slot];
-      d(r.bag).slots[r.slot] = r.item ? [r.item, r.count] : [0, 0];
+      const v = r.lie === undefined ? [r.item, r.count] : [r.item, r.count, r.lie]; // lié : dit par l'addon à partir de la 1.0.7
+      if (r.item) b.slots[r.slot] = v; else delete b.slots[r.slot];
+      d(r.bag).slots[r.slot] = r.item ? v : [0, 0];
       I.pass[0]?.seen.add(`${r.bag}:${r.slot}`);
     }
     else if (r.type === 2) { const b = (I.bags[r.bag] ||= { size: null, slots: {} }); b.size = r.size; d(r.bag).size = r.size; for (const k of Object.keys(b.slots)) if (Number(k) > r.size) delete b.slots[k]; }
@@ -3400,7 +3402,7 @@ function liveRecords(st) {
     else if (r.type === 7 && r.sub === 0) I.skills.set(r.skill, { id: r.skill, rank: r.rank, max: r.max });
     else if (r.type === 7 && r.sub === 1) I.spells.add(r.spell);
     else if (r.type === 7 && r.sub === 2) { (LIVE.party[r.slot] ||= new Map()).set(r.quest, { st: r.st, obj: r.obj }); LIVE.partyAt = Date.now(); }
-    else if (r.type === 7 && r.sub === 3 && r.pad === 1) { I.turned.add(r.quest); I.quests.delete(r.quest); }
+    else if (r.type === 7 && r.sub === 3 && r.pad === 1) { I.turned.add(r.quest); I.rendues.add(r.quest); I.quests.delete(r.quest); }
     else if (r.type === 7 && r.sub === 3) { LIVE.party[r.slot] = new Map(); LIVE.partyAt = Date.now(); }
     else if (r.type === 5) I.pass[r.what] = { gen: r.gen, seen: new Set(), clean: true };
     else if (r.type === 6) {
@@ -4395,8 +4397,8 @@ async function gameSend(t) {
   if (!t?.uimap) return;
   const name = String(t.name || "Destination").replace(/[\r\n|]+/g, " ").trim().slice(0, 80);
   const cmd = `/bt va ${t.uimap} ${Number(t.x).toFixed(1)} ${Number(t.y).toFixed(1)} ${t.npc || 0} ${t.kind || "o"} ${name}`;
-  if (IA) IA.gps = true;
-  await clipGame(cmd);
+  const q = IA; if (q) q.gps = true;
+  if (!await clipGame(cmd)) { if (q) q.gps = false; toast(`<b>GPS non copié</b> : ${esc(name)}<div class="muted small">Presse-papiers occupé par un autre programme. Réessayer.</div>`); return false; }
   playReady();
   toast(`<b>GPS copié pour le jeu</b> : ${esc(name)}<div class="muted small">En jeu : <b>Entrée</b>, <b>${COLLER}</b>, <b>Entrée</b>${t.npc ? " · bouton « Cibler » pour le prendre en cible" : ""}</div>`);
 }
@@ -4602,21 +4604,17 @@ async function guideAnnounce(force) {
   if (t) gameSend(t); else playReady();
 }
 // direct : la quête suivie en jeu fait avancer l'étape (prise, objectifs remplis, rendue)
-let guideLive = { quest: 0, done: 0 };
 setInterval(() => {
   const g = guideGet(), lv = livePos();
-  if (!g || !guideChain || !lv || g.key !== state.key) return;
-  const n = guideNext(g, guideChain.chain);
+  if (!g || !guideChain || g.key !== state.key) return;
   let changed = false;
-  if (n && lv.quest === n.quest) {
+  // rendue : seulement si le jeu l'a dit (QUEST_TURNED_IN) ; suivre une autre quête ne prouve rien. À défaut, le prochain /reload le confirme.
+  if (LIVE.whoPage ? LIVE.sur === g.key : lv) for (const c of guideChain.chain) if (LIVE.inv.rendues.has(c.id) && c.status !== "faite" && g.local[c.id] !== "faite") { g.local[c.id] = "faite"; changed = true; }
+  const n = guideNext(g, guideChain.chain);
+  if (n && lv && lv.quest === n.quest) {
     if (n.action === "prendre") { g.local[n.quest] = "en cours"; changed = true; }
     if (lv.questDone && n.action !== "rendre") { g.local[n.quest] = "à rendre"; changed = true; }
   }
-  // la quête suivie disparaît alors qu'elle était terminée : rendue
-  if (guideLive.quest && guideLive.done && lv.quest !== guideLive.quest && guideChain.chain.some((c) => c.id === guideLive.quest)) {
-    g.local[guideLive.quest] = "faite"; changed = true;
-  }
-  guideLive = { quest: lv.quest, done: lv.questDone };
   if (changed) { guideSave(g); guideAnnounce(); if (QD.mode === "dungeons" && state.view === "quests") renderDungeonDetail(); }
 }, 2000);
 // pastille dans la barre d'état : étape en cours ; clic = ouvrir la vue Donjons
@@ -4629,8 +4627,14 @@ function renderGuidePill(n) {
 }
 window.__guideRefresh = guideRefresh; // diagnostic (tests)
 
+const RATES = new Set(); // fichiers de l'addon non écrits, déjà signalés
+const retardTxt = (r) => `données du client ${r.vers || "installé"} non téléchargées, nouvel essai automatique`;
 // ---- mises à jour automatiques (moteur updates.js) : hotfixes officiels intégrés aux fiches, base du jeu reconstruite
 G.onService((m) => {
+  if (m.event === "ecriture" && !RATES.has(m.data?.quoi)) { // une fois par lancement et par fichier
+    RATES.add(m.data?.quoi);
+    toast(`<b>Addon non mis à jour : ${esc(m.data?.quoi)}</b><div class="muted small">${m.data?.plein ? "Disque plein : libérer de la place." : `Écriture refusée dans le dossier de l'addon (${esc(m.data?.code)}).`} Les données précédentes restent en jeu.</div>`);
+  }
   if (m.event === "patch") {
     const d = m.data || {};
     const dates = (d.fresh || []).map((x) => new Date(x + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long" })).join(", ");
@@ -4642,7 +4646,7 @@ G.onService((m) => {
   if (m.event === "dungeonmaps") { DMAP.list = null; if (state.view === "map") loadDungeonList(); }
   if (m.event === "gamedata") {
     const d = m.data || {};
-    toast(`<b>Base du jeu mise à jour</b>${d.sig?.client ? ` : client ${esc(d.sig.client)}` : ""}<div class="muted small">${d.installed ? "Quêtes, PNJ et objets relus." : "Installée au prochain démarrage (fichier occupé)."}</div>`);
+    toast(`<b>Base du jeu mise à jour</b>${d.client || d.sig?.client ? ` : client ${esc(d.client || d.sig.client)}` : ""}<div class="muted small">${d.retard ? `${esc(retardTxt(d.retard))}. ` : ""}${d.installed ? "Quêtes, PNJ et objets relus." : "Installée au prochain démarrage (fichier occupé)."}</div>`);
   }
 });
 
@@ -5426,9 +5430,10 @@ function verRows() {
   else if (g.attente) rows.push({ key: "db", ok: true, attente: true, title: "Base du jeu", text: "nouvelle version prête : installée au prochain lancement de BigiTools" });
   else {
     const stale = !g.incomplet && g.expected && (g.schema ?? 0) < g.expected, noSpells = g.quests && !g.spells;
-    const ok = !stale && !g.incomplet && !noSpells && j.state !== "error";
+    const ok = !stale && !g.incomplet && !noSpells && !g.retard && j.state !== "error";
     rows.push({ key: "db", ok, title: "Base du jeu", text: j.state === "error" ? `échec de la mise à jour : ${j.error}` : ok
       ? `à jour : ${g.quests ? `${g.quests.toLocaleString("fr-FR")} quêtes, ${(g.spells || 0).toLocaleString("fr-FR")} sorts détaillés, ` : ""}construite ${verAgo(s.gameDbBuilt)}`
+      : g.retard && !stale && !g.incomplet && !noSpells ? `construite pour le client ${g.retard.de || "?"} ${verAgo(s.gameDbBuilt)} ; ${retardTxt(g.retard)}`
       : !stale ? "incomplète : téléchargement interrompu, à reprendre" : `ancienne (version ${g.schema ?? "?"}, attendue ${g.expected}) : à reconstruire`,
       action: ["Mettre à jour", async () => { verBusy(true); try { await call("rebuildGame"); } catch (e) { toast(`<b>Échec</b> : ${esc(e.message)}`); } verBusy(false); await refreshStatus(); verRefresh(true); }], actionAlways: ok });
   }
@@ -5474,7 +5479,7 @@ $("#ver-check").addEventListener("click", async (e) => {
     await verRefresh(true);
     if (u?.state === "error" || u?.state === "dev") { VER.app = u; verPaint(); }
     if (u?.state === "error") toast(`<b>BigiTools</b> : vérification impossible (${esc(u.error || "réseau")})`);
-    toast(r?.gameData?.attente || r?.gameData?.installed === false ? "Base du jeu prête : installée au prochain lancement de BigiTools." : r?.gameData?.changed ? "<b>Base du jeu mise à jour</b>" : u?.state === "error" ? "Base du jeu vérifiée." : "Vérification faite.");
+    toast(r?.gameData?.attente || r?.gameData?.installed === false ? "Base du jeu prête : installée au prochain lancement de BigiTools." : r?.status?.game?.retard ? `Base du jeu : ${esc(retardTxt(r.status.game.retard))}.` : r?.gameData?.changed ? "<b>Base du jeu mise à jour</b>" : u?.state === "error" ? "Base du jeu vérifiée." : "Vérification faite.");
   } finally { b.disabled = false; }
 });
 G.appUpdate?.on(() => G.appUpdate.get().then((u) => { VER.app = u; verPaint(); }).catch(() => {}));

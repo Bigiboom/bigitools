@@ -18,7 +18,7 @@ const PROFS = { Alchimie: 171, Forge: 164, Enchantement: 333, "Ingénierie": 202
 function charOf(key) {
   const k = resolveChar(key);
   const d = k ? jparse(dbs().P.prepare("SELECT data FROM character WHERE key = ?").get(k)?.data) || {} : {};
-  return { key: k, d, market: marketOf(d.faction) };
+  return { key: k, d, market: marketOf(d) };
 }
 
 // toutes les lignes TSM du serveur du perso (id -> données) ; la fraîcheur va avec
@@ -180,12 +180,12 @@ export function stockToSell() {
   for (const c of dbs().P.prepare("SELECT key FROM character").all()) {
     let v;
     try { v = inventoryView(c.key, "all"); } catch { continue; }
-    const fac = jparse(dbs().P.prepare("SELECT data FROM character WHERE key = ?").get(c.key)?.data)?.faction;
+    const perso = jparse(dbs().P.prepare("SELECT data FROM character WHERE key = ?").get(c.key)?.data);
     for (const r of v.rows) {
       if (r.verdict === "garder") { keepIds.add(r.id); continue; }
       if (r.verdict === "pnj") { pnj += r.vendorTotal; pnjCount += r.count; continue; }
       if (r.verdict !== "hv") continue;
-      const ou = marketOf(fac), rang = `${r.id} ${ou}`; // un prix par hôtel des ventes
+      const ou = marketOf(perso), rang = `${r.id} ${ou}`; // un prix par hôtel des ventes
       const e = rows.get(rang) || { id: r.id, name: r.name, quality: r.quality, count: 0, where: [], ah: r.ah, perDay: r.soldPerDay, saleRate: r.saleRate, vendor: r.vendor, market: ou };
       e.count += r.count;
       e.where.push({ char: c.key, count: r.count, places: r.places });

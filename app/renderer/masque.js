@@ -4,9 +4,11 @@ export const HIDDEN = "•••••";
 
 export function nameMask(names) {
   const all = [...new Set([...names].map((n) => String(n ?? "").trim()).filter(Boolean))].sort((a, b) => b.length - a.length);
-  const long = all.filter((n) => n.length > 2), exact = new Set(all); // deux lettres ou moins (« Os ») : seulement si c'est tout le texte
-  const re = long.length ? new RegExp(`(?<![\\p{L}\\d_])(?:${long.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})(?![\\p{L}\\d_])`, "gu") : null;
-  return (t, by = HIDDEN) => { const s = String(t ?? ""); return exact.has(s.trim()) ? s.replace(s.trim(), () => by) : re ? s.replace(re, () => by) : s; };
+  // Sans tenir compte des majuscules. Deux lettres (« Li ») : aussi, sauf un mot courant (« Le »), masqué seulement écrit comme le nom ou seul.
+  const long = all.filter((n) => n.length > 1), exact = new Set(all.map((n) => n.toLowerCase()));
+  const mots = new Set("ah ai as au ça ce ci de du eh el en es et eu ex if il in is it je la le ma me my ne ni no nu of oh ok on or os ou où pa po pc pu qu sa se si so su ta te to tu un us va vu we à hv xp pv pm id ui mo go ko".split(" "));
+  const re = long.length ? new RegExp(`(?<![\\p{L}\\d_])(?:${long.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})(?![\\p{L}\\d_])`, "giu") : null;
+  return (t, by = HIDDEN) => { const s = String(t ?? ""); return exact.has(s.trim().toLowerCase()) ? s.replace(s.trim(), () => by) : re ? s.replace(re, (m) => (m.length < 3 && mots.has(m.toLowerCase()) && !all.includes(m) ? m : by)) : s; };
 }
 
 // dossier du compte de l'ordinateur (espaces compris) et numéro du compte WoW, dans les chemins écrits en clair ou en JSON

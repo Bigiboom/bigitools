@@ -4,6 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { WOW_DIR } from "./paths.js";
+import { saveFile } from "./files.js";
 import { dbs, listCharacters } from "./knowledge.js";
 import { dungeonList, dungeonQuests } from "./dungeons.js";
 import { evalAccess, charData } from "./acces.js";
@@ -89,6 +90,6 @@ export async function writeNeeds() {
     Object.entries(needs).map(([k, list]) => `    [${q(k)}] = {\n${list.map((n) => `      { key = ${q(n.key)}, name = ${q(n.name)}, why = ${q(n.why)}, tags = { ${n.tags.map(q).join(", ")} } },`).join("\n")}\n    },`).join("\n")}\n  },\n}\n`;
   const file = path.join(dir, "Needs.lua");
   try { if (fs.readFileSync(file, "utf8").replace(/t = \d+/, "") === lua.replace(/t = \d+/, "")) return false; } catch {}
-  fs.writeFileSync(file, lua, "utf8");
+  saveFile(file, lua); // jamais de fichier coupé : le jeu ne chargerait plus rien
   return true;
 }

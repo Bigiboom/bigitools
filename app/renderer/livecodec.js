@@ -86,9 +86,11 @@ export function liveParse(bits, v = 3) {
           sum += rec.slot + rec.quest + rec.st + rec.n;
           rec.obj = [];
           for (let k = 0; k < rec.n; k++) { const have = read(8), need = read(8); sum += have + need; rec.obj.push([have, need]); }
-        } else { // 3 : quoi 0 = place du groupe remise à zéro ; 1 = le joueur vient de rendre une quête
+        } else { // 3 : quoi 0 = place du groupe remise à zéro ; 1 = le joueur vient de rendre une quête ; 2 = case de sac et son état lié
           rec.slot = read(2); rec.pad = read(2); sum += rec.slot + rec.pad;
-          if (rec.pad === 1) { rec.quest = read(20); sum += rec.quest; } else if (rec.pad !== 0) return null;
+          if (rec.pad === 1) { rec.quest = read(20); sum += rec.quest; }
+          else if (rec.pad === 2) { for (const [name, n] of [...LIVE_RECORDS[1], ["lie", 1]]) { rec[name] = read(n); sum += rec[name]; } rec.type = 1; } // case de sac dont l'état lié est connu
+          else if (rec.pad !== 0) return null;
         }
       } else if (LIVE_RECORDS[type]) {
         for (const [name, n] of LIVE_RECORDS[type]) { rec[name] = read(n); sum += rec[name]; }

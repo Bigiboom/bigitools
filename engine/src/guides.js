@@ -640,7 +640,7 @@ const gatherTxt = (g) => (!g ? "" : g.skill ? ` (${GATHER[g.skill] || "récolte"
 // prix : HV (TSM, sinon Auctionator) et marchand (seulement si un marchand le vend vraiment : prix catalogue sinon)
 function priceTxt(C, item, n = 1) {
   try {
-    const p = itemPrice(item, { market: marketOf(C.d.faction) });
+    const p = itemPrice(item, { market: marketOf(C.d) });
     const sold = (jparse(one("SELECT data FROM item WHERE id = ?", item)?.data)?.vendors || []).length > 0;
     const hv = p.ah?.value, pnj = sold ? p.vendorBuy : 0;
     const parts = [];
@@ -845,7 +845,7 @@ function action(a, C, who, G) {
       for (const rg of a.reagents || []) {
         const miss = Math.max(0, rg.count * casts - (C.bagCount.get(rg.item) || 0));
         if (!miss) continue;
-        try { const p = itemPrice(rg.item, { market: marketOf(C.d.faction) }), sold = (jparse(one("SELECT data FROM item WHERE id = ?", rg.item)?.data)?.vendors || []).length > 0; const u = Math.min(sold && p.vendorBuy || Infinity, p.ah?.value || Infinity); if (isFinite(u)) cost += u * miss; } catch { /* sans prix */ }
+        try { const p = itemPrice(rg.item, { market: marketOf(C.d) }), sold = (jparse(one("SELECT data FROM item WHERE id = ?", rg.item)?.data)?.vendors || []).length > 0; const u = Math.min(sold && p.vendorBuy || Infinity, p.ah?.value || Infinity); if (isFinite(u)) cost += u * miss; } catch { /* sans prix */ }
       }
       return { check: true, done, text: `Fabriquer ${a.untilSkill ? `« ${itemFr(a.item)} » jusqu'à ${a.untilSkill} en ${skillFr(a.skillLine) || "métier"}` : `${a.count || 1} × ${itemFr(a.item)}`}${a.reagents?.length ? ` — composants : ${a.reagents.map((rg) => `${rg.count * casts} ${itemFr(rg.item)}`).join(", ")}` : ""}${cost ? ` (manque ≈ ${money(Math.round(cost))})` : ""}`,
         progress: a.untilSkill ? { have: v ?? 0, need: a.untilSkill } : { have, need: a.count || 1 }, reagents: a.reagents, note, craft: true };
@@ -1097,7 +1097,7 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
     // sans choix : l'HV si son prix est connu (rapide), sinon le farm. Toujours UNE seule option active : sinon la cible (et la carte)
     // basculerait entre le spot de farm et le commissaire-priseur à chaque pas.
     { const both = new Set(raw.filter((a) => a.t === "auction" && raw.some((b) => b.t === "collect" && b.item === a.item)).map((a) => a.item));
-      if (both.size) { const ch = C.s.settings.reagents || ([...both].some((it) => itemPrice(it, { market: marketOf(C.d.faction) })?.ah?.value) ? "hv" : "farm");
+      if (both.size) { const ch = C.s.settings.reagents || ([...both].some((it) => itemPrice(it, { market: marketOf(C.d) })?.ah?.value) ? "hv" : "farm");
         raw = raw.filter((a) => !(both.has(a.item) && (ch === "hv" ? a.t === "collect" : a.t === "auction"))); } }
     const accepts = new Set(raw.filter((a) => a.t === "accept").map((a) => a.id));
     // quête ni dans le journal ni rendue (pas prise : objet de départ absent, prérequis manquant, sautée) : ses objectifs (tuer, ramasser,
@@ -1354,7 +1354,7 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
       const a = acts0.find((x) => x.t === "auction" && acts0.some((b) => b.t === "collect" && b.item === x.item));
       if (!a) return null;
       const have = C.bagCount.get(a.item) || 0, need = a.count || 1;
-      const auto = !C.s.settings.reagents, hvOk = !!itemPrice(a.item, { market: marketOf(C.d.faction) })?.ah?.value;
+      const auto = !C.s.settings.reagents, hvOk = !!itemPrice(a.item, { market: marketOf(C.d) })?.ah?.value;
       return { current: C.s.settings.reagents || (hvOk ? "hv" : "farm"), auto, item: itemFr(a.item), need, have, hv: have < need ? priceTxt(C, a.item, need - have) : null };
     })(),
   };
@@ -1684,7 +1684,7 @@ export function profPlan({ key, guide: id, target, pos }) {
   let tAh = 0, tVendor = 0;
   const unknown = [];
   for (const [item, n] of buy) {
-    const p = (() => { try { return itemPrice(item, { market: marketOf(C.d.faction) }); } catch { return {}; } })();
+    const p = (() => { try { return itemPrice(item, { market: marketOf(C.d) }); } catch { return {}; } })();
     // marchand : seulement s'il est localisé (le guide le donne) et pas plus cher que l'HV ; sinon l'HV
     const sold = vendorCands.has(item) && p.vendorBuy && (!p.ah?.value || p.vendorBuy <= p.ah.value * 1.15);
     if (sold) {

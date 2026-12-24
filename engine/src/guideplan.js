@@ -9,7 +9,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { dbs } from "./knowledge.js";
 import { DATA_DIR, WOW_DIR } from "./paths.js";
-import { cleFichier } from "./files.js";
+import { cleFichier, saveFile } from "./files.js";
 import { worldToBlock } from "./pathing.js";
 import { pathJob } from "./pathjobs.js";
 import { getPath, setPath, savePaths } from "./pathcache.js";
@@ -229,7 +229,7 @@ async function compile({ key, G, C, trace, routes = true, funnels = 12, net = nu
     let raw = st.actions.filter((a) => applies(a.cond, me));
     { // farmer ou acheter : même choix que l'app
       const both = new Set(raw.filter((a) => a.t === "auction" && raw.some((b) => b.t === "collect" && b.item === a.item)).map((a) => a.item));
-      if (both.size) { const ch = C.s.settings.reagents || ([...both].some((it) => itemPrice(it, { market: marketOf(C.d.faction) })?.ah?.value) ? "hv" : "farm"); raw = raw.filter((a) => !(both.has(a.item) && (ch === "hv" ? a.t === "collect" : a.t === "auction"))); }
+      if (both.size) { const ch = C.s.settings.reagents || ([...both].some((it) => itemPrice(it, { market: marketOf(C.d) })?.ah?.value) ? "hv" : "farm"); raw = raw.filter((a) => !(both.has(a.item) && (ch === "hv" ? a.t === "collect" : a.t === "auction"))); }
     }
     const accepts = new Set(raw.filter((a) => a.t === "accept").map((a) => a.id));
     const pairs = raw.map((a) => [a, actionRec(a, st, i, { C, V, G, who, accepts, quests })]).filter(([, r]) => r);
@@ -320,9 +320,7 @@ const HEAD = "-- Écrit par l'app BigiTools : le guide en cours de chaque perso,
 const strip = (s) => s.replace(/\bt=\d+/g, "");
 function writeIf(file, text) {
   try { if (strip(fs.readFileSync(file, "utf8")) === strip(text)) return false; } catch { /* premier plan */ }
-  const tmp = `${file}.${process.pid}.tmp`;
-  fs.writeFileSync(tmp, text, "utf8");
-  try { fs.renameSync(tmp, file); } catch { fs.writeFileSync(file, text, "utf8"); fs.rmSync(tmp, { force: true }); }
+  saveFile(file, text);
   return true;
 }
 export const planFile = () => path.join(WOW_DIR, "Interface", "AddOns", "BigiTools", "Plan.lua");

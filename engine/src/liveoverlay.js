@@ -9,7 +9,7 @@ import { logDone } from "./sessionlog.js";
 const jparse = (s) => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
 
 // payload : { key, level, classFile,
-//   bags: { "<sac>": { size, slots: { "<case>": [objet, quantité] ([0, 0] = case vide) }, full } } ; full : le sac entier (remplace),
+//   bags: { "<sac>": { size, slots: { "<case>": [objet, quantité, lié 0 ou 1 (absent : addon d'avant)] ([0, 0] = case vide) }, full } } ; full : le sac entier (remplace),
 //         sinon seulement les cases qui ont changé (fusion : les autres cases restent telles quelles)
 //   quests: [{ id, done, obj: [[fait, requis], …] }], questsAll : true si la liste est complète (aucun titre replié), removed: [id] }
 export function liveOverlay(p = {}) {
@@ -27,28 +27,33 @@ export function liveOverlay(p = {}) {
 
   if (p.bags && typeof p.bags === "object") {
     d.bags ||= {};
-    // objets dont tous les exemplaires étaient liés au dernier relevé (le direct ne transporte pas cette information)
-    const liesAvant = new Set(), libres = new Set();
-    for (const b of Object.values(d.bags)) for (const it of Object.values(b?.items || {})) (it.bound ? liesAvant : libres).add(Number(it.id));
-    for (const id of libres) liesAvant.delete(id);
+    const lies = () => { const m = new Map(); for (const b of Object.values(d.bags)) for (const it of Object.values(b?.items || {})) if (it.bound) m.set(Number(it.id), (m.get(Number(it.id)) || 0) + 1); return m; };
+    const avant = lies(), vus = [];
     for (const [b, info] of Object.entries(p.bags)) {
       const old = d.bags[b] || {};
       const oldBySlot = new Map((Array.isArray(old.items) ? old.items : Object.values(old.items || {})).map((it) => [Number(it.slot), it]));
       // sac complet : on repart de zéro ; sinon on part de l'existant et on n'applique que les cases reçues
       const bySlot = info.full ? new Map() : new Map(oldBySlot);
       for (const [slot, v] of Object.entries(info.slots || {})) {
-        const [id, count] = Array.isArray(v) ? v : [];
+        const [id, count, lie] = Array.isArray(v) ? v : [];
         const s = Number(slot);
         if (!id) { bySlot.delete(s); continue; }
         const o = oldBySlot.get(s);
-        bySlot.set(s, o && Number(o.id) === id ? { ...o, count } : { id, count, slot: s }); // même objet : on garde son lien
+        const it = o && Number(o.id) === id ? { ...o, count } : { id, count, slot: s }; // même objet : on garde son lien
+        if (lie !== undefined && (it.bound === true) !== !!lie || lie === 0 && !it.link) it.bound = !!lie; // dit par le jeu ; false : vendable à coup sûr
+        bySlot.set(s, it);
       }
       if (info.size) for (const s of [...bySlot.keys()]) if (s > info.size) bySlot.delete(s);
-      const items = [...bySlot.values()].map((it) => (it.link || it.bound || !liesAvant.has(Number(it.id)) ? it : { ...it, bound: true })); // déplacé : toujours lié
+      const items = [...bySlot.values()];
       items.sort((a, b) => a.slot - b.slot);
       const next = { ...old, size: info.size ?? old.size, items };
       if (JSON.stringify(next) !== JSON.stringify(old)) { d.bags[b] = next; changed = true; }
     }
+    // Addon qui ne dit pas l'état lié : un exemplaire lié a quitté sa case et un exemplaire inconnu est apparu, c'est peut-être lui.
+    // Compté comme lié : seul ce qui est certain est annoncé à vendre.
+    const apres = lies();
+    for (const b of Object.values(d.bags)) for (const it of Object.values(b?.items || {})) if (!it.link && it.bound === undefined && (avant.get(Number(it.id)) || 0) > (apres.get(Number(it.id)) || 0)) vus.push(it);
+    for (const it of vus) { it.bound = true; changed = true; }
     d.ts.bags = now; d.ts.liveBags = now;
   }
 

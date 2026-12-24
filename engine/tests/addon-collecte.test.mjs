@@ -213,3 +213,20 @@ test("groupe : quête sous un titre replié jamais annoncée disparue ; objectif
   a.run('LOG = { { isHeader = true, title = "Zone", isCollapsed = true } }'); assert.doesNotMatch(tour(), /11:-/);
   a.run('SIM.log[11] = nil LOG = {}'); assert.match(tour(), /11:-/);
 });
+
+test("bande : l'état lié d'une case est transmis et relu par l'app ; sans réponse du jeu, rien n'est affirmé", async () => {
+  const { liveParse } = await import("../../app/renderer/livecodec.js");
+  const a = live('local f = C_Container.GetContainerItemInfo C_Container.GetContainerItemInfo = function(b, s) local i = f(b, s) if i and s <= 2 then i.isBound = s == 1 end return i end'), vus = new Map();
+  const lire = () => { a.run("SIM.now = SIM.now + 0.21 STRIP.scripts.OnUpdate(STRIP, 0.21)"); const k = a.run("local t = {} for i, c in ipairs(CELLS) do t[i] = tostring(math.floor(c.k)) end return table.concat(t)");
+    const st = liveParse([...k.slice(4)].flatMap((c) => [...Number(c).toString(2).padStart(3, "0")].map(Number)), 4); assert.ok(st, "page lue"); for (const r of st.records || []) if (r.type === 1 && r.bag === 0) vus.set(r.slot, [r.item, r.lie]); };
+  for (let i = 0; i < 60; i++) lire();
+  assert.deepEqual([vus.get(1), vus.get(2), vus.get(3)], [[1001, 1], [1002, 0], [1003, undefined]]);
+  a.run('local f = C_Container.GetContainerItemInfo C_Container.GetContainerItemInfo = function(b, s) local i = f(b, s) if i then i.isBound = true end return i end Fire("BAG_UPDATE_DELAYED")'); for (let i = 0; i < 60; i++) lire();
+  assert.deepEqual(vus.get(2), [1002, 1], "devenu lié sans changer de case");
+});
+
+test("serveur et type de serveur relevés : ils désignent l'hôtel des ventes", () => {
+  const regles = (l) => collect(`Enum.GameRule = { PvPRuleset = 1, RPRuleset = 2, HardcoreRuleset = 3 } function RegionalUniqueNamesEnabled() return true end C_GameRules = { IsGameRuleActive = function(r) return (${l})[r] == true end }`);
+  for (const [l, v] of [["{ true }", "PvP"], ["{ true, true }", "RPPvP"], ["{ nil, true }", "RP"], ["{ nil, nil, true }", "HC"], ["{}", "PvE"]]) { const a = regles(l); assert.equal(a.run(`return ${ME}.regles`), v); assert.equal(a.run(`return ${ME}.serveur`), "Essai"); }
+  assert.equal(collect().run(`return ${ME}.regles == nil`), true, "client sans ces règles : non dit");
+});

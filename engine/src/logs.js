@@ -13,6 +13,7 @@ import { dbs } from "./knowledge.js";
 import { tx } from "./db.js";
 import { itemPrice, marketOf } from "./prices.js";
 import { XP_TO_LEVEL } from "./guides.js";
+import { connus, memeContact, possibles } from "./ingest.js";
 
 const LOGS = path.join(WOW_DIR, "Logs");
 const CHAT = path.join(LOGS, "WoWChatLog.txt");
@@ -22,7 +23,7 @@ const BNET_FRIEND = "Ami Battle.net";
 function cleanBnetCodes() {
   const { P } = dbs();
   const code = "contact LIKE '|K%|k'";
-  let n = P.prepare(`DELETE FROM whisper WHERE realm = 'journal' AND ${code} AND EXISTS (SELECT 1 FROM whisper w2 WHERE w2.realm != 'journal' AND w2.msg = whisper.msg AND abs(w2.t - whisper.t) <= 5)`).run().changes;
+  let n = P.prepare(`DELETE FROM whisper WHERE realm = 'journal' AND ${code} AND EXISTS (SELECT 1 FROM whisper w2 WHERE w2.realm != 'journal' AND w2.msg = whisper.msg AND w2.inbound = whisper.inbound AND abs(w2.t - whisper.t) <= 5)`).run().changes;
   n += P.prepare(`UPDATE OR IGNORE whisper SET contact = ?1, sender = CASE WHEN inbound = 1 THEN ?1 ELSE sender END WHERE ${code}`).run(BNET_FRIEND).changes;
   n += P.prepare(`DELETE FROM whisper WHERE ${code}`).run().changes; // déjà présent sous « Ami Battle.net »
   return Number(n);
@@ -198,26 +199,27 @@ export async function ingestLogs({ log } = {}) {
       const cutB = buf.lastIndexOf(0x0a) + 1; // on ne garde que les lignes complètes (coupé en octets, pas en caractères)
       const text = buf.subarray(0, cutB).toString("utf8"), cut = text.length;
       const parsed = parseChat(text.slice(0, cut), st.mtimeMs);
-      const wim = P.prepare("SELECT 1 FROM whisper WHERE contact LIKE ? AND msg = ? AND abs(t - ?) <= 3 LIMIT 1");
+      const wim = P.prepare("SELECT rowid, contact FROM whisper WHERE realm != 'journal' AND inbound = ?1 AND msg = ?2 AND abs(t - ?3) <= 3 ORDER BY abs(t - ?3)"), pris = new Set();
       const insW = P.prepare("INSERT OR IGNORE INTO whisper (realm, character, contact, t, inbound, sender, msg, char_key) VALUES (?, ?, ?, ?, ?, ?, ?, NULL)");
       const insL = P.prepare("INSERT OR IGNORE INTO loot (char_key, t, item_id, name, count, rang) VALUES (?, ?, ?, ?, ?, ?)");
       const parNom = G.prepare("SELECT id FROM item WHERE name = ? ORDER BY ilvl DESC LIMIT 1"), parNomEn = G.prepare("SELECT id FROM item WHERE name_en = ? ORDER BY ilvl DESC LIMIT 1"); // client anglais
       // Amis Battle.net : le journal du jeu n'écrit pas leur nom mais un code de session (« |Ks61|k »), qui change à chaque connexion.
       // Le même message est en général aussi dans WIM, sous le vrai pseudo (« Cere#2449 ») : on s'en sert pour nommer le code.
-      const sameMsg = P.prepare("SELECT contact FROM whisper WHERE realm != 'journal' AND msg = ? AND abs(t - ?) <= 5 LIMIT 1");
+      const sameMsg = P.prepare("SELECT contact FROM whisper WHERE realm != 'journal' AND inbound = ? AND msg = ? AND abs(t - ?) <= 5 ORDER BY contact LIKE '%#%' DESC LIMIT 1");
       const alias = new Map(); // code -> pseudo, valable pour ce morceau de journal seulement
       tx(P, () => {
         for (const w of parsed.whispers) {
           const t = Math.floor(w.t / 1000);
           if (BNET_CODE.test(w.contact)) {
-            const known = sameMsg.get(w.msg, t)?.contact;
+            const known = sameMsg.get(w.inbound, w.msg, t)?.contact;
             if (known) { alias.set(w.contact, known); continue; } // déjà enregistré par WIM
             const name = alias.get(w.contact) || BNET_FRIEND;
             whispers += Number(insW.run("journal", "", name, t, w.inbound, w.inbound ? name : "moi", w.msg).changes);
             continue;
           }
-          // déjà connu par WIM (contact « Prénom Nom » ou « Prénom-Royaume ») : on ne double pas
-          if (wim.get(`${w.contact.split(" ")[0]}%`, w.msg, t)) continue;
+          // déjà connu par WIM ou BigiUI (même sens, même contact), un pour un : on ne double pas
+          const deja = wim.all(w.inbound, w.msg, t).find((r) => !pris.has(r.rowid) && memeContact(r.contact, w.contact));
+          if (deja) { pris.add(deja.rowid); continue; }
           whispers += Number(insW.run("journal", "", w.contact, t, w.inbound, w.inbound ? w.contact : "moi", w.msg).changes);
         }
         const rangs = new Map(); // même objet plusieurs fois dans la même seconde (plusieurs cadavres d'un coup) : chacun compte
@@ -248,13 +250,15 @@ function charAt(t) {
 export function attributeAll() {
   const { P } = dbs();
   let n = 0;
-  const rows = P.prepare("SELECT rowid, t, character FROM whisper WHERE char_key IS NULL").all();
-  const court = (n) => String(n || "").split(/[ -]/)[0].toLowerCase(); // nom noté par WIM ou BigiUI : jamais rangé chez un autre
+  const rows = P.prepare("SELECT rowid, t, realm, character FROM whisper WHERE char_key IS NULL").all(), persos = connus(P);
   const upW = P.prepare("UPDATE whisper SET char_key = ? WHERE rowid = ?");
   const loots = P.prepare("SELECT rowid, t FROM loot WHERE char_key IS NULL").all();
   const upL = P.prepare("UPDATE loot SET char_key = ? WHERE rowid = ?");
   tx(P, () => {
-    for (const r of rows) { const k = charAt(r.t); if (k && (!r.character || court(k) === court(r.character))) { upW.run(k, r.rowid); n++; } }
+    for (const r of rows) { // nom noté par WIM ou BigiUI : jamais rangé chez un autre
+      const l = r.character ? possibles(persos, r.realm, r.character) : null, k = l?.length === 1 ? l[0] : l?.length === 0 ? null : charAt(r.t);
+      if (k && (!l || l.includes(k))) { upW.run(k, r.rowid); n++; }
+    }
     for (const r of loots) { const k = charAt(r.t); if (k) { upL.run(k, r.rowid); n++; } }
   });
   return n;
@@ -313,11 +317,11 @@ export function xpGagnee(releves) {
 function sessionsRaw(charKey, { limit = 30 } = {}) {
   const { P } = dbs();
   const rows = P.prepare("SELECT start, end, file, data FROM play_session WHERE char_key = ? AND source = 'combat' ORDER BY start DESC LIMIT ?").all(charKey, limit);
-  const fac = P.prepare("SELECT faction FROM character WHERE key = ?").get(charKey)?.faction;
+  const marche = marketOf(jparse(P.prepare("SELECT data FROM character WHERE key = ?").get(charKey)?.data));
   return rows.map((r) => {
     const d = jparse(r.data) || {};
     const loot = P.prepare("SELECT item_id, name, SUM(count) n FROM loot WHERE char_key = ? AND t BETWEEN ? AND ? GROUP BY name ORDER BY n DESC").all(charKey, r.start - 60, r.end + 60)
-      .map((l) => { const p = l.item_id ? itemPrice(l.item_id, { market: marketOf(fac) }) : null;
+      .map((l) => { const p = l.item_id ? itemPrice(l.item_id, { market: marche }) : null;
         const unit = p ? (p.bound ? p.vendorSell : Math.max(p.vendorSell, p.ah ? Math.round(p.ah.value * 0.95) : 0)) : 0;
         return { id: l.item_id, name: l.name, count: l.n, value: unit * l.n }; });
     // XP et or : premiers et derniers instantanés de l'addon dans la session

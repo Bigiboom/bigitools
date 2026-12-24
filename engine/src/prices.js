@@ -85,17 +85,27 @@ export function tsmRealm(hint) {
   const names = Object.keys(t.realms);
   const h = String(hint || "").replace(/\s+/g, "-").toLowerCase();
   if (!h) return names[0] || null;
-  return names.find((n) => n.toLowerCase() === h) || names.find((n) => n.toLowerCase().endsWith(h.split("-").pop())) || null; // jamais les prix de l'autre faction
+  // jamais les prix de l'autre faction ni, si le marché est nommé en entier, ceux d'un autre serveur
+  return names.find((n) => n.toLowerCase() === h) || (h.includes("-") ? null : names.find((n) => n.toLowerCase().endsWith(h))) || null;
 }
-// nom de marché d'une faction (« PvP Horde »), d'après les marchés connus sur ce poste (Auctionator, TSM)
+// Marché d'un personnage (« PvP Horde ») : son type de serveur et sa faction, parmi les marchés connus sur ce poste (Auctionator, TSM).
+// perso : ses données (faction ; regles et serveur, relevés par l'addon ; realm), ou une faction seule. Sans type connu : le marché PvP.
 let AHS = null, ahsAt = 0;
-export function marketOf(faction) {
+const REGLES = /^(pvp|pve|rp|rppvp|rppve|hc)$/;
+export function marketOf(perso) {
+  const d = typeof perso === "string" ? { faction: perso } : perso || {}, { faction } = d;
   if (!faction) return undefined;
   if (!AHS || Date.now() - ahsAt > 60000) {
     AHS = dbs().P.prepare("SELECT ah FROM ah_latest GROUP BY ah ORDER BY max(last_day) DESC").all().map((r) => r.ah);
     ahsAt = Date.now();
   }
   const known = [...AHS, ...Object.keys(loadTSM()?.realms || {}).map((n) => n.replace(/-/g, " "))].filter((n) => n.toLowerCase().endsWith(faction.toLowerCase()));
+  const plat = (s) => String(s || "").toLowerCase().replace(/[^\p{L}\d]+/gu, ""), f = plat(faction), type = (s) => { const x = plat(s); return x.endsWith(f) ? x.slice(0, -f.length) : x; };
+  for (const s of [d.regles, d.serveur, d.realm]) {
+    const t = type(s); if (!t) continue;
+    const sien = known.find((n) => type(n) === t); if (sien) return sien;
+    if (REGLES.test(t)) return `${String(s).replace(new RegExp(`[\\s-]*${faction}$`, "i"), "")} ${faction}`; // aucun prix relevé sur ce serveur : jamais ceux d'un autre
+  }
   return known.includes(`PvP ${faction}`) ? `PvP ${faction}` : known[0] || `PvP ${faction}`;
 }
 

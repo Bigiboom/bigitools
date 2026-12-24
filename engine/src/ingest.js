@@ -165,6 +165,11 @@ function ingestBigiTools(db, file) {
         insEv.run(key, t ?? 0, kind ?? "?", stableStringify(rest));
       }
     }
+    // objectif et notes : le nouveau nom garde les siens s'il en a déjà
+    if (renommes.length) db.exec("CREATE TABLE IF NOT EXISTS goal (char_key TEXT PRIMARY KEY, kind TEXT, target TEXT, label TEXT, t INTEGER)");
+    for (const [vieux, neuf] of renommes) { db.prepare("INSERT OR REPLACE INTO renomme VALUES (?, ?)").run(vieux, neuf); db.prepare("UPDATE renomme SET neuf = ? WHERE neuf = ?").run(neuf, vieux); }
+    db.exec("DELETE FROM renomme WHERE vieux = neuf OR vieux IN (SELECT key FROM character)");
+    for (const [vieux, neuf] of renommes) { for (const t of ["goal", "player_note"]) db.prepare(`UPDATE OR IGNORE ${t} SET char_key = ? WHERE char_key = ?`).run(neuf, vieux); db.prepare("DELETE FROM goal WHERE char_key = ?").run(vieux); }
     for (const [vieux, neuf] of renommes) for (const t of ["section_history", "char_event", "play_session", "loot", "whisper"]) db.prepare(`UPDATE OR IGNORE ${t} SET char_key = ? WHERE char_key = ?`).run(neuf, vieux);
   });
   for (const [vieux, neuf] of renommes) suitRenommage(vieux, neuf);
@@ -232,23 +237,40 @@ function parseBlob(blob) {
   }
 }
 
-// Personnage désigné par WIM (royaume + nom, le nom étant court, « Nom-Suite » ou « Nom Suite ») : sa clé s'il est connu sans ambiguïté
-function cleDe(persos, realm, nom) {
-  const n = String(nom || "").trim().replace(/\s+/g, "-"), court = n.split("-")[0];
-  if (!n) return null;
-  if (persos.includes(n)) return n;
-  if (n !== court) return null;
-  if (persos.includes(`${n}-${realm}`)) return `${n}-${realm}`;
-  const l = persos.filter((k) => k.split("-")[0] === court);
-  return l.length === 1 ? l[0] : null;
+// Deux écritures du même contact : « Prénom », « Prénom Nom », « Prénom-Royaume »
+export function memeContact(a, b) {
+  const p = (s) => { const [, x, sep, y] = /^([^ -]*)([ -]?)(.*)$/s.exec(String(s || "").trim().toLowerCase()); return [x, sep, y.replace(/\s+/g, "")]; };
+  const [x, sx, rx] = p(a), [y, sy, ry] = p(b);
+  return x === y && (!rx || !ry || sx !== sy || rx === ry);
+}
+// Personnages connus, anciens noms compris (vers : clé actuelle). serveur : relevé par l'addon.
+export function connus(db) {
+  const l = db.prepare("SELECT key, data FROM character").all().map((r) => { let s = null; try { s = JSON.parse(r.data).serveur || null; } catch { /* relevé illisible */ } return { key: r.key, vers: r.key, serveur: s }; });
+  const par = new Map(l.map((p) => [p.key, p]));
+  for (const { vieux, neuf } of db.prepare("SELECT vieux, neuf FROM renomme").all()) if (!par.has(vieux) && par.has(neuf)) l.push({ key: vieux, vers: neuf, serveur: par.get(neuf).serveur });
+  return l;
+}
+// Personnages que peut désigner une messagerie (royaume + nom ; nom court, « Nom-Suite » ou « Nom Suite »). Un nom complet ou un royaume
+// connu fait foi : un personnage pas encore relevé n'est jamais remplacé par un homonyme.
+export function possibles(persos, realm, nom) {
+  const n = String(nom || "").trim().replace(/\s+/g, "-"), court = n.split("-")[0], plat = (s) => String(s || "").toLowerCase().replace(/[\s'’-]+/g, ""), suite = (k) => plat(k.slice(k.split("-")[0].length));
+  const cles = (l) => [...new Set(l.map((p) => p.vers))];
+  if (!n) return [];
+  const entier = persos.filter((p) => p.key === n);
+  if (entier.length || n !== court) return cles(entier);
+  const l = persos.filter((p) => p.key.split("-")[0] === court), r = realm === "BigiUI" ? "" : plat(realm); // « BigiUI » : royaume non dit
+  if (!r) return cles(l);
+  const exact = l.filter((p) => suite(p.key) === r);
+  if (exact.length || persos.some((p) => suite(p.key) === r)) return cles(exact);
+  return cles(l.filter((p) => !p.serveur || plat(p.serveur) === r));
 }
 function ingestWim(db, file) {
   const sv = parseSavedVariables(fs.readFileSync(file, "utf8"));
-  const persos = db.prepare("SELECT key FROM character").all().map((r) => r.key);
+  const persos = connus(db);
   // aussi les messages déjà en base, rangés jusqu'à la 1.0.6 chez le personnage connecté à cette heure-là
   const range = db.prepare("UPDATE whisper SET char_key = ?1 WHERE realm = ?2 AND character = ?3 AND char_key IS NOT ?1");
   const ins = db.prepare("INSERT OR IGNORE INTO whisper (realm, character, contact, t, inbound, sender, msg) VALUES (?, ?, ?, ?, ?, ?, ?)");
-  const libere = db.prepare("UPDATE whisper SET char_key = NULL WHERE realm = ?1 AND character = ?2 AND char_key IS NOT NULL AND substr(char_key, 1, length(?3) + 1) != ?3 || '-'"); // personnage inconnu : jamais chez un autre
+  const libere = db.prepare("UPDATE whisper SET char_key = NULL WHERE realm = ?1 AND character = ?2 AND char_key IS NOT NULL AND char_key NOT IN (SELECT value FROM json_each(?3))"); // personnage inconnu : jamais chez un autre
   let n = 0;
   const vus = new Set();
   const addConvo = (realm, character, convo, tbl) => {
@@ -281,7 +303,7 @@ function ingestWim(db, file) {
         vus.add(`${realm}\n${character}`);
       }
     }
-    for (const v of vus) { const [realm, character] = v.split("\n"), k = cleDe(persos, realm, character); if (k) range.run(k, realm, character); else libere.run(realm, character, character.trim().split(/[ -]/)[0]); }
+    for (const v of vus) { const [realm, character] = v.split("\n"), l = possibles(persos, realm, character); if (l.length === 1) range.run(l[0], realm, character); else libere.run(realm, character, JSON.stringify(l)); }
   });
   return { newMessages: n };
 }
@@ -299,9 +321,9 @@ function ingestBigiUI(db, file) {
   const known = new Map(); // message -> exemplaires déjà en base : heure, clé, nom court ; libre : ligne du journal du jeu, au personnage deviné d'après l'heure
   const garde = (k, e) => { const l = known.get(k); if (l) l.push(e); else known.set(k, [e]); };
   const court = (n) => String(n || "").split(/[ -]/)[0].toLowerCase();
-  for (const r of db.prepare("SELECT rowid, realm, contact, t, inbound, msg, char_key, character FROM whisper").all()) garde(id(r.contact, r.inbound, r.msg), { rowid: r.rowid, t: r.t, k: r.char_key, p: court(r.character || r.char_key), libre: r.realm === "journal" && !r.character });
+  for (const r of db.prepare("SELECT rowid, realm, contact, t, inbound, msg, char_key, character FROM whisper").all()) garde(id(r.contact, r.inbound, r.msg), { rowid: r.rowid, t: r.t, k: r.char_key, p: court(r.character || r.char_key), qui: r.contact, libre: r.realm === "journal" && !r.character });
   const memePerso = (a, k, p) => a.libre || (a.k && k ? a.k === k : !a.p || !p || a.p === p);
-  const chars = new Set(db.prepare("SELECT key FROM character").all().map((r) => r.key));
+  const chars = new Map(connus(db).map((c) => [c.key, c.vers]));
   const ins = db.prepare("INSERT OR IGNORE INTO whisper (realm, character, contact, t, inbound, sender, msg, char_key) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
   const attribue = db.prepare("UPDATE whisper SET char_key = ?1, character = CASE WHEN character = '' THEN ?2 ELSE character END WHERE rowid = ?3");
   let n = 0;
@@ -312,10 +334,11 @@ function ingestBigiUI(db, file) {
       for (const r of asList(c.l)) {
         if (!r || typeof r !== "object" || r.i || typeof r.s !== "string" || typeof r.t !== "number") continue;
         const inbound = r.m === 1 ? 0 : 1;
-        const k = chars.has(r.k) ? r.k : null, p = court(k || r.p), cle = id(contact, inbound, r.s);
+        // clé d'un personnage pas encore relevé : gardée telle quelle, le message lui revient quand il arrive
+        const k = chars.get(r.k) || null, inconnu = !k && typeof r.k === "string" && r.k ? r.k : null, p = court(k ? r.k : inconnu || r.p), cle = id(contact, inbound, r.s);
         // un pour un, l'heure la plus proche d'abord : le même texte envoyé deux fois de suite compte deux fois
         const ordre = (x) => (x.k && x.k === k ? 0 : x.libre ? 20 : 10) + Math.abs(x.t - r.t);
-        const e = (known.get(cle) || []).filter((x) => !x.pris && Math.abs(x.t - r.t) <= 3 && memePerso(x, k, p)).sort((a, b) => ordre(a) - ordre(b))[0];
+        const e = (known.get(cle) || []).filter((x) => !x.pris && Math.abs(x.t - r.t) <= 3 && memePerso(x, k, p) && memeContact(x.qui, contact)).sort((a, b) => ordre(a) - ordre(b))[0];
         if (e) {
           e.pris = true; // exemplaire sans personnage (journal du jeu) : c'est désormais celui de ce personnage, il ne compte pas pour un autre
           if (e.libre ? p : k && !e.k) { attribue.run(k, k || r.p, e.rowid); e.k = k; e.p = p; e.libre = false; }
@@ -323,10 +346,10 @@ function ingestBigiUI(db, file) {
         }
         // p seul est ambigu (plusieurs persos au même nom court) : sans k, perso retrouvé d'après les sessions de jeu (logs.js)
         const pose = (qui) => ins.run(realm, qui, contact, r.t, inbound, inbound ? contact : "moi", r.s, k);
-        let res = pose(typeof r.p === "string" ? r.p : "");
+        let res = pose(inconnu || (typeof r.p === "string" ? r.p : ""));
         if (!res.changes && k) res = pose(k); // même nom court, même seconde, autre personnage
         n += Number(res.changes);
-        if (res.changes) garde(cle, { rowid: res.lastInsertRowid, t: r.t, k, p, pris: true });
+        if (res.changes) garde(cle, { rowid: res.lastInsertRowid, t: r.t, k, p, qui: contact, pris: true });
       }
     }
   });
@@ -358,12 +381,15 @@ const HANDLERS = { "BigiTools.lua": ingestBigiTools, "Grimoire.lua": ingestBigiT
 
 export function ingestAll({ force = false, db = null, log = console.log } = {}) {
   if (!db) { const own = openPlayerDB(); try { return ingestAll({ force, db: own, log }); } finally { own.close(); } }
-  const report = {};
-  for (const dir of savedVariablesDirs()) {
-    for (const [name, fn] of Object.entries(HANDLERS)) {
+  const report = {}, dirs = savedVariablesDirs(), qui = () => JSON.stringify(connus(db)), avant = qui();
+  // personnages d'abord, tous comptes confondus. Un nouveau venu, ou un serveur enfin connu : les messageries sont relues, des messages
+  // en attente ou rangés chez un homonyme peuvent être les siens.
+  for (const [name, fn] of Object.entries(HANDLERS)) {
+    const relire = force || (/^(WIM|BIGILUA)\.lua$/.test(name) && qui() !== avant);
+    for (const dir of dirs) {
       const file = path.join(dir, name);
       if (!fs.existsSync(file)) continue;
-      const mark = fileChanged(db, file, force);
+      const mark = fileChanged(db, file, relire);
       if (!mark) continue;
       const t0 = Date.now();
       try {

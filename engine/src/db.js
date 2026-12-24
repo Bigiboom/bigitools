@@ -49,6 +49,7 @@ CREATE INDEX IF NOT EXISTS play_session_t ON play_session (start, end);
 CREATE TABLE IF NOT EXISTS loot (char_key TEXT, t INTEGER, item_id INTEGER, name TEXT, count INTEGER, rang INTEGER DEFAULT 0, UNIQUE (t, name, count, rang));
 -- personnages retirés par le joueur, ou renommés : ignorés tant qu'ils ne sont pas rejoués
 CREATE TABLE IF NOT EXISTS retire (key TEXT PRIMARY KEY, updated INTEGER);
+CREATE TABLE IF NOT EXISTS renomme (vieux TEXT PRIMARY KEY, neuf TEXT);
 `;
 
 // base illisible (coupure de courant, disque plein) : mise de côté sous un autre nom, jamais supprimée, puis refaite depuis les

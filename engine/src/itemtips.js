@@ -5,6 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { WOW_DIR } from "./paths.js";
+import { saveFile } from "./files.js";
 import { dbs } from "./knowledge.js";
 import { itemPrice, marketOf, pricedItemIds } from "./prices.js";
 import { accountHoldings, inventoryView, keepReasons } from "./inventory.js";
@@ -26,7 +27,7 @@ export async function computeItemTips() {
   const out = { markets: {}, held: new Map(), chars: {} };
 
   // prix : un tableau par marché utilisé par au moins un perso (« PvP Horde »…)
-  const markets = [...new Set(chars.map((c) => marketOf(c.d.faction)).filter(Boolean))];
+  const markets = [...new Set(chars.map((c) => marketOf(c.d)).filter(Boolean))];
   for (const m of markets.length ? markets : [undefined]) {
     const rows = new Map();
     for (const id of pricedItemIds(m)) {
@@ -53,9 +54,13 @@ export async function computeItemTips() {
     const v = new Map(), bis = new Map();
     try {
       const inv = inventoryView(c.key, "all");
-      for (const r of inv.rows || []) {
-        const code = r.verdict === "garder" ? "g" : r.verdict === "hv" ? "h" : r.verdict === "pnj" ? "p" : null;
-        if (code && !v.has(r.id)) v.set(r.id, `${code}${r.why ? `:${r.why}` : ""}`);
+      const codes = { garder: "g", hv: "h", pnj: "p" }, dit = { hv: "HV", pnj: "marchand" }, vus = new Map();
+      for (const r of inv.rows || []) vus.set(r.id, [...(vus.get(r.id) || []), r]);
+      for (const [id, l] of vus) {
+        // exemplaires lié et non lié, conseils différents : les deux sont dits, l'infobulle ne sait pas lequel est survolé
+        const lie = l.find((r) => r.lie), non = l.find((r) => !r.lie), r = l.find((x) => codes[x.verdict]);
+        if (lie && non && lie.verdict !== non.verdict) v.set(id, `m:lié, ${dit[lie.verdict] || "sans valeur connue"} ; non lié, ${dit[non.verdict] || "sans valeur connue"}${non.verdict === "hv" ? ` (${String(non.why).match(/^(?:.* : )?(.*?) net/)?.[1] || "?"} net)` : ""}`);
+        else if (r) v.set(id, `${codes[r.verdict]}${r.why ? `:${r.why}` : ""}`);
       }
     } catch { /* perso sans sacs connus */ }
     // objets pas encore possédés mais demandés par une quête du journal (butin à ramasser)
@@ -73,7 +78,7 @@ export async function computeItemTips() {
         }
       } catch { /* liste BiS indisponible */ }
     }
-    out.chars[c.key] = { nom: label(c.key), market: marketOf(c.d.faction) || null, v, bis };
+    out.chars[c.key] = { nom: label(c.key), market: marketOf(c.d) || null, v, bis };
   }
   return out;
 }
@@ -107,6 +112,6 @@ export async function writeItemTips() {
   const lua = L.join("\n") + "\n";
   const file = path.join(dir, "ItemTips.lua");
   try { if (fs.readFileSync(file, "utf8").replace(/t = \d+/, "") === lua.replace(/t = \d+/, "")) return false; } catch {}
-  fs.writeFileSync(file, lua, "utf8");
+  saveFile(file, lua); // jamais de fichier coupé : le jeu ne chargerait plus rien
   return true;
 }

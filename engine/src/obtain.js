@@ -57,6 +57,7 @@ export function howToGet(itemId, charKey) {
   const d = jparse(it.data) || {};
   const st = key ? charState(key) : null;
   const fac = key ? P.prepare("SELECT faction FROM character WHERE key = ?").get(key)?.faction : null;
+  const marche = marketOf(key ? jparse(P.prepare("SELECT data FROM character WHERE key = ?").get(key)?.data) : null);
   const out = { id: itemId, name: it.name, quality: it.quality, ilvl: it.ilvl, reqLevel: it.req_level, bound: it.bonding === 1, sources: [] };
 
   // déjà possédé
@@ -127,7 +128,7 @@ export function howToGet(itemId, charKey) {
     const prof = PROF_NAMES[r.line];
     const mine = currentProfessions(charD)[prof];
     const known = (mine?.recipes || []).some((x) => x.id === r.spell);
-    const parts = r.reagents.map((x) => { const p = itemPrice(x.id, { market: marketOf(fac) }); return { id: x.id, name: G.prepare("SELECT name FROM item WHERE id = ?").get(x.id)?.name, n: x.n, unit: p.tsm?.recent || p.tsm?.market || p.ah?.value || null }; });
+    const parts = r.reagents.map((x) => { const p = itemPrice(x.id, { market: marche }); return { id: x.id, name: G.prepare("SELECT name FROM item WHERE id = ?").get(x.id)?.name, n: x.n, unit: p.tsm?.recent || p.tsm?.market || p.ah?.value || null }; });
     out.sources.push({ type: "fabrication", profession: prof, minSkill: r.min, known, yourRank: mine?.rank ?? null, reagents: parts,
       cost: parts.every((x) => x.unit) ? parts.reduce((s, x) => s + x.unit * x.n, 0) : null, recipeItems: (r.items || []).map((id) => ({ id, name: G.prepare("SELECT name FROM item WHERE id = ?").get(id)?.name })),
       summary: `${prof} (dès ${r.min} environ)${known ? " : recette connue" : mine ? ` : rang actuel ${mine.rank}, recette à apprendre` : ""}` });
@@ -144,7 +145,7 @@ export function howToGet(itemId, charKey) {
 
   // hôtel des ventes
   if (!out.bound) {
-    const p = itemPrice(itemId, { market: marketOf(fac) });
+    const p = itemPrice(itemId, { market: marche });
     if (p.tsm?.min || p.ah) out.sources.push({ type: "hv", min: p.tsm?.min || null, auctions: p.tsm?.auctions || 0, value: p.ah?.value || null, at: p.ah?.at || p.tsm?.at || null,
       summary: p.tsm?.min ? `en vente à l'HV dès ${Math.round(p.tsm.min / 100) / 100} po (${p.tsm.auctions} enchères)` : `prix HV connu : ${Math.round((p.ah?.value || 0) / 100) / 100} po` });
   }

@@ -143,7 +143,7 @@ A.onAvance((a) => { if (vue !== "travail") return; $("#bu-barre").style.width = 
   if (suivi && a.phase && a.phase !== suivi.phase) { suivi.phase = a.phase; $("#bu-suivi").innerHTML = listeEtapes(suivi.l, (c) => etatDe(c, a.phase)); } });
 // listes d'addons occupées par un autre programme : dit tout de suite, repris seul au prochain lancement
 const partiel = (r) => { const n = (r.restes || []).filter((x) => !/\/BigiTools$/.test(x)).length; return r.partiel && n ? note(`Partiel : ${n} liste${n > 1 ? "s" : ""} d'addons occupée${n > 1 ? "s" : ""} par un autre programme, certains addons peuvent rester désactivés. Nouvel essai au prochain lancement de BigiTools, jeu fermé.`) : ""; };
-const collecte = (r) => (r.collecte === undefined ? "" : note(r.collecte ? "Addon BigiTools gardé dans le jeu : le suivi des personnages continue." : "Addon BigiTools non remis dans le jeu : le suivi des personnages est arrêté. Nouvel essai au prochain lancement de BigiTools, jeu fermé."));
+const collecte = (r) => (r.collecte === undefined ? "" : note(r.collecte ? "Addon BigiTools gardé dans le jeu : le suivi des personnages continue." : "Addon BigiTools récent non remis dans le jeu : le suivi des personnages est arrêté ou incomplet. Nouvel essai au prochain lancement de BigiTools, jeu fermé."));
 const note = (t) => `<p class="small muted">${t}</p>`;
 const AGIT = {
   ferme, recharge: charge, anciens: vueAnciens, retourApres: async () => { await charge(); if (P?.retour && vue === "installee") vueRetour(); }, retour: vueRetour, accueil: () => (P.installe ? vueInstallee() : vueAvant()),
@@ -178,7 +178,7 @@ window.addEventListener("keydown", (e) => {
 // ------------------------------------------------ messages au lancement
 const reprise = (r) => (r?.resultat === "partielle" ? "Des listes d'addons sont encore occupées par un autre programme. Nouvel essai au prochain lancement." : r?.resultat === "abandonnee" ? `Fichiers toujours occupés après plusieurs essais : ${esc((r.restes || []).join(", "))}. Les addons concernés sont à cocher dans la liste des add-ons du jeu.` : r?.resultat === "terminee" ? "Opération terminée au redémarrage."
   : r?.resultat !== "annulee" ? esc(r?.error || "")
-  : r.quoi === "retour" ? "BigiUI est toujours en place. Le retour est à relancer." + (r.garde ? ` Réglages de la dernière partie gardés dans ${esc(r.garde)}.` : "") : r.quoi === "installation" ? "L'interface d'avant a été remise en place." : "Rien n'a changé dans le jeu. À relancer.");
+  : r.quoi === "retour" ? "BigiUI est toujours en place. Le retour est à relancer." + (r.garde ? ` Réglages de la dernière partie gardés dans ${esc(r.garde)}.` : "") : r.quoi === "installation" ? "L'interface d'avant a été remise en place." + (r.restes?.length ? " Des listes d'addons occupées par un autre programme restent à compléter : nouvel essai au prochain lancement." : "") : "Rien n'a changé dans le jeu. À relancer.");
 A.onInfo((d) => {
   const liste = (d.maj || []).map((x) => `${x.nom === "BIGILUA" ? "BigiUI" : x.nom} ${x.version}`).join(", ");
   if (d.type === "maj" && d.ok) toast(`<b>${esc(liste)} installé${d.maj.length > 1 ? "s" : ""} dans le jeu</b>`);

@@ -109,7 +109,7 @@ const planTimers = new Map();
 function planSoon(p, ms = 1500) {
   if (!p?.key) return;
   clearTimeout(planTimers.get(p.key));
-  planTimers.set(p.key, setTimeout(() => { planTimers.delete(p.key); planWrite(p).catch((e) => send({ event: "error", data: `guide en jeu : ${e.message || e}` })); }, ms));
+  planTimers.set(p.key, setTimeout(() => { planTimers.delete(p.key); planWrite(p).catch((e) => rate("guide en jeu", e)); }, ms));
 }
 // progression changée ailleurs (assistant IA), addon réinstallé : vu pendant le suivi, au plus une fois toutes les 20 s
 let planSeenAt = 0;
@@ -140,12 +140,14 @@ function planAll() {
 const guideDo = (fn) => (p) => { const r = fn(p); planSoon(p); return r; };
 // besoins de chaque perso pour le radar de groupes de l'addon (Needs.lua, lu au prochain /reload)
 let needsBusy = false, needsDone = false;
+// fichier de l'addon pas écrit (disque plein, dossier protégé) : l'ancien reste, et l'app le dit
+const rate = (quoi, e) => { send({ event: "error", data: `${quoi} : ${e.message || e}` }); if (e.code && e.syscall) send({ event: "ecriture", data: { quoi, plein: e.code === "ENOSPC", code: e.code } }); };
 const runNeeds = () => (PAUSE.differe("besoins", runNeeds) ? null : PAUSE.suit("infos pour l'addon", writeNeedsAndTips()));
 async function writeNeedsAndTips() {
   if (needsBusy) return;
   needsBusy = true;
-  try { await NEEDS.writeNeeds(); needsDone = true; } catch (e) { send({ event: "error", data: `radar : ${e.message || e}` }); }
-  try { await TIPS.writeItemTips(); } catch (e) { send({ event: "error", data: `infobulle : ${e.message || e}` }); }
+  try { await NEEDS.writeNeeds(); needsDone = true; } catch (e) { rate("radar de groupes", e); }
+  try { await TIPS.writeItemTips(); } catch (e) { rate("infobulle d'objet", e); }
   finally { needsBusy = false; }
 }
 // journaux du jeu (écrits à la fermeture du jeu) : lus en tâche de fond, puis MP et butin rangés par perso

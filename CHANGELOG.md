@@ -18,6 +18,22 @@
 - Bilan de session : expérience juste après un passage de niveau, butins identiques ramassés d'un coup tous comptés.
 - Guide : une quête terminée puis abandonnée est proposée à nouveau.
 - /reload juste après une action, ou en combat : sacs, or et quêtes sont bien enregistrés.
+- Mise à jour de l'addon BigiTools coupée en cours de route : l'addon revient au lancement suivant.
+- Retour à l'ancienne interface : l'addon BigiTools le plus récent est gardé en entier, sans mélange avec une ancienne version.
+- Reprise après une coupure : si une liste d'addons est occupée par un autre programme, les choix sont gardés et remis au lancement suivant.
+- Addons : une version publiée plus tard mais de numéro inférieur n'est jamais installée automatiquement. Elle reste proposée dans la liste.
+- Position en direct : jamais celle d'un autre personnage de même classe et de même niveau.
+- Sacs : l'app sait quel exemplaire est lié, même après un déplacement. L'infobulle donne les deux conseils quand un exemplaire est lié et l'autre non.
+- Prix : chaque personnage a ceux de l'hôtel des ventes de son type de serveur (PvP, PvE, RP).
+- Messages privés : ceux d'un personnage encore inconnu ne vont plus chez un homonyme. Un même mot reçu puis envoyé compte deux fois.
+- Personnage renommé : son objectif et ses notes suivent.
+- Guide de donjon : suivre une autre quête ne marque plus la précédente comme rendue.
+- Guide pas à pas : l'app indique quand la flèche en jeu suit déjà un autre guide de la suite.
+- Copie du GPS refusée par Windows : signalée, sans son de réussite.
+- Conseiller : une question n'est plus envoyée si le personnage affiché n'a pas pu être enregistré.
+- Base du jeu en retard sur le client : signalée avec sa version exacte. Nouvel essai de téléchargement automatique.
+- Disque plein : les fichiers de l'addon restent entiers et l'échec est signalé.
+- Rapport de bug : les noms de personnages courts ou écrits sans majuscule sont masqués aussi.
 - Cartes de marche : refaites quand elles changent, y compris après une mise à jour du jeu.
 - Personnages : nom complet reconnu partout, noms accentués et plusieurs comptes compris. Le Conseiller refuse un nom inconnu au lieu de répondre sur un autre personnage.
 - Dossier d'une autre version de World of Warcraft refusé avec une explication.

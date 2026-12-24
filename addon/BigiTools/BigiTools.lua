@@ -90,6 +90,16 @@ end
 ---------------------------------------------------------------------------
 local S = {}
 
+-- Type de serveur (PvP, PvE…) : sur Forever, l'hôtel des ventes est commun à tous les serveurs du même type et de la même faction.
+-- Mêmes noms que les prix d'Auctionator et de TSM.
+local function Regles()
+    local G, E = C_GameRules, Enum and Enum.GameRule
+    if not (type(G) == "table" and E and E.PvPRuleset and RegionalUniqueNamesEnabled and R(RegionalUniqueNamesEnabled)) then return nil end
+    local function a(k) return E[k] ~= nil and R(G.IsGameRuleActive, E[k]) == true end
+    local pvp, rp = a("PvPRuleset"), a("RPRuleset")
+    return pvp and rp and "RPPvP" or pvp and "PvP" or rp and "RP" or a("HardcoreRuleset") and "HC" or "PvE"
+end
+
 function S.identity()
     local className, classFile, classID = R(UnitClass, "player")
     local raceName, raceFile = R(UnitRace, "player")
@@ -98,6 +108,8 @@ function S.identity()
     me.name = R(UnitName, "player")
     me.guid = R(UnitGUID, "player") or me.guid -- le même après un changement de nom : l'app ne compte pas le personnage deux fois
     me.realm = (fullRealm and fullRealm ~= "") and fullRealm or R(GetRealmName)
+    me.serveur = R(GetRealmName) or me.serveur -- nom employé par les messageries (WIM) ; realm porte le nom de famille sur Forever
+    me.regles = Regles() or me.regles
     me.class, me.classFile, me.classID = className, classFile, classID
     me.race, me.raceFile = raceName, raceFile
     me.faction = R(UnitFactionGroup, "player")

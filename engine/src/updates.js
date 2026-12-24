@@ -62,7 +62,8 @@ export function swapPendingGameDB() {
 // état de la base du jeu pour l'app : schéma construit et attendu, date, sources
 export function gameDataState() {
   const st = load();
-  return { schema: st.sources?.schema ?? null, expected: GAMEDATA_SCHEMA, at: st.gameDataAt || null, client: st.sources?.client || null, questiedb: st.sources?.questiedb || null, incomplet: !!st.incomplet, attente: !!st.attente && fs.existsSync(GAME_DB + ".tmp") };
+  return { schema: st.sources?.schema ?? null, expected: GAMEDATA_SCHEMA, at: st.gameDataAt || null, client: st.sources?.client || null, questiedb: st.sources?.questiedb || null, incomplet: !!st.incomplet, attente: !!st.attente && fs.existsSync(GAME_DB + ".tmp"),
+    retard: st.retard && st.retard.de === (st.sources?.client ?? null) ? st.retard : null }; // tables du client installé non téléchargées : la base reste celle de l'ancien
 }
 export async function checkGameData({ force = false, log, progress } = {}) {
   let st = load(), absent = !fs.existsSync(GAME_DB) || !gameDBSaine();
@@ -85,6 +86,8 @@ export async function checkGameData({ force = false, log, progress } = {}) {
   // du client reste due, et la même base n'est jamais reconstruite deux fois.
   const reel = downloaded ? sig : { ...sig, client: prev?.client ?? null };
   const deja = (a) => !!a && a.client === reel.client && a.questiedb === reel.questiedb && a.schema === reel.schema;
+  const retard = !downloaded && reel.client !== sig.client ? { de: reel.client, vers: sig.client } : null;
+  st = load(); if (JSON.stringify(st.retard || null) !== JSON.stringify(retard)) { if (retard) st.retard = retard; else delete st.retard; save(st); }
   if (!downloaded && !force && !absent && (prev ? deja(prev) || (deja(st.attente?.sources) && fs.existsSync(GAME_DB + ".tmp")) : !quetes?.changed)) return { changed: false, differe: true, sig }; // toujours hors ligne : la base en place reste
   closeGameDB();
   st = load(); if (st.attente) { delete st.attente; save(st); } // le .tmp va être remplacé : ses sources ne valent plus
@@ -103,7 +106,7 @@ export async function checkGameData({ force = false, log, progress } = {}) {
   save(st);
   // nouvel essai au prochain contrôle
   const incomplet = !packDir("questiedb") ? quetes?.error || "téléchargement impossible" : !downloaded && !prev ? "tables du jeu" : null;
-  return { changed: true, installed, sig, prev, incomplet };
+  return { changed: true, installed, sig, prev, incomplet, client: reel.client, ...(retard && { retard }) };
 }
 
 // ---------------------------------------------------------------- 2. notes de hotfix officielles

@@ -129,7 +129,7 @@ export function etat(wowDir) {
   const installe = !!e.installe && existe(path.join(a, "BIGILUA"));
   const o = installe && e.origine ? e.origine : null;
   const retour = !!o && (o.dossier === null || existe(path.join(wowDir, o.dossier)));
-  return { installe, interrompu: !!e.encours || !!e.finitions, coupe: !!e.encours, bigiui: versionDe(path.join(a, "BIGILUA")), bigitools: versionDe(path.join(a, "BigiTools")), date: installe ? e.date : null,
+  return { installe, interrompu: !!e.encours || !!e.finitions || !!e.listes, coupe: !!e.encours, bigiui: versionDe(path.join(a, "BIGILUA")), bigitools: versionDe(path.join(a, "BigiTools")), date: installe ? e.date : null,
     retour, ancien: retour ? o.dossier : null, wtf: retour && o.wtf && existe(path.join(wowDir, o.wtf)) ? o.wtf : null };
 }
 
@@ -200,9 +200,32 @@ async function jette(wowDir, noms) {
 // Rend null s'il n'y avait rien à faire, sinon { resultat, quoi } : quoi est le type d'opération (installation, retour, reprise, mise à jour).
 export async function repare(wowDir, { ouvert = jeuOuvert, compte = true } = {}) { // compte : false à l'ouverture de l'écran, seuls les lancements usent les essais
   const { encours: c, ...avant } = litEtat(wowDir);
-  if (!c && !avant.finitions) return null;
+  if (!c && !avant.finitions && !avant.listes) return null;
   await exigeFerme(wowDir, ouvert);
+  // Listes d'addons à compléter depuis une copie des réglages : ce qui n'a pas pu l'être reste noté, avec sa copie, pour l'essai suivant.
+  const remet = async (l) => {
+    const reste = [];
+    for (const x of l || []) {
+      const restes = await completeListes(wowDir, x.copie, x.restes), essais = (x.essais || 0) + (compte ? 1 : 0);
+      if (!restes.length) await jette(wowDir, [x.copie]);
+      else reste.push({ ...x, restes, essais });
+    }
+    return reste;
+  };
   const bilan = (restes) => (!restes.length ? "terminee" : litEtat(wowDir).finitions ? "partielle" : "abandonnee");
+  let abandon = null;
+  if (!c && avant.listes) {
+    let l = await remet(avant.listes);
+    const finis = l.filter((x) => compte && x.essais > ESSAIS); // abandon : la copie est gardée, sous un nom clair
+    for (const x of finis) { const n = nomLibre(wowDir, `WTF.ecarte-${jourDe(new Date())}`); try { await renomme(wowDir, x.copie, n); abandon = { garde: n, restes: x.restes }; } catch { /* gardée sous son nom */ } }
+    l = l.filter((x) => !finis.includes(x));
+    const { listes, ...e } = litEtat(wowDir); ecritEtat(wowDir, { ...e, ...(l.length && { listes: l }) });
+    const manque = l.flatMap((x) => x.restes);
+    if (manque.length || abandon || !avant.finitions) {
+      const fin = avant.finitions ? await finit(wowDir, { ...avant.finitions, depuis: Date.parse(avant.date) || 0 }, true, compte) : [], restes = [...new Set([...fin, ...manque, ...(abandon?.restes || [])])];
+      return { resultat: !restes.length ? "terminee" : manque.length || litEtat(wowDir).finitions ? "partielle" : "abandonnee", quoi: avant.finitions?.quoi || "installation", ...(restes.length && { restes }), ...(abandon && { garde: abandon.garde }) };
+    }
+  }
   if (!c) { const restes = await finit(wowDir, { ...avant.finitions, depuis: Date.parse(avant.date) || 0 }, true, compte); return { resultat: bilan(restes), quoi: avant.finitions.quoi || null, ...(restes.length && { restes }) }; } // coupure pendant les finitions
   const la = (n) => existe(path.join(wowDir, n)), l = c.echanges || [];
   const fini = !!c.pret && l.every((x) => !la(x.neuf) && la(x.actif) && (!x.avait || la(x.ancien)));
@@ -210,19 +233,28 @@ export async function repare(wowDir, { ouvert = jeuOuvert, compte = true } = {})
   // Réglages remis avant la coupure, puis partie jouée : ce dossier contient des réglages récents. Gardé à côté, jamais supprimé.
   if (c.pret && !fini) for (const x of l) if (x.actif === "WTF" && la(x.neuf) && await modifie(path.join(wowDir, x.neuf), Date.parse(c.le), c.suite?.wtf && path.join(wowDir, c.suite.wtf))) await renomme(wowDir, x.neuf, garde = nomLibre(wowDir, `WTF.ecarte-${jourDe(new Date())}`));
   // Partie jouée entre la coupure et cette reprise, sans dossier AddOns : le jeu a vidé les listes d'addons actifs. La copie les a encore.
-  if (c.pret && !fini && c.suite?.quoi === "installation") for (const x of l) if (/^WTF\.encours-/.test(x.neuf) && la(x.neuf)) await completeListes(wowDir, x.neuf);
-  await jette(wowDir, [...(c.temporaires || []), ...(fini ? c.jetables || [] : [])]);
-  ecritEtat(wowDir, fini ? { ...avant, ...c.final, finitions: c.suite || avant.finitions } : avant);
+  const listes = c.pret && !fini && c.suite?.quoi === "installation" ? await remet(l.filter((x) => /^WTF\.encours-/.test(x.neuf) && la(x.neuf)).map((x) => ({ copie: x.neuf }))) : [];
+  // noté avant de jeter le reste : une nouvelle coupure ne perd pas la copie
+  const base = { ...avant, ...((avant.listes || listes.length) && { listes: [...(avant.listes || []), ...listes] }) };
+  if (listes.length) ecritEtat(wowDir, { ...base, encours: c });
+  await jette(wowDir, [...(c.temporaires || []).filter((n) => !listes.some((x) => x.copie === n)), ...(fini ? c.jetables || [] : [])]);
+  ecritEtat(wowDir, fini ? { ...base, ...c.final, finitions: c.suite || avant.finitions } : base);
   const restes = !(fini || avant.finitions) ? [] : await finit(wowDir, fini && c.suite ? { ...c.suite, depuis: Date.parse(c.final?.date || c.le) || 0 } : avant.finitions, true, compte);
+  restes.push(...listes.flatMap((x) => x.restes));
   return { resultat: !fini ? "annulee" : bilan(restes), ...(restes.length && { restes }), quoi: c.suite?.quoi || "mise à jour", ...(garde && { garde }) };
 }
 // Lignes des listes d'addons (AddOns.txt) présentes dans la copie et disparues depuis : remises. Les lignes actuelles ne changent pas.
-async function completeListes(wowDir, copie) {
+// Rend les listes qui n'ont pas pu être complétées (occupées, protégées). seules : seulement celles-ci (nouvel essai).
+async function completeListes(wowDir, copie, seules = null) {
+  if (!existe(path.join(wowDir, copie))) return [];
+  const rates = [], toutes = !seules || seules.includes("wtf");
   const lignes = (f) => fs.readFileSync(f, "latin1").split(/\r?\n/).filter(Boolean), nom = (x) => x.slice(0, x.lastIndexOf(":")).toLowerCase();
-  for (const f of (await inventaire(path.join(wowDir, copie)).catch(() => [])).filter((x) => path.basename(x.r).toLowerCase() === "addons.txt")) try {
+  let l; try { l = await inventaire(path.join(wowDir, copie)); } catch (e) { console.error("[bigiui] copie des réglages", e); return ["wtf"]; }
+  for (const f of l.filter((x) => path.basename(x.r).toLowerCase() === "addons.txt" && (toutes || seules.includes(rang(wowDir, path.join(wowDir, "WTF", x.r)))))) try {
     const vers = path.join(wowDir, "WTF", f.r), la = fs.existsSync(vers) ? lignes(vers) : [], connus = new Set(la.map(nom)), plus = lignes(path.join(wowDir, copie, f.r)).filter((x) => !connus.has(nom(x)));
     if (plus.length && existe(path.dirname(vers))) saveFile(vers, Buffer.from(`${[...la, ...plus].join("\r\n")}\r\n`, "latin1"));
-  } catch (e) { console.error("[bigiui] liste d'addons", f.r, e); }
+  } catch (e) { console.error("[bigiui] liste d'addons", f.r, e); rates.push(rang(wowDir, path.join(wowDir, "WTF", f.r))); }
+  return rates;
 }
 // Un fichier différent de la copie d'origine (l'horloge du PC peut avoir changé) ou, sans origine, écrit après l'instant donné.
 // Dossier illisible : compté comme modifié, pour ne rien perdre.
@@ -262,14 +294,24 @@ async function termine(wowDir, suite) {
     const { cote, wtf, reglages, collecte, depuis = 0 } = suite; // depuis : reprise après coupure, ce qui a été écrit après l'opération est plus récent
     const recent = (f) => depuis > 0 && (fs.statSync(f, { throwIfNoEntry: false })?.mtimeMs || 0) > depuis;
     await jette(wowDir, dossiers(ici("Interface")).filter((n) => /^BigiTools\.nouveau-/.test(n)).map((n) => `Interface/${n}`)); // copie coupée la fois d'avant
-    if (collecte && !existe(ici(ACTIF, "BigiTools")) && existe(ici(cote, "BigiTools"))) {
-      const src = ici(cote, "BigiTools"), neuf = `Interface/BigiTools.nouveau-${Date.now().toString(36)}`;
-      try { await copie(src, ici(neuf), await inventaire(src)); await renomme(wowDir, neuf, `${ACTIF}/BigiTools`); }
-      catch { await jette(wowDir, [neuf]); rates.push(`${ACTIF}/BigiTools`); }
+    // L'addon BigiTools le plus récent reste, en entier : un addon plus ancien ne lirait pas les fichiers écrits depuis par l'app.
+    const src = ici(cote, "BigiTools"), dst = ici(ACTIF, "BigiTools"), id = Date.now().toString(36), garde = dossiers(ici("Interface")).filter((n) => /^BigiTools-retour\.remplace-/.test(n)).map((n) => `Interface/${n}`);
+    if (!existe(dst) && garde.length) await renomme(wowDir, garde.pop(), `${ACTIF}/BigiTools`).catch(() => {}); // remplacement coupé la fois d'avant
+    await jette(wowDir, garde);
+    const ancienne = () => existe(src) && existe(dst) && versionPlusRecente(versionDe(src), versionDe(dst));
+    if (existe(src) && (existe(dst) ? ancienne() : collecte)) {
+      const neuf = `Interface/BigiTools.nouveau-${id}`, vieux = `Interface/BigiTools-retour.remplace-${id}`;
+      try {
+        await copie(src, ici(neuf), await inventaire(src));
+        for (const f of ECRITS) if (recent(path.join(dst, f))) fs.copyFileSync(path.join(dst, f), ici(neuf, f));
+        if (existe(dst)) await renomme(wowDir, `${ACTIF}/BigiTools`, vieux);
+        try { await renomme(wowDir, neuf, `${ACTIF}/BigiTools`); } catch (e) { if (existe(ici(vieux))) await renomme(wowDir, vieux, `${ACTIF}/BigiTools`); throw e; }
+        await jette(wowDir, [vieux]);
+      } catch { await jette(wowDir, [neuf]); rates.push(`${ACTIF}/BigiTools`); }
     }
     const prix = (d) => ici(d, TSM_PRIX, "AppData.lua"); // prix reçus depuis l'installation
     try { if (existe(ici(ACTIF, TSM_PRIX)) && fs.statSync(prix(cote)).size && !(fs.statSync(prix(ACTIF), { throwIfNoEntry: false })?.mtimeMs > fs.statSync(prix(cote)).mtimeMs)) fs.copyFileSync(prix(cote), prix(ACTIF)); } catch { /* absents */ }
-    if (existe(ici(ACTIF, "BigiTools"))) for (const f of ECRITS) try { if (!recent(ici(ACTIF, "BigiTools", f))) fs.copyFileSync(ici(cote, "BigiTools", f), ici(ACTIF, "BigiTools", f)); } catch { /* absent */ }
+    if (existe(dst) && !ancienne()) for (const f of ECRITS) try { if (!recent(ici(ACTIF, "BigiTools", f))) fs.copyFileSync(ici(cote, "BigiTools", f), ici(ACTIF, "BigiTools", f)); } catch { /* absent */ }
     const remis = new Set(), copies = !reglages && wtf ? (await inventaire(ici(wtf)).catch((e) => { if (existe(ici(wtf))) rates.push(lisible(e, wowDir)); return []; })).filter((x) => path.basename(x.r).toLowerCase() === "addons.txt") : [];
     for (const f of copies) {
       const de = ici(wtf, f.r), vers = ici("WTF", f.r), cle = path.resolve(vers).toLowerCase();
@@ -545,7 +587,7 @@ export async function revient(wowDir, { reglages = false, collecte = false, ouve
     },
     suite: { quoi: "retour", cote, wtf: e.wtf, reglages, collecte },
   });
-  return { ...etat(wowDir), ok: true, cote, remis: e.ancien, reglages, ...(ajoute && { collecte: existe(ici(ACTIF, "BigiTools")) }), ...(restes.length && { partiel: true, restes }) };
+  return { ...etat(wowDir), ok: true, cote, remis: e.ancien, reglages, ...((ajoute || restes.includes(`${ACTIF}/BigiTools`)) && { collecte: existe(ici(ACTIF, "BigiTools")) && !restes.includes(`${ACTIF}/BigiTools`) }), ...(restes.length && { partiel: true, restes }) };
 }
 
 // ------------------------------------------------------------------ anciens addons repris à la demande

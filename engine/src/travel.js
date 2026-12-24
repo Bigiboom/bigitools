@@ -421,7 +421,7 @@ export function mapPlan(charKey, req = {}) {
   const { G, P } = dbs();
   const d = jparse(P.prepare("SELECT data FROM character WHERE key = ?").get(charKey)?.data) || {};
   // position : celle donnée par l'app (en direct), sinon la liaison en direct récente (data\live.json), sinon le dernier /reload
-  const live = req.depuis ? null : liveState(d);
+  const live = req.depuis ? null : liveState(charKey, d);
   const me = req.depuis ? toWorld(req.depuis)
     : live ? toWorld({ uimap: live.mapID, x: live.x, y: live.y })
     : d.position?.mapID ? toWorld({ uimap: d.position.mapID, x: d.position.x, y: d.position.y }) : null;
@@ -461,21 +461,26 @@ export function mapPlan(charKey, req = {}) {
   return out;
 }
 
-// Liaison en direct (écrite par l'app dans data\live.json) : récente (< 1 min) et du même perso (classe et niveau)
-function liveState(d) {
+// Liaison en direct (écrite par l'app dans data\live.json) : récente (< 1 min) et de ce perso, reconnu par son empreinte (page 8 de
+// l'addon, même calcul que liveHash). Addon d'avant : classe et niveau, si aucun autre personnage ne correspond.
+const empreinte = (s) => { let h = 7; for (const b of Buffer.from(String(s))) h = (h * 31 + b) % 16777213; return h; };
+function liveState(charKey, d) {
   try {
     const s = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "live.json"), "utf8"));
     if (Date.now() - (s.savedAt || 0) > 60000 || s.x == null) return null;
-    if (d.classFile && s.classFile && s.classFile !== d.classFile) return null;
-    if (d.level && Math.abs((s.level || 0) - d.level) > 1) return null;
-    return s;
+    const qui = s.pages?.[8]?.who;
+    if (qui) return qui === empreinte(charKey) ? s : null;
+    if (s.identite) return null; // personnage pas encore annoncé par l'addon
+    const pareil = (x) => !(x.classFile && s.classFile && s.classFile !== x.classFile) && !(x.level && Math.abs((s.level || 0) - x.level) > 1);
+    if (!pareil(d)) return null;
+    return dbs().P.prepare("SELECT data FROM character WHERE key != ?").all(charKey).some((r) => pareil(jparse(r.data) || {})) ? null : s;
   } catch { return null; }
 }
 
 // Position du perso dans le repère monde (en direct si la liaison est récente, sinon au dernier /reload)
 export function playerWorld(charKey) {
   const d = jparse(dbs().P.prepare("SELECT data FROM character WHERE key = ?").get(charKey)?.data) || {};
-  const live = liveState(d);
+  const live = liveState(charKey, d);
   return live ? toWorld({ uimap: live.mapID, x: live.x, y: live.y })
     : d.position?.mapID ? toWorld({ uimap: d.position.mapID, x: d.position.x, y: d.position.y }) : null;
 }

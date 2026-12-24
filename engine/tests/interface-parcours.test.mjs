@@ -67,3 +67,25 @@ test("question du jeu en échec : le jeu est prévenu, la file continue, la rép
   E.dit("chat.onExit", { code: 0 }); await dors(500); assert.equal(envois.at(-1) !== "Question privée", true); assert.equal(E.colles[0], "/bt attente");
   E.dit("chat.onDelta", { text: "Réponse du jeu" }); E.dit("chat.onDone", { result: "", durationMs: 10 }); assert.equal(E.colles.at(-1), "/bt dit Réponse du jeu"); E.dit("chat.onExit", { code: 0 });
 });
+// toast, son et copie observés le temps de fn
+const observe = async (copie, fn) => { E.joue(`globalThis.__vus = []; globalThis.__sons = 0; globalThis.__garde = [toast, playSound, clipGame]; toast = (h) => { __vus.push(String(h)); }; playSound = () => { __sons++; }; clipGame = async () => ${copie}`); try { await fn(); await dors(50); return { vus: E.joue("__vus.join(' | ')"), sons: E.joue("__sons") }; } finally { E.joue("[toast, playSound, clipGame] = __garde"); } };
+test("copie du GPS refusée : dite, sans son de réussite", async () => {
+  const cible = `{uimap:51,x:1,y:2,name:"Forge"}`, non = await observe(false, () => E.joue(`gameSend(${cible})`)), oui = await observe(true, () => E.joue(`gameSend(${cible})`));
+  assert.match(non.vus, /GPS non copié/); assert.equal(non.sons, 0); assert.match(oui.vus, /GPS copié pour le jeu/); assert.equal(oui.sons, 1);
+});
+test("guide de donjon : suivre une autre quête ne rend pas la première, le signal du jeu oui", async () => {
+  saute = true; await choisit(A); await E.joue(`selectDungeon("Mines")`); await E.joue("guideStart(1)"); const local = () => JSON.parse(E.store.get("bt.guideDonjon")).local[1];
+  const suit = (q, fini) => E.joue(`LIVE.enabled=true;LIVE.at=Date.now();LIVE.state={mapID:51,x:1,y:1,level:20,classFile:"MAGE",quest:${q},questDone:${fini}}`);
+  suit(1, 1); await dors(2300); suit(77, 0); await dors(2300); assert.notEqual(local(), "faite");
+  suit(77, 0); E.joue("LIVE.inv.rendues.add(1)"); await dors(2300); assert.equal(local(), "faite"); E.joue("LIVE.state=null;LIVE.inv.rendues.clear()"); saute = false;
+});
+test("flèche en jeu : passée au guide suivant, elle n'est pas dite suivre celui affiché", () => {
+  E.joue(`LIVE.state={};LIVE.at=LIVE.since=Date.now();LIVE.who=state.key;PLAN_SEEN.delete(state.key)`); const dit = (charge) => E.joue(`LIVE.pages={8:{who:1,plan:liveHash("${charge}"),at:Date.now()}};planArrowHTML({guideId:"g1",plan:{ids:["g1","g2"]}})`);
+  assert.match(dit("g1"), /suit ce guide/); const autre = dit("g2"); assert.doesNotMatch(autre, /✓|reload/); assert.match(autre, /autre guide/); assert.match(dit("g9"), /reload/);
+  E.joue("LIVE.state=null;LIVE.pages={};LIVE.who=undefined");
+});
+test("échec d'écriture d'un fichier de l'addon : dit une seule fois ; base du jeu en retard : version réelle affichée", async () => {
+  const r = await observe(true, () => { for (let i = 0; i < 2; i++) E.dit("G.onService", { event: "ecriture", data: { quoi: "infobulle d'objet", plein: true, code: "ENOSPC" } }); E.dit("G.onService", { event: "gamedata", data: { changed: true, installed: true, client: "1.60.1", sig: { client: "1.60.2" }, retard: { de: "1.60.1", vers: "1.60.2" } } }); });
+  assert.equal(r.vus.match(/Disque plein/g)?.length, 1); assert.match(r.vus, /client 1\.60\.1/); assert.match(r.vus, /1\.60\.2 non téléchargées/);
+  E.joue(`state.status={...state.status,game:{client:"1.60.1",installed:true,retard:{de:"1.60.1",vers:"1.60.2"}}}`); assert.match(E.joue("JSON.stringify(verRows())"), /1\.60\.2 non téléchargées/);
+});

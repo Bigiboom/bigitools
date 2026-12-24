@@ -366,7 +366,10 @@ ipcMain.handle("chat:send", async (_, { ch = "main", prompt, sessionId, context,
   if (sending || Object.values(pool).some((w) => w.busy)) return { error: "Une réponse est déjà en cours." };
   const sansMcp = mcpPret();
   if (sansMcp) return { error: sansMcp };
-  if (charKey) { try { writeJSON(SHOWN_FILE, { key: charKey, t: Date.now() }); } catch { /* disque : l'outil retombe sur le dernier perso */ } }
+  if (charKey) { // les outils du Conseiller lisent ce fichier : sans lui, la réponse porterait sur le personnage d'avant
+    try { writeJSON(SHOWN_FILE, { key: charKey, t: Date.now() }); }
+    catch (e) { if (readJSON(SHOWN_FILE, {})?.key !== charKey) return { error: `Question non envoyée, le personnage affiché n'a pas pu être enregistré. ${disque(e)}` }; }
+  }
   let route = null;
   const stop0 = stops;
   if (mode === "auto") {
@@ -658,8 +661,8 @@ function registerSoundProtocol() {
 // Seulement les commandes de l'addon (/bt …), rien d'autre.
 ipcMain.handle("clip:game", (_, text) => {
   if (typeof text !== "string" || !/^\/bt [^\r\n]{1,250}$/.test(text)) return false;
-  clipboard.writeText(text);
-  return true;
+  for (let i = 0; i < 3; i++) { clipboard.writeText(text); if (clipboard.readText() === text) return true; } // relu : tenu par un autre programme, l'écriture échoue sans erreur
+  return false;
 });
 // Mac : lire l'écran du jeu demande une autorisation. La première lecture la fait demander par le système, une fois par lancement.
 let ecranDemande = false;
@@ -804,6 +807,7 @@ app.whenReady().then(() => {
   registerScreenProtocol();
   startTerrain();
   registerSoundProtocol();
+  remetAddon(WOW_DIR); // avant le moteur : il écrit dans le dossier de l'addon
   startService();
   createWindow();
   startShotWatch();
@@ -922,6 +926,7 @@ const tocVersion = (f) => { try { return /## Version:\s*(\S+)/.exec(fs.readFileS
 ipcMain.handle("setup:status", async () => {
   const nodeV = `v${process.versions.node} (intégré)`, nodeOk = true; // plus de Node.js à installer
   const claudeV = await claudeVersion();
+  if (!bigiui.occupe()) remetAddon(WOW_DIR);
   const addonSrc = tocVersion(path.join(ROOT, "addon", "BigiTools", "BigiTools.toc"));
   const addonDst = WOW_DIR ? tocVersion(path.join(WOW_DIR, "Interface", "AddOns", "BigiTools", "BigiTools.toc")) : null;
   let missing = null;
@@ -929,7 +934,7 @@ ipcMain.handle("setup:status", async () => {
   return {
     platform: process.platform, wowDir: WOW_DIR, wowOk: isWowDir(WOW_DIR),
     node: nodeV, nodeOk, claude: claudeV, claudeOk: !!claudeV,
-    addon: { have: addonDst, want: addonSrc, ok: !!addonDst && addonDst === addonSrc },
+    addon: { have: addonDst, want: addonSrc, ok: !!addonDst && addonDst === addonSrc, coupe: !addonDst && !!WOW_DIR && fs.existsSync(path.join(WOW_DIR, "Interface", ".BigiTools.remplace")) },
     assetsMissing: missing, gameDb: baseLa(), data: DATA, done: !!settings.setupDone,
   };
 });
@@ -949,6 +954,13 @@ ipcMain.handle("setup:chooseWow", async () => {
   setTimeout(repart, 300); // tout repart avec le bon dossier
   return { ok: true, wowDir: settings.wowDir };
 });
+// Remplacement de l'addon coupé entre ses deux renommages : l'ancien est remis au lancement. L'addon serait sinon absent, sans que rien ne le dise.
+function remetAddon(dossier) {
+  const ici = (...p) => path.join(dossier, "Interface", ...p);
+  try { if (dossier && fs.existsSync(ici("AddOns")) && !fs.existsSync(ici("AddOns", "BigiTools")) && fs.existsSync(ici(".BigiTools.remplace"))) { fs.renameSync(ici(".BigiTools.remplace"), ici("AddOns", "BigiTools")); return true; } }
+  catch (e) { console.error("[addon] remise en place", e); }
+  return false;
+}
 ipcMain.handle("setup:installAddon", async () => {
   if (!isWowDir(WOW_DIR)) return { ok: false, error: "Dossier du jeu inconnu." };
   const dst = path.join(WOW_DIR, "Interface", "AddOns", "BigiTools");
