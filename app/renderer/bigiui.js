@@ -111,7 +111,7 @@ function vueInstallee() {
 }
 function vueRetour() {
   vue = "retour";
-  corps(`${JEU}<p>L'ancien dossier AddOns reprendra sa place. Le dossier avec BigiUI sera mis de côté, rien ne sera supprimé.</p>
+  corps(`${JEU}<p>L'ancien dossier AddOns reprendra sa place. Le dossier avec BigiUI sera mis de côté, rien ne sera supprimé. L'addon BigiTools restera dans le jeu, pour le suivi des personnages.</p>
     ${P.wtf ? `<label class="bu-addon bu-seul"><input type="checkbox" id="bu-reglages"><span class="bu-nom"><b>Remettre aussi les réglages d'avant</b><span class="muted small bu-raison">Décoché : les réglages actuels seront gardés. Coché : ceux faits depuis l'installation ne s'appliqueront plus, un exemplaire restera à côté.</span></span></label>` : ""}`);
   pied(`<span class="grow"></span><button class="btn ghost" data-a="accueil">Annuler</button><button class="btn on" data-a="revient" data-ferme>${RETOUR}</button>`);
   peintJeu();
@@ -135,7 +135,8 @@ async function travaille(titre, fn, reussi, l = null, suite = "") {
 A.onAvance((a) => { if (vue !== "travail") return; $("#bu-barre").style.width = `${Math.round(a.part * 100)}%`; $("#bu-etape").textContent = a.etape;
   if (suivi && a.phase && a.phase !== suivi.phase) { suivi.phase = a.phase; $("#bu-suivi").innerHTML = listeEtapes(suivi.l, (c) => etatDe(c, a.phase)); } });
 // listes d'addons occupées par un autre programme : dit tout de suite, repris seul au prochain lancement
-const partiel = (r) => (r.partiel ? note(`Partiel : ${r.restes.length} liste${r.restes.length > 1 ? "s" : ""} d'addons occupée${r.restes.length > 1 ? "s" : ""} par un autre programme, certains addons peuvent rester désactivés. Nouvel essai au prochain lancement de BigiTools, jeu fermé.`) : "");
+const partiel = (r) => { const n = (r.restes || []).filter((x) => !/\/BigiTools$/.test(x)).length; return r.partiel && n ? note(`Partiel : ${n} liste${n > 1 ? "s" : ""} d'addons occupée${n > 1 ? "s" : ""} par un autre programme, certains addons peuvent rester désactivés. Nouvel essai au prochain lancement de BigiTools, jeu fermé.`) : ""; };
+const collecte = (r) => (r.collecte === undefined ? "" : note(r.collecte ? "Addon BigiTools gardé dans le jeu : le suivi des personnages continue." : "Addon BigiTools non remis dans le jeu : le suivi des personnages est arrêté. Nouvel essai au prochain lancement de BigiTools, jeu fermé."));
 const note = (t) => `<p class="small muted">${t}</p>`;
 const AGIT = {
   ferme, recharge: charge, anciens: vueAnciens, retourApres: async () => { await charge(); if (P?.retour && vue === "installee") vueRetour(); }, retour: vueRetour, accueil: () => (P.installe ? vueInstallee() : vueAvant()),
@@ -150,7 +151,7 @@ const AGIT = {
     const g = L.groupes.find((x) => x.cle === b.dataset.cle);
     return travaille(`Remise de ${g.titre}`, () => A.reprend(dir, [g.cle]), (r) => `<b>${esc(r.repris.join(", "))} : de retour dans le jeu</b><p>Le jeu peut être lancé.</p>${partiel(r)}`, null, `<button class="btn" data-a="anciens">Anciens addons</button>`);
   },
-  revient: () => { const reglages = !!$("#bu-reglages")?.checked; return travaille("Retour à l'ancienne interface", () => A.revient(dir, reglages), (r) => `<b>Ancienne interface remise en place${r.partiel ? ", en partie" : ""}</b><p>Le jeu peut être lancé.</p>${partiel(r)}${note(`Dossier avec BigiUI mis de côté : ${esc(chemin(r.cote))}`)}`); },
+  revient: () => { const reglages = !!$("#bu-reglages")?.checked; return travaille("Retour à l'ancienne interface", () => A.revient(dir, reglages), (r) => `<b>Ancienne interface remise en place${r.partiel ? ", en partie" : ""}</b><p>Le jeu peut être lancé.</p>${partiel(r)}${collecte(r)}${note(`Dossier avec BigiUI mis de côté : ${esc(chemin(r.cote))}`)}`); },
   maj: () => travaille("Mise à jour", () => A.maj(dir), (r) => `<b>${r.maj.length ? esc(r.maj.map((x) => `${x.nom === "BIGILUA" ? "BigiUI" : x.nom} ${x.version}`).join(", ")) + " installé" + (r.maj.length > 1 ? "s" : "") : "Déjà à jour"}</b><p>Le jeu peut être lancé.</p>`),
 };
 el.addEventListener("click", (e) => { const b = e.target.closest("[data-a]"); if (b && !b.disabled) AGIT[b.dataset.a](b); });

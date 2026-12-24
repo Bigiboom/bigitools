@@ -1,7 +1,7 @@
 // Gestion des addons WoW Forever : inventaire, fiches CurseForge, installation, mise à jour, désinstallation, rappel en jeu.
 // Règles (venant de l'expérience sur l'install du joueur) :
 //  - toujours sauvegarder avant de remplacer ou retirer : Documents\WoW-addons-backup-<date> ;
-//  - ne copier que les dossiers compatibles Forever (Interface 16001, ou .toc _Forever / _Camelot) ;
+//  - ne copier que les dossiers compatibles Forever (Interface 160xx, ou .toc _Forever / _Camelot) ;
 //  - le client Forever charge le suffixe _Camelot.toc : le recréer depuis _Forever.toc s'il manque ;
 //  - addons protégés : jamais mis à jour ni retirés automatiquement.
 import fs from "node:fs";
@@ -11,6 +11,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { WOW_DIR, DATA_DIR } from "./paths.js";
 import { fetchT, saveFile } from "./files.js";
+import { compatible } from "./interface.js";
 
 export const ADDONS_DIR = path.join(WOW_DIR, "Interface", "AddOns");
 const REGISTRY_FILE = path.join(DATA_DIR, "addons-registry.json");
@@ -85,7 +86,7 @@ function readToc(folder) {
 // Regroupe les dossiers en « paquets » (un paquet = un téléchargement)
 export function installed() {
   const reg = registry();
-  const folders = fs.existsSync(ADDONS_DIR) ? fs.readdirSync(ADDONS_DIR, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name) : [];
+  const folders = fs.existsSync(ADDONS_DIR) ? fs.readdirSync(ADDONS_DIR, { withFileTypes: true }).filter((d) => d.isDirectory() && !d.name.startsWith(".")).map((d) => d.name) : []; // « .Nom.installation » : préparation de l'app
   const tocs = folders.map(readToc).filter(Boolean);
   const byFolder = Object.fromEntries(tocs.map((t) => [t.folder, t]));
   const pkgs = new Map();
@@ -110,13 +111,16 @@ export function installed() {
     const score = (t) => (/core$/i.test(t.folder) ? -100 : 0) + (t.version ? 0 : 50) + t.folder.length;
     const main = p.folders.map((f) => byFolder[f]).sort((a, b) => score(a) - score(b))[0];
     const mtime = Math.max(...p.folders.map((f) => { try { return fs.statSync(path.join(ADDONS_DIR, f)).mtimeMs; } catch { return 0; } }));
-    const reg2 = reg[p.key];
-    return { ...p, title: p.title || main.title, version: reg2?.display || main.version, tocVersion: main.version, notes: main.notes,
-      fileId: reg2?.toc && reg2.toc !== main.version ? null : reg2?.fileId ?? null, installedAt: reg2?.installedAt ?? (mtime ? new Date(mtime).toISOString() : null), folders: p.folders.sort() };
+    const reg2 = reg[p.key], ailleurs = !!reg2?.toc && reg2.toc !== main.version; // changé hors de BigiTools : la fiche en place fait foi
+    // un zip garde les dates de l'auteur : la date de changement du fichier dit quand il a été posé
+    const pose = !ailleurs ? 0 : Math.max(mtime, ...p.folders.flatMap((f) => [path.join(ADDONS_DIR, f), ...byFolder[f].tocs.map((t) => path.join(ADDONS_DIR, f, t))]).map((f) => { try { return fs.statSync(f).ctimeMs; } catch { return 0; } }));
+    return { ...p, title: p.title || main.title, version: (!ailleurs && reg2?.display) || main.version, tocVersion: main.version, notes: main.notes,
+      refus: ailleurs ? null : reg2?.refus ?? null, fileId: ailleurs ? null : reg2?.fileId ?? null, installedAt: pose ? new Date(pose).toISOString() : reg2?.installedAt ?? (mtime ? new Date(mtime).toISOString() : null), folders: p.folders.sort() };
   }).sort((a, b) => a.title.localeCompare(b.title));
 }
 
 // ------------------------------------------------------------------ CurseForge (cfwidget) et GitHub
+const absent = (m) => Object.assign(new Error(m), { absent: true }); // réponse claire de la source, pas une panne de réseau
 const cfCache = new Map();
 export async function cfProject(ref) {
   const key = String(ref);
@@ -124,7 +128,7 @@ export async function cfProject(ref) {
   if (hit && Date.now() - hit.t < 30 * 60e3) return hit.v;
   const url = /^\d+$/.test(key) ? `https://api.cfwidget.com/${key}` : `https://api.cfwidget.com/wow/addons/${key.replace(/^.*\/wow\/addons\//, "").replace(/[/?#].*$/, "")}`;
   const res = await fetchT(url, { headers: { "User-Agent": "bigitools-local" } });
-  if (!res.ok) throw new Error(res.status === 404 ? `Projet introuvable sur cfwidget : ${key}` : `cfwidget ${res.status} pour ${key}`);
+  if (!res.ok) throw res.status === 404 ? absent(`Projet introuvable sur cfwidget : ${key}`) : new Error(`cfwidget ${res.status} pour ${key}`);
   const d = await res.json();
   const v = { id: d.id, title: d.title, summary: d.summary, thumbnail: d.thumbnail, downloads: d.downloads?.total ?? null,
     url: d.urls?.curseforge || `https://www.curseforge.com/wow/addons/${key}`, slug: (d.urls?.curseforge || "").split("/").pop() || key,
@@ -152,7 +156,7 @@ const serialGithub = (g) => ({ repo: g.repo, asset: assetRegExp(g.asset).source 
 
 async function githubRelease(repo) {
   const res = await fetchT(`https://api.github.com/repos/${repo}/releases/latest`, { headers: { "User-Agent": "bigitools-local", Accept: "application/vnd.github+json" } });
-  if (res.status === 404) throw new Error(`GitHub : aucune version publiée pour ${repo} (ou dépôt introuvable).`);
+  if (res.status === 404) throw absent(`GitHub : aucune version publiée pour ${repo} (ou dépôt introuvable).`);
   if (!res.ok) throw new Error(`GitHub ${res.status} pour ${repo}`);
   return res.json();
 }
@@ -160,7 +164,7 @@ export async function githubLatest({ repo, asset }) {
   const d = await githubRelease(repo);
   const re = assetRegExp(asset);
   const a = (d.assets || []).find((x) => re.test(x.name));
-  if (!a) throw new Error(`Aucun fichier Forever dans la dernière version de ${repo}`);
+  if (!a) throw absent(`Aucun fichier Forever dans la dernière version de ${repo}`);
   return { id: a.id, name: a.name, display: d.tag_name, url: a.browser_download_url, uploaded: d.published_at };
 }
 // Dépôt GitHub inconnu : on choisit le zip Forever, sinon l'unique zip de la version
@@ -217,9 +221,9 @@ export function sameVersion(pkg, file) {
 
 // ------------------------------------------------------------------ vérification des mises à jour
 export async function checkUpdates({ onProgress } = {}) {
-  const pkgs = installed();
+  const pkgs = installed(), avant = lastCheck(), connus = new Map((avant?.addons || []).map((r) => [r.key, r]));
   const out = [];
-  let i = 0;
+  let i = 0, joints = 0, pannes = 0;
   for (const p of pkgs) {
     i++;
     onProgress?.(i, pkgs.length, p.title);
@@ -236,6 +240,7 @@ export async function checkUpdates({ onProgress } = {}) {
         row.url = cf.url;
         if (!latest) { out.push({ ...row, status: "error", note: "Aucun fichier Forever publié." }); continue; }
       }
+      joints++;
       row.latest = latest.display;
       row.latestDate = latest.uploaded;
       const same = p.fileId ? p.fileId === latest.id : sameVersion(p, latest);
@@ -243,15 +248,23 @@ export async function checkUpdates({ onProgress } = {}) {
       const warnKey = p.key === "cf-334372" ? "questie" : p.key;
       const warn = WARN[warnKey] || p.folders.map((f) => NO_AUTO_FOLDERS[f]).find(Boolean);
       if (warn) row.warning = warn;
+      if (row.status === "update" && p.refus && (p.refus.id ? p.refus.id === latest.id : versionToken(p.refus.display) === versionToken(latest.display))) {
+        row.refusee = true;
+        row.note = "Version remplacée par une sauvegarde : jamais remise automatiquement.";
+      }
       if (row.status === "unknown") row.note = "Version installée illisible : une mise à jour la rendra suivie.";
     } catch (e) {
-      row.status = "error";
-      row.note = String(e.message || e);
+      const c = connus.get(p.key);
+      if (e.absent) joints++; else pannes++;
+      // source injoignable : ce qui était connu de cette même version reste valable
+      if (!e.absent && c?.latest && c.installed === p.version) Object.assign(row, c, { folders: p.folders, ancien: true, ...(!c.refusee && { note: "Source injoignable : dernier état connu." }) });
+      else { row.status = "error"; row.note = String(e.message || e); }
     }
     out.push(row);
     await sleep(120);
   }
-  const result = { checkedAt: new Date().toISOString(), addons: out, updates: out.filter((r) => r.status === "update").length };
+  const muet = pannes > 0 && !joints; // hors ligne : la date de la dernière vérification réussie reste
+  const result = { checkedAt: muet && avant?.checkedAt ? avant.checkedAt : new Date().toISOString(), ...(muet && { horsLigne: true }), addons: out, updates: out.filter((r) => r.status === "update").length };
   writeJSON(CHECK_FILE, result);
   writeReminder(result);
   return result;
@@ -300,11 +313,18 @@ function moveToBackup(folder, dst = null, etape = () => {}) {
 // Échange coupé au milieu (coupure de courant, arrêt forcé) : remis d'après le journal écrit par swapIn. Tous les nouveaux dossiers
 // en place : l'échange est gardé. Sinon les anciens reviennent. Un dossier inattendu à la place de l'ancien est gardé à côté, sous .Nom.ecarte-<heure>.
 const SWAP_FILE = path.join(DATA_DIR, "addons-echange.json");
+// Copie coupée avant l'échange : la préparation, inutile, est retirée. Plus d'une heure : pas celle d'une opération en cours.
+function nettoiePreparations() {
+  let l = [];
+  try { l = fs.readdirSync(ADDONS_DIR).filter((n) => /^\..+\.(installation|restauration|reprise)$/.test(n)); } catch { return; }
+  for (const n of l) try { const d = path.join(ADDONS_DIR, n); if (Date.now() - fs.statSync(d).mtimeMs > 3600e3) fs.rmSync(d, { recursive: true, force: true }); } catch { /* occupé : au prochain lancement */ }
+}
 export function repareEchange() {
   const j = readJSON(SWAP_FILE, null), remis = [];
+  if (!j) nettoiePreparations();
   if (!j?.etapes || path.resolve(j.dossier) !== path.resolve(ADDONS_DIR)) return remis;
   if (!fs.existsSync(ADDONS_DIR)) return remis; // remplacement complet du dossier en cours (bigiui.js) : repris d'abord
-  const la = (p) => !!p && fs.existsSync(p), fini = j.etapes.every((s) => !la(s.ready) && la(path.join(ADDONS_DIR, s.f)));
+  const la = (p) => !!p && fs.existsSync(p), fini = j.etapes.every((s) => !la(s.ready) && la(path.join(ADDONS_DIR, s.f)) !== !!s.retire);
   if (!fini) for (const { f, ready, backup, etape } of [...j.etapes].reverse()) {
     if (!etape) continue; // pas encore commencé
     const dst = path.join(ADDONS_DIR, f);
@@ -324,9 +344,10 @@ export function repareEchange() {
   return remis;
 }
 // met les dossiers préparés en place, tous ou aucun : stage = Map(dossier -> chemin préparé dans AddOns)
-function swapIn(stage) {
+// retires : dossiers à mettre en sauvegarde dans le même échange, sans remplaçant
+function swapIn(stage, retires = []) {
   try { repareEchange(); } catch (e) { throw new Error(`Un addon reste à remettre en place après une coupure (${e.code || e.message}). Fermer le jeu et réessayer.`); }
-  const done = [], etapes = [...stage].map(([f, ready]) => ({ f, ready, backup: fs.existsSync(path.join(ADDONS_DIR, f)) ? backupPath(f) : null, etape: null }));
+  const done = [], etapes = [...stage, ...retires.map((f) => [f, path.join(ADDONS_DIR, `.${f}.installation`), true])].map(([f, ready, retire]) => ({ f, ready, ...(retire && { retire }), backup: fs.existsSync(path.join(ADDONS_DIR, f)) ? backupPath(f) : null, etape: null }));
   const note = (s, etape) => { s.etape = etape; writeJSON(SWAP_FILE, { dossier: ADDONS_DIR, etapes }); };
   try {
     for (const s of etapes) {
@@ -334,6 +355,7 @@ function swapIn(stage) {
       const step = { f: s.f, backup: moveToBackup(s.f, s.backup, (x) => note(s, x)), placed: false };
       done.push(step);
       note(s, "retrait");
+      if (s.retire) continue;
       fs.renameSync(s.ready, path.join(ADDONS_DIR, s.f));
       step.placed = true;
     }
@@ -355,7 +377,7 @@ function swapIn(stage) {
 function isForeverFolder(dir) {
   const tocs = fs.readdirSync(dir).filter((f) => f.toLowerCase().endsWith(".toc"));
   if (tocs.some((t) => /_(Camelot|Forever)\.toc$/i.test(t))) return true;
-  return tocs.some((t) => /^##\s*Interface:.*\b16001\b/m.test(fs.readFileSync(path.join(dir, t), "utf8").slice(0, 3000)));
+  return tocs.some((t) => compatible(fs.readFileSync(path.join(dir, t), "utf8").slice(0, 3000)));
 }
 function fixCamelotToc(dir) {
   const tocs = fs.readdirSync(dir);
@@ -429,13 +451,17 @@ export async function install(ref, { fileId } = {}) {
       const cam = fixCamelotToc(ready);
       if (cam) fixes.push(`${f}/${cam}`);
     }
-    const backups = swapIn(stage);
     const now = registry(); // relu : il a pu changer pendant le téléchargement
+    // Modules retirés par l'auteur : dossiers du même projet absents du nouveau fichier. Laissés en place, ils restent « à mettre à jour ».
+    const autres = new Set(Object.values(now).filter((r) => r.key !== meta.key).flatMap((r) => r.folders || []));
+    const partis = installed().flatMap((p) => p.folders).filter((f) => !keep.includes(f) && !PROTECTED[f] && f !== "TradeSkillMaster_AppHelper" && !autres.has(f)
+      && (now[meta.key]?.folders?.includes(f) || meta.projectId && readToc(f)?.projectId === meta.projectId));
+    const backups = swapIn(stage, partis);
     now[meta.key] = { ...meta, fileId: file.id, display: file.display, fileName: file.name, folders: keep, installedAt: new Date().toISOString() };
     saveRegistry(now);
     const toc = installed().find((p) => p.key === meta.key)?.tocVersion;
     if (toc) { now[meta.key].toc = toc; saveRegistry(now); }
-    return { ok: true, addon: meta.title, version: file.display, folders: keep, skippedNotForever: skipped, backups, camelotTocCreated: fixes,
+    return { ok: true, addon: meta.title, version: file.display, folders: keep, ...(partis.length && { retires: partis }), skippedNotForever: skipped, backups, camelotTocCreated: fixes,
       note: "/reload en jeu (ou relancer le jeu) pour charger la nouvelle version." };
   } finally {
     for (const d of [tmp, ...stage.values()]) try { fs.rmSync(d, { recursive: true, force: true }); } catch { /* dossier temporaire occupé */ }
@@ -460,6 +486,7 @@ export async function updateAll({ check, auto = false, stop } = {}) {
   const results = [];
   for (const r of check.addons.filter((x) => x.status === "update")) {
     if (stop?.()) return { updated: results, remaining: check.updates - results.length };
+    if (auto && (r.refusee || r.ancien)) continue; // restauré par le joueur, ou source injoignable
     const why = byFolder(r) || (auto && NO_AUTO[r.key]);
     if (why) { results.push({ ok: false, skipped: true, addon: r.title, error: `à mettre à jour séparément (${why})` }); continue; }
     try { results.push(await update(r.key)); } catch (e) { results.push({ ok: false, addon: r.title, error: String(e.message || e) }); }
@@ -563,6 +590,8 @@ export function restoreBackup(backupPath) {
   const reg = registry(), e = Object.values(reg).find((r) => r.folders?.includes(folder));
   if (e) {
     const toc = installed().find((x) => x.key === e.key)?.tocVersion || null;
+    // version que le joueur vient d'écarter : plus jamais remise par les mises à jour automatiques
+    if (e.fileId || !e.refus && e.toc && e.toc !== toc) e.refus = { id: e.fileId || null, display: e.display || e.toc };
     Object.assign(e, { fileId: null, fileName: null, display: toc, toc, installedAt: new Date(fs.statSync(p).mtimeMs).toISOString() });
     saveRegistry(reg);
   }

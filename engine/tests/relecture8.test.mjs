@@ -1,0 +1,148 @@
+// Défauts trouvés à la seconde relecture : chaque essai échoue sur le code d'avant la correction. Réseau simulé, faux jeu.
+import test, { after } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { TMP, cleanup } from "./env.mjs";
+
+const ecrit = (f, t) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); };
+const WOW = path.join(TMP, "monde8", "_forever_"), AD = path.join(WOW, "Interface", "AddOns"), SAUVE = path.join(TMP, "sauvegardes8");
+fs.mkdirSync(AD, { recursive: true }); fs.mkdirSync(SAUVE, { recursive: true });
+process.env.BIGITOOLS_WOW_DIR = WOW; process.env.BIGITOOLS_BACKUPS = SAUVE;
+const zips = {}, cf = {}, vrai = globalThis.fetch;
+let horsLigne = false, charges = 0;
+globalThis.fetch = async (u) => {
+  u = String(u);
+  if (horsLigne) throw new TypeError("fetch failed");
+  if (u.startsWith("https://api.cfwidget.com/")) { const k = u.split("/").pop(), p = Object.values(cf).find((x) => x.slug === k || String(x.id) === k); return p ? new Response(JSON.stringify({ id: p.id, title: p.slug, urls: { curseforge: `https://www.curseforge.com/wow/addons/${p.slug}` }, files: p.files })) : new Response("", { status: 404 }); }
+  if (u.startsWith("https://edge.forgecdn.net/")) { charges++; return new Response(fs.readFileSync(zips[decodeURIComponent(u.split("/").pop())])); }
+  throw new Error(`réseau interdit ${u}`);
+};
+after(() => { globalThis.fetch = vrai; cleanup(); });
+const I = await import("../src/bigiui.js"), P = await import("../src/navpack.js"), { nav } = await import("../src/navgrid.js");
+const neuf = () => import(`../src/addons.js?essai=${Math.random()}`); // sans mémoire des fiches déjà lues
+const toc = (v, i = "16001", id = "") => `## Interface: ${i}\n## Title: X\n## Version: ${v}\n${id ? `## X-Curse-Project-ID: ${id}\n` : ""}`;
+const jour = (n) => new Date(Date.now() + n * 864e5).toISOString();
+const TAR = process.env.SystemRoot ? path.join(process.env.SystemRoot, "System32", "tar.exe") : "tar";
+function zip(nom, contenu) { const s = path.join(TMP, `z-${nom}`); for (const [f, t] of Object.entries(contenu)) ecrit(path.join(s, f), t); zips[nom] = path.join(TMP, nom); execFileSync(TAR, ["-a", "-cf", zips[nom], "-C", s, "."]); }
+const fichier = (id, name, display, uploaded_at) => ({ id, name, display, type: "release", versions: ["1.60.1"], uploaded_at });
+const version = (n) => /Version: (.*)/.exec(fs.readFileSync(path.join(AD, n, `${n}.toc`), "utf8"))[1];
+const ligne = (c, k) => c.addons.find((x) => x.key === k);
+const sansZip = process.platform === "linux" && "tar ne lit pas les zips";
+
+test("1. addon marqué 16002 seul : accepté", { skip: sansZip }, async () => {
+  const A = await neuf(); zip("aa.zip", { "Aa/Aa.toc": toc("2.0", "16002") }); cf.aa = { id: 1001, slug: "aa", files: [fichier(1, "aa.zip", "2.0", jour(-1))] };
+  assert.equal((await A.install("aa")).ok, true); A.uninstall("aa");
+  zip("ar.zip", { "Ar/Ar.toc": toc("2.0", "110207") }); cf.ar = { id: 1009, slug: "ar", files: [fichier(9, "ar.zip", "2.0", jour(-1))] };
+  await assert.rejects(A.install("ar"), /aucun dossier compatible/);
+});
+
+test("2. cartes de marche : refaites si l'interface du jeu change ou si un fichier manque", { skip: !nav(2991) && "pas de carte de Zéphras" }, () => {
+  const d = path.join(TMP, "nav8"), z = path.join(d, "BigiTools_Nav_Zephras"), info = path.join(TMP, "monde8", ".build.info"); fs.mkdirSync(d);
+  const fait = () => { const r = P.packAll(d); return !r[2991].same; };
+  assert.equal(fait(), true); assert.equal(fait(), false, "rien n'a changé");
+  fs.rmSync(path.join(z, "Data1.lua")); assert.equal(fait(), true); assert.ok(fs.existsSync(path.join(z, "Data1.lua")));
+  ecrit(info, "Branch!STRING:0|Version!STRING:0|Product!STRING:0\neu|1.60.2.80000|wowf\n");
+  try { assert.equal(fait(), true); assert.match(fs.readFileSync(path.join(z, "BigiTools_Nav_Zephras.toc"), "utf8"), /^## Interface: 16002$/m); assert.equal(fait(), false); } finally { fs.rmSync(info); }
+});
+
+test("3. addon mis à jour hors de BigiTools : jamais remplacé par une version plus ancienne", { skip: sansZip }, async () => {
+  zip("b10.zip", { "Bb/Bb.toc": toc("1.0") }); zip("b11.zip", { "Bb/Bb.toc": toc("1.1") });
+  cf.bb = { id: 1003, slug: "bb", files: [fichier(10, "b10.zip", "1.0", jour(-20))] };
+  await (await neuf()).install("bb");
+  const rf = path.join(TMP, "addons-registry.json"), r = JSON.parse(fs.readFileSync(rf, "utf8")); r.bb.installedAt = jour(-10); fs.writeFileSync(rf, JSON.stringify(r));
+  const f = path.join(AD, "Bb", "Bb.toc"); fs.writeFileSync(f, toc("1.2")); fs.utimesSync(f, new Date(jour(-6)), new Date(jour(-6))); // date gardée par l'autre application
+  cf.bb.files.push(fichier(11, "b11.zip", "1.1", jour(-5)));
+  const A = await neuf(), c = await A.checkUpdates();
+  assert.deepEqual([ligne(c, "bb").installed, ligne(c, "bb").status], ["1.2", "ok"]);
+  await A.updateAll({ check: c, auto: true }); assert.equal(version("Bb"), "1.2");
+  cf.bb.files.push(fichier(12, "b11.zip", "1.3", jour(1))); assert.equal(ligne(await (await neuf()).checkUpdates(), "bb").status, "update", "une vraie nouveauté reste proposée");
+  A.uninstall("bb");
+});
+
+test("4. module retiré par l'auteur : mis en sauvegarde avec l'ancienne version, pas de mise à jour sans fin", { skip: sansZip }, async () => {
+  zip("c1.zip", { "Cc/Cc.toc": toc("1.0", "16001", 1004), "Cc_Mod/Cc_Mod.toc": toc("1.0", "16001", 1004) }); zip("c2.zip", { "Cc/Cc.toc": toc("2.0", "16001", 1004) });
+  cf.cc = { id: 1004, slug: "cc", files: [fichier(20, "c1.zip", "1.0", jour(-20))] };
+  ecrit(path.join(AD, "Voisin", "Voisin.toc"), toc("1.0"));
+  await (await neuf()).install("cc"); cf.cc.files.push(fichier(21, "c2.zip", "2.0", jour(1)));
+  const A = await neuf(), avant = charges, r = await A.updateAll({ check: await A.checkUpdates(), auto: true });
+  assert.deepEqual(r.updated[0].retires, ["Cc_Mod"]); assert.equal(r.remaining, 0);
+  const c = await A.checkUpdates(); assert.equal(c.updates, 0); await A.updateAll({ check: c, auto: true }); assert.equal(charges - avant, 1);
+  assert.deepEqual([version("Cc"), fs.existsSync(path.join(AD, "Cc_Mod")), fs.existsSync(path.join(AD, "Voisin"))], ["2.0", false, true]);
+  assert.ok(A.listBackups().some((x) => x.folder === "Cc_Mod" && x.version === "1.0"));
+  // échange coupé avant le retrait du module : tout revient
+  const ici = (n) => path.join(AD, n), bk = path.join(SAUVE, "coupe-Cc"); ecrit(path.join(ici("Cc_Mod"), "Cc_Mod.toc"), toc("1.0")); ecrit(path.join(bk, "Cc.toc"), toc("1.0"));
+  ecrit(path.join(TMP, "addons-echange.json"), JSON.stringify({ dossier: AD, etapes: [{ f: "Cc", ready: ici(".Cc.installation"), backup: bk, etape: "retrait" }, { f: "Cc_Mod", retire: true, ready: ici(".Cc_Mod.installation"), backup: path.join(SAUVE, "coupe-mod"), etape: "copie" }] }));
+  assert.deepEqual(A.repareEchange(), ["Cc"]); assert.deepEqual([version("Cc"), version("Cc_Mod")], ["1.0", "1.0"]);
+  // coupé après le dernier retrait : l'échange est gardé
+  fs.rmSync(ici("Cc_Mod"), { recursive: true }); ecrit(path.join(bk, "Cc.toc"), toc("0.9")); ecrit(path.join(SAUVE, "coupe-mod", "Cc_Mod.toc"), toc("0.9"));
+  ecrit(path.join(TMP, "addons-echange.json"), JSON.stringify({ dossier: AD, etapes: [{ f: "Cc", ready: ici(".Cc.installation"), backup: bk, etape: "retrait" }, { f: "Cc_Mod", retire: true, ready: ici(".Cc_Mod.installation"), backup: path.join(SAUVE, "coupe-mod"), etape: "retrait" }] }));
+  assert.deepEqual(A.repareEchange(), []); assert.deepEqual([version("Cc"), fs.existsSync(ici("Cc_Mod"))], ["1.0", false]);
+  A.uninstall("cc");
+});
+
+test("5. ancienne version restaurée : la version écartée ne revient pas seule, la suivante oui", { skip: sansZip }, async () => {
+  for (const [n, v] of [["f1.zip", "1.0"], ["f2.zip", "2.0"], ["f3.zip", "3.0"]]) zip(n, { "Ff/Ff.toc": toc(v) });
+  cf.ff = { id: 1006, slug: "ff", files: [fichier(30, "f1.zip", "1.0", jour(-20))] }; await (await neuf()).install("ff");
+  cf.ff.files.push(fichier(31, "f2.zip", "2.0", jour(-1))); let A = await neuf(); await A.install("ff");
+  assert.equal(A.restoreBackup(A.listBackups().find((x) => x.folder === "Ff" && x.version === "1.0").path).restored, "1.0");
+  let c = await A.checkUpdates(); assert.equal(ligne(c, "ff").status, "update", "toujours proposée au clic"); assert.match(ligne(c, "ff").note, /sauvegarde/);
+  await A.updateAll({ check: c, auto: true }); assert.equal(version("Ff"), "1.0");
+  cf.ff.files.push(fichier(32, "f3.zip", "3.0", jour(1))); A = await neuf(); c = await A.checkUpdates();
+  await A.updateAll({ check: c, auto: true }); assert.equal(version("Ff"), "3.0"); A.uninstall("ff");
+});
+
+test("6. hors ligne : mises à jour connues et rappel en jeu gardés", { skip: sansZip }, async () => {
+  zip("g1.zip", { "Gg/Gg.toc": toc("1.0") }); cf.gg = { id: 1007, slug: "gg", files: [fichier(40, "g1.zip", "1.0", jour(-20))] };
+  await (await neuf()).install("gg"); cf.gg.files.push(fichier(41, "g2.zip", "2.0", jour(1))); ecrit(path.join(AD, "BigiTools", "BigiTools.toc"), toc("1"));
+  const enLigne = await (await neuf()).checkUpdates(); assert.equal(enLigne.updates, 1);
+  horsLigne = true;
+  try {
+    const A = await neuf(), c = await A.checkUpdates();
+    assert.deepEqual([c.updates, ligne(c, "gg").status, ligne(c, "gg").latest, c.checkedAt], [1, "update", "2.0", enLigne.checkedAt]);
+    assert.match(fs.readFileSync(path.join(AD, "BigiTools", "Reminder.lua"), "utf8"), /to = "2\.0"/);
+    const r = await A.updateAll({ check: c, auto: true }); assert.deepEqual(r.updated, []); assert.equal(version("Gg"), "1.0");
+  } finally { horsLigne = false; }
+  (await neuf()).uninstall("gg");
+});
+
+// ------------------------------------------------------------------ BigiUI
+const addon = (b, n, v = "1.0") => { ecrit(path.join(b, n, `${n}.toc`), `${toc(v)}A.lua\n`); ecrit(path.join(b, n, "A.lua"), "--\n"); };
+const LIV = path.join(TMP, "paquet8"); addon(LIV, "BigiTools", "2.0"); addon(LIV, "BIGILUA");
+for (const f of ["Needs", "Reminder", "ItemTips", "Plan"]) ecrit(path.join(LIV, "BigiTools", `${f}.lua`), "-- vide\n");
+const paquet = { bigitools: path.join(LIV, "BigiTools"), bigiui: path.join(LIV, "BIGILUA") }, ferme = { ouvert: async () => false };
+const jeu = (n, ...l) => { const w = path.join(TMP, `jeu-${n}`, "_forever_"); ecrit(path.join(w, ".flavor.info"), "Product Flavor!STRING:0\nwowf\n"); fs.mkdirSync(path.join(w, "Interface"), { recursive: true }); for (const a of l) addon(path.join(w, "Interface", "AddOns"), a); return w; };
+const la = (w) => fs.readdirSync(path.join(w, "Interface", "AddOns")).sort();
+
+test("7a. retour à l'ancienne interface : l'addon BigiTools reste dans le jeu, et l'écran le dit", async () => {
+  for (const [nom, ...avant] of [["vierge"], ["plein", "Details"]]) {
+    const w = jeu(nom, ...avant); await I.installe(w, paquet, ferme); ecrit(path.join(w, "Interface/AddOns/BigiTools/Plan.lua"), "-- plan du joueur\n");
+    const r = await I.revient(w, { ...ferme, collecte: true });
+    assert.deepEqual(la(w), ["BigiTools", ...avant]); assert.equal(r.collecte, true); assert.equal(r.partiel, undefined);
+    assert.equal(fs.readFileSync(path.join(w, "Interface/AddOns/BigiTools/Plan.lua"), "utf8"), "-- plan du joueur\n");
+  }
+  // coupure après la validation : fait à la reprise
+  const w = jeu("coupe", "Details"), d = path.join(TMP, "jeu-coupe-image", "_forever_"); await I.installe(w, paquet, ferme);
+  await I.revient(w, { ...ferme, collecte: true, crochet: (q) => { if (q === "validation") fs.cpSync(w, d, { recursive: true, preserveTimestamps: true }); } });
+  await I.repare(d, ferme); assert.deepEqual(la(d), ["BigiTools", "Details"]);
+  const racine = new URL("../../app/", import.meta.url), lit = (f) => fs.readFileSync(new URL(f, racine), "utf8");
+  assert.match(lit("bigiui-ipc.js"), /revient\(await choisi\(dir\), \{[^}]*collecte: true/); assert.match(lit("renderer/bigiui.js"), /Addon BigiTools gardé dans le jeu/);
+});
+
+test("7b. BigiUI effacé à la main puis réinstallé : l'interface d'origine reste celle proposée", async () => {
+  const w = jeu("efface", "Details", "Questie"); await I.installe(w, paquet, ferme);
+  fs.rmSync(path.join(w, "Interface/AddOns/BIGILUA"), { recursive: true }); await I.installe(w, paquet, ferme);
+  await I.revient(w, { ...ferme, collecte: true }); assert.deepEqual(la(w), ["BigiTools", "Details", "Questie"]);
+  // rien à l'origine, addons ajoutés après avoir effacé BigiUI : ce sont eux qui reviennent
+  const v = jeu("efface-vierge"); await I.installe(v, paquet, ferme); fs.rmSync(path.join(v, "Interface/AddOns/BIGILUA"), { recursive: true });
+  addon(path.join(v, "Interface/AddOns"), "Details"); await I.installe(v, paquet, ferme); await I.revient(v, ferme); assert.deepEqual(la(v), ["BigiTools", "Details"]);
+});
+
+test("8. restes de copie : ni affichés ni gardés, sauf une opération en cours", async () => {
+  const A = await neuf(), vieux = path.join(AD, ".Zz.installation"), frais = path.join(AD, ".Yy.restauration"), ecarte = path.join(AD, ".Xx.ecarte-1");
+  for (const d of [vieux, frais, ecarte]) ecrit(path.join(d, "Z.toc"), toc("9"));
+  const hier = new Date(Date.now() - 864e5); for (const d of [vieux, ecarte]) fs.utimesSync(d, hier, hier);
+  assert.ok(!A.installed().some((p) => p.folders.some((f) => f.startsWith(".")))); A.repareEchange();
+  assert.deepEqual([vieux, frais, ecarte].map((d) => fs.existsSync(d)), [false, true, true]);
+});

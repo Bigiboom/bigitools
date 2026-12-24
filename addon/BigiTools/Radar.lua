@@ -108,7 +108,8 @@ local function onChat(msg, author)
     if BigiToolsDB and BigiToolsDB.noRadar then return end
     if IsInInstance and IsInInstance() then return end
     local plain = Ambiguate and Ambiguate(author, "none") or author
-    if plain == UnitName("player") or author == me then return end
+    local first, last = UnitName("player") -- « Prénom Nom » : c'est ainsi que le tchat signe
+    if plain == first or last and plain == first .. " " .. last or author == me then return end
     local text = msg:lower()
     if not looksLikeLF(text) then return end
     for _, need in ipairs(needs) do

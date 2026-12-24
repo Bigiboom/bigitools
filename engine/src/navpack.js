@@ -6,7 +6,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
+import crypto from "node:crypto";
+import { WOW_DIR } from "./paths.js";
+import { interfaceDe } from "./interface.js";
 import { nav } from "./navgrid.js";
+
+const FORMAT = 1; // à augmenter quand packMap écrit autre chose avec les mêmes données
 
 const { ascenseurs: LIFTS, sousterre: UNDER } = JSON.parse(fs.readFileSync(new URL("../data/sorties.json", import.meta.url), "utf8"));
 
@@ -54,6 +59,21 @@ export function trailPages(cont, meta) {
   return out;
 }
 
+// tout ce dont dépendent les fichiers écrits : une seule différence et la carte est refaite
+export function empreinte(cont, meta, num = interfaceDe(WOW_DIR)) {
+  const h = crypto.createHash("sha1").update(JSON.stringify([FORMAT, num, meta.ver, LIFTS.filter((l) => l.cont === cont), Object.entries(UNDER).filter(([, u]) => u.cont === cont)]));
+  try { h.update(fs.readFileSync(new URL(`../data/trails-${cont}.bin`, import.meta.url))); } catch { /* pas de sentier sur cette carte */ }
+  return h.digest("hex");
+}
+// la carte en place porte cette empreinte et tous ses fichiers sont là
+function complete(dir, marque) {
+  try {
+    if (!fs.readFileSync(path.join(dir, "Meta.lua"), "utf8").includes(`-- empreinte ${marque}`)) return false;
+    const l = fs.readFileSync(path.join(dir, `${path.basename(dir)}.toc`), "utf8").split(/\r?\n/).filter((f) => f && !f.startsWith("#"));
+    return l.length > 0 && l.every((f) => fs.statSync(path.join(dir, f)).size > 0);
+  } catch { return false; }
+}
+
 // un addon de données pour une carte ; renvoie { dossier, fichiers, octets } ou null sans cartes
 export function packMap(cont, addonsDir) {
   const M = nav(cont);
@@ -84,10 +104,10 @@ export function packMap(cont, addonsDir) {
   // ascenseurs et villes sous terre de cette carte (engine\data\sorties.json), comme navgrid.js
   const lifts = LIFTS.filter((l) => l.cont === cont).map((l) => `{ X = ${l.X}, Y = ${l.Y}, bas = ${l.bas}, haut = ${l.haut}, secs = ${l.secs} }`);
   const under = Object.entries(UNDER).filter(([, u]) => u.cont === cont).map(([id, u]) => `[${id}] = { monde = { ${u.monde.join(", ")} }, hauteur = { ${u.hauteur.join(", ")} } }`);
-  fs.writeFileSync(path.join(tmp, "Meta.lua"), `-- Écrit par BigiTools (engine\\src\\navpack.js) : cartes de marche de la flèche. Ne pas modifier.\n`
+  fs.writeFileSync(path.join(tmp, "Meta.lua"), `-- Écrit par BigiTools (engine\\src\\navpack.js) : cartes de marche de la flèche. Ne pas modifier.\n-- empreinte ${empreinte(cont, meta)}\n`
     + `-- Cartes de navigation de Leffe, via Polestar_Nav (GPL-3.0-or-later, github.com/fitzforge/polestar) ; sentiers relevés par BigiTools.\n`
     + `BigiToolsNavData = BigiToolsNavData or {}\nBigiToolsNavData[${cont}] = { ${Object.entries(m).map(([k, v]) => `${k} = ${typeof v === "string" ? JSON.stringify(v) : v}`).join(", ")},\n  lifts = { ${lifts.join(", ")} },\n  under = { ${under.join(", ")} },\n  pages = { grid = {}, height = {}, floor = {}, class = {}, graph = {}, trail = {} } }\n`);
-  fs.writeFileSync(path.join(tmp, `${name}.toc`), ["## Interface: 16001", `## Title: BigiTools - cartes de marche (${TITLES[cont]})`,
+  fs.writeFileSync(path.join(tmp, `${name}.toc`), [`## Interface: ${interfaceDe(WOW_DIR)}`, `## Title: BigiTools - cartes de marche (${TITLES[cont]})`,
     `## Notes: Cartes de marche de la flèche BigiTools, chargées sur ce continent. Cartes de Leffe via Polestar_Nav (GPL-3).`,
     "## Author: BigiTools", `## Version: ${meta.ver}`, "## LoadOnDemand: 1", "## Dependencies: BigiTools", "", "Meta.lua", ...names, ""].join("\n"));
   fs.rmSync(dir, { recursive: true, force: true });
@@ -95,16 +115,13 @@ export function packMap(cont, addonsDir) {
   return { dir, files: names.length, bytes: files.reduce((s, b) => s + b.length, 0) };
 }
 
-// toutes les cartes ; refait seulement si les cartes de Polestar ont changé (version notée dans Meta.lua)
+// toutes les cartes ; refait seulement si les cartes, les sentiers, les ascenseurs ou l'interface du jeu ont changé, ou si un fichier manque
 export function packAll(addonsDir, { force = false } = {}) {
   const out = {};
   for (const cont of Object.keys(NAV_ADDONS).map(Number)) {
     const M = nav(cont);
     if (!M) { out[cont] = null; continue; }
-    const meta = path.join(addonsDir, NAV_ADDONS[cont], "Meta.lua");
-    let same = false;
-    try { const t = fs.readFileSync(meta, "utf8"); same = t.includes(`ver = ${JSON.stringify(M.m.ver)}`) && t.includes("graph = {}"); } catch { /* pas encore écrit */ }
-    out[cont] = !force && same ? { same: true } : packMap(cont, addonsDir);
+    out[cont] = !force && complete(path.join(addonsDir, NAV_ADDONS[cont]), empreinte(cont, M.m)) ? { same: true } : packMap(cont, addonsDir);
   }
   return out;
 }

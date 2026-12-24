@@ -5,6 +5,7 @@
 //    ajouté sous les passages des fiches devenus faux. Rien n'est supprimé.
 import fs from "node:fs";
 import path from "node:path";
+import { versionClient } from "./interface.js";
 import os from "node:os";
 import { spawn } from "node:child_process";
 import { DatabaseSync } from "node:sqlite";
@@ -26,13 +27,8 @@ const save = (s) => saveFile(STATE_FILE, JSON.stringify(s, null, 1));
 
 // ---------------------------------------------------------------- 1. données du jeu
 export function sourcesSignature() {
-  let client = null, questiedb = null;
-  try {
-    const info = fs.readFileSync(path.join(path.dirname(WOW_DIR), ".build.info"), "utf8").split(/\r?\n/);
-    const head = info[0].split("|").map((h) => h.split("!")[0]);
-    const iv = head.indexOf("Version"), ip = head.indexOf("Product");
-    client = info.slice(1).map((l) => l.split("|")).find((c) => c[ip] === "wowf")?.[iv] || null;
-  } catch { /* client introuvable */ }
+  const client = versionClient(WOW_DIR);
+  let questiedb = null;
   try {
     const fd = fs.openSync(path.join(packDir("questiedb"), "QuestieDB_Forever.toc"), "r");
     const buf = Buffer.alloc(4096); fs.readSync(fd, buf, 0, 4096, 0); fs.closeSync(fd);

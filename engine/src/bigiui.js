@@ -7,6 +7,7 @@ import fsp from "node:fs/promises";
 import path from "node:path";
 import { execFile } from "node:child_process";
 import { saveFile } from "./files.js";
+import { interfaceDe } from "./interface.js";
 import { parseSavedVariables } from "./lua.js";
 
 const ECRITS = ["Needs.lua", "Reminder.lua", "ItemTips.lua", "Plan.lua"]; // écrits par l'app dans l'addon BigiTools : repris, jamais remplacés
@@ -241,8 +242,13 @@ async function termine(wowDir, suite) {
   }
   if (suite?.quoi === "reprise") { for (const n of suite.noms) actives(wowDir, n, true, { rates }); if (suite.noms.includes(TSM_JEU)) tsmParDefaut(wowDir, true, false, rates); }
   if (suite?.quoi === "retour") {
-    const { cote, wtf, reglages, depuis = 0 } = suite; // depuis : reprise après coupure, ce qui a été écrit après l'opération est plus récent
+    const { cote, wtf, reglages, collecte, depuis = 0 } = suite; // depuis : reprise après coupure, ce qui a été écrit après l'opération est plus récent
     const recent = (f) => depuis > 0 && (fs.statSync(f, { throwIfNoEntry: false })?.mtimeMs || 0) > depuis;
+    if (collecte && !existe(ici(ACTIF, "BigiTools")) && existe(ici(cote, "BigiTools"))) {
+      const src = ici(cote, "BigiTools"), neuf = `Interface/BigiTools.nouveau-${Date.now().toString(36)}`;
+      try { await copie(src, ici(neuf), await inventaire(src)); await renomme(wowDir, neuf, `${ACTIF}/BigiTools`); }
+      catch { await jette(wowDir, [neuf]); rates.push(`${ACTIF}/BigiTools`); }
+    }
     const prix = (d) => ici(d, TSM_PRIX, "AppData.lua"); // prix reçus depuis l'installation
     try { if (existe(ici(ACTIF, TSM_PRIX)) && fs.statSync(prix(cote)).size && !(fs.statSync(prix(ACTIF), { throwIfNoEntry: false })?.mtimeMs > fs.statSync(prix(cote)).mtimeMs)) fs.copyFileSync(prix(cote), prix(ACTIF)); } catch { /* absents */ }
     if (existe(ici(ACTIF, "BigiTools"))) for (const f of ECRITS) try { if (!recent(ici(ACTIF, "BigiTools", f))) fs.copyFileSync(ici(cote, "BigiTools", f), ici(ACTIF, "BigiTools", f)); } catch { /* absent */ }
@@ -347,10 +353,10 @@ export function historiqueWim(wowDir) {
   }
   return { fichiers, messages, illisible, comptes: copies };
 }
-function ecritWim(dir, { fichiers, comptes: copies }) {
+function ecritWim(dir, { fichiers, comptes: copies }, wowDir) {
   fs.mkdirSync(dir, { recursive: true });
   fichiers.forEach((b, i) => fs.writeFileSync(path.join(dir, `Historique${i + 1}.lua`), b));
-  fs.writeFileSync(path.join(dir, "BIGILUA_WIM.toc"), `## Interface: 16001\n## Title: BigiUI - historique de WIM\n## Notes: Copie temporaire, retirée par BigiTools une fois reprise.\n## Author: BigiTools\n## X-BigiTools-Copie: ${Date.now()}\n## X-BigiTools-Comptes: ${copies.map(encodeURIComponent).join(" ")}\n\n${fichiers.map((_, i) => `Historique${i + 1}.lua`).join("\n")}\n`);
+  fs.writeFileSync(path.join(dir, "BIGILUA_WIM.toc"), `## Interface: ${interfaceDe(wowDir)}\n## Title: BigiUI - historique de WIM\n## Notes: Copie temporaire, retirée par BigiTools une fois reprise.\n## Author: BigiTools\n## X-BigiTools-Copie: ${Date.now()}\n## X-BigiTools-Comptes: ${copies.map(encodeURIComponent).join(" ")}\n\n${fichiers.map((_, i) => `Historique${i + 1}.lua`).join("\n")}\n`);
 }
 // La copie n'est plus utile quand BigiUI a enregistré la reprise dans chaque compte concerné, après la création de la copie
 export async function nettoieWim(wowDir, { ouvert = jeuOuvert } = {}) {
@@ -467,7 +473,10 @@ export async function installe(wowDir, paquet, { ouvert = jeuOuvert, place = lib
   try { wim = historiqueWim(wowDir); } catch { wim.illisible = 1; }
 
   let fait = 0;
-  const origine = e.installe && e.retour ? ancienEtat.origine : { dossier: avait ? ancien : null, wtf, date: jour };
+  // BIGILUA effacé à la main : l'interface d'avant BigiUI reste celle de la première installation, tant que son dossier existe.
+  // Sans aucun addon à l'origine, ceux ajoutés depuis comptent.
+  const o = ancienEtat.installe && ancienEtat.origine, garde = o && (o.dossier ? existe(ici(o.dossier)) : e.installe || !dossiers(ici(ACTIF)).some((n) => !GERES.test(n)));
+  const origine = garde ? o : { dossier: avait ? ancien : null, wtf, date: jour };
   await transaction(wowDir, {
     suite: { quoi: "installation" },
     ouvert, crochet, temporaires: [neuf, wtfTemp],
@@ -481,7 +490,7 @@ export async function installe(wowDir, paquet, { ouvert = jeuOuvert, place = lib
         dis();
         await copie(t.src, t.dst, t.liste, (n) => { fait += n; dis(); }, crochet);
       }
-      if (wim.fichiers.length) ecritWim(ici(neuf, "BIGILUA_WIM"), wim);
+      if (wim.fichiers.length) ecritWim(ici(neuf, "BIGILUA_WIM"), wim, wowDir);
       verifiePaquet(ici(neuf, "BigiTools"), "BigiTools");
       verifiePaquet(ici(neuf, "BIGILUA"), "BIGILUA");
       avance?.({ phase: "echange", etape: "Mise en place", part: 1 });
@@ -493,7 +502,8 @@ export async function installe(wowDir, paquet, { ouvert = jeuOuvert, place = lib
 // ------------------------------------------------------------------ retour à l'ancienne interface
 // Les réglages (WTF) ne reviennent que sur demande : les remettre efface ceux faits depuis. La liste des addons actifs par
 // personnage, elle, revient toujours : le jeu en retire les addons absents.
-export async function revient(wowDir, { reglages = false, ouvert = jeuOuvert, place = libre, avance, crochet } = {}) {
+// collecte : l'addon BigiTools reste dans le jeu, même s'il n'était pas dans l'ancienne interface (sans lui, les personnages ne suivent plus).
+export async function revient(wowDir, { reglages = false, collecte = false, ouvert = jeuOuvert, place = libre, avance, crochet } = {}) {
   await exigeFerme(wowDir, ouvert);
   await repare(wowDir, { ouvert });
   const e = etat(wowDir), brut = litEtat(wowDir), ici = (...p) => path.join(wowDir, ...p), id = Date.now().toString(36), jour = jourDe(new Date());
@@ -501,7 +511,7 @@ export async function revient(wowDir, { reglages = false, ouvert = jeuOuvert, pl
   if (reglages && !e.wtf) throw new Refus("retour", "Copie des réglages introuvable.");
   const vide = `${ACTIF}.nouveau-${id}`, wtfTemp = `WTF.encours-${id}`;
   const cote = nomLibre(wowDir, `${ACTIF}.bigiui-${jour}`), wtfCote = nomLibre(wowDir, `WTF.bigiui-${jour}`);
-  const l = reglages ? await inventaire(ici(e.wtf)) : [];
+  const l = reglages ? await inventaire(ici(e.wtf)) : [], ajoute = collecte && existe(ici(ACTIF, "BigiTools")) && !(e.ancien && existe(ici(e.ancien, "BigiTools")));
   if (reglages && await place(wowDir) < poids(l) + MARGE) throw new Refus("ENOSPC", "Place insuffisante sur le disque pour remettre les réglages. Rien n'a été changé.");
   const restes = await transaction(wowDir, {
     ouvert, crochet, temporaires: [vide, wtfTemp],
@@ -513,9 +523,9 @@ export async function revient(wowDir, { reglages = false, ouvert = jeuOuvert, pl
       if (reglages) await copie(ici(e.wtf), ici(wtfTemp), l, (n) => { fait += n; avance?.({ etape: "Copie des réglages (WTF)", part: fait / total }); }, crochet);
       avance?.({ etape: "Mise en place", part: 1 });
     },
-    suite: { quoi: "retour", cote, wtf: e.wtf, reglages },
+    suite: { quoi: "retour", cote, wtf: e.wtf, reglages, collecte },
   });
-  return { ...etat(wowDir), ok: true, cote, remis: e.ancien, reglages, ...(restes.length && { partiel: true, restes }) };
+  return { ...etat(wowDir), ok: true, cote, remis: e.ancien, reglages, ...(ajoute && { collecte: existe(ici(ACTIF, "BigiTools")) }), ...(restes.length && { partiel: true, restes }) };
 }
 
 // ------------------------------------------------------------------ anciens addons repris à la demande

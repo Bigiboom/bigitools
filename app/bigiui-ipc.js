@@ -41,7 +41,7 @@ module.exports = function bigiui({ app, ipcMain, shell, root, wowDir, candidats,
   demande("bigiui:installe", ({ dir }) => opere("installation", async () => (await M()).installe(await choisi(dir), paquet, { avance })));
   demande("bigiui:anciens", async ({ dir }) => { const m = await M(), w = await choisi(dir || (await clients()).find((x) => x.actif)?.dir); return { ok: true, dir: w, ouvert: await m.jeuOuvert(w), groupes: m.liste(w).filter((g) => g.ancien || g.desactive) }; });
   demande("bigiui:reprend", ({ dir, cles }) => opere("reprise d'un addon", async () => (await M()).reprend(await choisi(dir), (cles || []).map(String), { avance })));
-  demande("bigiui:revient", ({ dir, reglages }) => opere("retour", async () => (await M()).revient(await choisi(dir), { reglages: !!reglages, avance })));
+  demande("bigiui:revient", ({ dir, reglages }) => opere("retour", async () => (await M()).revient(await choisi(dir), { reglages: !!reglages, collecte: true, avance })));
   demande("bigiui:maj", ({ dir }) => opere("mise à jour", async () => (await M()).metAJour(await choisi(dir), paquet, { avance })));
   demande("bigiui:etat", async () => { const m = await M(), c = (await clients()).find((x) => x.actif); return c ? { ok: true, ...c, maj: m.aMettreAJour(c.dir, paquet).map(({ nom, version }) => ({ nom, version })), livre: m.versionDe(paquet.bigiui) } : { ok: false }; });
   demande("bigiui:montre", async ({ dir, dossier }) => { const p = path.resolve(await choisi(dir), String(dossier || "")); if (p.startsWith(path.resolve(dir)) && fs.existsSync(p)) shell.showItemInFolder(p); return { ok: true }; });
