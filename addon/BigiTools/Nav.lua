@@ -835,7 +835,9 @@ function Nav.job(cont, fx, fy, tx, ty, o)
     local key = floor(tx + 0.5) .. ":" .. floor(ty + 0.5) .. ":" .. tostring(o.horde)
     -- loin, ou cible déjà introuvable par une recherche courte (détour hors zone) : réseau des points de passage
     M.farOnly = M.farOnly or {}
-    if d > 3200 or M.farOnly[key] then return setmetatable({ M = M, cont = cont, fx = fx, fy = fy, tx = tx, ty = ty, o = o, nearMax = d > 3200 and 2500 or 0 }, Nav.FarJob) end
+    -- (la recherche courte est retentée en approchant : ce qui manquait de loin se trouve souvent de près)
+    local rate = M.farOnly[key]
+    if d > 3200 or rate and d > rate * 0.8 then return setmetatable({ M = M, cont = cont, fx = fx, fy = fy, tx = tx, ty = ty, o = o, nearMax = d > 3200 and 2500 or o.sous and 0 or 800 }, Nav.FarJob) end
     local t
     for _, x in ipairs(M.trees) do if x.key == key and hypot(x.fx - fx, x.fy - fy) < 400 then t = x break end end
     if not t then -- zone explorée : une ellipse autour du départ et de la cible, assez large pour les détours
@@ -863,9 +865,9 @@ function Job:step(budget)
     if busy then return nil, "busy" end
     if not hit then
         M.farOnly = M.farOnly or {}
-        M.farOnly[self.key] = true -- les prochains calculs vers cette cible passent directement par le réseau
+        M.farOnly[self.key] = hypot(self.fx - self.tx, self.fy - self.ty) -- les prochains calculs vers cette cible passent directement par le réseau
         for i = #M.trees, 1, -1 do if M.trees[i] == self.t then table.remove(M.trees, i) end end -- recherche épuisée : rendue
-        self.far = setmetatable({ M = M, cont = self.cont, fx = self.fx, fy = self.fy, tx = self.tx, ty = self.ty, o = self.o, nearMax = 0 }, Nav.FarJob)
+        self.far = setmetatable({ M = M, cont = self.cont, fx = self.fx, fy = self.fy, tx = self.tx, ty = self.ty, o = self.o, nearMax = self.o.sous and 0 or 800 }, Nav.FarJob)
         return self.far:step(budget)
     end
     local ids = straighten(M, self.t.tree:path(hit), self.horde)
@@ -896,26 +898,43 @@ function FarJob:step(budget)
     if self.near == nil then
         local j = 0
         local reach = self.nearMax or 2500
-        for i = 1, #G do if hypot(G[i][1] - self.fx, G[i][2] - self.fy) <= reach then j = i end end
+        for i = 1, #G do
+            if hypot(G[i][1] - self.fx, G[i][2] - self.fy) <= reach then j = i
+            elseif reach < 2500 then if j == 0 and reach > 0 then j = i end break end -- grand détour : seulement le début du trajet, jamais son retour
+        end
         self.j = j
         if j == 0 then self.near = false else
-            local job = Nav.job(self.cont, self.fx, self.fy, G[j][1], G[j][2], { horde = self.o.horde, mapFrom = self.o.mapFrom })
+            local job = Nav.job(self.cont, self.fx, self.fy, G[j][1], G[j][2], { horde = self.o.horde, mapFrom = self.o.mapFrom, sous = reach < 2500 or nil })
             self.near = job or false
         end
     end
-    local pts = {}
-    if self.near then
-        local w, why = self.near:step(budget)
-        if why == "busy" then return nil, "busy" end
-        if w then for i = 1, #w.pts do pts[i] = w.pts[i] end
-        else self.near, self.j = false, 0 end -- partie détaillée impossible : tous les points de passage, depuis le départ
+    local pts = self.debut
+    if not pts then
+        pts = {}
+        if self.near then
+            local w, why = self.near:step(budget)
+            if why == "busy" then return nil, "busy" end
+            if w then for i = 1, #w.pts do pts[i] = w.pts[i] end
+            else self.near, self.j = false, 0 end -- partie détaillée impossible : tous les points de passage, depuis le départ
+        end
+        if #pts == 0 then pts[1] = { self.fx, self.fy } end
+        for i = self.j + 1, #G do pts[#pts + 1] = G[i] end
+        self.debut = pts
     end
-    if #pts == 0 then pts[1] = { self.fx, self.fy } end
-    for i = self.j + 1, #G do pts[#pts + 1] = G[i] end
+    -- dernier tronçon, du dernier point de passage à la cible : vrai chemin, sinon ligne droite
+    if self.fin == nil then
+        self.fin = not self.o.sous and #G > 0 and ((self.nearMax or 2500) < 2500 or self.j == #G)
+            and Nav.job(self.cont, G[#G][1], G[#G][2], self.tx, self.ty, { horde = self.o.horde, mapTo = self.o.mapTo, z = self.o.z, sous = true }) or false
+    end
+    if self.fin then
+        local w, why = self.fin:step(budget)
+        if why == "busy" then return nil, "busy" end
+        if w then for i = 2, #w.pts - 1 do pts[#pts + 1] = w.pts[i] end end
+    end
     pts[#pts + 1] = { self.tx, self.ty }
     local yards = 0
     for i = 2, #pts do yards = yards + hypot(pts[i][1] - pts[i - 1][1], pts[i][2] - pts[i - 1][2]) end
-    return { pts = pts, yards = yards, refine = self.j > 0 and self.j < #G and { G[self.j][1], G[self.j][2] } or nil }
+    return { pts = pts, yards = yards, refine = self.j > 0 and self.j < #G and { G[self.j][1], G[self.j][2], min(400, hypot(G[self.j][1] - self.fx, G[self.j][2] - self.fy) / 2) } or nil }
 end
 -- d'un trait (tests, outils)
 function Nav.walk(cont, fx, fy, tx, ty, o)

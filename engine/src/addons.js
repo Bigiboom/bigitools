@@ -210,6 +210,8 @@ function versionToken(s, jeu = []) {
   return r ? r[0] : dotted[0] || null;
 }
 const versionFichier = (f) => versionToken(f.display, f.versions) || versionToken(f.name, f.versions);
+// version d'essai : « 2.1-beta3 », « 2.1 rc1 » ; null pour une version finale
+const essai = (s) => { const m = /(?:^|[^a-z])(alpha|beta|rc)[\s._-]*(\d*)(?![a-z])/i.exec(String(s || "")); return m ? { rang: ["alpha", "beta", "rc"].indexOf(m[1].toLowerCase()), n: Number(m[2] || 0) } : null; };
 // a plus récente que b ? (« 1.10.2 » après « 1.9 », « r274 » après « r270 »)
 function newerVersion(a, b) {
   const p = (v) => v.replace(/^r/, "").split(".").map(Number), x = p(a), y = p(b);
@@ -220,7 +222,13 @@ function newerVersion(a, b) {
 export function sameVersion(pkg, file) {
   const a = versionToken(pkg.tocVersion), b = versionFichier(file);
   // version installée plus récente que la fiche (fiche en retard) : jamais remplacée par l'ancienne
-  if (a && b) return a === b || (newerVersion(a, b) && !!pkg.installedAt && !!file.uploaded && new Date(pkg.installedAt) >= new Date(file.uploaded));
+  // « 1.0-beta2 » installée, « 1.0-beta3 » ou « 1.0 » publiée : même numéro, version différente
+  if (a && b && !newerVersion(a, b) && !newerVersion(b, a)) { // « 2.0 » et « 2.0.0 » : la même
+    const x = essai(pkg.tocVersion), y = essai(file.display) || essai(file.name);
+    if (!x || (y && x.rang === y.rang && x.n === y.n)) return true;
+    return !(!y || y.rang > x.rang || (y.rang === x.rang && y.n > x.n));
+  }
+  if (a && b) return newerVersion(a, b) && !!pkg.installedAt && !!file.uploaded && new Date(pkg.installedAt) >= new Date(file.uploaded);
   // Pas de numéro lisible : on compare la date d'installation à la date de publication
   if (pkg.installedAt && file.uploaded) return new Date(pkg.installedAt) >= new Date(file.uploaded);
   return null;

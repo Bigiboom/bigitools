@@ -44,8 +44,11 @@ NODES.Herboristerie.forEach((n, i) => { n.color ||= HERB_COLORS[i % HERB_COLORS.
 
 const colorAt = (req, skill) => (skill < req ? "trop haut" : skill < req + 25 ? "orange" : skill < req + 50 ? "jaune" : skill < req + 100 ? "vert" : "gris");
 const findNode = (prof, q) => {
-  const s = String(q || "").toLowerCase();
-  return NODES[prof]?.find((n) => n.key === s || n.name.toLowerCase().includes(s) || s.includes(n.key));
+  const plat = (x) => String(x || "").replace(/[’‘`´]/g, "'").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const s = plat(q), l = NODES[prof] || [], mots = ` ${s.replace(/[^a-z0-9]+/g, " ").trim()} `;
+  if (!s) return undefined;
+  // le nom exact d'abord ; dans une phrase, la clé la plus longue en mots entiers (« thorium » contient « or », « vrai-argent » contient « argent »)
+  return l.find((n) => n.key === s || plat(n.name) === s) || l.filter((n) => mots.includes(` ${n.key.replace(/-/g, " ")} `)).sort((a, b) => b.key.length - a.key.length)[0] || l.find((n) => plat(n.name).includes(s));
 };
 export const profOf = (s) => {
   const t = String(s || "").toLowerCase();

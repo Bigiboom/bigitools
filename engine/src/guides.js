@@ -817,13 +817,14 @@ function action(a, C, who, G) {
       if (sub && !/maître des |entraîneu|trainer/i.test(sub) && !a.class) return { check: false, done: false, text: `Aller voir ${npc || "le maître"} (${sub})`, note };
       // liste du maître relevée par l'addon (à la dernière visite) : on sait s'il reste des sorts au niveau du joueur, et lesquels
       const ct = C.d.classTrainer;
-      if (ct?.services?.length && ct.services.every((x) => typeof x.cat === "string") && !(C.level > (ct.level || 0) && !ct.services.some((x) => x.cat === "unavailable"))) {
+      const portails = ct?.services?.every((x) => /^(Portail|Téléportation)/i.test(x.name || "")); // liste d'un maître des portails, enregistrée par un ancien addon
+      if (ct?.services?.length && !portails && ct.services.every((x) => typeof x.cat === "string") && !(C.level > (ct.level || 0) && !ct.services.some((x) => x.cat === "unavailable"))) {
         const known = (x) => x.cat === "used" || C.spellNames.has(`${x.name}|${x.sub || ""}`);
         const now = (x) => (x.level != null ? x.level <= C.level : x.cat === "available");
         const pending = ct.services.filter((x) => now(x) && !known(x));
         if (!pending.length) return { check: true, done: true, text: `Aller voir le maître de classe${npc ? ` (${npc})` : ""}`, why: "Rien de nouveau à ce niveau : tous les sorts sont appris." };
         return { check: false, done: false, text: `Apprendre chez le maître de classe${npc ? ` (${npc})` : ""} : ${pending.slice(0, 4).map((x) => `${x.name}${x.sub ? ` (${x.sub})` : ""}`).join(", ")}${pending.length > 4 ? ` et ${pending.length - 4} autre${pending.length > 5 ? "s" : ""}` : ""}`,
-          why: `${pending.length} sort${pending.length > 1 ? "s" : ""} de ce niveau pas encore appris${pending.length > 1 ? "s" : ""}.`, note };
+          why: `${pending.length} sort${pending.length > 1 ? "s" : ""} de ce niveau pas encore appris.`, note };
       }
       return { check: false, done: false, text: `Aller voir le maître de classe${npc ? ` (${npc})` : ""} et apprendre les nouveaux sorts`, why: "Sorts du niveau.", note };
     }
@@ -908,7 +909,8 @@ const wdist = (a, b) => (a && b && a.cont === b.cont ? Math.hypot(a.X - b.X, a.Y
 const posWorld = (pos) => (pos ? { cont: pos.cont, X: (32 - pos.by) * 533.33333, Y: (32 - pos.bx) * 533.33333 } : null);
 
 // Une quête plus loin dans le guide demande de tuer ces monstres et n'est pas encore prise : étape qui la donne
-function questFirst(G, C, from, mobs) {
+// id : guide suivi. Étape de la quête marquée faite ou passée par le joueur : elle n'est plus proposée.
+function questFirst(G, C, from, mobs, id) {
   for (let j = from + 1; j < Math.min(G.steps.length, from + 40); j++) {
     const st = G.steps[j];
     if (shown(st, C, G) !== true) continue;
@@ -918,7 +920,7 @@ function questFirst(G, C, from, mobs) {
     if (!q) continue;
     for (let k = from + 1; k < j; k++) {
       const s2 = G.steps[k];
-      if (shown(s2, C, G) === true && s2.actions.some((a) => a.t === "accept" && a.id === q.id && applies(a.cond, C.me))) return { k, quest: q.id, mobs };
+      if (shown(s2, C, G) === true && s2.actions.some((a) => a.t === "accept" && a.id === q.id && applies(a.cond, C.me))) return C.s.completed.has(`${id}:${k}`) || C.s.skipped.has(`${id}:${k}`) ? null : { k, quest: q.id, mobs };
     }
   }
   return null;
@@ -1276,7 +1278,7 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
   if (waiting.length && feeder) {
     // Règle : ne jamais faire tuer des monstres qu'une quête proche demande, tant qu'elle n'est pas prise (ils ne compteraient pas).
     const mobs = new Set(G.steps[feeder.i].actions.filter((a) => a.t === "mob" && applies(a.cond, C.me)).map((a) => a.name));
-    promoted = questFirst(G, C, cur.i, mobs);
+    promoted = questFirst(G, C, cur.i, mobs, id);
   }
   if (groupTrip) {
     const vendorWho = main.find((a) => a.vendor)?.text.replace(/^Vendre les objets gris à /, "") || "le vendeur";

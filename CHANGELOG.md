@@ -46,6 +46,15 @@
 - Dossier BIGILUA effacé à la main : l'ancienne interface peut toujours être remise.
 - Icône de BigiTools dans la liste des add-ons du jeu.
 - BigiUI 1.0.5 : première version essayée dans le vrai jeu. Réglages propres à chaque personnage, portraits stables, hôtel des ventes habillé, écran d'absence.
+- Récolte : le thorium, le vrai-argent et le sombrefer ne sont plus confondus avec l'or, l'argent et le fer.
+- Pierre de foyer liée à Cabestan, Camp Taurajo ou Baie-du-Butin : l'itinéraire part de la bonne auberge.
+- Flèche en jeu : après un grand détour, le vrai chemin est recalculé en approchant de la cible, au lieu d'une ligne droite.
+- Guide : la liste d'un maître des portails ne remplace plus celle du maître de classe.
+- Guide : « Fait » valide l'étape affichée, même quand une quête passe avant les achats.
+- Recherche : majuscules accentuées et apostrophes sans importance ; « armure en mailles » ne donne plus une boîte aux lettres ; une zone inconnue est signalée.
+- Bouton « Cibler » : de retour après « Arrêter ».
+- Addons : une version bêta plus récente, ou la version finale, est proposée.
+- Messages privés de WIM rattachés à leur personnage, même sans dossier de journaux.
 
 ## 1.0.6 (24 décembre 2026)
 

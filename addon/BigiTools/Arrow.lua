@@ -539,7 +539,7 @@ local function Paint()
         ax, ay, d, off = S.Aim({ c = c, X = x, Y = y }, t, rt)
         -- hors du chemin assez longtemps (pas un virage coupé) : on en recalcule un depuis ici
         -- longue distance : fin de la partie détaillée en vue, on recalcule la suite depuis ici
-        if mine and live.refine and (x - live.refine[1]) ^ 2 + (y - live.refine[2]) ^ 2 < 400 * 400 then live.off, live.refine = true, nil end
+        if mine and live.refine and (x - live.refine[1]) ^ 2 + (y - live.refine[2]) ^ 2 < (live.refine[3] or 400) ^ 2 then live.off, live.refine = true, nil end
         if mine and off and off > OFF then
             live.offSince = live.offSince or GetTime()
             if GetTime() - live.offSince > OFF_SECS then live.off = true end

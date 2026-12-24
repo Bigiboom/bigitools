@@ -45,6 +45,9 @@ test("en jeu aussi : la quête d'abord, les sangliers ensuite (Durotar)", async 
   const t = A.tick(p.tick(), p.pos);
   assert.match(t.lines.join(" | "), /Prendre « La dent tranchante »/);
   assert.match(t.lines.at(-1), /^Ensuite, tuer : Sanglier tacheté/);
+  E.guideMark({ key: "Q1", step: r.step }); assert.notEqual((await p.state()).step, r.step, "même règle dans l'app");
+  // « Fait » porte sur l'étape montrée (la quête), pas sur celle qui attend l'argent
+  A.run("BigiToolsSteps.Done()"); assert.doesNotMatch(A.tick(p.tick(), p.pos).lines.join(" | "), /Prendre « La dent tranchante »/);
 });
 
 // ---------------------------------------------------------------- flèche

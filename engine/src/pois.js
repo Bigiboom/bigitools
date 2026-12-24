@@ -175,22 +175,25 @@ export function mapPois(uimapID, charKey) {
   return { uimapID: Number(uimapID), pois };
 }
 
+// noms comparés sans accents ni majuscules, une seule apostrophe : la base en mélange deux
+const avecPlat = new WeakSet(), plat = (s) => sp(s).replace(/[’‘`´]/g, "'").replace(/œ/gi, "oe").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 // Recherche par nom (PNJ, monstre, objet) : toutes les zones où il apparaît, avec ses positions
 export function mapSearch(q, charKey) {
   q = String(q || "").trim();
   if (q.length < 2) return { q, results: [] };
   const { G } = dbs();
-  const like = `%${q.replace(/[%_]/g, "").replace(/\s+/g, "%")}%`; // espaces (insécables dans la base) = joker
+  if (!avecPlat.has(G)) { G.function("plat", { deterministic: true }, plat); avecPlat.add(G); }
+  const like = `%${plat(q).replace(/[%_]/g, "").replace(/\s+/g, "%")}%`; // espaces (insécables dans la base) = joker
   const uimapOf = new Map(G.prepare("SELECT area_id, uimap_id FROM uimap_area").all().map((r) => [r.area_id, r.uimap_id]));
   const zoneName = G.prepare("SELECT name FROM uimap WHERE id = ?");
   const rows = [
     ...G.prepare(`SELECT 'npc' type, id, name, subname sub, friendly, min_level, max_level, rank, data FROM npc
-      WHERE (name LIKE ? OR name_en LIKE ? OR subname LIKE ?) AND data LIKE '%"spawns"%' LIMIT 400`).all(like, like, like),
+      WHERE (plat(name) LIKE ? OR plat(name_en) LIKE ? OR plat(subname) LIKE ?) AND data LIKE '%"spawns"%' LIMIT 400`).all(like, like, like),
     ...G.prepare(`SELECT 'object' type, id, name, NULL sub, NULL friendly, NULL min_level, NULL max_level, NULL rank, data FROM object
-      WHERE (name LIKE ? OR name_en LIKE ?) AND data LIKE '%"spawns"%' LIMIT 200`).all(like, like),
+      WHERE (plat(name) LIKE ? OR plat(name_en) LIKE ?) AND data LIKE '%"spawns"%' LIMIT 200`).all(like, like),
   ];
-  const ql = q.toLowerCase();
-  const score = (r) => (r.name?.toLowerCase() === ql ? 0 : r.name?.toLowerCase().startsWith(ql) ? 1 : r.name?.toLowerCase().includes(ql) ? 2 : 3);
+  const ql = plat(q);
+  const score = (r) => { const n = plat(r.name); return n === ql ? 0 : n.startsWith(ql) ? 1 : n.includes(ql) ? 2 : 3; };
   const results = [];
   for (const r of rows.sort((a, b) => score(a) - score(b) || (a.name || "").localeCompare(b.name || ""))) {
     const d = jparse(r.data);
@@ -214,10 +217,10 @@ export function mapSearch(q, charKey) {
 // ou un nom (PNJ, monstre, objet), classé par distance à vol d'oiseau depuis la position du perso.
 const ASK = [
   [/ma[iî]tres? de vol|point de vol|\bgriffons?\b|\bvols?\b/i, "flight"], [/ma[iî]tres? d.armes?/i, "weapon"],
-  [/lettre|courrier|mail/i, "mail"], [/auberg|taverne/i, "inn"], [/banqu/i, "bank"], [/hôtel des ventes|\bhv\b|enchère|commissaire/i, "auction"],
+  [/lettre|courrier|\bmails?\b/i, "mail"], [/auberg|taverne/i, "inn"], [/banqu/i, "bank"], [/hôtel des ventes|\bhv\b|enchère|commissaire/i, "auction"],
   [/zeppelin|bateau/i, "transport"], [/répar/i, "repair"], [/écurie/i, "stable"], [/esprit|soigneur|cimeti/i, "spirit"],
   [/guilde|tabard/i, "guild"], [/maître de guerre|champ de bataille|\bbg\b/i, "battle"], [/monte|équitation|montures?\b/i, "riding"],
-  [/enclume/i, "anvil"], [/\bforges?\b/i, "forge"], [/\bfeux?\b|cuisiner/i, "fire"], [/pierre de rencontre/i, "meeting"],
+  [/enclume/i, "anvil"], [/\bforges?\b/i, "forge"], [/^(?:(?:un|le|du|des|les)\s+)?feux?(?:\s+(?:le|la|les|plus|proche).*)?$|\bfeux? de (?:camp|joie)|cuisiner/i, "fire"], [/pierre de rencontre/i, "meeting"],
   [/\brares?\b/i, "rare"], [/poison/i, "v-poison"], [/composant|réactif/i, "v-reagent"], [/munition|flèche|balles?\b/i, "v-ammo"],
   [/nourriture|boisson|bouffe|à manger|à boire/i, "v-food"], [/\bsacs?\b|fournitures générales/i, "v-general"],
   [/vendeur d'arme|marchand d'arme|armurier|armure/i, "v-gear"], [/fournitures?/i, "v-trade"],
@@ -247,6 +250,7 @@ export function findNearest(charKey, quoi, zoneName) {
   const uimapOf = new Map(G.prepare("SELECT area_id, uimap_id FROM uimap_area").all().map((r) => [r.area_id, r.uimap_id]));
   let zoneFilter = null;
   if (zoneName) zoneFilter = zoneByName(zoneName);
+  const horsZone = zoneName && !zoneFilter ? `Zone « ${zoneName} » inconnue : recherche faite dans tout le jeu. ` : "";
   const cands = [];
   if (cat) {
     const mine = CLASS_WORD[who_.classFile];
@@ -270,7 +274,7 @@ export function findNearest(charKey, quoi, zoneName) {
       }
     }
   }
-  if (!cands.length) return { quoi: q, categorie: cat || null, resultats: [], note: "Rien trouvé (essayer un autre mot, ou le nom exact du PNJ)." };
+  if (!cands.length) return { quoi: q, categorie: cat || null, resultats: [], note: `${horsZone}Rien trouvé (essayer un autre mot, ou le nom exact du PNJ).` };
   for (const c of cands) {
     const w = toWorld({ uimap: c.uimap, x: c.x, y: c.y });
     c.zone = w?.zone;
@@ -288,5 +292,5 @@ export function findNearest(charKey, quoi, zoneName) {
       distance: c.dist != null ? `${c.dist} m` : "autre continent", lien: `wow:map/${String(c.zone || "").replace(/ /g, "_")}/${c.x.toFixed(1)}/${c.y.toFixed(1)}` });
     if (out.length >= 8) break;
   }
-  return { quoi: q, categorie: cat ? { flight: "Maîtres de vol", weapon: "Maîtres d'armes" }[cat] || CATS.find((c) => c.key === cat)?.label : "recherche par nom", depuis: me ? `${me.zone} ${me.x}, ${me.y}` : "position inconnue (pas de /reload récent)", resultats: out };
+  return { quoi: q, categorie: cat ? { flight: "Maîtres de vol", weapon: "Maîtres d'armes" }[cat] || CATS.find((c) => c.key === cat)?.label : "recherche par nom", depuis: me ? `${me.zone} ${me.x}, ${me.y}` : "position inconnue (pas de /reload récent)", note: horsZone.trim() || undefined, resultats: out };
 }

@@ -668,7 +668,7 @@ local function questFirst(idx, mobs)
                 if a.t == "complete" and not onQ(a.q) and not turned(a.q) then
                     for k = idx + 1, j - 1 do
                         local s2 = plan.steps[k]
-                        if not s2.hid and not shown(s2) then for _, b in ipairs(s2.a or {}) do if b.t == "accept" and b.q == a.q then return s2, a.q end end end
+                        if not s2.hid and not shown(s2) then for _, b in ipairs(s2.a or {}) do if b.t == "accept" and b.q == a.q then if isDone(s2) then return end return s2, a.q end end end
                     end
                     break
                 end
@@ -745,6 +745,7 @@ function S.Tick(now, p)
         if s2 then
             local acts = evalStep(s2)
             local best = firstOpen(acts)
+            cur.vu = s2 -- « Fait » porte sur l'étape montrée
             st, tg, main, feeder = s2, best and best.at or s2.g, {}, nil
             cur.side, cur.acts = {}, acts
             out.i, out.route, out.funnel, out.nt, out.zone, out.promoted = s2.i, s2.rt, s2.fx, s2.nt, s2.z, true
@@ -957,7 +958,7 @@ function S.Flights(p, here)
 end
 
 -- Boutons : « Fait » (passe à la suite) et « Retour » (revient à l'étape d'avant)
-function S.Done() if plan and cur then finish(cur.st, "marquée faite") end end
+function S.Done() if plan and cur then finish(cur.vu or cur.st, "marquée faite") end end
 function S.Back()
     if not plan then return false end
     local i = table.remove(run.hist)

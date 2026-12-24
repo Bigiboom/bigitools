@@ -53,8 +53,12 @@ end
 
 -- maître de classe : la liste de ses sorts (rang, niveau requis, déjà appris ou non) dans la fiche du perso. Le guide sait alors
 -- s'il reste des sorts à apprendre à ce niveau, sans détour inutile chez le maître.
+-- maîtres des portails, d'armes et de monte : leur liste ne remplace pas celle du maître de classe
+local AUTRES = {} for _, id in ipairs({ 2485, 2489, 2492, 4165, 5957, 5958, 2704, 11865, 11866, 11867, 11868, 11869, 11870, 13084, 260080, 269699,
+    3690, 4732, 4752, 4753, 4772, 4773, 7953, 265756 }) do AUTRES[id] = true end
 local function CaptureClass()
     if not BigiToolsDB or not BigiToolsDB.chars then return end
+    if AUTRES[npcIdOf(UnitGUID and UnitGUID("npc")) or 0] then return end
     if IsTradeskillTrainer and IsTradeskillTrainer() then return end
     if C_Trainer and C_Trainer.GetTrainerType then -- 2 et 3 : métiers et familiers
         local ok, kind = pcall(C_Trainer.GetTrainerType)
@@ -72,7 +76,8 @@ local function CaptureClass()
             list[#list + 1] = { name = sname, sub = sub, cat = category, level = type(lvl) == "number" and lvl or nil }
         end
     end
-    if #list > 0 then me.classTrainer = { level = UnitLevel("player"), at = time(), services = list } end
+    local portails = true for _, s in ipairs(list) do if not (s.name:find("^Portail") or s.name:find("^Téléportation")) then portails = false break end end
+    if #list > 0 and not portails then me.classTrainer = { level = UnitLevel("player"), at = time(), services = list } end
 end
 
 local ev = CreateFrame("Frame")

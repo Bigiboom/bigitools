@@ -104,9 +104,10 @@ local function clearWaypoint(all)
     -- repère du jeu : seulement le nôtre, ou sur « /bt stop » sans repère connu (posé avant un /reload)
     if (all or (current and current.native)) and C_Map and C_Map.ClearUserWaypoint then pcall(C_Map.ClearUserWaypoint) end
 end
+local auto -- PNJ de l'étape du guide dont le bouton est montré
 local function stop()
     clearWaypoint(not current)
-    current = nil
+    current, auto = nil, nil -- le guide remet son bouton
     hideButton()
     say("repère effacé.")
 end
@@ -114,7 +115,7 @@ close:SetScript("OnClick", function() if current then stop() else hideButton() e
 
 local function go(map, x, y, npc, kind, name)
     clearWaypoint()
-    current = { map = map, x = x, y = y, npc = npc, name = name }
+    current, auto = { map = map, x = x, y = y, npc = npc, name = name }, nil
     local how
     if TomTom and TomTom.AddWaypoint then
         local ok, uid = pcall(TomTom.AddWaypoint, TomTom, map, x / 100, y / 100,
@@ -136,7 +137,6 @@ local function go(map, x, y, npc, kind, name)
 end
 
 -- Guide en jeu (Arrow.lua) : même bouton, pour le PNJ de l'étape. Un « /bt va » en cours garde la main.
-local auto
 BigiToolsTarget = {
     Set = function(name) if current or auto == name then return end auto = name showButton(name) end,
     Clear = function() if not auto then return end auto = nil if not current then hideButton() end end,

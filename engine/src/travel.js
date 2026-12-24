@@ -357,18 +357,28 @@ export function crossings(horde) {
   });
 }
 export const innOf = (bind, horde) => bindInn(bind, horde);
+// lieu (area) → aubergiste, dans les zones qui en ont plusieurs : La Croisée, Cabestan, Camp Taurajo, Baie-du-Butin, Grom'gol
+const AUBERGES = { 380: 3934, 392: 6791, 378: 7714, 35: 6807, 117: 5814 };
 function bindInn(bind, horde) {
   if (!bind) return null;
   const { G } = dbs();
   const area = G.prepare("SELECT * FROM area WHERE name = ?").get(bind);
   if (!area) return null;
-  const zones = [area.id, area.parent_id].filter(Boolean);
+  const zones = [area.id, area.parent_id].filter(Boolean), auberges = [];
   for (const n of G.prepare("SELECT id, friendly, data FROM npc WHERE subname LIKE 'Aubergiste%'").all()) {
     if (n.friendly && !n.friendly.includes(horde ? "H" : "A")) continue;
     const sp = jparse(n.data)?.spawns || {};
-    for (const z of zones) if (sp[z]?.[0]) return toWorld({ area: z, x: sp[z][0][0], y: sp[z][0][1] });
+    for (const z of zones) if (sp[z]?.[0]) { const w = toWorld({ area: z, x: sp[z][0][0], y: sp[z][0][1] }); if (w) auberges.push({ ...w, npc: n.id }); break; }
   }
-  return null;
+  if (auberges.length < 2) return auberges[0] || null;
+  // plusieurs auberges dans la zone : celle du lieu nommé, connue ou repérée par son point de vol. Lieu inconnu : pas de pierre proposée.
+  const sue = auberges.find((w) => w.npc === AUBERGES[area.id]);
+  if (sue) return sue;
+  const vol = G.prepare("SELECT continent_id c, x, y FROM taxi_node WHERE name = ?1 OR name LIKE ?1 || ',%'").get(bind);
+  if (!vol) return null;
+  const loin = (w) => (w.cont === vol.c ? Math.hypot(w.wx - vol.x, w.wy - vol.y) : Infinity);
+  const la = auberges.sort((a, b) => loin(a) - loin(b))[0];
+  return loin(la) < 500 ? la : null;
 }
 
 // ---------------------------------------------------------------- plan d'une quête : où la prendre, la faire, la rendre
