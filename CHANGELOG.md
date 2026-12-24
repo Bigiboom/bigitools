@@ -1,5 +1,9 @@
 # Journal des changements
 
+## 1.0.10 (24 décembre 2026)
+
+- BigiUI 1.0.10 inclus : les onglets de la page Personnage (Compétences, Réputations, Honneur, Monnaies) répondent de nouveau au clic. Lignes et boutons du marchand, du maître et des collections actifs sur toute leur surface.
+
 ## 1.0.9 (24 décembre 2026)
 
 - Addons : une installation ou un retrait coupé plusieurs fois de suite ne perd plus aucun dossier.
