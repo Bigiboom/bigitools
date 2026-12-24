@@ -11,7 +11,7 @@ function trouve(root) {
   return { bigitools: path.join(root, "addon", "BigiTools"), bigiui: pret || (voisin ? dev : livre[0]), voisin };
 }
 
-module.exports = function bigiui({ app, ipcMain, shell, root, wowDir, candidats, send, pause, attente = 9000 }) {
+module.exports = function bigiui({ app, ipcMain, shell, root, wowDir, candidats, send, pause, attente = 9000, relance = 30000 }) {
   let mod = null, occupe = null, quitter = false;
   const M = async () => (mod ||= await import(pathToFileURL(path.join(root, "engine", "src", "bigiui.js")).href));
   // BigiUI : livré dans l'installeur (payload\bigiui) ; en développement, paquet préparé ou dépôt voisin
@@ -34,8 +34,9 @@ module.exports = function bigiui({ app, ipcMain, shell, root, wowDir, candidats,
   demande("bigiui:clients", clients);
   demande("bigiui:plan", async ({ dir }) => {
     const m = await M(), w = await choisi(dir);
-    if (!occupe && m.etat(w).interrompu) await opere("reprise", () => m.repare(w, { compte: false }));
-    return { ok: true, dir: w, ...(await m.plan(w, paquet)) };
+    let r = null;
+    if (!occupe && m.etat(w).interrompu) r = await opere("reprise", () => m.repare(w, { compte: false }));
+    return { ok: true, dir: w, ...(r?.ok === false && r.code !== "jeu" && { refus: r.error }), ...(await m.plan(w, paquet)) };
   });
   demande("bigiui:ouvert", async ({ dir }) => ({ ok: true, ouvert: await (await M()).jeuOuvert(await choisi(dir)) }));
   demande("bigiui:installe", ({ dir }) => opere("installation", async () => (await M()).installe(await choisi(dir), paquet, { avance })));
@@ -48,7 +49,9 @@ module.exports = function bigiui({ app, ipcMain, shell, root, wowDir, candidats,
 
   // Au lancement : opération interrompue reprise, copie de l'historique WIM retirée une fois lue, BigiUI mis à jour avec l'app.
   // Jeu ouvert : rien n'est touché, la mise à jour reste proposée dans le panneau d'état.
+  const annonces = new Set();
   async function auLancement() {
+    let attend = false;
     const m = await M(), plusTard = () => setTimeout(auLancement, 5000).unref?.(); // opération lancée depuis l'écran : son journal n'est pas celui d'une coupure
     for (const { dir } of await clients()) {
       try {
@@ -56,7 +59,11 @@ module.exports = function bigiui({ app, ipcMain, shell, root, wowDir, candidats,
         const ouvert = await m.jeuOuvert(dir);
         if (occupe) return plusTard();
         if (m.etat(dir).interrompu) {
-          if (ouvert) continue;
+          if (ouvert) { // repris dès que le jeu est fermé, sans relancer l'app
+            attend = true;
+            if (m.etat(dir).coupe && !annonces.has(dir)) { annonces.add(dir); send("bigiui:info", { type: "interrompue" }); }
+            continue;
+          }
           const r = await opere("reprise", () => m.repare(dir));
           if (r?.code === "occupe") return plusTard();
           if (r) send("bigiui:info", { type: "reprise", resultat: r });
@@ -66,12 +73,13 @@ module.exports = function bigiui({ app, ipcMain, shell, root, wowDir, candidats,
         await opere("TSM", () => m.sansTsmEnJeu(dir), false);
         const l = voisin ? [] : m.aMettreAJour(dir, paquet);
         if (!l.length) continue;
-        if (ouvert) { send("bigiui:info", { type: "attente", maj: l.map(({ nom, version }) => ({ nom, version })) }); continue; }
+        if (ouvert) { if (annonces.has(`maj ${dir}`)) continue; annonces.add(`maj ${dir}`); send("bigiui:info", { type: "attente", maj: l.map(({ nom, version }) => ({ nom, version })) }); continue; }
         const r = await opere("mise à jour", () => m.metAJour(dir, paquet));
         if (r?.code === "occupe") return plusTard();
         send("bigiui:info", { type: "maj", ...r });
       } catch (e) { console.error("[bigiui] lancement", e); }
     }
+    if (attend) setTimeout(auLancement, relance).unref?.();
   }
   // l'application TSM peut réinstaller son addon à tout moment
   setInterval(async () => { try { const m = await M(); for (const { dir, installe } of await clients()) if (installe && !occupe) await opere("TSM", () => m.sansTsmEnJeu(dir), false); } catch (e) { console.error("[bigiui] TSM", e); } }, 5 * 60e3).unref?.();

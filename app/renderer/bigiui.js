@@ -55,8 +55,9 @@ async function charge() {
   minuteur = setInterval(async () => { // le jeu fermé ou relancé pendant que l'écran est affiché
     if (occupe() || document.hidden || !P) return;
     const r = await A.ouvert(dir).catch(() => null);
-    if (r?.ok && r.ouvert !== ouvert) { ouvert = r.ouvert; peintJeu(); }
+    if (r?.ok && r.ouvert !== ouvert) { ouvert = r.ouvert; if (vue === "coupee" && !ouvert) return charge(); peintJeu(); }
   }, 4000);
+  if (P.coupe) return vueCoupee();
   if (versAnciens) { versAnciens = false; return vueAnciens(); }
   P.installe ? vueInstallee() : vueAvant();
 }
@@ -73,6 +74,12 @@ const assez = () => P.dispo == null || P.dispo >= P.base;
 const RETOUR = "Revenir à mon ancienne interface";
 const infos = () => ({ wtf: P.noms.wtf && chemin(P.noms.wtf), ancien: P.addons > 0 && P.noms.ancien ? chemin(P.noms.ancien) : null, addons: P.addons, bigitools: P.paquet.bigitools, bigiui: P.paquet.bigiui, repris: !!P.bigitools, wim: P.wim });
 const listeEtapes = (l, etat) => l.map((e) => { const q = etat(e.cle), d = q === "apres" ? e.detailApres ?? e.detail : e.detail; return `<li class="bu-e-${q}" ${q === "encours" ? 'aria-current="step"' : ""}><b>${esc(e[q])}</b>${d && (q === "avant" || q === "apres") ? `<span class="muted small">${esc(d)}</span>` : ""}</li>`; }).join("");
+// une coupure a laissé le dossier des addons entre deux états : rien d'autre n'est proposé avant la reprise
+function vueCoupee() {
+  vue = "coupee"; versAnciens = false;
+  corps(`<p class="bu-alerte" role="status"><b>Opération interrompue par une coupure.</b><br>${ouvert ? "Fermer complètement le jeu : les addons seront remis en place aussitôt." : esc(P.refus || "Reprise impossible pour le moment.")}</p><p class="muted">Aucun addon n'est perdu : les dossiers sont toujours sur le disque.</p>`);
+  pied(`<button class="btn ghost" data-a="recharge">Réessayer</button><span class="grow"></span><button class="btn" data-a="ferme">Fermer</button>`);
+}
 function vueAvant() {
   vue = "avant";
   const range = P.addons > 0 && P.noms.ancien ? chemin(P.noms.ancien) : null, addons = P.groupes.filter((g) => g.enJeu).map((g) => ({ titre: g.titre, dossiers: g.dossiers.length }));
@@ -177,6 +184,7 @@ A.onInfo((d) => {
   if (d.type === "maj" && d.ok) toast(`<b>${esc(liste)} installé${d.maj.length > 1 ? "s" : ""} dans le jeu</b>`);
   else if (d.type === "maj") toast(`<b>Mise à jour de BigiUI impossible</b><div class="muted small">${esc(d.error)}</div>`, ouvre);
   else if (d.type === "attente") toast(`<b>${esc(liste)} disponible${d.maj.length > 1 ? "s" : ""}</b><div class="muted small">Installation au prochain lancement de BigiTools, jeu fermé.</div>`);
+  else if (d.type === "interrompue") toast("<b>Installation interrompue par une coupure</b><div class=\"muted small\">Fermer complètement le jeu : les addons seront remis en place aussitôt.</div>", ouvre);
   else if (d.type === "refus") toast("<b>Remplacement des addons en cours</b><div class=\"muted small\">Mise à jour de BigiTools possible une fois terminé.</div>");
   else if (d.type === "reprise") toast(`<b>${{ retour: "Retour à l'ancienne interface interrompu", reprise: "Remise d'un ancien addon interrompue", "mise à jour": "Mise à jour interrompue" }[d.resultat?.quoi] || "Installation interrompue"}</b><div class="muted small">${reprise(d.resultat)}</div>`, ouvre);
   window.dispatchEvent(new Event("bigiui-change"));

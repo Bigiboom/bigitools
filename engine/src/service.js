@@ -343,7 +343,7 @@ let checking = null;
 function runAddonCheck() {
   if (PAUSE.differe("vérification des addons", runAddonCheck)) return Promise.resolve(A.lastCheck());
   if (!checking) {
-    checking = PAUSE.suit("vérification des addons", A.checkUpdates({ onProgress: (i, n, title) => send({ event: "addons-progress", data: { i, n, title } }) })
+    checking = PAUSE.suit("vérification des addons", A.checkUpdates({ stop: () => PAUSE.active, onProgress: (i, n, title) => send({ event: "addons-progress", data: { i, n, title } }) })
       .then((r) => { send({ event: "addons", data: r }); return r; })
       .catch((e) => ({ error: String(e.message || e) }))
       .finally(() => { checking = null; }));

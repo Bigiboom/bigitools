@@ -132,7 +132,8 @@ export async function cfProject(ref) {
   const url = /^\d+$/.test(key) ? `https://api.cfwidget.com/${key}` : `https://api.cfwidget.com/wow/addons/${key.replace(/^.*\/wow\/addons\//, "").replace(/[/?#].*$/, "")}`;
   const res = await fetchT(url, { headers: { "User-Agent": "bigitools-local" } });
   if (!res.ok) throw res.status === 404 ? absent(`Projet introuvable sur cfwidget : ${key}`) : new Error(`cfwidget ${res.status} pour ${key}`);
-  const d = await res.json();
+  const d = res.status === 202 ? null : await res.json();
+  if (!d?.id && !d?.files) throw new Error("cfwidget prépare la fiche de cet addon : réessayer dans une minute."); // panne passagère : rien n'est gardé en mémoire
   const v = { id: d.id, title: d.title, summary: d.summary, thumbnail: d.thumbnail, downloads: d.downloads?.total ?? null,
     url: d.urls?.curseforge || `https://www.curseforge.com/wow/addons/${key}`, slug: (d.urls?.curseforge || "").split("/").pop() || key,
     files: (d.files || []).map((f) => ({ id: f.id, name: f.name, display: f.display, type: f.type, versions: f.versions || [], uploaded: f.uploaded_at, size: f.filesize })) };
@@ -223,27 +224,34 @@ export function sameVersion(pkg, file) {
 }
 
 // ------------------------------------------------------------------ vérification des mises à jour
-export async function checkUpdates({ onProgress } = {}) {
+// stop : arrêt demandé (remplacement des addons) ; la vérification en cours est abandonnée, le dernier résultat reste.
+// Trois délais dépassés de suite sur une source : elle n'est plus interrogée cette fois-ci, au lieu de 15 s par addon.
+export async function checkUpdates({ onProgress, stop } = {}) {
   const pkgs = installed(), avant = lastCheck(), connus = new Map((avant?.addons || []).map((r) => [r.key, r]));
   const out = [];
+  const muettes = { github: 0, cf: 0 };
   let i = 0, joints = 0, pannes = 0;
   for (const p of pkgs) {
+    if (stop?.()) return avant || { checkedAt: null, addons: [], updates: 0 };
     i++;
     onProgress?.(i, pkgs.length, p.title);
     const row = { key: p.key, title: p.title, installed: p.version, folders: p.folders };
     if (p.protected) { out.push({ ...row, status: "protected", note: p.protected }); continue; }
     if (p.untracked) { out.push({ ...row, status: "untracked", note: "Source inconnue : demander à BigiTools de l'identifier." }); continue; }
+    const source = p.github ? "github" : "cf";
     try {
       let latest;
+      if (muettes[source] >= 3) throw new Error("Source injoignable.");
       if (p.github) latest = await githubLatest(p.github);
       else {
         const cf = await cfProject(p.projectId || p.slug);
         latest = pickForeverFile(cf.files);
+        muettes.cf = 0;
         row.title = p.title || cf.title;
         row.url = cf.url;
         if (!latest) { out.push({ ...row, status: "error", note: "Aucun fichier Forever publié." }); continue; }
       }
-      joints++;
+      joints++; muettes[source] = 0;
       row.latest = latest.display;
       row.latestDate = latest.uploaded;
       const same = p.fileId ? p.fileId === latest.id : sameVersion(p, latest);
@@ -261,6 +269,7 @@ export async function checkUpdates({ onProgress } = {}) {
     } catch (e) {
       const c = connus.get(p.key);
       if (e.absent) joints++; else pannes++;
+      if (/^(TimeoutError|AbortError|TypeError)$/.test(e.name)) muettes[source]++;
       // source injoignable : ce qui était connu de cette même version reste valable
       if (!e.absent && c?.latest && c.installed === p.version) Object.assign(row, c, { folders: p.folders, ancien: true, ...(!c.refusee && { note: "Source injoignable : dernier état connu." }) });
       else { row.status = "error"; row.note = String(e.message || e); }
@@ -299,6 +308,8 @@ function backupPath(folder) {
   const dst = path.join(backupDir(), folder);
   return fs.existsSync(dst) ? `${dst}-${Date.now()}` : dst;
 }
+// message d'un déplacement impossible : le disque plein n'a rien à voir avec un fichier occupé
+const bloque = (folder, e) => new Error(e.code === "ENOSPC" ? `${folder} : disque plein, la sauvegarde ne peut pas être faite dans ${BACKUP_BASE}. Libérer de la place et réessayer.` : `${folder} : dossier utilisé par un autre programme (${e.code || e.message}). Fermer le jeu et réessayer.`);
 // etape(nom) : noté avant chaque changement par swapIn, pour pouvoir remettre l'addon après une coupure
 function moveToBackup(folder, dst = null, etape = () => {}) {
   const src = path.join(ADDONS_DIR, folder);
@@ -306,12 +317,12 @@ function moveToBackup(folder, dst = null, etape = () => {}) {
   dst ||= backupPath(folder);
   try { fs.renameSync(src, dst); } catch { // autre disque, ou fichier tenu par le jeu
     try { fs.cpSync(src, dst, { recursive: true }); }
-    catch (e) { try { fs.rmSync(dst, { recursive: true, force: true }); } catch { /* sauvegarde partielle */ } throw new Error(`${folder} : dossier utilisé par un autre programme (${e.code || e.message}). Fermer le jeu et réessayer.`); }
+    catch (e) { try { fs.rmSync(dst, { recursive: true, force: true }); } catch { /* sauvegarde partielle */ } throw bloque(folder, e); }
     etape("retrait"); // sauvegarde complète : à partir d'ici, c'est elle qui fait foi
     try { fs.rmSync(src, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 }); }
     catch (e) {
       try { fs.cpSync(dst, src, { recursive: true }); fs.rmSync(dst, { recursive: true, force: true }); } catch { /* fichier encore tenu : la sauvegarde reste */ }
-      throw new Error(`${folder} : dossier utilisé par un autre programme (${e.code || e.message}). Fermer le jeu et réessayer.`); }
+      throw bloque(folder, e); }
   }
   return dst;
 }
@@ -353,7 +364,7 @@ export function repareEchange() {
 function swapIn(stage, retires = []) {
   try { repareEchange(); } catch (e) { throw new Error(`Un addon reste à remettre en place après une coupure (${e.code || e.message}). Fermer le jeu et réessayer.`); }
   const done = [], etapes = [...stage, ...retires.map((f) => [f, path.join(ADDONS_DIR, `.${f}.installation`), true])].map(([f, ready, retire]) => ({ f, ready, ...(retire && { retire }), backup: fs.existsSync(path.join(ADDONS_DIR, f)) ? backupPath(f) : null, etape: null }));
-  const note = (s, etape) => { s.etape = etape; writeJSON(SWAP_FILE, { dossier: ADDONS_DIR, etapes }); };
+  const note = (s, etape) => { s.etape = etape; saveFile(SWAP_FILE, JSON.stringify({ dossier: ADDONS_DIR, etapes }), { journal: true }); };
   try {
     for (const s of etapes) {
       note(s, "copie");
@@ -491,7 +502,7 @@ const NO_AUTO_FOLDERS = { RXPGuides: "la version publique remplace les guides d'
 const byFolder = (row) => (row.folders || []).map((f) => NO_AUTO_FOLDERS[f]).find(Boolean) || null;
 
 export async function updateAll({ check, auto = false, stop } = {}) {
-  check ||= await checkUpdates();
+  check ||= await checkUpdates({ stop });
   const results = [];
   for (const r of check.addons.filter((x) => x.status === "update")) {
     if (stop?.()) return { updated: results, remaining: check.updates - results.length };
@@ -500,7 +511,7 @@ export async function updateAll({ check, auto = false, stop } = {}) {
     if (why) { results.push({ ok: false, skipped: true, addon: r.title, error: `à mettre à jour séparément (${why})` }); continue; }
     try { results.push(await update(r.key)); } catch (e) { results.push({ ok: false, addon: r.title, error: String(e.message || e) }); }
   }
-  const after = await checkUpdates();
+  const after = await checkUpdates({ stop });
   return { updated: results, remaining: after.updates };
 }
 
@@ -508,17 +519,8 @@ export function uninstall(key) {
   const p = installed().find((x) => x.key === key || x.folders.includes(key) || x.slug === key);
   if (!p) throw new Error(`Addon introuvable : ${key}`);
   if (p.protected) throw new Error(`Refusé : ${p.title} est protégé. ${p.protected}`);
-  const faits = [];
-  try { for (const f of p.folders) { const b = moveToBackup(f); if (b) faits.push([f, b]); } }
-  catch (e) { // un dossier bloqué : les autres reviennent, l'addon reste entier
-    for (const [f, b] of faits.reverse()) {
-      const dst = path.join(ADDONS_DIR, f);
-      try { try { fs.renameSync(b, dst); } catch { fs.cpSync(b, dst, { recursive: true }); fs.rmSync(b, { recursive: true, force: true }); } }
-      catch (e2) { e.message += ` ${f} non remis en place (copie : ${b}) : ${e2.message}`; }
-    }
-    throw e;
-  }
-  const backups = faits.map(([, b]) => b);
+  // tous les dossiers ou aucun, avec le même journal que les mises à jour : une coupure au milieu est reprise
+  const backups = swapIn(new Map(), p.folders);
   const reg = registry();
   delete reg[p.key];
   saveRegistry(reg);

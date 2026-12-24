@@ -207,3 +207,70 @@ test("14. le même message envoyé deux fois en 2 s compte deux fois, relu sans 
   const n = () => { ingestAll({ force: true, log: null }); const d = openPlayerDB(); try { return d.prepare("SELECT COUNT(*) n FROM whisper WHERE contact = 'Double'").get().n; } finally { d.close(); } };
   assert.equal(n(), 3); assert.equal(n(), 3); fs.rmSync(path.join(sv, "BIGILUA.lua"));
 });
+
+// ------------------------------------------------------------------ après une coupure
+// installation coupée entre les deux renommages : AddOns a disparu, tout est encore à côté
+async function coupee(nom) {
+  const w = jeu(`${nom}-avant`, "Details", "Questie"), d = path.join(TMP, `jeu-${nom}`, "_forever_"), f = "WTF/Account/1/Royaume/Lea-Un/AddOns.txt";
+  ecrit(path.join(w, f), "Details: disabled\r\nQuestie: disabled\r\n");
+  await I.installe(w, paquet, { ...ferme, crochet: (q, de) => { if (q === "renomme" && /AddOns\.nouveau-/.test(de) && !fs.existsSync(d)) fs.cpSync(w, d, { recursive: true, preserveTimestamps: true }); } });
+  assert.ok(!fs.existsSync(path.join(d, "Interface/AddOns")) && I.etat(d).coupe);
+  return { d, liste: path.join(d, f) };
+}
+
+test("15. partie jouée sans dossier AddOns après la coupure : les choix d'addons de chaque personnage reviennent", async () => {
+  const { d, liste } = await coupee("vide"); ecrit(liste, "BigiTools: enabled\r\nquestie: enabled\r\n"); // le jeu a oublié Details
+  assert.equal((await I.repare(d, ferme)).resultat, "annulee"); assert.deepEqual(la(d), ["Details", "Questie"]);
+  assert.deepEqual(fs.readFileSync(liste, "utf8").split("\r\n").filter(Boolean), ["BigiTools: enabled", "questie: enabled", "Details: disabled"]);
+  assert.ok(!fs.readdirSync(d).some((n) => /encours/.test(n)));
+});
+
+test("16. journal vide ou rempli de zéros : sa copie sert, la reprise a lieu", async () => {
+  for (const abime of [Buffer.alloc(300), ""]) {
+    const { d } = await coupee(`zero${abime.length}`), j = path.join(d, "Interface/BigiUI-installation.json"); fs.writeFileSync(j, abime);
+    assert.equal(I.etat(d).coupe, true); assert.equal((await I.repare(d, ferme)).resultat, "annulee"); assert.deepEqual(la(d), ["Details", "Questie"]);
+  }
+  const w = jeu("sans-journal", "Details"); await I.installe(w, paquet, ferme); fs.writeFileSync(path.join(w, "Interface/BigiUI-installation.json"), Buffer.alloc(50));
+  assert.deepEqual([I.etat(w).installe, I.etat(w).retour], [true, true]); await I.revient(w, ferme); assert.deepEqual(la(w), ["Details"]);
+});
+
+test("17. jeu lancé avant BigiTools après la coupure : dit une fois, puis repris dès que le jeu est fermé", { skip: process.platform !== "win32" }, async () => {
+  const { createRequire } = await import("node:module"), { spawn } = await import("node:child_process"), ipc = createRequire(import.meta.url)("../../app/bigiui-ipc.js"), { d } = await coupee("ouvert");
+  const root = path.join(TMP, "app8"), ici = new URL("../src/", import.meta.url); fs.cpSync(ici, path.join(root, "engine/src"), { recursive: true }); ecrit(path.join(root, "engine/package.json"), '{"type":"module"}');
+  fs.cpSync(paquet.bigitools, path.join(root, "addon/BigiTools"), { recursive: true }); fs.cpSync(paquet.bigiui, path.join(root, "bigiui/BIGILUA"), { recursive: true });
+  const exe = path.join(d, "Wow.exe"); fs.copyFileSync(path.join(process.env.SystemRoot, "System32", "PING.EXE"), exe); const p = spawn(exe, ["-n", "120", "127.0.0.1"], { stdio: "ignore" });
+  const h = {}, recu = [], attend = (ms) => new Promise((r) => setTimeout(r, ms));
+  try {
+    await attend(500);
+    const b = ipc({ app: { on() {}, quit() {} }, ipcMain: { handle: (c, f) => (h[c] = (x) => f(null, x)) }, shell: {}, root, wowDir: d, candidats: [], send: (c, x) => recu.push(x), pause: async () => () => {}, attente: 0, relance: 200 });
+    await b.lancement(); await attend(1500); assert.deepEqual(recu, [{ type: "interrompue" }]);
+    const vu = await h["bigiui:plan"]({ dir: d }); assert.deepEqual([vu.ok, vu.coupe, vu.ouvert, vu.refus], [true, true, true, undefined]);
+    p.kill(); for (let i = 0; i < 100 && recu.length < 2; i++) await attend(200);
+    assert.equal(recu[1].type, "reprise"); assert.equal(recu[1].resultat.resultat, "annulee"); assert.deepEqual(la(d), ["Details", "Questie"]);
+  } finally { p.kill(); }
+});
+
+test("18. retrait d'un addon à plusieurs dossiers coupé après le premier : l'addon revient en entier", async () => {
+  const noms = ["Zz", "Zz_A", "Zz_B"]; for (const n of noms) ecrit(path.join(AD, n, `${n}.toc`), toc("1.0", "16001", 1018));
+  const src = `import fs from "node:fs"; import { syncBuiltinESMExports } from "node:module"; const r = fs.renameSync; fs.renameSync = (x, y) => { r(x, y); if (/[\\\\/]Zz/.test(x)) process.exit(9); }; syncBuiltinESMExports(); (await import(${JSON.stringify(new URL("../src/addons.js", import.meta.url).href)})).uninstall("cf-1018");`;
+  const { spawnSync } = await import("node:child_process"), r = spawnSync(process.execPath, ["--no-warnings", "--input-type=module", "-e", src], { env: process.env, encoding: "utf8" });
+  assert.equal(r.status, 9, r.stderr); const A = await neuf(); A.repareEchange(); assert.ok(noms.every((n) => fs.existsSync(path.join(AD, n, `${n}.toc`))));
+  assert.equal(A.uninstall("cf-1018").movedToBackup.length, 3); assert.ok(!noms.some((n) => fs.existsSync(path.join(AD, n))));
+});
+
+test("19. source muette : trois essais, puis plus d'attente ; arrêt demandé : dernier résultat gardé", async () => {
+  const noms = ["Q1", "Q2", "Q3", "Q4", "Q5", "Q6"]; noms.forEach((n, i) => ecrit(path.join(AD, n, `${n}.toc`), toc("1.0", "16001", 1901 + i)));
+  const f = globalThis.fetch; let n = 0; globalThis.fetch = async () => { n++; throw Object.assign(new Error("délai dépassé"), { name: "TimeoutError" }); };
+  try {
+    const A = await neuf(), c = await A.checkUpdates(); assert.equal(n, 3); assert.equal(c.addons.filter((x) => x.status === "error").length, 6);
+    n = 0; const garde = await A.checkUpdates({ stop: () => true }); assert.equal(n, 0); assert.equal(garde.checkedAt, c.checkedAt);
+  } finally { globalThis.fetch = f; for (const x of noms) fs.rmSync(path.join(AD, x), { recursive: true }); }
+});
+
+test("20. fiche pas encore prête (202) : panne passagère, oubliée à l'essai suivant", async () => {
+  ecrit(path.join(AD, "Pp", "Pp.toc"), toc("1.0", "16001", 2020)); cf.pp = { id: 2020, slug: "pp", files: [fichier(50, "pp.zip", "2.0", jour(1))] };
+  const f = globalThis.fetch, A = await neuf(); let pret = false;
+  globalThis.fetch = async (u) => (pret ? f(u) : new Response(JSON.stringify({ message: "file d'attente" }), { status: 202 }));
+  try { assert.match(ligne(await A.checkUpdates(), "cf-2020").note, /prépare la fiche/); pret = true; assert.equal(ligne(await A.checkUpdates(), "cf-2020").status, "update"); }
+  finally { globalThis.fetch = f; fs.rmSync(path.join(AD, "Pp"), { recursive: true }); }
+});

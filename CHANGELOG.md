@@ -5,6 +5,8 @@
 - Démarrage sans internet ou disque plein : l'app s'ouvre et ne reconstruit plus sa base en boucle.
 - Addons : une version plus récente posée hors de BigiTools n'est plus remplacée. Une version restaurée n'est plus remise à jour d'office. Un module retiré par son auteur est rangé avec les sauvegardes. Un module devenu un addon à part reste en place.
 - Retour à l'ancienne interface : l'addon BigiTools reste en place, les autres addons d'origine sont tous retrouvés, même après une coupure.
+- Coupure pendant l'installation de BigiUI : l'app le dit et reprend dès que le jeu est fermé, sans être relancée. Les addons activés ou désactivés par personnage sont gardés, même si une partie a été jouée entre-temps. Le journal de reprise a une copie de secours.
+- Addons : un site qui ne répond pas ne bloque plus la vérification pendant plusieurs minutes. Le retrait d'un addon coupé en route est repris. Disque plein : message clair.
 - Cartes de marche : refaites quand elles changent, y compris après une mise à jour du jeu.
 - Personnages : nom complet reconnu partout, noms accentués et plusieurs comptes compris. Le Conseiller refuse un nom inconnu au lieu de répondre sur un autre personnage.
 - Dossier d'une autre version de World of Warcraft refusé avec une explication.

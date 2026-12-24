@@ -117,14 +117,19 @@ function verifiePaquet(dir, nom) {
 }
 
 // ------------------------------------------------------------------ état et journal
-function litEtat(wowDir) { try { return JSON.parse(fs.readFileSync(path.join(wowDir, JOURNAL), "utf8")) || {}; } catch { return {}; } }
-function ecritEtat(wowDir, e) { fs.mkdirSync(path.join(wowDir, "Interface"), { recursive: true }); saveFile(path.join(wowDir, JOURNAL), JSON.stringify(e, null, 1)); }
+// Le journal sert justement après une coupure : écrit en double, la copie d'abord. Abîmé, sa copie le remplace. Absent, il n'y a rien à reprendre.
+function litEtat(wowDir) {
+  const f = path.join(wowDir, JOURNAL), lis = (x) => { const e = JSON.parse(fs.readFileSync(x, "utf8")); if (!e || typeof e !== "object") throw new Error("journal abîmé"); return e; };
+  try { return lis(f); } catch { if (!fs.existsSync(f)) return {}; }
+  try { return lis(`${f}.bak`); } catch { return {}; }
+}
+function ecritEtat(wowDir, e) { fs.mkdirSync(path.join(wowDir, "Interface"), { recursive: true }); const f = path.join(wowDir, JOURNAL), t = JSON.stringify(e, null, 1); saveFile(`${f}.bak`, t, { journal: true }); saveFile(f, t, { journal: true }); }
 export function etat(wowDir) {
   const e = litEtat(wowDir), a = path.join(wowDir, ACTIF);
   const installe = !!e.installe && existe(path.join(a, "BIGILUA"));
   const o = installe && e.origine ? e.origine : null;
   const retour = !!o && (o.dossier === null || existe(path.join(wowDir, o.dossier)));
-  return { installe, interrompu: !!e.encours || !!e.finitions, bigiui: versionDe(path.join(a, "BIGILUA")), bigitools: versionDe(path.join(a, "BigiTools")), date: installe ? e.date : null,
+  return { installe, interrompu: !!e.encours || !!e.finitions, coupe: !!e.encours, bigiui: versionDe(path.join(a, "BIGILUA")), bigitools: versionDe(path.join(a, "BigiTools")), date: installe ? e.date : null,
     retour, ancien: retour ? o.dossier : null, wtf: retour && o.wtf && existe(path.join(wowDir, o.wtf)) ? o.wtf : null };
 }
 
@@ -204,10 +209,20 @@ export async function repare(wowDir, { ouvert = jeuOuvert, compte = true } = {})
   let garde = c.pret && !fini ? await defait(wowDir, l) : null;
   // Réglages remis avant la coupure, puis partie jouée : ce dossier contient des réglages récents. Gardé à côté, jamais supprimé.
   if (c.pret && !fini) for (const x of l) if (x.actif === "WTF" && la(x.neuf) && await modifie(path.join(wowDir, x.neuf), Date.parse(c.le), c.suite?.wtf && path.join(wowDir, c.suite.wtf))) await renomme(wowDir, x.neuf, garde = nomLibre(wowDir, `WTF.ecarte-${jourDe(new Date())}`));
+  // Partie jouée entre la coupure et cette reprise, sans dossier AddOns : le jeu a vidé les listes d'addons actifs. La copie les a encore.
+  if (c.pret && !fini && c.suite?.quoi === "installation") for (const x of l) if (/^WTF\.encours-/.test(x.neuf) && la(x.neuf)) await completeListes(wowDir, x.neuf);
   await jette(wowDir, [...(c.temporaires || []), ...(fini ? c.jetables || [] : [])]);
   ecritEtat(wowDir, fini ? { ...avant, ...c.final, finitions: c.suite || avant.finitions } : avant);
   const restes = !(fini || avant.finitions) ? [] : await finit(wowDir, fini && c.suite ? { ...c.suite, depuis: Date.parse(c.final?.date || c.le) || 0 } : avant.finitions, true, compte);
   return { resultat: !fini ? "annulee" : bilan(restes), ...(restes.length && { restes }), quoi: c.suite?.quoi || "mise à jour", ...(garde && { garde }) };
+}
+// Lignes des listes d'addons (AddOns.txt) présentes dans la copie et disparues depuis : remises. Les lignes actuelles ne changent pas.
+async function completeListes(wowDir, copie) {
+  const lignes = (f) => fs.readFileSync(f, "latin1").split(/\r?\n/).filter(Boolean), nom = (x) => x.slice(0, x.lastIndexOf(":")).toLowerCase();
+  for (const f of (await inventaire(path.join(wowDir, copie)).catch(() => [])).filter((x) => path.basename(x.r).toLowerCase() === "addons.txt")) try {
+    const vers = path.join(wowDir, "WTF", f.r), la = fs.existsSync(vers) ? lignes(vers) : [], connus = new Set(la.map(nom)), plus = lignes(path.join(wowDir, copie, f.r)).filter((x) => !connus.has(nom(x)));
+    if (plus.length && existe(path.dirname(vers))) saveFile(vers, Buffer.from(`${[...la, ...plus].join("\r\n")}\r\n`, "latin1"));
+  } catch (e) { console.error("[bigiui] liste d'addons", f.r, e); }
 }
 // Un fichier différent de la copie d'origine (l'horloge du PC peut avoir changé) ou, sans origine, écrit après l'instant donné.
 // Dossier illisible : compté comme modifié, pour ne rien perdre.
