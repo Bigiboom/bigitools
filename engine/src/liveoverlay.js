@@ -27,6 +27,10 @@ export function liveOverlay(p = {}) {
 
   if (p.bags && typeof p.bags === "object") {
     d.bags ||= {};
+    // objets dont tous les exemplaires étaient liés au dernier relevé (le direct ne transporte pas cette information)
+    const liesAvant = new Set(), libres = new Set();
+    for (const b of Object.values(d.bags)) for (const it of Object.values(b?.items || {})) (it.bound ? liesAvant : libres).add(Number(it.id));
+    for (const id of libres) liesAvant.delete(id);
     for (const [b, info] of Object.entries(p.bags)) {
       const old = d.bags[b] || {};
       const oldBySlot = new Map((Array.isArray(old.items) ? old.items : Object.values(old.items || {})).map((it) => [Number(it.slot), it]));
@@ -40,7 +44,7 @@ export function liveOverlay(p = {}) {
         bySlot.set(s, o && Number(o.id) === id ? { ...o, count } : { id, count, slot: s }); // même objet : on garde son lien
       }
       if (info.size) for (const s of [...bySlot.keys()]) if (s > info.size) bySlot.delete(s);
-      const items = [...bySlot.values()];
+      const items = [...bySlot.values()].map((it) => (it.link || it.bound || !liesAvant.has(Number(it.id)) ? it : { ...it, bound: true })); // déplacé : toujours lié
       items.sort((a, b) => a.slot - b.slot);
       const next = { ...old, size: info.size ?? old.size, items };
       if (JSON.stringify(next) !== JSON.stringify(old)) { d.bags[b] = next; changed = true; }
@@ -62,6 +66,7 @@ export function liveOverlay(p = {}) {
         obj.forEach(([have, need], i) => {
           const o = objs[i] || (objs[i] = { text: "" });
           o.have = have; o.need = need; o.done = need > 0 ? have >= need : !!q.done;
+          if (need === 255 && o.text) return; // avancement ramené sur 255 : le texte du jeu garde le vrai compte
           if (typeof o.text === "string" && /\d+\s*\/\s*\d+\s*$/.test(o.text)) o.text = o.text.replace(/\d+\s*\/\s*\d+\s*$/, `${have}/${need}`);
           else if (!o.text) o.text = `${have}/${need}`;
         });

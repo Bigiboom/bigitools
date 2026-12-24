@@ -13,6 +13,11 @@
 - Conseiller : la question et le début de la réponse sont gardés si l'app est fermée en cours de route.
 - Hotfixes : un ancien message officiel supprimé ne bloque plus les suivants.
 - Base du jeu reconstruite : le moteur attend la fin d'une mise à jour d'addons avant de redémarrer.
+- Sacs : un objet déjà lié n'est plus conseillé à l'hôtel des ventes ni compté à son prix.
+- Tableau de bord : un personnage renommé n'est plus compté deux fois. Bouton « Retirer » pour un personnage supprimé ou transféré.
+- Bilan de session : expérience juste après un passage de niveau, butins identiques ramassés d'un coup tous comptés.
+- Guide : une quête terminée puis abandonnée est proposée à nouveau.
+- /reload juste après une action, ou en combat : sacs, or et quêtes sont bien enregistrés.
 - Cartes de marche : refaites quand elles changent, y compris après une mise à jour du jeu.
 - Personnages : nom complet reconnu partout, noms accentués et plusieurs comptes compris. Le Conseiller refuse un nom inconnu au lieu de répondre sur un autre personnage.
 - Dossier d'une autre version de World of Warcraft refusé avec une explication.

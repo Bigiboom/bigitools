@@ -96,6 +96,7 @@ function S.identity()
     local gName, gRank = R(GetGuildInfo, "player")
     local _, fullRealm = R(UnitFullName, "player")
     me.name = R(UnitName, "player")
+    me.guid = R(UnitGUID, "player") or me.guid -- le même après un changement de nom : l'app ne compte pas le personnage deux fois
     me.realm = (fullRealm and fullRealm ~= "") and fullRealm or R(GetRealmName)
     me.class, me.classFile, me.classID = className, classFile, classID
     me.race, me.raceFile = raceName, raceFile
@@ -200,12 +201,12 @@ local function ReadContainer(bag)
     if not n or n == 0 then return nil end
     local items = {}
     for slot = 1, n do
-        local link, count, id
+        local link, count, id, bound
         if CC then
             local info = R(CC.GetContainerItemInfo, bag, slot)
-            link, count, id = F(info, "hyperlink"), F(info, "stackCount"), F(info, "itemID")
+            link, count, id, bound = F(info, "hyperlink"), F(info, "stackCount"), F(info, "itemID"), F(info, "isBound")
         end
-        if link then items[#items + 1] = { slot = slot, link = link, count = count or 1, id = id } end
+        if link then items[#items + 1] = { slot = slot, link = link, count = count or 1, id = id, bound = bound == true or nil } end
     end
     local bagLink
     if bag > 0 and CC and CC.ContainerIDToInventoryID then
@@ -849,9 +850,23 @@ local function CloseBank()
     pcall(Flush)
     bankOpen, bankClosing = false, false
 end
+-- /reload ou changement de monde juste après une action, ou en combat : ce qui attendait est relevé maintenant, sinon il manquerait
+-- jusqu'au /reload suivant. À la déconnexion, le jeu a déjà tout vidé (sac à dos à 0 place) : l'état précédent est gardé.
+local function FlushLeaving()
+    if leaving or not me or not next(dirty) then return end
+    local CC = NS("C_Container")
+    if (CC and R(CC.GetContainerNumSlots, 0) or 0) == 0 then return end
+    for _, section in ipairs({ "identity", "bags", "quests", "completed", "equipment", "skills" }) do
+        if dirty[section] then
+            pcall(S[section])
+            dirty[section] = nil
+            me.updated = time()
+        end
+    end
+end
 local reminderShown, ShowReminder -- définis plus bas, appelés à l'entrée en jeu
 local ON = {
-    PLAYER_LEAVING_WORLD = function() leaving = true end,
+    PLAYER_LEAVING_WORLD = function() pcall(FlushLeaving) leaving = true end,
     PLAYER_ENTERING_WORLD = function()
         leaving = false
         C_Timer.After(3, function() Mark(unpack(ALL)) end)

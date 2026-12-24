@@ -124,6 +124,19 @@ function progFile(key) {
 // remplacé d'un coup (écriture dans un fichier temporaire puis renommage : jamais un fichier à moitié écrit).
 const mtime = (f) => { try { return fs.statSync(f).mtimeMs; } catch { return 0; } };
 const readProg = (f) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return null; } };
+const rendue = (key, id) => { try { return !!dbs().P.prepare("SELECT 1 FROM char_event WHERE char_key = ? AND kind = 'quest_turned_in' AND json_extract(data, '$.questID') = ? LIMIT 1").get(key, id); } catch { return false; } };
+// quête abandonnée : ses étapes déjà validées sont à refaire, sauf si le guide la fait justement abandonner
+function reprendQuete(s, id) {
+  const sienne = (st) => st?.actions?.some((a) => a.t !== "abandon" && (a.id || a.quest) === id);
+  for (const k of [...s.completed]) {
+    const [g, i] = k.split(":");
+    let G; try { G = guide(g); } catch { continue; } // guide retiré depuis
+    if (!sienne(G?.steps?.[i]) || G.steps.some((st) => st.actions?.some((a) => a.t === "abandon" && a.id === id))) continue;
+    s.completed.delete(k); s.removed.add(k);
+  }
+}
+// personnage renommé : sa progression suit, sauf si le nouveau nom en a déjà une
+export function suitRenommage(de, vers) { try { const a = progFile(de), b = progFile(vers); if (fs.existsSync(a) && !fs.existsSync(b)) fs.copyFileSync(a, b); } catch { /* progression gardée sous l'ancien nom */ } }
 const sess = (key) => {
   const f = progFile(key), m = mtime(f);
   let s = SESSION.get(key);
@@ -133,6 +146,7 @@ const sess = (key) => {
     s = { seen: s?.seen || new Set(), visited: s?.visited || new Map(), completed: new Set(saved.completed || []), skipped: new Set(saved.skipped || []),
       behind: new Set(saved.behind || []),
       deferred: new Set(saved.deferred || []), // quêtes à prendre pas encore disponibles quand leur étape s'est validée : reproposées ensuite // étapes « laissées en route » (le joueur était déjà plus loin) : cachées tant que le joueur ne repasse pas devant
+      goneAt: { ...saved.goneAt }, // quand la disparition a été vue
       gone: new Set(saved.gone || []), // quêtes terminées vues dans le journal puis disparues (rendues) depuis le dernier /reload
       wasDone: new Set([...(saved.wasDone || []), ...(s?.wasDone || [])]), // quêtes vues « terminées » dans le journal (une quête qui disparaît sans l'être a été abandonnée)
       removed: new Set(), // suppressions faites ici depuis la dernière écriture (revenir, recommencer)
@@ -149,12 +163,12 @@ const save = (key, s) => {
     if (disk) { // l'autre processus a écrit entre-temps : on garde ses ajouts (sauf ce qu'on vient de supprimer)
       for (const k of disk.completed || []) if (!s.removed.has(k)) s.completed.add(k);
       for (const k of disk.skipped || []) if (!s.removed.has(k)) s.skipped.add(k);
-      for (const k of disk.gone || []) s.gone.add(k);
+      for (const k of disk.gone || []) if (!s.removed.has(`q${k}`)) { s.gone.add(k); s.goneAt[k] ??= disk.goneAt?.[k]; }
       for (const k of disk.behind || []) if (!s.removed.has(k)) s.behind.add(k);
       for (const k of disk.deferred || []) s.deferred.add(k);
-      for (const k of disk.wasDone || []) s.wasDone.add(k);
+      for (const k of disk.wasDone || []) if (!s.removed.has(`q${k}`)) s.wasDone.add(k);
     }
-    saveFile(f, JSON.stringify({ completed: [...s.completed], skipped: [...s.skipped], current: s.current, hsAt: s.hsAt, settings: s.settings, gone: [...s.gone].slice(-400), behind: [...s.behind].slice(-200), deferred: [...s.deferred].slice(-100), wasDone: [...s.wasDone].slice(-400), hist: s.hist.slice(-300) }));
+    saveFile(f, JSON.stringify({ completed: [...s.completed], skipped: [...s.skipped], current: s.current, hsAt: s.hsAt, settings: s.settings, gone: [...s.gone].slice(-400), goneAt: s.goneAt, behind: [...s.behind].slice(-200), deferred: [...s.deferred].slice(-100), wasDone: [...s.wasDone].slice(-400), hist: s.hist.slice(-300) }));
     s.mtime = mtime(f); s.removed.clear(); s.nonEcrit = 0;
     return true;
   } catch (e) { s.nonEcrit = Date.now(); s.erreur = e.code === "ENOSPC" ? "disque plein" : e.code || e.message; return false; } // la session garde la progression, et réessaie
@@ -423,7 +437,7 @@ const taxiFr = (en, horde = null, node = null) => {
   return (id && one("SELECT name FROM taxi_node WHERE id = ?", id)?.name) || en;
 };
 // XP pour passer au niveau suivant (WoW Classic, niveaux 1 à 59)
-const XP_TO_LEVEL = [0, 400, 900, 1400, 2100, 2800, 3600, 4500, 5400, 6500, 7600, 8800, 10100, 11400, 12900, 14400, 16000, 17700, 19400, 21300, 23200,
+export const XP_TO_LEVEL = [0, 400, 900, 1400, 2100, 2800, 3600, 4500, 5400, 6500, 7600, 8800, 10100, 11400, 12900, 14400, 16000, 17700, 19400, 21300, 23200,
   25200, 27300, 29400, 31700, 34000, 36400, 38900, 41400, 44300, 47400, 50800, 54500, 58600, 62800, 67100, 71600, 76100, 80800, 85700, 90700,
   95800, 101000, 106300, 111800, 117500, 123200, 129100, 135100, 141200, 147500, 153900, 160400, 167100, 173900, 180800, 187900, 195000, 202300, 209800];
 const money = (c) => { const g = Math.floor(c / 10000), s = Math.floor((c % 10000) / 100), cu = c % 100; return [g && `${g} po`, s && `${s} pa`, (cu || (!g && !s)) && `${cu} pc`].filter(Boolean).join(" "); };
@@ -463,10 +477,17 @@ function charState(key, live) {
     }
   } catch { /* base du jeu absente */ }
   let goneNew = false;
+  // liste des quêtes rendues du jeu, relevée après la disparition et sans la quête : elle a été abandonnée, le guide la repropose.
+  // Une quête répétable n'est jamais dans cette liste : l'addon a noté qu'elle a été rendue.
+  const journalA = Math.max(d.ts?.liveQuests || 0, d.ts?.quests || 0) || d.updated || 0;
+  if (d.ts?.completed) for (const id of new Set([...s.gone, ...s.wasDone])) {
+    if (doneSet.has(id) || log.has(id) || d.ts.completed < (s.goneAt[id] ?? journalA) || rendue(key, id)) continue;
+    s.gone.delete(id); s.wasDone.delete(id); s.seen.delete(id); s.removed.add(`q${id}`); delete s.goneAt[id]; reprendQuete(s, id); goneNew = true;
+  }
   // disparue du journal : rendue si on l'a vue terminée (sinon abandonnée, ou journal pas encore à jour)
-  for (const id of s.seen) if (!log.has(id) && !doneSet.has(id) && !s.gone.has(id) && s.wasDone.has(id)) { s.gone.add(id); goneNew = true; }
+  for (const id of s.seen) if (!log.has(id) && !doneSet.has(id) && !s.gone.has(id) && s.wasDone.has(id)) { s.gone.add(id); s.goneAt[id] = journalA; goneNew = true; }
   for (const [id, q] of log) if ((q.complete || (Array.isArray(q.objectives) && q.objectives.length && q.objectives.every((o) => o?.done))) && !s.wasDone.has(id)) { s.wasDone.add(id); goneNew = true; }
-  for (const id of [...s.gone]) if (doneSet.has(id) || log.has(id)) { s.gone.delete(id); goneNew = true; } // le /reload a confirmé (ou la quête est revenue)
+  for (const id of [...s.gone]) if (doneSet.has(id) || log.has(id)) { s.gone.delete(id); delete s.goneAt[id]; goneNew = true; } // le /reload a confirmé (ou la quête est revenue)
   for (const id of log.keys()) s.seen.add(id);
   if (goneNew) save(key, s);
   const equip = new Map();

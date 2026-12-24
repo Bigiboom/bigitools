@@ -9,7 +9,7 @@ import v8 from "node:v8";
 import vm from "node:vm";
 import * as K from "./knowledge.js";
 import { tooltip } from "./wowhead.js";
-import { ingestAll, themeDuJeu } from "./ingest.js";
+import { ingestAll, retirePerso, themeDuJeu } from "./ingest.js";
 import { savedVariablesDirs, GAME_DB, ROOT, DATA_DIR } from "./paths.js";
 import { downloadSources, buildGameDB, SOURCE_COUNT } from "./gamedata.js";
 import * as A from "./addons.js";
@@ -222,6 +222,7 @@ const METHODS = {
   status,
   ingest: ({ force } = {}) => runIngest(!!force),
   characters: () => K.listCharacters(),
+  characterRemove: ({ key }) => { const ok = retirePerso(K.dbs().P, String(key || "")); INV.invalidateHoldings(); return { ok }; },
   continent: ({ mapID }) => K.continentOf(mapID),
   themeDuJeu: ({ key } = {}) => themeDuJeu(key),
   ping: () => true, // surveillance du moteur par l'app

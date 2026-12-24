@@ -46,7 +46,9 @@ CREATE TABLE IF NOT EXISTS ingest_state (file TEXT PRIMARY KEY, mtime INTEGER, s
 CREATE TABLE IF NOT EXISTS log_file (file TEXT PRIMARY KEY, mtime INTEGER, size INTEGER, offset INTEGER);
 CREATE TABLE IF NOT EXISTS play_session (char_key TEXT, start INTEGER, end INTEGER, source TEXT, file TEXT, data TEXT, PRIMARY KEY (char_key, start, source));
 CREATE INDEX IF NOT EXISTS play_session_t ON play_session (start, end);
-CREATE TABLE IF NOT EXISTS loot (char_key TEXT, t INTEGER, item_id INTEGER, name TEXT, count INTEGER, UNIQUE (t, name, count));
+CREATE TABLE IF NOT EXISTS loot (char_key TEXT, t INTEGER, item_id INTEGER, name TEXT, count INTEGER, rang INTEGER DEFAULT 0, UNIQUE (t, name, count, rang));
+-- personnages retirés par le joueur, ou renommés : ignorés tant qu'ils ne sont pas rejoués
+CREATE TABLE IF NOT EXISTS retire (key TEXT PRIMARY KEY, updated INTEGER);
 `;
 
 // base illisible (coupure de courant, disque plein) : mise de côté sous un autre nom, jamais supprimée, puis refaite depuis les
@@ -70,6 +72,11 @@ export function openPlayerDB() {
   // migrations : colonnes ajoutées après coup (une base plus ancienne les reçoit ici)
   const cols = (t) => db.prepare(`PRAGMA table_info(${t})`).all().map((c) => c.name);
   if (!cols("whisper").includes("char_key")) { try { db.exec("ALTER TABLE whisper ADD COLUMN char_key TEXT"); } catch (e) { if (!/duplicate column/i.test(e.message)) throw e; } }
+  if (!cols("loot").includes("rang")) { // butins identiques dans la même seconde : la clé unique change, la table est refaite
+    try { db.exec(`BEGIN IMMEDIATE; CREATE TABLE loot2 (char_key TEXT, t INTEGER, item_id INTEGER, name TEXT, count INTEGER, rang INTEGER DEFAULT 0, UNIQUE (t, name, count, rang));
+      INSERT INTO loot2 SELECT char_key, t, item_id, name, count, 0 FROM loot; DROP TABLE loot; ALTER TABLE loot2 RENAME TO loot; COMMIT`); }
+    catch (e) { try { db.exec("ROLLBACK"); } catch { /* rien d'ouvert */ } if (!cols("loot").includes("rang")) throw e; } // déjà refaite par un autre processus
+  }
   db.exec("CREATE INDEX IF NOT EXISTS whisper_char ON whisper (char_key, contact, t)");
   return db;
 }

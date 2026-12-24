@@ -25,7 +25,7 @@ export const bankOf = (d) => Object.fromEntries(Object.entries(d.bank || {}).fil
 // contenu d'un perso : [{ id, count, where, link }]
 function contents(d) {
   const out = [];
-  const push = (it, where) => { const p = parseLink(it?.link); const id = it?.id || p?.id; if (id) out.push({ id, count: it.count || 1, where, link: it.link }); };
+  const push = (it, where) => { const p = parseLink(it?.link); const id = it?.id || p?.id; if (id) out.push({ id, count: it.count || 1, where, link: it.link, lie: it.bound === true }); };
   for (const [bag, b] of Object.entries(d.bags || {})) for (const it of Object.values(b?.items || {})) push(it, Number(bag) === -2 ? "trousseau" : "sacs");
   for (const b of Object.values(bankOf(d))) for (const it of Object.values(b?.items || {})) push(it, "banque");
   for (const ml of Array.isArray(d.mail) ? d.mail : []) if (!(ml.cod > 0)) for (const it of ml.items || []) push(it, "courrier"); // contre remboursement : pas encore payé
@@ -108,6 +108,9 @@ function staticReason(it, level, cls) {
   return null;
 }
 
+// exemplaire déjà lié (porté puis remplacé) : invendable à l'HV, quel que soit le prix de l'objet
+const prixDe = (id, market, lie) => { const p = itemPrice(id, { market }); return lie && !p.bound ? { ...p, bound: true, verdict: p.vendorSell ? "pnj" : "aucune valeur" } : p; };
+
 export function inventoryView(charKey, where = "bags") {
   const key = resolveChar(charKey);
   const row = key && dbs().P.prepare("SELECT key, data FROM character WHERE key = ?").get(key);
@@ -122,15 +125,15 @@ export function inventoryView(charKey, where = "bags") {
   const agg = new Map();
   for (const it of contents(d)) {
     if (wanted && !wanted.has(it.where)) continue;
-    const a = agg.get(it.id) || { id: it.id, count: 0, places: {} };
+    const k = `${it.id}${it.lie ? " lié" : ""}`, a = agg.get(k) || { id: it.id, lie: it.lie, count: 0, places: {} };
     a.count += it.count; a.places[it.where] = (a.places[it.where] || 0) + it.count;
-    agg.set(it.id, a);
+    agg.set(k, a);
   }
   const rows = [];
   const totals = { vendor: 0, ah: 0, sellPnj: 0, sellHv: 0, keep: 0 };
   for (const a of agg.values()) {
     const it = itemRow.get(a.id);
-    const p = itemPrice(a.id, { market });
+    const p = prixDe(a.id, market, a.lie);
     const others = (holdings.get(a.id) || []).filter((h) => h.char !== key);
     const keep = staticReason(it, d.level || 1, d.class) || reasons.get(a.id) || null;
     let verdict = keep ? "garder" : p.verdict === "hv" ? "hv" : p.verdict === "pnj" ? "pnj" : "aucune valeur";
@@ -195,7 +198,7 @@ export function accountOverview() {
     const market = marketOf(d.faction);
     let bags = 0, bank = 0;
     for (const it of contents(d)) {
-      const p = itemPrice(it.id, { market });
+      const p = prixDe(it.id, market, it.lie);
       const unit = p.bound ? p.vendorSell : Math.max(p.vendorSell, p.ah ? Math.round(p.ah.value * 0.95) : 0);
       if (it.where === "banque") bank += unit * it.count; else bags += unit * it.count;
     }

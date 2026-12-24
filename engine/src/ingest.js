@@ -8,6 +8,7 @@ import { parseSavedVariables, LuaReader, asList } from "./lua.js";
 import { decodeCBOR } from "./cbor.js";
 import { openPlayerDB, tx } from "./db.js";
 import { saveFile } from "./files.js";
+import { suitRenommage } from "./guides.js";
 import { savedVariablesDirs, DATA_DIR } from "./paths.js";
 
 // JSON à clés triées : même contenu => même empreinte, quel que soit l'ordre Lua
@@ -75,6 +76,12 @@ function fileChanged(db, file, force) {
 }
 
 // ---------------------------------------------------------------- BigiTools
+// plus compté ni listé ; son historique reste dans la base
+export function retirePerso(db, key, updated) {
+  const u = Math.max(updated || 0, db.prepare("SELECT updated FROM character WHERE key = ?").get(key)?.updated || 0);
+  db.prepare("INSERT INTO retire VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET updated = max(updated, excluded.updated)").run(key, u);
+  return Number(db.prepare("DELETE FROM character WHERE key = ?").run(key).changes) > 0;
+}
 function ingestBigiTools(db, file) {
   const sv = parseSavedVariables(fs.readFileSync(file, "utf8"));
   const g = sv.BigiToolsDB || sv.GrimoireDB; // GrimoireDB : ancien nom de l'addon (avant décembre 2026)
@@ -104,8 +111,20 @@ function ingestBigiTools(db, file) {
     faction=excluded.faction, level=excluded.level, updated=excluded.updated, data=excluded.data
     WHERE excluded.updated >= character.updated`);
   let changes = 0;
+  // renommé : même identifiant de personnage, deux noms dans le fichier. Seul le plus récent compte, avec tout l'historique de l'ancien.
+  const parGuid = new Map(), renommes = [];
+  for (const [key, c] of Object.entries(g.chars)) {
+    if (!c?.guid) continue;
+    const vu = parGuid.get(c.guid);
+    if (!vu) parGuid.set(c.guid, key);
+    else { const [vieux, neuf] = (g.chars[vu].updated || 0) > (c.updated || 0) ? [key, vu] : [vu, key]; parGuid.set(c.guid, neuf); renommes.push([vieux, neuf]); }
+  }
+  const retire = db.prepare("SELECT updated FROM retire WHERE key = ?"), revenu = db.prepare("DELETE FROM retire WHERE key = ?");
   tx(db, () => {
+    for (const [vieux] of renommes) retirePerso(db, vieux, g.chars[vieux].updated);
     for (const [key, c] of Object.entries(g.chars)) {
+      const parti = retire.get(key); // retiré par le joueur ou renommé : revient s'il est rejoué
+      if (parti) { if ((c.updated || 0) <= parti.updated) continue; revenu.run(key); }
       const realm = key.includes("-") ? key.slice(key.indexOf("-") + 1) : c.realm;
       const { events, ...snapshot } = enFrancais(c);
       snapshot.realm = realm;
@@ -146,7 +165,9 @@ function ingestBigiTools(db, file) {
         insEv.run(key, t ?? 0, kind ?? "?", stableStringify(rest));
       }
     }
+    for (const [vieux, neuf] of renommes) for (const t of ["section_history", "char_event", "play_session", "loot", "whisper"]) db.prepare(`UPDATE OR IGNORE ${t} SET char_key = ? WHERE char_key = ?`).run(neuf, vieux);
   });
+  for (const [vieux, neuf] of renommes) suitRenommage(vieux, neuf);
   return { chars: Object.keys(g.chars).length, sectionChanges: changes, journal };
 }
 

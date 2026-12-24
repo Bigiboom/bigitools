@@ -12,6 +12,7 @@ import { WOW_DIR } from "./paths.js";
 import { dbs } from "./knowledge.js";
 import { tx } from "./db.js";
 import { itemPrice, marketOf } from "./prices.js";
+import { XP_TO_LEVEL } from "./guides.js";
 
 const LOGS = path.join(WOW_DIR, "Logs");
 const CHAT = path.join(LOGS, "WoWChatLog.txt");
@@ -199,7 +200,7 @@ export async function ingestLogs({ log } = {}) {
       const parsed = parseChat(text.slice(0, cut), st.mtimeMs);
       const wim = P.prepare("SELECT 1 FROM whisper WHERE contact LIKE ? AND msg = ? AND abs(t - ?) <= 3 LIMIT 1");
       const insW = P.prepare("INSERT OR IGNORE INTO whisper (realm, character, contact, t, inbound, sender, msg, char_key) VALUES (?, ?, ?, ?, ?, ?, ?, NULL)");
-      const insL = P.prepare("INSERT OR IGNORE INTO loot VALUES (?, ?, ?, ?, ?)");
+      const insL = P.prepare("INSERT OR IGNORE INTO loot (char_key, t, item_id, name, count, rang) VALUES (?, ?, ?, ?, ?, ?)");
       const parNom = G.prepare("SELECT id FROM item WHERE name = ? ORDER BY ilvl DESC LIMIT 1"), parNomEn = G.prepare("SELECT id FROM item WHERE name_en = ? ORDER BY ilvl DESC LIMIT 1"); // client anglais
       // Amis Battle.net : le journal du jeu n'écrit pas leur nom mais un code de session (« |Ks61|k »), qui change à chaque connexion.
       // Le même message est en général aussi dans WIM, sous le vrai pseudo (« Cere#2449 ») : on s'en sert pour nommer le code.
@@ -219,7 +220,11 @@ export async function ingestLogs({ log } = {}) {
           if (wim.get(`${w.contact.split(" ")[0]}%`, w.msg, t)) continue;
           whispers += Number(insW.run("journal", "", w.contact, t, w.inbound, w.inbound ? w.contact : "moi", w.msg).changes);
         }
-        for (const l of parsed.loot) loot += Number(insL.run(null, Math.floor(l.t / 1000), (parNom.get(l.name) || parNomEn.get(l.name))?.id ?? null, l.name, l.count).changes);
+        const rangs = new Map(); // même objet plusieurs fois dans la même seconde (plusieurs cadavres d'un coup) : chacun compte
+        for (const l of parsed.loot) {
+          const t = Math.floor(l.t / 1000), k = `${t}|${l.name}|${l.count}`, rang = rangs.get(k) || 0; rangs.set(k, rang + 1);
+          loot += Number(insL.run(null, t, (parNom.get(l.name) || parNomEn.get(l.name))?.id ?? null, l.name, l.count, rang).changes);
+        }
         setSeen.run("WoWChatLog.txt", Math.round(st.mtimeMs), st.size, offset + cutB);
       });
     }
@@ -288,6 +293,23 @@ export function sessions(charKey, opts = {}) {
   });
   return list;
 }
+// XP gagnée d'un relevé à l'autre, niveaux franchis compris
+export function xpGagnee(releves) {
+  let n = 0, a = null;
+  for (const b of releves) {
+    if (!(b?.max > 0)) continue; // niveau maximum ou relevé vide
+    if (a) {
+      if (b.max === a.max) n += Math.max(0, b.cur - a.cur);
+      else if (b.max > a.max) {
+        n += a.max - a.cur + b.cur;
+        const i = XP_TO_LEVEL.indexOf(a.max), j = XP_TO_LEVEL.indexOf(b.max);
+        if (i > 0) for (let k = i + 1; k < j; k++) n += XP_TO_LEVEL[k];
+      }
+    }
+    a = b;
+  }
+  return n;
+}
 function sessionsRaw(charKey, { limit = 30 } = {}) {
   const { P } = dbs();
   const rows = P.prepare("SELECT start, end, file, data FROM play_session WHERE char_key = ? AND source = 'combat' ORDER BY start DESC LIMIT ?").all(charKey, limit);
@@ -301,7 +323,7 @@ function sessionsRaw(charKey, { limit = 30 } = {}) {
     // XP et or : premiers et derniers instantanés de l'addon dans la session
     const snap = (section) => P.prepare("SELECT t, data FROM section_history WHERE char_key = ? AND section = ? AND t BETWEEN ? AND ? ORDER BY t").all(charKey, section, r.start - 300, r.end + 300);
     const xs = snap("xp"), ms = snap("money");
-    const xpGain = xs.length > 1 ? Math.max(0, (jparse(xs[xs.length - 1].data)?.cur ?? 0) - (jparse(xs[0].data)?.cur ?? 0)) : null;
+    const xpGain = xs.length > 1 ? xpGagnee(xs.map((x) => jparse(x.data))) : null;
     const moneyGain = ms.length > 1 ? (Number(jparse(ms[ms.length - 1].data)) || 0) - (Number(jparse(ms[0].data)) || 0) : null;
     const events = P.prepare("SELECT kind, data FROM char_event WHERE char_key = ? AND t BETWEEN ? AND ?").all(charKey, r.start - 60, r.end + 60).map((e) => ({ kind: e.kind, ...jparse(e.data) }));
     const hours = Math.max(1 / 60, (r.end - r.start) / 3600);

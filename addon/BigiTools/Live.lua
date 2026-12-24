@@ -346,6 +346,11 @@ local function ScanBags(full)
     inFull = false
 end
 
+-- compteur sur 8 bits : au-delà de 255, l'avancement est ramené sur 254 tant que l'objectif n'est pas atteint
+local function Compte(have, need)
+    if need <= 255 then return math.min(have, 255), need end
+    return have >= need and 255 or math.floor(have * 254 / need), 255
+end
 local function ScanQuests(full)
     local QL = NS("C_QuestLog")
     local n = QL and R(QL.GetNumQuestLogEntries)
@@ -370,7 +375,7 @@ local function ScanQuests(full)
                             if #list == 7 then break end
                             local have, need = tonumber(F(o, "numFulfilled")) or 0, tonumber(F(o, "numRequired")) or 0
                             if F(o, "finished") and need == 0 then have, need = 1, 1 end
-                            list[#list + 1] = { math.min(have, 255), math.min(need, 255) }
+                            list[#list + 1] = { Compte(have, need) }
                             sig = sig .. "," .. list[#list][1] .. "/" .. list[#list][2]
                         end
                     end
@@ -458,7 +463,8 @@ local function MyQuests()
                 if k > 7 then break end
                 local have, need = tonumber(F(o, "numFulfilled")) or 0, tonumber(F(o, "numRequired")) or 0
                 if F(o, "finished") and need == 0 then have, need = 1, 1 end
-                sig = sig .. ":" .. math.min(have, 255) .. "/" .. math.min(need, 255)
+                have, need = Compte(have, need)
+                sig = sig .. ":" .. have .. "/" .. need
             end
             out[qid] = sig
         end
@@ -470,7 +476,9 @@ local function ShareMine(full)
     local now, parts = MyQuests(), {}
     if full then SendParty("1C") mineSent = {} end
     for qid, sig in pairs(now) do if mineSent[qid] ~= sig then parts[#parts + 1] = qid .. ":" .. sig mineSent[qid] = sig end end
-    for qid in pairs(mineSent) do if not now[qid] then parts[#parts + 1] = qid .. ":-" mineSent[qid] = nil end end
+    local QL = NS("C_QuestLog")
+    -- titre replié dans le journal : la quête n'est plus listée mais toujours en cours
+    for qid in pairs(mineSent) do if not now[qid] and not (QL and R(QL.IsOnQuest, qid)) then parts[#parts + 1] = qid .. ":-" mineSent[qid] = nil end end
     SendChunks("1Q|", parts)
 end
 -- expéditeur -> place dans le groupe (0 = party1) et GUID ; Forever : les noms portent un nom de famille, le client sait dire qui est qui

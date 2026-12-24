@@ -5046,7 +5046,7 @@ async function renderAccount() {
       ${d.restPick ? `<div class="inv-card static"><span>À jouer pour son repos</span><b>${esc(charLabel(d.restPick.key))}</b><i>${d.restPick.pct} % d'un niveau en XP doublée</i></div>` : ""}
     </div>
     <div class="acct-grid">${d.chars.map((c) => `<div class="acct-card" data-ck="${esc(c.key)}">
-      <div class="acct-h"><b style="color:${classColor(classFileOf(c.cls))}">${esc(charLabel(c.key))}</b><span class="muted small">niv. ${c.level}${c.xpPct != null && c.level < 60 ? ` · ${c.xpPct} %` : ""} · ${esc(c.zone || "")}</span><span class="grow"></span><span class="muted small">${esc(ago(c.lastSeen))}</span></div>
+      <div class="acct-h"><b style="color:${classColor(classFileOf(c.cls))}">${esc(charLabel(c.key))}</b><span class="muted small">niv. ${c.level}${c.xpPct != null && c.level < 60 ? ` · ${c.xpPct} %` : ""} · ${esc(c.zone || "")}</span><span class="grow"></span><span class="muted small">${esc(ago(c.lastSeen))}</span><button class="btn small ghost acct-x" data-retire="${esc(c.key)}" title="Personnage supprimé, renommé ou transféré : ne plus le compter. Son historique est gardé, et il revient s'il est rejoué.">Retirer</button></div>
       <div class="acct-row"><span class="k" title="Estimé à cette minute : le repos monte hors ligne">Repos ≈</span>${restTxt(c.rested)}</div>
       <div class="acct-row"><span class="k">Or</span>${moneyShort(c.money)}<span class="k" style="margin-left:14px">Sacs</span>${c.bags.free}/${c.bags.size} libres${c.minDura != null ? `<span class="k" style="margin-left:14px">Usure</span><span class="${c.minDura <= 25 ? "warn" : ""}">${c.minDura} %</span>` : ""}</div>
       <div class="acct-row"><span class="k">Recharges</span>${c.cooldownsKnown ? (c.cooldowns.length ? c.cooldowns.map((x) => `<span class="tag ${x.ready ? "c-green" : ""}">${esc(x.name)} : ${x.ready ? "prête" : `${x.inH} h`}</span>`).join(" ") : `<span class="muted">aucune</span>`) : `<span class="muted">au prochain /reload</span>`}</div>
@@ -5057,6 +5057,14 @@ async function renderAccount() {
     <h4 class="acc-h">Qui sait quoi ?</h4>
     <input class="input" id="who-q" placeholder="Recette, quête, faction ou objet…" style="width:100%;margin-bottom:10px">
     <div id="who-res"></div>`;
+  $$("[data-retire]", box).forEach((b) => b.addEventListener("click", async (e) => {
+    e.stopPropagation();
+    if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Confirmer ?"; setTimeout(() => { b.dataset.armed = ""; b.textContent = "Retirer"; }, 4000); return; }
+    const r = await call("characterRemove", { key: b.dataset.retire }).catch((x) => ({ error: x.message }));
+    if (!r?.ok) return toast(`Personnage non retiré${r?.error ? ` : ${esc(r.error)}` : "."}`);
+    await loadChars();
+    renderAccount();
+  }));
   $$(".acct-card", box).forEach((el) => el.addEventListener("click", async () => { state.key = el.dataset.ck; await loadChar(); }));
   let tm;
   $("#who-q").addEventListener("input", () => { clearTimeout(tm); tm = setTimeout(async () => {

@@ -189,3 +189,27 @@ test("bande : perso connecté et guide chargé reconnus par l'app", async () => 
   a.run("PLAN = nil");
   assert.equal(next().plan, 0);
 });
+
+test("/reload juste après une action ou en combat : le dernier état est enregistré ; à la déconnexion, l'ancien est gardé", () => {
+  const init = 'CONT[0] = { 16, { [1] = { 25, 1 } } } ATTENTE = {}';
+  for (const combat of [false, true]) {
+    const a = collect(init); a.run(`C_Timer.After = function(_, fn) ATTENTE[#ATTENTE + 1] = fn end SIM.combat = ${combat} SIM.money = 99999 CONT[0][2][2] = { 2589, 3 }`);
+    a.run('Fire("PLAYER_MONEY") Fire("BAG_UPDATE_DELAYED")'); assert.equal(a.run(`return ${ME}.money`), 12345);
+    a.run('Fire("PLAYER_LEAVING_WORLD") Fire("PLAYER_LOGOUT")'); assert.equal(a.run(`return ${ME}.money`), 99999); assert.equal(a.run(`return #${ME}.bags[0].items`), 2);
+  }
+  const b = collect(init); b.run('C_Timer.After = function() end Fire("PLAYER_MONEY") Fire("BAG_UPDATE_DELAYED") SIM.money = 0 SIM.xpMax = 0 CONT = {} Fire("PLAYER_LEAVING_WORLD")');
+  assert.equal(b.run(`return ${ME}.money`), 12345); assert.equal(b.run(`return #${ME}.bags[0].items`), 1);
+});
+
+test("sacs : un objet lié est noté comme tel", () => {
+  const a = collect('CONT[0] = { 16, { [1] = { 25, 1 }, [2] = { 26, 1 } } } local f = C_Container.GetContainerItemInfo C_Container.GetContainerItemInfo = function(b, s) local i = f(b, s) if i then i.isBound = s == 1 end return i end');
+  assert.equal(a.run(`return ${ME}.bags[0].items[1].bound`), true); assert.equal(a.run(`return ${ME}.bags[0].items[2].bound == nil`), true); assert.equal(a.run(`return ${ME}.guid`), "Player-1-0001");
+});
+
+test("groupe : quête sous un titre replié jamais annoncée disparue ; objectif au-delà de 255 jamais fini trop tôt", () => {
+  const a = live('SIM.log[11] = { complete = false, objectives = { { numFulfilled = 260, numRequired = 300 } } } LOG = { { questID = 11 } } SIM.group = true');
+  const tour = () => a.run('SENT = {} SIM.now = SIM.now + 11 for _, f in ipairs(TICK) do f() end Fire("QUEST_LOG_UPDATE") SIM.now = SIM.now + 11 for _, f in ipairs(TICK) do f() end return table.concat(SENT, " ")');
+  a.run('Fire("GROUP_ROSTER_UPDATE")'); a.run('for _, f in ipairs(TICK) do f() end'); assert.match(a.run('return table.concat(SENT, " ")'), /11:0:220\/255/);
+  a.run('LOG = { { isHeader = true, title = "Zone", isCollapsed = true } }'); assert.doesNotMatch(tour(), /11:-/);
+  a.run('SIM.log[11] = nil LOG = {}'); assert.match(tour(), /11:-/);
+});
