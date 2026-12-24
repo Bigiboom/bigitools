@@ -89,3 +89,13 @@ test("échec d'écriture d'un fichier de l'addon : dit une seule fois ; base du 
   assert.equal(r.vus.match(/Disque plein/g)?.length, 1); assert.match(r.vus, /client 1\.60\.1/); assert.match(r.vus, /1\.60\.2 non téléchargées/);
   E.joue(`state.status={...state.status,game:{client:"1.60.1",installed:true,retard:{de:"1.60.1",vers:"1.60.2"}}}`); assert.match(E.joue("JSON.stringify(verRows())"), /1\.60\.2 non téléchargées/);
 });
+test("premier lancement : une étape finie ne rend pas cliquable celle qui travaille encore", async () => {
+  E.joue(`globalThis.__av = [G.setup, G.bigiui]; globalThis.__n = 0; globalThis.__lache = null;
+    Object.assign(G, { setup: { status: async () => ({ wowOk: true, wowDir: "/jeu", addon: {}, assetsMissing: 39, gameDb: true }), assets: () => { __n++; return new Promise((r) => (__lache = r)); }, buildDb: async () => ({ ok: true }) }, bigiui: { etat: async () => null } })`);
+  const html = () => E.el("#setup-steps").innerHTML, image = () => /<button[^>]*data-setup="assets"[^>]*>[^<]*/.exec(html())?.[0];
+  const p = E.joue(`setupRun("assets")`); await E.joue(`setupRun("db")`);
+  assert.match(image(), /disabled/); assert.match(image(), /En cours/);
+  const q = E.joue(`setupRun("assets")`); assert.equal(E.joue("__n"), 1);
+  E.joue("__lache({ ok: true })"); await p; await q; assert.match(image(), /Extraire/); assert.doesNotMatch(image(), /disabled/);
+  E.joue("G.setup = __av[0]; G.bigiui = __av[1]");
+});

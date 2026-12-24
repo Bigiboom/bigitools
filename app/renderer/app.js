@@ -4679,6 +4679,7 @@ const SETUP_STEPS = [
     action: { label: "Construire", run: () => G.setup.buildDb() } },
 ];
 let setupState = null, baseEchec = false;
+const setupEnCours = new Map(); // étape -> promesse : deux étapes lancées ensemble, la première finie ne rend pas l'autre cliquable
 async function renderSetup() {
   setupState = await G.setup.status();
   setupState.bigiui = await G.bigiui.etat().catch(() => null);
@@ -4688,7 +4689,7 @@ async function renderSetup() {
     const ok = st.ok(s), blocked = st.need && !st.need(s);
     return `<div class="setup-step ${ok ? "ok" : st.optional ? "opt" : "ko"}"><span class="setup-i">${ok ? "✓" : st.optional ? "○" : "!"}</span>
       <div class="grow"><b>${esc(st.title)}</b><div class="small muted">${st.info(s)}</div></div>
-      ${st.action && (!ok || st.action.toujours) ? `<button class="btn small" data-setup="${st.key}" ${blocked ? "disabled title=\"Étape précédente requise\"" : ""}>${esc(ok ? st.action.toujours : st.action.label)}</button>` : ""}</div>`;
+      ${st.action && (!ok || st.action.toujours) ? `<button class="btn small" data-setup="${st.key}" ${setupEnCours.has(st.key) ? "disabled" : blocked ? "disabled title=\"Étape précédente requise\"" : ""}>${esc(setupEnCours.has(st.key) ? "En cours…" : ok ? st.action.toujours : st.action.label)}</button>` : ""}</div>`;
   }).join("");
   $$("[data-setup]", $("#setup-steps")).forEach((b) => b.addEventListener("click", () => setupRun(b.dataset.setup, b)));
   const essentials = ["wow", "db"].every((k) => SETUP_STEPS.find((x) => x.key === k).ok(s));
@@ -4697,10 +4698,15 @@ async function renderSetup() {
   $("#setup-ok").textContent = sansBase ? "Continuer sans la base" : essentials && !s.addon.have ? "Continuer sans l'addon" : "Terminer";
   $("#setup-ok").title = sansBase ? "Quêtes, objets et carte resteront vides. Nouvel essai au prochain lancement." : !essentials ? "Dossier du jeu et base du jeu sont nécessaires" : s.addon.have ? "" : "Sans l'addon BigiTools, aucun personnage ne s'affiche";
 }
-async function setupRun(key, btn) {
+function setupRun(key, btn) {
+  if (!setupEnCours.has(key)) setupEnCours.set(key, setupEtape(key, btn));
+  return setupEnCours.get(key);
+}
+async function setupEtape(key, btn) {
   const st = SETUP_STEPS.find((x) => x.key === key);
   if (btn) { btn.disabled = true; btn.textContent = "En cours…"; }
   const r = await st.action.run().catch((e) => ({ ok: false, error: e.message }));
+  setupEnCours.delete(key);
   if (r && r.ok === false && (r.error || r.failed?.length)) toast(`<b>${esc(st.title)}</b> : ${esc(r.error || `${pl(r.failed.length, "fichier")} non extraits. Fermer le jeu, puis réessayer.`)}`);
   if (key === "db") baseEchec = r?.ok === false;
   await renderSetup();
