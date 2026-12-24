@@ -407,7 +407,7 @@ function BigiToolsArrowBigiUI()
         if uiSent then uiSent = nil U.Trace("bigitools") end
         return
     end
-    if not U.CarteVisible() then return end
+    if not U.CarteVisible() and not (U.VeutTrace and U.VeutTrace()) then return end -- la traînée au sol suit le même itinéraire, carte fermée
     local t = tr.t
     local via = viaCur and not viaCur.now and viaCur.X == t.X and viaCur.Y == t.Y and viaCur.text
     local name = via or (state.lines and state.lines[1] and state.lines[1].text) or state.guide

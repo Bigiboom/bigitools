@@ -79,6 +79,19 @@ test("fichiers de cartes de l'addon : relus par le jeu, mêmes pages que l'app (
   same(Z.walk(2991, pts[0], pts[1]), await P.walkPath(2991, P.worldToBlock(...pts[0]), P.worldToBlock(...pts[1]), { horde: true }), "Zéphras");
 });
 
+test("hauteur du sol, pour la traînée de BigiUI : celle des cartes de l'app, rien hors des cartes", { skip }, () => {
+  const M = nav(0), i = 131072;
+  let vus = 0;
+  for (const [X, Y] of [[1719, -818], [2443.6, -1582.8], [1900, -1000]]) {
+    const z = Number(S.run(`return tostring(BigiToolsNav.ground(0, ${X}, ${Y}))`));
+    const id = M.snap(X, Y, {})[0], k = Math.floor(id / i), u = id - k * i;
+    const h = M.cluster(k).Z[u];
+    if (Number.isFinite(z)) { vus++; assert.ok(Math.abs(z - h) < 6, `${X}, ${Y} : ${z} en jeu, ${h} dans l'app`); }
+  }
+  assert.ok(vus >= 2, "au moins deux hauteurs connues");
+  assert.equal(S.run("return tostring(BigiToolsNav.ground(0, 9e5, 9e5))"), "nil");
+});
+
 test("la flèche calcule son chemin en jeu depuis la position du joueur, le suit, et dit la distance par le chemin", { skip }, async () => {
   const { AddonUI } = await import("./sim/addon.mjs");
   const { addNav } = await import("./sim/nav.mjs");

@@ -461,6 +461,32 @@ function Map:snap(X, Y, o)
     return alone or (far and { far[2] }) or {}
 end
 
+-- hauteur du sol à ce point, lissée entre les cases ; nil si les cartes ne sont pas chargées, au bord du vide ou au-dessus d'une ville souterraine
+function Nav.ground(cont, X, Y)
+    local M = BigiToolsNavData and BigiToolsNavData[cont] and Nav.map(cont)
+    if not M then return nil end
+    local m = M.m
+    local gx, gy = X / CS - m.cx0 * C - 0.5, Y / CS - m.cy0 * C - 0.5
+    local ix, iy = floor(gx), floor(gy)
+    local s, w, lo, hi = 0, 0, huge, -huge
+    for dx = 0, 1 do
+        for dy = 0, 1 do
+            local x, y = ix + dx, iy + dy
+            if x >= 0 and y >= 0 and x < m.nx * C and y < m.ny * C then
+                local c = M:cluster(floor(x / C) * m.ny + floor(y / C))
+                local a = (x % C) * C + y % C
+                local z = c and c.P[a] % 4 ~= 0 and c.Z[a]
+                if z then
+                    local p = (dx == 0 and 1 - gx + ix or gx - ix) * (dy == 0 and 1 - gy + iy or gy - iy)
+                    s, w, lo, hi = s + z * p, w + p, min(lo, z), max(hi, z)
+                end
+            end
+        end
+    end
+    if w < 0.3 or hi - lo > 6 then return nil end -- marche ou falaise : pas de moyenne
+    return s / w
+end
+
 -- position du nœud dans le monde
 function Map:pos(id)
     local k = floor(id / NODE)

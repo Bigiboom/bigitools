@@ -158,6 +158,7 @@ local function TrackedQuest()
     if not QL then return 0, false end
     local ST = NS("C_SuperTrack")
     local qid = ST and R(ST.GetSuperTrackedQuestID) or nil
+    if (not qid or qid == 0) and BigiUI and BigiUI.QueteVisee then qid = BigiUI.QueteVisee() end -- la traînée de BigiUI occupe le suivi du jeu
     if not qid or qid == 0 then
         local n = R(QL.GetNumQuestWatches) or 0
         if n > 0 then qid = R(QL.GetQuestIDForQuestWatchIndex, 1) end
