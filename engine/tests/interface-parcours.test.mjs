@@ -17,6 +17,7 @@ const moteur = async (m, a) => {
     case "mapMarkers": return { pins: [{ kind: "available", x: 5, y: 5, name: "PNJ", quests: [] }], objectives: [], log: [], available: [] };
     case "mapImage": return "data:x";
     case "guideState": return a.key === A ? { guide: "Guide d'Alpha", guideId: "g1", step: 3, total: 9, doneCount: 2, lines: [{ text: "x" }], also: [], notes: [], src: "rxp" } : { none: true, text: "Aucun guide" };
+    case "inventoryView": return { rows: [], totals: { ah: 0, vendor: 0, sell: 0, sellVendor: 0 }, space: { bags: { size: 0, used: 0, free: 0 }, bank: null }, recorded: {} };
     case "guideSuggest": return { best: null, list: [] };
     case "caves": case "mapCats": case "guideList": case "dungeonMaps": case "sessions": return [];
     default: return null;
@@ -65,6 +66,14 @@ test("carte : panneau de la zone choisie, suivi arrêté par un choix du joueur,
   // au bord est de Durotar : le point de la zone voisine est plus près que celui de Durotar
   E.joue(`renderMapSide = __rms; MAPV.search = null; LIVE.state = null; globalThis.__pos = state.raw.position; state.raw.position = { mapID: 51, x: 99, y: 50 }`);
   const r = E.joue(`(() => { const r = searchNearest({ zones: [{ uimap: 51, pts: [[1, 50]] }, { uimap: 52, pts: [[90, 50], [3, 50]] }] }); return r.zr.uimap + ":" + r.x; })()`); E.joue("state.raw.position = __pos"); assert.equal(r, "52:3");
+});
+test("courrier, donjon, objectif, conversations : délai du jour, direct sans position, aucun métier vide, limite à part pour le jeu", async () => {
+  await choisit(A); E.joue(`state.raw.mail = [{ subject: "Colis", sender: "Zoe", daysLeft: 12, items: [] }]; state.raw.ts = { mail: Math.floor(Date.now() / 1000) - 10 * 86400 }; invTab = "mail"`); await E.joue("renderInventory()");
+  assert.match(E.el("#inv-body").innerHTML, /class="warn">expire (dans 1 j|dans 2 j)/);
+  E.joue("goalPicker()"); assert.doesNotMatch(E.el("#goal-box").innerHTML, /gp-prof/);
+  E.joue(`LIVE.enabled = true; LIVE.at = Date.now(); LIVE.state = { mapID: 51, x: null, y: null, level: 20, classFile: "MAGE", hp: 40 }`); assert.equal(E.joue("livePos()"), null); assert.equal(E.joue("liveState()?.hp"), 40); E.joue("LIVE.state = null");
+  const avant = E.joue("conv.list.length"); E.joue(`conv.list = [...Array.from({ length: 70 }, (_, i) => ({ id: "j" + i, title: "En jeu", jeu: true, messages: [] })), ...conv.list]; saveConv()`);
+  assert.equal(garde.at(-1).list.filter((c) => c.jeu).length, 40); assert.ok(garde.at(-1).list.some((c) => c.id === "c1")); E.joue(`conv.list = conv.list.filter((c) => !/^j\\d/.test(c.id))`); assert.equal(E.joue("conv.list.length"), avant);
 });
 test("question du jeu en échec : le jeu est prévenu, la file continue, la réponse suivante n'est pas pour lui", async () => {
   E.joue(`show("chat")`); envoi = () => ({ error: "Claude Code introuvable" }); envois.length = E.colles.length = 0;

@@ -10,6 +10,14 @@
 - Récolte : niveau de chaque zone, zones dangereuses signalées, zones de départ de l'autre camp proposées en dernier.
 - Guide : choix entre deux quêtes, l'étape revient si l'autre quête est abandonnée.
 - Radar de groupes : « dm me », « cod » ou « stocks » n'alertent plus sans une vraie recherche de groupe.
+- Courrier : les jours restants sont ceux d'aujourd'hui, dans l'inventaire comme pour le Conseiller. La vue de tous les personnages compte le courrier à part.
+- Recherche d'une quête ou d'un objet : accents, majuscules et apostrophes sans importance. Toutes les quêtes du personnage sont examinées.
+- Bilan de session : la vie affichée avant une mort est celle du personnage, plus celle du monstre. Chaque session garde sa zone. Les journaux de combat encore présents sont relus une fois.
+- Conseiller : le modèle choisi dans les Réglages vaut dès le message suivant. Les questions posées en jeu ne chassent plus les conversations de l'app.
+- Position en direct : vie et niveau suivis même quand le jeu ne donne pas de position.
+- Objectif de métier : proposé seulement quand un métier est enregistré.
+- Capture d'écran au format TGA : un message explique quel format choisir dans le jeu.
+- BigiUI 1.0.7 inclus : clics perdus sur les pages plein écran, menus de sorts (portails, auras, postures), grimoire vide au premier appui.
 
 ## 1.0.7 (24 décembre 2026)
 

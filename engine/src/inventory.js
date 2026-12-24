@@ -196,15 +196,15 @@ export function accountOverview() {
   for (const c of dbs().P.prepare("SELECT key, name, class, level, faction, updated, data FROM character ORDER BY level DESC").all()) {
     const d = jparse(c.data) || {};
     const market = marketOf(d);
-    let bags = 0, bank = 0;
+    let bags = 0, bank = 0, mail = 0;
     for (const it of contents(d)) {
       const p = prixDe(it.id, market, it.lie);
       const unit = p.bound ? p.vendorSell : Math.max(p.vendorSell, p.ah ? Math.round(p.ah.value * 0.95) : 0);
-      if (it.where === "banque") bank += unit * it.count; else bags += unit * it.count;
+      if (it.where === "banque") bank += unit * it.count; else if (it.where === "courrier") mail += unit * it.count; else bags += unit * it.count;
     }
-    out.push({ key: c.key, name: c.name, cls: c.class, level: c.level, money: d.money || 0, bags, bank,
+    out.push({ key: c.key, name: c.name, cls: c.class, level: c.level, money: d.money || 0, bags, bank, mail,
       space: { bags: slots(d.bags), bank: Object.keys(bankOf(d)).length ? slots(bankOf(d)) : null },
       updated: c.updated ? new Date(c.updated * 1000).toISOString() : null, bankSeen: d.ts?.bank ? new Date(d.ts.bank * 1000).toISOString() : null });
   }
-  return { chars: out, total: out.reduce((s, c) => s + c.money + c.bags + c.bank, 0), money: out.reduce((s, c) => s + c.money, 0) };
+  return { chars: out, total: out.reduce((s, c) => s + c.money + c.bags + c.bank + c.mail, 0), money: out.reduce((s, c) => s + c.money, 0) };
 }

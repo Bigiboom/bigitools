@@ -169,7 +169,7 @@ export function getCharacter(key, sections) {
       .map((it) => objet(it, { count: it.count, bag: Number(bag) })).filter(Boolean));
   if (want("bags")) out.bags = flatBags(d.bags);
   if (want("bank")) out.bank = flatBags(d.bank);
-  if (want("mail")) out.mail = (Array.isArray(d.mail) ? d.mail : []).map((m) => ({ ...m, money: money(m.money),
+  if (want("mail")) out.mail = courrier(d).map(({ daysNow, ...m }) => ({ ...m, daysLeft: daysNow == null ? null : Math.max(0, Math.round(daysNow * 10) / 10), money: money(m.money),
     items: (Array.isArray(m.items) ? m.items : []).map((it) => objet(it, { count: it.count })).filter(Boolean) }));
   if (want("quests")) out.quests = questLogEnriched(d);
   if (want("reputations")) out.reputations = d.reputations;
@@ -242,16 +242,23 @@ export function charEvents(key, sinceDays = 30) {
     });
 }
 
+// Texte comparé sans accents, majuscules ni forme d'apostrophe (la base écrit « Sac d’orge », le clavier « Sac d'orge »)
+export const clair = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’‘]/g, "'").toLowerCase();
+// Courrier : « daysLeft » date de l'ouverture de la boîte ; daysNow = ce qu'il reste aujourd'hui
+export function courrier(d, now = Date.now() / 1000) {
+  const at = d?.ts?.mail || null;
+  return (Array.isArray(d?.mail) ? d.mail : []).map((m) => ({ ...m, daysNow: m.daysLeft != null && at ? m.daysLeft - (now - at) / 86400 : m.daysLeft }));
+}
 // Où est un objet, sur tous les persos
 export function findItem(query) {
   const id = /^\d+$/.test(String(query)) ? Number(query) : null;
-  const needle = String(query).toLowerCase();
+  const needle = clair(query);
   const hits = [];
   for (const c of dbs().P.prepare("SELECT key, data FROM character").all()) {
     const d = jparse(c.data) || {};
     const check = (link, place, count = 1, itemId) => {
       const p = parseLink(link) || (itemId ? { id: itemId, name: nameOf("item", itemId) || "" } : null);
-      if (p && (p.id === id || (id == null && p.name.toLowerCase().includes(needle)))) hits.push({ character: c.key, place, id: p.id, name: p.name, count });
+      if (p && (p.id === id || (id == null && clair(p.name).includes(needle)))) hits.push({ character: c.key, place, id: p.id, name: p.name, count });
     };
     for (const [slot, link] of Object.entries(d.equipment || {})) check(link, `équipé (${SLOT_NAMES[slot]})`);
     for (const [src, label] of [[d.bags, "sacs"], [Object.fromEntries(Object.entries(d.bank || {}).filter(([b]) => b !== "-1")), "banque"]]) {

@@ -265,6 +265,8 @@ const send = (ch, data) => { if (win && !win.isDestroyed() && !win.webContents.i
 const WEB_DOMAINS = ["wowhead.com", "*.wowhead.com", "icy-veins.com", "*.icy-veins.com", "method.gg", "*.method.gg", "warcraft.wiki.gg",
   "warcrafttavern.com", "*.warcrafttavern.com", "curseforge.com", "*.curseforge.com", "github.com", "*.github.com", "raw.githubusercontent.com",
   "blizzard.com", "*.blizzard.com", "tradeskillmaster.com", "*.tradeskillmaster.com"];
+// le choix des Réglages ne vaut que pour Approfondi ; changé en cours de route, la conversation reprend avec le nouveau modèle
+function modelOf(mode) { const m = MODES[mode] || MODES.approfondi; return m === MODES.approfondi ? settings.model || m.model : m.model; }
 function claudeArgs(sessionId, mode) {
   const m = MODES[mode] || MODES.approfondi;
   const args = ["-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--include-partial-messages",
@@ -276,7 +278,7 @@ function claudeArgs(sessionId, mode) {
     "--tools", "WebSearch,WebFetch", "--allowedTools", ["mcp__bigitools__*", "WebSearch", ...WEB_DOMAINS.map((d) => `WebFetch(domain:${d})`)].join(","),
     "--append-system-prompt-file", path.join(AGENT_DIR, "bigitools-prompt.md")];
   if (sessionId) args.push("--resume", sessionId);
-  const model = m === MODES.approfondi ? settings.model || m.model : m.model; // le choix des Réglages ne vaut que pour Approfondi
+  const model = modelOf(mode);
   if (model) args.push("--model", model);
   if (m.effort) args.push("--effort", m.effort);
   return args;
@@ -297,13 +299,13 @@ function killWorker(ch) {
 const PERDUE = /No conversation found/i;
 function worker(ch, sessionId, mode) {
   const w = pool[ch];
-  if (w && !w.busy && w.mode === mode && w.session === (sessionId || null)) return w;
+  if (w && !w.busy && w.mode === mode && w.model === modelOf(mode) && w.session === (sessionId || null)) return w;
   killWorker(ch);
   const c = claudeCmd();
   if (!c) return null;
   const proc = spawn(c.exe, [...c.pre, ...claudeArgs(sessionId, mode)], { cwd: AGENT_DIR, windowsHide: true, env: { ...process.env, ...c.env } });
   proc.stdin.on("error", () => {}); // Claude arrêté pendant l'envoi : « exit » prévient l'interface
-  const nw = { proc, session: sessionId || null, mode, busy: false, stderr: "", ctx: 0 };
+  const nw = { proc, session: sessionId || null, mode, model: modelOf(mode), busy: false, stderr: "", ctx: 0 };
   pool[ch] = nw;
   readline.createInterface({ input: proc.stdout }).on("line", (line) => {
     if (pool[ch] !== nw) return;
@@ -532,7 +534,7 @@ async function handleShot(f) {
     if (s2 > 0 && s2 === size) break;
     size = s2;
   }
-  if (/\.tga$/i.test(f)) return; // format que l'app ne sait pas lire
+  if (/\.tga$/i.test(f)) { send("screen:format"); return; } // format que l'app ne sait pas lire
   const img = nativeImage.createFromPath(src);
   const mk = img.isEmpty() ? null : findMarker(img);
   if (!mk) return; // screen ordinaire : on n'y touche pas

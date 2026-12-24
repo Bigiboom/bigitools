@@ -25,6 +25,7 @@ export function setGoal(charKey, { kind, target, label }) {
   ensure();
   const key = resolveChar(charKey);
   if (!key || !kind || target == null) return { error: "Objectif incomplet." };
+  if (kind === "metier" && !/^[^:]+:\d+$/.test(String(target))) return { error: "Métier non enregistré. L'ouvrir une fois en jeu." };
   dbs().P.prepare("INSERT OR REPLACE INTO goal VALUES (?, ?, ?, ?, ?)").run(key, kind, String(target), label || null, Math.floor(Date.now() / 1000));
   return goalStatus(key);
 }

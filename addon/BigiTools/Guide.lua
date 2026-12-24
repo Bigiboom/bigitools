@@ -85,9 +85,9 @@ local function showButton(name)
     -- « /tm !8 » (syntaxe Forever, comme RXPGuides) : crâne sans le retirer s'il y est déjà (le bouton peut partir deux fois :
     -- appui et relâchement d'une touche)
     local macro = ("/cleartarget\n/targetexact %s\n/tm !8"):format(name)
-    txt:SetText("Cibler : " .. name)
     glow:Hide()
-    if InCombatLockdown() then pending = macro return end
+    if InCombatLockdown() then pending = macro return end -- le nom affiché reste celui que la macro vise
+    txt:SetText("Cibler : " .. name)
     btn:SetAttribute("type1", "macro") -- clic gauche seulement (le droit sert à déplacer)
     btn:SetAttribute("macrotext1", macro)
     local p = BigiToolsDB and BigiToolsDB.markPos

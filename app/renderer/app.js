@@ -517,8 +517,8 @@ const CH = {
     get conv() { const k = guideConvKey(); conv.guides ||= {}; return (conv.guides[k] ||= { id: "guide", title: "Guide", sessionId: null, created: Date.now(), messages: [] }); } },
 };
 
-function newConversation(title = "Nouvelle conversation") {
-  const c = { id: crypto.randomUUID(), title, sessionId: null, created: Date.now(), messages: [] };
+function newConversation(title = "Nouvelle conversation", jeu) {
+  const c = { id: crypto.randomUUID(), title, ...(jeu ? { jeu: true } : {}), sessionId: null, created: Date.now(), messages: [] };
   conv.list.unshift(c);
   conv.current = c.id;
   saveConv();
@@ -557,7 +557,9 @@ function updateLongConv() {
 }
 const currentConv = () => conv.list.find((c) => c.id === conv.current);
 function guideConvKey() { try { return GUIDE.convKey || "_"; } catch { return "_"; } }
-const saveConv = () => G.conv.save({ current: conv.current, list: conv.list.slice(0, 60), addons: conv.addons ? { ...conv.addons, messages: conv.addons.messages.slice(-60) } : null,
+// 60 conversations gardées, et à part les 40 dernières ouvertes depuis le jeu (une par question) : elles ne chassent pas les autres
+const convGardees = () => { let a = 0, b = 0; return conv.list.filter((c) => (c.jeu ? ++b <= 40 : ++a <= 60)); };
+const saveConv = () => G.conv.save({ current: conv.current, list: convGardees(), addons: conv.addons ? { ...conv.addons, messages: conv.addons.messages.slice(-60) } : null,
   guides: Object.fromEntries(Object.entries(conv.guides || {}).filter(([, v]) => v.messages.length).slice(-15).map(([k, v]) => [k, { ...v, messages: v.messages.slice(-60) }])) });
 
 function msgHTML(m, i) {
@@ -667,11 +669,11 @@ async function sendPrompt(text, chKey = "main", { screen, label, instant, mode }
   const r = state.raw;
   let context = r ? `perso affiché = ${state.key} (${r.race} ${r.class} niveau ${r.level}, ${r.position?.subzone || ""} ${r.position?.zone || ""})` : "";
   // état lu en direct sur l'écran du jeu (liaison Live.lua) : plus frais que le dernier /reload
-  const lv = livePos();
+  const lv = liveState();
   if (lv) {
     await mapEnsure().catch(() => {}); // noms des zones
     const zn = zoneById(lv.mapID)?.name || `carte ${lv.mapID}`;
-    context += `. EN DIRECT (il y a ${Math.round((Date.now() - LIVE.at) / 1000)} s) : ${zn} ${lv.x.toFixed(1)}, ${lv.y.toFixed(1)}, niveau ${lv.level}`
+    context += `. EN DIRECT (il y a ${Math.round((Date.now() - LIVE.at) / 1000)} s) : ${zn} ${lv.x == null ? "(position inconnue)" : `${lv.x.toFixed(1)}, ${lv.y.toFixed(1)}`}, niveau ${lv.level}`
       + (lv.hp != null ? `, vie ${lv.hp} %` : "") + (lv.mp != null ? `, mana ${lv.mp} %` : "") + (lv.combat ? ", EN COMBAT" : "") + (lv.dead ? ", MORT" : "")
       + (lv.taxi ? ", en vol" : lv.mounted ? ", à monture" : "") + (lv.quest ? `, quête suivie #${lv.quest}${lv.questDone ? " (terminée)" : ""}` : "") + liveDetails();
   }
@@ -817,6 +819,8 @@ function jeuSansReponse(ch) {
 const SCREEN_PROMPT = "Je t'envoie un screen pris en jeu avec le bouton BigiTools. La bande en bas de l'image (agrandie en 2e image) commence par ma question " +
   "(ligne « Question : »), puis donne ma position, mon orientation, ma quête suivie et ma cible, en direct. Réponds d'abord à ma question en t'appuyant sur ce que je vois. " +
   "Si je n'ai pas posé de question, aide-moi d'après le screen : où je suis, où aller et quoi faire ensuite, ou explique ce qu'il montre (objet, mob, fenêtre, erreur).";
+let tgaDit = false;
+G.onScreenFormat?.(() => { if (tgaDit) return; tgaDit = true; toast("Capture au format TGA : illisible par l'app. Choisir JPG dans les options du jeu."); });
 G.onScreen((s) => { screenQueue.push(s); nextScreen(); });
 let screenBusy = false;
 // une question tapée dans l'app est partie pendant la préparation : celle du jeu attend son tour
@@ -839,7 +843,7 @@ async function nextScreen() {
         instant = (await call("screenFacts", { facts, key: state.key }).catch(() => null))?.text || null;
       }
       if (occupe(s)) return;
-      newConversation(`En jeu${zone ? ` : ${zone}` : ""} (${heure})`);
+      newConversation(`En jeu${zone ? ` : ${zone}` : ""} (${heure})`, true);
       const prompt = `Question posée en jeu (commande /bt, sans screen) : ${s.text}${instant ? `\n\n[Faits calculés par l'app d'après la position en direct, déjà affichés au joueur]\n${instant}` : ""}`;
       await sendPrompt(prompt, "main", { label: `En jeu : ${s.text}`, instant, mode: chatMode });
       return;
@@ -853,7 +857,7 @@ async function nextScreen() {
     }
     // Chaque screen ouvre une conversation neuve : contexte court, donc réponse rapide. Les questions de suite s'y enchaînent.
     if (occupe(s)) return;
-    newConversation(`Screen${zone ? ` : ${zone}` : ""} (${heure})`);
+    newConversation(`Screen${zone ? ` : ${zone}` : ""} (${heure})`, true);
     let prompt = instant ? `${SCREEN_PROMPT}\n\n[Faits calculés par l'app, déjà affichés au joueur]\n${instant}` : SCREEN_PROMPT;
     const lvl = s.facts?.level, dbLvl = state.raw?.level;
     if (lvl && dbLvl && lvl !== dbLvl) prompt += `\n\n[Niveau en direct sur la bande : ${lvl}. Le dossier dit ${dbLvl} car il date du dernier /reload : le bon est ${lvl}.]`;
@@ -2561,9 +2565,12 @@ async function renderInventory() {
   const rows = invFilter === "tout" ? v.rows : v.rows.filter((x) => x.verdict === invFilter);
   let main;
   if (invTab === "mail") {
-    const mail = Array.isArray(r.mail) ? r.mail : [];
+    // délai compté depuis l'ouverture de la boîte en jeu, pas figé au jour du relevé
+    const passe = r.ts?.mail ? (Date.now() / 1000 - r.ts.mail) / 86400 : 0;
+    const mail = (Array.isArray(r.mail) ? r.mail : []).map((m) => ({ ...m, reste: m.daysLeft == null ? null : m.daysLeft - passe }));
+    const delai = (j) => (j == null ? "expire dans ? j" : j <= 0 ? "délai dépassé" : j < 1 ? "expire aujourd'hui" : `expire dans ${Math.floor(j)} j`);
     main = mail.length ? mail.map((m) => `<div class="found"><img src="wowicon://large/inv_letter_15" style="width:32px;height:32px;border-radius:3px">
-      <div style="flex:1"><div class="gold">${esc(m.subject)}</div><div class="muted small">De ${esc(m.sender)} · <span class="${(m.daysLeft ?? 99) <= 3 ? "warn" : ""}">expire dans ${m.daysLeft ?? "?"} j</span>${m.money ? ` · ${moneyHTML(m.money)}` : ""}</div></div>
+      <div style="flex:1"><div class="gold">${esc(m.subject)}</div><div class="muted small">De ${esc(m.sender)} · <span class="${(m.reste ?? 99) <= 3 ? "warn" : ""}">${delai(m.reste)}</span>${m.money ? ` · ${moneyHTML(m.money)}` : ""}</div></div>
       <div style="display:flex;gap:6px">${(m.items || []).map((it) => slotHTML({ id: it.id, link: it.link, count: it.count })).join("")}</div></div>`).join("") + (v.rows.length ? invTable(rows) : "")
       : `<div class="empty-note">Courrier non enregistré. Ouvrir la boîte aux lettres en jeu.</div>`;
   } else if (invTab === "bank" && !r.bank) {
@@ -2620,11 +2627,11 @@ async function renderAccountInv() {
   const body = $("#inv-body");
   const o = await call("accountOverview").catch((e) => ({ error: e.message }));
   if (o.error) { body.innerHTML = `<div class="empty-note">${esc(o.error)}</div>`; return; }
-  body.innerHTML = `<div class="inv-sum"><div class="inv-card static"><span>Fortune du compte</span><b>${moneyShort(o.total)}</b><i>or + sacs + banque, au mieux</i></div>
+  body.innerHTML = `<div class="inv-sum"><div class="inv-card static"><span>Fortune du compte</span><b>${moneyShort(o.total)}</b><i>or + sacs + banque + courrier, au mieux</i></div>
       <div class="inv-card static"><span>Or</span><b>${moneyShort(o.money)}</b><i>sur ${o.chars.length} personnages</i></div></div>
     <table class="inv-t"><thead><tr><th>Personnage</th><th class="num">Niv.</th><th class="num">Or</th><th class="num">Sacs</th><th class="num">Banque</th><th class="num">Place libre</th><th>Données</th></tr></thead><tbody>
     ${o.chars.map((c) => `<tr class="acc-row" data-ck="${esc(c.key)}"><td><span style="color:${classColor(classFileOf(c.cls))}">${esc(charLabel(c.key))}</span></td><td class="num">${c.level}</td>
-      <td class="num">${moneyShort(c.money)}</td><td class="num">${moneyShort(c.bags)}</td><td class="num">${c.bankSeen ? (c.bank ? moneyShort(c.bank) : `<span class="muted">0</span>`) : `<span class="muted" title="Banque jamais ouverte en jeu">?</span>`}</td>
+      <td class="num">${moneyShort(c.money)}</td><td class="num">${moneyShort(c.bags)}${c.mail ? `<div class="muted small">courrier ${moneyShort(c.mail)}</div>` : ""}</td><td class="num">${c.bankSeen ? (c.bank ? moneyShort(c.bank) : `<span class="muted">0</span>`) : `<span class="muted" title="Banque jamais ouverte en jeu">?</span>`}</td>
       <td class="num">${c.space.bags.free}/${c.space.bags.size}${c.space.bank ? ` · ${c.space.bank.free}/${c.space.bank.size}` : ""}</td><td class="muted small">${ago(c.updated)}</td></tr>`).join("")}</tbody></table>
     <h4 class="acc-h">Recherche sur tous les personnages</h4>
     <input class="input" id="inv-q" placeholder="Nom d'objet…" style="width:100%;margin-bottom:12px"><div id="inv-found"></div>`;
@@ -3132,7 +3139,7 @@ ${sndRow(cat, "done", "Son de réponse prête", `Joué quand le GPS ou la répon
 // Lieu cliqué dans une réponse : la carte du chat s'y rend, avec le trajet depuis la position du perso
 document.addEventListener("click", (e) => {
   const a = e.target.closest(".maplink");
-  if (!a) return;
+  if (!a || a.dataset.gpsM) return; // lien GPS (entrée de donjon) : géré plus bas
   openChatMap({ lieu: { zone: a.dataset.zone, x: Number(a.dataset.x), y: Number(a.dataset.y), nom: a.textContent.trim() } });
 });
 
@@ -4329,9 +4336,11 @@ function liveGroup() {
 }
 window.__liveGroup = liveGroup; // diagnostic (tests)
 // Position en direct si elle est récente et que c'est bien le perso affiché : son empreinte (page 8), sinon même classe et niveau (addon ancien)
-function livePos() {
+function livePos() { const s = liveState(); return s?.x == null ? null : s; }
+// le même direct, coordonnées ou non : en donjon le jeu n'en donne pas, la vie, le combat et la quête restent connus
+function liveState() {
   const s = LIVE.state;
-  if (!s || Date.now() - LIVE.at > 10000 || s.x == null) return null;
+  if (!s || Date.now() - LIVE.at > 10000) return null;
   if (LIVE.whoPage) return LIVE.sur && LIVE.sur === state.key ? s : null;
   const r = state.raw;
   if (r && (s.classFile !== r.classFile || Math.abs(s.level - (r.level || 0)) > 1)) return null;
@@ -5027,7 +5036,7 @@ document.addEventListener("contextmenu", (e) => {
 });
 
 // ================================================================= sessions de jeu (journaux du jeu, lus après la fermeture)
-let sessSel = 0;
+let sessSel = 0, sessKey = null;
 async function renderSessions() {
   const box = $("#char-sessions"), key = state.key;
   const list = await call("sessions", { key, limit: 40 }).catch((e) => ({ error: e.message }));
@@ -5037,7 +5046,8 @@ async function renderSessions() {
     box.innerHTML = `<div class="empty-note">Aucune session pour ce personnage ${qtip("Journaux de combat et de chat écrits par le jeu à sa fermeture. Le bilan apparaît ensuite.")}</div>`;
     return;
   }
-  if (sessSel >= list.length) sessSel = 0;
+  if (sessSel >= list.length || sessKey !== key) sessSel = 0;
+  sessKey = key;
   const s = list[sessSel];
   const d = (iso) => new Date(iso).toLocaleString("fr-FR", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const n = (x) => (x ?? 0).toLocaleString("fr-FR");
@@ -5211,12 +5221,13 @@ async function setGoal(kind, target, label) {
   renderGoal();
 }
 function goalPicker() {
+  const metiers = Object.keys(state.raw?.professions || {}).filter((n) => (state.raw?.skills || []).some((s) => s.name === n));
   const box = $("#goal-box");
   box.innerHTML = `<div class="goal-pick">
     <div class="small muted">Nouvel objectif ${qtip("Objet : clic droit sur l'objet. Clé : onglet Accès.")}</div>
     <div class="goal-row"><span>Niveau</span><input class="input small" id="gp-lvl" type="number" min="2" max="60" value="${Math.min(60, (state.raw?.level || 1) + 1)}"><button class="btn small" data-gp="niveau">OK</button></div>
     <div class="goal-row"><span>Or (po)</span><input class="input small" id="gp-or" type="number" min="1" value="100"><button class="btn small" data-gp="or">OK</button></div>
-    <div class="goal-row"><span>Métier</span><select class="input small" id="gp-prof">${Object.keys(state.raw?.professions || {}).filter((n) => (state.raw?.skills || []).some((s) => s.name === n)).map((n) => `<option>${esc(n)}</option>`).join("")}</select><input class="input small" id="gp-rank" type="number" min="1" max="300" value="300"><button class="btn small" data-gp="metier">OK</button></div>
+    ${metiers.length ? `<div class="goal-row"><span>Métier</span><select class="input small" id="gp-prof">${metiers.map((n) => `<option>${esc(n)}</option>`).join("")}</select><input class="input small" id="gp-rank" type="number" min="1" max="300" value="300"><button class="btn small" data-gp="metier">OK</button></div>` : `<div class="small muted">Métier : ouvrir une fois sa fenêtre en jeu.</div>`}
     <button class="btn small ghost" id="gp-cancel">Annuler</button></div>`;
   $("#gp-cancel").addEventListener("click", renderGoal);
   $$("[data-gp]", box).forEach((b) => b.addEventListener("click", () => {

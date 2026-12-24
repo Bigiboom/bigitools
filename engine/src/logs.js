@@ -19,7 +19,7 @@ const LOGS = path.join(WOW_DIR, "Logs");
 const CHAT = path.join(LOGS, "WoWChatLog.txt");
 const BNET_CODE = /^\|K[a-z]\d+\|k$/; // ami Battle.net dans le journal du jeu : code de session, pas un nom
 const BNET_FRIEND = "Ami Battle.net";
-const PASSAGES = "passages"; // marque dans log_file
+const VIES = "vies", PASSAGES = "passages"; // marques dans log_file
 // Nettoie les MP d'amis Battle.net déjà importés sous leur code : doublons d'un message de WIM retirés, le reste renommé.
 function cleanBnetCodes() {
   const { P } = dbs();
@@ -60,7 +60,7 @@ const ADV = 19; // bloc « avancé » : GUID, propriétaire, vie, vie max, PA, P
 async function parseCombatFile(file) {
   const rl = readline.createInterface({ input: fs.createReadStream(file, { encoding: "utf8" }), crlfDelay: Infinity });
   const S = []; // une entrée par passage : A, B puis A donne trois sessions
-  let current = null;
+  let current = null, zone = null, vie = null; // zone : la dernière lue, donnée à la session qui agit ensuite ; vie : celle du joueur après un coup de mêlée
   const get = (key, t) => {
     let s = current?.char === key ? current : null;
     if (!s) S.push((s = { char: key, start: t, end: t, fights: [], spells: {}, kills: {}, deaths: [], dmgDone: 0, dmgTaken: 0, healDone: 0, recent: [], hit: new Set(), zone: null }));
@@ -79,7 +79,7 @@ async function parseCombatFile(file) {
     if (!t) continue;
     const f = splitCSV(line.slice(sp + 2));
     const ev = f[0];
-    if (ev === "ZONE_CHANGE") { if (current) current.zone = f[2]; continue; }
+    if (ev === "ZONE_CHANGE") { zone = f[2]; continue; }
     if (f.length < 9) continue;
     const srcFlags = parseInt(f[3], 16) || 0, dstFlags = parseInt(f[7], 16) || 0;
     const srcMine = isMine(srcFlags), dstMine = isMine(dstFlags), srcPet = isMyPet(srcFlags);
@@ -88,10 +88,18 @@ async function parseCombatFile(file) {
     const s = current;
     if (!s || !(srcMine || dstMine || srcPet || ev === "UNIT_DIED")) continue;
     s.end = t;
+    if (zone && (srcMine || dstMine)) s.zone = zone;
     const pre = ev.startsWith("SWING") ? 0 : ev.startsWith("ENVIRONMENTAL") ? 0 : 3;
     const spell = pre === 3 ? f[10] : ev.startsWith("SWING") ? "Mêlée" : null;
     const adv = f[9 + pre] && (f[9 + pre].includes("-") || /^0{16}$/.test(f[9 + pre])) ? ADV : 0;
     let base = 9 + pre + adv;
+    // le bloc « position et vie » est celui de l'attaquant ou de la cible : la vie ne vaut que s'il porte l'identifiant du joueur.
+    // Coup de mêlée : SWING_DAMAGE porte celui de l'attaquant, SWING_DAMAGE_LANDED (même instant) celui de la cible.
+    const hp = adv && dstMine && f[9 + pre] === f[5] ? Number(f[9 + pre + 2]) || null : null;
+    if (ev === "SWING_DAMAGE_LANDED" && hp) {
+      const coup = s.recent.findLast((x) => x.src === f[1] && x.spell === "Mêlée" && t - x.t < 50);
+      if (coup && !coup.hp) coup.hp = hp; else vie = { src: f[1], t, hp };
+    }
     if (ev.startsWith("ENVIRONMENTAL")) base += 1; // type (« Falling »…) avant le montant
     if (/_DAMAGE$/.test(ev) && !ev.endsWith("_LANDED")) {
       const amount = Number(f[base]) || 0;
@@ -107,7 +115,8 @@ async function parseCombatFile(file) {
       if (dstMine) {
         const fi = fightOf(s, t);
         fi.dmgTaken += amount; s.dmgTaken += amount;
-        s.recent.push({ t, from: f[2] === "nil" ? (ev.startsWith("ENVIRONMENTAL") ? `chute ou environnement (${f[9 + ADV] || "?"})` : "?") : f[2], spell: spell || "", amount, hp: Number(f[9 + pre + 2]) || null });
+        s.recent.push({ t, from: f[2] === "nil" ? (ev.startsWith("ENVIRONMENTAL") ? `chute ou environnement (${f[9 + ADV] || "?"})` : "?") : f[2], spell: spell || "", amount, src: f[1], hp: hp ?? (ev === "SWING_DAMAGE" && vie?.src === f[1] && t - vie.t < 50 ? vie.hp : null) });
+        vie = null;
         if (s.recent.length > 40) s.recent.shift();
       }
     } else if (/_HEAL$/.test(ev)) {
@@ -119,7 +128,7 @@ async function parseCombatFile(file) {
     } else if (ev === "UNIT_DIED") {
       if (dstMine) {
         const fi = fightOf(s, t); fi.died = true;
-        s.deaths.push({ t, zone: s.zone, recap: s.recent.filter((x) => t - x.t <= 10000).map((x) => ({ ...x, ago: Math.round((t - x.t) / 100) / 10 })) });
+        s.deaths.push({ t, zone: s.zone, recap: s.recent.filter((x) => t - x.t <= 10000).map(({ src, ...x }) => ({ ...x, ago: Math.round((t - x.t) / 100) / 10 })) });
       } else if (s.hit.has(f[5])) {
         s.kills[f[6]] = (s.kills[f[6]] || 0) + 1;
         const fi = s.fights[s.fights.length - 1]; if (fi && t - fi.end < 6000) fi.kills++;
@@ -184,6 +193,8 @@ export async function ingestLogs({ log } = {}) {
       setSeen.run(PASSAGES, 0, 0, 0);
     });
   }
+  // une fois : journaux de combat encore présents relus, pour la vie du joueur au moment des coups (avant la 1.0.8, celle du monstre)
+  if (!seen.get(VIES)) { P.prepare("DELETE FROM log_file WHERE file LIKE 'WoWCombatLog%'").run(); setSeen.run(VIES, 0, 0, 0); }
   // combat : un fichier entier, relu seulement s'il a changé
   for (const name of fs.readdirSync(LOGS).filter((n) => /^WoWCombatLog.*\.txt$/i.test(n))) {
     const file = path.join(LOGS, name);

@@ -76,7 +76,9 @@ end)
 -- anneau autour de la minicarte, ou bloc de pixels : même contenu, rangé autrement (largeur × hauteur en pixels)
 local SHAPES = { { 2, "Colonne (8 × 428)" }, { 4, "Large (16 × 216)" }, { 8, "Bloc (32 × 108)" }, { 15, "Carré (60 × 60)" } }
 local shapeChecks = {}
-local cRing
+local cRing, bMove
+-- seul le bloc se déplace
+local function MoveAllowed() if bMove then bMove:SetEnabled(not BigiToolsLive or not BigiToolsLive.Mode or BigiToolsLive.Mode() == "bloc") end end
 local function SetShape(cols)
     DB().liveMode = "bloc"
     cRing:SetChecked(false)
@@ -85,12 +87,14 @@ local function SetShape(cols)
     DB().liveCols = cols
     for c, cb in pairs(shapeChecks) do cb:SetChecked(c == cols) end
     if BigiToolsLive and BigiToolsLive.SetShape then BigiToolsLive.SetShape(cols) end -- aperçu immédiat à l'écran
+    MoveAllowed()
 end
 cRing = Check("Anneau autour de la minicarte", -66, function()
     DB().liveMode = nil
     local got = BigiToolsLive and BigiToolsLive.SetMode and BigiToolsLive.SetMode("anneau")
     cRing:SetChecked(got == "anneau")
     for c, cb in pairs(shapeChecks) do cb:SetChecked(got == "bloc" and c == (tonumber(DB().liveCols) or 2)) end
+    MoveAllowed()
 end)
 cRing:SetPoint("TOPLEFT", 150, -66)
 for i, sh in ipairs(SHAPES) do
@@ -100,7 +104,6 @@ for i, sh in ipairs(SHAPES) do
 end
 Note("Sans l'anneau : bloc de pixels, dans la forme choisie.", -140, 66)
 local moving = false
-local bMove
 bMove = Button("Déplacer la colonne", 44, -162, 170, function()
     if not moving and BigiToolsLive and BigiToolsLive.Mode() == "anneau" then return end
     moving = not moving
@@ -151,7 +154,7 @@ local function Refresh()
     local bloc = not BigiToolsLive or not BigiToolsLive.Mode or BigiToolsLive.Mode() == "bloc"
     cRing:SetChecked(not bloc)
     for c, cb in pairs(shapeChecks) do cb:SetChecked(bloc and c == cols) end
-    bMove:SetEnabled(bloc)
+    MoveAllowed()
     cTips:SetChecked(not db.noTips)
     cRadar:SetChecked(not db.noRadar)
     cLogs:SetChecked(not db.noLogs)
