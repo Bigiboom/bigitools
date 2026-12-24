@@ -5433,9 +5433,10 @@ $("#bug-send").addEventListener("click", async () => {
 });
 $("#bug-copy").addEventListener("click", async () => {
   const text = $("#bug-txt").value.trim();
+  if (bugVu?.texte === text && Date.now() - bugVu.quand < 1000) return; // double-clic : l'aperçu n'a pas encore été lu
   if (bugVu?.texte === text) { await G.bug.copy(bugVu.corps); return toast("Rapport réduit copié, sans capture."); }
   const btn = $("#bug-copy"); btn.disabled = true;
-  try { await bugNames().catch(() => {}); if (!bugConnus) return bugMontre({ texte: text, corps: await bugReduit(text) }); } finally { btn.disabled = false; }
+  try { await bugNames().catch(() => {}); if (!bugConnus) { const corps = await bugReduit(text); return bugMontre({ texte: text, corps, quand: Date.now() }); } } finally { btn.disabled = false; }
   const body = await bugReport(text);
   bugMontre(null);
   await G.bug.copy(body);

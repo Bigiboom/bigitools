@@ -187,7 +187,7 @@ let lt = null;
 
 const WATCHED = new Set(["BigiTools.lua", "Grimoire.lua", "Auctionator.lua", "WIM.lua", "BIGILUA.lua"]);
 let timer = null;
-const relit = () => { clearTimeout(timer); timer = setTimeout(() => { try { runIngest(); } catch (e) { send({ event: "error", data: String(e.message || e) }); } }, 2000); };
+const relit = () => { clearTimeout(timer); timer = setTimeout(() => { try { runIngest(); } catch (e) { send({ event: "error", data: String(e.message || e) }); clearTimeout(reessai); reessai = setTimeout(relit, Math.min(60000 * 2 ** tours++, 30 * 60000)); } }, 2000); }; // import entier en échec : repris aussi, de plus en plus espacé
 function suitJeu(debut) {
   let l = []; try { l = savedVariablesDirs(); } catch { /* dossier illisible */ }
   for (const dir of l) if (suit(dir, (f) => { if (!f || WATCHED.has(f)) relit(); }) && !debut) relit();

@@ -67,6 +67,7 @@ test("rapport de bug sans moteur : envoi refusé, copie d'un rapport réduit apr
   const txt = E.el("#bug-txt"), prev = () => E.el("#bug-prev").textContent, clic = async (id) => { E.el(id).joue("click"); await dors(200); }; txt.value = "Kiara bloquée, C:\\Users\\Marcel\\jeu, compte Marcel";
   await clic("#bug-send"); assert.deepEqual([envoye, copies], [[], []]);
   await clic("#bug-copy"); assert.deepEqual(copies, [], "premier clic : aperçu seulement"); const vu = prev(); assert.equal(E.el("#bug-avert").hidden, false); assert.match(E.el("#bug-avert").textContent, /envoi impossible/); assert.equal(E.el("#bug-thumb").hidden, true); assert.equal(E.el("#bug-det").open, true);
+  await clic("#bug-copy"); assert.deepEqual(copies, [], "double-clic : rien n'est copié sans relecture"); await dors(900);
   await clic("#bug-copy"); assert.deepEqual(copies, [vu], "copié : exactement l'aperçu"); assert.deepEqual(envoye, []);
   assert.match(vu, /bloquée/); assert.match(vu, /BigiTools 1\.2\.3/); assert.match(vu, /Cannot read properties of undefined/); assert.match(vu, /database is locked/); assert.match(vu, /no such file or directory/); assert.match(vu, /3 lignes laissées de côté/);
   assert.doesNotMatch(vu, /Marcel|Kiara|Bromir|Torvald|Jeux|Quêtes en cours|Dernières actions|Onglet|Personnage|capture impossible/);
@@ -99,4 +100,9 @@ test("données du jeu : chaque table est écrite sur le disque pour de bon avant
     fs.fsyncSync = (d) => { sur++; return o.f(d); }; fs.renameSync = (a, b) => { if (/\\.nouveau.*\\.tmp$/.test(a)) { if (/complet$/.test(b)) vu = [tables, sur - 1]; else tables++; } return o.r(a, b); };
     const G = await import(${JSON.stringify(src("gamedata"))}); await G.downloadSources(null); console.log(JSON.stringify(vu));`;
   const r = spawnSync(process.execPath, ["--no-warnings", "--input-type=module", "-e", code], { env: { ...process.env, BIGITOOLS_DATA: path.join(TMP, "sources17") }, encoding: "utf8" }), [tables, surs] = JSON.parse(r.stdout || "[0,0]"); assert.ok(tables > 20, r.stderr); assert.equal(surs, tables);
+});
+test("import : une erreur qui arrête tout le relevé est retentée, de plus en plus espacée", () => {
+  const s = lit("engine/src/service.js"), delais = []; const attends = (f, d) => { delais.push(d); if (d === 2000) f(); return 1; };
+  joue({ send() {}, runIngest: () => { throw new Error("database is locked"); }, setTimeout: attends, clearTimeout() {} }, `let timer = null, reessai = null, tours = 0;\n${/^const relit = .*$/m.exec(s)[0]}\nreturn relit;`)();
+  assert.deepEqual(delais, [2000, 60000]);
 });
