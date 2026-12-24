@@ -134,6 +134,8 @@ async function travaille(titre, fn, reussi, l = null, suite = "") {
 }
 A.onAvance((a) => { if (vue !== "travail") return; $("#bu-barre").style.width = `${Math.round(a.part * 100)}%`; $("#bu-etape").textContent = a.etape;
   if (suivi && a.phase && a.phase !== suivi.phase) { suivi.phase = a.phase; $("#bu-suivi").innerHTML = listeEtapes(suivi.l, (c) => etatDe(c, a.phase)); } });
+// listes d'addons occupées par un autre programme : dit tout de suite, repris seul au prochain lancement
+const partiel = (r) => (r.partiel ? note(`Partiel : ${r.restes.length} liste${r.restes.length > 1 ? "s" : ""} d'addons occupée${r.restes.length > 1 ? "s" : ""} par un autre programme, certains addons peuvent rester désactivés. Nouvel essai au prochain lancement de BigiTools, jeu fermé.`) : "");
 const note = (t) => `<p class="small muted">${t}</p>`;
 const AGIT = {
   ferme, recharge: charge, anciens: vueAnciens, retourApres: async () => { await charge(); if (P?.retour && vue === "installee") vueRetour(); }, retour: vueRetour, accueil: () => (P.installe ? vueInstallee() : vueAvant()),
@@ -146,9 +148,9 @@ const AGIT = {
   },
   reprend: (b) => {
     const g = L.groupes.find((x) => x.cle === b.dataset.cle);
-    return travaille(`Remise de ${g.titre}`, () => A.reprend(dir, [g.cle]), (r) => `<b>${esc(r.repris.join(", "))} : de retour dans le jeu</b><p>Le jeu peut être lancé.</p>`, null, `<button class="btn" data-a="anciens">Anciens addons</button>`);
+    return travaille(`Remise de ${g.titre}`, () => A.reprend(dir, [g.cle]), (r) => `<b>${esc(r.repris.join(", "))} : de retour dans le jeu</b><p>Le jeu peut être lancé.</p>${partiel(r)}`, null, `<button class="btn" data-a="anciens">Anciens addons</button>`);
   },
-  revient: () => { const reglages = !!$("#bu-reglages")?.checked; return travaille("Retour à l'ancienne interface", () => A.revient(dir, reglages), (r) => `<b>Ancienne interface remise en place</b><p>Le jeu peut être lancé.</p>${note(`Dossier avec BigiUI mis de côté : ${esc(chemin(r.cote))}`)}`); },
+  revient: () => { const reglages = !!$("#bu-reglages")?.checked; return travaille("Retour à l'ancienne interface", () => A.revient(dir, reglages), (r) => `<b>Ancienne interface remise en place${r.partiel ? ", en partie" : ""}</b><p>Le jeu peut être lancé.</p>${partiel(r)}${note(`Dossier avec BigiUI mis de côté : ${esc(chemin(r.cote))}`)}`); },
   maj: () => travaille("Mise à jour", () => A.maj(dir), (r) => `<b>${r.maj.length ? esc(r.maj.map((x) => `${x.nom === "BIGILUA" ? "BigiUI" : x.nom} ${x.version}`).join(", ")) + " installé" + (r.maj.length > 1 ? "s" : "") : "Déjà à jour"}</b><p>Le jeu peut être lancé.</p>`),
 };
 el.addEventListener("click", (e) => { const b = e.target.closest("[data-a]"); if (b && !b.disabled) AGIT[b.dataset.a](b); });
@@ -166,7 +168,7 @@ window.addEventListener("keydown", (e) => {
 }, true);
 
 // ------------------------------------------------ messages au lancement
-const reprise = (r) => (r?.resultat === "terminee" ? "Opération terminée au redémarrage."
+const reprise = (r) => (r?.resultat === "partielle" ? "Des listes d'addons sont encore occupées par un autre programme. Nouvel essai au prochain lancement." : r?.resultat === "terminee" ? "Opération terminée au redémarrage."
   : r?.resultat !== "annulee" ? esc(r?.error || "")
   : r.quoi === "retour" ? "BigiUI est toujours en place. Le retour est à relancer." + (r.garde ? ` Réglages de la dernière partie gardés dans ${esc(r.garde)}.` : "") : r.quoi === "installation" ? "L'interface d'avant a été remise en place." : "Rien n'a changé dans le jeu. À relancer.");
 A.onInfo((d) => {

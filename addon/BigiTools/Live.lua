@@ -292,7 +292,8 @@ local ROT_SOLO = { { 1, PagePerso }, { 2, PageQuete }, { 3, PageCible }, { 8, Pa
 local ROT_GROUP = { { 1, PagePerso }, { 6, PageGroupe }, { 2, PageQuete }, { 6, PageGroupe }, { 3, PageCible }, { 6, PageGroupe }, { 7, PageNoms }, { 8, PageIdentite } }
 
 -- Message en cours d'envoi (/bt) : { id, bytes, parts, order = liste des morceaux à envoyer, pos }
-local MSG_MAX, msgId, msg = 279, 0, nil -- 31 morceaux de 9 octets au plus
+-- numéro de départ différent à chaque /reload : la première question d'une session n'est pas prise pour la dernière de la précédente
+local MSG_MAX, msgId, msg = 279, (type(time) == "function" and time() or 0) % 63, nil -- 31 morceaux de 9 octets au plus
 local function PageMessage(put)
     local part = msg.order[msg.pos]
     put(msg.id, 6)

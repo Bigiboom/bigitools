@@ -105,6 +105,21 @@ export function resolveChar(key) {
   if (shown) { const r = P.prepare("SELECT key FROM character WHERE key = ?").get(shown); if (r) return r.key; }
   return P.prepare("SELECT key FROM character ORDER BY updated DESC LIMIT 1").get()?.key ?? null;
 }
+// Personnage nommé dans une demande : un seul doit correspondre, sinon refus. Jamais de repli sur le personnage affiché, une faute de
+// frappe modifierait sa progression. Sans nom : le personnage affiché.
+export function charNomme(nom) {
+  const plat = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[\s-]+/g, " ").trim();
+  const n = plat(nom);
+  if (!n) return resolveChar();
+  const tous = dbs().P.prepare("SELECT key, name FROM character ORDER BY updated DESC").all();
+  const exact = tous.filter((r) => r.key === String(nom).trim());
+  let l = exact.length ? exact : tous.filter((r) => plat(r.key) === n);
+  if (!l.length) l = tous.filter((r) => plat(r.name) === n);
+  if (!l.length) l = tous.filter((r) => plat(r.key).includes(n));
+  if (l.length === 1) return l[0].key;
+  throw new Error(l.length ? `Plusieurs personnages correspondent à « ${nom} » : ${l.map((r) => r.key).join(", ")}. Préciser la clé complète. Rien n'a été fait.`
+    : `Aucun personnage ne correspond à « ${nom} ». Personnages connus : ${tous.map((r) => r.key).join(", ") || "aucun"}. Rien n'a été fait.`);
+}
 export function shownChar() {
   const f = process.env.BIGITOOLS_SHOWN;
   if (!f) return null;
@@ -610,7 +625,7 @@ export function addNote({ text, kind = "fait", perso = null, source = "BigiTools
   text = String(text || "").trim();
   if (text.length < 5) throw new Error("Note trop courte.");
   if (!NOTE_KINDS.includes(kind)) kind = "fait";
-  const k = perso && perso !== "tous" ? resolveChar(perso) : null;
+  const k = perso && perso !== "tous" ? charNomme(perso) : null;
   const { P } = dbs();
   const dup = P.prepare("SELECT id FROM player_note WHERE text = ? AND IFNULL(char_key, '') = ?").get(text, k || "");
   if (dup) return { id: dup.id, deja: true };

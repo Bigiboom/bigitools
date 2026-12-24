@@ -385,7 +385,7 @@ export async function install(ref, { fileId } = {}) {
     ref = p.github || p.cf;
   }
   const topEntry = TOP.find((x) => x.slug === ref && x.id);
-  if (topEntry && !KNOWN.some((k) => k.key === ref)) ref = topEntry.id; // slug inconnu de cfwidget : on passe par l'ID de projet
+  if (topEntry && !KNOWN.some((k) => k.key === ref)) ref = String(topEntry.id); // slug inconnu de cfwidget : on passe par l'ID de projet
   const known = KNOWN.find((k) => k.key === ref || (k.github && k.github.repo.toLowerCase() === ref.toLowerCase()));
   const regGithub = Object.values(reg).find((r) => r.github?.repo && (r.key === ref || r.github.repo.toLowerCase() === ref.toLowerCase()));
   let file, meta;
@@ -559,5 +559,12 @@ export function restoreBackup(backupPath) {
   let saved;
   try { fs.cpSync(p, tmp, { recursive: true }); [saved = null] = swapIn(new Map([[folder, tmp]])); }
   finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+  // le registre décrit la version téléchargée : il suit celle qui vient d'être remise, sinon la page Addons annonce encore la nouvelle
+  const reg = registry(), e = Object.values(reg).find((r) => r.folders?.includes(folder));
+  if (e) {
+    const toc = installed().find((x) => x.key === e.key)?.tocVersion || null;
+    Object.assign(e, { fileId: null, fileName: null, display: toc, toc, installedAt: new Date(fs.statSync(p).mtimeMs).toISOString() });
+    saveRegistry(reg);
+  }
   return { ok: true, folder, restored: tocVersion(path.join(ADDONS_DIR, folder)), previousSavedTo: saved, note: "/reload en jeu (ou relancer le jeu) pour charger cette version." };
 }

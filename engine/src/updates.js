@@ -84,8 +84,12 @@ export async function checkGameData({ force = false, log, progress } = {}) {
   if (!force && !absent && !st.incomplet && prev && prev.client === sig.client && prev.questiedb === sig.questiedb && prev.schema === sig.schema) return { changed: false, sig };
   log?.(`[maj] données du jeu : client ${prev?.client} -> ${sig.client}, QuestieDB ${prev?.questiedb} -> ${sig.questiedb}, schéma ${prev?.schema ?? 1} -> ${sig.schema}`);
   let downloaded = true;
-  try { await downloadSources((m) => progress?.({ stage: "download", msg: m })); } catch (e) { downloaded = false; log?.(`[maj] téléchargement des tables impossible (${e.message}) : on reconstruit avec les fichiers déjà là, nouvel essai au prochain contrôle`); }
-  if (!downloaded && !force && (!prev || pareil(prev)) && !absent && !quetes?.changed) return { changed: false, sig }; // toujours hors ligne : la base partielle reste, rien à reconstruire
+  try { await downloadSources((m) => progress?.({ stage: "download", msg: m })); } catch (e) { downloaded = false; log?.(`[maj] téléchargement des tables impossible (${e.message}) : la base en place est gardée, nouvel essai au prochain contrôle`); }
+  // Ce que la base contiendra vraiment : sans téléchargement, les tables restent celles de l'ancien client. Noté tel quel : la mise à jour
+  // du client reste due, et la même base n'est jamais reconstruite deux fois.
+  const reel = downloaded ? sig : { ...sig, client: prev?.client ?? null };
+  const deja = (a) => !!a && a.client === reel.client && a.questiedb === reel.questiedb && a.schema === reel.schema;
+  if (!downloaded && !force && !absent && (prev ? deja(prev) || (deja(st.attente?.sources) && fs.existsSync(GAME_DB + ".tmp")) : !quetes?.changed)) return { changed: false, differe: true, sig }; // toujours hors ligne : la base en place reste
   closeGameDB();
   st = load(); if (st.attente) { delete st.attente; save(st); } // le .tmp va être remplacé : ses sources ne valent plus
   let installed = true;
@@ -96,9 +100,9 @@ export async function checkGameData({ force = false, log, progress } = {}) {
     if (!e.swap) throw e;
     installed = false; // base occupée (un chat est ouvert) : la nouvelle attend en .tmp, installée au prochain démarrage du service
   }
-  // téléchargement incomplet : sources d'avant, on retentera. Base pas encore installée : son état attend avec elle.
+  // téléchargement incomplet : le client d'avant est noté, on retentera. Base pas encore installée : son état attend avec elle.
   const at = Date.now(); st = load();
-  if (installed) { if (downloaded) st.sources = sig; st.gameDataAt = at; delete st.attente; } else st.attente = { sources: downloaded ? sig : prev, at };
+  if (installed) { if (downloaded || prev) st.sources = reel; st.gameDataAt = at; delete st.attente; } else st.attente = { sources: downloaded || prev ? reel : null, at };
   if (downloaded) delete st.incomplet; else if (!prev) st.incomplet = true; // premier téléchargement coupé : la base partielle ne sert pas de référence
   save(st);
   // nouvel essai au prochain contrôle

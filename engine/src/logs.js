@@ -243,12 +243,13 @@ function charAt(t) {
 export function attributeAll() {
   const { P } = dbs();
   let n = 0;
-  const rows = P.prepare("SELECT rowid, t FROM whisper WHERE char_key IS NULL").all();
+  const rows = P.prepare("SELECT rowid, t, character FROM whisper WHERE char_key IS NULL").all();
+  const court = (n) => String(n || "").split(/[ -]/)[0].toLowerCase(); // nom noté par WIM ou BigiUI : jamais rangé chez un autre
   const upW = P.prepare("UPDATE whisper SET char_key = ? WHERE rowid = ?");
   const loots = P.prepare("SELECT rowid, t FROM loot WHERE char_key IS NULL").all();
   const upL = P.prepare("UPDATE loot SET char_key = ? WHERE rowid = ?");
   tx(P, () => {
-    for (const r of rows) { const k = charAt(r.t); if (k) { upW.run(k, r.rowid); n++; } }
+    for (const r of rows) { const k = charAt(r.t); if (k && (!r.character || court(k) === court(r.character))) { upW.run(k, r.rowid); n++; } }
     for (const r of loots) { const k = charAt(r.t); if (k) { upL.run(k, r.rowid); n++; } }
   });
   return n;

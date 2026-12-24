@@ -35,7 +35,7 @@ const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8"))
 // écrit à côté puis renomme : une coupure ne laisse jamais de fichier tronqué. Renommage refusé un instant (antivirus) : quelques essais.
 function saveFile(f, data) {
   const tmp = `${f}.${process.pid}.tmp`;
-  fs.writeFileSync(tmp, data);
+  try { fs.writeFileSync(tmp, data); } catch (e) { try { fs.rmSync(tmp, { force: true }); } catch { /* reste */ } throw e; } // disque plein : l'ancien fichier est intact
   for (let i = 0; ; i++) {
     try { fs.renameSync(tmp, f); return; }
     catch (e) {
@@ -46,6 +46,13 @@ function saveFile(f, data) {
   }
 }
 const writeJSON = (f, v) => saveFile(f, JSON.stringify(v, null, 1));
+// Enregistrement demandé par l'interface : un échec (disque plein, dossier protégé) est affiché, l'app continue avec la valeur en mémoire.
+const disque = (e) => (e?.code === "ENOSPC" ? "Disque plein : libérer de la place, puis réessayer." : `Écriture refusée (${e?.code || e?.message || e}).`);
+let ditA = 0;
+function enregistre(f, v) {
+  try { writeJSON(f, v); return true; }
+  catch (e) { console.error("[disque]", e); if (Date.now() - ditA > 60e3) { ditA = Date.now(); send("app:disque", disque(e)); } return false; }
+}
 const hasFile = (f) => { try { return fs.statSync(f).size > 0; } catch { return false; } }; // un fichier vide compte comme absent
 // copie de secours, relue si le fichier principal est illisible
 const readSafe = (f, d) => readJSON(f, null) || readJSON(f + ".bak", d);
@@ -55,7 +62,13 @@ backup(SETTINGS_FILE);
 
 // Dossier du jeu (…\World of Warcraft\_forever_) : variable d'environnement, sinon choix fait à l'installation, sinon
 // emplacements habituels. Vide : l'assistant de premier lancement le demande.
-const isWowDir = (d) => !!d && (fs.existsSync(path.join(d, ".flavor.info")) || fs.existsSync(path.join(d, "Interface", "AddOns")));
+// Seulement Forever : .flavor.info le dit (wowf). Sans ce fichier, un dossier d'une autre version (_retail_, _classic_…) est refusé.
+const isWowDir = (d) => {
+  if (!d) return false;
+  let f = "";
+  try { f = fs.readFileSync(path.join(d, ".flavor.info"), "utf8").trim(); } catch { /* absent */ }
+  return f ? /\bwowf\b/i.test(f) : fs.existsSync(path.join(d, "Interface", "AddOns")) && !/^_(?!forever).+_$/i.test(path.basename(d));
+};
 // Dossiers où Battle.net a installé WoW, quel que soit le disque (le registre, lui, peut désigner un autre client).
 function wowBattleNet() {
   try {
@@ -75,9 +88,7 @@ process.env.BIGITOOLS_DATA = DATA; // transmis au service moteur et au serveur M
 if (WOW_DIR) process.env.BIGITOOLS_WOW_DIR = WOW_DIR;
 const ASSET_DIR = path.join(USER, "assets"); // polices et textures extraites du jeu du joueur (jamais distribuées)
 const SCREENS_DIR = process.env.BIGITOOLS_USERDATA ? path.join(USER, "screens") : path.join(DATA, "screens"); // copies des screens envoyés à Claude
-fs.mkdirSync(DATA, { recursive: true });
-fs.mkdirSync(ICON_CACHE, { recursive: true });
-fs.mkdirSync(SCREENS_DIR, { recursive: true });
+for (const d of [DATA, ICON_CACHE, SCREENS_DIR]) try { fs.mkdirSync(d, { recursive: true }); } catch (e) { console.error("[disque]", e); } // la fenêtre s'ouvre quand même
 
 let win;
 
@@ -110,12 +121,18 @@ function claudeCmd() {
   }
   return null;
 }
-// Configuration MCP du Conseiller, écrite au lancement avec les vrais chemins de cette installation
+// Configuration MCP du Conseiller, écrite avec les vrais chemins de cette installation : au lancement, puis vérifiée avant chaque question
 const MCP_FILE = path.join(USER, "mcp.json");
 // perso affiché dans l'app : lu par les outils de l'assistant quand il ne précise pas le perso
 const SHOWN_FILE = path.join(USER, "shown-char.json");
-writeJSON(MCP_FILE, { mcpServers: { bigitools: { command: NODE, args: ["--no-warnings", path.join(ENGINE, "mcp.js")],
-  env: { ...NODE_ENV, BIGITOOLS_DATA: DATA, BIGITOOLS_SHOWN: SHOWN_FILE, ...(WOW_DIR ? { BIGITOOLS_WOW_DIR: WOW_DIR } : {}) } } } });
+const MCP = { mcpServers: { bigitools: { command: NODE, args: ["--no-warnings", path.join(ENGINE, "mcp.js")],
+  env: { ...NODE_ENV, BIGITOOLS_DATA: DATA, BIGITOOLS_SHOWN: SHOWN_FILE, ...(WOW_DIR ? { BIGITOOLS_WOW_DIR: WOW_DIR } : {}) } } } };
+// null si le fichier est en place, sinon la raison : seul le Conseiller en dépend, l'app s'ouvre sans lui
+function mcpPret() {
+  try { if (JSON.stringify(readJSON(MCP_FILE, null)) !== JSON.stringify(MCP)) writeJSON(MCP_FILE, MCP); return null; }
+  catch (e) { console.error("[disque]", e); return `Conseiller indisponible. ${disque(e)}`; }
+}
+mcpPret();
 
 // ---------------------------------------------------------------- service de données (node système)
 let svc = null, svcSeq = 0, svcFails = 0, svcTicks = 0, svcPause = false;
@@ -337,7 +354,7 @@ function worker(ch, sessionId, mode) {
 
 ipcMain.handle("chat:prewarm", (_, { ch = "main", sessionId, mode = "approfondi" } = {}) => {
   const w = pool[ch];
-  if (w?.busy) return false;
+  if (w?.busy || mcpPret()) return false;
   // en Auto : le processus déjà ouvert sur cette conversation est gardé, quel que soit son mode ; sinon Rapide, le cas le plus courant
   const nw = worker(ch, sessionId, mode !== "auto" ? mode : w && w.session === (sessionId || null) ? w.mode : "rapide");
   if (nw && nw !== w) restWorker(ch, nw, 10);
@@ -347,6 +364,8 @@ ipcMain.handle("chat:prewarm", (_, { ch = "main", sessionId, mode = "approfondi"
 let sending = false, stops = 0;
 ipcMain.handle("chat:send", async (_, { ch = "main", prompt, sessionId, context, screen, screens, mode = "approfondi", question, charKey }) => {
   if (sending || Object.values(pool).some((w) => w.busy)) return { error: "Une réponse est déjà en cours." };
+  const sansMcp = mcpPret();
+  if (sansMcp) return { error: sansMcp };
   if (charKey) { try { writeJSON(SHOWN_FILE, { key: charKey, t: Date.now() }); } catch { /* disque : l'outil retombe sur le dernier perso */ } }
   let route = null;
   const stop0 = stops;
@@ -380,14 +399,13 @@ let convBak = 0;
 ipcMain.handle("conv:load", () => readSafe(CONV_FILE, { current: null, list: [] }));
 ipcMain.handle("conv:save", (_, data) => {
   if (Date.now() - convBak > 10 * 60e3) { convBak = Date.now(); backup(CONV_FILE); }
-  writeJSON(CONV_FILE, data);
-  return true;
+  return enregistre(CONV_FILE, data);
 });
 ipcMain.handle("settings:get", () => settings);
 ipcMain.handle("settings:set", (_, s) => {
   const turnedOn = s.addonsAuto && !settings.addonsAuto;
   settings = { ...settings, ...s };
-  writeJSON(SETTINGS_FILE, settings);
+  enregistre(SETTINGS_FILE, settings);
   if (turnedOn) addonsCycle();
   return settings;
 });
@@ -806,6 +824,9 @@ const newer = (a, b) => { const p = (v) => String(v).replace(/^v/, "").split("."
 let appUpdate = null; // dernier état envoyé à l'interface
 let appUpdateCheck = null; // vérification à la demande (panneau « État de BigiTools »)
 function sendUpdate(u) { appUpdate = u; send("app:update", u); }
+// Résultat d'une vérification : une mise à jour déjà trouvée ou en téléchargement n'est jamais effacée par lui
+function verifie(u) { if (!appUpdate || ["uptodate", "error"].includes(appUpdate.state)) sendUpdate(u); return u; }
+const panne = (e) => ({ state: "error", error: /fetch failed|ENOTFOUND|EAI_AGAIN|ECONN|ERR_(INTERNET|NAME|NETWORK|CONNECTION|PROXY)|timeout/i.test(`${e?.name} ${e?.code} ${e?.message}`) ? "réseau injoignable" : String(e?.message || e).slice(0, 200) });
 function startAppUpdates() {
   if (process.env.BIGITOOLS_USERDATA && !process.env.BIGITOOLS_UPDATE_TEST) return; // tests : pas de réseau ni d'installation, sauf test de mise à jour explicite
   if (INSTALLED && process.platform === "win32") { // Mac : pas de signature Apple, donc pas d'installation automatique ; notification plus bas
@@ -816,27 +837,28 @@ function startAppUpdates() {
     au.on("download-progress", (p) => sendUpdate({ state: "downloading", version: appUpdate?.version, percent: Math.round(p.percent) }));
     au.on("update-downloaded", (i) => sendUpdate({ state: "ready", version: i.version, notes: typeof i.releaseNotes === "string" ? i.releaseNotes : null }));
     au.on("error", (e) => { if (appUpdate?.state === "downloading") sendUpdate({ state: "error", version: appUpdate.version, error: String(e?.message || e).slice(0, 200) }); });
-    const check = () => au.checkForUpdates().catch(() => {});
     appUpdateCheck = async () => {
       const r = await au.checkForUpdates().catch((e) => ({ error: e }));
-      if (r?.error) return { state: "error", error: String(r.error?.message || r.error).slice(0, 200) };
+      if (r?.error) return verifie(panne(r.error));
       const v = r?.updateInfo?.version;
-      if (!v || !newer(v, currentVersion())) { if (!appUpdate || appUpdate.state === "uptodate") sendUpdate({ state: "uptodate", version: currentVersion() }); }
+      if (!v || !newer(v, currentVersion())) verifie({ state: "uptodate", version: currentVersion() });
       return appUpdate || { state: "uptodate", version: currentVersion() };
     };
-    setTimeout(check, 30000); setInterval(check, 6 * 3600 * 1000);
+    setTimeout(appUpdateCheck, 30000); setInterval(appUpdateCheck, 6 * 3600 * 1000);
     return;
   }
-  appUpdateCheck = async () => { await check(); return appUpdate || { state: "uptodate", version: currentVersion() }; };
-  const check = async () => {
+  appUpdateCheck = async () => {
     try {
       const r = await fetch(`https://api.github.com/repos/${RELEASES.owner}/${RELEASES.repo}/releases/latest`, { signal: AbortSignal.timeout(15000), headers: { "User-Agent": "bigitools-app", Accept: "application/vnd.github+json" } });
-      if (!r.ok) return;
+      if (!r.ok) throw new Error(`GitHub a répondu ${r.status}`);
       const j = await r.json();
-      if (j?.tag_name && newer(j.tag_name, currentVersion())) sendUpdate({ state: "available", version: String(j.tag_name).replace(/^v/, ""), url: j.html_url, notes: String(j.body || "").slice(0, 1500) });
-    } catch { /* hors ligne */ }
+      if (!j?.tag_name) throw new Error("réponse de GitHub illisible");
+      if (newer(j.tag_name, currentVersion())) sendUpdate({ state: "available", version: String(j.tag_name).replace(/^v/, ""), url: j.html_url, notes: String(j.body || "").slice(0, 1500) });
+      else verifie({ state: "uptodate", version: currentVersion() });
+      return appUpdate;
+    } catch (e) { return verifie(panne(e)); }
   };
-  setTimeout(check, 30000); setInterval(check, 6 * 3600 * 1000);
+  setTimeout(appUpdateCheck, 30000); setInterval(appUpdateCheck, 6 * 3600 * 1000);
 }
 ipcMain.handle("app:update:get", () => appUpdate);
 ipcMain.handle("app:update:check", async () => (appUpdateCheck ? appUpdateCheck() : { state: "dev", version: currentVersion() })); // exe de développement : pas de mise à jour
@@ -916,11 +938,13 @@ ipcMain.handle("setup:chooseWow", async () => {
   const r = await dialog.showOpenDialog(win, { title: "Dossier de World of Warcraft (ou son sous-dossier _forever_)", properties: ["openDirectory"] });
   if (r.canceled || !r.filePaths[0]) return { ok: false };
   let d = r.filePaths[0];
-  if (!isWowDir(d) && isWowDir(path.join(d, "_forever_"))) d = path.join(d, "_forever_");
-  if (!isWowDir(d)) return { ok: false, error: "Dossier non reconnu : Interface\\AddOns ou .flavor.info attendu (en général …\\World of Warcraft\\_forever_)." };
+  // dossier World of Warcraft, ou une autre version (_retail_…) : le _forever_ de la même installation
+  if (!isWowDir(d)) d = [path.join(d, "_forever_"), path.join(path.dirname(d), "_forever_")].find(isWowDir) || d;
+  if (!isWowDir(d)) return { ok: false, error: "Dossier de WoW Forever non reconnu. Choisir …\\World of Warcraft\\_forever_ (les autres versions du jeu, _retail_ ou _classic_, ne conviennent pas)." };
   if (bigiui.occupe()) return { ok: false, error: "Remplacement des addons en cours : changer de dossier une fois terminé." }; // app.exit ne passe pas par before-quit
+  const avant = settings.wowDir;
   settings.wowDir = d.replace(/\\/g, "/");
-  writeJSON(SETTINGS_FILE, settings);
+  try { writeJSON(SETTINGS_FILE, settings); } catch (e) { settings.wowDir = avant; return { ok: false, error: `Choix non enregistré. ${disque(e)}` }; }
   const repart = () => { if (bigiui.occupe()) return setTimeout(repart, 500); app.relaunch(); app.exit(0); };
   setTimeout(repart, 300); // tout repart avec le bon dossier
   return { ok: true, wowDir: settings.wowDir };
@@ -1025,5 +1049,5 @@ ipcMain.handle("bug:copy", (_, text) => { clipboard.writeText(bugScrub(text || "
 ipcMain.handle("bug:showShot", () => { if (bugShot) shell.showItemInFolder(bugShot.file); return !!bugShot; });
 // ---------------------------------------------------------------- BigiTools + BigiUI en un geste (écran renderer\bigiui.js)
 const bigiui = require("./bigiui-ipc.js")({ app, ipcMain, shell, root: ROOT, wowDir: WOW_DIR, candidats: process.env.BIGITOOLS_USERDATA ? [] : WOW_CANDIDATES, send: (...a) => send(...a), pause: pauseService }); // tests : seulement le dossier donné
-ipcMain.handle("setup:done", () => { settings.setupDone = true; writeJSON(SETTINGS_FILE, settings); return true; });
+ipcMain.handle("setup:done", () => { settings.setupDone = true; return enregistre(SETTINGS_FILE, settings); });
 ipcMain.handle("setup:open", (_, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return true; });

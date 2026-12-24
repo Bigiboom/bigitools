@@ -21,7 +21,8 @@ export async function computeItemTips() {
   const { P } = dbs();
   const chars = P.prepare("SELECT key, data FROM character").all().map((r) => ({ key: r.key, d: jparse(r.data) || {} }));
   // « Prénom-Nom » : le prénom ; le nom quand plusieurs personnages ont le même prénom
-  const label = (key) => { const k = String(key), i = k.indexOf("-"), p = k.slice(0, i); return i < 0 ? k : chars.filter((c) => c.key.startsWith(`${p}-`)).length > 1 ? k.slice(i + 1) || k : p || k; };
+  const court = (key) => { const k = String(key), i = k.indexOf("-"), p = k.slice(0, i); return i < 0 ? k : chars.filter((c) => c.key.startsWith(`${p}-`)).length > 1 ? k.slice(i + 1) || k : p || k; };
+  const label = (key) => (chars.filter((c) => court(c.key) === court(key)).length > 1 ? String(key) : court(key)); // deux personnages au même nom affiché : clé complète
   const out = { markets: {}, held: new Map(), chars: {} };
 
   // prix : un tableau par marché utilisé par au moins un perso (« PvP Horde »…)
@@ -72,7 +73,7 @@ export async function computeItemTips() {
         }
       } catch { /* liste BiS indisponible */ }
     }
-    out.chars[c.key] = { market: marketOf(c.d.faction) || null, v, bis };
+    out.chars[c.key] = { nom: label(c.key), market: marketOf(c.d.faction) || null, v, bis };
   }
   return out;
 }
@@ -96,7 +97,7 @@ export async function writeItemTips() {
   L.push("  },");
   L.push("  c = {");
   for (const [key, c] of Object.entries(t.chars)) {
-    L.push(`    [${q(key)}] = { m = ${q(c.market || "")},`);
+    L.push(`    [${q(key)}] = { n = ${q(c.nom)}, m = ${q(c.market || "")},`);
     L.push("      v = {"); for (const [id, x] of c.v) L.push(`[${id}]=${q(x, 140)},`); L.push("      },");
     L.push("      b = {"); for (const [id, x] of c.bis) L.push(`[${id}]=${q(x, 60)},`); L.push("      },");
     L.push("    },");

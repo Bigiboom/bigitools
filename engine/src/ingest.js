@@ -67,7 +67,7 @@ const SECTIONS = {
 
 function fileChanged(db, file, force) {
   const st = fs.statSync(file);
-  file += "#2"; // à augmenter quand la lecture change : chaque fichier est alors relu une fois après la mise à jour
+  file += "#3"; // à augmenter quand la lecture change : chaque fichier est alors relu une fois après la mise à jour
   const row = db.prepare("SELECT mtime, size FROM ingest_state WHERE file = ?").get(file);
   const mtime = Math.floor(st.mtimeMs);
   if (!force && row && row.mtime === mtime && row.size === st.size) return null;
@@ -211,10 +211,25 @@ function parseBlob(blob) {
   }
 }
 
+// Personnage désigné par WIM (royaume + nom, le nom étant court, « Nom-Suite » ou « Nom Suite ») : sa clé s'il est connu sans ambiguïté
+function cleDe(persos, realm, nom) {
+  const n = String(nom || "").trim().replace(/\s+/g, "-"), court = n.split("-")[0];
+  if (!n) return null;
+  if (persos.includes(n)) return n;
+  if (n !== court) return null;
+  if (persos.includes(`${n}-${realm}`)) return `${n}-${realm}`;
+  const l = persos.filter((k) => k.split("-")[0] === court);
+  return l.length === 1 ? l[0] : null;
+}
 function ingestWim(db, file) {
   const sv = parseSavedVariables(fs.readFileSync(file, "utf8"));
+  const persos = db.prepare("SELECT key FROM character").all().map((r) => r.key);
+  // aussi les messages déjà en base, rangés jusqu'à la 1.0.6 chez le personnage connecté à cette heure-là
+  const range = db.prepare("UPDATE whisper SET char_key = ?1 WHERE realm = ?2 AND character = ?3 AND char_key IS NOT ?1");
   const ins = db.prepare("INSERT OR IGNORE INTO whisper (realm, character, contact, t, inbound, sender, msg) VALUES (?, ?, ?, ?, ?, ?, ?)");
+  const libere = db.prepare("UPDATE whisper SET char_key = NULL WHERE realm = ?1 AND character = ?2 AND char_key IS NOT NULL AND substr(char_key, 1, length(?3) + 1) != ?3 || '-'"); // personnage inconnu : jamais chez un autre
   let n = 0;
+  const vus = new Set();
   const addConvo = (realm, character, convo, tbl) => {
     for (const r of asList(tbl)) {
       if (!r || typeof r !== "object" || typeof r.msg !== "string") continue;
@@ -228,6 +243,7 @@ function ingestWim(db, file) {
       for (const [character, convos] of Object.entries(chars)) {
         if (!convos || typeof convos !== "object") continue;
         for (const [convo, tbl] of Object.entries(convos)) addConvo(realm, character, convo, tbl);
+        vus.add(`${realm}\n${character}`);
       }
     }
     for (const [realm, chars] of Object.entries(sv.WIM3_HistoryArchive || {})) {
@@ -241,8 +257,10 @@ function ingestWim(db, file) {
         if (entry.convos && typeof entry.convos === "object") {
           for (const [convo, blob] of Object.entries(entry.convos)) addConvo(realm, character, convo, parseBlob(blob));
         }
+        vus.add(`${realm}\n${character}`);
       }
     }
+    for (const v of vus) { const [realm, character] = v.split("\n"), k = cleDe(persos, realm, character); if (k) range.run(k, realm, character); else libere.run(realm, character, character.trim().split(/[ -]/)[0]); }
   });
   return { newMessages: n };
 }
@@ -250,19 +268,21 @@ function ingestWim(db, file) {
 // ---------------------------------------------------------------- BigiUI (MP) : addon BIGILUA, qui remplace WIM
 // messages[clé] = { nom, bnet, l = { { t, m = 1 si envoyé, s = texte, p = nom court du perso, k = sa clé complète (facultative) } } } ; i = 1 : ligne d'interface.
 // L'historique repris de WIM est déjà connu par WIM.lua, et un message peut venir du journal du jeu : reconnu à 3 s près, jamais doublé.
+// Deux personnages (ou deux comptes) qui reçoivent le même texte au même instant ont chacun le leur.
 function ingestBigiUI(db, file) {
   const sv = parseSavedVariables(fs.readFileSync(file, "utf8")).BIGILUA_DB;
   if (!sv?.messages || typeof sv.messages !== "object") return { newMessages: 0 };
   const realm = typeof sv.royaume === "string" && sv.royaume ? sv.royaume : "BigiUI";
   const first = (contact) => String(contact || "").split(/[ #-]/)[0].toLowerCase();
   const id = (contact, inbound, msg) => `${first(contact)}|${inbound}|${msg}`;
-  const known = new Map(); // message -> heures déjà en base
-  for (const r of db.prepare("SELECT contact, t, inbound, msg FROM whisper").all()) {
-    const k = id(r.contact, r.inbound, r.msg), l = known.get(k);
-    if (l) l.push(r.t); else known.set(k, [r.t]);
-  }
+  const known = new Map(); // message -> exemplaires déjà en base : heure, clé, nom court ; libre : ligne du journal du jeu, au personnage deviné d'après l'heure
+  const garde = (k, e) => { const l = known.get(k); if (l) l.push(e); else known.set(k, [e]); };
+  const court = (n) => String(n || "").split(/[ -]/)[0].toLowerCase();
+  for (const r of db.prepare("SELECT rowid, realm, contact, t, inbound, msg, char_key, character FROM whisper").all()) garde(id(r.contact, r.inbound, r.msg), { rowid: r.rowid, t: r.t, k: r.char_key, p: court(r.character || r.char_key), libre: r.realm === "journal" && !r.character });
+  const memePerso = (a, k, p) => a.libre || (a.k && k ? a.k === k : !a.p || !p || a.p === p);
   const chars = new Set(db.prepare("SELECT key FROM character").all().map((r) => r.key));
   const ins = db.prepare("INSERT OR IGNORE INTO whisper (realm, character, contact, t, inbound, sender, msg, char_key) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+  const attribue = db.prepare("UPDATE whisper SET char_key = ?1, character = CASE WHEN character = '' THEN ?2 ELSE character END WHERE rowid = ?3");
   let n = 0;
   tx(db, () => {
     for (const [key, c] of Object.entries(sv.messages)) {
@@ -271,9 +291,19 @@ function ingestBigiUI(db, file) {
       for (const r of asList(c.l)) {
         if (!r || typeof r !== "object" || r.i || typeof r.s !== "string" || typeof r.t !== "number") continue;
         const inbound = r.m === 1 ? 0 : 1;
-        if (known.get(id(contact, inbound, r.s))?.some((t) => Math.abs(t - r.t) <= 3)) continue;
+        const k = chars.has(r.k) ? r.k : null, p = court(k || r.p), cle = id(contact, inbound, r.s);
+        const deja = (known.get(cle) || []).filter((x) => Math.abs(x.t - r.t) <= 3 && memePerso(x, k, p));
+        const e = deja.find((x) => x.k && x.k === k) || deja.find((x) => !x.libre) || deja[0];
+        if (e) { // exemplaire sans personnage (journal du jeu) : c'est désormais celui de ce personnage, il ne compte pas pour un autre
+          if (e.libre ? p : k && !e.k) { attribue.run(k, k || r.p, e.rowid); e.k = k; e.p = p; e.libre = false; }
+          continue;
+        }
         // p seul est ambigu (plusieurs persos au même nom court) : sans k, perso retrouvé d'après les sessions de jeu (logs.js)
-        n += Number(ins.run(realm, typeof r.p === "string" ? r.p : "", contact, r.t, inbound, inbound ? contact : "moi", r.s, chars.has(r.k) ? r.k : null).changes);
+        const pose = (qui) => ins.run(realm, qui, contact, r.t, inbound, inbound ? contact : "moi", r.s, k);
+        let res = pose(typeof r.p === "string" ? r.p : "");
+        if (!res.changes && k) res = pose(k); // même nom court, même seconde, autre personnage
+        n += Number(res.changes);
+        if (res.changes) garde(cle, { rowid: res.lastInsertRowid, t: r.t, k, p });
       }
     }
   });

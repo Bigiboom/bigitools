@@ -12,6 +12,7 @@ import path from "node:path";
 import { currentProfessions, dbs, knownTaxi, npcIdByEn, npcIdByName } from "./knowledge.js";
 import { fixGuide } from "./guidefix.js";
 import { DATA_DIR, WOW_DIR } from "./paths.js";
+import { ancienneCle, cleFichier, saveFile } from "./files.js";
 import { walkPath, worldToBlock } from "./pathing.js";
 import { itemPrice, marketOf } from "./prices.js";
 import { route as travelRoute, toZone } from "./travel.js";
@@ -103,7 +104,21 @@ const tag = (st, name, me) => (st.tags?.[name] || []).find((t) => applies(t.cond
 // quêtes vues dans le journal (disparues ensuite = rendues), étapes où le joueur est passé ; étapes faites + guide en cours : gardés sur le disque
 const PROG = path.join(DATA_DIR, "guides-progress");
 const SESSION = new Map();
-const progFile = (key) => path.join(PROG, `${String(key).replace(/[^\w-]+/g, "_")}.json`);
+const progNom = (key) => path.join(PROG, `${cleFichier(key)}.json`);
+// Progression enregistrée sous l'ancien nom : reprise sous le nouveau nom. Plusieurs personnages partageaient ce fichier : chacun en reçoit une copie.
+const repris = new Set();
+function progFile(key) {
+  const f = progNom(key), vieux = path.join(PROG, `${ancienneCle(key)}.json`);
+  if (f === vieux || repris.has(key)) return f;
+  repris.add(key);
+  try {
+    if (fs.existsSync(f) || !fs.existsSync(vieux)) return f;
+    let autres = [];
+    try { autres = dbs().P.prepare("SELECT key FROM character").all().map((r) => r.key).filter((k) => k !== key && ancienneCle(k) === ancienneCle(key) && !fs.existsSync(progNom(k))); } catch { /* base occupée : copie */ autres = [null]; }
+    if (autres.length) fs.copyFileSync(vieux, f, fs.constants.COPYFILE_EXCL); else fs.renameSync(vieux, f);
+  } catch { repris.delete(key); }
+  return f;
+}
 // l'app et l'IA (serveur MCP, autre processus) partagent ce fichier : relu s'il a changé depuis notre dernière écriture ;
 // à l'écriture, fusion avec la version du disque (ce que l'autre processus a ajouté est gardé), suppressions explicites, fichier
 // remplacé d'un coup (écriture dans un fichier temporaire puis renommage : jamais un fichier à moitié écrit).
@@ -112,6 +127,7 @@ const readProg = (f) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); }
 const sess = (key) => {
   const f = progFile(key), m = mtime(f);
   let s = SESSION.get(key);
+  if (s?.nonEcrit) { if (Date.now() - s.nonEcrit > 5000) save(key, s); return s; } // pas encore sur le disque : la mémoire fait foi, nouvel essai
   if (!s || m > s.mtime) {
     const saved = readProg(f) || {};
     s = { seen: s?.seen || new Set(), visited: s?.visited || new Map(), completed: new Set(saved.completed || []), skipped: new Set(saved.skipped || []),
@@ -138,12 +154,14 @@ const save = (key, s) => {
       for (const k of disk.deferred || []) s.deferred.add(k);
       for (const k of disk.wasDone || []) s.wasDone.add(k);
     }
-    const tmp = `${f}.${process.pid}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify({ completed: [...s.completed], skipped: [...s.skipped], current: s.current, hsAt: s.hsAt, settings: s.settings, gone: [...s.gone].slice(-400), behind: [...s.behind].slice(-200), deferred: [...s.deferred].slice(-100), wasDone: [...s.wasDone].slice(-400), hist: s.hist.slice(-300) }));
-    for (let i = 0; ; i++) { try { fs.renameSync(tmp, f); break; } catch (e) { if (i > 4) { fs.writeFileSync(f, fs.readFileSync(tmp)); fs.rmSync(tmp, { force: true }); break; } } }
-    s.mtime = mtime(f); s.removed.clear();
-  } catch { /* disque plein : la session garde la progression */ }
+    saveFile(f, JSON.stringify({ completed: [...s.completed], skipped: [...s.skipped], current: s.current, hsAt: s.hsAt, settings: s.settings, gone: [...s.gone].slice(-400), behind: [...s.behind].slice(-200), deferred: [...s.deferred].slice(-100), wasDone: [...s.wasDone].slice(-400), hist: s.hist.slice(-300) }));
+    s.mtime = mtime(f); s.removed.clear(); s.nonEcrit = 0;
+    return true;
+  } catch (e) { s.nonEcrit = Date.now(); s.erreur = e.code === "ENOSPC" ? "disque plein" : e.code || e.message; return false; } // la session garde la progression, et réessaie
 };
+// réponse d'une action demandée par le joueur : un échec d'écriture est toujours dit
+const rendu = (key, s, r = {}) => (save(key, s) ? { ok: true, ...r } : { ok: false, nonEcrit: true, erreur: `progression non enregistrée (${s.erreur}) : nouvel essai automatique, perdue si BigiTools est fermé avant` });
+export const guideSave = ({ key }) => rendu(key, sess(key));
 const complete = (key, s, k) => { if (s.completed.has(k)) return; s.completed.add(k); s.hist.push(k); save(key, s); };
 // oublie une étape : faite, passée, et toutes ses visites (étape, objectifs « #n », heure d'arrivée « ^ », lieu choisi « =c »)
 const forget = (s, k) => { s.completed.delete(k); s.skipped.delete(k); s.behind?.delete(k); s.removed.add(k); for (const v of [...s.visited.keys()]) if (v === k || v.startsWith(k + "@") || v.startsWith(k + "#") || v.startsWith(k + "^")) s.visited.delete(v); };
@@ -167,13 +185,14 @@ export const guideCurrent = (key) => sess(key).current;
 export const progressFile = (key) => progFile(key);
 // « Étape faite » (bouton de l'app ou de l'IA) et « revenir » (annule les étapes faites à partir de celle-ci)
 export function guideMark({ key, guide: id, step }) { const s = sess(key); id ||= s.current;
-  if (Number(step) === -1) { if (s.settings.shop?.[id]) s.settings.shop[id].done = true; save(key, s); return { ok: true }; } // « Achats » faits
-  complete(key, s, `${id}:${step}`); s.lastWhy = { step: Number(step), why: "marquée faite" }; return { ok: true }; }
+  if (Number(step) === -1) { if (s.settings.shop?.[id]) s.settings.shop[id].done = true; return rendu(key, s); } // « Achats » faits
+  const k = `${id}:${step}`; if (!s.completed.has(k)) { s.completed.add(k); s.hist.push(k); }
+  s.lastWhy = { step: Number(step), why: "marquée faite" }; return rendu(key, s); }
 export function guideSkip({ key, guide: id, step, quest }) {
   const s = sess(key); id ||= s.current;
-  if (Number(step) === -1) { if (s.settings.shop?.[id]) s.settings.shop[id].done = true; save(key, s); return { ok: true }; }
+  if (Number(step) === -1) { if (s.settings.shop?.[id]) s.settings.shop[id].done = true; return rendu(key, s); }
   if (quest) s.skipped.add(`q:${quest}`); else { s.skipped.add(`${id}:${step}`); s.hist.push(`${id}:${step}`); s.lastWhy = { step: Number(step), why: "passée" }; }
-  save(key, s); return { ok: true };
+  return rendu(key, s);
 }
 // « Aller à l'étape N » (assistant) : les étapes d'avant sont passées (sauf celles déjà faites), N et la suite sont revues d'après
 // le perso du joueur. Marche aussi pour revenir en arrière.
@@ -186,7 +205,7 @@ export function guideGoto({ key, guide: id, step }) {
   for (let j = 0; j < n; j++) if (!s.completed.has(`${id}:${j}`)) s.skipped.add(`${id}:${j}`);
   planReset(s);
   s.lastWhy = { step: n, why: `placé à l'étape ${n} sur demande` };
-  save(key, s); return { ok: true, step: n };
+  return rendu(key, s, { step: n });
 }
 // keepManual (bouton « Recommencer ») : les étapes que le jeu ne peut pas confirmer (maître, marchand, pierre de foyer, vol…) et déjà
 // faites restent faites ; tout le reste (passées, et faites que le jeu revérifie : quêtes, sacs, niveau…) est revu d'après le perso du joueur.
@@ -200,11 +219,11 @@ export function guideReset({ key, guide: id, from = 0, keepManual = false }) {
     for (const k of [...s.skipped]) { const [g, i] = k.split(":"); if (g === id && Number(i) >= from) forget(s, k); }
     for (const k of [...s.completed]) { const [g, i] = k.split(":"); if (g === id && Number(i) >= from && !manual(Number(i))) forget(s, k); }
     for (const k of [...s.visited.keys()]) { const [g, i] = k.split(":"); if (g === id && parseInt(i, 10) >= from && !manual(parseInt(i, 10))) s.visited.delete(k); }
-    save(key, s); return { ok: true };
+    return rendu(key, s);
   }
   for (const k of [...s.completed, ...s.skipped]) { const [g, i] = k.split(":"); if (g === id && Number(i) >= from) forget(s, k); }
   for (const k of [...s.visited.keys()]) { const [g, i] = k.split(":"); if (g === id && parseInt(i, 10) >= from) s.visited.delete(k); }
-  save(key, s); return { ok: true };
+  return rendu(key, s);
 }
 // « revenir » : défait la dernière étape faite du guide en cours (et ce qui a été passé après elle)
 export function guideBack({ key }) {
@@ -219,17 +238,17 @@ export function guideBack({ key }) {
     k = `${id}:${Math.max(...mine)}`;
   }
   forget(s, k); planReset(s);
-  save(key, s); return { ok: true, step: Number(k.split(":")[1]) };
+  return rendu(key, s, { step: Number(k.split(":")[1]) });
 }
 export function guideStart({ key, guide: id }) {
   const s = sess(key);
   if (id && !exists(id)) throw new Error("Guide inconnu");
-  s.current = id || null; save(key, s);
-  return { ok: true, current: s.current };
+  s.current = id || null;
+  return rendu(key, s, { current: s.current });
 }
 export function guideSettings({ key, settings }) {
   const s = sess(key);
-  if (settings && typeof settings === "object") { for (const k of ["groupQuests", "dungeons", "noDeathSkip", "reagents"]) if (k in settings) s.settings[k] = settings[k]; save(key, s); }
+  if (settings && typeof settings === "object") { for (const k of ["groupQuests", "dungeons", "noDeathSkip", "reagents"]) if (k in settings) s.settings[k] = settings[k]; return { ...rendu(key, s), settings: s.settings }; }
   return { settings: s.settings };
 }
 
@@ -1711,8 +1730,7 @@ export function guideProfStart({ key, guide: id, target, pos }) {
   const have = (it) => C.bagCount.get(it) || 0;
   s.settings.shop = { ...(s.settings.shop || {}), [id]: { done: !p.buy.some((l) => l.src !== "unknown"), items: p.buy.filter((l) => l.src !== "unknown").map((l) => ({ item: l.item, need: l.n + have(l.item), src: l.src, unit: l.unit, npc: l.npc, map: l.map, at: l.at })) } };
   s.current = id;
-  save(key, s);
-  return { ok: true, plan: p };
+  return rendu(key, s, { plan: p });
 }
 // étape « Achats » : tant que les sacs n'ont pas tout, c'est l'étape en cours (arrêt le plus proche d'abord)
 async function shopStep({ key, C, G, pos, here, noRoute }) {

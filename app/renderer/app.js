@@ -302,7 +302,7 @@ function show(view) {
   if (view === "guide" && GUIDE.page === "run") mapMount("guide");
   $$("#tabs button").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
   $$(".view").forEach((v) => v.classList.toggle("active", v.dataset.view === view));
-  const draw = ({ guide: renderGuideTab, addons: loadAddons, character: () => { renderCharacter(); applyCharMode(); }, quests: renderQuests, access: renderAccess, map: renderMap, inventory: renderInventory, ah: renderAH, whispers: () => Promise.all([renderWhispers(), loadWhispers()]), settings: renderSettings })[view];
+  const draw = ({ guide: renderGuideTab, addons: loadAddons, character: () => { renderCharacter(); applyCharMode(); }, quests: renderQuests, access: renderAccess, map: renderMap, inventory: renderInventory, ah: renderAH, whispers: () => renderWhispers().then(loadWhispers), settings: renderSettings })[view];
   return Promise.resolve().then(draw).catch((e) => { bugErr(`page ${view} : ${e?.message || e}`); if (state.view === view) failBox(view === "guide" && $("#gd-pick").hidden ? $("#gd-home") : $(VIEW_BOX[view]), e, () => show(view)); });
 }
 $$("#tabs button").forEach((b) => b.addEventListener("click", () => show(b.dataset.view)));
@@ -2812,7 +2812,7 @@ let addonCheck = null;
 // ---- mises à jour de BigiTools (et de l'addon en jeu livré avec)
 let updBox = null;
 function showAppUpdate(u) {
-  if (!u) return;
+  if (!u || u.state === "uptodate" || (u.state === "error" && !u.version)) return; // résultat d'une simple vérification : panneau « État de BigiTools »
   if (!updBox) { updBox = document.createElement("div"); updBox.className = "frame toast confirm app-upd"; $("#toasts").appendChild(updBox); }
   const notes = u.notes ? `<details class="small"><summary>Nouveautés</summary><div class="muted" style="white-space:pre-wrap;max-height:180px;overflow:auto">${esc(u.notes.replace(/<[^>]+>/g, ""))}</div></details>` : "";
   updBox.innerHTML = u.state === "available" ? `<b>BigiTools ${esc(u.version)} disponible</b>${notes}<div class="confirm-btns"><button class="btn small" data-ok>Télécharger</button><button class="btn small ghost" data-no>Plus tard</button></div>`
@@ -2826,6 +2826,7 @@ function showAppUpdate(u) {
     else if (u.state === "ready") await G.appUpdate.install();
   });
 }
+G.onDisque?.((m) => toast(`<b>Enregistrement impossible</b><div class="muted small">${esc(m)}</div>`));
 window.__showAppUpdate = showAppUpdate; // diagnostic (tests)
 G.appUpdate?.on(showAppUpdate);
 G.appUpdate?.get().then(showAppUpdate).catch(() => {});
@@ -3338,7 +3339,9 @@ function liveApply(st) {
   else if (st.page === 4 && st.pageVals) liveMessage(st.pageVals);
   else if (st.page === 7 && st.pageVals) { // nom d'un membre du groupe
     const v = st.pageVals, bytes = Array.from({ length: Math.min(24, v.nLen) }, (_, k) => v["n" + k]);
-    (LIVE.groupNames ||= {})[v.nSlot] = new TextDecoder("utf-8").decode(new Uint8Array(bytes));
+    const nom = new TextDecoder("utf-8").decode(new Uint8Array(bytes));
+    (LIVE.groupNames ||= {})[v.nSlot] = nom;
+    if (nom) (LIVE.groupVus ||= new Set()).add(nom); // tous ceux de la session : masqués dans les rapports de bug
   }
   else if (st.pageVals && Object.keys(st.pageVals).length) LIVE.pages[st.page] = { ...st.pageVals, at: LIVE.at };
 
@@ -3399,7 +3402,7 @@ async function liveOverlaySend() {
   I.timer = null;
   if (!I.dirty || !state.key || !L) return;
   const key = state.key;
-  if (LIVE.invKey !== key || L.classFile !== state.raw?.classFile || Math.abs((L.level || 0) - (state.raw?.level || 0)) > 1) { liveInvReset(); LIVE.invKey = key; return; } // autre personnage en jeu que celui affiché
+  if (LIVE.invKey !== key || L.classFile !== state.raw?.classFile || (!LIVE.whoPage && Math.abs((L.level || 0) - (state.raw?.level || 0)) > 1)) { liveInvReset(); LIVE.invKey = key; return; } // autre personnage en jeu que celui affiché
   if (LIVE.sur === undefined) { I.timer = setTimeout(liveOverlaySend, 2000); return; } // pas encore reconnu : on attend
   if (LIVE.sur !== key) { liveInvReset(); LIVE.invKey = key; return; } // la fiche affichée n'est pas celle du personnage en jeu
   I.dirty = false;
@@ -3408,7 +3411,7 @@ async function liveOverlaySend() {
   // lot sorti avant l'appel : ce qui arrive pendant l'attente part au suivant ; en cas d'échec, le lot est remis
   const lot = { delta: I.delta, full: I.fullBags, removed: [...I.removed], spells: [...I.spells], turned: [...I.turned] };
   I.removed.clear(); I.delta = {}; I.fullBags = false; I.spells.clear(); I.turned.clear();
-  const r = await call("liveOverlay", { key, level: L.level, classFile: L.classFile,
+  const r = await call("liveOverlay", { key, level: L.level, classFile: L.classFile, identite: !!LIVE.whoPage,
     bags, quests: [...I.quests.values()], questsAll: I.questsAll, removed: lot.removed, skills: [...I.skills.values()], spells: lot.spells, turned: lot.turned }).catch(() => null);
   if (I !== LIVE.inv) return;
   if (!r) {
@@ -3428,11 +3431,14 @@ window.__liveRecords = liveRecords; // diagnostic (tests)
 window.__liveMessage = (v) => liveMessage(v); // diagnostic (tests)
 function liveMessage(v) {
   const m = LIVE.msg;
-  if (!m || m.id !== v.mId || m.total !== v.mTotal || Date.now() - m.at > 30000) LIVE.msg = { id: v.mId, total: v.mTotal, parts: {}, at: Date.now() };
+  const part = Array.from({ length: 9 }, (_, k) => v[`b${k}`]), deja = m?.parts[v.mPart];
+  // Le numéro repart après un /reload : un morceau différent, ou un silence de 30 s, c'est une autre question
+  if (!m || m.id !== v.mId || m.total !== v.mTotal || Date.now() - m.at > 30000 || (deja && deja.join() !== part.join())) LIVE.msg = { id: v.mId, total: v.mTotal, parts: {} };
   const cur = LIVE.msg;
-  cur.parts[v.mPart] = Array.from({ length: 9 }, (_, k) => v[`b${k}`]);
-  if (Object.keys(cur.parts).length < cur.total || LIVE.msgDone === cur.id) return;
-  LIVE.msgDone = cur.id;
+  cur.at = Date.now();
+  cur.parts[v.mPart] = part;
+  if (Object.keys(cur.parts).length < cur.total || cur.faite) return;
+  cur.faite = true;
   const bytes = [];
   for (let p = 0; p < cur.total; p++) bytes.push(...(cur.parts[p] || []));
   while (bytes.length && bytes[bytes.length - 1] === 0) bytes.pop();
@@ -3547,20 +3553,26 @@ async function qgSettingsHTML() {
     <label>Composants des métiers : <select data-gsel="reagents"><option value="">demander</option><option value="farm" ${st.reagents === "farm" ? "selected" : ""}>farmer</option><option value="hv" ${st.reagents === "hv" ? "selected" : ""}>acheter à l'HV</option></select></label>
     <label><input type="checkbox" data-gsl="bt.guideGps" ${localStorage.getItem("bt.guideGps") === "1" ? "checked" : ""}> Copier le GPS pour le jeu à chaque nouvelle étape</label></details>`;
 }
+// action du guide : un échec (progression non écrite sur le disque) est affiché, jamais avalé
+async function guideFait(methode, params) {
+  const r = await call(methode, { key: state.key, ...params }).catch((e) => ({ ok: false, erreur: e.message }));
+  if (r?.ok === false && r.erreur) toast(`<b>Guide</b> : ${esc(r.erreur)}`);
+  return r;
+}
 function qgBindSettings(box) {
-  $$("[data-gsel]", box).forEach((c) => c.addEventListener("change", async () => { await call("guideSettings", { key: state.key, settings: { [c.dataset.gsel]: c.value || null } }).catch(() => {}); qgRefresh(true); }));
+  $$("[data-gsel]", box).forEach((c) => c.addEventListener("change", async () => { await guideFait("guideSettings", { settings: { [c.dataset.gsel]: c.value || null } }); qgRefresh(true); }));
   $$("[data-gsl]", box).forEach((c) => c.addEventListener("change", () => localStorage.setItem(c.dataset.gsl, c.checked ? "1" : "0")));
   $$("[data-gs]", box).forEach((c) => c.addEventListener("change", async () => {
     const k = c.dataset.gs;
     const v = k === "dungeons" ? (c.checked ? ["RFC", "WC", "SFK", "BFD", "DM", "RFK", "SM", "GNOMER", "RFD", "ULDA", "ZF", "MARA", "ST", "BRD", "ROL"] : []) : c.checked;
-    await call("guideSettings", { key: state.key, settings: { [k]: v } }).catch(() => {});
+    await guideFait("guideSettings", { settings: { [k]: v } });
     qgRefresh(true);
   }));
 }
 function qgBind(box) {
   $$("[data-rc]", box).forEach((b) => b.addEventListener("click", async (e) => {
     e.stopPropagation();
-    await call("guideSettings", { key: state.key, settings: { reagents: b.dataset.rc } }).catch(() => {});
+    await guideFait("guideSettings", { settings: { reagents: b.dataset.rc } });
     GUIDE.frameKey = GUIDE.setKey = null; qgRefresh(true);
   }));
   $$("[data-g]", box).forEach((b) => b.addEventListener("click", async (e) => {
@@ -3572,14 +3584,14 @@ function qgBind(box) {
     if (g === "reset") { // deux clics : le premier demande confirmation (pas de fenêtre)
       if (!d?.guideId) return;
       if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Confirmer ?"; setTimeout(() => { b.dataset.armed = ""; b.textContent = "Recommencer"; }, 4000); return; }
-      await call("guideReset", { key: state.key, guide: d.guideId, keepManual: true }).catch(() => {});
+      await guideFait("guideReset", { guide: d.guideId, keepManual: true });
       GUIDE.frameKey = null; return qgRefresh(true);
     }
     if (!d || d.step == null) return;
     if (g === "gps") return gameSend({ uimap: d.target.uimap, x: d.target.x, y: d.target.y, npc: d.target.npc || 0, kind: d.target.npc ? "a" : "o", name: d.target.label });
-    if (g === "done") await call("guideMark", { key: state.key, guide: d.guideId, step: d.step }).catch(() => {});
-    if (g === "skip") await call("guideSkip", { key: state.key, guide: d.guideId, step: d.step }).catch(() => {});
-    if (g === "back") await call("guideBack", { key: state.key }).catch(() => {});
+    if (g === "done") await guideFait("guideMark", { guide: d.guideId, step: d.step });
+    if (g === "skip") await guideFait("guideSkip", { guide: d.guideId, step: d.step });
+    if (g === "back") await guideFait("guideBack", {});
     qgRefresh(true);
   }));
 }
@@ -4115,7 +4127,7 @@ function gdBindStart(box) {
   $$("[data-start]", box).forEach((b) => b.addEventListener("click", async () => {
     // guide d'artisanat : d'abord le plan (objectif, coût, achats), validé par le joueur
     if (/^ps-professions-/.test(b.dataset.start)) { const ok = await profPlanOpen(b.dataset.start); if (ok !== "plain") return; }
-    await call("guideStart", { key: state.key, guide: b.dataset.start });
+    await guideFait("guideStart", { guide: b.dataset.start });
     // le guide part aussi dans l'addon : flèche et consignes en jeu
     call("guidePlan", { key: state.key }).then((r) => toast(r?.ok ? "Guide envoyé au jeu. Faire <b>/reload</b> si le personnage est connecté."
       : r?.erreur === "addon à mettre à jour" ? "Flèche en jeu : addon BigiTools à mettre à jour (Réglages &gt; Installation)." : "Guide choisi. Flèche en jeu indisponible : addon BigiTools absent du jeu.")).catch(() => {});
@@ -4255,10 +4267,11 @@ function liveGroup() {
   return out;
 }
 window.__liveGroup = liveGroup; // diagnostic (tests)
-// Position en direct si elle est récente et que c'est bien le perso affiché (même classe et niveau)
+// Position en direct si elle est récente et que c'est bien le perso affiché : son empreinte (page 8), sinon même classe et niveau (addon ancien)
 function livePos() {
   const s = LIVE.state;
   if (!s || Date.now() - LIVE.at > 10000 || s.x == null) return null;
+  if (LIVE.whoPage) return LIVE.sur && LIVE.sur === state.key ? s : null;
   const r = state.raw;
   if (r && (s.classFile !== r.classFile || Math.abs(s.level - (r.level || 0)) > 1)) return null;
   return s;
@@ -4596,7 +4609,7 @@ const dernierPrix = (s) => (s.tsm?.realms || []).map((r) => r.at).filter(Boolean
 const vieuxPrix = (s) => { const at = dernierPrix(s); return !!at && Date.now() - new Date(at) > 864e5; }; // plus d'un jour : l'application TSM n'écrit plus
 const SETUP_STEPS = [
   { key: "wow", title: "Dossier du jeu", ok: (s) => s.wowOk, info: (s) => (s.wowOk ? esc(s.wowDir) : "Introuvable. Choisir le dossier World of Warcraft ou son sous-dossier _forever_."),
-    action: { label: "Choisir…", run: async () => { return G.setup.chooseWow(); } } },
+    action: { label: "Choisir…", toujours: "Changer", run: () => G.setup.chooseWow() } },
   { key: "claude", title: "Claude Code, pour le Conseiller (compte Claude connecté)", optional: true, ok: (s) => s.claudeOk, info: (s) => (s.claudeOk ? `Version ${esc(s.claude)} ${qtip("Conseiller sans réponse : ouvrir un terminal, saisir claude et se connecter.")}` : `Absent : le Conseiller ne répond pas, tout le reste fonctionne ${qtip("Installer Claude Code, saisir claude dans un terminal pour se connecter (abonnement Claude), puis relancer BigiTools.")}`),
     action: { label: "Installer Claude Code", run: () => G.setup.open("https://claude.com/claude-code") } },
   { key: "addon", title: "Addon BigiTools dans le jeu", ok: (s) => s.addon.ok, need: (s) => s.wowOk, info: (s) => (s.addon.ok ? `Version ${esc(s.addon.have)}` : s.addon.have ? `Version ${esc(s.addon.have)} installée, ${esc(s.addon.want)} disponible` : "Non installé"),
@@ -5203,9 +5216,10 @@ async function openBackups() {
 let bugMask = nameMask([]);
 async function bugNames() {
   const r = await call("contacts", {}); // en échec : pas de capture (bugOpen), plutôt qu'une capture avec des pseudos
-  const raw = state.raw || {}, parts = (n) => [n, String(n || "").split("-")[0]]; // « Joueur-Royaume »
+  const raw = state.raw || {}, parts = (n) => [n, String(n || "").split("-")[0], String(n || "").trim().split(/[ -]/)[0]]; // « Joueur-Royaume », « Prénom Nom » affiché par son prénom
   bugMask = nameMask([...(state.chars || []).flatMap((c) => [c.key, c.name, c.realm, String(c.key || "").split("-").pop()]), raw.name, raw.realm, raw.guild?.name,
-    ...(r.contacts || []).flatMap((c) => parts(c.contact)), ...(Array.isArray(raw.mail) ? raw.mail : []).flatMap((m) => parts(m.sender))]);
+    ...(r.contacts || []).flatMap((c) => parts(c.contact)), ...(Array.isArray(raw.mail) ? raw.mail : []).flatMap((m) => parts(m.sender)),
+    ...[...(LIVE.groupVus || []), ...Object.values(LIVE.groupNames || {}), ...liveGroup().map((g) => g.name)].flatMap(parts)]);
 }
 const bugClean = (t) => bugMask(pathMask(t), "<pseudo>");
 // capture de l'app au moment du clic : pseudos masqués ; messages privés et screens du jeu collés, floutés en entier
@@ -5316,7 +5330,7 @@ async function profPlanOpen(guideId, startTarget) {
     $("#pp-t").onchange = (e) => retarget(Number(e.target.value));
     $("#pp-go").onclick = async () => {
       $("#pp-go").disabled = true;
-      await call("guideProfStart", { key: state.key, guide: guideId, target: p.target, pos: qgBlockPos() }).catch(() => null);
+      await guideFait("guideProfStart", { guide: guideId, target: p.target, pos: qgBlockPos() });
       dlg.hidden = true;
       GUIDE.on = true; localStorage.setItem("bt.guideOn", "1"); GUIDE.data = null;
       guidePage("run");
@@ -5341,7 +5355,7 @@ function verRows() {
   const s = state.status || {}, g = s.game || {}, j = g.job || {}, su = VER.setup, a = VER.app, av = VER.appv;
   const rows = [];
   // 1. l'appli
-  const appTxt = !a || a.state === "uptodate" ? "à jour" : a.state === "dev" ? "version de développement (pas de mise à jour automatique)"
+  const appTxt = !a ? "pas encore vérifiée" : a.state === "uptodate" ? "à jour" : a.state === "dev" ? "version de développement (pas de mise à jour automatique)"
     : a.state === "available" ? `version ${a.version} disponible` : a.state === "downloading" ? `version ${a.version} en téléchargement${a.percent != null ? ` (${a.percent} %)` : ""}`
     : a.state === "ready" ? `version ${a.version} prête : redémarrer pour l'installer` : a.state === "error" ? `vérification impossible (${a.error || "réseau"})` : "à jour";
   rows.push({ key: "app", ok: !a || ["uptodate", "dev", "error"].includes(a.state), busy: a?.state === "downloading", title: `Application BigiTools ${av?.version || ""}`, text: appTxt,
@@ -5403,11 +5417,13 @@ $("#ver-check").addEventListener("click", async (e) => {
   const b = e.currentTarget; // vide après une attente
   b.disabled = true;
   try {
-    VER.app = await G.appUpdate.check?.().catch(() => VER.app);
+    const u = await G.appUpdate.check?.().catch((e) => ({ state: "error", error: e.message }));
     const r = await call("gameCheck").catch(() => null);
     if (r?.status) state.status = r.status;
     await verRefresh(true);
-    toast(r?.gameData?.attente || r?.gameData?.installed === false ? "Base du jeu prête : installée au prochain lancement de BigiTools." : r?.gameData?.changed ? "<b>Base du jeu mise à jour</b>" : "Vérification faite.");
+    if (u?.state === "error" || u?.state === "dev") { VER.app = u; verPaint(); }
+    if (u?.state === "error") toast(`<b>BigiTools</b> : vérification impossible (${esc(u.error || "réseau")})`);
+    toast(r?.gameData?.attente || r?.gameData?.installed === false ? "Base du jeu prête : installée au prochain lancement de BigiTools." : r?.gameData?.changed ? "<b>Base du jeu mise à jour</b>" : u?.state === "error" ? "Base du jeu vérifiée." : "Vérification faite.");
   } finally { b.disabled = false; }
 });
 G.appUpdate?.on(() => G.appUpdate.get().then((u) => { VER.app = u; verPaint(); }).catch(() => {}));

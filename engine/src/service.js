@@ -307,6 +307,7 @@ const METHODS = {
   bugContext: async (p) => { const m = await import("./bugcontext.js"); return { ...m.bugContext(p), bigiui: m.bigiuiErreurs() }; }, // joint à « Signaler un bug »
   guideMark: guideDo(GUIDES.guideMark),
   guideReset: guideDo(GUIDES.guideReset),
+  guideSave: (p) => GUIDES.guideSave(p), // nouvel essai après un disque plein
   caveImage: ({ id }) => CAVES.caveImage(id),
   // trajet à pied entre deux points (blocs du continent) : surface jusqu'à l'entrée d'une grotte, par exemple
   walkPath: async ({ cont, from, to }) => { const P = await import("./pathing.js"); return P.walkPath(cont, from, to); },

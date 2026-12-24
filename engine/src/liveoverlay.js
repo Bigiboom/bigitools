@@ -18,8 +18,9 @@ export function liveOverlay(p = {}) {
   const row = key && P.prepare("SELECT data FROM character WHERE key = ?").get(key);
   if (!row) return { error: "Perso introuvable." };
   const d = jparse(row.data) || {};
-  // garde-fou : le direct vient-il bien de ce perso ? (même classe, niveau à un près)
-  if ((p.classFile && d.classFile && p.classFile !== d.classFile) || (p.level && d.level && Math.abs(p.level - d.level) > 1)) return { skipped: "autre perso" };
+  // garde-fou : le direct vient-il bien de ce perso ? identité : reconnu par son empreinte (page 8 de l'addon), plusieurs niveaux ont pu être
+  // gagnés depuis le dernier relevé. Sinon même classe, niveau à un près.
+  if ((p.classFile && d.classFile && p.classFile !== d.classFile) || (!p.identite && p.level && d.level && Math.abs(p.level - d.level) > 1)) return { skipped: "autre perso" };
   const now = Math.floor(Date.now() / 1000);
   d.ts ||= {};
   let changed = false;

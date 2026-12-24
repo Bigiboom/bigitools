@@ -9,6 +9,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { dbs } from "./knowledge.js";
 import { DATA_DIR, WOW_DIR } from "./paths.js";
+import { cleFichier } from "./files.js";
 import { worldToBlock } from "./pathing.js";
 import { pathJob } from "./pathjobs.js";
 import { getPath, setPath, savePaths } from "./pathcache.js";
@@ -313,7 +314,7 @@ export async function guidePlan({ key, pos, live, routes = true }) {
 // ---------------------------------------------------------------- fichier de l'addon
 // un plan par perso gardé à part (data\guide-plan) : changer de perso ne recalcule pas les autres
 const CACHE = path.join(DATA_DIR, "guide-plan");
-const cacheFile = (key) => path.join(CACHE, `${String(key).replace(/[^\w-]+/g, "_")}.lua`);
+const cacheFile = (key) => path.join(CACHE, `${cleFichier(key)}.lua`);
 const HEAD = "-- Écrit par l'app BigiTools : le guide en cours de chaque perso, suivi en jeu par Steps.lua et Arrow.lua. Ne pas modifier.\n"
   + "-- Guides RestedXP (CC BY-NC-SA 4.0) et Polestar (GPL-3), corrigés et traduits par BigiTools.\n";
 const strip = (s) => s.replace(/\bt=\d+/g, "");

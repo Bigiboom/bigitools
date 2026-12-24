@@ -196,7 +196,7 @@ export async function repare(wowDir, { ouvert = jeuOuvert } = {}) {
   const { encours: c, ...avant } = litEtat(wowDir);
   if (!c && !avant.finitions) return null;
   await exigeFerme(wowDir, ouvert);
-  if (!c) { await finit(wowDir, { ...avant.finitions, depuis: Date.parse(avant.date) || 0 }, true); return { resultat: "terminee", quoi: avant.finitions.quoi || null }; } // coupure pendant les finitions
+  if (!c) { const restes = await finit(wowDir, { ...avant.finitions, depuis: Date.parse(avant.date) || 0 }, true); return { resultat: restes.length ? "partielle" : "terminee", quoi: avant.finitions.quoi || null, ...(restes.length && { restes }) }; } // coupure pendant les finitions
   const la = (n) => existe(path.join(wowDir, n)), l = c.echanges || [];
   const fini = !!c.pret && l.every((x) => !la(x.neuf) && la(x.actif) && (!x.avait || la(x.ancien)));
   let garde = c.pret && !fini ? await defait(wowDir, l) : null;
@@ -204,8 +204,8 @@ export async function repare(wowDir, { ouvert = jeuOuvert } = {}) {
   if (c.pret && !fini) for (const x of l) if (x.actif === "WTF" && la(x.neuf) && await modifie(path.join(wowDir, x.neuf), Date.parse(c.le), c.suite?.wtf && path.join(wowDir, c.suite.wtf))) await renomme(wowDir, x.neuf, garde = nomLibre(wowDir, `WTF.ecarte-${jourDe(new Date())}`));
   await jette(wowDir, [...(c.temporaires || []), ...(fini ? c.jetables || [] : [])]);
   ecritEtat(wowDir, fini ? { ...avant, ...c.final, finitions: c.suite || avant.finitions } : avant);
-  if (fini || avant.finitions) await finit(wowDir, fini && c.suite ? { ...c.suite, depuis: Date.parse(c.final?.date || c.le) || 0 } : avant.finitions, true);
-  return { resultat: fini ? "terminee" : "annulee", quoi: c.suite?.quoi || "mise à jour", ...(garde && { garde }) };
+  const restes = !(fini || avant.finitions) ? [] : await finit(wowDir, fini && c.suite ? { ...c.suite, depuis: Date.parse(c.final?.date || c.le) || 0 } : avant.finitions, true);
+  return { resultat: !fini ? "annulee" : restes.length ? "partielle" : "terminee", ...(restes.length && { restes }), quoi: c.suite?.quoi || "mise à jour", ...(garde && { garde }) };
 }
 // Un fichier différent de la copie d'origine (l'horloge du PC peut avoir changé) ou, sans origine, écrit après l'instant donné.
 // Dossier illisible : compté comme modifié, pour ne rien perdre.
@@ -217,38 +217,55 @@ async function modifie(dir, depuis, origine) {
     }
     return (await inventaire(dir)).some((f) => !f.dossier && !(f.le.getTime() <= depuis)); } catch { return true; }
 }
-// Finitions, puis effacement de leur trace. Échec : retentées une fois, au lancement suivant (derniere).
+// Finitions, puis effacement de leur trace. Échec : retentées aux lancements suivants (derniere), ESSAIS fois au plus.
+// Rend les fichiers qui n'ont pas pu être remis (occupés, protégés) : l'opération est alors annoncée comme partielle.
+const ESSAIS = 5;
 async function finit(wowDir, suite, derniere = false) {
-  if (!suite) return;
-  try { await termine(wowDir, suite); } catch (e) { console.error("[bigiui] finitions", e); if (!derniere) return; }
+  if (!suite) return [];
+  let restes;
+  try { restes = await termine(wowDir, suite); } catch (e) { console.error("[bigiui] finitions", e); restes = [lisible(e, wowDir)]; }
+  if (restes.length && (!derniere || (suite.essais || 0) < ESSAIS)) {
+    try { const j = litEtat(wowDir); ecritEtat(wowDir, { ...j, finitions: { ...(j.finitions || suite), restes, essais: (suite.essais || 0) + 1 } }); } catch { /* la trace d'origine reste */ }
+    return restes;
+  }
   // L'opération est déjà validée : un journal impossible à écrire n'en fait pas un échec, la trace est reprise au lancement suivant.
   try { const { finitions, ...e } = litEtat(wowDir); if (finitions) ecritEtat(wowDir, e); } catch (e) { console.error("[bigiui] finitions", e); }
+  return restes;
 }
 // Finitions après la validation, notées dans le journal pour être faites aussi après une coupure. Un échec ici ne remet rien en cause.
 async function termine(wowDir, suite) {
-  const ici = (...p) => path.join(wowDir, ...p);
+  const ici = (...p) => path.join(wowDir, ...p), rates = []; // listes d'addons occupées ou protégées
   if (suite?.quoi === "installation") { tsmParDefaut(wowDir, false); coupeTsm(wowDir);
     const j = litEtat(wowDir), connus = []; actives(wowDir, TSM_JEU, false, { essai: true, ou: (f) => { connus.push(rang(wowDir, f)); return false; } }); // personnages d'avant l'installation
     ecritEtat(wowDir, { ...j, tsmConnus: [...new Set([...(j.tsmConnus || []), ...connus])] });
   }
-  if (suite?.quoi === "reprise") { for (const n of suite.noms) actives(wowDir, n, true); if (suite.noms.includes(TSM_JEU)) tsmParDefaut(wowDir, true); }
+  if (suite?.quoi === "reprise") { for (const n of suite.noms) actives(wowDir, n, true, { rates }); if (suite.noms.includes(TSM_JEU)) tsmParDefaut(wowDir, true, false, rates); }
   if (suite?.quoi === "retour") {
     const { cote, wtf, reglages, depuis = 0 } = suite; // depuis : reprise après coupure, ce qui a été écrit après l'opération est plus récent
     const recent = (f) => depuis > 0 && (fs.statSync(f, { throwIfNoEntry: false })?.mtimeMs || 0) > depuis;
     const prix = (d) => ici(d, TSM_PRIX, "AppData.lua"); // prix reçus depuis l'installation
     try { if (existe(ici(ACTIF, TSM_PRIX)) && fs.statSync(prix(cote)).size && !(fs.statSync(prix(ACTIF), { throwIfNoEntry: false })?.mtimeMs > fs.statSync(prix(cote)).mtimeMs)) fs.copyFileSync(prix(cote), prix(ACTIF)); } catch { /* absents */ }
     if (existe(ici(ACTIF, "BigiTools"))) for (const f of ECRITS) try { if (!recent(ici(ACTIF, "BigiTools", f))) fs.copyFileSync(ici(cote, "BigiTools", f), ici(ACTIF, "BigiTools", f)); } catch { /* absent */ }
-    const remis = new Set(), copies = !reglages && wtf ? (await inventaire(ici(wtf)).catch(() => [])).filter((x) => path.basename(x.r).toLowerCase() === "addons.txt") : [];
-    for (const f of copies) try { if (!recent(ici("WTF", f.r)) && existe(ici("WTF", f.r))) { fs.copyFileSync(ici(wtf, f.r), ici("WTF", f.r)); remis.add(path.resolve(ici("WTF", f.r)).toLowerCase()); } } catch { /* se refait dans la liste des addons du jeu */ }
+    const remis = new Set(), copies = !reglages && wtf ? (await inventaire(ici(wtf)).catch((e) => { if (existe(ici(wtf))) rates.push(lisible(e, wowDir)); return []; })).filter((x) => path.basename(x.r).toLowerCase() === "addons.txt") : [];
+    for (const f of copies) {
+      const de = ici(wtf, f.r), vers = ici("WTF", f.r), cle = path.resolve(vers).toLowerCase();
+      try {
+        if (!existe(vers)) continue;
+        if (recent(vers)) { if (fs.readFileSync(vers).equals(fs.readFileSync(de))) remis.add(cle); continue; } // déjà remise à l'essai d'avant, ou réécrite par le jeu depuis
+        fs.copyFileSync(de, vers); remis.add(cle);
+      } catch { rates.push(rang(wowDir, vers)); remis.add(cle); } // un seul essai par passage, la suite n'y touche pas
+    }
     // Listes non remises : TSM n'est réactivé que là où BigiTools l'a désactivé, ou pour un personnage créé depuis. Un choix du joueur reste.
     const j = litEtat(wowDir);
     if (j.tsmCopie) await jette(wowDir, [j.tsmCopie]);
     if (!reglages) {
       const faits = new Set(j.tsmCoupes || []), connus = new Set([...copies.map((f) => rang(wowDir, ici("WTF", f.r))), ...(j.tsmConnus || [])]);
-      actives(wowDir, TSM_JEU, true, { ou: (f) => { const c = path.resolve(f).toLowerCase(); return !remis.has(c) && (faits.has(rang(wowDir, f)) || connus.size > 0 && !connus.has(rang(wowDir, f))); } });
+      actives(wowDir, TSM_JEU, true, { rates, ou: (f) => { const c = path.resolve(f).toLowerCase(); return !remis.has(c) && (faits.has(rang(wowDir, f)) || connus.size > 0 && !connus.has(rang(wowDir, f))); } });
     }
-    if (j.tsmCoupes || j.tsmCopie || j.tsmConnus) ecritEtat(wowDir, { ...j, tsmCoupes: undefined, tsmConnus: undefined, tsmCopie: undefined });
+    // un fichier manque : ce qui a été désactivé reste noté pour l'essai suivant
+    if (j.tsmCoupes || j.tsmCopie || j.tsmConnus) ecritEtat(wowDir, { ...j, tsmCopie: undefined, ...(rates.length ? {} : { tsmCoupes: undefined, tsmConnus: undefined }) });
   }
+  return [...new Set(rates)];
 }
 // Déroulé commun : journal, préparation, échanges, validation. Au moindre échec, retour à l'état d'avant.
 async function transaction(wowDir, { temporaires, jetables = [], echanges, prepare, final, ouvert, crochet, suite = null }) {
@@ -272,7 +289,7 @@ async function transaction(wowDir, { temporaires, jetables = [], echanges, prepa
     throw new Refus(e.code || "echec", `${lisible(e, wowDir)} Rien n'a été changé.`);
   }
   await jette(wowDir, jetables);
-  await finit(wowDir, suite);
+  return await finit(wowDir, suite);
 }
 
 // ------------------------------------------------------------------ historique de WIM
@@ -486,7 +503,7 @@ export async function revient(wowDir, { reglages = false, ouvert = jeuOuvert, pl
   const cote = nomLibre(wowDir, `${ACTIF}.bigiui-${jour}`), wtfCote = nomLibre(wowDir, `WTF.bigiui-${jour}`);
   const l = reglages ? await inventaire(ici(e.wtf)) : [];
   if (reglages && await place(wowDir) < poids(l) + MARGE) throw new Refus("ENOSPC", "Place insuffisante sur le disque pour remettre les réglages. Rien n'a été changé.");
-  await transaction(wowDir, {
+  const restes = await transaction(wowDir, {
     ouvert, crochet, temporaires: [vide, wtfTemp],
     echanges: [...(reglages ? [{ actif: "WTF", neuf: wtfTemp, ancien: wtfCote, avait: existe(ici("WTF")) }] : []), { actif: ACTIF, neuf: e.ancien || vide, ancien: cote, avait: true }],
     final: { installe: false, date: new Date().toISOString(), origine: null, repris: [], dossiers: [...(brut.dossiers || []).filter((d) => d.dossier !== e.ancien), { dossier: cote, wtf: reglages ? wtfCote : null, date: jour }] },
@@ -498,7 +515,7 @@ export async function revient(wowDir, { reglages = false, ouvert = jeuOuvert, pl
     },
     suite: { quoi: "retour", cote, wtf: e.wtf, reglages },
   });
-  return { ...etat(wowDir), ok: true, cote, remis: e.ancien, reglages };
+  return { ...etat(wowDir), ok: true, cote, remis: e.ancien, reglages, ...(restes.length && { partiel: true, restes }) };
 }
 
 // ------------------------------------------------------------------ anciens addons repris à la demande
@@ -517,13 +534,13 @@ export async function reprend(wowDir, cles, { ouvert = jeuOuvert, place = libre,
   const total = ajouts.reduce((s, x) => s + poids(x.liste), 0), brut = litEtat(wowDir);
   if (await place(wowDir) < total + MARGE) throw new Refus("ENOSPC", "Place insuffisante sur le disque pour remettre cet addon. Rien n'a été changé.");
   let fait = 0;
-  await transaction(wowDir, {
+  const restes = await transaction(wowDir, {
     suite: { quoi: "reprise", noms: [...new Set([...demandes, ...l].flatMap((g) => g.dossiers))] }, // a pu être désactivé avant d'être mis de côté
     ouvert, crochet, temporaires: ajouts.map((x) => x.neuf), echanges: ajouts.map(({ actif, neuf, ancien, avait }) => ({ actif, neuf, ancien, avait })),
     final: { repris: [...new Set([...(brut.repris || []), ...demandes.map((g) => g.cle), ...l.map((g) => g.cle)])] },
     prepare: async () => { for (const x of ajouts) await copie(x.src, ici(x.neuf), x.liste, (n) => { fait += n; avance?.({ etape: `Copie : ${x.titre}`, part: total ? fait / total : 1 }); }, crochet); },
   });
-  return { ...etat(wowDir), ok: true, repris: [...new Set([...demandes, ...l].map((g) => g.titre))] };
+  return { ...etat(wowDir), ok: true, repris: [...new Set([...demandes, ...l].map((g) => g.titre))], ...(restes.length && { partiel: true, restes }) };
 }
 // Liste des addons actifs de chaque personnage (AddOns.txt, réécrite par le jeu à la fermeture). Un addon absent de la liste est actif.
 const rang = (wowDir, f) => path.relative(wowDir, f).replace(/\\/g, "/").toLowerCase();
@@ -532,7 +549,7 @@ function coupeTsm(wowDir) { // garde en mémoire les listes modifiées, pour « 
   if (n) { const j = litEtat(wowDir); try { ecritEtat(wowDir, { ...j, tsmCoupes: [...new Set([...(j.tsmCoupes || []), ...faits])] }); } catch { /* disque plein */ } }
   return n;
 }
-function actives(wowDir, nom, oui, { essai = false, ou = null, faits = null } = {}) {
+function actives(wowDir, nom, oui, { essai = false, ou = null, faits = null, rates = null } = {}) {
   let n = 0;
   for (const c of comptes(wowDir)) for (const r of dossiers(c)) if (r !== "SavedVariables") for (const p of dossiers(path.join(c, r))) {
     const f = path.join(c, r, p, "AddOns.txt");
@@ -543,12 +560,12 @@ function actives(wowDir, nom, oui, { essai = false, ou = null, faits = null } = 
       if (i < 0) lignes.push(v); else lignes[i] = v;
       if (!essai) saveFile(f, Buffer.from(`${lignes.join("\r\n")}\r\n`, "latin1"));
       n++; faits?.push(rang(wowDir, f));
-    } catch { /* se règle aussi dans la liste des addons du jeu */ }
+    } catch { rates?.push(rang(wowDir, f)); }
   }
   return n;
 }
 // État de TSM pour un personnage sans liste enregistrée (nouveau personnage) : ligne « DefaultState » de sa fiche, lue par le jeu.
-function tsmParDefaut(wowDir, oui, essai = false) {
+function tsmParDefaut(wowDir, oui, essai = false, rates = null) {
   const dir = path.join(wowDir, ACTIF, TSM_JEU);
   let n = 0, l = []; try { l = fs.readdirSync(dir).filter((f) => /\.toc$/i.test(f)); } catch { /* absent */ }
   for (const f of l) try { // une fiche par client possible (TradeSkillMaster_Forever.toc) , avec ou sans marque UTF-8 au début
@@ -557,7 +574,7 @@ function tsmParDefaut(wowDir, oui, essai = false) {
     if (voulu === t) continue;
     if (!essai) saveFile(path.join(dir, f), Buffer.from(voulu, "latin1"));
     n++;
-  } catch { /* fichier protégé : nouvel essai au prochain passage */ }
+  } catch { rates?.push(rang(wowDir, path.join(dir, f))); } // fichier protégé : nouvel essai au prochain passage
   return n > 0;
 }
 // Installations faites par la 1.0.0 : elle ne gardait que TSM_PRIX. L'addon revient, désactivé, depuis le dossier mis de côté.

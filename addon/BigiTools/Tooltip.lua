@@ -40,7 +40,7 @@ local function elsewhere(held, myName)
     local out = {}
     for part in held:gmatch("[^,]+") do
         part = strtrim(part)
-        if not (myName and part:find("^" .. myName .. " %d+ %(sacs%)$")) then out[#out + 1] = part end
+        if not (myName and part:sub(1, #myName + 1) == myName .. " " and part:sub(#myName + 2):find("^%d+ %(sacs%)$")) then out[#out + 1] = part end
     end
     return #out > 0 and table.concat(out, ", ") or nil
 end
@@ -67,13 +67,13 @@ local function Add(tt, data)
     local p = prices and prices[id]
     local v = me and me.v and me.v[id]
     local b = me and me.b and me.b[id]
-    local h = D.held and D.held[id] and elsewhere(D.held[id], key:match("%-(.+)$"))
+    local h = D.held and D.held[id] and elsewhere(D.held[id], me and me.n)
     if not (p or v or b or h) then return end
     -- prix affiché : la moins chère en vente (TSM, relevé toutes les heures) ; sinon la valeur retenue par l'app
     local per = p and p[3] and p[3] >= 0 and (", %s vendus/j"):format(p[3] >= 100 and tostring(math.floor(p[3] / 10)) or (tostring(p[3] / 10):gsub("%.", ","))) or ""
     local label, amount
     if p and p[4] and p[4] > 0 then
-        label, amount = " |cffbbbbbbHV dès (" .. (p[5] or 0) .. " en vente" .. per .. ")|r", p[4]
+        label, amount = " |cffbbbbbbHV (" .. (p[5] or 0) .. " en vente" .. per .. "), dès|r", p[4]
     elseif p then
         label, amount = " |cffbbbbbbHV (" .. ((SRC[p[2]] or "?"):gsub("TSM serveur", "TSM")) .. per .. ")|r", p[1]
     end

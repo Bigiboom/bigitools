@@ -15,6 +15,10 @@ export function saveFile(file, data) {
     }
   }
 }
+// nom de fichier d'un personnage, sans perte : « Aléa-X » et « Alèa-X » ont chacun le leur. Lettres simples : nom inchangé.
+export const cleFichier = (key) => encodeURIComponent(String(key)).replace(/[*'()!.~]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+// ancien nom : toute lettre accentuée devenait « _ »
+export const ancienneCle = (key) => String(key).replace(/[^\w-]+/g, "_");
 // un fichier vide (disque plein, coupure) compte comme absent
 export const hasFile = (file) => { try { return fs.statSync(file).size > 0; } catch { return false; } };
 // un serveur qui accepte sans répondre ne bloque pas l'appelant (délai corps compris)
