@@ -14,7 +14,14 @@
 - Groupe : « inconnu » pour un coéquipier qui ne transmet pas ses quêtes, à la place de « pas prise ».
 - Quête répétable rendue puis reprise aussitôt : elle reste dans le journal.
 - Sans internet : « mise à jour non vérifiée » à la place de « à jour ».
-- BigiUI 1.0.9 inclus : clic droit avec Maj, achats et courrier plus sûrs, roue et compteur en combat.
+- Addons : un retrait ou une mise à jour refusé parce que le jeu est ouvert laisse l'addon entier, sans message trompeur, et ne bloque plus les autres addons.
+- Addons : une version posée à la main n'est jamais effacée par une reprise. Au besoin, elle est gardée à côté dans le dossier AddOns, sous « .Nom.ecarte-… ».
+- Addons en plusieurs dossiers : une mise à jour manquée ne laisse plus deux versions mélangées.
+- Rapport de bug : si le moteur ne démarre pas, un rapport réduit peut être copié après un aperçu exact. L'envoi reste refusé.
+- Conseiller : pour un personnage pas encore enregistré, les données d'un autre ne sont plus utilisées.
+- Import en échec : les essais suivants sont espacés, et repris aussitôt que le fichier change.
+- Données du jeu : une coupure de courant pendant le téléchargement ne laisse plus de table vide.
+- BigiUI 1.0.9 inclus : clic droit avec Maj, achats et courrier plus sûrs, roue et compteur en combat, décors repeints. Si le jeu est ouvert pendant la mise à jour, le quitter puis le relancer.
 
 ## 1.0.8 (24 décembre 2026)
 
