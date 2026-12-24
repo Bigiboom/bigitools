@@ -413,7 +413,7 @@ function BigiToolsArrowBigiUI()
     local t = tr.t
     local via = viaCur and not viaCur.now and viaCur.X == t.X and viaCur.Y == t.Y and viaCur.text
     local name = via or (state.lines and state.lines[1] and state.lines[1].text) or state.guide
-    local pas = ouverte and 1 or 40 -- carte fermée, le même chemin sert quarante mètres : BigiUI y retrouve la place du joueur
+    local pas = ouverte and 1 or 20 -- carte fermée, le même chemin sert vingt mètres : BigiUI y retrouve la place du joueur
     local sig = table.concat({ t.c, t.X, t.Y, floor(tr.p.X / pas), floor(tr.p.Y / pas), tostring(tr.rt), ouverte and tr.rt and tr.rt.e or 0, ouverte and tr.rt and tr.rt.jx or 0, tostring(DB().guideNoMapPath), tostring(state.mz), name or "" }, ":")
     if sig == uiSent then return end
     local dots = {}
