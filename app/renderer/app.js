@@ -48,6 +48,7 @@ const icon = (name, size = "large") => `wowicon://${size}/${name || "inv_misc_qu
 
 function moneyHTML(c) {
   if (c === null || c === undefined) return "—";
+  c = Math.round(c);
   const g = Math.floor(c / 10000), s = Math.floor((c % 10000) / 100), cu = c % 100;
   let out = "";
   if (g) out += `${g.toLocaleString("fr-FR")}<i class="g"></i>`;
@@ -820,6 +821,7 @@ const SCREEN_PROMPT = "Je t'envoie un screen pris en jeu avec le bouton BigiTool
   "(ligne « Question : »), puis donne ma position, mon orientation, ma quête suivie et ma cible, en direct. Réponds d'abord à ma question en t'appuyant sur ce que je vois. " +
   "Si je n'ai pas posé de question, aide-moi d'après le screen : où je suis, où aller et quoi faire ensuite, ou explique ce qu'il montre (objet, mob, fenêtre, erreur).";
 let tgaDit = false;
+G.onScreenPlein?.(() => toast("Capture non enregistrée : disque plein ou dossier protégé."));
 G.onScreenFormat?.(() => { if (tgaDit) return; tgaDit = true; toast("Capture au format TGA : illisible par l'app. Choisir JPG dans les options du jeu."); });
 G.onScreen((s) => { screenQueue.push(s); nextScreen(); });
 let screenBusy = false;
@@ -2572,7 +2574,7 @@ async function renderInventory() {
     main = mail.length ? mail.map((m) => `<div class="found"><img src="wowicon://large/inv_letter_15" style="width:32px;height:32px;border-radius:3px">
       <div style="flex:1"><div class="gold">${esc(m.subject)}</div><div class="muted small">De ${esc(m.sender)} · <span class="${(m.reste ?? 99) <= 3 ? "warn" : ""}">${delai(m.reste)}</span>${m.money ? ` · ${moneyHTML(m.money)}` : ""}</div></div>
       <div style="display:flex;gap:6px">${(m.items || []).map((it) => slotHTML({ id: it.id, link: it.link, count: it.count })).join("")}</div></div>`).join("") + (v.rows.length ? invTable(rows) : "")
-      : `<div class="empty-note">Courrier non enregistré. Ouvrir la boîte aux lettres en jeu.</div>`;
+      : `<div class="empty-note">${r.ts?.mail ? "Boîte aux lettres vide." : "Courrier non enregistré. Ouvrir la boîte aux lettres en jeu."}</div>`;
   } else if (invTab === "bank" && !r.bank) {
     main = `<div class="empty-note">Banque non enregistrée. L'ouvrir une fois en jeu.</div>`;
   } else if (invView === "grille") {
@@ -4886,11 +4888,11 @@ async function accDetail() {
         ${s.status !== "faite" && s.place ? `<div class="small">${s.type === "quête" ? (s.status === "à rendre" || s.status === "en cours" ? "Rendre à " : "Donnée par ") : ""}${esc(s.place.name || "")}${s.place.dungeon && s.place.dungeon !== s.place.name ? " (dans " + esc(s.place.dungeon) + ")" : ""}${s.place.zone ? ` · <span class="muted">${esc(s.place.zone)} ${s.place.x}, ${s.place.y}</span>` : ""}${gpsBtn(s.place)}</div>` : ""}</li>`).join("")}</ol>` : ""}
     </div>`).join("")}
     ${mine.length ? `<div style="margin-top:8px">${details.filter((x) => !x.error && x.statut !== "acquis").map((x) => `<button class="btn small ghost" data-goal-acc="${esc(x.id)}" data-goal-name="${esc(x.nom)}">Objectif : ${esc(x.nom)}</button>`).join(" ")}</div>` : ""}
-    <button class="btn small" id="acc-dmode" style="margin-top:8px">Mode donjon : boss, butin, quêtes</button>
+    ${i.donjon ? `<button class="btn small" id="acc-dmode" style="margin-top:8px">Mode donjon : boss, butin, quêtes</button>` : ""}
     <h4 class="acc-h">Quêtes du donjon</h4>
     ${q ? `<div class="dq"><div class="dq-h"><span class="acc-q ${q.faites === q.total ? "full" : ""}"><i style="width:${Math.round((q.faites / q.total) * 100)}%"></i><b>${q.faites}/${q.total}</b></span>
         <span class="muted small">faites${q.enCours ? ` · ${q.enCours} dans le journal` : ""}${q.prenables ? ` · ${q.prenables} à prendre` : ""}</span><span class="grow"></span>
-        <button class="btn small" id="acc-openq">Voir les quêtes et les chaînes</button></div></div>`
+        ${i.donjon ? `<button class="btn small" id="acc-openq">Voir les quêtes et les chaînes</button>` : ""}</div></div>`
       : `<div class="empty-note">Aucune quête connue pour ce personnage.</div>`}`;
   $$("[data-goal-acc]", box).forEach((b) => b.addEventListener("click", async () => {
     if (state.key !== p.key) { state.key = p.key; await loadChar(); }
@@ -4898,14 +4900,12 @@ async function accDetail() {
   }));
   $("#acc-dmode")?.addEventListener("click", async () => {
     if (state.key !== p.key) { state.key = p.key; await loadChar(); }
-    const dl = await call("dungeonList");
-    const dg = dl.find((x) => x.name === i.nom) || null;
     DMODE.auto = false; // ouvert à la main : la sortie d'instance ne le ferme pas
-    openDungeonMode(dg?.name_en || i.nom);
+    openDungeonMode(i.donjon);
   });
   $("#acc-openq")?.addEventListener("click", async () => {
     if (state.key !== p.key) { state.key = p.key; await loadChar(); }
-    show("quests"); setQMode("dungeons"); selectDungeon(QD.list?.find((x) => x.name === i.nom)?.name || i.nom);
+    show("quests"); setQMode("dungeons"); selectDungeon(QD.list?.find((x) => x.name_en === i.donjon)?.name || i.donjon);
   });
 }
 

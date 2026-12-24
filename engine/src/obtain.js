@@ -7,7 +7,7 @@
 //  - coffre ou objet au sol, contenu d'un autre objet ;
 //  - hôtel des ventes : prix actuel s'il n'est pas lié.
 import fs from "node:fs";
-import { dbs, resolveChar, currentProfessions } from "./knowledge.js";
+import { dbs, resolveChar, currentProfessions, money } from "./knowledge.js";
 import { charState, questInfo, statusOf, placeOf, chainOf, raceOK, classOK, by, dungeonList } from "./dungeons.js";
 import { accountHoldings } from "./inventory.js";
 import { itemPrice, marketOf } from "./prices.js";
@@ -44,11 +44,14 @@ function whereIs(kind, id) {
     zone: p?.zone || (zones[0] ? G.prepare("SELECT name FROM area WHERE id = ?").get(zones[0])?.name : null) || null };
 }
 
+// le marchand vend certains objets par lot : le prix affiché est celui du lot, comme en jeu
+const prixLot = (it) => { const lot = jparse(it.sparse)?.lot || 1; return money(it.buy_price * lot) + (lot > 1 ? ` les ${lot}` : ""); };
+
 export function howToGet(itemId, charKey) {
   itemId = Number(itemId);
   const key = resolveChar(charKey);
   const { G, P } = dbs();
-  let it = G.prepare("SELECT id, name, quality, ilvl, req_level, bonding, buy_price, data FROM item WHERE id = ?").get(itemId);
+  let it = G.prepare("SELECT id, name, quality, ilvl, req_level, bonding, buy_price, sparse, data FROM item WHERE id = ?").get(itemId);
   if (!it) {
     // objet absent de la base (butin des nouveaux raids) : nom et qualité tirés du cache Wowhead
     const wh = jparse(P.prepare("SELECT json FROM wh_cache WHERE kind = 'item' AND id = ?").get(itemId)?.json);
@@ -121,7 +124,7 @@ export function howToGet(itemId, charKey) {
   const vendors = (d.vendors || []).filter((n) => { const f = side && G.prepare("SELECT friendly FROM npc WHERE id = ?").get(n)?.friendly; return !f || !/^(A|H|AH)$/.test(f) || f.includes(side); })
     .slice(0, 12).map((n) => whereIs("npc", n)).filter(Boolean);
   if (vendors.length) out.sources.push({ type: "marchand", price: it.buy_price || null, vendors: vendors.map((v) => ({ id: v.id, name: v.name, place: v.place, zone: v.zone })),
-    summary: `vendu par ${vendors.map((v) => v.name).slice(0, 3).join(", ")}${it.buy_price ? ` (${Math.round(it.buy_price / 100) / 100} po)` : ""}` });
+    summary: `vendu par ${vendors.map((v) => v.name).slice(0, 3).join(", ")}${it.buy_price ? ` (${prixLot(it)})` : ""}` });
 
   // fabrication : composant au moins cher du marchand et de l'HV, comme dans l'onglet HV
   const couts = new Map();
@@ -149,7 +152,7 @@ export function howToGet(itemId, charKey) {
   if (!out.bound) {
     const p = itemPrice(itemId, { market: marche });
     if (p.tsm?.min || p.ah) out.sources.push({ type: "hv", min: p.tsm?.min || null, auctions: p.tsm?.auctions || 0, value: p.ah?.value || null, at: p.ah?.at || p.tsm?.at || null,
-      summary: p.tsm?.min ? `en vente à l'HV dès ${Math.round(p.tsm.min / 100) / 100} po (${p.tsm.auctions} enchères)` : `prix HV connu : ${Math.round((p.ah?.value || 0) / 100) / 100} po` });
+      summary: p.tsm?.min ? `en vente à l'HV dès ${money(p.tsm.min)} (${p.tsm.auctions} enchères)` : `prix HV connu : ${money(p.ah?.value || 0)}` });
   }
   if (!out.sources.length) out.sources.push({ type: "inconnu", summary: "origine inconnue dans la base (objet trop récent ?) : voir la source indiquée par la liste BiS ou Wowhead" });
   return out;

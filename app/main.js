@@ -540,7 +540,8 @@ async function handleShot(f) {
   if (!mk) return; // screen ordinaire : on n'y touche pas
   const facts = decodeBar(mk);
   const name = `${Date.now()}-${f.replace(/\.[^.]+$/, "")}.jpg`;
-  fs.writeFileSync(path.join(SCREENS_DIR, name), img.toJPEG(90));
+  try { fs.mkdirSync(SCREENS_DIR, { recursive: true }); fs.writeFileSync(path.join(SCREENS_DIR, name), img.toJPEG(90)); }
+  catch { send("screen:plein"); return; } // disque plein : le joueur est prévenu
   pruneScreens();
   send("screen:new", { name, original: f, at: Date.now(), facts });
 }

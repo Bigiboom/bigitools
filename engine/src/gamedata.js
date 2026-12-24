@@ -30,7 +30,9 @@ const QUESTIE_FILES = {
 // 3 : quêtes absentes du client retirées (QuestV2 = liste des quêtes qui existent dans Forever) ; nom anglais des objets tiré du client.
 // 4 : tables de la carte et des métiers téléchargées.
 // 5 : sorts et talents complets (descriptions chiffrées, niveaux, coûts, classes) : spelldata.js.
-export const GAMEDATA_SCHEMA = 6; // 6 : plus de 700 vraies quêtes rétablies (filtre du client complété par la liste des quêtes de Forever)
+// 6 : plus de 700 vraies quêtes rétablies (filtre du client complété par la liste des quêtes de Forever).
+// 7 : prix du marchand à l'unité (le jeu donne celui du lot : 5 fioles, 200 flèches).
+export const GAMEDATA_SCHEMA = 7;
 const WAGO_TABLES = ["Item", "ItemSparse", "TaxiNodes", "TaxiPath", "AreaTable", "Faction", "SpellName", "Map",
   "UiMap", "UiMapAssignment", "SkillLine", "ChrClasses", "ChrRaces", "ItemSet", "QuestV2",
   // lues directement par la carte (maps.js : image du monde) et les métiers (professions.js : recettes et composants)
@@ -281,13 +283,13 @@ function fillGameDB(db, log) {
           if (st > 0) stats.push({ stat: st, alloc: num(sp[`StatPercentEditor_${k}`]) });
         }
         spJson = J({ stats, delay: num(sp.ItemDelay), dmgVariance: num(sp.DmgVariance), reqSkill: num(sp.RequiredSkill),
-          reqSkillRank: num(sp.RequiredSkillRank), itemSet: num(sp.ItemSet), startQuest: num(sp.StartQuestID),
+          reqSkillRank: num(sp.RequiredSkillRank), itemSet: num(sp.ItemSet), lot: num(sp.VendorStackCount) || 1, startQuest: num(sp.StartQuestID),
           description: sp.Description_lang || null });
       }
       ii.run(id, nameFr ?? null, sparseEn.get(id) || q.name || null, num(sp?.OverallQualityID), num(sp?.ItemLevel) ?? q.itemLevel ?? null,
         num(sp?.RequiredLevel) ?? q.requiredLevel ?? null, num(sp?.InventoryType) ?? num(itemCls.get(id)?.InventoryType),
         num(itemCls.get(id)?.ClassID) ?? q.class ?? null, num(itemCls.get(id)?.SubclassID) ?? q.subClass ?? null,
-        num(sp?.SellPrice), num(sp?.BuyPrice), num(sp?.AllowableClass), num(sp?.Bonding), spJson,
+        num(sp?.SellPrice), sp?.BuyPrice ? num(sp.BuyPrice) / (num(sp.VendorStackCount) || 1) : null, num(sp?.AllowableClass), num(sp?.Bonding), spJson,
         Object.keys(q).length ? J(q) : null);
       searchIns.run("item", id, nameFr || "", q.name || "");
     }

@@ -22,6 +22,7 @@ contextBridge.exposeInMainWorld("bigitools", {
   win: (a) => ipcRenderer.invoke("win:action", a), onWinState: on("win:state"),
   onScreen: on("screen:new"),
   onScreenFormat: on("screen:format"),
+  onScreenPlein: on("screen:plein"),
   saveImage: (bytes) => ipcRenderer.invoke("img:save", bytes),
   char3d: { info: () => ipcRenderer.invoke("char3d:info") },
   live: { source: () => ipcRenderer.invoke("live:source"), autorise: () => ipcRenderer.invoke("live:autorise"), state: (s) => ipcRenderer.invoke("live:state", s) },

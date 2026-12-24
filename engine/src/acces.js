@@ -2,7 +2,7 @@
 // et où en est chaque perso : quêtes rendues, journal, objets possédés (sacs, trousseau, banque, courrier), réputations.
 import fs from "node:fs";
 import { dbs, parseLink, listCharacters } from "./knowledge.js";
-import { charState, placeOf, questInfo, statusOf, dungeonList, dungeonQuests, by } from "./dungeons.js";
+import { charState, placeOf, questInfo, statusOf, dungeonList, dungeonQuests, findDungeon, by } from "./dungeons.js";
 import { toWorld } from "./travel.js";
 import { bankOf } from "./inventory.js";
 
@@ -155,7 +155,7 @@ export function accessOverview() {
   const persos = chars.map((c) => ({ key: c.key, name: c.name, cls: c.cls, side: c.side, level: c.level }));
   const instances = DATA.instances.map((i) => ({
     key: i.key, nom: i.nom, type: i.type, joueurs: i.joueurs, niveaux: i.niveaux, neuf: !!i.neuf, ferme: !!i.ferme, ouvert: i.ouvert || null,
-    entree: entranceOf(i),
+    entree: entranceOf(i), donjon: (findDungeon(i.en) || findDungeon(i.nom))?.name_en || null,
     quetes: Object.fromEntries(chars.map((c) => [c.key, questsOf(c, i, dungeons)])),
     acces: DATA.acces.filter((a) => a.inst === i.key).map((a) => ({
       id: a.id, nom: a.objet ? itemName(a.objet) : a.nom, genre: a.genre, faction: a.faction || null, obligatoire: !!a.obligatoire, niveau: a.niveau || null, ouvre: a.ouvre,

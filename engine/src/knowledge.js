@@ -45,6 +45,7 @@ export function npcIdByName(name) { // nom anglais ou français
 // ------------------------------------------------------------------ utilitaires
 export function money(c) {
   if (c === null || c === undefined) return null;
+  c = c > 0 && c < 1 ? 1 : Math.round(c); // prix à l'unité d'un lot : fraction de cuivre
   const g = Math.floor(c / 10000), s = Math.floor((c % 10000) / 100), cu = c % 100;
   return [g && `${g} po`, s && `${s} pa`, (cu || (!g && !s)) && `${cu} pc`].filter(Boolean).join(" ");
 }
@@ -612,6 +613,7 @@ export function brief(key) {
     : "Fiche joueur : vide pour l'instant.";
   const c = getCharacter(key, ["quests", "talents"]);
   if (!c) return fiche;
+  if (!c.class) return `${fiche}\nPerso affiché : ${c.name || c.key}, pas encore relevé (aucune donnée de classe ni de niveau).`;
   const p = c.position || {};
   const out = [`Perso affiché : ${c.name} (${c.key}), ${c.race} ${c.class} niveau ${c.level}, ${c.faction}. XP ${c.xp?.percent ?? "?"} %${c.xp?.restedPercentOfLevel ? `, repos ${c.xp.restedPercentOfLevel} %` : ""}. Or : ${c.money}. Pierre de foyer : ${c.hearthstone || "?"}.`,
     `Dernière position connue : ${[p.subzone, p.zone].filter(Boolean).join(", ")}${p.x ? ` (${p.x}, ${p.y})` : ""}${p.inInstance ? " (en instance)" : ""}. Données du ${c.updated.slice(0, 16).replace("T", " ")} (${ageText(c.updated)}) : si le joueur dit autre chose (niveau, lieu, quête, stuff), c'est lui qui a raison, les données sont en retard.`,

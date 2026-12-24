@@ -5,7 +5,7 @@
 //  - objets BiS qui tombent ici (tous boss confondus).
 import fs from "node:fs";
 import { dbs, resolveChar } from "./knowledge.js";
-import { dungeonList, dungeonQuests } from "./dungeons.js";
+import { dungeonList, dungeonQuests, findDungeon } from "./dungeons.js";
 import { pagesFor } from "./dungeon-journal.js";
 import { evalAccess, charData } from "./acces.js";
 import { bisForChar } from "./bis.js";
@@ -61,7 +61,7 @@ export function dungeonAt(uimap) {
 export async function dungeonMode(charKey, nameEn) {
   const key = resolveChar(charKey);
   const { G, P } = dbs();
-  const dg = dungeonList().find((d) => d.name_en === nameEn || d.name === nameEn);
+  const dg = dungeonList().find((d) => d.name_en === nameEn || d.name === nameEn) || findDungeon(nameEn); // apostrophe et espace diffèrent d'une liste à l'autre
   if (!dg || !key) return { error: "Instance ou perso inconnu." };
   const inst = DATA.instances.find((i) => i.en === dg.name_en) || null;
   const cd = charData(key);

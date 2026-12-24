@@ -7,7 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { dbs, resolveChar, parseLink } from "./knowledge.js";
+import { dbs, resolveChar, parseLink, money } from "./knowledge.js";
 import { DATA_DIR } from "./paths.js";
 import { accountHoldings } from "./inventory.js";
 import { howToGet } from "./obtain.js";
@@ -166,12 +166,14 @@ export function specOf(d) {
   return { spec: hit?.[0] || cands[0]?.[0] || null, trees: groups.map((g) => ({ name: g.name, points: g.points })), choices: cands.map(([k, , h]) => ({ key: k, label: h })) };
 }
 
+const PAS_RELEVE = "Personnage pas encore enregistré : rester connecté quelques secondes, puis se déconnecter ou taper /reload.";
 // BiS d'un perso : pour chaque case, ce qu'il porte, le meilleur choix, ce qu'il possède déjà, et comment l'obtenir
 export async function bisForChar(charKey, { spec, phase = "preraid" } = {}) {
   const key = resolveChar(charKey);
   const row = key && dbs().P.prepare("SELECT data FROM character WHERE key = ?").get(key);
   if (!row) return { error: "Perso introuvable." };
   const d = jparse(row.data) || {};
+  if (!d.classFile) return { error: PAS_RELEVE };
   const auto = specOf(d);
   const s = spec || auto.spec;
   const B = await bisFor(s);
@@ -193,7 +195,7 @@ export async function bisForChar(charKey, { spec, phase = "preraid" } = {}) {
     if (rest.length) candsOf[b] = rest;
   }
   // meilleure arme à deux mains : la main gauche reste vide
-  const twoHanded = (id) => itemRow.get(id)?.inv_type === 17;
+  const twoHanded = (id) => !!id && itemRow.get(id)?.inv_type === 17;
   const noOff = twoHanded(candsOf.mainhand[0]?.id);
   if (noOff) candsOf.offhand = [];
   const slots = SLOTS.map((slot) => {
@@ -241,6 +243,7 @@ export async function upgradesForChar(charKey, { spec } = {}) {
   const row = key && dbs().P.prepare("SELECT data FROM character WHERE key = ?").get(key);
   if (!row) return { error: "Perso introuvable." };
   const d = jparse(row.data) || {};
+  if (!d.classFile) return { error: PAS_RELEVE };
   const lvl = d.level || 1, gold = d.money || 0;
   const pre = await bisForChar(key, { spec, phase: "preraid" });
   const raid = lvl >= 58 ? await bisForChar(key, { spec: pre.spec, phase: "raid" }) : null;
@@ -258,7 +261,7 @@ export async function upgradesForChar(charKey, { spec } = {}) {
       h.sources ||= [];
       let ease = null, how = null, cost = null;
       for (const src of h.sources) {
-        if (src.type === "hv" && src.min && src.min <= gold) { ease = "facile"; how = `à l'HV pour ${Math.round(src.min / 100) / 100} po`; cost = src.min; break; }
+        if (src.type === "hv" && src.min && src.min <= gold) { ease = "facile"; how = `à l'HV pour ${money(src.min)}`; cost = src.min; break; }
         if (src.type === "quête" && src.next && src.next.status !== "niveau trop bas") {
           // quête dont les objectifs sont dans un donjon : il faut un groupe, ce n'est pas « facile »
           const zone = questInfo(src.quest.id)?.zone;

@@ -17,7 +17,10 @@
 - Position en direct : vie et niveau suivis même quand le jeu ne donne pas de position.
 - Objectif de métier : proposé seulement quand un métier est enregistré.
 - Capture d'écran au format TGA : un message explique quel format choisir dans le jeu.
-- BigiUI 1.0.7 inclus : clics perdus sur les pages plein écran, menus de sorts (portails, auras, postures), grimoire vide au premier appui.
+- Plan de métier et marges : les composants vendus par lot chez le marchand (fioles, fils, flèches) sont comptés à leur vrai prix. La base du jeu est reconstruite une fois au premier lancement.
+- « Mode donjon » s'ouvre pour toutes les instances, dont les Paluns, le Bastion Krol'dok, la Prison d'Alcaz et le Sommet d'Hyjal.
+- Personnage tout juste connecté, boîte aux lettres vide, capture impossible sur un disque plein : un message clair à la place d'une erreur.
+- BigiUI 1.0.8 inclus : clics perdus sur les pages plein écran, menus de sorts (portails, auras, postures), grimoire vide au premier appui.
 
 ## 1.0.7 (24 décembre 2026)
 
