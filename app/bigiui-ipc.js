@@ -34,7 +34,7 @@ module.exports = function bigiui({ app, ipcMain, shell, root, wowDir, candidats,
   demande("bigiui:clients", clients);
   demande("bigiui:plan", async ({ dir }) => {
     const m = await M(), w = await choisi(dir);
-    if (!occupe && m.etat(w).interrompu) await opere("reprise", () => m.repare(w));
+    if (!occupe && m.etat(w).interrompu) await opere("reprise", () => m.repare(w, { compte: false }));
     return { ok: true, dir: w, ...(await m.plan(w, paquet)) };
   });
   demande("bigiui:ouvert", async ({ dir }) => ({ ok: true, ouvert: await (await M()).jeuOuvert(await choisi(dir)) }));

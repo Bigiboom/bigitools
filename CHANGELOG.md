@@ -3,7 +3,7 @@
 ## 1.0.7 (24 décembre 2026)
 
 - Démarrage sans internet ou disque plein : l'app s'ouvre et ne reconstruit plus sa base en boucle.
-- Addons : une version plus récente posée hors de BigiTools n'est plus remplacée. Une version restaurée n'est plus remise à jour d'office. Un module retiré par son auteur est rangé avec les sauvegardes.
+- Addons : une version plus récente posée hors de BigiTools n'est plus remplacée. Une version restaurée n'est plus remise à jour d'office. Un module retiré par son auteur est rangé avec les sauvegardes. Un module devenu un addon à part reste en place.
 - Retour à l'ancienne interface : l'addon BigiTools reste en place, les autres addons d'origine sont tous retrouvés, même après une coupure.
 - Cartes de marche : refaites quand elles changent, y compris après une mise à jour du jeu.
 - Personnages : nom complet reconnu partout, noms accentués et plusieurs comptes compris. Le Conseiller refuse un nom inconnu au lieu de répondre sur un autre personnage.

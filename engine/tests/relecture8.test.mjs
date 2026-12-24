@@ -146,3 +146,64 @@ test("8. restes de copie : ni affichés ni gardés, sauf une opération en cours
   assert.ok(!A.installed().some((p) => p.folders.some((f) => f.startsWith(".")))); A.repareEchange();
   assert.deepEqual([vieux, frais, ecarte].map((d) => fs.existsSync(d)), [false, true, true]);
 });
+
+// ------------------------------------------------------------------ troisième relecture
+const vide = () => { fs.rmSync(AD, { recursive: true, force: true }); fs.mkdirSync(AD, { recursive: true }); fs.rmSync(path.join(TMP, "addons-registry.json"), { force: true }); };
+const projetId = (n) => toc("5.0", "16001", n);
+
+test("9. dossier renommé avec d'autres majuscules : l'addon reste, l'ancienne version est en sauvegarde", { skip: sansZip || process.platform !== "win32" }, async () => {
+  vide(); zip("k1.zip", { "WeakThing/WeakThing.toc": toc("1.0", "16001", 2011) }); zip("k2.zip", { "Weakthing/Weakthing.toc": toc("2.0", "16001", 2011) });
+  cf.kk = { id: 2011, slug: "kk", files: [fichier(60, "k1.zip", "1.0", jour(-9))] }; await (await neuf()).install("kk");
+  cf.kk.files.push(fichier(61, "k2.zip", "2.0", jour(1))); const A = await neuf(), r = await A.install("kk");
+  assert.equal(r.retires, undefined); assert.deepEqual(fs.readdirSync(AD), ["Weakthing"]); assert.equal(version("Weakthing"), "2.0");
+  assert.ok(A.listBackups().some((x) => /^weakthing$/i.test(x.folder) && x.version === "1.0"));
+});
+
+test("10. module devenu un projet séparé, ou posé dans une autre version par une autre application : gardé", { skip: sansZip }, async () => {
+  vide(); zip("e1.zip", { "Ee/Ee.toc": toc("1.0", "16001", 2013), "Ee_Map/Ee_Map.toc": toc("1.0", "16001", 2013), "Ee_Aide/Ee_Aide.toc": toc("1.0"), "Ee_Vieux/Ee_Vieux.toc": toc("1.0") });
+  zip("e2.zip", { "Ee/Ee.toc": toc("2.0", "16001", 2013) });
+  cf.ee = { id: 2013, slug: "ee", files: [fichier(70, "e1.zip", "1.0", jour(-9))] }; await (await neuf()).install("ee");
+  ecrit(path.join(AD, "Ee_Map/Ee_Map.toc"), projetId(2014)); ecrit(path.join(AD, "Ee_Aide/Ee_Aide.toc"), toc("5.0"));
+  cf.ee.files.push(fichier(71, "e2.zip", "2.0", jour(1))); const r = await (await neuf()).install("ee");
+  assert.deepEqual(r.retires, ["Ee_Vieux"]); assert.deepEqual(fs.readdirSync(AD).sort(), ["Ee", "Ee_Aide", "Ee_Map"]); assert.equal(version("Ee_Map"), "5.0");
+});
+
+test("11. sauvegarde remise après « Retirer », ou module disparu remis : gardés par les mises à jour automatiques", { skip: sansZip }, async () => {
+  vide(); zip("m1.zip", { "Mm/Mm.toc": toc("1.0", "16001", 2012), "Mm_Mod/Mm_Mod.toc": toc("1.0", "16001", 2012) }); zip("m2.zip", { "Mm/Mm.toc": toc("2.0", "16001", 2012) }); zip("m3.zip", { "Mm/Mm.toc": toc("3.0", "16001", 2012) });
+  cf.mm = { id: 2012, slug: "mm", files: [fichier(80, "m1.zip", "1.0", jour(-9))] }; await (await neuf()).install("mm");
+  cf.mm.files.push(fichier(81, "m2.zip", "2.0", jour(-1))); let A = await neuf(); assert.deepEqual((await A.install("mm")).retires, ["Mm_Mod"]);
+  const remet = (f, v) => A.restoreBackup(A.listBackups().find((x) => x.folder === f && x.version === v).path), auto = async () => { const n = charges, c = await A.checkUpdates(); await A.updateAll({ check: c, auto: true }); return charges - n; };
+  remet("Mm_Mod", "1.0"); assert.equal(await auto(), 0, "aucun téléchargement inutile"); assert.equal(version("Mm_Mod"), "1.0"); assert.equal(version("Mm"), "2.0");
+  cf.mm.files.push(fichier(82, "m3.zip", "3.0", jour(1))); A = await neuf(); await auto(); assert.equal(version("Mm"), "3.0"); assert.equal(version("Mm_Mod"), "1.0"); assert.equal(await auto(), 0);
+  cf.mm.files.pop(); fs.rmSync(path.join(AD, "Mm_Mod"), { recursive: true }); A = await neuf(); A.uninstall("mm"); remet("Mm", "1.0");
+  assert.equal(await auto(), 0); assert.equal(version("Mm"), "1.0"); assert.equal((await A.checkUpdates()).updates, 1, "toujours proposée au clic");
+  cf.mm.files.push(fichier(82, "m3.zip", "3.0", jour(1))); A = await neuf(); await auto(); assert.equal(version("Mm"), "3.0", "la version suivante arrive");
+});
+
+test("12. liste d'addons occupée pendant le retour : les autres gardent le choix du joueur, l'écran n'use pas les essais, l'abandon est dit", async () => {
+  const w = jeu("occupe", "Details", "TradeSkillMaster", "TradeSkillMaster_AppHelper"), liste = (p) => path.join(w, "WTF/Account/1/Royaume", p, "AddOns.txt");
+  for (const p of ["Lea-Un", "Lea-Deux"]) ecrit(liste(p), "Details: enabled\r\nTradeSkillMaster: enabled\r\n");
+  await I.installe(w, paquet, ferme); const passe = new Date(Date.now() - 6e4); for (const p of ["Lea-Un", "Lea-Deux"]) fs.utimesSync(liste(p), passe, passe);
+  const bloque = async (fn) => { const o = { copyFileSync: fs.copyFileSync, writeFileSync: fs.writeFileSync, renameSync: fs.renameSync };
+    for (const k of Object.keys(o)) fs[k] = (...x) => { if (x.slice(0, 2).some((y) => /Lea-Deux[\\/]AddOns\.txt/.test(String(y)))) throw Object.assign(new Error("occupé"), { code: "EBUSY" }); return o[k](...x); };
+    try { return await fn(); } finally { Object.assign(fs, o); } };
+  assert.equal((await bloque(() => I.revient(w, { ...ferme, collecte: true }))).partiel, true);
+  const f = liste("Lea-Un"), choix = "Details: enabled\r\nTradeSkillMaster: disabled\r\n"; ecrit(f, choix); const apres = new Date(Date.now() + 5000); fs.utimesSync(f, apres, apres);
+  for (let i = 0; i < 8; i++) assert.equal((await bloque(() => I.repare(w, { ...ferme, compte: false }))).resultat, "partielle");
+  const suite = []; while (I.etat(w).interrompu && suite.length < 9) suite.push((await bloque(() => I.repare(w, ferme))).resultat);
+  assert.equal(suite.pop(), "abandonnee"); assert.ok(suite.length >= 3 && suite.every((x) => x === "partielle")); assert.equal(fs.readFileSync(f, "utf8"), choix);
+});
+
+test("13. retour coupé pendant la copie de l'addon BigiTools : aucun dossier en trop", async () => {
+  const w = jeu("copie", "Details"), d = path.join(TMP, "jeu-copie-image", "_forever_"); await I.installe(w, paquet, ferme);
+  await I.revient(w, { ...ferme, collecte: true, crochet: (q) => { if (q === "validation") fs.cpSync(w, d, { recursive: true, preserveTimestamps: true }); } });
+  addon(path.join(d, "Interface"), "BigiTools.nouveau-abc12"); await I.repare(d, ferme);
+  assert.ok(!fs.readdirSync(path.join(d, "Interface")).some((n) => /nouveau/.test(n))); assert.deepEqual(la(d), ["BigiTools", "Details"]);
+});
+
+test("14. le même message envoyé deux fois en 2 s compte deux fois, relu sans rien ajouter", async () => {
+  const sv = path.join(WOW, "WTF/Account/1/SavedVariables"), { openPlayerDB } = await import("../src/db.js"), { ingestAll } = await import("../src/ingest.js");
+  ecrit(path.join(sv, "BIGILUA.lua"), `BIGILUA_DB = { ["royaume"] = "Essai", ["messages"] = { ["double"] = { ["nom"] = "Double", ["l"] = { ${[1000, 1002, 1010].map((t) => `{ ["t"] = ${t}, ["s"] = "+1", ["p"] = "Testeur" }`).join(", ")} } } } }`);
+  const n = () => { ingestAll({ force: true, log: null }); const d = openPlayerDB(); try { return d.prepare("SELECT COUNT(*) n FROM whisper WHERE contact = 'Double'").get().n; } finally { d.close(); } };
+  assert.equal(n(), 3); assert.equal(n(), 3); fs.rmSync(path.join(sv, "BIGILUA.lua"));
+});

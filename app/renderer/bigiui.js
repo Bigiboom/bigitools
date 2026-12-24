@@ -169,7 +169,7 @@ window.addEventListener("keydown", (e) => {
 }, true);
 
 // ------------------------------------------------ messages au lancement
-const reprise = (r) => (r?.resultat === "partielle" ? "Des listes d'addons sont encore occupées par un autre programme. Nouvel essai au prochain lancement." : r?.resultat === "terminee" ? "Opération terminée au redémarrage."
+const reprise = (r) => (r?.resultat === "partielle" ? "Des listes d'addons sont encore occupées par un autre programme. Nouvel essai au prochain lancement." : r?.resultat === "abandonnee" ? `Fichiers toujours occupés après plusieurs essais : ${esc((r.restes || []).join(", "))}. Les addons concernés sont à cocher dans la liste des add-ons du jeu.` : r?.resultat === "terminee" ? "Opération terminée au redémarrage."
   : r?.resultat !== "annulee" ? esc(r?.error || "")
   : r.quoi === "retour" ? "BigiUI est toujours en place. Le retour est à relancer." + (r.garde ? ` Réglages de la dernière partie gardés dans ${esc(r.garde)}.` : "") : r.quoi === "installation" ? "L'interface d'avant a été remise en place." : "Rien n'a changé dans le jeu. À relancer.");
 A.onInfo((d) => {

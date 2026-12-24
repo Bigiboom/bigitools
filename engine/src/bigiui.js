@@ -193,11 +193,12 @@ async function jette(wowDir, noms) {
 }
 // Installation interrompue (coupure, arrêt de l'app). Échanges tous faits : elle est validée. Sinon tout est remis comme avant.
 // Rend null s'il n'y avait rien à faire, sinon { resultat, quoi } : quoi est le type d'opération (installation, retour, reprise, mise à jour).
-export async function repare(wowDir, { ouvert = jeuOuvert } = {}) {
+export async function repare(wowDir, { ouvert = jeuOuvert, compte = true } = {}) { // compte : false à l'ouverture de l'écran, seuls les lancements usent les essais
   const { encours: c, ...avant } = litEtat(wowDir);
   if (!c && !avant.finitions) return null;
   await exigeFerme(wowDir, ouvert);
-  if (!c) { const restes = await finit(wowDir, { ...avant.finitions, depuis: Date.parse(avant.date) || 0 }, true); return { resultat: restes.length ? "partielle" : "terminee", quoi: avant.finitions.quoi || null, ...(restes.length && { restes }) }; } // coupure pendant les finitions
+  const bilan = (restes) => (!restes.length ? "terminee" : litEtat(wowDir).finitions ? "partielle" : "abandonnee");
+  if (!c) { const restes = await finit(wowDir, { ...avant.finitions, depuis: Date.parse(avant.date) || 0 }, true, compte); return { resultat: bilan(restes), quoi: avant.finitions.quoi || null, ...(restes.length && { restes }) }; } // coupure pendant les finitions
   const la = (n) => existe(path.join(wowDir, n)), l = c.echanges || [];
   const fini = !!c.pret && l.every((x) => !la(x.neuf) && la(x.actif) && (!x.avait || la(x.ancien)));
   let garde = c.pret && !fini ? await defait(wowDir, l) : null;
@@ -205,8 +206,8 @@ export async function repare(wowDir, { ouvert = jeuOuvert } = {}) {
   if (c.pret && !fini) for (const x of l) if (x.actif === "WTF" && la(x.neuf) && await modifie(path.join(wowDir, x.neuf), Date.parse(c.le), c.suite?.wtf && path.join(wowDir, c.suite.wtf))) await renomme(wowDir, x.neuf, garde = nomLibre(wowDir, `WTF.ecarte-${jourDe(new Date())}`));
   await jette(wowDir, [...(c.temporaires || []), ...(fini ? c.jetables || [] : [])]);
   ecritEtat(wowDir, fini ? { ...avant, ...c.final, finitions: c.suite || avant.finitions } : avant);
-  const restes = !(fini || avant.finitions) ? [] : await finit(wowDir, fini && c.suite ? { ...c.suite, depuis: Date.parse(c.final?.date || c.le) || 0 } : avant.finitions, true);
-  return { resultat: !fini ? "annulee" : restes.length ? "partielle" : "terminee", ...(restes.length && { restes }), quoi: c.suite?.quoi || "mise à jour", ...(garde && { garde }) };
+  const restes = !(fini || avant.finitions) ? [] : await finit(wowDir, fini && c.suite ? { ...c.suite, depuis: Date.parse(c.final?.date || c.le) || 0 } : avant.finitions, true, compte);
+  return { resultat: !fini ? "annulee" : bilan(restes), ...(restes.length && { restes }), quoi: c.suite?.quoi || "mise à jour", ...(garde && { garde }) };
 }
 // Un fichier différent de la copie d'origine (l'horloge du PC peut avoir changé) ou, sans origine, écrit après l'instant donné.
 // Dossier illisible : compté comme modifié, pour ne rien perdre.
@@ -221,12 +222,12 @@ async function modifie(dir, depuis, origine) {
 // Finitions, puis effacement de leur trace. Échec : retentées aux lancements suivants (derniere), ESSAIS fois au plus.
 // Rend les fichiers qui n'ont pas pu être remis (occupés, protégés) : l'opération est alors annoncée comme partielle.
 const ESSAIS = 5;
-async function finit(wowDir, suite, derniere = false) {
+async function finit(wowDir, suite, derniere = false, compte = true) {
   if (!suite) return [];
   let restes;
   try { restes = await termine(wowDir, suite); } catch (e) { console.error("[bigiui] finitions", e); restes = [lisible(e, wowDir)]; }
-  if (restes.length && (!derniere || (suite.essais || 0) < ESSAIS)) {
-    try { const j = litEtat(wowDir); ecritEtat(wowDir, { ...j, finitions: { ...(j.finitions || suite), restes, essais: (suite.essais || 0) + 1 } }); } catch { /* la trace d'origine reste */ }
+  if (restes.length && (!derniere || !compte || (suite.essais || 0) < ESSAIS)) {
+    try { const j = litEtat(wowDir); ecritEtat(wowDir, { ...j, finitions: { ...(j.finitions || suite), restes, essais: (suite.essais || 0) + (compte ? 1 : 0) } }); } catch { /* la trace d'origine reste */ }
     return restes;
   }
   // L'opération est déjà validée : un journal impossible à écrire n'en fait pas un échec, la trace est reprise au lancement suivant.
@@ -240,10 +241,12 @@ async function termine(wowDir, suite) {
     const j = litEtat(wowDir), connus = []; actives(wowDir, TSM_JEU, false, { essai: true, ou: (f) => { connus.push(rang(wowDir, f)); return false; } }); // personnages d'avant l'installation
     ecritEtat(wowDir, { ...j, tsmConnus: [...new Set([...(j.tsmConnus || []), ...connus])] });
   }
-  if (suite?.quoi === "reprise") { for (const n of suite.noms) actives(wowDir, n, true, { rates }); if (suite.noms.includes(TSM_JEU)) tsmParDefaut(wowDir, true, false, rates); }
+  if (suite?.quoi === "reprise") { const manque = (suite.restes || []).filter((r) => /\/addons\.txt$/.test(r)); // nouvel essai : seulement les listes manquées
+    for (const n of suite.noms) actives(wowDir, n, true, { rates, ou: manque.length ? (f) => manque.includes(rang(wowDir, f)) : null }); if (suite.noms.includes(TSM_JEU)) tsmParDefaut(wowDir, true, false, rates); }
   if (suite?.quoi === "retour") {
     const { cote, wtf, reglages, collecte, depuis = 0 } = suite; // depuis : reprise après coupure, ce qui a été écrit après l'opération est plus récent
     const recent = (f) => depuis > 0 && (fs.statSync(f, { throwIfNoEntry: false })?.mtimeMs || 0) > depuis;
+    await jette(wowDir, dossiers(ici("Interface")).filter((n) => /^BigiTools\.nouveau-/.test(n)).map((n) => `Interface/${n}`)); // copie coupée la fois d'avant
     if (collecte && !existe(ici(ACTIF, "BigiTools")) && existe(ici(cote, "BigiTools"))) {
       const src = ici(cote, "BigiTools"), neuf = `Interface/BigiTools.nouveau-${Date.now().toString(36)}`;
       try { await copie(src, ici(neuf), await inventaire(src)); await renomme(wowDir, neuf, `${ACTIF}/BigiTools`); }
@@ -268,8 +271,10 @@ async function termine(wowDir, suite) {
       const faits = new Set(j.tsmCoupes || []), connus = new Set([...copies.map((f) => rang(wowDir, ici("WTF", f.r))), ...(j.tsmConnus || [])]);
       actives(wowDir, TSM_JEU, true, { rates, ou: (f) => { const c = path.resolve(f).toLowerCase(); return !remis.has(c) && (faits.has(rang(wowDir, f)) || connus.size > 0 && !connus.has(rang(wowDir, f))); } });
     }
-    // un fichier manque : ce qui a été désactivé reste noté pour l'essai suivant
-    if (j.tsmCoupes || j.tsmCopie || j.tsmConnus) ecritEtat(wowDir, { ...j, tsmCopie: undefined, ...(rates.length ? {} : { tsmCoupes: undefined, tsmConnus: undefined }) });
+    // Un fichier manque : lui seul reste noté pour l'essai suivant. Les listes déjà traitées n'y repassent pas, un choix fait depuis en jeu reste.
+    const vues = []; if (rates.length) actives(wowDir, TSM_JEU, true, { essai: true, ou: (f) => { if (!rates.includes(rang(wowDir, f))) vues.push(rang(wowDir, f)); return false; } });
+    const reste = { tsmCoupes: (j.tsmCoupes || []).filter((f) => rates.includes(f)), tsmConnus: [...new Set([...(j.tsmConnus || []), ...vues])] };
+    if (j.tsmCoupes || j.tsmCopie || j.tsmConnus) ecritEtat(wowDir, { ...j, tsmCopie: undefined, ...(rates.length ? reste : { tsmCoupes: undefined, tsmConnus: undefined }) });
   }
   return [...new Set(rates)];
 }

@@ -63,6 +63,9 @@ const stripColors = (s) => String(s || "").replace(/\|T[^|]*\|t/g, "").replace(/
 
 export function registry() { return readJSON(REGISTRY_FILE, {}); }
 function saveRegistry(r) { writeJSON(REGISTRY_FILE, r); }
+// Sauvegardes remises par le joueur : dossier -> { version, quand }. Valable tant que cette version est en place, même pour un addon absent du registre.
+const REMIS_FILE = path.join(path.dirname(REGISTRY_FILE), "addons-remis.json");
+const remisParJoueur = (f, l = readJSON(REMIS_FILE, {})) => { const r = l[f.toLowerCase()]; return r && (readToc(f)?.version ?? null) === r.version ? r : null; };
 
 // ------------------------------------------------------------------ inventaire local
 function readToc(folder) {
@@ -245,10 +248,12 @@ export async function checkUpdates({ onProgress } = {}) {
       row.latestDate = latest.uploaded;
       const same = p.fileId ? p.fileId === latest.id : sameVersion(p, latest);
       row.status = same === null ? "unknown" : same ? "ok" : "update";
+      const remis = row.status === "update" ? p.folders.map((f) => remisParJoueur(f)).filter(Boolean) : [];
+      if (remis.length === p.folders.length && !registry()[p.key] && p.projectId && Object.values(registry()).some((r) => r.projectId === p.projectId)) { row.status = "ok"; row.note = "Module remis depuis une sauvegarde : la version actuelle de l'addon ne le contient plus."; }
       const warnKey = p.key === "cf-334372" ? "questie" : p.key;
       const warn = WARN[warnKey] || p.folders.map((f) => NO_AUTO_FOLDERS[f]).find(Boolean);
       if (warn) row.warning = warn;
-      if (row.status === "update" && p.refus && (p.refus.id ? p.refus.id === latest.id : versionToken(p.refus.display) === versionToken(latest.display))) {
+      if (row.status === "update" && (remis.some((r) => !latest.uploaded || Date.parse(latest.uploaded) <= r.quand) || p.refus && (p.refus.id ? p.refus.id === latest.id : versionToken(p.refus.display) === versionToken(latest.display)))) {
         row.refusee = true;
         row.note = "Version remplacée par une sauvegarde : jamais remise automatiquement.";
       }
@@ -453,11 +458,15 @@ export async function install(ref, { fileId } = {}) {
     }
     const now = registry(); // relu : il a pu changer pendant le téléchargement
     // Modules retirés par l'auteur : dossiers du même projet absents du nouveau fichier. Laissés en place, ils restent « à mettre à jour ».
-    const autres = new Set(Object.values(now).filter((r) => r.key !== meta.key).flatMap((r) => r.folders || []));
-    const partis = installed().flatMap((p) => p.folders).filter((f) => !keep.includes(f) && !PROTECTED[f] && f !== "TradeSkillMaster_AppHelper" && !autres.has(f)
-      && (now[meta.key]?.folders?.includes(f) || meta.projectId && readToc(f)?.projectId === meta.projectId));
+    // Un module devenu un projet à part (autre identifiant, ou version posée par une autre application) ou remis par le joueur n'est pas concerné.
+    // Windows ne distingue pas les majuscules : « WeakThing » et « Weakthing » sont le même dossier.
+    const bas = (f) => f.toLowerCase(), garde = new Set(keep.map(bas)), siens = new Map((now[meta.key]?.folders || []).map((f) => [bas(f), now[meta.key].versions?.[f]]));
+    const autres = new Set(Object.values(now).filter((r) => r.key !== meta.key).flatMap((r) => (r.folders || []).map(bas)));
+    const projets = new Set([meta.projectId, ...keep.map((f) => readToc(f)?.projectId)].filter(Boolean));
+    const retire = (f) => { const t = readToc(f); return t?.projectId ? projets.has(t.projectId) : siens.has(bas(f)) && (siens.get(bas(f)) === undefined || siens.get(bas(f)) === (t?.version ?? null)); };
+    const partis = installed().flatMap((p) => p.folders).filter((f) => !garde.has(bas(f)) && !PROTECTED[f] && f !== "TradeSkillMaster_AppHelper" && !autres.has(bas(f)) && !remisParJoueur(f) && retire(f));
     const backups = swapIn(stage, partis);
-    now[meta.key] = { ...meta, fileId: file.id, display: file.display, fileName: file.name, folders: keep, installedAt: new Date().toISOString() };
+    now[meta.key] = { ...meta, fileId: file.id, display: file.display, fileName: file.name, folders: keep, versions: Object.fromEntries(keep.map((f) => [f, readToc(f)?.version ?? null])), installedAt: new Date().toISOString() };
     saveRegistry(now);
     const toc = installed().find((p) => p.key === meta.key)?.tocVersion;
     if (toc) { now[meta.key].toc = toc; saveRegistry(now); }
@@ -587,6 +596,7 @@ export function restoreBackup(backupPath) {
   try { fs.cpSync(p, tmp, { recursive: true }); [saved = null] = swapIn(new Map([[folder, tmp]])); }
   finally { fs.rmSync(tmp, { recursive: true, force: true }); }
   // le registre décrit la version téléchargée : il suit celle qui vient d'être remise, sinon la page Addons annonce encore la nouvelle
+  writeJSON(REMIS_FILE, { ...readJSON(REMIS_FILE, {}), [folder.toLowerCase()]: { version: readToc(folder)?.version ?? null, quand: Date.now() } });
   const reg = registry(), e = Object.values(reg).find((r) => r.folders?.includes(folder));
   if (e) {
     const toc = installed().find((x) => x.key === e.key)?.tocVersion || null;

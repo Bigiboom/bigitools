@@ -292,9 +292,11 @@ function ingestBigiUI(db, file) {
         if (!r || typeof r !== "object" || r.i || typeof r.s !== "string" || typeof r.t !== "number") continue;
         const inbound = r.m === 1 ? 0 : 1;
         const k = chars.has(r.k) ? r.k : null, p = court(k || r.p), cle = id(contact, inbound, r.s);
-        const deja = (known.get(cle) || []).filter((x) => Math.abs(x.t - r.t) <= 3 && memePerso(x, k, p));
-        const e = deja.find((x) => x.k && x.k === k) || deja.find((x) => !x.libre) || deja[0];
-        if (e) { // exemplaire sans personnage (journal du jeu) : c'est désormais celui de ce personnage, il ne compte pas pour un autre
+        // un pour un, l'heure la plus proche d'abord : le même texte envoyé deux fois de suite compte deux fois
+        const ordre = (x) => (x.k && x.k === k ? 0 : x.libre ? 20 : 10) + Math.abs(x.t - r.t);
+        const e = (known.get(cle) || []).filter((x) => !x.pris && Math.abs(x.t - r.t) <= 3 && memePerso(x, k, p)).sort((a, b) => ordre(a) - ordre(b))[0];
+        if (e) {
+          e.pris = true; // exemplaire sans personnage (journal du jeu) : c'est désormais celui de ce personnage, il ne compte pas pour un autre
           if (e.libre ? p : k && !e.k) { attribue.run(k, k || r.p, e.rowid); e.k = k; e.p = p; e.libre = false; }
           continue;
         }
@@ -303,7 +305,7 @@ function ingestBigiUI(db, file) {
         let res = pose(typeof r.p === "string" ? r.p : "");
         if (!res.changes && k) res = pose(k); // même nom court, même seconde, autre personnage
         n += Number(res.changes);
-        if (res.changes) garde(cle, { rowid: res.lastInsertRowid, t: r.t, k, p });
+        if (res.changes) garde(cle, { rowid: res.lastInsertRowid, t: r.t, k, p, pris: true });
       }
     }
   });
