@@ -2,8 +2,8 @@
 
 ## 1.0.11 (24 décembre 2026)
 
-- BigiUI 1.0.11 inclus : traînée au sol vers la prochaine étape, aura des objets de quête, dégâts à venir sur la vie ennemie, cadres de groupe et de raid plus lisibles, ajout direct à la roue, petites aides.
-- Addon : le chemin de la flèche est transmis à BigiUI même carte fermée, avec la hauteur du sol.
+- BigiUI 1.0.11 inclus : guides de niveau et de métier dans le jeu, sans l'application, traînée au sol vers la prochaine étape, aura des objets de quête, dégâts à venir sur la vie ennemie, cadres de groupe et de raid plus lisibles, ajout direct à la roue, petites aides.
+- Addon : le chemin de la flèche est transmis à BigiUI même carte fermée, avec la hauteur du sol. Elle s'efface quand un guide de BigiUI est suivi.
 
 ## 1.0.10 (24 décembre 2026)
 

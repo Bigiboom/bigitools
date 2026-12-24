@@ -53,7 +53,7 @@ const objPoints = (id) => {
 const TRANSPORTS = (() => { try { return JSON.parse(fs.readFileSync(new URL("../data/transports.json", import.meta.url), "utf8")); } catch { return { transports: [], portals: [] }; } })();
 const T_KIND = { boat: ["Bateau", "Quai", "bateau"], zeppelin: ["Zeppelin", "Tour des zeppelins", "zeppelin"], airship: ["Dirigeable", "Quai des dirigeables", "dirigeable"], tram: ["Tram", "Tram", "tram"] };
 // Points d'arrivée des téléportations de mage (sorts du perso), approximés au centre de la capitale
-const TELEPORTS = [
+export const TELEPORTS = [
   { spell: "Téléportation : Orgrimmar", uimap: 1454 }, { spell: "Téléportation : Fossoyeuse", uimap: 1458 },
   { spell: "Téléportation : Thunder Bluff", uimap: 1456 }, { spell: "Téléportation : Hurlevent", uimap: 1453 },
   { spell: "Téléportation : Forgefer", uimap: 1455 }, { spell: "Téléportation : Darnassus", uimap: 1457 },

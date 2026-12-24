@@ -210,7 +210,7 @@ async function funnelTo(b, { horde, radius, from }) {
 }
 
 // ---------------------------------------------------------------- un guide -> plan
-async function compile({ key, G, C, trace, routes = true, funnels = 12, net = null }) {
+async function compile({ key, G, C, trace, routes = true, funnels = 12, net = null, zones = null }) {
   const V = blank(C), me = C.me, steps = [], quests = {};
   const passed = new Set(trace ? [...C.behindDone || [], ...trace.left] : []);
   if (trace) for (const k of [...C.s.completed, ...C.s.skipped]) { const [g, x] = k.split(":"); if (g === G.id) passed.add(Number(x)); }
@@ -248,6 +248,13 @@ async function compile({ key, G, C, trace, routes = true, funnels = 12, net = nu
     const zTg = tg || (where && { cont: where.c, X: where.X, Y: where.Y });
     if (zTg) { try { rec.z = P.placeOf(zTg)?.zone || undefined; } catch { /* zone inconnue */ } }
     steps.push(rec);
+    // guides embarqués : les zones de chasse seulement, allégées ; le chemin se calcule en jeu
+    if (zones && !routes && where) for (const [a, r] of pairs) {
+      if (a.t !== "complete" || !a.id) continue;
+      let z = [];
+      try { z = P.mobSpawns(a.id, a.obj, { cont: where.c ?? where.cont, X: where.X, Y: where.Y }, zones); } catch { z = []; }
+      if (z.length) r.mz = z.map((m) => ({ n: P.npcById(m.npc) || m.name, p: m.pts.flatMap(([X, Y]) => [Math.round(X), Math.round(Y)]) }));
+    }
     // chemin à pied depuis le lieu de l'étape d'avant (routes, ponts, entrées) : la flèche suit ses virages
     if (routes && !rec.d && where && !acts.some((a) => a.cs)) {
       const to = { c: where.c ?? where.cont, X: where.X, Y: where.Y, m: map };
@@ -344,3 +351,4 @@ export async function writePlan({ key, pos, live, routes = true } = {}) {
   const changed = writeIf(path.join(dir, "Plan.lua"), `${HEAD}BigiToolsPlans = {}\n${parts.join("")}`);
   return { ok: true, changed, guide: plan?.cur.title || null, ids: plan ? [plan.cur.id, plan.next?.id].filter(Boolean) : [], steps: plan?.cur.steps.length || 0, next: plan?.next?.title || null };
 }
+export const __compile = compile; // guides embarqués dans BigiUI (tools/guides-addon.mjs)

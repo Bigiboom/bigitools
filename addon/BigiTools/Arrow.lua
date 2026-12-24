@@ -152,6 +152,8 @@ local function Refresh()
     local ok, r = pcall(S.Tick, GetTime(), x and { c = c, X = x, Y = y } or nil)
     if not ok then DB().guideError = { t = time(), err = tostring(r) } return end
     state = r
+    -- guide suivi par BigiUI : ni flèche, ni tracé ici
+    if type(BigiUI) == "table" and BigiUI.GuideActif and BigiUI.GuideActif() then state, r = nil, nil end
     local on = r and not DB().noGuide
     f:SetShown(on and true or false)
     if not on then Target(nil) return end

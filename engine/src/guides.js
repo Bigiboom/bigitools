@@ -1808,5 +1808,6 @@ export { mobZones as _mobZonesTest }; // tests
 
 // pour les tests unitaires des conditions (tests/conditions.test.mjs) : rien d'autre ne s'en sert
 // pour le plan envoyé à l'addon (guideplan.js) : mêmes guides, mêmes conditions et mêmes textes que l'app
-export const __plan = { mobSpawns, guide, condAll, tag, action, atOf, targetOf, placeOf, titleOf, nextFor, qInfo, areaFr, itemFr, npcById, npcFr, fill, simpleFr, gotoText, labelOf, uimapOfArea, itemStat, objectiveAt, firstAccept, startItems, skillOf, profLineOf, turnedIn, one, CHECKED, REDUNDANT, STANDING, SKILL_ID, XP_TO_LEVEL, psWhen };
+export const __plan = { fits: guideFits, folderFr: (f) => FOLDER_FR[f] || f || null, uimapFr, mobSpawns, guide, condAll, tag, action, atOf, targetOf, placeOf, titleOf, nextFor, qInfo, areaFr, itemFr, npcById, npcFr, fill, simpleFr, gotoText, labelOf, uimapOfArea, itemStat, objectiveAt, firstAccept, startItems, skillOf, profLineOf, turnedIn, one, CHECKED, REDUNDANT, STANDING, SKILL_ID, XP_TO_LEVEL, psWhen };
 export const __test = { psWhen, charState, action, shown, xpReached };
+export const recetteRend = (spell) => { const n = recipesData().recipes.find((r) => r.spell === Number(spell))?.makes || 1; return n > 1 ? n : undefined; };
