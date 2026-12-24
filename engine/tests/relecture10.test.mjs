@@ -128,3 +128,10 @@ test("12. bouton BigiTools placé au même endroit que celui de BigiUI : il s'é
   assert.equal(angle(235, true), 250); assert.equal(angle(225, true), 210); assert.equal(angle(-125, true), 250); assert.equal(angle(235, false), 235); assert.equal(angle(90, true), 90); assert.equal(angle("nil", true), 200);
   assert.match(src, /PLAYER_ENTERING_WORLD" then\s+C_Timer\.After\(3, BigiToolsPlaceScreenButton\)/);
 });
+
+test("13. nouveau joueur sans dossier Logs : les messages de WIM sont rattachés quand même", async () => {
+  vide(); joueurs(D, U); wim([700000, "ancien"], [now - 100, "récent"]);
+  ecrit(path.join(SV, "BigiTools.lua"), `BigiToolsDB = ${toLua({ chars: { [D]: perso(D, joue(now - 100)) } })}\n`); ING.ingestAll({ log: null });
+  const journaux = path.join(WOW, "Logs"); fs.renameSync(journaux, journaux + ".absent");
+  try { await LOGS.ingestLogs(); assert.equal(chez("récent"), D); assert.equal(chez("ancien"), null); } finally { fs.renameSync(journaux + ".absent", journaux); }
+});

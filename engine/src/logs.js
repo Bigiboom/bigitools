@@ -163,7 +163,8 @@ export function parseChat(text, fileTime) { // les lignes n'ont pas d'année : c
 
 // ---------------------------------------------------------------- import
 export async function ingestLogs({ log } = {}) {
-  if (!fs.existsSync(LOGS)) return { files: 0 };
+  // sans journaux du jeu, les messages venus de WIM restent à rattacher
+  if (!fs.existsSync(LOGS)) { cleanBnetCodes(); return { files: 0, attributed: attributeAll() }; }
   const { P, G } = dbs();
   const seen = P.prepare("SELECT mtime, size, offset FROM log_file WHERE file = ?");
   const setSeen = P.prepare("INSERT OR REPLACE INTO log_file VALUES (?, ?, ?, ?)");
