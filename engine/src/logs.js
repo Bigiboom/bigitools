@@ -1,6 +1,6 @@
 // Journaux du jeu (Logs\WoWCombatLog-*.txt et Logs\WoWChatLog.txt). Forever ne les écrit qu'à la FERMETURE du jeu :
 // tout ce qui sort d'ici est un bilan après coup (la bande de pixels et l'addon couvrent le temps réel).
-//  - combat : une session par fichier et par perso ; combats (dégâts faits et subis, soins, DPS), monstres tués, morts avec
+//  - combat : une session par passage d'un perso (un même fichier en contient plusieurs : le jeu le garde d'un perso à l'autre) ; combats (dégâts faits et subis, soins, DPS), monstres tués, morts avec
 //    les 10 dernières secondes, sorts utilisés ;
 //  - chat : MP (reçus « X chuchote : », envoyés « À X : »), butin reçu ;
 //  - sessions de jeu : qui était connecté quand (journal de combat, puis instantanés de l'addon), pour ranger chaque MP
@@ -19,6 +19,7 @@ const LOGS = path.join(WOW_DIR, "Logs");
 const CHAT = path.join(LOGS, "WoWChatLog.txt");
 const BNET_CODE = /^\|K[a-z]\d+\|k$/; // ami Battle.net dans le journal du jeu : code de session, pas un nom
 const BNET_FRIEND = "Ami Battle.net";
+const PASSAGES = "passages"; // marque dans log_file
 // Nettoie les MP d'amis Battle.net déjà importés sous leur code : doublons d'un message de WIM retirés, le reste renommé.
 function cleanBnetCodes() {
   const { P } = dbs();
@@ -58,11 +59,11 @@ const ADV = 19; // bloc « avancé » : GUID, propriétaire, vie, vie max, PA, P
 // ---------------------------------------------------------------- journal de combat : un fichier -> sessions par perso
 async function parseCombatFile(file) {
   const rl = readline.createInterface({ input: fs.createReadStream(file, { encoding: "utf8" }), crlfDelay: Infinity });
-  const S = new Map(); // perso -> stats
+  const S = []; // une entrée par passage : A, B puis A donne trois sessions
   let current = null;
   const get = (key, t) => {
-    let s = S.get(key);
-    if (!s) S.set(key, (s = { char: key, start: t, end: t, fights: [], spells: {}, kills: {}, deaths: [], dmgDone: 0, dmgTaken: 0, healDone: 0, recent: [], hit: new Set(), zone: null }));
+    let s = current?.char === key ? current : null;
+    if (!s) S.push((s = { char: key, start: t, end: t, fights: [], spells: {}, kills: {}, deaths: [], dmgDone: 0, dmgTaken: 0, healDone: 0, recent: [], hit: new Set(), zone: null }));
     return s;
   };
   const fightOf = (s, t) => {
@@ -127,7 +128,7 @@ async function parseCombatFile(file) {
     }
   }
   const out = [];
-  for (const s of S.values()) {
+  for (const s of S) {
     const combatMs = s.fights.reduce((a, f) => a + Math.max(1000, f.end - f.start), 0);
     out.push({ char: s.char, start: s.start, end: s.end, zone: s.zone, combatMs, dmgDone: s.dmgDone, dmgTaken: s.dmgTaken, healDone: s.healDone,
       dps: combatMs ? Math.round(s.dmgDone / (combatMs / 1000)) : 0, fights: s.fights.length,
@@ -169,6 +170,20 @@ export async function ingestLogs({ log } = {}) {
   const seen = P.prepare("SELECT mtime, size, offset FROM log_file WHERE file = ?");
   const setSeen = P.prepare("INSERT OR REPLACE INTO log_file VALUES (?, ?, ?, ?)");
   let files = 0, sessions = 0, whispers = 0, loot = 0;
+  // une fois : journaux relus et rattachements d'après l'heure refaits (avant la 1.0.7, un perso rejoué dans la même soirée couvrait aussi les autres)
+  if (!seen.get(PASSAGES)) {
+    tx(P, () => {
+      P.prepare("DELETE FROM log_file WHERE file LIKE 'WoWCombatLog%'").run();
+      P.prepare("UPDATE loot SET char_key = NULL").run();
+      const persos = connus(P), libre = P.prepare("UPDATE whisper SET char_key = NULL WHERE rowid = ?");
+      for (const r of P.prepare("SELECT rowid, realm, character FROM whisper WHERE char_key IS NOT NULL").all()) {
+        // seulement ce qui a été deviné : ligne du journal, ou prénom de WIM (sans royaume) porté par plusieurs persos. BigiUI donne le perso exact.
+        const d = r.character && !r.realm ? designe(persos, r.realm, r.character) : null;
+        if (!r.character || (d && !d.seul && d.l?.length)) libre.run(r.rowid);
+      }
+      setSeen.run(PASSAGES, 0, 0, 0);
+    });
+  }
   // combat : un fichier entier, relu seulement s'il a changé
   for (const name of fs.readdirSync(LOGS).filter((n) => /^WoWCombatLog.*\.txt$/i.test(n))) {
     const file = path.join(LOGS, name);
@@ -242,7 +257,7 @@ export async function ingestLogs({ log } = {}) {
 // 1. sessions du journal de combat (certaines) ; 2. activité enregistrée par l'addon (instantanés, événements), à 20 min près
 function charAt(t) {
   const { P } = dbs();
-  const s = P.prepare("SELECT char_key FROM play_session WHERE ? BETWEEN start - 120 AND end + 120 ORDER BY end - start DESC LIMIT 1").get(t);
+  const s = P.prepare("SELECT char_key FROM play_session WHERE ?1 BETWEEN start - 120 AND end + 120 ORDER BY MAX(start - ?1, ?1 - end, 0), end - start LIMIT 1").get(t);
   if (s) return s.char_key;
   const near = P.prepare(`SELECT char_key, MIN(ABS(t - ?)) d FROM (SELECT char_key, t FROM section_history UNION ALL SELECT char_key, t FROM char_event)
     WHERE t BETWEEN ? AND ? GROUP BY char_key ORDER BY d LIMIT 1`).get(t, t - 1200, t + 1200);

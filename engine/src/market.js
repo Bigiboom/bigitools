@@ -82,7 +82,7 @@ function row(p, extra) {
 }
 
 // ---------------------------------------------------------------- métiers : recettes connues ou à apprendre
-function reagentCost(id, market, cache) {
+export function reagentCost(id, market, cache) {
   if (cache.has(id)) return cache.get(id);
   const { G } = dbs();
   const it = G.prepare("SELECT name, buy_price, data FROM item WHERE id = ?").get(id);
@@ -196,10 +196,13 @@ export function stockToSell() {
   for (const e of rows.values()) {
     if (keepIds.has(e.id)) continue; // un autre perso du compte en a besoin (quête, recette, accès)
     const p = itemPrice(e.id, { market: e.market });
-    const market = p.tsm?.market || p.tsm?.recent || p.ah?.value || 0;
+    // prix isolé (une ou deux enchères très au-dessus de la région) : la moyenne du serveur ne vaut rien non plus
+    const market = (p.isole ? p.ah?.value : p.tsm?.market || p.tsm?.recent || p.ah?.value) || 0;
+    const plafond = Math.max(market, !p.isole && p.tsm?.auctions > 2 ? p.tsm.recent || 0 : 0) * 1.5; // cours du jour en hausse : suivi s'il repose sur plusieurs enchères
     const min = p.tsm?.min || null;
     let price, note;
-    if (min && market && min >= market * 0.8) { price = Math.max(1, min - 1); note = "1 pc sous la moins chère"; }
+    if (min && market && min > plafond) { price = Math.round(plafond / 1.5); note = "la moins chère est bien au-dessus : prix habituel"; }
+    else if (min && market && min >= market * 0.8) { price = Math.max(1, min - 1); note = "1 pc sous la moins chère"; }
     else if (min && market) { price = market; note = `quelqu'un brade à ${Math.round((min / market) * 100)} % : vendre à la valeur, ou attendre`; }
     else { price = market || e.ah?.value || 0; note = "pas d'enchère en cours : prix habituel"; }
     if (price < e.vendor * 1.1) continue; // plus intéressant au PNJ au bout du compte

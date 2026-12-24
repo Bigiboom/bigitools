@@ -11,6 +11,7 @@ import { dbs, resolveChar, currentProfessions } from "./knowledge.js";
 import { charState, questInfo, statusOf, placeOf, chainOf, raceOK, classOK, by, dungeonList } from "./dungeons.js";
 import { accountHoldings } from "./inventory.js";
 import { itemPrice, marketOf } from "./prices.js";
+import { reagentCost } from "./market.js";
 import { recipesData } from "./professions.js";
 import { accessFor } from "./acces.js";
 import { toWorld } from "./travel.js";
@@ -122,13 +123,14 @@ export function howToGet(itemId, charKey) {
   if (vendors.length) out.sources.push({ type: "marchand", price: it.buy_price || null, vendors: vendors.map((v) => ({ id: v.id, name: v.name, place: v.place, zone: v.zone })),
     summary: `vendu par ${vendors.map((v) => v.name).slice(0, 3).join(", ")}${it.buy_price ? ` (${Math.round(it.buy_price / 100) / 100} po)` : ""}` });
 
-  // fabrication
+  // fabrication : composant au moins cher du marchand et de l'HV, comme dans l'onglet HV
+  const couts = new Map();
   for (const r of recipesData().recipes.filter((x) => x.creates === itemId)) {
     const charD = key ? jparse(P.prepare("SELECT data FROM character WHERE key = ?").get(key)?.data) || {} : {};
     const prof = PROF_NAMES[r.line];
     const mine = currentProfessions(charD)[prof];
     const known = (mine?.recipes || []).some((x) => x.id === r.spell);
-    const parts = r.reagents.map((x) => { const p = itemPrice(x.id, { market: marche }); return { id: x.id, name: G.prepare("SELECT name FROM item WHERE id = ?").get(x.id)?.name, n: x.n, unit: p.tsm?.recent || p.tsm?.market || p.ah?.value || null }; });
+    const parts = r.reagents.map((x) => { const c = reagentCost(x.id, marche, couts); return { id: x.id, name: c.name, n: x.n, unit: c.cost }; });
     out.sources.push({ type: "fabrication", profession: prof, minSkill: r.min, known, yourRank: mine?.rank ?? null, reagents: parts,
       cost: parts.every((x) => x.unit) ? parts.reduce((s, x) => s + x.unit * x.n, 0) : null, recipeItems: (r.items || []).map((id) => ({ id, name: G.prepare("SELECT name FROM item WHERE id = ?").get(id)?.name })),
       summary: `${prof} (dès ${r.min} environ)${known ? " : recette connue" : mine ? ` : rang actuel ${mine.rank}, recette à apprendre` : ""}` });

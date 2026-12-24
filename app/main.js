@@ -144,7 +144,7 @@ function startService() {
   const born = Date.now(), c = claudeCmd();
   let ended = false, lastErr = "";
   const proc = svc = spawn(NODE, ["--no-warnings", path.join(ENGINE, "service.js")], { cwd: fs.existsSync(ENGINE) ? ENGINE : ROOT, windowsHide: true,
-    env: { ...process.env, ...NODE_ENV, BIGITOOLS_HOTFIX: settings.hotfixAuto === false ? "0" : "1", ...(c && !c.pre.length ? { BIGITOOLS_CLAUDE: c.exe } : {}) } });
+    env: { ...process.env, ...NODE_ENV, BIGITOOLS_HOTFIX: settings.hotfixAuto === false ? "0" : "1", ...(c && !c.pre.length ? { ...c.env, BIGITOOLS_CLAUDE: c.exe } : {}) } });
   svcTicks = 0;
   const end = (code) => {
     if (ended) return;

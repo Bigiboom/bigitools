@@ -44,8 +44,14 @@
 - Addons : « 2.1.0 (1.60.1) » est lu comme la version 2.1.0. Archives avec des noms en toutes langues acceptées, archive incomplète refusée.
 - Installation de BigiUI interrompue : si un fichier est occupé, l'app réessaie seule. Aucun autre addon n'est posé avant la fin.
 - Dossier BIGILUA effacé à la main : l'ancienne interface peut toujours être remise.
+- Messages privés : une conversation ouverte ne montre plus ceux d'un contact au nom voisin (« Ana » et « Mariana »).
+- Vendre mon stock : une seule enchère à un prix absurde ne fixe plus le prix conseillé.
+- Bilan de session : deux personnages joués tour à tour dans la même soirée ont chacun leur temps, leur butin et leurs messages. Les bilans existants sont refaits au premier lancement.
+- « Comment l'obtenir » : les composants vendus par un marchand comptent à son prix quand il est le moins cher.
+- Mac : intégration des hotfixes possible quand Claude vient de npm ou de nvm.
+- Premier lancement : une étape en cours ne peut plus être relancée par erreur.
 - Icône de BigiTools dans la liste des add-ons du jeu.
-- BigiUI 1.0.5 : première version essayée dans le vrai jeu. Réglages propres à chaque personnage, portraits stables, hôtel des ventes habillé, écran d'absence.
+- BigiUI 1.0.6 : interface essayée dans le vrai jeu. Réglages propres à chaque personnage, portraits stables, hôtel des ventes habillé, écran d'absence.
 - Récolte : le thorium, le vrai-argent et le sombrefer ne sont plus confondus avec l'or, l'argent et le fer.
 - Pierre de foyer liée à Cabestan, Camp Taurajo ou Baie-du-Butin : l'itinéraire part de la bonne auberge.
 - Flèche en jeu : après un grand détour, le vrai chemin est recalculé en approchant de la cible, au lieu d'une ligne droite.

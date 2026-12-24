@@ -186,6 +186,7 @@ export function itemPrice(id, { market } = {}) {
     : !out.ah ? (out.vendorSell && (out.quality ?? 1) < 2 ? "pnj" : "aucune valeur")
     : net > out.vendorSell * 1.3 && net - out.vendorSell >= 20 && out.liquidity !== "très faible" ? "hv" : out.vendorSell ? "pnj" : "hv";
   out.net = net;
+  out.isole = !!alone;
   return out;
 }
 

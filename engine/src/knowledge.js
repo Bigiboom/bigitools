@@ -445,12 +445,14 @@ export function deals({ ah, minDrop = 30, limit = 25 } = {}) {
 
 // ------------------------------------------------------------------ MP
 // charKey : MP d'un seul perso (rangés d'après les sessions de jeu, voir logs.js) ; vide = tous
-export function whispers({ contact, text, sinceDays = 3650, limit = 100, charKey } = {}) {
+// exact : ce contact et lui seul (conversation ouverte à l'écran) ; sinon une partie du nom suffit (Conseiller)
+const partie = (s) => `%${String(s).replace(/[\\%_]/g, "\\$&")}%`; // « % » et « _ » cherchés tels quels
+export function whispers({ contact, text, sinceDays = 3650, limit = 100, charKey, exact } = {}) {
   const since = Math.floor(Date.now() / 1000) - sinceDays * 86400;
   const where = ["t >= ?"], args = [since];
   if (charKey) { where.push("char_key = ?"); args.push(charKey); }
-  if (contact) { where.push("contact LIKE ?"); args.push(`%${contact}%`); }
-  if (text) { where.push("msg LIKE ?"); args.push(`%${text}%`); }
+  if (contact) { where.push(exact ? "contact = ?" : "contact LIKE ? ESCAPE '\\'"); args.push(exact ? contact : partie(contact)); }
+  if (text) { where.push("msg LIKE ? ESCAPE '\\'"); args.push(partie(text)); }
   const rows = dbs().P.prepare(`SELECT realm, character, contact, t, inbound, sender, msg, char_key FROM whisper WHERE ${where.join(" AND ")} ORDER BY t DESC LIMIT ?`).all(...args, limit);
   return rows.reverse().map((r) => ({ at: new Date(r.t * 1000).toISOString(), me: r.char_key || null, contact: r.contact,
     direction: r.inbound ? "reçu" : "envoyé", msg: r.msg }));

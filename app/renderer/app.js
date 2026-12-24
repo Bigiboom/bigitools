@@ -2810,7 +2810,7 @@ async function renderWhispers() {
 }
 async function loadWhispers() {
   const text = $("#mp-q").value.trim() || undefined, last = run("whispers");
-  const list = await call("whispers", { contact: mpContact || undefined, text, limit: 500, charKey: mpScope === "char" ? state.key : undefined });
+  const list = await call("whispers", { contact: mpContact || undefined, exact: true, text, limit: 500, charKey: mpScope === "char" ? state.key : undefined });
   if (!last()) return;
   let day = "";
   $("#mp-log").innerHTML = list.length ? list.map((w) => {
