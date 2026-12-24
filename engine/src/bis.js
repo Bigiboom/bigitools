@@ -178,7 +178,7 @@ export async function bisForChar(charKey, { spec, phase = "preraid" } = {}) {
   const holdings = accountHoldings();
   const equipped = Object.fromEntries(Object.entries(d.equipment || {}).map(([k, link]) => [Number(k), parseLink(link)?.id]));
   const { G } = dbs();
-  const itemRow = G.prepare("SELECT id, name, quality, ilvl, req_level FROM item WHERE id = ?");
+  const itemRow = G.prepare("SELECT id, name, quality, ilvl, req_level, inv_type FROM item WHERE id = ?");
   // niveau requis absent des données : règle du jeu, niveau d'objet moins 5, 60 au plus
   const reqOf = (r) => r?.req_level || (r && r.req_level == null && r.ilvl > 10 ? Math.min(60, r.ilvl - 5) : null);
   const anyItem = (id) => itemRow.get(id) || WH.get(id) || null;
@@ -192,6 +192,10 @@ export async function bisForChar(charKey, { spec, phase = "preraid" } = {}) {
     const rest = top ? candsOf[b].filter((c) => c.id !== top) : [];
     if (rest.length) candsOf[b] = rest;
   }
+  // meilleure arme à deux mains : la main gauche reste vide
+  const twoHanded = (id) => itemRow.get(id)?.inv_type === 17;
+  const noOff = twoHanded(candsOf.mainhand[0]?.id);
+  if (noOff) candsOf.offhand = [];
   const slots = SLOTS.map((slot) => {
     const cands = candsOf[slot];
     const eqId = equipped[EQUIP_SLOT[slot]] || null;
@@ -204,8 +208,8 @@ export async function bisForChar(charKey, { spec, phase = "preraid" } = {}) {
       return { ...c, rank: i + 1, worn: wornIds.has(c.id), owned: held.length > 0 && !wornIds.has(c.id), ownedWhere: held.map((h) => h.where), reqLevel: reqOf(itemRow.get(c.id)) };
     });
     const best = list[0] || null;
-    const state = !best ? "aucune donnée" : list.some((x) => x.worn && x.rank === 1) ? "BiS" : list.some((x) => x.worn) ? "proche" : list.some((x) => x.owned) ? "en sac" : "à obtenir";
-    return { slot, label: SLOT_FR[slot], equipped: eq ? { id: eq.id, name: eq.name, quality: eq.quality, ilvl: eq.ilvl } : null, state, best, list: list.slice(0, 6) };
+    const state = !best ? (noOff && slot === "offhand" ? "deux mains" : "aucune donnée") : list.some((x) => x.worn && x.rank === 1) ? "BiS" : list.some((x) => x.worn) ? "proche" : list.some((x) => x.owned) ? "en sac" : "à obtenir";
+    return { slot, label: SLOT_FR[slot], equipped: eq ? { id: eq.id, name: eq.name, quality: eq.quality, ilvl: eq.ilvl, twoHand: eq.inv_type === 17 } : null, state, twoHand: noOff && slot === "offhand", best, list: list.slice(0, 6) };
   });
   const done = slots.filter((x) => x.state === "BiS").length;
   return { key, spec: s, auto: auto.spec, choices: auto.choices, trees: auto.trees, phase, sources: B.sources, meta: B.meta, rejected: B.rejected.length,
@@ -249,7 +253,7 @@ export async function upgradesForChar(charKey, { spec } = {}) {
     let best = null;
     for (const c of cands) {
       if (c.reqLevel && c.reqLevel > lvl + 1) continue;
-      if (c.owned) { best = { ...c, ease: "facile", how: `déjà en ${c.ownedWhere.join(", ")} : à équiper`, cost: 0 }; break; }
+      if (c.owned) { best = { ...c, ease: "facile", how: `déjà en ${c.ownedWhere.join(", ")} : à équiper${c.reqLevel > lvl ? ` au niveau ${c.reqLevel}` : ""}`, cost: 0 }; break; }
       const h = howToGet(c.id, key);
       h.sources ||= [];
       let ease = null, how = null, cost = null;
@@ -285,6 +289,13 @@ export async function upgradesForChar(charKey, { spec } = {}) {
       if (best.ease === "facile") break;
     }
     if (best) out.push({ slot, label: SLOT_FR[slot], equipped: (s1 || s2).equipped, item: { id: best.id, name: best.name, quality: best.quality, ilvl: best.ilvl, rank: best.rank, sources: best.sources }, ease: best.ease, how: best.how, cost: best.cost });
+  }
+  // main gauche : rien si l'arme proposée se tient à deux mains ; à dire si c'est l'arme portée qui en prend deux
+  const off = out.findIndex((x) => x.slot === "offhand"), main = out.find((x) => x.slot === "mainhand");
+  if (off >= 0) {
+    const two = (id) => id && dbs().G.prepare("SELECT inv_type FROM item WHERE id = ?").get(id)?.inv_type === 17;
+    if (two(main?.item.id)) out.splice(off, 1);
+    else if (pre.slots.find((x) => x.slot === "mainhand")?.equipped?.twoHand) { if (main) out[off].how += " (avec une arme à une main)"; else out.splice(off, 1); }
   }
   const order = { facile: 0, moyen: 1, difficile: 2 };
   out.sort((a, b) => order[a.ease] - order[b.ease] || (a.item.rank || 9) - (b.item.rank || 9));

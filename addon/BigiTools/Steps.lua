@@ -345,7 +345,10 @@ local function evalAct(st, a, n)
         done(onQ(q) or turned(q))
         local info = plan.quests and plan.quests[q]
         if not e.done and info then
-            if info.cl and any(info.cl, function(x) return onQ(x) or turned(x) end) then e.done, e.missing, e.explicit, e.text = true, q, true, "" return e end
+            -- l'autre quête du choix : rendue, celle-ci est fermée pour de bon ; seulement dans le journal, elle revient si l'autre est abandonnée
+            if info.cl and any(info.cl, function(x) return onQ(x) or turned(x) end) then
+                e.done, e.missing, e.explicit, e.text = true, q, (any(info.cl, turned) or info.bc and onQ(info.bc)) and true or false, "" return e
+            end
             if info.l and level() < info.l then e.done, e.missing, e.notYet, e.text = true, q, ("« %s » (niveau %d)"):format(info.n, info.l), "" return e end
             if plan.known and a.pre then
                 for _, p in ipairs(a.pre) do

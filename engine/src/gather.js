@@ -66,7 +66,20 @@ function spawnsOf(node) {
   return out;
 }
 const areaName = (id) => dbs().G.prepare("SELECT name FROM area WHERE id = ?").get(Number(id))?.name || `zone ${id}`;
-const areaLevel = (id) => dbs().G.prepare("SELECT exploration_level FROM area WHERE id = ?").get(Number(id))?.exploration_level || null;
+// Niveau d'une zone : la table du jeu ne le donne pas (0 partout). C'est celui de ses créatures hostiles : du 10e au 90e centile.
+let AREA_LEVELS = null;
+function areaLevels(id) {
+  if (!AREA_LEVELS) {
+    const by = new Map();
+    for (const r of dbs().G.prepare("SELECT min_level, data FROM npc WHERE min_level > 0 AND (friendly IS NULL OR friendly = '')").all())
+      for (const [z, pts] of Object.entries(jparse(r.data)?.spawns || {})) { if (!by.has(z)) by.set(z, []); const l = by.get(z); for (let i = 0; i < Math.min(pts?.length || 0, 30); i++) l.push(r.min_level); }
+    AREA_LEVELS = new Map([...by].filter(([, l]) => l.length >= 50).map(([z, l]) => { l.sort((a, b) => a - b); const at = (q) => l[Math.floor(l.length * q)]; return [z, { min: at(0.1), mid: at(0.5), max: at(0.9) }]; }));
+  }
+  return AREA_LEVELS.get(String(id)) || null;
+}
+// Zones de départ et de premiers niveaux de l'autre camp : gardes et villages ennemis, proposées en dernier
+const HOME = { Alliance: [12, 1, 141, 40, 38, 148, 44, 10], Horde: [14, 215, 85, 130, 17] };
+const plain = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/’/g, "'").toLowerCase();
 
 // Conseil : quels nœuds récolter à ce niveau et où (zones les plus denses en nœuds utiles)
 export function gatherPlan(charKey, prof, { noeud, zone } = {}) {
@@ -90,22 +103,23 @@ export function gatherPlan(charKey, prof, { noeud, zone } = {}) {
   const byZone = new Map();
   for (const n of chosen) {
     for (const [z, pts] of Object.entries(spawnsOf(n))) {
-      const e = byZone.get(z) || { area: Number(z), name: areaName(z), level: areaLevel(z), count: 0, nodes: {} };
+      const e = byZone.get(z) || { area: Number(z), name: areaName(z), level: areaLevels(z), count: 0, nodes: {} };
       e.count += pts.length;
       e.nodes[n.name] = (e.nodes[n.name] || 0) + pts.length;
       byZone.set(z, e);
     }
   }
   let zones = [...byZone.values()].filter((z) => z.count >= 5);
-  if (zone) zones = zones.filter((z) => z.name.toLowerCase().includes(String(zone).toLowerCase()));
-  // trop dangereuse : zone de niveau > perso + 5 (si le niveau de la zone est connu)
-  zones.forEach((z) => { z.danger = z.level && z.level > level + 5; });
-  zones.sort((a, b) => (a.danger - b.danger) || b.count - a.count);
+  if (zone) zones = zones.filter((z) => plain(z.name).includes(plain(zone)));
+  // trop dangereuse : la moitié des créatures dépasse le niveau du perso de plus de 5
+  const enemy = HOME[d.faction === "Horde" ? "Alliance" : d.faction === "Alliance" ? "Horde" : ""] || [];
+  zones.forEach((z) => { z.danger = !!z.level && z.level.mid > level + 5; z.enemy = enemy.includes(z.area); });
+  zones.sort((a, b) => (a.danger + a.enemy - b.danger - b.enemy) || b.count - a.count);
   return {
     prof, skill: sk?.rank ?? 0, learned, max: sk?.max ?? null, level,
     nodes: nodes.map((n) => ({ name: n.name, req: n.req, couleur: n.color2 })).filter((n) => n.couleur !== "trop haut" || n.req <= skill + 25),
     chosen: chosen.map((n) => n.name),
-    zones: zones.slice(0, 8).map((z) => ({ zone: z.name, area: z.area, niveau: z.level, noeuds: z.count, detail: z.nodes, dangereuse: !!z.danger })),
+    zones: zones.slice(0, 8).map((z) => ({ zone: z.name, area: z.area, niveau: z.level ? `${z.level.min}-${z.level.max}` : null, noeuds: z.count, detail: z.nodes, dangereuse: z.danger, zone_ennemie: z.enemy })),
     note: (learned ? "" : `${prof} pas encore appris : voir un maître de ${prof.toLowerCase()} (en ville). `) + "Niveaux requis et couleurs : règles de Classic (non publiés pour Forever) ; positions : base Questie Forever.",
   };
 }

@@ -14,12 +14,21 @@ local seen = {} -- auteur + instance -> heure de la dernière alerte (pas plus d
 -- comparés en mots entiers : « lf » ne doit pas trouver « wolf », ni « go » « gorge »
 local LF = { "lfm", "lf1m", "lf2m", "lf3m", "lf4m", "lf", "lfg", "need", "needs", "cherche", "recherche", "il manque", "manque", "besoin", "spot", "go" }
 
+-- abréviations qui sont aussi des mots courants (« dm me », « cod possible », « 3 stocks », « hot ») : il faut en plus un mot de groupe
+local FLOU = { dm = true, cod = true, stocks = true, hot = true, terrace = true, st = true, sm = true, bd = true, downs = true, excavation = true, strat = true, tribute = true }
+local GROUPE = { "lfm", "lf1m", "lf2m", "lf3m", "lf4m", "lfg", "tank", "tanks", "heal", "heals", "healer", "dps", "groupe", "group", "grp", "donjon", "dungeon", "run", "quests" }
+
 local function esc(s) return (s:gsub("([%(%)%.%%%+%-%*%?%[%]%^%$])", "%%%1")) end
 local function hasWord(text, word)
     return text:find("%f[%w']" .. esc(word) .. "%f[^%w']") ~= nil
 end
 local function looksLikeLF(text)
     for _, w in ipairs(LF) do if hasWord(text, w) then return true end end
+    return false
+end
+local function parleDeGroupe(text, tag)
+    if text:find("%d%s*/%s*%d") or hasWord(text, "lf " .. tag) then return true end
+    for _, w in ipairs(GROUPE) do if hasWord(text, w) then return true end end
     return false
 end
 
@@ -114,7 +123,7 @@ local function onChat(msg, author)
     if not looksLikeLF(text) then return end
     for _, need in ipairs(needs) do
         for _, tag in ipairs(need.tags or {}) do
-            if hasWord(text, tag) then
+            if hasWord(text, tag) and (not FLOU[tag] or parleDeGroupe(text, tag)) then
                 local k = plain .. "|" .. need.key
                 if not seen[k] or GetTime() - seen[k] > 300 then
                     local now = GetTime()

@@ -1537,12 +1537,13 @@ async function renderMap(opts = {}) {
   const first = !MAPV.opened;
   MAPV.opened = true;
   const zone = zoneById(opts.zone) || (first && zoneById(livePos()?.mapID ?? state.raw?.position?.mapID)) || null;
+  if (zone && opts.zone) mapChosen();
   if (zone) flyToZone(zone, first);
   else if (first) { MAPV.s = MAPV.W / (MAPV.world.period * 0.9); MAPV.cx = MAPV.world.period / 2; MAPV.cy = MAPV.world.height / 2; drawMap(); }
   else drawMap();
   mapFocusTerrain();
   loadDungeonList();
-  if (LIVE.lastInst && LIVE.instDungeon && !DMAP.key) showDungeon(LIVE.instDungeon, DMM.img && DMM.inst === LIVE.lastInst ? 0 : 1);
+  if (!opts.zone && LIVE.lastInst && LIVE.instDungeon && !DMAP.key) showDungeon(LIVE.instDungeon, DMM.img && DMM.inst === LIVE.lastInst ? 0 : 1);
   if (GUIDE.on) qgRefresh(true);
 }
 // ---- cartes de donjon (plans de Dungeon Journal : le jeu n'en a pas) : étage par étage, boss numérotés
@@ -1656,8 +1657,10 @@ function mapFollowCenter(animate, zoneOnly) {
   if (!z?.g || pos?.x == null) return false;
   if (MAPV.drawnZone) hideDrawnZone();
   const [ax, ay] = zonePt(z, pos.x, pos.y);
+  const change = MAPV.zone !== z.id;
   MAPV.zone = z.id;
   if ($("#map-zone").value !== String(z.id)) $("#map-zone").value = String(z.id);
+  if (change) mapZoneChanged();
   if (animate) {
     const fit = Math.min(MAPV.W / (z.g[2] - z.g[0]), MAPV.H / (z.g[3] - z.g[1])) * 0.98;
     flyTo({ cx: nearX(ax), cy: ay, s: Math.max(MAPV.s, fit * 1.6) });
@@ -1735,12 +1738,20 @@ function caveAuto() {
   else if (!c && MAPV.cave?.auto === true) hideCave(); // (une grotte ouverte par le guide reste : c'est lui qui la ferme)
 }
 window.__showCave = showCave; window.__caveHere = caveHere; // diagnostic (tests)
+// panneau de droite et filtres : toujours ceux de la zone affichée
+function mapZoneChanged() { renderMapSide(); if (!$("#map-filters").hidden) renderMapFilters(); }
+// le joueur choisit lui-même un lieu : le suivi s'arrête, comme en glissant la carte (sinon la vue revient aussitôt sur le personnage)
+function mapChosen() {
+  if (MAPV.follow && !MAPV.autoFrame) setMapFollow(false);
+  MAPV.userAt = Date.now(); MAPV.userStep = GUIDE.data ? `${GUIDE.data.guideId}:${GUIDE.data.step}` : null;
+}
 function flyToZone(z, instant) {
   MAPV.zone = z.id;
   $("#map-zone").value = String(z.id);
   MAPV.pin = null;
   if (!z.g) { showDrawnZone(z); return; }
   hideDrawnZone();
+  mapZoneChanged();
   const fit = Math.min(MAPV.W / (z.g[2] - z.g[0]), MAPV.H / (z.g[3] - z.g[1])) * 0.98;
   flyTo({ cx: nearX((z.g[0] + z.g[2]) / 2), cy: (z.g[1] + z.g[3]) / 2, s: fit }, instant);
 }
@@ -1838,7 +1849,7 @@ function drawMap() {
   const cur = zoneById(MAPV.zone);
   const keep = cur?.g && off(cur) < 0.75;
   const center = keep ? cur : inView.map((v) => v.z).filter((z) => z.type === 3 && off(z) < 1).sort((a, b) => off(a) - off(b))[0];
-  if (center && center.id !== MAPV.zone) { MAPV.zone = center.id; $("#map-zone").value = String(center.id); MAPV.pin = null; renderMapSide(); if (!$("#map-filters").hidden) renderMapFilters(); }
+  if (center && center.id !== MAPV.zone) { MAPV.zone = center.id; $("#map-zone").value = String(center.id); MAPV.pin = null; mapZoneChanged(); }
 }
 
 async function loadMarkers(id) {
@@ -1962,9 +1973,23 @@ function searchPick(ri, uimap) {
   const z = zoneById(zr.uimap);
   renderMapSide();
   if (!z) return;
+  mapChosen();
   if (!z.g) { flyToZone(z); return; }
   hideDrawnZone();
   fitZonePoints(z, zr.pts);
+}
+// Le point le plus proche du joueur, toutes zones du même continent confondues ; aucun sur ce continent : le premier de la zone la plus fournie
+function searchNearest(r) {
+  const pos = livePos() || state.raw?.position, mz = zoneById(pos?.mapID);
+  let best = null, bd = Infinity;
+  if (pos?.x != null) for (const zr of r.zones) {
+    const z = zoneById(zr.uimap), meme = zr.uimap === pos.mapID;
+    if (!meme && !(mz?.g && z?.g && z.cont === mz.cont)) continue;
+    const at = z?.g ? (x, y) => zonePt(z, x, y) : (x, y) => [x / 1e6, y / 1e6]; // zone sans place sur la carte du monde : le joueur y est, elle passe d'abord
+    const [ax, ay] = meme ? at(pos.x, pos.y) : zonePt(mz, pos.x, pos.y);
+    for (const [x, y] of zr.pts) { const [px, py] = at(x, y), d = Math.hypot(px - ax, py - ay); if (d < bd) { bd = d; best = { zr, x, y }; } }
+  }
+  return best || { zr: r.zones[0], x: r.zones[0].pts[0][0], y: r.zones[0].pts[0][1] };
 }
 function fitZonePoints(z, pts) {
   const g = pts.map(([x, y]) => zonePt(z, x, y));
@@ -2230,10 +2255,7 @@ function renderMapSide() {
     $("#map-q-clear").addEventListener("click", () => { $("#map-q").value = ""; mapSearch(""); });
     $$(".ms-res", side).forEach((el) => el.addEventListener("click", (e) => { const zl = e.target.closest(".ms-zl"); searchPick(Number(el.dataset.r), zl ? Number(zl.dataset.z) : undefined); }));
     if (r) $("#map-go").addEventListener("click", () => {
-      // point le plus proche du joueur (même zone), sinon le premier de la zone la plus fournie
-      const pos = livePos() || state.raw?.position;
-      const zr = r.zones.find((z) => z.uimap === pos?.mapID) || r.zones[0];
-      const [x, y] = zr.uimap === pos?.mapID ? [...zr.pts].sort((a, b) => Math.hypot(a[0] - pos.x, a[1] - pos.y) - Math.hypot(b[0] - pos.x, b[1] - pos.y))[0] : zr.pts[0];
+      const { zr, x, y } = searchNearest(r);
       mapRouteTo({ zone: zr.uimap, x, y, nom: r.name }, { uimap: zr.uimap, x, y, npc: r.type === "npc" ? r.id : 0, kind: r.type === "object" ? "o" : "h", name: r.name });
     });
   } else {
@@ -2420,7 +2442,7 @@ new ResizeObserver(([en]) => {
   if (mapSizeTick || !carteVisible() || !width || !height || (Math.abs(width - MAPV.W) < 1 && Math.abs(height - MAPV.H) < 1)) return;
   mapSizeTick = requestAnimationFrame(() => { mapSizeTick = 0; if (carteVisible()) { mapResize(); mapRedraw(); } });
 }).observe($("#map-stage"));
-$("#map-zone").addEventListener("change", () => { const z = zoneById($("#map-zone").value); if (z) flyToZone(z); });
+$("#map-zone").addEventListener("change", () => { const z = zoneById($("#map-zone").value); if (z) { mapChosen(); flyToZone(z); } });
 // ---- plein écran : la carte prend tout l'écran (barre latérale, titre et barre d'état masqués) ; Échap revient
 function setMapFull(on) {
   document.body.classList.toggle("map-full", !!on);
@@ -4881,7 +4903,7 @@ async function accDetail() {
 // ================================================================= BiS (Personnage) et « Comment l'obtenir » (partout)
 const CB = { mode: localStorage.getItem("bt.charMode") || "gear", phase: localStorage.getItem("bt.bisPhase") || "preraid", spec: {}, data: null };
 const SRC_SHORT = { "Method": "M", "Wowhead": "W", "Icy Veins": "I" };
-const STATE_CLS = { "BiS": "st-bis", "proche": "st-close", "en sac": "st-bag", "à obtenir": "st-todo", "aucune donnée": "st-none" };
+const STATE_CLS = { "BiS": "st-bis", "proche": "st-close", "en sac": "st-bag", "à obtenir": "st-todo", "aucune donnée": "st-none", "deux mains": "st-none" };
 $$("#char-mode button").forEach((b) => b.addEventListener("click", () => { CB.mode = b.dataset.cmode; localStorage.setItem("bt.charMode", CB.mode); applyCharMode(); }));
 function applyCharMode() {
   $$("#char-mode button").forEach((b) => b.classList.toggle("on", b.dataset.cmode === CB.mode));
@@ -4950,7 +4972,7 @@ function bisCard(s) {
       <div class="small">${badges(b)}${b.owned ? ` <span class="tag">possédé (${esc(b.ownedWhere.join(", "))})</span>` : ""}</div>
       ${s.state !== "BiS" ? `<div class="bis-how small muted" id="bis-how-${s.slot}">…</div>` : ""}</div></div>
       ${s.list.length > 1 ? `<div class="bis-alts">${s.list.slice(1).map((x) => `<span class="bis-alt ${x.worn ? "worn" : ""}" ${KEYS} data-obtain="${x.id}" data-tt="item:${x.id}" title=""><img src="${icon()}" data-icon="item:${x.id}">${badges(x)}</span>`).join("")}</div>` : ""}`
-      : `<div class="muted small">Pas de recommandation.</div>`}
+      : `<div class="muted small">${s.twoHand ? "Rien : l'arme recommandée se tient à deux mains." : "Pas de recommandation."}</div>`}
   </div>`;
 }
 
@@ -5368,18 +5390,22 @@ async function profPlanOpen(guideId, startTarget) {
   const render = () => {
     const short = p.money < p.totals.all;
     box.innerHTML = `<div class="bug-head"><img src="wowicon://large/${GD_PROF_IC[Object.keys(GD_PROF_IC).find((k) => guideId.includes(k))] || "trade_blacksmithing"}" class="bug-ic" alt=""><b>${esc(p.skill)} : plan</b><span class="grow"></span><button class="btn small ghost" id="pp-x">✕</button></div>
-      <div class="pp-goal">Rang actuel : <b>${p.cur}</b>. Objectif :
+      <div class="pp-goal">${p.cur >= 300 ? `Rang actuel : <b>${p.cur}</b> · métier au maximum` : `Rang actuel : <b>${p.cur}</b>. Objectif :
         ${caps.map((c) => `<button class="btn small ${p.target === c ? "on" : "ghost"}" data-pt="${c}">${c}</button>`).join("")}
-        <input class="input" type="number" id="pp-t" min="${p.cur + 1}" max="300" value="${p.target}"></div>
+        <input class="input" type="number" id="pp-t" min="${p.cur + 1}" max="300" value="${p.target}">`}</div>
       <div class="pp-total"><div><span class="muted small">Coût estimé ${qtip("Prix HV : derniers relevés TSM. Crafts ratés ou chanceux : quantités légèrement différentes.")}</span><b>${esc(p.text.all)}</b></div>
         <div class="pp-split small"><span>HV ${esc(p.text.ah)}</span><span>marchands ${esc(p.text.vendor)}</span><span>formations ${p.train.length ? (p.train.some((t) => t.cost == null) ? "?" : esc(p.text.train)) : "aucune"}</span><span>recettes ${p.recipes.length ? (p.recipes.some((r) => r.cost == null) ? "?" : esc(p.text.recipes)) : "aucune"}</span></div>
         <div class="small ${short ? "pp-warn" : "muted"}">Or disponible : ${esc(fmtMoney(p.money || 0))}${short ? ` · manque ≈ ${esc(fmtMoney(p.totals.all - (p.money || 0)))}` : ""}</div></div>
       <div class="pp-sec">1. Achats ${qtip("Première étape du guide : tous les achats en une fois.")}</div>
       ${p.stops.filter((st) => st.kind !== "trainer").map((st, k) => `<div class="pp-stop"><div class="pp-stop-h">${k + 1}. ${esc(stopName[st.kind] || "")} · ${esc(st.name || "")} <span class="muted">(${esc(st.where || "?")})${st.secs != null ? ` · ${st.secs < 90 ? `${st.secs} s` : `${Math.round(st.secs / 60)} min`} de trajet` : ""}</span></div>
-        ${p.buy.filter((l) => (l.npcName || "") === (st.name || "") && (st.kind === "ah" ? l.src === "ah" : l.src === "vendor")).map((l) => `<div class="pp-row"><span>${l.n} × ${esc(l.name)}</span><span class="muted">${esc(fmtMoney(l.total || 0))}</span></div>`).join("")}</div>`).join("") || `<div class="muted small">Aucun achat nécessaire.</div>`}
+        ${p.buy.filter((l) => (l.npcName || "") === (st.name || "") && (st.kind === "ah" ? l.src === "ah" : l.src === "vendor")).map((l) => `<div class="pp-row"><span>${l.n} × ${esc(l.name)}</span><span class="muted">${esc(fmtMoney(l.total || 0))}</span></div>`).join("")}</div>`).join("")}
+      ${(() => { // achats dont le guide ne donne pas le lieu : dits quand même, ils sont dans le total
+        const places = p.stops.filter((st) => st.kind !== "trainer"), reste = p.buy.filter((l) => l.src !== "unknown" && !places.some((st) => (l.npcName || "") === (st.name || "") && st.kind === l.src));
+        return reste.length ? ["ah", "vendor"].map((k) => { const ls = reste.filter((l) => l.src === k); return ls.length ? `<div class="pp-stop"><div class="pp-stop-h">${esc(stopName[k])}</div>${ls.map((l) => `<div class="pp-row"><span>${l.n} × ${esc(l.name)}</span><span class="muted">${esc(fmtMoney(l.total || 0))}</span></div>`).join("")}</div>` : ""; }).join("")
+          : places.length || p.unknown.length ? "" : `<div class="muted small">Aucun achat nécessaire.</div>`; })()}
       ${p.unknown.length ? `<div class="pp-warn small">Sans prix à l'HV (à farmer ou à guetter) : ${esc(p.unknown.join(", "))}</div>` : ""}
       ${p.farm.length ? `<div class="pp-sec">À récolter (métier de récolte)</div><div class="small muted">${esc(p.farm.map((f) => `${f.n} × ${f.name}`).join(" · "))}</div>` : ""}
-      <div class="pp-sec">2. Fabrication jusqu'à ${p.target}</div>
+      <div class="pp-sec">2. ${p.cur >= 300 ? "Fabrication" : `Fabrication jusqu'à ${p.target}`}</div>
       ${p.train.length ? p.train.map((t) => `<div class="pp-row"><span>Formation ${esc(t.name)}${t.tooLow ? ` <span class="pp-warn">· niveau ${t.level} requis (actuel : ${p.level})</span>` : ` <span class="muted">· niveau ${t.level}</span>`}</span><span>${cost(t.cost)}</span></div>`).join("") : ""}
       <div class="pp-row"><span>${p.recipes.length} recette${p.recipes.length > 1 ? "s" : ""} à apprendre au fil du guide</span><span>${p.recipes.some((r) => r.cost == null) ? cost(null) : esc(p.text.recipes)}</span></div>
       ${(() => { const other = [...new Map(p.recipes.filter((r) => r.otherTrainer && r.trainer).map((r) => [r.trainer, r])).values()];
@@ -5388,7 +5414,7 @@ async function profPlanOpen(guideId, startTarget) {
         <button class="btn small ghost" id="pp-cancel">Annuler</button><button class="btn" id="pp-go">Lancer le guide</button></div>`;
     $("#pp-x").onclick = $("#pp-cancel").onclick = () => { dlg.hidden = true; done(false); };
     $$("[data-pt]", box).forEach((b) => (b.onclick = () => retarget(Number(b.dataset.pt))));
-    $("#pp-t").onchange = (e) => retarget(Number(e.target.value));
+    if ($("#pp-t")) $("#pp-t").onchange = (e) => retarget(Number(e.target.value));
     $("#pp-go").onclick = async () => {
       $("#pp-go").disabled = true;
       await guideFait("guideProfStart", { guide: guideId, target: p.target, pos: qgBlockPos() });

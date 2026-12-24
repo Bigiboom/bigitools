@@ -15,6 +15,7 @@ import { DATA_DIR, WOW_DIR } from "./paths.js";
 import { ancienneCle, cleFichier, saveFile } from "./files.js";
 import { walkPath, worldToBlock } from "./pathing.js";
 import { itemPrice, marketOf } from "./prices.js";
+import { recipesData } from "./professions.js";
 import { route as travelRoute, toZone } from "./travel.js";
 import { tooltip } from "./wowhead.js";
 import { FR_OBJ } from "./pois.js";
@@ -731,7 +732,8 @@ function action(a, C, who, G) {
       if (!doneA && q) {
         // exclusive avec une quête que le joueur a déjà prise ou rendue, ou introduction vers une quête déjà prise : plus disponible, pour de bon
         const closedBy = [...(q.d?.exclusiveTo || []), ...(q.d?.breadcrumbForQuestId ? [q.d.breadcrumbForQuestId] : [])].map(Number).find((x) => x && (C.log.has(x) || turnedIn(C, x)));
-        if (closedBy) return { check: true, done: true, missing: a.id, explicit: true, text: "" };
+        // rendue : fermée pour de bon ; choix entre deux quêtes, l'autre seulement dans le journal : cachée, elle revient si le joueur l'abandonne
+        if (closedBy) return { check: true, done: true, missing: a.id, ...(turnedIn(C, closedBy) || closedBy === Number(q.d?.breadcrumbForQuestId) ? { explicit: true } : { closed: true }), text: "" };
         const req = Number(q.d?.requiredLevel || 0);
         if (req && C.level < req) return { check: true, done: true, missing: a.id, notYet: `« ${q.name} » (niveau ${req})`, text: "" };
         if (C.done.size >= 5 && a.preInGuide?.length) { // quêtes rendues connues (addon), et quête préalable que le guide fait rendre avant
@@ -1142,8 +1144,8 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
       return a.at ? { ...r, at: a.z != null ? { ...a.at, z: a.z } : a.at, act: a.t } : { ...r, act: a.t };
     }).filter(Boolean);
     // quête de cette étape pas encore disponible : ses objectifs et son rendu, dans la même étape, ne sont pas demandés non plus
-    { const ny = new Set(acts.filter((a) => a.notYet).map((a) => a.missing));
-      if (ny.size) for (const a of acts) if (!a.notYet && ny.has(a.quest) && (a.act === "complete" || a.act === "turnin")) { a.done = true; a.check = true; a.text = ""; a.missing = a.quest; a.nyDep = true; } }
+    { const ny = new Set(acts.filter((a) => a.notYet || a.closed).map((a) => a.missing));
+      if (ny.size) for (const a of acts) if (!a.notYet && !a.closed && ny.has(a.quest) && (a.act === "complete" || a.act === "turnin")) { a.done = true; a.check = true; a.text = ""; a.missing = a.quest; a.nyDep = true; } }
     // quête pas dans le journal (pas prise, ou journal pas encore à jour) : étape cachée, PAS enregistrée faite (elle revient si la quête
     // apparaît) ; seul le guide peut dire « passe si absente » pour de bon (identifiant négatif de RestedXP)
     // quête sans donneur connu mais l'étape fait utiliser un objet : c'est l'objet qui la donne
@@ -1151,7 +1153,7 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
       if (useIt) for (const a of acts) if (a.quest && /^Prendre « [^»]+»$/.test(a.text || "")) a.text += ` : clic droit sur « ${itemFr(useIt.item)} » dans le sac`; }
     if (acts.length && acts.every((a) => a.missing || a.info) && acts.some((a) => a.missing)) {
       if (acts.every((a) => !a.missing || a.explicit)) { done.push(i); complete(key, C.s, `${id}:${i}`); }
-      else for (const a of acts) if (a.notYet) notYetQ.add(a.notYet); else if (a.missing && !a.explicit && !a.nyDep) missingQ.push([i, a.missing]); // dit au joueur, sous l'étape
+      else for (const a of acts) if (a.notYet) notYetQ.add(a.notYet); else if (a.missing && !a.explicit && !a.closed && !a.nyDep) missingQ.push([i, a.missing]); // dit au joueur, sous l'étape
       continue;
     }
     for (const a of acts) if (a.notYet) notYetQ.add(a.notYet);
@@ -1648,16 +1650,17 @@ export function profPlan({ key, guide: id, target, pos }) {
   const line = profLineOf(G), here = hereOf(C, pos);
   const cur = Math.max(0, skillOf(C, { skillLine: line }));
   const maxNow = C.d.skills?.find((x) => Number(x.id) === Number(line))?.max || 0;
-  const tgt = Math.max(cur + 1, Math.min(300, Math.round(Number(target) || 300)));
+  const tgt = Math.min(300, Math.max(cur + 1, Math.round(Number(target) || 300)));
   const secOf = (s) => (s.section ? G.sections?.[s.section - 1] : null);
   const inRange = (s) => { const sc = secOf(s); return !sc || (sc.to > cur && sc.from < tgt); };
   const overlap = (s) => { const sc = secOf(s); if (!sc || sc.to <= sc.from) return 1; return Math.max(0, Math.min(1, (Math.min(sc.to, tgt) - Math.max(sc.from, cur)) / (sc.to - sc.from))); };
   // mêmes règles que le guide (variantes selon les recettes connues, conditions…), sans l'objectif enregistré d'un lancement précédent
   const C2 = { ...C, s: { ...C.s, settings: { ...C.s.settings, profTarget: {} } } };
-  const steps = G.steps.map((s, i) => ({ s, i })).filter(({ s, i }) => inRange(s) && shown({ ...s, i }, C2, G) === true);
+  const steps = cur >= 300 ? [] : G.steps.map((s, i) => ({ s, i })).filter(({ s, i }) => inRange(s) && shown({ ...s, i }, C2, G) === true);
   // guide en duo avec un métier de récolte (Dépeçage + Travail du cuir…) : ce que le joueur récolte ne s'achète pas ; guide d'artisanat seul : on achète tout
   const GATHER_SLUG = { 186: "mining", 182: "herbalism", 393: "skinning", 356: "fishing" };
   const gathered = new Set(steps.flatMap(({ s }) => s.actions.filter((a) => a.t === "collect" && a.gather?.skillLine && a.gather.skillLine !== line && id.includes(GATHER_SLUG[a.gather.skillLine] || "§") && applies(a.cond, C.me)).map((a) => a.item)));
+  const yieldOf = (spell) => recipesData().recipes.find((r) => r.spell === Number(spell))?.makes || 1; // une fonte ou une poudre peut rendre plusieurs objets d'un coup
   // composants nets : crafts dans l'ordre, ce qu'un craft produit sert aux suivants, ce que le joueur a déjà compte
   const stock = new Map(), buy = new Map(), farm = new Map(), need = new Map();
   for (const { s } of steps) for (const a of s.actions) {
@@ -1671,7 +1674,7 @@ export function profPlan({ key, guide: id, target, pos }) {
       const use = Math.min(have, n); have -= use; stock.set(r.item, have);
       if (n - use > 0) (gathered.has(r.item) ? farm : buy).set(r.item, ((gathered.has(r.item) ? farm : buy).get(r.item) || 0) + n - use);
     }
-    if (a.item) stock.set(a.item, (stock.has(a.item) ? stock.get(a.item) : (C.bagCount.get(a.item) || 0)) + casts);
+    if (a.item) stock.set(a.item, (stock.has(a.item) ? stock.get(a.item) : (C.bagCount.get(a.item) || 0)) + casts * yieldOf(a.spell));
   }
   // où : la ville avec un HV la plus proche du joueur, puis le maître et les marchands les plus proches de cette ville (un seul tour)
   const allActs = G.steps.flatMap((s) => s.actions);

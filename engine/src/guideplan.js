@@ -145,9 +145,9 @@ function actionRec(a, st, i, { C, V, G, who, accepts, quests }) {
   const q = a.id ? P.qInfo(a.id) : null;
   switch (a.t) {
     case "accept": {
-      const closed = [...(q?.d?.exclusiveTo || []), ...(q?.d?.breadcrumbForQuestId ? [q.d.breadcrumbForQuestId] : [])].map(Number).filter(Boolean);
+      const closed = [...(q?.d?.exclusiveTo || []), ...(q?.d?.breadcrumbForQuestId ? [q.d.breadcrumbForQuestId] : [])].map(Number).filter(Boolean), intro = Number(q?.d?.breadcrumbForQuestId) || undefined;
       const req = Number(q?.d?.requiredLevel || 0);
-      if (q) quests[a.id] ||= { n: q.name, l: req || undefined, cl: closed.length ? closed : undefined };
+      if (q) quests[a.id] ||= { n: q.name, l: req || undefined, cl: closed.length ? closed : undefined, bc: intro };
       if (a.preInGuide?.length) rec.pre = a.preInGuide.map(Number);
       break;
     }

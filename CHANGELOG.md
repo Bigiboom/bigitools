@@ -1,5 +1,16 @@
 # Journal des changements
 
+## 1.0.8 (24 décembre 2026)
+
+- Carte : choisir une zone, une quête ou un résultat de recherche arrête le suivi du personnage, la vue ne revient plus aussitôt en arrière. Le panneau de droite montre toujours la zone affichée.
+- Carte : « Aller au plus proche » compare toutes les zones du continent.
+- Quête sur la carte : la zone de la quête s'ouvre quand tous ses objectifs s'y trouvent.
+- Équipement conseillé : plus de main gauche proposée avec une arme à deux mains. Un objet en sac d'un niveau trop haut indique son niveau.
+- Plan de métier : les fontes et les poudres qui rendent plusieurs objets sont comptées justes. Tous les achats du total sont affichés. Rang 300 : « métier au maximum ».
+- Récolte : niveau de chaque zone, zones dangereuses signalées, zones de départ de l'autre camp proposées en dernier.
+- Guide : choix entre deux quêtes, l'étape revient si l'autre quête est abandonnée.
+- Radar de groupes : « dm me », « cod » ou « stocks » n'alertent plus sans une vraie recherche de groupe.
+
 ## 1.0.7 (24 décembre 2026)
 
 - Démarrage sans internet ou disque plein : l'app s'ouvre et ne reconstruit plus sa base en boucle.

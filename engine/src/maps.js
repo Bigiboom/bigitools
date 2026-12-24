@@ -274,16 +274,20 @@ export function mapMarkers(uimapID, charKey) {
 export function questMap(questID) {
   const { G } = dbs();
   const qd = jparse(G.prepare("SELECT data FROM quest WHERE id = ?").get(Number(questID))?.data) || {};
-  const count = new Map();
+  const count = new Map(), needs = []; // needs : pour chaque objectif, les zones où il se fait
+  const areasOf = (...datas) => new Set(datas.flatMap((x) => Object.keys(jparse(x)?.spawns || {}).map(Number)));
   const bump = (data, w = 1) => { for (const [z, pts] of Object.entries(jparse(data)?.spawns || {})) count.set(Number(z), (count.get(Number(z)) || 0) + w * (pts?.length || 0)); };
   const [creatures, objects, items] = questObjectives(qd.objectives);
-  for (const [id] of (creatures || []).filter(Array.isArray)) bump(G.prepare("SELECT data FROM npc WHERE id = ?").get(id)?.data);
-  for (const [id] of (objects || []).filter(Array.isArray)) bump(G.prepare("SELECT data FROM object WHERE id = ?").get(id)?.data);
+  for (const [id] of (creatures || []).filter(Array.isArray)) { const x = G.prepare("SELECT data FROM npc WHERE id = ?").get(id)?.data; bump(x); needs.push(areasOf(x)); }
+  for (const [id] of (objects || []).filter(Array.isArray)) { const x = G.prepare("SELECT data FROM object WHERE id = ?").get(id)?.data; bump(x); needs.push(areasOf(x)); }
   for (const [id] of (items || []).filter(Array.isArray)) {
     const it = jparse(G.prepare("SELECT data FROM item WHERE id = ?").get(id)?.data) || {};
     for (const n of (it.npcDrops || []).slice(0, 8)) bump(G.prepare("SELECT data FROM npc WHERE id = ?").get(n)?.data);
     for (const o of (it.objectDrops || []).slice(0, 8)) bump(G.prepare("SELECT data FROM object WHERE id = ?").get(o)?.data);
+    needs.push(areasOf(...(it.npcDrops || []).slice(0, 60).map((n) => G.prepare("SELECT data FROM npc WHERE id = ?").get(n)?.data), ...(it.objectDrops || []).slice(0, 60).map((o) => G.prepare("SELECT data FROM object WHERE id = ?").get(o)?.data)));
   }
+  // tout se fait dans la zone de la quête : c'est elle, même si les mêmes bêtes sont plus nombreuses ailleurs
+  if (qd.zoneOrSort > 0 && needs.length && needs.every((s) => s.has(qd.zoneOrSort))) { count.clear(); count.set(qd.zoneOrSort, 1); }
   if (!count.size) for (const id of qd.finishedBy?.[0] || []) bump(G.prepare("SELECT data FROM npc WHERE id = ?").get(id)?.data, 1);
   if (!count.size && qd.zoneOrSort > 0) count.set(qd.zoneOrSort, 1);
   const best = [...count.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];

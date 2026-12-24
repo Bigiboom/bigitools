@@ -12,7 +12,7 @@ const moteur = async (m, a) => {
     case "status": return { files: [], markets: [] };
     case "dungeonList": return [{ name: "Mines", levels: [15, 20], quests: 2 }];
     case "dungeonQuests": if (attendQuete) await attendQuete; return quetes(a.key);
-    case "mapZones": return [{ id: 50, name: "Île", type: 3, cont: 2991, rect: [1, 1, 2, 2] }, { id: 51, name: "Durotar", type: 3, cont: 1, rect: [10, 10, 12, 12] }];
+    case "mapZones": return [{ id: 50, name: "Île", type: 3, cont: 2991, rect: [1, 1, 2, 2] }, { id: 51, name: "Durotar", type: 3, cont: 1, rect: [10, 10, 12, 12] }, { id: 52, name: "Voisine", type: 3, cont: 1, rect: [12, 10, 14, 12] }];
     case "mapWorld": return { period: 100, height: 60, conts: { 1: { ox: 0, oy: 0, k: 1 } } };
     case "mapMarkers": return { pins: [{ kind: "available", x: 5, y: 5, name: "PNJ", quests: [] }], objectives: [], log: [], available: [] };
     case "mapImage": return "data:x";
@@ -55,6 +55,16 @@ test("guide de donjon : le direct d'un personnage n'avance pas celui d'un autre"
 test("carte dessinée : ses repères reviennent après un /reload", async () => {
   E.joue(`show("map")`); await dors(100); E.joue("flyToZone(zoneById(50))"); await dors(100); assert.equal(E.joue("MAPV.drawnZone"), 50);
   await E.joue("loadChar({live:true,views:RELOAD_VIEWS})"); await dors(200); E.joue("renderMapSide()"); assert.doesNotMatch(E.el("#map-side").innerHTML, /Chargement/);
+});
+test("carte : panneau de la zone choisie, suivi arrêté par un choix du joueur, point le plus proche toutes zones confondues", async () => {
+  await choisit(A); E.joue(`show("map")`); await dors(150); E.joue(`globalThis.__p = []; globalThis.__rms = renderMapSide; renderMapSide = () => { __p.push(MAPV.zone); __rms(); }`);
+  E.joue("flyToZone(zoneById(51), true)"); await dors(50); E.joue("__p.length = 0; flyToZone(zoneById(52), true)"); assert.equal(E.joue("__p.at(-1)"), 52);
+  E.joue("setMapFollow(true)"); E.el("#map-zone").value = "52"; E.el("#map-zone").joue("change"); await dors(50);
+  assert.equal(E.joue("MAPV.follow"), false); assert.equal(E.joue("MAPV.zone"), 52);
+  E.joue(`setMapFollow(true); MAPV.search = { q: "x", results: [{ type: "npc", id: 1, name: "X", zones: [{ uimap: 52, name: "Voisine", pts: [[50, 50]] }] }], sel: null }; searchPick(0)`); assert.equal(E.joue("MAPV.follow"), false);
+  // au bord est de Durotar : le point de la zone voisine est plus près que celui de Durotar
+  E.joue(`renderMapSide = __rms; MAPV.search = null; LIVE.state = null; globalThis.__pos = state.raw.position; state.raw.position = { mapID: 51, x: 99, y: 50 }`);
+  const r = E.joue(`(() => { const r = searchNearest({ zones: [{ uimap: 51, pts: [[1, 50]] }, { uimap: 52, pts: [[90, 50], [3, 50]] }] }); return r.zr.uimap + ":" + r.x; })()`); E.joue("state.raw.position = __pos"); assert.equal(r, "52:3");
 });
 test("question du jeu en échec : le jeu est prévenu, la file continue, la réponse suivante n'est pas pour lui", async () => {
   E.joue(`show("chat")`); envoi = () => ({ error: "Claude Code introuvable" }); envois.length = E.colles.length = 0;
