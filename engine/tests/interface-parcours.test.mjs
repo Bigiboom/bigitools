@@ -1,0 +1,69 @@
+// Parcours de l'interface : changement de personnage, guides, questions du jeu, fermeture en cours de réponse.
+import { test, after } from "node:test"; import assert from "node:assert/strict"; import { ecran, dors } from "./fixtures/faux-ecran.mjs";
+const A = "Royaume-Alpha", B = "Royaume-Beta", perso = (k) => ({ key: k, name: k.split("-")[1], realm: "Royaume", class: "Mage", level: k === A ? 20 : 12, updated: "2026-12-24T00:00:00Z" });
+let chaineLibre = null, saute = false, envoi = () => ({ ok: true }), attendQuete = null; const envois = [], garde = [];
+const quetes = (k) => { const fait = k === A && !saute; const c = { id: 1, name: "Q1", level: 18, status: fait ? "faite" : "à prendre", start: null, end: { uimap: 51, x: 2, y: 2, name: "PNJ", type: "npc", id: 9 } };
+  return { dungeon: "Mines", entrance: { uimap: 51, x: 1, y: 1, zone: "Z" }, summary: { done: fait ? 2 : 0, total: 2 }, quests: [{ id: 1, name: "Q1", level: 18, status: c.status, todo: 1, chain: [c] }] }; };
+const moteur = async (m, a) => {
+  switch (m) {
+    case "characters": return [perso(A), perso(B)];
+    case "character": return perso(a.key);
+    case "rawCharacter": return { name: perso(a.key).name, realm: "Royaume", race: "Orc", class: "Mage", classFile: "MAGE", level: perso(a.key).level, xp: { cur: 1, max: 2 }, money: 1, position: { mapID: 50, x: 10, y: 10 } };
+    case "status": return { files: [], markets: [] };
+    case "dungeonList": return [{ name: "Mines", levels: [15, 20], quests: 2 }];
+    case "dungeonQuests": if (attendQuete) await attendQuete; return quetes(a.key);
+    case "mapZones": return [{ id: 50, name: "Île", type: 3, cont: 2991, rect: [1, 1, 2, 2] }, { id: 51, name: "Durotar", type: 3, cont: 1, rect: [10, 10, 12, 12] }];
+    case "mapWorld": return { period: 100, height: 60, conts: { 1: { ox: 0, oy: 0, k: 1 } } };
+    case "mapMarkers": return { pins: [{ kind: "available", x: 5, y: 5, name: "PNJ", quests: [] }], objectives: [], log: [], available: [] };
+    case "mapImage": return "data:x";
+    case "guideState": return a.key === A ? { guide: "Guide d'Alpha", guideId: "g1", step: 3, total: 9, doneCount: 2, lines: [{ text: "x" }], also: [], notes: [], src: "rxp" } : { none: true, text: "Aucun guide" };
+    case "guideSuggest": return { best: null, list: [] };
+    case "caves": case "mapCats": case "guideList": case "dungeonMaps": case "sessions": return [];
+    default: return null;
+  }
+};
+const E = await ecran({
+  ls: { "bt.guide": JSON.stringify({ dungeon: "Mines", quest: 1, name: "Q1", key: "Royaume-Autre", local: {}, last: null }) }, moteur,
+  conv: { load: async () => ({ current: "c1", list: [{ id: "c1", title: "Avant", updated: 1, messages: [{ role: "user", text: "?", t: 1 }, { role: "bot", text: "Début", tools: [], t: 1, streaming: true }] }] }), save: async (c) => { garde.push(JSON.parse(JSON.stringify(c))); return true; } },
+  chat: { send: async (p) => { envois.push(p.question); return envoi(); }, stop: async () => 0 },
+});
+const choisit = async (k) => { E.joue(`state.key=${JSON.stringify(k)}`); await E.joue("loadChar()"); await dors(150); }, detail = () => E.el("#ddetail").innerHTML;
+after(() => { setTimeout(() => process.exit(process.exitCode || 0), 200); assert.deepEqual(E.erreurs, []); });
+
+test("lancement : guide de donjon gardé, guide pas à pas pas allumé, réponse coupée par la fermeture signalée", () => {
+  assert.equal(JSON.parse(E.store.get("bt.guideDonjon")).dungeon, "Mines"); assert.equal(E.store.has("bt.guide"), false); assert.equal(E.joue("GUIDE.on"), false);
+  const m = E.joue("conv.list[0].messages[1]"); assert.equal(m.streaming, false); assert.match(m.error, /interrompue/);
+  E.store.delete("bt.guideDonjon");
+});
+test("quêtes de donjon : relues pour le personnage affiché, réponse tardive ignorée", async () => {
+  await choisit(A); E.joue(`show("quests")`); E.joue(`setQMode("dungeons")`); await dors(50); await E.joue(`selectDungeon("Mines")`); assert.match(detail(), /2\/2 faites/);
+  await choisit(B); assert.match(detail(), /0\/2 faites/);
+  let lache; attendQuete = new Promise((r) => (lache = r)); const p = E.joue(`selectDungeon("Mines")`); attendQuete = null; await choisit(A); lache(); await p; await dors(50); assert.match(detail(), /2\/2 faites/);
+});
+test("guide pas à pas : marche ou arrêt propre à chaque personnage", async () => {
+  await choisit(A); E.joue(`show("guide")`); E.joue(`GUIDE.on=true;guidePage("run")`); await dors(100); assert.equal(E.joue("GUIDE.data.guide"), "Guide d'Alpha");
+  await choisit(B); assert.equal(E.joue("GUIDE.on"), false); assert.notEqual(E.joue("GUIDE.data?.guide"), "Guide d'Alpha");
+  await choisit(A); assert.equal(E.joue("GUIDE.on"), true); assert.equal(E.joue("GUIDE.data.guide"), "Guide d'Alpha");
+  const n = E.el("#gd-encours"); n.innerHTML = ""; await E.joue("qgToggle(false)"); await dors(50); assert.match(n.innerHTML, /Guide d&#39;Alpha|Guide d'Alpha/); assert.equal(n.hidden, false);
+  n.innerHTML = ""; n.hidden = true; await choisit(B); assert.equal(n.innerHTML, ""); assert.equal(n.hidden, true);
+});
+test("guide de donjon : le direct d'un personnage n'avance pas celui d'un autre", async () => {
+  saute = true; await choisit(A); await E.joue(`selectDungeon("Mines")`); await E.joue("guideStart(1)"); const avant = E.store.get("bt.guideDonjon"); assert.equal(JSON.parse(avant).key, A);
+  await choisit(B); E.colles.length = 0; E.joue(`LIVE.enabled=true;LIVE.at=Date.now();LIVE.state={mapID:51,x:1,y:1,level:12,classFile:"MAGE",quest:1,questDone:1}`); assert.ok(E.joue("livePos()"));
+  await dors(2300); assert.equal(E.store.get("bt.guideDonjon"), avant); assert.deepEqual(E.colles, []); E.joue("LIVE.state=null"); saute = false;
+});
+test("carte dessinée : ses repères reviennent après un /reload", async () => {
+  E.joue(`show("map")`); await dors(100); E.joue("flyToZone(zoneById(50))"); await dors(100); assert.equal(E.joue("MAPV.drawnZone"), 50);
+  await E.joue("loadChar({live:true,views:RELOAD_VIEWS})"); await dors(200); E.joue("renderMapSide()"); assert.doesNotMatch(E.el("#map-side").innerHTML, /Chargement/);
+});
+test("question du jeu en échec : le jeu est prévenu, la file continue, la réponse suivante n'est pas pour lui", async () => {
+  E.joue(`show("chat")`); envoi = () => ({ error: "Claude Code introuvable" }); envois.length = E.colles.length = 0;
+  for (const t of ["première", "deuxième"]) E.joue(`screenQueue.push({kind:"question",text:"${t}",at:Date.now()});nextScreen()`);
+  await dors(1200); assert.equal(envois.length, 2); assert.equal(E.joue("screenQueue.length"), 0); assert.match(E.colles.at(-1), /^\/bt dit Pas de réponse/); assert.equal(E.joue("IA"), null);
+  envoi = () => ({ ok: true }); E.colles.length = garde.length = 0; await E.joue(`sendPrompt("Question privée","main")`);
+  assert.ok(garde.at(-1).list.some((c) => c.messages.some((m) => m.text === "Question privée"))); // gardée dès l'envoi
+  E.joue(`screenQueue.push({kind:"question",text:"pendant",at:Date.now()});nextScreen()`);
+  E.dit("chat.onDelta", { text: "Réponse privée" }); E.dit("chat.onDone", { result: "", durationMs: 10 }); assert.deepEqual(E.colles, []);
+  E.dit("chat.onExit", { code: 0 }); await dors(500); assert.equal(envois.at(-1) !== "Question privée", true); assert.equal(E.colles[0], "/bt attente");
+  E.dit("chat.onDelta", { text: "Réponse du jeu" }); E.dit("chat.onDone", { result: "", durationMs: 10 }); assert.equal(E.colles.at(-1), "/bt dit Réponse du jeu"); E.dit("chat.onExit", { code: 0 });
+});

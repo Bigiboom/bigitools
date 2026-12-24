@@ -131,9 +131,11 @@ async function officialTopics() {
 
 // Textes datés de tous les fils officiels : { "2026-12-14": "…" }
 async function hotfixSections(topicIds) {
-  const out = {};
+  const out = {}, retires = []; let panne = null, lus = 0;
   for (const id of topicIds) {
-    const t = await getJSON(`${FORUM}/t/${id}.json`);
+    let t;
+    try { t = await getJSON(`${FORUM}/t/${id}.json`); lus++; }
+    catch (e) { if (/^(404|410) /.test(e.message)) retires.push(id); else panne = e; continue; } // un fil supprimé ou en panne ne prive pas des autres
     let posts = t.post_stream.posts;
     const have = new Set(posts.map((p) => p.id));
     const missing = t.post_stream.stream.filter((x) => !have.has(x));
@@ -153,7 +155,8 @@ async function hotfixSections(topicIds) {
       });
     }
   }
-  return out;
+  if (!lus && panne) throw panne;
+  return { sections: out, retires };
 }
 
 // dates déjà présentes dans le journal des fiches (« ## 17 décembre 2026 : hotfixes ») : c'est le contenu des fiches qui fait foi,
@@ -168,8 +171,8 @@ export function journalDates() {
 const FICHES_FROM = "2026-12-15"; // hotfixes antérieurs déjà dans les fiches
 export async function checkHotfixes({ log, integrate = true } = {}) {
   const topics = await officialTopics();
-  for (const id of load().topics || [2403040]) if (!topics.has(id)) topics.set(id, "");
-  const ids = [...topics.keys()], sections = await hotfixSections(ids);
+  for (const id of load().topics?.length ? load().topics : [2403040]) if (!topics.has(id)) topics.set(id, "");
+  const { sections, retires } = await hotfixSections([...topics.keys()]), ids = [...topics.keys()].filter((id) => !retires.includes(id));
   const st = load(); // relu après le réseau : la base du jeu a pu être reconstruite entre-temps
   st.topics = ids;
   const dates = Object.keys(sections).sort();

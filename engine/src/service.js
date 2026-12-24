@@ -436,7 +436,8 @@ function runGame(force = false) {
       if (out.gameData.changed) {
         send({ event: "gamedata", data: out.gameData });
         // nouvelle base installée : on repart à neuf (l'app relance le service), pour vider les caches
-        if (out.gameData.installed) setTimeout(() => process.exit(0), 1500);
+        // jamais pendant une mise à jour d'addons ni pendant un remplacement du dossier AddOns : la fin est attendue
+        if (out.gameData.installed) setTimeout(function fin() { if (PAUSE.libre) process.exit(0); setTimeout(fin, 250); }, 1500);
       }
     } catch (e) { out.gameDataError = String(e.message || e); jobSet({ state: "error", error: out.gameDataError }); }
     return out;

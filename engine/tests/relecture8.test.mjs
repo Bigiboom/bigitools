@@ -274,3 +274,21 @@ test("20. fiche pas encore prête (202) : panne passagère, oubliée à l'essai 
   try { assert.match(ligne(await A.checkUpdates(), "cf-2020").note, /prépare la fiche/); pret = true; assert.equal(ligne(await A.checkUpdates(), "cf-2020").status, "update"); }
   finally { globalThis.fetch = f; fs.rmSync(path.join(AD, "Pp"), { recursive: true }); }
 });
+
+test("21. un fil officiel supprimé ne prive pas des autres hotfixes et n'est plus demandé", async () => {
+  const f = globalThis.fetch, sauf = process.env.BIGITOOLS_HOTFIX, etat = path.join(process.env.BIGITOOLS_DATA, "updates.json"), avant = fs.existsSync(etat) ? fs.readFileSync(etat) : null; process.env.BIGITOOLS_HOTFIX = "0"; let mode = 404;
+  fs.writeFileSync(etat, JSON.stringify({ topics: [111, 222], seenHotfixes: [], hotfixLen: {} }));
+  globalThis.fetch = async (u) => (/search/.test(u) ? Response.json({ topics: [] }) : /t\/111\.json/.test(u) || mode === 500 ? new Response("", { status: mode })
+    : Response.json({ post_stream: { posts: [{ id: 1, staff: true, cooked: "<p>December 30, 2026</p><p>Correctif important du jeu, texte assez long pour compter.</p>" }], stream: [1] } }));
+  try {
+    const U = await import("../src/updates.js"); await U.checkHotfixes({ integrate: false }); const st = JSON.parse(fs.readFileSync(etat, "utf8")); assert.deepEqual(st.topics, [222]); assert.ok(st.hotfixLen["2026-12-30"]);
+    mode = 500; await assert.rejects(U.checkHotfixes({ integrate: false }), /500/); assert.deepEqual(JSON.parse(fs.readFileSync(etat, "utf8")).topics, [222]);
+  } finally { globalThis.fetch = f; if (sauf === undefined) delete process.env.BIGITOOLS_HOTFIX; else process.env.BIGITOOLS_HOTFIX = sauf; if (avant) fs.writeFileSync(etat, avant); else fs.rmSync(etat, { force: true }); }
+});
+
+test("22. redémarrage du moteur : attend la fin d'une mise à jour d'addons et d'un remplacement du dossier", async () => {
+  const { creePause } = await import("../src/pause.js"), P = creePause(); let fini; assert.equal(P.libre, true);
+  P.suit("addons", new Promise((r) => (fini = r))); assert.equal(P.libre, false); fini(); await new Promise((r) => setImmediate(r)); assert.equal(P.libre, true);
+  await P.pause(100); assert.equal(P.libre, false); P.reprise(); assert.equal(P.libre, true);
+  assert.match(fs.readFileSync(new URL("../src/service.js", import.meta.url), "utf8"), /if \(PAUSE\.libre\) process\.exit\(0\)/);
+});

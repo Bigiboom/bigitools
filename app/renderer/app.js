@@ -317,8 +317,12 @@ async function loadChars(opt) {
 let loadSeq = 0; // une réponse arrivée après un autre choix de personnage est ignorée
 // live = mise à jour en direct : la page affichée n'est redessinée que si elle en dépend, jamais pendant une saisie, sans perdre le défilement
 const LIVE_VIEWS = new Set(["character", "quests", "inventory", "access"]), RELOAD_VIEWS = new Set([...LIVE_VIEWS, "guide", "ah", "whispers"]);
+// autre personnage : ce qui était calculé pour le précédent ne doit ni s'afficher ni servir
+let persoSuivi = null;
+function persoChange() { GUIDE.data = GUIDE.frameKey = null; guideChain = null; guideLive = { quest: 0, done: 0 }; QD.data = null; qgRender(); }
 async function loadChar({ live = false, views = LIVE_VIEWS } = {}) {
   const tok = ++loadSeq, key = state.key;
+  if (key !== persoSuivi) { persoSuivi = key; persoChange(); }
   if (!key) { state.char = state.raw = null; renderSidebar(); return; }
   let r;
   try { r = await Promise.all([call("character", { key }), call("rawCharacter", { key })]); }
@@ -329,6 +333,8 @@ async function loadChar({ live = false, views = LIVE_VIEWS } = {}) {
   if (state.raw?.bank) { delete state.raw.bank["-1"]; if (!Object.keys(state.raw.bank).length) state.raw.bank = null; } // trousseau enregistré comme banque (addon jusqu'à 0.16)
   MAPV.markers = {}; MAPV.pois = {}; // quêtes et métiers ont pu changer : repères relus à l'affichage
   guideRefresh(); // guide de donjon : le /reload confirme les étapes
+  if (GUIDE.on) qgRefresh(true);
+  if (MAPV.drawnZone && !DMAP.key && state.view === "map") showDrawnZone(zoneById(MAPV.drawnZone)); // carte dessinée : ses repères viennent d'être vidés
   renderSidebar();
   renderGoal();
   setBackground();
@@ -652,9 +658,10 @@ async function sendPrompt(text, chKey = "main", { screen, label, instant, mode }
   streaming = { msg: bot, ch: chKey };
   if (!screen) { $(ch.input).value = ""; autoGrow(); }
   setBusy(true);
+  saveConv(); // la question est gardée même si l'app se ferme avant la réponse
   renderMessages(chKey);
   const perso = state.key; // le même jusqu'au bout, même si un autre est affiché entre-temps
-  const failed = (msg) => { if (streaming?.msg !== bot) return; bot.streaming = false; bot.error = msg; streaming = null; setBusy(false); saveConv(); renderMessages(chKey); };
+  const failed = (msg) => { if (streaming?.msg !== bot) return; bot.streaming = false; bot.error = msg; streaming = null; setBusy(false); saveConv(); renderMessages(chKey); jeuSansReponse(chKey); };
   try {
   const r = state.raw;
   let context = r ? `perso affiché = ${state.key} (${r.race} ${r.class} niveau ${r.level}, ${r.position?.subzone || ""} ${r.position?.zone || ""})` : "";
@@ -706,7 +713,7 @@ async function stopChat() {
   const n = await G.chat.stop().catch(() => 0);
   if (n || !cur || streaming !== cur) return;
   cur.stopped = true;
-  cur.msg.streaming = false; streaming = null; setBusy(false); renderMessages(cur.ch);
+  cur.msg.streaming = false; streaming = null; setBusy(false); saveConv(); renderMessages(cur.ch); jeuSansReponse(cur.ch);
 }
 
 function setBusy(b) {
@@ -722,7 +729,7 @@ function setBusy(b) {
 G.chat.onPerdue(({ ch: perdu }) => {
   if (streaming?.ch !== perdu) return;
   if (streaming.renvoie) return void streaming.renvoie();
-  const { msg, ch } = streaming; msg.streaming = false; msg.error = "Conversation introuvable chez Claude : en ouvrir une nouvelle."; streaming = null; setBusy(false); saveConv(); renderMessages(ch);
+  const { msg, ch } = streaming; msg.streaming = false; msg.error = "Conversation introuvable chez Claude : en ouvrir une nouvelle."; streaming = null; setBusy(false); saveConv(); renderMessages(ch); jeuSansReponse(ch);
 });
 G.chat.onSession(({ sessionId, model }) => {
   if (!streaming) return;
@@ -777,7 +784,7 @@ G.chat.onDone(({ result, sessionId, cost, durationMs, isError, erreur, contextTo
   if (isError) m.error = `Claude a signalé une erreur.${erreur ? ` ${erreur}` : ""}`;
   if (isError && /^(Not logged in|Invalid API key)|Please run \/login/i.test(m.text || erreur || "")) { m.text = ""; m.error = "Claude Code n'est pas connecté. Ouvrir un terminal, saisir « claude », se connecter, puis réessayer."; }
   m.meta = `${(durationMs / 1000).toFixed(1)} s${streaming.route ? ` · ${streaming.route}` : ""}${streaming.model ? ` · ${streaming.model}` : ""}${contextTokens ? ` · contexte ${Math.round(contextTokens / 1000)} k` : ""}${cost ? ` · équivalent API ${cost.toFixed(3)} $ (inclus dans l'abonnement)` : ""}`;
-  if (IA && streaming.ch === "main") { if (!IA.gps && m.text) { clipGame(`/bt dit ${shortAnswer(m.text)}`); playReady(); } IA = null; } // question du jeu : réponse sans lieu -> résumé collable en jeu
+  if (IA && streaming.ch === "main" && (IA.gps || m.text)) { if (!IA.gps) { clipGame(`/bt dit ${shortAnswer(m.text)}`); playReady(); } IA = null; } // question du jeu : réponse sans lieu -> résumé collable en jeu
 });
 G.chat.onExit(({ code, stderr }) => {
   const chKey = streaming?.ch || "main";
@@ -787,6 +794,7 @@ G.chat.onExit(({ code, stderr }) => {
     m.streaming = false;
     if (code && !m.text) m.error = `Claude s'est arrêté (code ${code}). ${stderr || ""}`.trim();
     streaming = null;
+    jeuSansReponse(chKey);
   }
   setBusy(false);
   if (c) { c.updated = Date.now(); saveConv(); }
@@ -800,11 +808,18 @@ G.chat.onExit(({ code, stderr }) => {
 
 // ================================================================= screens envoyés depuis le jeu (bouton BigiTools)
 const screenQueue = [];
+// question du jeu restée sans réponse (échec, arrêt) : le jeu le sait, la réponse suivante n'est pas pour lui, la file continue
+function jeuSansReponse(ch) {
+  if (IA && ch === "main") { if (!IA.gps) clipGame("/bt dit Pas de réponse cette fois : voir l'application BigiTools."); IA = null; }
+  setTimeout(nextScreen, 300);
+}
 const SCREEN_PROMPT = "Je t'envoie un screen pris en jeu avec le bouton BigiTools. La bande en bas de l'image (agrandie en 2e image) commence par ma question " +
   "(ligne « Question : »), puis donne ma position, mon orientation, ma quête suivie et ma cible, en direct. Réponds d'abord à ma question en t'appuyant sur ce que je vois. " +
   "Si je n'ai pas posé de question, aide-moi d'après le screen : où je suis, où aller et quoi faire ensuite, ou explique ce qu'il montre (objet, mob, fenêtre, erreur).";
 G.onScreen((s) => { screenQueue.push(s); nextScreen(); });
 let screenBusy = false;
+// une question tapée dans l'app est partie pendant la préparation : celle du jeu attend son tour
+const occupe = (s) => { if (streaming) { screenQueue.unshift(s); IA = null; } return !!streaming; };
 async function nextScreen() {
   if (streaming || screenBusy || !screenQueue.length) return;
   screenBusy = true;
@@ -822,6 +837,7 @@ async function nextScreen() {
         zone = await call("zoneName", { mapID: L.mapID }).catch(() => null);
         instant = (await call("screenFacts", { facts, key: state.key }).catch(() => null))?.text || null;
       }
+      if (occupe(s)) return;
       newConversation(`En jeu${zone ? ` : ${zone}` : ""} (${heure})`);
       const prompt = `Question posée en jeu (commande /bt, sans screen) : ${s.text}${instant ? `\n\n[Faits calculés par l'app d'après la position en direct, déjà affichés au joueur]\n${instant}` : ""}`;
       await sendPrompt(prompt, "main", { label: `En jeu : ${s.text}`, instant, mode: chatMode });
@@ -835,6 +851,7 @@ async function nextScreen() {
       instant = f?.text || null;
     }
     // Chaque screen ouvre une conversation neuve : contexte court, donc réponse rapide. Les questions de suite s'y enchaînent.
+    if (occupe(s)) return;
     newConversation(`Screen${zone ? ` : ${zone}` : ""} (${heure})`);
     let prompt = instant ? `${SCREEN_PROMPT}\n\n[Faits calculés par l'app, déjà affichés au joueur]\n${instant}` : SCREEN_PROMPT;
     const lvl = s.facts?.level, dbLvl = state.raw?.level;
@@ -3075,6 +3092,8 @@ ${sndRow(cat, "done", "Son de réponse prête", `Joué quand le GPS ou la répon
 (async function init() {
   conv = await G.conv.load();
   if (!conv.list) conv = { current: null, list: [] };
+  for (const c of [...conv.list, conv.addons, ...Object.values(conv.guides || {})]) for (const m of c?.messages || []) if (m.streaming) { m.streaming = false; m.error ||= "Réponse interrompue : l'application a été fermée."; }
+  setInterval(() => { if (streaming) saveConv(); }, 5000); // réponse en cours : gardée au fil de l'eau
   const s0 = await G.settings.get();
   C3D.looks = s0.char3d || {};
   if (!s0.modeAutoV1) { await G.settings.set({ mode: "auto", modeAutoV1: true }); s0.mode = "auto"; } // passage au mode Auto (v0.5)
@@ -3309,7 +3328,7 @@ function liveWho(st) {
   if (!state.chars?.length || who === LIVE.who) return;
   LIVE.who = who;
   liveInvReset(); LIVE.invKey = who || state.key; // sacs et quêtes lus jusque-là : ceux du personnage d'avant
-  if (who && who !== state.key) { state.key = who; GUIDE.data = null; loadChar().catch(() => {}); if (GUIDE.on) qgRefresh(true); }
+  if (who && who !== state.key) { state.key = who; loadChar().catch(() => {}); }
 }
 function liveApply(st) {
   const instMap = st.mapID >= 60000 ? st.mapID - 60000 : null;
@@ -3447,7 +3466,18 @@ function liveMessage(v) {
 }
 
 // ---- suiveur de quêtes : étape du guide d'après l'état réel du perso (moteur guides.js), chemin qui suit les routes
-const GUIDE = { on: localStorage.getItem("bt.guideOn") === "1" || !!localStorage.getItem("bt.guide"), data: null, busy: false, at: 0, page: "home", pick: null };
+// guide de donjon : rangé un temps sous le nom d'un ancien réglage, qui était effacé à chaque lancement
+const vieuxGuide = localStorage.getItem("bt.guide"), vieuxDonjon = /"dungeon"/.test(vieuxGuide || "");
+if (vieuxDonjon && !localStorage.getItem("bt.guideDonjon")) localStorage.setItem("bt.guideDonjon", vieuxGuide);
+if (vieuxGuide && !vieuxDonjon) localStorage.setItem("bt.guideOn", "1");
+localStorage.removeItem("bt.guide");
+// guide en marche ou arrêté : un choix par personnage (avant : un seul pour tous, repris tant que le personnage n'a pas le sien)
+const guideTous = localStorage.getItem("bt.guideOn") === "1";
+let guidePersos = {};
+try { guidePersos = JSON.parse(localStorage.getItem("bt.guidePersos")) || {}; } catch { /* réglage illisible : repart à vide */ }
+const GUIDE = { data: null, busy: false, at: 0, page: "home", pick: null,
+  get on() { return !!state.key && (guidePersos[state.key] ?? guideTous); },
+  set on(v) { if (state.key) { guidePersos[state.key] = !!v; localStorage.setItem("bt.guidePersos", JSON.stringify(guidePersos)); } } };
 localStorage.removeItem("bt.guide"); // ancien réglage (un seul guide pour tous les persos) : le guide en cours est maintenant gardé PAR PERSO par le moteur
 window.__GUIDE = GUIDE; // diagnostic (tests)
 window.__qgRender = () => qgRender(); // diagnostic (tests)
@@ -3479,7 +3509,7 @@ async function qgRefresh(force) {
     if (ck !== GUIDE.convKey && streaming?.ch !== "guide") { GUIDE.convKey = ck; renderMessages("guide"); }
   } catch (e) { GUIDE.data = { error: e.message }; }
   GUIDE.busy = false;
-  if (GUIDE.data?.none) { GUIDE.on = false; localStorage.setItem("bt.guideOn", "0"); }
+  if (GUIDE.data?.none) { GUIDE.on = false; }
   qgRender();
   if (GUIDE.pending) { GUIDE.pending = false; qgRefresh(true); }
 }
@@ -3932,11 +3962,11 @@ const MOB_COLORS = ["#f87171", "#fbbf24", "#a78bfa", "#38bdf8", "#f472b6", "#34d
 const qgMobLegend = (d) => (d.mobZones?.length ? `<div class="mg-mobleg">Zones de chasse sur la carte : ${d.mobZones.map((z, i) => `<span><i style="background:${MOB_COLORS[i % MOB_COLORS.length]}"></i>${esc(z.name)}</span>`).join("")}</div>` : "");
 // bouton « Guide » de la carte : reprend le guide en cours du perso, sinon ouvre l'onglet Guide pour en choisir un
 async function qgToggle(on) {
-  if (!on) { GUIDE.on = false; localStorage.setItem("bt.guideOn", "0"); qgRender(); if (state.view === "guide") guidePage("home"); return; }
+  if (!on) { GUIDE.on = false; qgRender(); if (state.view === "guide") guidePage("home"); return; }
   const k0 = state.key, st = await call("guideState", { key: k0 }).catch(() => null);
   if (k0 !== state.key) return;
   if (!st || st.none) { show("guide"); return; }
-  GUIDE.on = true; localStorage.setItem("bt.guideOn", "1");
+  GUIDE.on = true;
   if (!MAPV.follow) setMapFollow(true);
   qgRefresh(true);
 }
@@ -3980,10 +4010,17 @@ const noChar = () => `<div class="empty-note">Aucun personnage enregistré.<br>S
 async function renderGuideHome() {
   const box = $("#gd-home"), r = state.raw;
   box.innerHTML = `<div class="gd-cards">${GD_CATS.map((c) => `<button class="gd-card" data-c="${c.k}"><img src="wowicon://large/${c.ic}" alt=""><b>${esc(c.title)}</b><span>${esc(c.sub)}</span><em id="gd-c-${c.k}"></em></button>`).join("")}</div>
-    ${GUIDE.data && !GUIDE.data.none && !GUIDE.data.finished && !GUIDE.data.error ? `<div class="frame gd-resume"><span>En cours : <b>${esc(GUIDE.data.guide)}</b></span><button class="btn small" id="gd-resume">Reprendre</button></div>` : ""}`;
+    <div class="frame gd-resume" id="gd-encours" hidden></div>`;
   $$(".gd-card", box).forEach((b) => b.addEventListener("click", () => guidePage("pick", b.dataset.c)));
-  $("#gd-resume")?.addEventListener("click", () => { GUIDE.on = true; localStorage.setItem("bt.guideOn", "1"); guidePage("run"); });
   if (!state.key) return;
+  // guide commencé par ce personnage, même arrêté : le moteur a gardé sa progression
+  const k0 = state.key;
+  call("guideState", { key: k0 }).then((d) => {
+    const e = $("#gd-encours");
+    if (!e || state.key !== k0 || !d || d.none || d.finished || d.error) return;
+    e.innerHTML = `<span>En cours : <b>${esc(d.guide)}</b></span><button class="btn small" id="gd-resume">Reprendre</button>`; e.hidden = false;
+    $("#gd-resume").addEventListener("click", () => { GUIDE.on = true; guidePage("run"); });
+  }).catch(() => {});
   // sous-titres en direct : guide conseillé, métiers du perso, nombre de guides par catégorie
   call("guideSuggest", { key: state.key }).then((s) => { const e = $("#gd-c-pex"); if (e && s.best) e.textContent = `Conseillé : ${s.best.title} (niv. ${s.best.minLevel}-${s.best.maxLevel})`; }).catch(() => {});
   const profs = Object.keys(r?.professions || {});
@@ -4131,7 +4168,7 @@ function gdBindStart(box) {
     // le guide part aussi dans l'addon : flèche et consignes en jeu
     call("guidePlan", { key: state.key }).then((r) => toast(r?.ok ? "Guide envoyé au jeu. Faire <b>/reload</b> si le personnage est connecté."
       : r?.erreur === "addon à mettre à jour" ? "Flèche en jeu : addon BigiTools à mettre à jour (Réglages &gt; Installation)." : "Guide choisi. Flèche en jeu indisponible : addon BigiTools absent du jeu.")).catch(() => {});
-    GUIDE.on = true; localStorage.setItem("bt.guideOn", "1"); GUIDE.data = null;
+    GUIDE.on = true; GUIDE.data = null;
     guidePage("run");
   }));
 }
@@ -4466,13 +4503,16 @@ async function renderDungeons() {
     <span class="dg-n">${esc(d.name)}</span><span class="muted small">${d.levels ? `${d.levels[0]}-${d.levels[1]}` : ""} · ${d.quests} q.</span></div>`).join("")
     || `<div class="empty-note">Aucun donjon.</div>`;
   $$("#dlist [data-dg]").forEach((el) => el.addEventListener("click", () => selectDungeon(el.dataset.dg)));
-  if (QD.sel) renderDungeonDetail();
+  if (QD.sel) await selectDungeon(QD.sel); // relu : personnage ou journal ont pu changer
 }
 async function selectDungeon(name) {
+  const key = state.key, deja = QD.data && QD.sel === name;
   QD.sel = name;
   $$("#dlist [data-dg]").forEach((el) => el.classList.toggle("sel", el.dataset.dg === name));
-  $("#ddetail").innerHTML = `<div class="empty-note">Chargement…</div>`;
-  QD.data = await call("dungeonQuests", { key: state.key, donjon: name }).catch((e) => ({ error: e.message }));
+  if (!deja) { QD.data = null; $("#ddetail").innerHTML = `<div class="empty-note">Chargement…</div>`; }
+  const d = await call("dungeonQuests", { key, donjon: name }).catch((e) => ({ error: e.message }));
+  if (state.key !== key || QD.sel !== name) return; // autre personnage ou autre donjon choisi entre-temps
+  QD.data = d;
   renderDungeonDetail();
 }
 const placeTxt = (p) => (p ? `${esc(p.name)}${p.dungeon ? " (dans le donjon)" : ""}${p.zone ? ` · <span class="muted">${esc(p.zone)} ${p.x}, ${p.y}</span>` : ""}` : `<span class="muted">lieu inconnu</span>`);
@@ -4505,8 +4545,8 @@ document.addEventListener("click", (e) => {
 });
 
 // ---- guide : une quête de donjon cible, sa chaîne, et la prochaine étape
-const guideGet = () => { try { return JSON.parse(localStorage.getItem("bt.guide") || "null"); } catch { return null; } };
-const guideSave = (g) => (g ? localStorage.setItem("bt.guide", JSON.stringify(g)) : localStorage.removeItem("bt.guide"));
+const guideGet = () => { try { return JSON.parse(localStorage.getItem("bt.guideDonjon") || "null"); } catch { return null; } };
+const guideSave = (g) => (g ? localStorage.setItem("bt.guideDonjon", JSON.stringify(g)) : localStorage.removeItem("bt.guideDonjon"));
 async function guideStart(questId) {
   const d = QD.data, q = d?.quests.find((x) => x.id === questId);
   if (!q) return;
@@ -4527,9 +4567,11 @@ function guideNext(g, chain) {
 }
 let guideChain = null;
 async function guideRefresh(force) {
-  const g = guideGet();
+  let g = guideGet();
   if (!g || g.key !== state.key) { renderGuidePill(); return; }
-  const d = await call("dungeonQuests", { key: state.key, donjon: g.dungeon }).catch(() => null);
+  const { quest, key } = g, d = await call("dungeonQuests", { key, donjon: g.dungeon }).catch(() => null);
+  g = guideGet(); // relu : arrêté, avancé ou remplacé pendant l'appel
+  if (!g || g.quest !== quest || g.key !== key || state.key !== key) { renderGuidePill(); return; }
   const q = d?.quests.find((x) => x.id === g.quest);
   if (!q) { renderGuidePill(); return; }
   guideChain = { chain: q.chain, entrance: d.entrance, dungeon: d.dungeon };
@@ -4540,7 +4582,7 @@ async function guideRefresh(force) {
 }
 async function guideAnnounce(force) {
   const g = guideGet();
-  if (!g || !guideChain) return;
+  if (!g || !guideChain || g.key !== state.key) return;
   const n = guideNext(g, guideChain.chain);
   renderGuidePill(n);
   const sig = n ? `${n.quest}:${n.action}` : "fin";
@@ -4554,6 +4596,7 @@ async function guideAnnounce(force) {
     const plan = await call("mapPlan", { key: state.key, req: { quete: n.quest } }).catch(() => null);
     if (plan?.target?.uimap) t = { uimap: plan.target.uimap, x: plan.target.x, y: plan.target.y, npc: plan.target.npc || 0, kind: plan.target.npc ? "h" : "o", name: plan.target.label || n.name };
   }
+  if (!guideChain || state.key !== g.key || guideGet()?.quest !== g.quest) return; // personnage ou guide changé pendant le calcul
   if (!t && guideChain.entrance) t = { uimap: guideChain.entrance.uimap, x: guideChain.entrance.x, y: guideChain.entrance.y, npc: 0, kind: "o", name: guideChain.dungeon };
   toast(`<b>Guide : ${esc(n.action)}</b> « ${esc(n.name)} »${n.place?.name ? ` · ${esc(n.place.name)}` : ""}`);
   if (t) gameSend(t); else playReady();
@@ -4562,7 +4605,7 @@ async function guideAnnounce(force) {
 let guideLive = { quest: 0, done: 0 };
 setInterval(() => {
   const g = guideGet(), lv = livePos();
-  if (!g || !guideChain || !lv) return;
+  if (!g || !guideChain || !lv || g.key !== state.key) return;
   const n = guideNext(g, guideChain.chain);
   let changed = false;
   if (n && lv.quest === n.quest) {
@@ -5332,7 +5375,7 @@ async function profPlanOpen(guideId, startTarget) {
       $("#pp-go").disabled = true;
       await guideFait("guideProfStart", { guide: guideId, target: p.target, pos: qgBlockPos() });
       dlg.hidden = true;
-      GUIDE.on = true; localStorage.setItem("bt.guideOn", "1"); GUIDE.data = null;
+      GUIDE.on = true; GUIDE.data = null;
       guidePage("run");
       done(true);
     };

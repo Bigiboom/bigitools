@@ -7,6 +7,12 @@
 - Retour à l'ancienne interface : l'addon BigiTools reste en place, les autres addons d'origine sont tous retrouvés, même après une coupure.
 - Coupure pendant l'installation de BigiUI : l'app le dit et reprend dès que le jeu est fermé, sans être relancée. Les addons activés ou désactivés par personnage sont gardés, même si une partie a été jouée entre-temps. Le journal de reprise a une copie de secours.
 - Addons : un site qui ne répond pas ne bloque plus la vérification pendant plusieurs minutes. Le retrait d'un addon coupé en route est repris. Disque plein : message clair.
+- Plusieurs personnages : le guide pas à pas, les quêtes de donjon et le bandeau « En cours » suivent toujours le personnage affiché. Chaque personnage garde son guide en marche ou arrêté.
+- Guide de donjon : gardé quand l'app est fermée puis rouverte.
+- Question posée en jeu sans réponse (Claude absent, arrêt) : le jeu est prévenu et les questions suivantes partent.
+- Conseiller : la question et le début de la réponse sont gardés si l'app est fermée en cours de route.
+- Hotfixes : un ancien message officiel supprimé ne bloque plus les suivants.
+- Base du jeu reconstruite : le moteur attend la fin d'une mise à jour d'addons avant de redémarrer.
 - Cartes de marche : refaites quand elles changent, y compris après une mise à jour du jeu.
 - Personnages : nom complet reconnu partout, noms accentués et plusieurs comptes compris. Le Conseiller refuse un nom inconnu au lieu de répondre sur un autre personnage.
 - Dossier d'une autre version de World of Warcraft refusé avec une explication.
