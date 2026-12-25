@@ -1,5 +1,10 @@
 # Journal des changements
 
+## 1.0.13 (25 décembre 2026)
+
+- BigiUI 1.0.13 inclus : encyclopédie du jeu sans l'application, pêche à une touche, suivi des donjons, ensembles d'équipement, sorts au clic, sorts et recettes à apprendre, petites aides.
+- Installation : les données de l'encyclopédie (dossier `BIGILUA_Encyclopedie`) sont posées avec BigiUI, et ajoutées aux installations existantes.
+
 ## 1.0.12 (25 décembre 2026)
 
 - BigiUI 1.0.12 inclus : un feu follet montre la route de la prochaine étape, aux couleurs du thème. Un seul réglage change la taille de toute l'interface.
