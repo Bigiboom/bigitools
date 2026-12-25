@@ -26,14 +26,23 @@ export function empreinte(dir) {
   for (const f of fichiers(dir)) h.update(`${f}\0`).update(createHash("sha256").update(fs.readFileSync(path.join(dir, f))).digest());
   return h.digest("hex");
 }
-function verifie(dir, version) {
+// base : dossier qui contient BIGILUA et les addons de relief. « relief » : ceux qui doivent s'y trouver.
+const reliefs = (base) => fs.readdirSync(base).filter((n) => /^BIGILUA_Relief_\w+$/.test(n)).sort();
+const empreintes = (base) => ["BIGILUA", ...reliefs(base)].map((n) => `${n}:${empreinte(path.join(base, n))}`).join(" ");
+function verifieTout(base, version, relief) {
+  const absents = relief.filter((n) => !fs.existsSync(path.join(base, n)));
+  if (absents.length) throw new Error(`BigiUI : relief absent : ${absents.join(", ")}`);
+  for (const n of reliefs(base)) verifie(path.join(base, n), null, n);
+  return verifie(path.join(base, "BIGILUA"), version);
+}
+function verifie(dir, version, nom = "BIGILUA") {
   let toc;
-  try { toc = fs.readFileSync(path.join(dir, "BIGILUA.toc"), "utf8"); } catch { throw new Error("BigiUI : BIGILUA.toc absent."); }
+  try { toc = fs.readFileSync(path.join(dir, `${nom}.toc`), "utf8"); } catch { throw new Error(`BigiUI : ${nom}.toc absent.`); }
   const v = /^## Version:\s*(\S+)/m.exec(toc)?.[1];
   if (!v || (version && v !== version)) throw new Error(`BigiUI : version ${v || "absente"}, attendue ${version || "un numéro"} (app\\bigiui.json).`);
   const manque = toc.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith("#") && !fs.existsSync(path.join(dir, l.replace(/\\/g, "/"))));
   if (manque.length) throw new Error(`BigiUI incomplet : ${manque.join(", ")}`);
-  if (!fs.existsSync(path.join(dir, "LICENSE"))) throw new Error("BigiUI : LICENSE absent.");
+  if (nom === "BIGILUA" && !fs.existsSync(path.join(dir, "LICENSE"))) throw new Error("BigiUI : LICENSE absent.");
   const intrus = fichiers(dir).filter((f) => /\.(exe|dll|bat|cmd|ps1|vbs|js|sh|zip|db|log)$/i.test(f));
   if (intrus.length) throw new Error(`BigiUI : fichiers inattendus dans un addon : ${intrus.slice(0, 5).join(", ")}`);
   return v;
@@ -50,7 +59,7 @@ export function prepare({ app = APP, local = process.env.BIGITOOLS_BIGIUI, log =
   // déjà prêt et intact (constructions pour plusieurs machines) : revérifié, pas retéléchargé
   if (!local) try {
     const s = JSON.parse(fs.readFileSync(source, "utf8"));
-    if (!s.local && s.commit === fixe.commit && s.empreinte === empreinte(path.join(dst, "BIGILUA"))) { verifie(path.join(dst, "BIGILUA"), fixe.version); controlePerso(dst, log); log(`BigiUI ${s.version} déjà prêt (${s.commit.slice(0, 7)})`); return s; }
+    if (!s.local && s.commit === fixe.commit && s.empreinte === empreintes(dst)) { verifieTout(dst, fixe.version, fixe.relief || []); controlePerso(dst, log); log(`BigiUI ${s.version} déjà prêt (${s.commit.slice(0, 7)})`); return s; }
   } catch (e) { if (/construction arrêtée/.test(e.message)) throw e; /* absent, incomplet ou modifié : refait */ }
   fs.rmSync(dst, { recursive: true, force: true }); // un échec ne laisse jamais un ancien paquet derrière lui
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "bigiui-paquet-"));
@@ -68,15 +77,16 @@ export function prepare({ app = APP, local = process.env.BIGITOOLS_BIGIUI, log =
     }
     const x = path.join(tmp, "x"), tar = path.join(tmp, "p.tar");
     fs.mkdirSync(x);
-    git(depot, "archive", "--format=tar", "-o", tar, commit, "addon/BIGILUA", "LICENSE");
+    git(depot, "archive", "--format=tar", "-o", tar, commit, "addon", "LICENSE");
     execFileSync(process.platform === "win32" ? path.join(process.env.SystemRoot, "System32", "tar.exe") : "tar", ["-xf", tar, "-C", x]);
-    const pret = path.join(x, "addon", "BIGILUA");
-    fs.renameSync(path.join(x, "LICENSE"), path.join(pret, "LICENSE"));
-    const version = verifie(pret, local ? null : fixe.version);
+    const pret = path.join(x, "addon");
+    for (const n of fs.readdirSync(pret)) if (n !== "BIGILUA" && !/^BIGILUA_Relief_\w+$/.test(n)) throw new Error(`BigiUI : dossier inattendu : addon/${n}`);
+    fs.renameSync(path.join(x, "LICENSE"), path.join(pret, "BIGILUA", "LICENSE"));
+    const version = verifieTout(pret, local ? null : fixe.version, local ? [] : fixe.relief || []);
     controlePerso(pret, log);
-    const s = { depot: fixe.depot, commit, version, local: !!local, empreinte: empreinte(pret) };
-    fs.cpSync(pret, path.join(dst, "BIGILUA"), { recursive: true });
-    if (empreinte(path.join(dst, "BIGILUA")) !== s.empreinte) throw new Error("BigiUI : copie incomplète.");
+    const s = { depot: fixe.depot, commit, version, local: !!local, empreinte: empreintes(pret) };
+    fs.cpSync(pret, dst, { recursive: true });
+    if (empreintes(dst) !== s.empreinte) throw new Error("BigiUI : copie incomplète.");
     fs.writeFileSync(source, JSON.stringify(s, null, 1));
     log(`BigiUI ${version} prêt (${commit.slice(0, 7)}${local ? `, dépôt local ${depot} : ne pas publier` : ""})`);
     return s;

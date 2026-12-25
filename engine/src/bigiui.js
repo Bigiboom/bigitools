@@ -17,7 +17,10 @@ const MARGE = 300e6;
 // TSM_PRIX : dossier où l'application TSM écrit les prix. TSM_JEU : son addon. Les deux restent en place, sinon l'application TSM
 // pourrait ne plus rien écrire. L'addon est désactivé en jeu : rien ne s'affiche, et TSM_PRIX, qui en dépend, n'est pas chargé.
 const TSM_PRIX = "TradeSkillMaster_AppHelper", TSM_JEU = "TradeSkillMaster";
-const GERES = /^(BigiTools|BIGILUA|BIGILUA_WIM|Grimoire|BigiTools_Nav_.+)$/i; // fournis par l'installateur : hors de la liste des anciens addons
+const GERES = /^(BigiTools|BIGILUA|BIGILUA_WIM|BIGILUA_Relief_.+|Grimoire|BigiTools_Nav_.+)$/i; // fournis par l'installateur : hors de la liste des anciens addons
+
+// Hauteurs du terrain pour BigiUI : un addon par continent, livré à côté de BIGILUA et chargé à la demande par le jeu.
+const reliefs = (paquet) => { const d = path.dirname(paquet.bigiui); return dossiers(d).filter((n) => /^BIGILUA_Relief_\w+$/.test(n)).map((n) => [n, path.join(d, n)]); };
 
 const existe = (p) => { try { fs.lstatSync(p); return true; } catch { return false; } };
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -492,7 +495,7 @@ export async function plan(wowDir, paquet, { ouvert = jeuOuvert, place = libre }
   const e = etat(wowDir), groupes = liste(wowDir), avait = existe(path.join(wowDir, ACTIF)), jour = jourDe(new Date());
   const taille = async (d) => (d && existe(d) ? poids(await inventaire(d)) : 0);
   const somme = async (l) => (await Promise.all(l.map(taille))).reduce((a, b) => a + b, 0);
-  const base = await somme([path.join(wowDir, "WTF"), paquet.bigitools, paquet.bigiui, ...dossiers(path.join(wowDir, ACTIF)).filter((n) => n === TSM_PRIX || n === TSM_JEU || /^BigiTools_Nav_/.test(n)).map((n) => path.join(wowDir, ACTIF, n))]);
+  const base = await somme([path.join(wowDir, "WTF"), paquet.bigitools, paquet.bigiui, ...reliefs(paquet).map(([, src]) => src), ...dossiers(path.join(wowDir, ACTIF)).filter((n) => n === TSM_PRIX || n === TSM_JEU || /^BigiTools_Nav_/.test(n)).map((n) => path.join(wowDir, ACTIF, n))]);
   const dispo = await place(wowDir);
   let wim = 0;
   try { wim = historiqueWim(wowDir).messages; } catch { /* illisible : signalé à l'installation */ }
@@ -509,6 +512,8 @@ export async function installe(wowDir, paquet, { ouvert = jeuOuvert, place = lib
   await repare(wowDir, { ouvert });
   verifiePaquet(paquet.bigitools, "BigiTools");
   verifiePaquet(paquet.bigiui, "BIGILUA");
+  const relief = reliefs(paquet);
+  for (const [n, src] of relief) verifiePaquet(src, n);
   const ici = (...p) => path.join(wowDir, ...p);
   const e = etat(wowDir), ancienEtat = litEtat(wowDir), avait = existe(ici(ACTIF)), id = Date.now().toString(36), jour = jourDe(new Date());
   const sourceDe = (n) => [ACTIF, e.ancien].filter(Boolean).map((b) => ici(b, n)).find(existe);
@@ -524,6 +529,7 @@ export async function installe(wowDir, paquet, { ouvert = jeuOuvert, place = lib
     await prevoit("paquet", paquet.bigitools, ici(neuf, "BigiTools"), "Préparation : BigiTools", (r) => !repris.has(r));
     if (repris.size) await prevoit("paquet", enJeu, ici(neuf, "BigiTools"), "Préparation : BigiTools", (r) => repris.has(r));
     await prevoit("paquet", paquet.bigiui, ici(neuf, "BIGILUA"), "Préparation : BigiUI");
+    for (const [n, src] of relief) await prevoit("paquet", src, ici(neuf, n), "Préparation : BigiUI");
     const navs = new Set([ACTIF, e.ancien].filter(Boolean).flatMap((b) => dossiers(ici(b))).filter((n) => /^BigiTools_Nav_/.test(n)));
     for (const n of [...navs, ...[TSM_PRIX, TSM_JEU].filter(sourceDe)]) await prevoit("paquet", sourceDe(n), ici(neuf, n), `Préparation : ${n}`);
   } catch (x) { throw new Refus(x.code || "lecture", `${lisible(x, wowDir)} Rien n'a été changé.`); }
@@ -555,6 +561,7 @@ export async function installe(wowDir, paquet, { ouvert = jeuOuvert, place = lib
       if (wim.fichiers.length) ecritWim(ici(neuf, "BIGILUA_WIM"), wim, wowDir);
       verifiePaquet(ici(neuf, "BigiTools"), "BigiTools");
       verifiePaquet(ici(neuf, "BIGILUA"), "BIGILUA");
+      for (const [n] of relief) verifiePaquet(ici(neuf, n), n);
       avance?.({ phase: "echange", etape: "Mise en place", part: 1 });
     },
   });
@@ -682,7 +689,13 @@ export async function sansTsmEnJeu(wowDir, { ouvert = jeuOuvert } = {}) {
 export function aMettreAJour(wowDir, paquet) {
   const e = etat(wowDir);
   if (!e.installe) return [];
-  return [["BigiTools", paquet.bigitools, e.bigitools], ["BIGILUA", paquet.bigiui, e.bigiui]].filter(([, src, a]) => versionPlusRecente(versionDe(src), a)).map(([nom, src]) => ({ nom, src, version: versionDe(src) }));
+  return [["BigiTools", paquet.bigitools, e.bigitools], ["BIGILUA", paquet.bigiui, e.bigiui], ...reliefs(paquet).map(([n, src]) => [n, src, versionDe(path.join(wowDir, ACTIF, n))])].filter(([, src, a]) => versionPlusRecente(versionDe(src), a)).map(([nom, src]) => ({ nom, src, version: versionDe(src) }));
+}
+// Ce qui est dit au joueur : le relief fait partie de BigiUI.
+export function annonce(l, paquet) {
+  const v = l.filter((x) => !/^BIGILUA_Relief_/.test(x.nom));
+  if (v.length < l.length && !v.some((x) => x.nom === "BIGILUA")) v.push({ nom: "BIGILUA", version: versionDe(paquet.bigiui) });
+  return v.map(({ nom, version }) => ({ nom, version }));
 }
 export async function metAJour(wowDir, paquet, { ouvert = jeuOuvert, place = libre, avance, crochet } = {}) {
   await repare(wowDir, { ouvert });
@@ -702,10 +715,10 @@ export async function metAJour(wowDir, paquet, { ouvert = jeuOuvert, place = lib
     ouvert, crochet, temporaires: l.map((x) => x.neuf), jetables: l.map((x) => x.ancien), echanges: l.map(({ actif, neuf, ancien, avait }) => ({ actif, neuf, ancien, avait })), final: {},
     prepare: async () => {
       for (const x of l) {
-        await copie(x.src, ici(x.neuf), x.liste, (n) => { fait += n; avance?.({ etape: `Mise à jour : ${x.nom}`, part: fait / (total || 1) }); }, crochet);
+        await copie(x.src, ici(x.neuf), x.liste, (n) => { fait += n; avance?.({ etape: `Mise à jour : ${x.nom === "BigiTools" ? x.nom : "BigiUI"}`, part: fait / (total || 1) }); }, crochet);
         if (x.nom === "BigiTools") for (const f of ECRITS) if (existe(ici(x.actif, f))) await fsp.copyFile(ici(x.actif, f), ici(x.neuf, f));
       }
     },
   });
-  return { ok: true, maj: l.map(({ nom, version }) => ({ nom, version })) };
+  return { ok: true, maj: annonce(l, paquet) };
 }

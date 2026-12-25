@@ -416,6 +416,19 @@ test("mise à jour : les deux addons ensemble, fichiers de l'app gardés, jamais
   assert.equal(I.etat(w).retour, true, "le retour reste possible après une mise à jour");
 });
 
+test("relief de BigiUI : installé avec lui, ajouté à une installation qui ne l'a pas, jamais annoncé à part", async () => {
+  const w = jeu(), sans = paquet(), p = paquet("2.0.0", "0.12.0"), n = "BIGILUA_Relief_EK";
+  await I.installe(w, sans, ferme); assert.ok(!noms(w).includes(n));
+  addon(path.dirname(p.bigiui), n, { version: "1.0.0" });
+  assert.deepEqual(I.aMettreAJour(w, p).map((x) => x.nom), [n], "même version de BigiUI : le relief manquant suffit");
+  assert.deepEqual((await I.metAJour(w, p, ferme)).maj, [{ nom: "BIGILUA", version: "0.12.0" }]);
+  assert.ok(noms(w).includes(n)); assert.deepEqual(I.aMettreAJour(w, p), []); assert.deepEqual(restes(w), []);
+  assert.ok(!I.liste(w).some((g) => /BIGILUA/.test(g.cle)), "pas un ancien addon");
+  const w2 = jeu(); await I.installe(w2, p, ferme); assert.ok(fs.existsSync(path.join(w2, "Interface/AddOns", n, "Code.lua")));
+  const w3 = jeu(), avant = photo(w3); fs.rmSync(path.join(path.dirname(p.bigiui), n, "Code.lua"));
+  await assert.rejects(I.installe(w3, p, ferme), /Paquet BIGILUA_Relief_EK incomplet/); assert.deepEqual(photo(w3), avant);
+});
+
 test("historique WIM : comptes séparés, fichier abîmé, retrait après reprise", async () => {
   // dossiers comme dans le jeu : royaume numérique, personnage « Nom-Suite » ; un troisième compte a un WIM.lua sans message
   const p = paquet(), w = jeu({ comptes: ["COMPTE1", "COMPTE2", "COMPTE3"] }), perso = (c, n) => ecrit(path.join(w, `WTF/Account/${c}/93/${n}/AddOns.txt`), "");

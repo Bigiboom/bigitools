@@ -1,5 +1,10 @@
 # Journal des changements
 
+## 1.0.12 (25 décembre 2026)
+
+- BigiUI 1.0.12 inclus : un feu follet montre la route de la prochaine étape, aux couleurs du thème. Un seul réglage change la taille de toute l'interface.
+- Installation : les hauteurs du terrain de BigiUI (dossiers `BIGILUA_Relief_…`) sont posées avec lui, et ajoutées aux installations existantes.
+
 ## 1.0.11 (24 décembre 2026)
 
 - BigiUI 1.0.11 inclus : guides de niveau et de métier dans le jeu, sans l'application, traînée au sol vers la prochaine étape, aura des objets de quête, dégâts à venir sur la vie ennemie, cadres de groupe et de raid plus lisibles, ajout direct à la roue, petites aides.

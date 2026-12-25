@@ -44,7 +44,7 @@ module.exports = function bigiui({ app, ipcMain, shell, root, wowDir, candidats,
   demande("bigiui:reprend", ({ dir, cles }) => opere("reprise d'un addon", async () => (await M()).reprend(await choisi(dir), (cles || []).map(String), { avance })));
   demande("bigiui:revient", ({ dir, reglages }) => opere("retour", async () => (await M()).revient(await choisi(dir), { reglages: !!reglages, collecte: true, avance })));
   demande("bigiui:maj", ({ dir }) => opere("mise à jour", async () => (await M()).metAJour(await choisi(dir), paquet, { avance })));
-  demande("bigiui:etat", async () => { const m = await M(), c = (await clients()).find((x) => x.actif); return c ? { ok: true, ...c, maj: m.aMettreAJour(c.dir, paquet).map(({ nom, version }) => ({ nom, version })), livre: m.versionDe(paquet.bigiui) } : { ok: false }; });
+  demande("bigiui:etat", async () => { const m = await M(), c = (await clients()).find((x) => x.actif); return c ? { ok: true, ...c, maj: m.annonce(m.aMettreAJour(c.dir, paquet), paquet), livre: m.versionDe(paquet.bigiui) } : { ok: false }; });
   demande("bigiui:montre", async ({ dir, dossier }) => { const p = path.resolve(await choisi(dir), String(dossier || "")); if (p.startsWith(path.resolve(dir)) && fs.existsSync(p)) shell.showItemInFolder(p); return { ok: true }; });
 
   // Au lancement : opération interrompue reprise, copie de l'historique WIM retirée une fois lue, BigiUI mis à jour avec l'app.
@@ -80,7 +80,7 @@ module.exports = function bigiui({ app, ipcMain, shell, root, wowDir, candidats,
         await opere("TSM", () => m.sansTsmEnJeu(dir), false);
         const l = voisin ? [] : m.aMettreAJour(dir, paquet);
         if (!l.length) continue;
-        if (ouvert) { if (annonces.has(`maj ${dir}`)) continue; annonces.add(`maj ${dir}`); send("bigiui:info", { type: "attente", maj: l.map(({ nom, version }) => ({ nom, version })) }); continue; }
+        if (ouvert) { if (annonces.has(`maj ${dir}`)) continue; annonces.add(`maj ${dir}`); send("bigiui:info", { type: "attente", maj: m.annonce(l, paquet) }); continue; }
         const r = await opere("mise à jour", () => m.metAJour(dir, paquet));
         if (r?.code === "occupe") return plusTard();
         send("bigiui:info", { type: "maj", ...r });

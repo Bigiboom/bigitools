@@ -167,6 +167,7 @@ test("paquet BigiUI : dépôt local propre accepté ; modifié, incomplet, donn�
   addon(path.join(depot, "addon"), "BIGILUA", "9.9.9"); ecrit(path.join(depot, "LICENSE"), "licence\n"); ecrit(path.join(app, "bigiui.json"), JSON.stringify(fixe));
   g("init", "-q"); const valide = () => { g("add", "-A"); g("commit", "-qm", "essai"); };
   valide(); const s = prepare(muet); assert.equal(s.version, "9.9.9"); assert.equal(s.local, true); assert.ok(fs.existsSync(path.join(app, "paquet-bigiui", "BIGILUA", "B.lua")));
+  addon(path.join(depot, "addon"), "BIGILUA_Relief_EK", "1.0.0"); valide(); prepare(muet); assert.ok(fs.existsSync(path.join(app, "paquet-bigiui", "BIGILUA_Relief_EK", "BIGILUA_Relief_EK.toc")), "relief embarqué");
   ecrit(path.join(depot, "addon/BIGILUA/A.lua"), "-- en cours\n"); assert.throws(() => prepare(muet), /non validées/); assert.equal(reste(), false, "l'ancien paquet ne reste pas");
   ecrit(path.join(depot, "addon/BIGILUA/A.lua"), `-- C:/Users/${path.basename(process.env.USERPROFILE || process.env.HOME)}/essai\n`); valide(); assert.throws(() => prepare(muet), /construction arrêtée[\s\S]*A\.lua/); assert.equal(reste(), false);
   ecrit(path.join(depot, "addon/BIGILUA/A.lua"), "-- propre\n"); fs.writeFileSync(path.join(depot, "addon/BIGILUA/image.tga"), Buffer.concat([Buffer.from([0, 1, 2, 0]), Buffer.from(`Users\\${path.basename(process.env.USERPROFILE || process.env.HOME)}`), Buffer.from([0, 0])])); valide(); assert.throws(() => prepare(muet), /construction arrêtée/, "chemin caché dans une image");
