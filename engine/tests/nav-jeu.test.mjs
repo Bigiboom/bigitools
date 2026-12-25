@@ -40,6 +40,40 @@ test("en jeu comme dans l'app : de La Barricade aux bûcherons écarlates (Malet
   same(S.walk(0, c, b), await P.walkPath(0, P.worldToBlock(...c), P.worldToBlock(...b), { horde: true }), "300 m plus loin");
 });
 
+test("calcul par tranches, comme dans le jeu : même chemin que d'un trait, main rendue souvent", { skip }, () => {
+  const got = S.run(`
+    local x, y, bx, by = 1719, -818, 1900, -1000
+    local function calcul() BigiToolsNav.forget(0) local n = 0
+      while not BigiToolsNav.prepare(0, x, y, bx, by) do n = n + 1 if n > 5000 then return "préparation sans fin" end end
+      local j = BigiToolsNav.job(0, x, y, bx, by, { horde = true })
+      while true do local w, why = j:step(300) n = n + 1
+        if w then local l = {} for i, p in ipairs(w.pts) do l[i] = string.format("%.2f,%.2f", p[1], p[2]) end return table.concat(l, " "), n end
+        if why ~= "busy" or n > 20000 then return tostring(why) .. " " .. n end
+      end
+    end
+    local garde = debugprofilestop
+    debugprofilestop = nil local a, na = calcul()
+    local t = 0 debugprofilestop = function() t = t + 1 return t end local b, nb = calcul()
+    debugprofilestop = garde
+    return tostring(a == b) .. " " .. tostring(a:find(",") ~= nil) .. " " .. tostring(nb > na + 20) .. " | " .. a .. " | " .. b`);
+  assert.match(got, /^true true true/, got);
+});
+
+test("calcul lointain abandonné en cours de route : les ascenseurs du continent restent connus", { skip }, () => {
+  const got = S.run(`
+    local garde, t = debugprofilestop, 0
+    debugprofilestop = function() t = t + 1 return t end
+    BigiToolsNav.forget(0)
+    local j = BigiToolsNav.job(0, 1988, -93, -9600, 0, { horde = true })
+    local M, vide = BigiToolsNav.map(0), 0
+    for i = 1, 40 do j:step(300) if M._l and #M._l == 0 then vide = vide + 1 end end
+    debugprofilestop = garde
+    return vide .. " " .. #M:lifts()`);
+  const [vide, n] = got.split(" ").map(Number);
+  assert.equal(vide, 0, "liste vide visible pendant la recherche");
+  assert.ok(n > 0, "ascenseurs perdus");
+});
+
 test("en jeu comme dans l'app : sortie de Fossoyeuse (ascenseur, souterrain, portail)", { skip }, async () => {
   const from = toW([31.77, 28.66]), to = toW([31.553, 28.45]);
   same(S.walk(0, from, to, { mapFrom: 1458 }), await P.walkPath(0, [31.77, 28.66], [31.553, 28.45], { from: 1458, to: null, horde: true }), "Fossoyeuse");

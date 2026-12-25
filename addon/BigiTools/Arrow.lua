@@ -208,6 +208,7 @@ local function Drive(x, y, c, t)
             if not live.noMaps then live.noMaps = true Log("cartes absentes", c, N.loadError or "") end
             return
         end
+        if not N.prepare(c, x, y, t.X, t.Y) then return end -- cartes du départ et de la cible, lues par tranches : la demande reste entière
         if live.off then Log("hors du chemin, recalcul", floor(x), floor(y)) end
         live.at, live.off, live.offSince = now, false, nil
         local mapID = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")

@@ -3,7 +3,7 @@
 ## IconTexture: Interface\AddOns\BigiTools\Icon
 ## Notes: Enregistre l'état de chaque perso (quêtes, gear, talents, sacs, banque, courrier, réputations, métiers) pour l'app BigiTools.
 ## Author: BigiTools
-## Version: 1.0.14
+## Version: 1.0.15
 ## SavedVariables: BigiToolsDB
 ## OptionalDeps: ForeverDungeonJournal
 
