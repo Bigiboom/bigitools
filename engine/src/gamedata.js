@@ -48,10 +48,21 @@ export const SOURCE_COUNT = Object.keys(QUESTIE_FILES).length + WAGO_TABLES.leng
 const qDir = path.join(RAW_DIR, "questie");
 const wDir = path.join(RAW_DIR, "wago");
 
+// Une cinquantaine de fichiers à la suite : une erreur passagère du serveur (503, 429) ou une coupure brève est réessayée, une adresse absente (404) non.
+export async function recupere(url, { pauses = [1000, 3000, 8000], va = fetchT } = {}) {
+  for (let k = 0; ; k++) {
+    let erreur, passagere = true;
+    try {
+      const res = await va(url, { headers: { "User-Agent": "bigitools-local/0.1" } }, 180000);
+      if (res.ok) return Buffer.from(await res.arrayBuffer());
+      erreur = new Error(`${res.status} ${url}`); passagere = res.status >= 500 || res.status === 429 || res.status === 408;
+    } catch (e) { erreur = e; }
+    if (!passagere || k >= pauses.length) throw erreur;
+    await new Promise((r) => setTimeout(r, pauses[k]));
+  }
+}
 async function download(url, file) {
-  const res = await fetchT(url, { headers: { "User-Agent": "bigitools-local/0.1" } }, 180000);
-  if (!res.ok) throw new Error(`${res.status} ${url}`);
-  const buf = Buffer.from(await res.arrayBuffer());
+  const buf = await recupere(url);
   const head = buf.subarray(0, 4000).toString("utf8");
   if (!buf.length || /^\s*</.test(head) || (file.endsWith(".csv") && !/\bID\b/.test(head.split("\n")[0]))) throw new Error(`Réponse inattendue : ${url}`); // page d'erreur : l'ancienne table reste
   saveFile(file, buf, { journal: true }); // écrit sur le disque pour de bon : « complet » ne doit jamais précéder une table encore en mémoire

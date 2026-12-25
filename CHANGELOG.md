@@ -3,6 +3,7 @@
 ## 1.0.14 (25 décembre 2026)
 
 - BigiUI 1.0.14 inclus : roue ouverte tant que la touche est tenue, marques sur les objets que le personnage ne peut pas utiliser, barre pendant un changement de spécialisation, page pour l'addon LayerSwap (installé à part).
+- Données du jeu : une erreur passagère du serveur pendant le téléchargement est réessayée au lieu d'interrompre l'installation.
 
 ## 1.0.13 (25 décembre 2026)
 

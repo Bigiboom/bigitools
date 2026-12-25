@@ -94,7 +94,7 @@ test("écriture : renommage toujours refusé puis disque plein, l'original n'est
 test("données du jeu : téléchargement ou bascule coupés, jamais un mélange de deux versions", () => {
   const d = path.join(TMP, "sources16"), env = { BIGITOOLS_DATA: d }, raw = path.join(d, "raw");
   const code = `import fs from "node:fs"; const [v, quoi, n] = process.argv.slice(1); let k = 0; const coupe = (q) => { if (quoi === q && ++k === Number(n)) process.exit(42); };
-    globalThis.fetch = async (u) => { coupe("reseau"); if (quoi === "panne" && ++k === Number(n)) return new Response("<html>", { status: 503 }); return new Response("ID,V\\n1," + v + "\\n"); };
+    globalThis.fetch = async (u) => { coupe("reseau"); if (quoi === "panne" && ++k >= Number(n)) return new Response("<html>", { status: 503 }); return new Response("ID,V\\n1," + v + "\\n"); };
     const ren = fs.renameSync; fs.renameSync = (a, b) => { const bascule = !/\\.tmp$/.test(a); if (bascule) coupe("bascule"); return ren(a, b); };
     const G = await import(${JSON.stringify(src("gamedata"))}); if (quoi === "reprise") G.termineSources?.(); else await G.downloadSources(null); console.log(G.sourcesCompletes());`;
   const versions = () => [...new Set(["questie", "wago"].flatMap((s) => fs.readdirSync(path.join(raw, s)).map((f) => fs.readFileSync(path.join(raw, s, f), "utf8").trim().slice(-1))))].join("");
