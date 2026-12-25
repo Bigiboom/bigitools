@@ -417,7 +417,7 @@ function BigiToolsArrowBigiUI()
     if not ouverte and (not sol or InCombatLockdown and InCombatLockdown()) then return end
     local t = tr.t
     local via = viaCur and not viaCur.now and viaCur.X == t.X and viaCur.Y == t.Y and viaCur.text
-    local name = via or (state.lines and state.lines[1] and state.lines[1].text) or state.guide
+    local name = t.corps and "Votre corps" or via or (state.lines and state.lines[1] and state.lines[1].text) or state.guide
     local pas = ouverte and 1 or 20 -- carte fermée, le même chemin sert vingt mètres : BigiUI y retrouve la place du joueur
     local sig = table.concat({ t.c, t.X, t.Y, floor(tr.p.X / pas), floor(tr.p.Y / pas), tostring(tr.rt), ouverte and tr.rt and tr.rt.e or 0, ouverte and tr.rt and tr.rt.jx or 0, tostring(DB().guideNoMapPath), tostring(state.mz), name or "" }, ":")
     if sig == uiSent then return end
@@ -512,18 +512,38 @@ local function MapLayer()
     end)
 end
 
+-- Fantôme : la flèche mène au corps, revu toutes les deux secondes. La pierre de foyer et les montures ne servent à rien dans cet état.
+local corps, corpsAt
+local function Corps()
+    if not (UnitIsGhost and UnitIsGhost("player")) then corps, corpsAt = nil, nil return nil end
+    if corpsAt and GetTime() - corpsAt < 2 then return corps end
+    corpsAt = GetTime()
+    local ok, m, p = pcall(function()
+        local m = C_Map.GetBestMapForUnit("player")
+        return m, m and C_DeathInfo.GetCorpseMapPosition(m)
+    end)
+    if not ok or not p then corps = nil return nil end
+    local ok2, c, w = pcall(C_Map.GetWorldPosFromMapPos, m, p)
+    if not ok2 or not c or not w then corps = nil return nil end
+    local X, Y = w:GetXY()
+    if not corps or corps.c ~= c or abs(corps.X - X) > 1 or abs(corps.Y - Y) > 1 then corps = { c = c, X = X, Y = Y, r = 15, corps = true } end
+    return corps
+end
+
 -- à chaque image : direction et distance seulement (le reste deux fois par seconde)
 local shownText, shownA, shownAt
 local viaAt, viaFor, aimT -- autre continent : passage choisi (revu chaque seconde) ; point réellement visé
 local function Paint()
     trail = nil
-    local t = state and state.target
+    local mort = state and Corps()
+    local t = mort or state and state.target
     local x, y, c = Where()
     local face = Facing()
     local text, visible, d = "", false, nil
     -- cible loin ou sur un autre continent : la flèche mène à la 1re étape du trajet le plus rapide (Steps.lua S.Via)
     local via
-    if t and x and S.Via and (c ~= t.c or (x - t.X) ^ 2 + (y - t.Y) ^ 2 > 600 * 600) then
+    if mort then viaCur, viaAt = nil, nil end
+    if t and x and not mort and S.Via and (c ~= t.c or (x - t.X) ^ 2 + (y - t.Y) ^ 2 > 600 * 600) then
         local viaKey = t.c .. ":" .. t.X .. ":" .. t.Y -- la cible est recréée à chaque passage : comparée par sa position
         if not viaAt or GetTime() - viaAt > 1 or viaFor ~= viaKey then
             viaAt, viaFor = GetTime(), viaKey
@@ -534,7 +554,7 @@ local function Paint()
         if via and not via.now then t = { c = via.c, X = via.X, Y = via.Y, r = 15 } end
     end
     aimT = not (via and via.now) and t or nil
-    if state and state.finished then text = ""
+    if state and state.finished and not mort then text = ""
     elseif not t then text = ""
     elseif not x then text = "|cff" .. COL.gris .. "Pas de position ici (donjon)|r"
     elseif UnitOnTaxi and UnitOnTaxi("player") then text = "|cff" .. COL.gris .. "En vol|r"
@@ -543,7 +563,7 @@ local function Paint()
     else
         local ax, ay, off
         local mine = live.rt and live.key == floor(t.X) .. ":" .. floor(t.Y)
-        local rt = mine and live.rt or (not via and route) or nil
+        local rt = mine and live.rt or (not via and not mort and route) or nil
         ax, ay, d, off = S.Aim({ c = c, X = x, Y = y }, t, rt)
         -- hors du chemin assez longtemps (pas un virage coupé) : on en recalcule un depuis ici
         -- longue distance : fin de la partie détaillée en vue, on recalcule la suite depuis ici
@@ -558,12 +578,13 @@ local function Paint()
         lastTrail = trail
         lastTrail.at = GetTime()
         if not wmLayer then MapLayer() end
-        if state.hunt and not via and d <= 40 then text = "|cff" .. COL.fait .. "Zone de chasse|r · " .. state.hunt
+        if mort then text = (d >= 1000 and ("%.1f km"):format(d / 1000):gsub("%.", ",") or ("%d m"):format(floor(d + 0.5))) .. " |cff" .. COL.titre .. "Votre corps|r"
+        elseif state.hunt and not via and d <= 40 then text = "|cff" .. COL.fait .. "Zone de chasse|r · " .. state.hunt
         elseif d <= max(6, min(t.r or 8, 15)) then text = "|cff" .. COL.fait .. "Sur place|r"
         else text = d >= 1000 and ("%.1f km"):format(d / 1000):gsub("%.", ",") or ("%d m"):format(floor(d + 0.5)) end
-        if state.hunt and not via and d > 40 then text = text .. " |cff" .. COL.titre .. state.hunt .. "|r" end
+        if state.hunt and not via and not mort and d > 40 then text = text .. " |cff" .. COL.titre .. state.hunt .. "|r" end
         if via then text = text .. " |cff" .. COL.titre .. via.text .. "|r"
-        elseif d > 1000 and state.zone then text = text .. " |cff" .. COL.gris .. "(" .. state.zone .. ")|r" end
+        elseif d > 1000 and state.zone and not mort then text = text .. " |cff" .. COL.gris .. "(" .. state.zone .. ")|r" end
         if face then
             visible = true
             local a = atan2(ay - y, ax - x) - face -- nord = 0, sens inverse des aiguilles d'une montre, comme l'orientation du jeu
@@ -578,7 +599,7 @@ local function Paint()
                 shownA = shownA + diff * min(1, dt * 12)
                 shownA = (shownA + pi) % (2 * pi) - pi
             end
-            if skin then skin.paint(shownA, d, d <= max(6, min(t.r or 8, 15)) or (state.hunt and not via and d <= 40)) end
+            if skin then skin.paint(shownA, d, d <= max(6, min(t.r or 8, 15)) or (state.hunt and not via and not mort and d <= 40)) end
             arrow:SetRotation(shownA)
             if glow then glow:SetRotation(shownA) end
             local off = abs(shownA) / pi -- 0 = dans l'axe, 1 = dans le dos
@@ -610,7 +631,7 @@ f:SetScript("OnHide", function() trail = nil pcall(BigiToolsArrowMinimap) end)
 f:SetScript("OnUpdate", function()
     MeasureSpeed()
     local d = Paint()
-    if state and state.target and not state.finished then local x, y, c = Where() if aimT then Drive(x, y, c, aimT) end end
+    if state and (aimT and aimT.corps or state.target and not state.finished) then local x, y, c = Where() if aimT then Drive(x, y, c, aimT) end end
     if GetTime() - mmAt > 0.1 or not trail then
         mmAt = GetTime()
         local ok, err = pcall(BigiToolsArrowMinimap)
@@ -624,7 +645,7 @@ end)
 -- Souris : détail, boutons, déplacement
 ---------------------------------------------------------------------------
 local function Tip()
-    if not state then return end
+    if not state or f:GetAlpha() < 0.5 then return end -- effacée sous une fenêtre : rien à expliquer
     GameTooltip:SetOwner(f, "ANCHOR_LEFT")
     GameTooltip:AddLine(state.guide or "Guide", 1, 0.82, 0, true)
     if state.lines then

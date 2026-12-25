@@ -1006,13 +1006,15 @@ ShowReminder = function(force)
         if i <= 8 then names[#names + 1] = u.name end
     end
     local more = #r.updates > 8 and (" et %d autre(s)"):format(#r.updates - 8) or ""
-    print(("|cff9f7fffBigiTools|r : |cffffd100%d addon(s) à mettre à jour|r : %s%s."):format(#r.updates, table.concat(names, ", "), more))
+    print(("|cff9f7fffBigiTools|r : |cffffd100%d addon%s à mettre à jour|r : %s%s."):format(#r.updates, #r.updates > 1 and "s" or "", table.concat(names, ", "), more))
     print("|cff9f7fffBigiTools|r : mise à jour dans |cffffd100BigiTools > Addons|r, puis /reload.")
     if force then return end
     local ok = pcall(function()
         local f = CreateFrame("Frame", "BigiToolsReminderFrame", UIParent, "BackdropTemplate")
         f:SetSize(380, 96)
-        f:SetPoint("TOP", UIParent, "TOP", 0, -140)
+        -- sous la flèche du guide, qui reste lisible
+        local g = BigiToolsGuideFrame
+        if g and g:IsShown() then f:SetPoint("TOP", g, "BOTTOM", 0, -14) else f:SetPoint("TOP", UIParent, "TOP", 0, -140) end
         f:SetFrameStrata("DIALOG")
         f:SetBackdrop({ bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background-Dark",
             edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Gold-Border", tile = true, tileSize = 32, edgeSize = 24,
@@ -1023,7 +1025,7 @@ ShowReminder = function(force)
         icon:SetTexture("Interface\\Icons\\INV_Misc_Book_09")
         local title = f:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
         title:SetPoint("TOPLEFT", icon, "TOPRIGHT", 12, -2)
-        title:SetText(("BigiTools : %d addon(s) à mettre à jour"):format(#r.updates))
+        title:SetText(("BigiTools : %d addon%s à mettre à jour"):format(#r.updates, #r.updates > 1 and "s" or ""))
         local txt = f:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
         txt:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -6)
         txt:SetWidth(290)
@@ -1036,7 +1038,7 @@ ShowReminder = function(force)
         f:RegisterForDrag("LeftButton")
         f:SetScript("OnDragStart", f.StartMoving)
         f:SetScript("OnDragStop", f.StopMovingOrSizing)
-        C_Timer.After(25, function() if f:IsShown() then f:Hide() end end)
+        C_Timer.After(12, function() if f:IsShown() then f:Hide() end end)
     end)
     if not ok then print("|cff9f7fffBigiTools|r : fenêtre de rappel indisponible.") end
 end

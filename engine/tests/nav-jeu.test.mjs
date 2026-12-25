@@ -205,6 +205,32 @@ test("au-delà de 3,2 km, par la flèche complète : chemin calculé en jeu, auc
   assert.match(U.texts(), /\d,\d km/, "distance par le chemin affichée");
 });
 
+test("fantôme : la flèche mène au corps, sans pierre de foyer, puis reprend l'étape", { skip }, async () => {
+  const { AddonUI } = await import("./sim/addon.mjs");
+  const { addNav } = await import("./sim/nav.mjs");
+  const U = addNav(new AddonUI());
+  U.loadMap(0);
+  U.run(`SIM = { now = 1000, map = 1422, log = {}, done = {}, bag = {} } BigiToolsDB = { chars = {} }
+    function debugprofilestop() return 0 end function UnitFactionGroup() return "Horde" end
+    BigiToolsSteps.Via = function() return { now = true, text = "Pierre de foyer" } end
+    C_DeathInfo = { GetCorpseMapPosition = function() return {} end }
+    C_Map.GetWorldPosFromMapPos = function() return 0, { GetXY = function() return 1719, -1018 end } end
+    function UnitIsGhost() return SIM.mort end
+    BigiToolsSteps.Tick = function() return { i = 1, guide = "test", total = 1, index = 1, lines = { { text = "Aller loin" } }, also = {}, notes = {},
+      target = { c = 0, X = 2300, Y = -5300, r = 8 } } end`);
+  U.at({ cont: 0, X: 1719, Y: -818 });
+  U.run('Fire("PLAYER_LOGIN")');
+  U.frame(1.1); U.frame(1.1);
+  assert.match(U.texts(), /Pierre de foyer/);
+  U.run("SIM.mort = true"); U.frame(1.1); U.frame(1.1);
+  assert.match(U.texts(), /\d+ m .*Votre corps/);
+  assert.doesNotMatch(U.texts(), /Pierre de foyer/);
+  U.run("SIM.mort = false"); U.frame(1.1); U.frame(1.1);
+  assert.match(U.texts(), /Pierre de foyer/);
+  assert.doesNotMatch(U.texts(), /Votre corps/);
+  assert.equal(U.run("return BigiToolsDB.guideError and BigiToolsDB.guideError.err"), null);
+});
+
 test("au-delà de 3,2 km : en jeu, même longueur de trajet que l'app (réseau des points de passage)", { skip }, async () => {
   for (const [c, a, b] of [[0, [1719, -818], [2300, -5300]], [1, [339, -4706], [-2350, -1900]]]) {
     const r = S.run(`local r, why = BigiToolsNav.far(${c}, ${a[0]}, ${a[1]}, ${b[0]}, ${b[1]}, { horde = true }) if not r then return "nil:" .. tostring(why) end return r.yards`);
