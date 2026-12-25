@@ -332,7 +332,7 @@ async function loadChar({ live = false, views = LIVE_VIEWS } = {}) {
   if (LIVE.inv && LIVE.invKey !== key) { liveInvReset(); LIVE.invKey = key; }
   [state.char, state.raw] = r; state.rawKey = key;
   if (state.raw?.bank) { delete state.raw.bank["-1"]; if (!Object.keys(state.raw.bank).length) state.raw.bank = null; } // trousseau enregistré comme banque (addon jusqu'à 0.16)
-  MAPV.markers = {}; MAPV.pois = {}; // quêtes et métiers ont pu changer : repères relus à l'affichage
+  MAPV.rev = (MAPV.rev || 0) + 1; // quêtes et métiers ont pu changer : repères relus à l'affichage, les anciens restent dessinés jusque-là
   guideRefresh(); // guide de donjon : le /reload confirme les étapes
   if (GUIDE.on) qgRefresh(true);
   if (MAPV.drawnZone && !DMAP.key && state.view === "map") showDrawnZone(zoneById(MAPV.drawnZone)); // carte dessinée : ses repères viennent d'être vidés
@@ -1876,12 +1876,12 @@ function drawMap() {
 
 async function loadMarkers(id) {
   const k = `${state.key}:${id}`;
-  if (MAPV.markers[k] || MAPV.loading.has(k)) return;
+  if ((MAPV.markers[k] && MAPV.markers[k].rev === MAPV.rev) || MAPV.loading.has(k)) return;
   MAPV.loading.add(k);
-  const box = MAPV.markers, r = await call("mapMarkers", { id, key: state.key }).catch(() => null);
+  const rev = MAPV.rev, r = await call("mapMarkers", { id, key: state.key }).catch(() => null);
   if (!r) { setTimeout(() => { MAPV.loading.delete(k); if (carteVisible()) mapRedraw(); }, 5000); return; } // nouvel essai plus tard
   MAPV.loading.delete(k);
-  if (box === MAPV.markers) box[k] = r; // sinon données changées pendant l'appel : le redessin relit
+  r.rev = rev; MAPV.markers[k] = r; // données changées pendant l'appel : le redessin relit
   mapRedraw();
   if (id === MAPV.zone) renderMapSide();
 }
@@ -1906,12 +1906,12 @@ async function poiInit() {
 }
 async function loadPois(id) {
   const k = `${state.key}:${id}`;
-  if (MAPV.pois[k] || MAPV.poiLoading.has(k)) return;
+  if ((MAPV.pois[k] && MAPV.pois[k].rev === MAPV.rev) || MAPV.poiLoading.has(k)) return;
   MAPV.poiLoading.add(k);
-  const box = MAPV.pois, r = await call("mapPois", { id, key: state.key }).catch(() => null);
+  const rev = MAPV.rev, r = await call("mapPois", { id, key: state.key }).catch(() => null);
   if (!r) { setTimeout(() => { MAPV.poiLoading.delete(k); if (carteVisible()) mapRedraw(); }, 5000); return; }
   MAPV.poiLoading.delete(k);
-  if (box === MAPV.pois) box[k] = r;
+  r.rev = rev; MAPV.pois[k] = r;
   mapRedraw();
   if (id === MAPV.zone) { renderMapSide(); renderMapFilters(); }
 }
@@ -2035,6 +2035,18 @@ async function mapRouteTo(lieu, game) {
 }
 
 // ---- points : dans le calque monde, contre-mis à l'échelle en CSS pour garder leur taille à l'écran
+// Un point déjà à l'écran garde son élément : recréé, son icône clignoterait à chaque pas du personnage.
+function posePins(box, html) {
+  const neuf = document.createElement("template"), la = new Map();
+  if (!neuf.content) { box.innerHTML = html; return; }
+  neuf.innerHTML = html;
+  for (const el of box.children) { const l = la.get(el.pinCle); if (l) l.push(el); else la.set(el.pinCle, [el]); }
+  for (const el of [...neuf.content.children]) {
+    const cle = el.outerHTML, l = la.get(cle);
+    if (l?.length) l.pop(); else { el.pinCle = cle; box.appendChild(el); }
+  }
+  for (const l of la.values()) for (const el of l) el.remove();
+}
 function drawMapPins(inView) {
   // carte du chat avec un plan : seulement le plan et les maîtres de vol (le reste encombre)
   const L = MAPV.plan && MAPV.where === "chat" ? { log: false, available: false, flight: true } : MAPV.layers;
@@ -2074,7 +2086,7 @@ function drawMapPins(inView) {
   }
   // (le joueur et le groupe : calque à part, #map-live, qui glisse en douceur : voir LIVEDOT)
   html += drawPlan([0]); // plan de la carte du chat (étapes de quête, trajet)
-  if (html !== MAPV.pinsHTML) { MAPV.pinsHTML = html; $("#map-pins").innerHTML = html; } // réécrit seulement si ça change (glisser = 60 images/s)
+  if (html !== MAPV.pinsHTML) { MAPV.pinsHTML = html; posePins($("#map-pins"), html); } // seulement si ça change (glisser = 60 images/s)
   if (!LIVEDOT.me && !LIVEDOT.grp.size) liveTargets(); else liveDotsRender();
 }
 
@@ -2216,7 +2228,8 @@ async function showDrawnZone(z) {
   loadMarkers(z.id);
   const img = await call("mapImage", { id: z.id }).catch(() => null);
   if (MAPV.drawnZone !== z.id) return;
-  const d = zoneMarkers(z.id) || await call("mapMarkers", { id: z.id, key: state.key }).catch(() => null);
+  const vus = zoneMarkers(z.id); // version précédente : relue, cette carte n'est pas redessinée ensuite
+  const d = vus && vus.rev === MAPV.rev ? vus : await call("mapMarkers", { id: z.id, key: state.key }).catch(() => null);
   box.innerHTML = img ? `<div class="drawn-stage"><img src="${img}">${(d?.pins || []).map((p, i) => `<b class="mpin ${p.kind}" style="left:${p.x}%;top:${p.y}%" data-z="${z.id}" data-i="${i}">${p.kind === "available" ? "!" : p.kind === "flight" ? "" : "?"}</b>`).join("")}${MAPV.search ? searchHTML(z, (x, y) => `left:${x}%;top:${y}%`) : ""}</div>` : `<div class="map-status">Carte indisponible.</div>`;
   renderMapSide();
 }

@@ -401,6 +401,8 @@ end
 -- Carte de BigiUI (addon BIGILUA) : elle remplace celle du jeu et dessine elle-même le chemin reçu par BigiUI.Trace.
 -- Envoi à l'ouverture de la carte puis à chaque changement (une table neuve à chaque fois) ; effacé même carte fermée.
 local uiSent -- signature du dernier envoi ; nil = rien d'affiché
+-- Guide affiché mais terminé : BigiUI peut de nouveau mener vers les quêtes suivies.
+function BigiToolsGuideFini() return state and state.finished and true or false end
 function BigiToolsArrowBigiUI()
     local U = BigiUI
     if type(U) ~= "table" or U.api ~= 1 or not U.Trace or not U.CarteVisible then return end
