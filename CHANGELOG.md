@@ -1,5 +1,9 @@
 # Journal des changements
 
+## 1.0.14 (25 décembre 2026)
+
+- BigiUI 1.0.14 inclus : roue ouverte tant que la touche est tenue, marques sur les objets que le personnage ne peut pas utiliser, barre pendant un changement de spécialisation, page pour l'addon LayerSwap (installé à part).
+
 ## 1.0.13 (25 décembre 2026)
 
 - BigiUI 1.0.13 inclus : encyclopédie du jeu sans l'application, pêche à une touche, suivi des donjons, ensembles d'équipement, sorts au clic, sorts et recettes à apprendre, petites aides.
