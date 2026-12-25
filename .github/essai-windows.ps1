@@ -47,7 +47,7 @@ Verifie 'base du jeu construite' (Test-Path "$profil\data\game.db")
 $noms = (Get-ChildItem $A -Directory).Name
 "Dossier AddOns : $($noms -join ', ')"
 Verifie 'BigiTools et BigiUI installés' (('BigiTools' -in $noms) -and ('BIGILUA' -in $noms))
-Verifie 'relief de BigiUI installé' ('BIGILUA_Relief_Kalimdor' -in $noms -and 'BIGILUA_Relief_EK' -in $noms)
+Verifie 'relief et encyclopédie de BigiUI installés' ('BIGILUA_Relief_Kalimdor' -in $noms -and 'BIGILUA_Relief_EK' -in $noms -and 'BIGILUA_Encyclopedie' -in $noms)
 Verifie 'autres addons mis de côté' (-not ('ElvUI' -in $noms) -and (Test-Path "$jeu\Interface\AddOns.old-*\ElvUI"))
 Verifie 'TSM gardé, désactivé' ((Get-Content "$A\TradeSkillMaster\TradeSkillMaster.toc" -Raw -ErrorAction SilentlyContinue) -match 'DefaultState: disabled' -and (Get-Content "$jeu\WTF\Account\COMPTE\Royaume\Testeur\AddOns.txt" -Raw) -match 'TradeSkillMaster: disabled')
 

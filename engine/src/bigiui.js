@@ -17,10 +17,10 @@ const MARGE = 300e6;
 // TSM_PRIX : dossier où l'application TSM écrit les prix. TSM_JEU : son addon. Les deux restent en place, sinon l'application TSM
 // pourrait ne plus rien écrire. L'addon est désactivé en jeu : rien ne s'affiche, et TSM_PRIX, qui en dépend, n'est pas chargé.
 const TSM_PRIX = "TradeSkillMaster_AppHelper", TSM_JEU = "TradeSkillMaster";
-const GERES = /^(BigiTools|BIGILUA|BIGILUA_WIM|BIGILUA_Relief_.+|Grimoire|BigiTools_Nav_.+)$/i; // fournis par l'installateur : hors de la liste des anciens addons
+const GERES = /^(BigiTools|BIGILUA|BIGILUA_WIM|BIGILUA_Relief_.+|BIGILUA_Encyclopedie|Grimoire|BigiTools_Nav_.+)$/i; // fournis par l'installateur : hors de la liste des anciens addons
 
 // Hauteurs du terrain pour BigiUI : un addon par continent, livré à côté de BIGILUA et chargé à la demande par le jeu.
-const reliefs = (paquet) => { const d = path.dirname(paquet.bigiui); return dossiers(d).filter((n) => /^BIGILUA_Relief_\w+$/.test(n)).map((n) => [n, path.join(d, n)]); };
+const reliefs = (paquet) => { const d = path.dirname(paquet.bigiui); return dossiers(d).filter((n) => /^BIGILUA_(?:Relief_\w+|Encyclopedie)$/.test(n)).map((n) => [n, path.join(d, n)]); };
 
 const existe = (p) => { try { fs.lstatSync(p); return true; } catch { return false; } };
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -691,9 +691,9 @@ export function aMettreAJour(wowDir, paquet) {
   if (!e.installe) return [];
   return [["BigiTools", paquet.bigitools, e.bigitools], ["BIGILUA", paquet.bigiui, e.bigiui], ...reliefs(paquet).map(([n, src]) => [n, src, versionDe(path.join(wowDir, ACTIF, n))])].filter(([, src, a]) => versionPlusRecente(versionDe(src), a)).map(([nom, src]) => ({ nom, src, version: versionDe(src) }));
 }
-// Ce qui est dit au joueur : le relief fait partie de BigiUI.
+// Ce qui est dit au joueur : le relief et l'encyclopédie font partie de BigiUI.
 export function annonce(l, paquet) {
-  const v = l.filter((x) => !/^BIGILUA_Relief_/.test(x.nom));
+  const v = l.filter((x) => !/^BIGILUA_(Relief_|Encyclopedie$)/.test(x.nom));
   if (v.length < l.length && !v.some((x) => x.nom === "BIGILUA")) v.push({ nom: "BIGILUA", version: versionDe(paquet.bigiui) });
   return v.map(({ nom, version }) => ({ nom, version }));
 }

@@ -101,7 +101,7 @@ export function installed() {
     pkgs.get(key).folders.push(folder);
   };
   for (const t of tocs) {
-    if (/^(BigiTools_Nav|BIGILUA_Relief)_/.test(t.folder)) continue; // cartes de marche écrites par l'app (navpack.js), relief livré avec BigiUI : pas un addon à gérer
+    if (/^(BigiTools_Nav_|BIGILUA_Relief_|BIGILUA_Encyclopedie$)/.test(t.folder)) continue; // cartes de marche écrites par l'app (navpack.js), relief et encyclopédie livrés avec BigiUI : pas un addon à gérer
     const regEntry = Object.values(reg).find((r) => r.folders?.includes(t.folder));
     if (PROTECTED[t.folder]) { claim(t.folder, { protected: PROTECTED[t.folder], title: t.folder === "BIGILUA" ? "BigiUI" : t.title }, t.folder); continue; }
     if (/^TradeSkillMaster(_AppHelper)?$/.test(t.folder) && (sansTsm || !byFolder.TradeSkillMaster)) { claim("TradeSkillMaster_AppHelper", { protected: "Garde les prix de l'application TSM à jour. Désactivé en jeu : rien ne s'affiche.", title: "Prix de l'application TSM" }, t.folder); continue; }

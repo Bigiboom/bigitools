@@ -26,8 +26,8 @@ export function empreinte(dir) {
   for (const f of fichiers(dir)) h.update(`${f}\0`).update(createHash("sha256").update(fs.readFileSync(path.join(dir, f))).digest());
   return h.digest("hex");
 }
-// base : dossier qui contient BIGILUA et les addons de relief. « relief » : ceux qui doivent s'y trouver.
-const reliefs = (base) => fs.readdirSync(base).filter((n) => /^BIGILUA_Relief_\w+$/.test(n)).sort();
+// base : dossier qui contient BIGILUA et ses addons de données (relief, encyclopédie). « relief » : ceux qui doivent s'y trouver.
+const reliefs = (base) => fs.readdirSync(base).filter((n) => /^BIGILUA_(?:Relief_\w+|Encyclopedie)$/.test(n)).sort();
 const empreintes = (base) => ["BIGILUA", ...reliefs(base)].map((n) => `${n}:${empreinte(path.join(base, n))}`).join(" ");
 function verifieTout(base, version, relief) {
   const absents = relief.filter((n) => !fs.existsSync(path.join(base, n)));
@@ -80,7 +80,7 @@ export function prepare({ app = APP, local = process.env.BIGITOOLS_BIGIUI, log =
     git(depot, "archive", "--format=tar", "-o", tar, commit, "addon", "LICENSE");
     execFileSync(process.platform === "win32" ? path.join(process.env.SystemRoot, "System32", "tar.exe") : "tar", ["-xf", tar, "-C", x]);
     const pret = path.join(x, "addon");
-    for (const n of fs.readdirSync(pret)) if (n !== "BIGILUA" && !/^BIGILUA_Relief_\w+$/.test(n)) throw new Error(`BigiUI : dossier inattendu : addon/${n}`);
+    for (const n of fs.readdirSync(pret)) if (n !== "BIGILUA" && !/^BIGILUA_(?:Relief_\w+|Encyclopedie)$/.test(n)) throw new Error(`BigiUI : dossier inattendu : addon/${n}`);
     fs.renameSync(path.join(x, "LICENSE"), path.join(pret, "BIGILUA", "LICENSE"));
     const version = verifieTout(pret, local ? null : fixe.version, local ? [] : fixe.relief || []);
     controlePerso(pret, log);
