@@ -12,7 +12,7 @@ xattr -cr /Applications/BigiTools.app
 ```
 À refaire après chaque mise à jour. Pour la liaison en direct, macOS demande l'autorisation d'enregistrer l'écran : l'accorder, puis relancer l'application.
 
-**BigiUI** : l'application installe aussi l'interface [BigiUI](https://github.com/Bigiboom/BigiUI) (premier lancement, ou Réglages, « Interface BigiUI »). Tous les addons présents sont mis de côté dans `Interface\AddOns.old-<date>`, sans suppression. Chacun peut revenir depuis la page Addons (« Anciens addons »), et l'ancienne interface complète depuis les Réglages. DBM est compatible.
+**BigiUI** : l'application installe aussi l'interface [BigiUI](https://github.com/Bigiboom/BigiUI) (premier lancement, ou Réglages, « Interface BigiUI »). Les autres addons présents sont mis de côté dans `Interface\AddOns.old-<date>`, sans suppression. LayerSwap reste en place s'il est déjà installé, car la page Layer de BigiUI en dépend. TSM reste aussi, désactivé en jeu. Chacun peut revenir depuis la page Addons (« Anciens addons »), et l'ancienne interface complète depuis les Réglages. DBM est compatible.
 
 **Depuis les sources** : `npm install`, puis `npm start` (Node.js 22.13 ou plus).
 

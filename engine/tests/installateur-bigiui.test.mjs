@@ -90,6 +90,15 @@ test("installation : contenu, fichiers de l'app repris, ancien dossier intact, h
   assert.equal(r.installe && r.retour, true);
 });
 
+test("LayerSwap : laissé en place à l'installation, retrouvé dans l'ancien dossier à la suivante, jamais activé de force", async () => {
+  const w = jeu(), a = path.join(w, "Interface", "AddOns"), l = "WTF/Account/COMPTE1/Royaume/Testeur/AddOns.txt";
+  addon(a, "LayerSwap", { version: "1.14.91" }); ecrit(path.join(a, "LayerSwap", "Media", "logo.tga"), "logo"); ecrit(path.join(w, l), "Details: enabled\nLayerSwap: disabled\n");
+  const r = await I.installe(w, paquet(), ferme);
+  assert.ok(noms(w).includes("LayerSwap")); assert.equal(lire(w, "Interface/AddOns/LayerSwap/Media/logo.tga"), "logo");
+  assert.ok(fs.existsSync(path.join(w, r.range, "LayerSwap", "LayerSwap.toc")), "l'ancien dossier reste entier"); assert.match(lire(w, l), /LayerSwap: disabled/);
+  fs.rmSync(path.join(a, "LayerSwap"), { recursive: true });
+  await I.installe(w, paquet("2.0.1"), ferme); assert.ok(noms(w).includes("LayerSwap"));
+});
 test("étapes à l'écran : phases réelles du moteur, futur avant, coche seulement une fois finie, passé après", async () => {
   const w = jeu(), p = paquet(), vues = [], la = (re, d = w) => fs.readdirSync(d).find((n) => re.test(n)), iface = path.join(w, "Interface");
   await I.installe(w, p, { ...ferme, avance: ({ phase }) => {

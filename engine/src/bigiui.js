@@ -17,6 +17,8 @@ const MARGE = 300e6;
 // TSM_PRIX : dossier où l'application TSM écrit les prix. TSM_JEU : son addon. Les deux restent en place, sinon l'application TSM
 // pourrait ne plus rien écrire. L'addon est désactivé en jeu : rien ne s'affiche, et TSM_PRIX, qui en dépend, n'est pas chargé.
 const TSM_PRIX = "TradeSkillMaster_AppHelper", TSM_JEU = "TradeSkillMaster";
+// Addons que BigiUI présente à son style et qui font le travail : sans eux, sa page reste vide. Laissés en place, actifs ou non selon le joueur.
+const COMPAGNONS = ["LayerSwap"];
 const GERES = /^(BigiTools|BIGILUA|BIGILUA_WIM|BIGILUA_Relief_.+|BIGILUA_Encyclopedie|Grimoire|BigiTools_Nav_.+)$/i; // fournis par l'installateur : hors de la liste des anciens addons
 
 // Hauteurs du terrain pour BigiUI : un addon par continent, livré à côté de BIGILUA et chargé à la demande par le jeu.
@@ -443,6 +445,7 @@ export async function nettoieWim(wowDir, { ouvert = jeuOuvert } = {}) {
 const RAISONS = [
   [/^TradeSkillMaster/i, "Fenêtres de TSM en jeu. Inutile pour les prix : l'application TSM suffit"],
   [/^DBM-/i, "Alertes de boss, compatibles avec BigiUI"],
+  [/^LayerSwap$/i, "Changement de layer, présenté dans la page Layer de BigiUI"],
   [/^Auctionator/i, "Relevés de l'hôtel des ventes, lus par BigiTools"],
   [/^WIM$/i, "Remplacé par les messages de BigiUI, qui se désactivent s'il revient"],
   [/^(Questie|ForeverDungeonJournal)/i, "BigiTools a déjà ces données"],
@@ -495,7 +498,7 @@ export async function plan(wowDir, paquet, { ouvert = jeuOuvert, place = libre }
   const e = etat(wowDir), groupes = liste(wowDir), avait = existe(path.join(wowDir, ACTIF)), jour = jourDe(new Date());
   const taille = async (d) => (d && existe(d) ? poids(await inventaire(d)) : 0);
   const somme = async (l) => (await Promise.all(l.map(taille))).reduce((a, b) => a + b, 0);
-  const base = await somme([path.join(wowDir, "WTF"), paquet.bigitools, paquet.bigiui, ...reliefs(paquet).map(([, src]) => src), ...dossiers(path.join(wowDir, ACTIF)).filter((n) => n === TSM_PRIX || n === TSM_JEU || /^BigiTools_Nav_/.test(n)).map((n) => path.join(wowDir, ACTIF, n))]);
+  const base = await somme([path.join(wowDir, "WTF"), paquet.bigitools, paquet.bigiui, ...reliefs(paquet).map(([, src]) => src), ...dossiers(path.join(wowDir, ACTIF)).filter((n) => [TSM_PRIX, TSM_JEU, ...COMPAGNONS].includes(n) || /^BigiTools_Nav_/.test(n)).map((n) => path.join(wowDir, ACTIF, n))]);
   const dispo = await place(wowDir);
   let wim = 0;
   try { wim = historiqueWim(wowDir).messages; } catch { /* illisible : signalé à l'installation */ }
@@ -505,7 +508,7 @@ export async function plan(wowDir, paquet, { ouvert = jeuOuvert, place = libre }
 }
 
 // ------------------------------------------------------------------ installation
-// Aucun autre addon n'est gardé : tout le dossier AddOns est mis de côté. « reprend » en remet un à la demande.
+// Aucun autre addon n'est gardé, sauf TSM et COMPAGNONS : tout le dossier AddOns est mis de côté. « reprend » en remet un à la demande.
 export async function installe(wowDir, paquet, { ouvert = jeuOuvert, place = libre, avance, crochet } = {}) {
   if (!estForever(wowDir)) throw new Refus("client", "Dossier du jeu non reconnu.");
   await exigeFerme(wowDir, ouvert);
@@ -531,7 +534,7 @@ export async function installe(wowDir, paquet, { ouvert = jeuOuvert, place = lib
     await prevoit("paquet", paquet.bigiui, ici(neuf, "BIGILUA"), "Préparation : BigiUI");
     for (const [n, src] of relief) await prevoit("paquet", src, ici(neuf, n), "Préparation : BigiUI");
     const navs = new Set([ACTIF, e.ancien].filter(Boolean).flatMap((b) => dossiers(ici(b))).filter((n) => /^BigiTools_Nav_/.test(n)));
-    for (const n of [...navs, ...[TSM_PRIX, TSM_JEU].filter(sourceDe)]) await prevoit("paquet", sourceDe(n), ici(neuf, n), `Préparation : ${n}`);
+    for (const n of [...navs, ...[TSM_PRIX, TSM_JEU, ...COMPAGNONS].filter(sourceDe)]) await prevoit("paquet", sourceDe(n), ici(neuf, n), `Préparation : ${n}`);
   } catch (x) { throw new Refus(x.code || "lecture", `${lisible(x, wowDir)} Rien n'a été changé.`); }
   const total = taches.reduce((s, t) => s + poids(t.liste), 0), dispo = await place(wowDir);
   if (dispo < total + MARGE) throw new Refus("ENOSPC", `Place insuffisante sur le disque : ${Math.ceil((total + MARGE) / 1e6)} Mo nécessaires, ${Math.floor(dispo / 1e6)} Mo libres. Rien n'a été changé.`);
