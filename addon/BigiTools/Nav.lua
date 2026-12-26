@@ -137,13 +137,17 @@ function Nav.prepare(cont, fx, fy, tx, ty)
     local M = Nav.map(cont)
     if not M then return true end
     if not (M:autour(fx, fy) and M:autour(tx, ty)) then return false end
-    if M._l or not debugprofilestop then return true end
+    if not debugprofilestop then return true end
+    if M._l then -- l'étage du joueur se reconnaît avant le premier calcul, sinon le chemin part du mauvais côté du mur ; cent images au plus
+        M.patience = M.suivi and 0 or (M.patience or 100) - 1
+        return M.patience <= 0
+    end
     -- les ascenseurs du continent, une fois : leurs grappes sont loin d'ici
     M.lc = M.lc or coroutine.create(function() M:lifts() end)
     local ok = avance(M.lc)
     if ok and coroutine.status(M.lc) ~= "dead" then return false end
     M.lc = nil
-    return true
+    return M._l == nil -- lecture ratée : le calcul se passe d'eux
 end
 
 -- grappe décodée (gardées en mémoire : GARDE au plus, 0,5 à 1,5 Mo chacune ; la moins récemment utilisée lâchée)
@@ -559,22 +563,24 @@ end
 -- vol : en vol, ou place inconnue ; l'étage est oublié. dedans : le jeu dit le personnage sous un toit.
 function Nav.suis(cont, X, Y, vol, dedans)
     local M = cont and MAPS[cont]
-    if not M then return end
-    if vol then M.etage = nil return end
-    if debugprofilestop and not M._l then return end -- ascenseurs pas encore lus : ils le seraient ici d'un trait, l'image figée
     local g = Nav.garde -- étage de la session précédente : il vaut si le personnage est resté là
+    if g and cont and not (M and (M._l or M.lc)) and (g.c ~= cont or hypot(X - g.x, Y - g.y) > 5) then Nav.garde = nil end
+    if not M then return end
+    if vol then M.etage, M.suivi = nil, true return end
+    if debugprofilestop and not M._l then return end -- ascenseurs pas encore lus : ils le seraient ici d'un trait, l'image figée
     if g and not M.etage and g.c == cont and g.p == BigiToolsKey and hypot(X - g.x, Y - g.y) < 20 then M.etage = { x = g.x, y = g.y, z = g.z, cote = g.cote } end
     Nav.garde = nil
     local m, e = M.m, M.etage
     local d = e and hypot(X - e.x, Y - e.y) or 0
     if d > 25 then M.etage, e, d = nil, nil, 0 end -- téléportation, ou trop loin sans rien reconnaître
     for _, l in ipairs(m.lifts or {}) do -- un ascenseur change d'étage sans que la place change
-        if l.secs > 1 and hypot(l.X - X, l.Y - Y) < 15 then M.etage = nil return end
+        if l.secs > 1 and hypot(l.X - X, l.Y - Y) < 15 then M.etage, M.suivi = nil, true return end
     end
     local x, y = floor(X / CS - m.cx0 * C), floor(Y / CS - m.cy0 * C)
-    if x < 0 or y < 0 or x >= m.nx * C or y >= m.ny * C then return end
+    if x < 0 or y < 0 or x >= m.nx * C or y >= m.ny * C then M.suivi = true return end
     local k = floor(x / C) * m.ny + floor(y / C)
-    if not M:autour(X, Y) then return end
+    if not M:autour(X, Y) then return true end -- cartes en lecture : à rappeler dès l'image suivante
+    M.suivi = true
     local c = M:cluster(k)
     if not c then return end
     if e and e.cote then -- côté du mur gardé d'une session à l'autre
@@ -1239,7 +1245,10 @@ if CreateFrame and UnitPosition then
         if at < 0.2 or InCombatLockdown and InCombatLockdown() then return end
         at = 0
         local x, y, _, c = UnitPosition("player")
-        if x and c and not (issecretvalue and (issecretvalue(x) or issecretvalue(c))) then pcall(Nav.suis, c, x, y, UnitOnTaxi and UnitOnTaxi("player"), IsIndoors and IsIndoors()) end
+        if x and c and not (issecretvalue and (issecretvalue(x) or issecretvalue(c))) then
+            local ok, lit = pcall(Nav.suis, c, x, y, UnitOnTaxi and UnitOnTaxi("player"), IsIndoors and IsIndoors())
+            if ok and lit then at = 0.2 end
+        end
     end)
     -- un rechargement contre un mur ne fait pas oublier l'étage
     local f = CreateFrame("Frame")

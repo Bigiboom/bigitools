@@ -1,5 +1,12 @@
 # Journal des changements
 
+## 1.0.16 (26 décembre 2026)
+
+- BigiUI 1.0.16 inclus : feu follet arrêté par les murs, recharges du jeu cachées après un rechargement en combat, suivi des quêtes et cadre du familier à leur place à toutes les tailles, infobulles de la banque et de l'équipement corrigées.
+- Flèche : l'étage du joueur est suivi. Le chemin ne part plus du toit ni de l'autre côté d'un mur, et reste juste après une chute.
+- Flèche : le tracé à pied s'efface quand la pierre de foyer est conseillée. Un personnage mort est mené à son corps.
+- Guide : lancer un sort ne change plus l'itinéraire conseillé.
+
 ## 1.0.15 (25 décembre 2026)
 
 - BigiUI 1.0.15 inclus : objets des sacs utilisables au clic, alertes de sorts centrées à toutes les tailles, vue du ciel de la carte à sa place, feu follet qui ne coupe plus à travers les murs.

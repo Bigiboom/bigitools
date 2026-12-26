@@ -154,7 +154,8 @@ test("la flèche calcule son chemin en jeu depuis la position du joueur, le suit
       target = { c = ${T.c}, X = ${T.X}, Y = ${T.Y}, r = 8 } } end`);
   U.at({ cont: 0, X: 1719, Y: -818 });
   U.run('Fire("PLAYER_LOGIN")');
-  U.frame(); U.frame(0.016);
+  // le suivi du joueur ne tourne pas ici : le calcul part après cent images au plus
+  for (let k = 0; k < 110; k++) U.frame(0.016);
   const info = U.run("return table.concat(BigiToolsArrowNav(), ' | ')");
   assert.match(info, /chemin suivi : calculé en jeu/, info);
   assert.equal(U.run("return BigiToolsDB.guideError and BigiToolsDB.guideError.err"), null);
@@ -198,6 +199,7 @@ test("au-delà de 3,2 km, par la flèche complète : chemin calculé en jeu, auc
       target = { c = 0, X = 2300, Y = -5300, r = 8 } } end`);
   U.at({ cont: 0, X: 1719, Y: -818 });
   U.run('Fire("PLAYER_LOGIN")');
+  for (let k = 0; k < 110; k++) U.frame(0.016);
   for (let k = 0; k < 6 && !/calculé en jeu/.test(U.run("return table.concat(BigiToolsArrowNav(), ' | ')")); k++) U.frame(1.1);
   const info = U.run("return table.concat(BigiToolsArrowNav(), ' | ')");
   assert.match(info, /chemin suivi : calculé en jeu/, info);
@@ -298,6 +300,23 @@ test("collé au mur de l'auberge d'Orgrimmar : le chemin sort par la porte, pas 
     for _, p in ipairs(N.walk(1, X, Y, 1677, -4340, { horde = true }).pts) do bas = math.min(bas, p[1]) end
     M.etage = nil
     return bas`);
+  assert.ok(got < 1630, `le chemin ne descend pas à la porte (1627) : ${got}`);
+});
+
+test("juste après un rechargement, le premier chemin part déjà du bon côté du mur", { skip }, () => {
+  const got = S.run(`local N = BigiToolsNav local X, Y = 1638.7, -4436.6 local avant = debugprofilestop
+    N.map(1).etage = nil N.suis(1, 1635, -4442.2) for i = 1, 6 do N.suis(1, 1635 + 3.7 * i / 6, -4442.2 + 5.6 * i / 6) end
+    local M = N.map(1) local e = M.etage local x, y = M:pos(e.id)
+    N.forget(1) N.garde = { p = BigiToolsKey, c = 1, x = e.x, y = e.y, z = e.z, cote = { x, y, e.z } }
+    local h = 0 debugprofilestop = function() h = h + .01 return h end
+    local n, attente = 0, 0
+    repeat n = n + 1 if n % 12 == 0 or attente then attente = N.suis(1, X, Y) end until N.prepare(1, X, Y, 1677, -4340) or n > 1e6
+    local bas = 9999
+    for _, p in ipairs(N.walk(1, X, Y, 1677, -4340, { horde = true }).pts) do bas = math.min(bas, p[1]) end
+    -- sans suivi du joueur, le calcul part quand même
+    N.forget(1) N.garde = nil local k = 0 repeat k = k + 1 until N.prepare(1, X, Y, 1677, -4340) or k > 1e6
+    debugprofilestop = avant N.map(1).etage = nil
+    return k < 1e6 and bas or 'sans fin'`);
   assert.ok(got < 1630, `le chemin ne descend pas à la porte (1627) : ${got}`);
 });
 
