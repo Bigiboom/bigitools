@@ -1,5 +1,12 @@
 # Journal des changements
 
+## 1.0.17 (26 décembre 2026)
+
+- BigiUI 1.0.17 inclus.
+- Flèche et feu follet : dans une tour à rampe, la distance baisse jusqu'en haut. La 1.0.16 pouvait se croire un étage plus bas.
+- Flèche et feu follet : après une entrée dans un bâtiment, le trajet repart de la porte au lieu de viser à travers le mur.
+- Flèche : « Sur place » ne s'affiche plus un étage sous la cible.
+
 ## 1.0.16 (26 décembre 2026)
 
 - BigiUI 1.0.16 inclus : feu follet arrêté par les murs, recharges du jeu cachées après un rechargement en combat, suivi des quêtes et cadre du familier à leur place à toutes les tailles, infobulles de la banque et de l'équipement corrigées.

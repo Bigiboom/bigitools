@@ -566,14 +566,24 @@ local function Paint()
         local ax, ay, off
         local mine = live.rt and live.key == floor(t.X) .. ":" .. floor(t.Y)
         local rt = mine and live.rt or (not via and not mort and route) or nil
-        ax, ay, d, off = S.Aim({ c = c, X = x, Y = y, z = BigiToolsNav and BigiToolsNav.etage and BigiToolsNav.etage(c, x, y) }, t, rt)
+        ax, ay, d, off = S.Aim({ c = c, X = x, Y = y, z = BigiToolsNav and BigiToolsNav.etage and BigiToolsNav.etage(c, x, y, rt and rt.pts) }, t, rt)
         -- hors du chemin assez longtemps (pas un virage coupé) : on en recalcule un depuis ici
         -- longue distance : fin de la partie détaillée en vue, on recalcule la suite depuis ici
         if mine and live.refine and (x - live.refine[1]) ^ 2 + (y - live.refine[2]) ^ 2 < (live.refine[3] or 400) ^ 2 then live.off, live.refine = true, nil end
         if mine and live.depart and BigiToolsNav.faux and BigiToolsNav.faux(c, live.depart) then live.off, live.depart = true, nil end
-        if mine and off and off > OFF then
+        -- un mur entre le joueur et le chemin (entré dans un bâtiment) : recalculé sans attendre l'écart, une fois par place
+        if not (mine and off and off > 8 and off <= OFF) then live.mur = nil
+        elseif BigiToolsNav.vue and rt.qx and GetTime() - (live.murVu or 0) > 0.5 then
+            live.murVu = GetTime()
+            local ok, vu = pcall(BigiToolsNav.vue, c, x, y, rt.qx, rt.qy)
+            live.mur = ok and not vu and not (live.murX and (x - live.murX) ^ 2 + (y - live.murY) ^ 2 < 64)
+        end
+        if mine and off and (off > OFF or live.mur) then
             live.offSince = live.offSince or GetTime()
-            if GetTime() - live.offSince > OFF_SECS then live.off = true end
+            if GetTime() - live.offSince > OFF_SECS then
+                live.off = true
+                if live.mur then live.mur, live.murX, live.murY = nil, x, y end
+            end
         else live.offSince = nil end
         local src = mine and "calculé en jeu" or route and "préparé par l'app" or "tout droit"
         if src ~= live.src then live.src = src Log("suit", src, floor(x), floor(y), "->", floor(t.X), floor(t.Y)) end

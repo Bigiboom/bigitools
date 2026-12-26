@@ -303,6 +303,25 @@ test("collé au mur de l'auberge d'Orgrimmar : le chemin sort par la porte, pas 
   assert.ok(got < 1630, `le chemin ne descend pas à la porte (1627) : ${got}`);
 });
 
+test("entré dans l'auberge en quittant le chemin : le mur entre les deux est reconnu", { skip }, () => {
+  const got = S.run(`local N = BigiToolsNav local M = N.map(1) M.etage = nil local X, Y = 1620, -4428
+    local function va(x, y, n) local x0, y0 = X, Y for i = 1, n do X, Y = x0 + (x - x0) * i / n, y0 + (y - y0) * i / n N.suis(1, X, Y) end end
+    N.suis(1, X, Y)
+    local w = N.walk(1, X, Y, 1677, -4340, { horde = true })
+    va(1627.1, -4435.4, 6) va(1635, -4442.2, 8) va(1638.7, -4436.6, 6)
+    local off, qx, qy = 9999 -- point du chemin le plus proche du joueur
+    for i = 2, #w.pts do
+      local ax, ay = w.pts[i - 1][1], w.pts[i - 1][2] local dx, dy = w.pts[i][1] - ax, w.pts[i][2] - ay
+      local k = math.max(0, math.min(1, ((X - ax) * dx + (Y - ay) * dy) / math.max(1, dx * dx + dy * dy)))
+      local d = math.sqrt((ax + k * dx - X) ^ 2 + (ay + k * dy - Y) ^ 2)
+      if d < off then off, qx, qy = d, ax + k * dx, ay + k * dy end
+    end
+    return off .. " " .. tostring(N.vue(1, X, Y, qx, qy))`);
+  const [off, vu] = got.split(" ");
+  assert.ok(Number(off) < 35, `écart ${off}`);
+  if (Number(off) > 8) assert.equal(vu, "false", got); else assert.fail(`trop près du chemin pour l'essai : ${got}`);
+});
+
 test("juste après un rechargement, le premier chemin part déjà du bon côté du mur", { skip }, () => {
   const got = S.run(`local N = BigiToolsNav local X, Y = 1638.7, -4436.6 local avant = debugprofilestop
     N.map(1).etage = nil N.suis(1, 1635, -4442.2) for i = 1, 6 do N.suis(1, 1635 + 3.7 * i / 6, -4442.2 + 5.6 * i / 6) end
@@ -326,7 +345,7 @@ test("après une chute, le chemin part du sol et ne se recalcule pas sans fin", 
     local r = 0
     for _, h in ipairs(M:snap(1545, -4389.6, { z = 16, tol = 2 })) do
       local x, y = M:pos(h) M.etage = { x = x, y = y, z = 16, id = h }
-      for i = 1, 10 do N.suis(1, 1545, -4389.6) end
+      for i = 1, 10 do N.suis(1, 1545, -4389.6, nil, nil, i == 3 and 11 or nil) end -- tombé de onze mètres : le jeu le dit
       local w = N.walk(1, 1545, -4389.6, 1676.2, -4313.2, { horde = true })
       if M.etage.z > 5 or not w or N.faux(1, w.depart) then r = r + 1 end
     end
@@ -341,4 +360,78 @@ test("sur un sol isolé du reste, le chemin part du sol relié le plus proche", 
     local w, why = N.walk(0, -5125, -1000, -5075, -950, { horde = true }) M.etage = nil M.farOnly = nil
     return w and "oui" or tostring(why)`);
   assert.equal(got, "oui");
+});
+
+// La rampe de la tour d'Orgrimmar fait trois tours l'un sur l'autre. Contre le mur, la grille a des trous : le sol du tour d'avant,
+// neuf mètres plus bas, passait pour une chute, et la distance remontait de 66 à 88 m. Places relevées en jeu.
+test("rampe en colimaçon : un trou contre le mur ne fait pas redescendre d'un tour", { skip }, () => {
+  const got = S.run(`local N, P = BigiToolsNav, { {1671,-4330},{1674,-4330},{1676,-4330},{1680,-4334},{1680,-4337},{1680,-4339},{1676,-4342},{1674,-4342},{1673,-4342},{1669,-4338},
+      {1670,-4335},{1670,-4333},{1674,-4330},{1676,-4330},{1679,-4330},{1680,-4335},{1679,-4337},{1679,-4340},{1675,-4342} }
+    N.walk(1, 1671, -4330, 1677, -4331) -- cartes lues
+    N.suis(1, 0, 0, true) N.map(1).etage = { x = 1671, y = -4330, z = 36 }
+    local X, Y, o = 1671, -4330, {}
+    for i, p in ipairs(P) do
+      local n = math.max(1, math.ceil(math.sqrt((p[1] - X) ^ 2 + (p[2] - Y) ^ 2) / 1.4)) local x0, y0 = X, Y
+      for k = 1, n do X, Y = x0 + (p[1] - x0) * k / n, y0 + (p[2] - y0) * k / n N.suis(1, X, Y, nil, true) end
+      o[i] = tostring(N.etage(1, X, Y))
+    end
+    N.suis(1, X, Y, nil, true, 9) -- tombé dans la cage : le tour du dessous
+    o[#o + 1] = tostring(N.etage(1, X, Y))
+    return table.concat(o, " ")`).split(" ").map(Number);
+  const chute = got.pop();
+  for (let i = 1; i < got.length; i++) assert.ok(got[i] >= got[i - 1] - 1.5, `la hauteur redescend : ${got.join(" ")}`);
+  assert.ok(got.at(-1) > 46 && got.at(-1) < 53, got.join(" "));
+  assert.ok(Math.abs(got.at(-1) - 9 - chute) < 3, `chute : ${chute}`);
+});
+
+// Au pied de la rampe, son premier mètre et le sol de la salle sont à portée du même pas : le trajet départage.
+test("rampe en colimaçon : montée du pied jusqu'en haut, serrée ou large ; qui reste dans la salle y reste", { skip }, () => {
+  const got = S.run(`local N, M = BigiToolsNav, BigiToolsNav.map(1)
+    N.suis(1, 0, 0, true) M.etage = { x = 1662, y = -4345, z = 32 } M.etage.id = M:snap(1662, -4345, { z = 32, tol = 3 })[1]
+    local w = N.walk(1, 1662, -4345, 1676.2, -4313.2, { horde = true })
+    local o = {}
+    for _, large in ipairs({ -1.5, -0.7, 0, 0.7, 1.5 }) do for _, saut in ipairs({ 0.8, 1.4, 2 }) do
+      N.suis(1, 0, 0, true) M.etage = { x = 1662, y = -4345, z = 32 } M.etage.id = M:snap(1662, -4345, { z = 32, tol = 3 })[1]
+      local faux, pire, ou, e = 0, 0, "", 0 -- mètres d'affilée sur le mauvais étage
+      for i = 2, #w.pts do
+        local p, q = w.pts[i - 1], w.pts[i]
+        local l = math.max(0.1, math.sqrt((q[1] - p[1]) ^ 2 + (q[2] - p[2]) ^ 2))
+        for k = 1, math.ceil(l / saut) do
+          local s = math.min(1, k * saut / l)
+          local X, Y = p[1] + (q[1] - p[1]) * s - (q[2] - p[2]) / l * large, p[2] + (q[2] - p[2]) * s + (q[1] - p[1]) / l * large
+          N.suis(1, X, Y, nil, true)
+          e = math.abs((N.etage(1, X, Y, w.pts) or 999) - (p[3] + (q[3] - p[3]) * s))
+          faux = e > 5 and faux + saut or 0
+          if faux > pire then pire, ou = faux, string.format("%.0f,%.0f", X, Y) end
+        end
+      end
+      if pire > 6 or e > 5 then o[#o + 1] = large .. "/" .. saut .. " : " .. string.format("%.0f", pire) .. " m faux, en " .. ou .. ", fin " .. e end
+    end end
+    -- le tour de la salle, sous la rampe
+    N.suis(1, 0, 0, true) M.etage = { x = 1662, y = -4345, z = 32 } M.etage.id = M:snap(1662, -4345, { z = 32, tol = 3 })[1]
+    local X, Y = 1662, -4345
+    for _, p in ipairs({ { 1668, -4346 }, { 1676, -4346 }, { 1684, -4343 }, { 1687, -4337 }, { 1684, -4328 } }) do
+      local x0, y0 = X, Y for k = 1, 8 do X, Y = x0 + (p[1] - x0) * k / 8, y0 + (p[2] - y0) * k / 8 N.suis(1, X, Y, nil, true) N.etage(1, X, Y, w.pts) end
+    end
+    if math.abs(N.etage(1, X, Y) - 32) > 3 then o[#o + 1] = "salle : " .. N.etage(1, X, Y) end
+    return table.concat(o, " ; ")`);
+  assert.equal(got, "");
+});
+
+// Le jeu ne dit que « il tombe » : la hauteur perdue se déduit du temps, avec ou sans saut au départ.
+test("chute : la durée donne la hauteur perdue ; un saut à plat ne compte pas", { skip }, () => {
+  const Z = new NavSim();
+  Z.run(`T, TOMBE, SUIVI, CLIC = 0, false, {}, nil
+    function GetTime() return T end function IsFalling() return TOMBE end function JumpOrAscendStart() end
+    function hooksecurefunc(_, f) CLIC = f end
+    function UnitPosition() return 10, 10, 0, 1 end
+    function CreateFrame() return { SetScript = function(_, ev, f) if ev == "OnUpdate" then PAS = f end end, RegisterEvent = function() end } end`);
+  Z.run(fs.readFileSync(new URL("../../addon/BigiTools/Nav.lua", import.meta.url), "utf8"), "Nav.lua");
+  const got = Z.run(`BigiToolsNav.suis = function(_, _, _, _, _, chute) SUIVI[#SUIVI + 1] = chute or 0 end
+    local function images(s) for i = 1, math.floor(s * 100 + .5) do T = T + .01 PAS(nil, .01) end end
+    local function tombe(s, saut) SUIVI = {} if saut then CLIC() end TOMBE = true images(s) local pendant = #SUIVI TOMBE = false images(1)
+      local m, n = 0, 0 for _, h in ipairs(SUIVI) do m = math.max(m, h) if h > 0 then n = n + 1 end end return string.format("%d/%.0f/%d", pendant, m, n) end
+    images(1)
+    return table.concat({ tombe(0.82, true), tombe(0.79), tombe(1.5), tombe(1.5, true), tombe(0.3) }, " ")`);
+  assert.equal(got, "0/0/0 0/6/1 0/22/1 0/10/1 0/0/0");
 });

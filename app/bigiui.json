@@ -1,6 +1,6 @@
 {
   "depot": "https://github.com/Bigiboom/BigiUI",
-  "commit": "62d054e5a56f2df03ac62a859af01f6fb83edc3e",
-  "version": "1.0.16",
+  "commit": "ae10f4021838f88cb6abd9bcb0f6664c364ab9c8",
+  "version": "1.0.17",
   "relief": ["BIGILUA_Relief_EK", "BIGILUA_Relief_Kalimdor", "BIGILUA_Relief_Zephras", "BIGILUA_Encyclopedie"]
 }

@@ -561,7 +561,8 @@ end
 -- Étage du joueur. Le jeu ne donne pas la hauteur : elle est sûre là où il n'y a qu'un sol, puis gardée de proche en proche.
 -- Sans elle, un chemin commencé au pied d'un mur peut partir du toit au-dessus. À appeler plusieurs fois par seconde.
 -- vol : en vol, ou place inconnue ; l'étage est oublié. dedans : le jeu dit le personnage sous un toit.
-function Nav.suis(cont, X, Y, vol, dedans)
+-- chute : mètres perdus dans une chute qui vient de finir.
+function Nav.suis(cont, X, Y, vol, dedans, chute)
     local M = cont and MAPS[cont]
     local g = Nav.garde -- étage de la session précédente : il vaut si le personnage est resté là
     if g and cont and not (M and (M._l or M.lc)) and (g.c ~= cont or hypot(X - g.x, Y - g.y) > 5) then Nav.garde = nil end
@@ -591,7 +592,7 @@ function Nav.suis(cont, X, Y, vol, dedans)
     local f = c.fc[lc]
     local nf = f and f % 64 or 0
     local f0 = f and (f - nf) / 64
-    local bas, n, pres, sous = huge, 0, nil, nil
+    local bas, n, sols = huge, 0, {}
     local function sol(z) -- nœud de cette case à cette hauteur
         local u = M:surface(c, lc, -1, z)
         return u >= 0 and abs(zz(c, u) - z) <= 1 and k * NODE + u or nil
@@ -601,40 +602,97 @@ function Nav.suis(cont, X, Y, vol, dedans)
         if not (i < 0 and c.P[lc] % 4 == 0) then
             local h = zz(c, u)
             bas, n = min(bas, h), n + 1
-            if e then
-                if not pres or abs(h - e.z) < abs(pres - e.z) then pres = h end
-                if h < e.z and (not sous or h > sous) then sous = h end
-            end
+            sols[n] = h
         end
     end
     if n == 0 then return end
-    local z, avant = nil, e and e.id
-    if not e then z = (n == 1 or n == 2 and dedans) and bas or nil
-    elseif abs(pres - e.z) <= 3 + 1.5 * d then z = pres -- la marche continue
-    else z, avant = sous, nil end -- une chute ; plus haut, personne n'y saute : l'étage connu reste
-    if z and avant then -- petite chute : l'ancien nœud est resté en haut
-        local q = floor(avant / NODE)
-        if abs(zz(M:cluster(q), avant - q * NODE) - z) > 5 then avant = nil end
+    if not e then
+        if n == 1 or n == 2 and dedans then M.etage = { x = X, y = Y, z = bas, id = M:cote(nil, sol(bas), X, Y) } end
+        return
     end
-    if z then M.etage = { x = X, y = Y, z = z, id = M:cote(avant, sol(z), X, Y) } end
+    -- où mène un pas depuis cette hauteur : rien si l'étage n'existe plus ici
+    local function suite(ez, eid, second)
+        local pres, sous, bas_
+        for i = 1, n do
+            local h = sols[i]
+            if not pres or abs(h - ez) < abs(pres - ez) then pres = h end
+            if h < ez and (not sous or h > sous) then sous = h end
+            if chute and (not bas_ or abs(h - ez + chute) < abs(bas_ - ez + chute)) then bas_ = h end
+        end
+        if chute then -- le sol à la hauteur d'arrivée ; très loin d'elle (chute ralentie), le premier en dessous
+            local h = abs(bas_ - ez + chute) <= 8 and bas_ or sous or pres
+            return h, M:cote(nil, sol(h), X, Y)
+        end
+        local loin = abs(pres - ez)
+        if loin > 5 or loin > 2.5 and eid then
+            local u = eid and loin <= 8 and not second and sol(pres)
+            loin = not (u and M:relie(eid, u))
+        else loin = false end
+        if loin then -- le sol manque ici à cet étage (bord de rampe) : s'il continue juste à côté, on y est encore
+            local h, id
+            for dx = -1, 1 do
+                for dy = -1, 1 do
+                    local a, b = x + dx, y + dy
+                    local q = floor(a / C) * m.ny + floor(b / C)
+                    local v = (dx ~= 0 or dy ~= 0) and a >= 0 and b >= 0 and a < m.nx * C and b < m.ny * C and M:cluster(q)
+                    local u = v and M:surface(v, (a % C) * C + b % C, -1, ez) or -1
+                    local hv = u >= 0 and zz(v, u)
+                    if hv and abs(hv - ez) <= 4 and (not h or abs(hv - ez) < abs(h - ez)) then h, id = hv, q * NODE + u end
+                end
+            end
+            if h and abs(h - ez) < abs(pres - ez) then return h, M:cote(eid, id, X, Y) end
+        end
+        local z, avant = pres, eid
+        if abs(pres - ez) > 3 + 1.5 * d then z, avant = sous, nil end -- une chute ; plus haut, personne n'y saute : l'étage connu reste
+        if not z then return end
+        if avant then -- petite chute : l'ancien nœud est resté en haut
+            local q = floor(avant / NODE)
+            if abs(zz(M:cluster(q), avant - q * NODE) - z) > 5 then avant = nil end
+        end
+        return z, M:cote(avant, sol(z), X, Y)
+    end
+    local z, id = suite(e.z, e.id)
+    if not z and e.autre then z, id = suite(e.autre.z, e.autre.id, true) end
+    if not z then return end
+    -- Au départ d'une rampe, deux sols sont à portée du même pas. Les deux sont suivis, jusqu'à ce que l'un s'arrête ou que
+    -- le trajet désigne le bon (Nav.etage).
+    local a, za, ida = e.autre, nil, nil
+    if a and not chute then
+        za, ida = suite(a.z, a.id, true)
+        if not za or abs(za - a.z) > 4 then za = nil
+        elseif abs(z - e.z) > 5 then z, id, za = za, ida, nil
+        elseif abs(za - z) < 1.5 then za = nil end
+    elseif not chute and e.id then
+        for i = 1, n do
+            local h = sols[i]
+            if abs(h - e.z) <= 3.5 and abs(h - z) >= 1.5 and (not za or abs(h - e.z) < abs(za - e.z)) then
+                local u = sol(h)
+                if u and M:relie(e.id, u) then za, ida = h, u end
+            end
+        end
+    end
+    M.etage = { x = X, y = Y, z = z, id = id, autre = za and { z = za, id = ida } or nil }
+end
+-- vrai quand un ou deux pas mènent d'un nœud à l'autre
+function Map:relie(avant, id)
+    local vus, file, a, b = { [avant] = 0 }, { avant }, 1, 1
+    local nb = {}
+    while a <= b do
+        local q = file[a] a = a + 1
+        local k = floor(q / NODE)
+        for i = 1, self:each(k, q - k * NODE, nb), 3 do
+            local v = nb[i]
+            if v == id then return true end
+            if not vus[v] and vus[q] < 2 then vus[v] = vus[q] + 1 b = b + 1 file[b] = v end
+        end
+    end
+    return false
 end
 -- Côté du mur où marche le joueur. Contre un mur, sa place peut tomber dans la case d'après, déjà de l'autre côté : un nœud
 -- que quelques pas ne rejoignent pas n'est cru qu'à huit mètres du précédent.
 function Map:cote(avant, id, X, Y)
     if id == avant then return avant end
-    if id and avant then
-        local vus, file, a, b = { [avant] = 0 }, { avant }, 1, 1
-        local nb = {}
-        while a <= b do
-            local q = file[a] a = a + 1
-            local k = floor(q / NODE)
-            for i = 1, self:each(k, q - k * NODE, nb), 3 do
-                local v = nb[i]
-                if v == id then return id end
-                if not vus[v] and vus[q] < 2 then vus[v] = vus[q] + 1 b = b + 1 file[b] = v end
-            end
-        end
-    end
+    if id and avant and self:relie(avant, id) then return id end
     if avant then
         local x, y = self:pos(avant)
         if hypot(X - x, Y - y) < 8 then return avant end
@@ -648,9 +706,26 @@ function Nav.faux(cont, depart)
     local d = hypot(e.x - depart[1], e.y - depart[2])
     return d < 25 and abs(e.z - depart[3]) > 5 + 0.6 * d
 end
--- hauteur du joueur à cette place, quand elle est connue
-function Nav.etage(cont, X, Y)
+-- Hauteur du joueur à cette place, quand elle est connue. pts : le chemin suivi, { {x, y, z}, ... } ; il départage deux sols
+-- possibles (pied d'une rampe).
+function Nav.etage(cont, X, Y, pts)
     local e = cont and MAPS[cont] and MAPS[cont].etage
+    local o = e and e.autre
+    if o and pts and not o.vu then
+        local m1, m2 = huge, huge
+        for i = 2, #pts do
+            local p, q = pts[i - 1], pts[i]
+            local dx, dy = q[1] - p[1], q[2] - p[2]
+            local s = max(0, min(1, ((X - p[1]) * dx + (Y - p[2]) * dy) / max(1, dx * dx + dy * dy)))
+            local d = hypot(p[1] + s * dx - X, p[2] + s * dy - Y)
+            if d < 8 and p[3] and q[3] then
+                local h = p[3] + (q[3] - p[3]) * s
+                m1, m2 = min(m1, d + 3 * abs(h - e.z)), min(m2, d + 3 * abs(h - o.z))
+            end
+        end
+        o.vu = m1 < huge or m2 < huge -- une fois par pas : Nav.suis refait l'étage à chaque passage
+        if m2 + 1 < m1 then e.z, e.id, o.z, o.id = o.z, o.id, e.z, e.id end
+    end
     return e and hypot(X - e.x, Y - e.y) < 20 and e.z or nil
 end
 -- nœuds de départ : ceux de l'étage du joueur quand il est connu, sinon tous. Rend aussi vrai quand aucun ne va à cet étage
@@ -1239,15 +1314,25 @@ end
 
 -- l'étage se suit dès que les cartes sont là, guide affiché ou non
 if CreateFrame and UnitPosition then
-    local at = 0
+    local at, chute, haut, saut, saute = 0, 0, nil, -9, false
+    if hooksecurefunc and JumpOrAscendStart then hooksecurefunc("JumpOrAscendStart", function() saut = GetTime() end) end
     CreateFrame("Frame"):SetScript("OnUpdate", function(_, dt)
         at = at + dt
+        if IsFalling and IsFalling() then -- l'étage se relit à l'arrivée
+            if chute == 0 then saute = GetTime() - saut < 0.3 end
+            chute = chute + dt
+            return
+        elseif chute > 0 then
+            local h = 9.65 * chute * chute - (saute and 7.96 * chute or 0) -- pesanteur du jeu, élan du saut
+            if h > 2.5 then haut = (haut or 0) + h end
+            chute = 0
+        end
         if at < 0.2 or InCombatLockdown and InCombatLockdown() then return end
         at = 0
         local x, y, _, c = UnitPosition("player")
         if x and c and not (issecretvalue and (issecretvalue(x) or issecretvalue(c))) then
-            local ok, lit = pcall(Nav.suis, c, x, y, UnitOnTaxi and UnitOnTaxi("player"), IsIndoors and IsIndoors())
-            if ok and lit then at = 0.2 end
+            local ok, lit = pcall(Nav.suis, c, x, y, UnitOnTaxi and UnitOnTaxi("player"), IsIndoors and IsIndoors(), haut)
+            if ok and lit then at = 0.2 else haut = nil end
         end
     end)
     -- un rechargement contre un mur ne fait pas oublier l'étage
