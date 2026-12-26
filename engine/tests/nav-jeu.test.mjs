@@ -300,3 +300,26 @@ test("collé au mur de l'auberge d'Orgrimmar : le chemin sort par la porte, pas 
     return bas`);
   assert.ok(got < 1630, `le chemin ne descend pas à la porte (1627) : ${got}`);
 });
+
+test("après une chute, le chemin part du sol et ne se recalcule pas sans fin", { skip }, () => {
+  const got = S.run(`local N = BigiToolsNav local M = N.map(1)
+    while not N.prepare(1, 1545, -4389.6, 1676.2, -4313.2) do end
+    local r = 0
+    for _, h in ipairs(M:snap(1545, -4389.6, { z = 16, tol = 2 })) do
+      local x, y = M:pos(h) M.etage = { x = x, y = y, z = 16, id = h }
+      for i = 1, 10 do N.suis(1, 1545, -4389.6) end
+      local w = N.walk(1, 1545, -4389.6, 1676.2, -4313.2, { horde = true })
+      if M.etage.z > 5 or not w or N.faux(1, w.depart) then r = r + 1 end
+    end
+    M.etage = nil return r`);
+  assert.equal(got, 0);
+});
+
+test("sur un sol isolé du reste, le chemin part du sol relié le plus proche", { skip }, () => {
+  const got = S.run(`local N = BigiToolsNav local M = N.map(0) M.etage = nil M.farOnly = nil
+    while not N.prepare(0, -5125, -1000, -5075, -950) do end
+    N.suis(0, -5125, -1000)
+    local w, why = N.walk(0, -5125, -1000, -5075, -950, { horde = true }) M.etage = nil M.farOnly = nil
+    return w and "oui" or tostring(why)`);
+  assert.equal(got, "oui");
+});

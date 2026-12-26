@@ -561,8 +561,9 @@ function Nav.suis(cont, X, Y, vol, dedans)
     local M = cont and MAPS[cont]
     if not M then return end
     if vol then M.etage = nil return end
+    if debugprofilestop and not M._l then return end -- ascenseurs pas encore lus : ils le seraient ici d'un trait, l'image figée
     local g = Nav.garde -- étage de la session précédente : il vaut si le personnage est resté là
-    if g and not M.etage and g.c == cont and hypot(X - g.x, Y - g.y) < 20 then M.etage = { x = g.x, y = g.y, z = g.z, cote = g.cote } end
+    if g and not M.etage and g.c == cont and g.p == BigiToolsKey and hypot(X - g.x, Y - g.y) < 20 then M.etage = { x = g.x, y = g.y, z = g.z, cote = g.cote } end
     Nav.garde = nil
     local m, e = M.m, M.etage
     local d = e and hypot(X - e.x, Y - e.y) or 0
@@ -573,7 +574,7 @@ function Nav.suis(cont, X, Y, vol, dedans)
     local x, y = floor(X / CS - m.cx0 * C), floor(Y / CS - m.cy0 * C)
     if x < 0 or y < 0 or x >= m.nx * C or y >= m.ny * C then return end
     local k = floor(x / C) * m.ny + floor(y / C)
-    if not M:prete(k) then return end
+    if not M:autour(X, Y) then return end
     local c = M:cluster(k)
     if not c then return end
     if e and e.cote then -- côté du mur gardé d'une session à l'autre
@@ -601,11 +602,15 @@ function Nav.suis(cont, X, Y, vol, dedans)
         end
     end
     if n == 0 then return end
-    local z
+    local z, avant = nil, e and e.id
     if not e then z = (n == 1 or n == 2 and dedans) and bas or nil
     elseif abs(pres - e.z) <= 3 + 1.5 * d then z = pres -- la marche continue
-    else z = sous end -- une chute ; plus haut, personne n'y saute : l'étage connu reste
-    if z then M.etage = { x = X, y = Y, z = z, id = M:cote(e and e.id, sol(z), X, Y) } end
+    else z, avant = sous, nil end -- une chute ; plus haut, personne n'y saute : l'étage connu reste
+    if z and avant then -- petite chute : l'ancien nœud est resté en haut
+        local q = floor(avant / NODE)
+        if abs(zz(M:cluster(q), avant - q * NODE) - z) > 5 then avant = nil end
+    end
+    if z then M.etage = { x = X, y = Y, z = z, id = M:cote(avant, sol(z), X, Y) } end
 end
 -- Côté du mur où marche le joueur. Contre un mur, sa place peut tomber dans la case d'après, déjà de l'autre côté : un nœud
 -- que quelques pas ne rejoignent pas n'est cru qu'à huit mètres du précédent.
@@ -651,13 +656,14 @@ function Map:depart(X, Y, map)
         local out = {}
         if e.id then
             local x, y = self:pos(e.id)
-            if hypot(X - x, Y - y) < 10 then return { e.id } end
+            local k = floor(e.id / NODE)
+            if hypot(X - x, Y - y) < 10 and abs(zz(self:cluster(k), e.id - k * NODE) - e.z) <= 5 then return { e.id } end
         end
         for _, id in ipairs(self:snap(X, Y, { map = map, z = e.z, tol = 5 })) do
             local k = floor(id / NODE)
             if abs(zz(self:cluster(k), id - k * NODE) - e.z) <= 5 then out[#out + 1] = id end
         end
-        if #out > 0 then return out end
+        if #out > 0 and self:size(out[1], 400) >= 400 then return out end
     end
     return self:snap(X, Y, { map = map }), ici
 end
@@ -883,8 +889,12 @@ local VOISINS = {}
 function Nav.vue(cont, X0, Y0, X1, Y1)
     local M = MAPS[cont]
     local e = M and M.etage
-    if not e or hypot(X0 - e.x, Y0 - e.y) > 20 then return true end
+    if not e or hypot(X0 - e.x, Y0 - e.y) > 20 or debugprofilestop and not M._l then return true end
     local m = M.m
+    if e.id then -- collé à un mur, le regard part du côté où l'on marche
+        local x, y = M:pos(e.id)
+        if hypot(X0 - x, Y0 - y) < 8 then X0, Y0 = x, y end
+    end
     local x0, y0 = floor(X0 / CS - m.cx0 * C), floor(Y0 / CS - m.cy0 * C)
     local x1, y1 = floor(X1 / CS - m.cx0 * C), floor(Y1 / CS - m.cy0 * C)
     local x, y, h, id, perdu = x0, y0, e.z, nil, 0
@@ -1239,12 +1249,12 @@ if CreateFrame and UnitPosition then
         if type(BigiToolsDB) ~= "table" then return end
         if ev == "PLAYER_LOGIN" then Nav.garde = BigiToolsDB.navEtage return end
         BigiToolsDB.navEtage = nil
-        for c, M in pairs(MAPS) do 
+        for c, M in pairs(MAPS) do
             local e = M.etage
             if e then
                 local x, y, z
                 if e.id then x, y = M:pos(e.id) local k = floor(e.id / NODE) z = zz(M:cluster(k), e.id - k * NODE) end
-                BigiToolsDB.navEtage = { c = c, x = e.x, y = e.y, z = e.z, cote = z and { x, y, z } or e.cote }
+                BigiToolsDB.navEtage = { p = BigiToolsKey, c = c, x = e.x, y = e.y, z = e.z, cote = z and { x, y, z } or e.cote }
             end
         end
     end)
