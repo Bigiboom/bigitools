@@ -1,5 +1,10 @@
 # Journal des changements
 
+## 1.0.18 (26 décembre 2026)
+
+- BigiUI 1.0.18 inclus.
+- Barre de vie ennemie : un effet sur la durée raté ou résisté n'est plus compté dans les dégâts à venir.
+
 ## 1.0.17 (26 décembre 2026)
 
 - BigiUI 1.0.17 inclus.
