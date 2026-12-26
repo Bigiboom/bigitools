@@ -562,7 +562,7 @@ function Nav.suis(cont, X, Y, vol, dedans)
     if not M then return end
     if vol then M.etage = nil return end
     local g = Nav.garde -- étage de la session précédente : il vaut si le personnage est resté là
-    if g and not M.etage and g.c == cont and hypot(X - g.x, Y - g.y) < 20 then M.etage = { x = g.x, y = g.y, z = g.z } end
+    if g and not M.etage and g.c == cont and hypot(X - g.x, Y - g.y) < 20 then M.etage = { x = g.x, y = g.y, z = g.z, cote = g.cote } end
     Nav.garde = nil
     local m, e = M.m, M.etage
     local d = e and hypot(X - e.x, Y - e.y) or 0
@@ -576,11 +576,19 @@ function Nav.suis(cont, X, Y, vol, dedans)
     if not M:prete(k) then return end
     local c = M:cluster(k)
     if not c then return end
+    if e and e.cote then -- côté du mur gardé d'une session à l'autre
+        e.id = M:snap(e.cote[1], e.cote[2], { z = e.cote[3], tol = 2 })[1]
+        e.cote = nil
+    end
     local lc = (x % C) * C + y % C
     local f = c.fc[lc]
     local nf = f and f % 64 or 0
     local f0 = f and (f - nf) / 64
     local bas, n, pres, sous = huge, 0, nil, nil
+    local function sol(z) -- nœud de cette case à cette hauteur
+        local u = M:surface(c, lc, -1, z)
+        return u >= 0 and abs(zz(c, u) - z) <= 1 and k * NODE + u or nil
+    end
     for i = -1, nf - 1 do
         local u = i < 0 and lc or f0 + i
         if not (i < 0 and c.P[lc] % 4 == 0) then
@@ -597,7 +605,30 @@ function Nav.suis(cont, X, Y, vol, dedans)
     if not e then z = (n == 1 or n == 2 and dedans) and bas or nil
     elseif abs(pres - e.z) <= 3 + 1.5 * d then z = pres -- la marche continue
     else z = sous end -- une chute ; plus haut, personne n'y saute : l'étage connu reste
-    if z then M.etage = { x = X, y = Y, z = z } end
+    if z then M.etage = { x = X, y = Y, z = z, id = M:cote(e and e.id, sol(z), X, Y) } end
+end
+-- Côté du mur où marche le joueur. Contre un mur, sa place peut tomber dans la case d'après, déjà de l'autre côté : un nœud
+-- que quelques pas ne rejoignent pas n'est cru qu'à huit mètres du précédent.
+function Map:cote(avant, id, X, Y)
+    if id == avant then return avant end
+    if id and avant then
+        local vus, file, a, b = { [avant] = 0 }, { avant }, 1, 1
+        local nb = {}
+        while a <= b do
+            local q = file[a] a = a + 1
+            local k = floor(q / NODE)
+            for i = 1, self:each(k, q - k * NODE, nb), 3 do
+                local v = nb[i]
+                if v == id then return id end
+                if not vus[v] and vus[q] < 2 then vus[v] = vus[q] + 1 b = b + 1 file[b] = v end
+            end
+        end
+    end
+    if avant then
+        local x, y = self:pos(avant)
+        if hypot(X - x, Y - y) < 8 then return avant end
+    end
+    return id and self:size(id, 400) >= 400 and id or nil -- ni case de mur, ni toit isolé
 end
 -- vrai quand un chemin est parti d'un autre étage que celui du joueur, reconnu depuis : à recalculer. depart : voir Job:step
 function Nav.faux(cont, depart)
@@ -618,6 +649,10 @@ function Map:depart(X, Y, map)
     local ici = e and hypot(X - e.x, Y - e.y) < 20 or false
     if ici then
         local out = {}
+        if e.id then
+            local x, y = self:pos(e.id)
+            if hypot(X - x, Y - y) < 10 then return { e.id } end
+        end
         for _, id in ipairs(self:snap(X, Y, { map = map, z = e.z, tol = 5 })) do
             local k = floor(id / NODE)
             if abs(zz(self:cluster(k), id - k * NODE) - e.z) <= 5 then out[#out + 1] = id end
@@ -1204,6 +1239,13 @@ if CreateFrame and UnitPosition then
         if type(BigiToolsDB) ~= "table" then return end
         if ev == "PLAYER_LOGIN" then Nav.garde = BigiToolsDB.navEtage return end
         BigiToolsDB.navEtage = nil
-        for c, M in pairs(MAPS) do local e = M.etage if e then BigiToolsDB.navEtage = { c = c, x = e.x, y = e.y, z = e.z } end end
+        for c, M in pairs(MAPS) do 
+            local e = M.etage
+            if e then
+                local x, y, z
+                if e.id then x, y = M:pos(e.id) local k = floor(e.id / NODE) z = zz(M:cluster(k), e.id - k * NODE) end
+                BigiToolsDB.navEtage = { c = c, x = e.x, y = e.y, z = e.z, cote = z and { x, y, z } or e.cote }
+            end
+        end
     end)
 end

@@ -287,3 +287,16 @@ test("feu follet : un mur le cache, la rue non ; sans étage connu, rien n'est c
   assert.equal(vue(ici, [1648, -4390]), "false", "passé l'angle");
   assert.equal(vue(ici, [1665, -4352]), "false", "derrière la banque");
 });
+
+test("collé au mur de l'auberge d'Orgrimmar : le chemin sort par la porte, pas à travers le mur", { skip }, () => {
+  const got = S.run(`local N = BigiToolsNav local M = N.map(1) local X, Y = 1635, -4442.2
+    while not N.prepare(1, X, Y, 1677, -4313) do end
+    M.etage = nil
+    local function va(x, y, n) local x0, y0 = X, Y for i = 1, n do X, Y = x0 + (x - x0) * i / n, y0 + (y - y0) * i / n N.suis(1, X, Y) end end
+    va(X, Y, 1) va(1638.7, -4436.6, 6)
+    local bas = 9999
+    for _, p in ipairs(N.walk(1, X, Y, 1677, -4340, { horde = true }).pts) do bas = math.min(bas, p[1]) end
+    M.etage = nil
+    return bas`);
+  assert.ok(got < 1630, `le chemin ne descend pas à la porte (1627) : ${got}`);
+});

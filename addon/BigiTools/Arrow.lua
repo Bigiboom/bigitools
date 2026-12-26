@@ -558,7 +558,9 @@ local function Paint()
     elseif not t then text = ""
     elseif not x then text = "|cff" .. COL.gris .. "Pas de position ici (donjon)|r"
     elseif UnitOnTaxi and UnitOnTaxi("player") then text = "|cff" .. COL.gris .. "En vol|r"
-    elseif via and via.now then text = "|cff" .. COL.titre .. via.text .. "|r"
+    elseif via and via.now then
+        text = "|cff" .. COL.titre .. via.text .. "|r"
+        lastTrail = nil -- pierre de foyer, téléportation : plus rien à marcher, ni au sol ni sur la carte
     elseif c ~= t.c then text = "|cff" .. COL.alerte .. "Autre continent|r" .. (state.zone and (" : " .. state.zone) or "")
     else
         local ax, ay, off
