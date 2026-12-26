@@ -77,7 +77,7 @@ local function bind() return cached("me", "bind", function() return R(GetBindLoc
 local function hearthLeft()
     return cached("me", "hs", function()
         local s, d = R(NS("C_Container").GetItemCooldown or NS("C_Item").GetItemCooldown, 6948)
-        if not s or not d or s == 0 then return 0 end
+        if not s or not d or s == 0 or d <= 3 then return 0 end -- 3 s au plus : la recharge globale d'un sort, pas celle de la pierre
         return max(0, s + d - GetTime())
     end)
 end

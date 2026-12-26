@@ -879,7 +879,7 @@ end
 local reminderShown, ShowReminder -- définis plus bas, appelés à l'entrée en jeu
 local ON = {
     PLAYER_LEAVING_WORLD = function() pcall(FlushLeaving) leaving = true end,
-    PLAYER_ENTERING_WORLD = function()
+    PLAYER_ENTERING_WORLD = function(_, reload)
         leaving = false
         C_Timer.After(3, function() Mark(unpack(ALL)) end)
         C_Timer.After(12, function() pcall(CopyJournal) end)
@@ -887,7 +887,8 @@ local ON = {
         if RequestRaidInfo then pcall(RequestRaidInfo) end -- la réponse arrive par UPDATE_INSTANCE_INFO
         if not reminderShown then
             reminderShown = true
-            C_Timer.After(8, function() pcall(ShowReminder) end)
+            -- à la connexion seulement : un /reload en plein combat ne la fait pas revenir
+            if not reload then C_Timer.After(8, function() pcall(ShowReminder) end) end
         end
     end,
     PLAYER_REGEN_ENABLED = function() if next(dirty) then Mark() end end,
