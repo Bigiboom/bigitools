@@ -239,3 +239,51 @@ test("au-delà de 3,2 km : en jeu, même longueur de trajet que l'app (réseau d
     assert.ok(Math.abs(r - app) < app * 0.02, `${Math.round(r)} m en jeu, ${Math.round(app)} m dans l'app`);
   }
 });
+
+// Orgrimmar : la banque a un toit praticable, juste au-dessus de son entrée et de ses murs.
+const pas = (l) => `for _, p in ipairs({ ${l.map((p) => `{ ${p.join(",")} }`).join(",")} }) do BigiToolsNav.suis(1, p[1], p[2]) end `;
+const marche = (a, b, n = 12) => Array.from({ length: n + 1 }, (_, i) => [a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n]);
+test("au pied d'un mur, le chemin part du sol et non du toit au-dessus", { skip }, () => {
+  const but = [1676.2, -4313.2], ici = [1614.5, -4395.5];
+  const etage = () => S.run("local e = BigiToolsNav.map(1).etage return e and tostring(e.z) or 'inconnu'");
+  // à travers la banque : le milieu de son toit
+  const parLeToit = (r) => { assert.ok(!r.error, r.error); return near(r.points, [1630, -4378]) < 9; };
+  S.run("BigiToolsNav.suis(1, 0, 0, true)");
+  assert.equal(etage(), "inconnu");
+  assert.ok(parLeToit(S.walk(1, ici, but)), "le cas de départ n'est plus reproduit");
+  // l'étage est reconnu quelques pas plus loin : le chemin parti du toit est déclaré faux, celui du sol non
+  const faux = (z) => S.run(`return tostring(BigiToolsNav.faux(1, { 1614.5, -4395.5, ${z} }))`);
+  assert.equal(faux(24), "false", "étage inconnu : rien à redire");
+  S.run(pas(marche([1614, -4412], ici)));
+  assert.ok(Number(etage()) < 13, etage());
+  assert.equal(faux(24), "true");
+  assert.equal(faux(10), "false");
+  assert.ok(!parLeToit(S.walk(1, ici, but)), "le chemin passe par le toit");
+  // descendu du toit, puis revenu au même endroit
+  S.run("BigiToolsNav.suis(1, 0, 0, true)" + pas([...marche([1626, -4374], [1616, -4392]), ...marche([1615, -4394], [1612, -4408]), ...marche([1612, -4408], ici)]));
+  assert.ok(Number(etage()) < 13, `après la chute : ${etage()}`);
+  // téléportation et vol : étage oublié
+  S.run("BigiToolsNav.suis(1, 1614.5, -4460)");
+  assert.ok(etage() === "inconnu" || Number(etage()) < 60);
+  S.run("BigiToolsNav.suis(1, 1614.5, -4395.5, true)");
+  assert.equal(etage(), "inconnu");
+});
+
+test("du bureau de poste d'Orgrimmar au maître de vol : la rampe de la tour, sans détour", { skip }, () => {
+  S.run("BigiToolsNav.suis(1, 0, 0, true)");
+  const r = S.walk(1, [1642.5, -4369.3], [1676.2, -4313.2]);
+  assert.ok(!r.error, r.error);
+  assert.ok(len(r.points) < 250, `${len(r.points).toFixed(0)} m`);
+});
+
+test("feu follet : un mur le cache, la rue non ; sans étage connu, rien n'est caché", { skip }, () => {
+  const vue = (a, b) => S.run(`return tostring(BigiToolsNav.vue(1, ${a[0]}, ${a[1]}, ${b[0]}, ${b[1]}))`);
+  const ici = [1614.5, -4395.5];
+  S.run("BigiToolsNav.suis(1, 0, 0, true)");
+  assert.equal(vue(ici, [1665, -4352]), "true");
+  S.run(pas(marche([1614, -4412], ici)));
+  assert.equal(vue(ici, [1635, -4398]), "true", "le long du mur");
+  assert.equal(vue(ici, [1609, -4408]), "true", "la rue");
+  assert.equal(vue(ici, [1648, -4390]), "false", "passé l'angle");
+  assert.equal(vue(ici, [1665, -4352]), "false", "derrière la banque");
+});

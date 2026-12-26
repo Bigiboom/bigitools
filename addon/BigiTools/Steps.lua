@@ -795,13 +795,13 @@ end
 --  pts : un seul chemin, depuis le lieu de l'étape d'avant { {x, y}, ... } (plans d'avant l'arbre).
 -- La flèche prend le tronçon le plus proche du joueur, vise le point suivant vers la cible, puis la cible.
 function S.Route(pts, fx)
-    local X, Y, P = {}, {}, {}
+    local X, Y, P, Z = {}, {}, {}, {}
     if fx and #fx >= 3 then
         for k = 1, #fx - 2, 3 do local n = #X + 1 X[n], Y[n], P[n] = fx[k], fx[k + 1], fx[k + 2] end
     elseif pts and #pts > 0 then -- chemin simple : le dernier point d'abord (parent = la cible), puis en remontant
-        for k = #pts, 1, -1 do local n = #X + 1 X[n], Y[n], P[n] = pts[k][1], pts[k][2], n - 1 end
+        for k = #pts, 1, -1 do local n = #X + 1 X[n], Y[n], P[n], Z[n] = pts[k][1], pts[k][2], n - 1, pts[k][3] end
     else return nil end
-    return { X = X, Y = Y, P = P }
+    return { X = X, Y = Y, P = P, Z = Z }
 end
 local ONROUTE, REJOIN = 70, 160 -- mètres : sur le chemin / assez près pour le rejoindre plutôt que filer tout droit
 -- Renvoie le point à viser (X, Y), la distance restante en suivant le chemin, et l'écart au chemin (nil sans chemin).
@@ -809,7 +809,9 @@ local ONROUTE, REJOIN = 70, 160 -- mètres : sur le chemin / assez près pour le
 function S.Aim(p, t, rt)
     local function d(ax, ay, bx, by) return sqrt((ax - bx) ^ 2 + (ay - by) ^ 2) end
     local direct = d(p.X, p.Y, t.X, t.Y)
-    if not rt or not rt.X or direct < 25 then return t.X, t.Y, direct end
+    -- à un autre étage que la cible, le chemin compte jusqu'au bout (maître de vol en haut de sa tour)
+    local function loin(z) return p.z and z and math.abs(z - p.z) or 0 end
+    if not rt or not rt.X or direct < 25 and loin(rt.Z and rt.Z[1]) < 8 then return t.X, t.Y, direct end
     local X, Y, P, n = rt.X, rt.Y, rt.P, #rt.X
     local function at(i) if i == 0 then return t.X, t.Y end return X[i], Y[i] end
     if rt.tx ~= t.X or rt.ty ~= t.Y then -- longueur restante de chaque point jusqu'à la cible (parents d'abord)
@@ -824,13 +826,21 @@ function S.Aim(p, t, rt)
         local vx, vy = bx - ax, by - ay
         local k = max(0, min(1, ((p.X - ax) * vx + (p.Y - ay) * vy) / max(1, vx * vx + vy * vy)))
         local qx, qy = ax + k * vx, ay + k * vy
-        return d(p.X, p.Y, qx, qy), qx, qy
+        return d(p.X, p.Y, qx, qy), qx, qy, k
+    end
+    -- autre étage que celui du joueur (rampe en colimaçon, pont) : le tronçon compte comme plus loin
+    local function ecart(i)
+        local dd, _, _, k = proj(i)
+        local za = rt.Z and rt.Z[i]
+        if not p.z or not za then return dd end
+        local zb = rt.Z[P[i]] or za
+        return dd + 3 * max(0, math.abs(za + (zb - za) * k - p.z) - 3)
     end
     -- tronçon le plus proche, recherché après un déplacement ; à quelques mètres près, celui qui reste le plus court jusqu'à la cible
     -- (un chemin qui repasse près de lui-même ne renvoie pas en arrière)
     if not rt.e or not rt.lx or d(p.X, p.Y, rt.lx, rt.ly) > 4 then
         local D, lo = {}, math.huge
-        for i = 1, n do local dd = proj(i) D[i] = dd if dd < lo then lo = dd end end
+        for i = 1, n do local dd = ecart(i) D[i] = dd if dd < lo then lo = dd end end
         local best, score
         for i = 1, n do
             if D[i] <= lo + 8 then
@@ -853,7 +863,7 @@ function S.Aim(p, t, rt)
     end
     local i = P[e]
     local x, y = at(i)
-    while i ~= 0 and d(p.X, p.Y, x, y) < 14 do i = P[i] x, y = at(i) end
+    while i ~= 0 and d(p.X, p.Y, x, y) < 14 and loin(rt.Z and rt.Z[i]) < 4 do i = P[i] x, y = at(i) end
     return x, y, d(p.X, p.Y, x, y) + R[i], bd
 end
 

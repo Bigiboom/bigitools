@@ -554,6 +554,79 @@ function Nav.ground(cont, X, Y)
     return s / w
 end
 
+-- Étage du joueur. Le jeu ne donne pas la hauteur : elle est sûre là où il n'y a qu'un sol, puis gardée de proche en proche.
+-- Sans elle, un chemin commencé au pied d'un mur peut partir du toit au-dessus. À appeler plusieurs fois par seconde.
+-- vol : en vol, ou place inconnue ; l'étage est oublié. dedans : le jeu dit le personnage sous un toit.
+function Nav.suis(cont, X, Y, vol, dedans)
+    local M = cont and MAPS[cont]
+    if not M then return end
+    if vol then M.etage = nil return end
+    local g = Nav.garde -- étage de la session précédente : il vaut si le personnage est resté là
+    if g and not M.etage and g.c == cont and hypot(X - g.x, Y - g.y) < 20 then M.etage = { x = g.x, y = g.y, z = g.z } end
+    Nav.garde = nil
+    local m, e = M.m, M.etage
+    local d = e and hypot(X - e.x, Y - e.y) or 0
+    if d > 25 then M.etage, e, d = nil, nil, 0 end -- téléportation, ou trop loin sans rien reconnaître
+    for _, l in ipairs(m.lifts or {}) do -- un ascenseur change d'étage sans que la place change
+        if l.secs > 1 and hypot(l.X - X, l.Y - Y) < 15 then M.etage = nil return end
+    end
+    local x, y = floor(X / CS - m.cx0 * C), floor(Y / CS - m.cy0 * C)
+    if x < 0 or y < 0 or x >= m.nx * C or y >= m.ny * C then return end
+    local k = floor(x / C) * m.ny + floor(y / C)
+    if not M:prete(k) then return end
+    local c = M:cluster(k)
+    if not c then return end
+    local lc = (x % C) * C + y % C
+    local f = c.fc[lc]
+    local nf = f and f % 64 or 0
+    local f0 = f and (f - nf) / 64
+    local bas, n, pres, sous = huge, 0, nil, nil
+    for i = -1, nf - 1 do
+        local u = i < 0 and lc or f0 + i
+        if not (i < 0 and c.P[lc] % 4 == 0) then
+            local h = zz(c, u)
+            bas, n = min(bas, h), n + 1
+            if e then
+                if not pres or abs(h - e.z) < abs(pres - e.z) then pres = h end
+                if h < e.z and (not sous or h > sous) then sous = h end
+            end
+        end
+    end
+    if n == 0 then return end
+    local z
+    if not e then z = (n == 1 or n == 2 and dedans) and bas or nil
+    elseif abs(pres - e.z) <= 3 + 1.5 * d then z = pres -- la marche continue
+    else z = sous end -- une chute ; plus haut, personne n'y saute : l'étage connu reste
+    if z then M.etage = { x = X, y = Y, z = z } end
+end
+-- vrai quand un chemin est parti d'un autre étage que celui du joueur, reconnu depuis : à recalculer. depart : voir Job:step
+function Nav.faux(cont, depart)
+    local e = depart and MAPS[cont] and MAPS[cont].etage
+    if not e then return false end
+    local d = hypot(e.x - depart[1], e.y - depart[2])
+    return d < 25 and abs(e.z - depart[3]) > 5 + 0.6 * d
+end
+-- hauteur du joueur à cette place, quand elle est connue
+function Nav.etage(cont, X, Y)
+    local e = cont and MAPS[cont] and MAPS[cont].etage
+    return e and hypot(X - e.x, Y - e.y) < 20 and e.z or nil
+end
+-- nœuds de départ : ceux de l'étage du joueur quand il est connu, sinon tous. Rend aussi vrai quand aucun ne va à cet étage
+-- (toit isolé) : le chemin part d'ailleurs, le recalculer n'y changerait rien.
+function Map:depart(X, Y, map)
+    local e = self.etage
+    local ici = e and hypot(X - e.x, Y - e.y) < 20 or false
+    if ici then
+        local out = {}
+        for _, id in ipairs(self:snap(X, Y, { map = map, z = e.z, tol = 5 })) do
+            local k = floor(id / NODE)
+            if abs(zz(self:cluster(k), id - k * NODE) - e.z) <= 5 then out[#out + 1] = id end
+        end
+        if #out > 0 then return out end
+    end
+    return self:snap(X, Y, { map = map }), ici
+end
+
 -- position du nœud dans le monde
 function Map:pos(id)
     local k = floor(id / NODE)
@@ -769,6 +842,45 @@ local function straighten(M, ids, horde)
 end
 Nav.straighten = straighten
 
+-- Ce point du chemin se voit-il depuis le joueur, à son étage ? Faux derrière un mur, ou une masse de douze mètres (bâtiment, falaise).
+-- Un tronc ou un rocher ne compte pas, un creux non plus. Étage inconnu ou cartes non lues : vrai.
+local VOISINS = {}
+function Nav.vue(cont, X0, Y0, X1, Y1)
+    local M = MAPS[cont]
+    local e = M and M.etage
+    if not e or hypot(X0 - e.x, Y0 - e.y) > 20 then return true end
+    local m = M.m
+    local x0, y0 = floor(X0 / CS - m.cx0 * C), floor(Y0 / CS - m.cy0 * C)
+    local x1, y1 = floor(X1 / CS - m.cx0 * C), floor(Y1 / CS - m.cy0 * C)
+    local x, y, h, id, perdu = x0, y0, e.z, nil, 0
+    local n = max(abs(x1 - x0), abs(y1 - y0))
+    if n > 60 then return true end
+    for t = 0, n do
+        local nx, ny = floor(x0 + (x1 - x0) * t / max(1, n) + 0.5), floor(y0 + (y1 - y0) * t / max(1, n) + 0.5)
+        if nx < 0 or ny < 0 or nx >= m.nx * C or ny >= m.ny * C then return true end
+        local suite = -1
+        if id and t > 0 then
+            local d, k = DIR[(nx - x + 1) * 3 + ny - y + 1], floor(id / NODE)
+            local nb = M:each(k, id - k * NODE, VOISINS)
+            for i = 1, nb, 3 do if VOISINS[i + 1] == d then suite = VOISINS[i] break end end
+        end
+        local k = floor(nx / C) * m.ny + floor(ny / C)
+        local c = M.cl[k]
+        if not c then return true end
+        if suite < 0 then
+            -- pas fermé : le sol le plus proche de l'autre côté dit si c'est un mur, une marche ou le vide
+            local lc = (nx % C) * C + ny % C
+            local u = M:surface(c, lc, -1, h)
+            local g = u >= 0 and zz(c, u) - h or huge
+            if id and abs(g) <= 2 then return false end
+            if g <= 6 then id, h, perdu = k * NODE + u, zz(c, u), 0
+            else id, perdu = nil, perdu + 1 if perdu >= 3 then return false end end
+        else id, h, perdu = suite, zz(c, suite - k * NODE), 0 end
+        x, y = nx, ny
+    end
+    return true
+end
+
 ---------------------------------------------------------------------------
 -- Longues distances (au-delà de 3,2 km) : réseau des points de passage entre grappes (pages « graph »), comme far() dans navgrid.js.
 -- Calcul dans une coroutine qui rend la main régulièrement (jamais d'à-coup).
@@ -868,7 +980,7 @@ function Map:liftLinks()
 end
 -- trajet sur le réseau : { gates = { {X, Y}… } (du départ vers la cible), yards } ; nil, raison
 local function farSearch(M, fx, fy, tx, ty, o)
-    local S0, R0 = M:snap(fx, fy, { map = o.mapFrom }), M:snap(tx, ty, { map = o.mapTo, z = o.z })
+    local S0, R0 = (M:depart(fx, fy, o.mapFrom)), M:snap(tx, ty, { map = o.mapTo, z = o.z })
     if #S0 == 0 or #R0 == 0 then return nil, "hors des cartes" end
     local S, R = {}, {}
     for i = 1, min(4, #S0) do S[i] = S0[i] end
@@ -961,11 +1073,11 @@ function Nav.job(cont, fx, fy, tx, ty, o)
         table.insert(M.trees, 1, t)
         if #M.trees > 2 then M.trees[3] = nil end -- recherches gardées (une par cible récente)
     end
-    local S = M:snap(fx, fy, { map = o.mapFrom })
+    local S, ailleurs = M:depart(fx, fy, o.mapFrom)
     if #S == 0 then return nil, "départ hors des cartes" end
     local starts = {}
     for i = 1, min(6, #S) do starts[i] = S[i] end
-    return setmetatable({ M = M, cont = cont, o = o, t = t, key = key, starts = starts, fx = fx, fy = fy, tx = tx, ty = ty, horde = o.horde }, Job)
+    return setmetatable({ M = M, cont = cont, o = o, t = t, key = key, starts = starts, ailleurs = ailleurs, fx = fx, fy = fy, tx = tx, ty = ty, horde = o.horde }, Job)
 end
 function Job:step(budget)
     local M = self.M
@@ -993,13 +1105,21 @@ function Job:step(budget)
         self.fil, ids = nil, r
     else ids = straighten(M, ids, self.horde) end
     local pts = {}
-    for i = 1, #ids do local x, y = M:pos(ids[i]) pts[i] = { x, y } end
-    if #pts < 2 then pts[2] = { pts[1][1], pts[1][2] } end
-    pts[1] = { self.fx, self.fy }
-    pts[#pts] = { self.tx, self.ty }
+    for i = 1, #ids do -- la hauteur aussi : une rampe repasse au-dessus d'elle-même
+        local x, y = M:pos(ids[i])
+        local k = floor(ids[i] / NODE)
+        local c = M:cluster(k)
+        pts[i] = { x, y, c and zz(c, ids[i] - k * NODE) or nil }
+    end
+    if #pts < 2 then pts[2] = { pts[1][1], pts[1][2], pts[1][3] } end
+    local k = floor(hit / NODE)
+    local c = M:cluster(k)
+    local depart = c and not self.ailleurs and { self.fx, self.fy, zz(c, hit - k * NODE) } or nil
+    pts[1] = { self.fx, self.fy, pts[1][3] }
+    pts[#pts] = { self.tx, self.ty, pts[#pts][3] }
     local yards = 0
     for i = 2, #pts do yards = yards + hypot(pts[i][1] - pts[i - 1][1], pts[i][2] - pts[i - 1][2]) end
-    return { pts = pts, yards = yards }
+    return { pts = pts, yards = yards, depart = depart }
 end
 -- Longue distance : trajet sur le réseau, puis vrai chemin jusqu'au point de passage le plus loin à moins de 2 500 m ;
 -- le reste suit les points de passage. refine = ce point : la flèche recalcule en l'approchant.
@@ -1036,7 +1156,7 @@ function FarJob:step(budget)
         if self.near then
             local w, why = self.near:step(budget)
             if why == "busy" then return nil, "busy" end
-            if w then for i = 1, #w.pts do pts[i] = w.pts[i] end
+            if w then self.depart = w.depart for i = 1, #w.pts do pts[i] = w.pts[i] end
             else self.near, self.j = false, 0 end -- partie détaillée impossible : tous les points de passage, depuis le départ
         end
         if #pts == 0 then pts[1] = { self.fx, self.fy } end
@@ -1057,11 +1177,33 @@ function FarJob:step(budget)
     pts[#pts + 1] = { self.tx, self.ty }
     local yards = 0
     for i = 2, #pts do yards = yards + hypot(pts[i][1] - pts[i - 1][1], pts[i][2] - pts[i - 1][2]) end
-    return { pts = pts, yards = yards, refine = self.j > 0 and self.j < #G and { G[self.j][1], G[self.j][2], min(400, hypot(G[self.j][1] - self.fx, G[self.j][2] - self.fy) / 2) } or nil }
+    return { pts = pts, yards = yards, depart = self.depart, refine = self.j > 0 and self.j < #G and { G[self.j][1], G[self.j][2], min(400, hypot(G[self.j][1] - self.fx, G[self.j][2] - self.fy) / 2) } or nil }
 end
 -- d'un trait (tests, outils)
 function Nav.walk(cont, fx, fy, tx, ty, o)
     local j, why = Nav.job(cont, fx, fy, tx, ty, o)
     if not j then return nil, why end
     return j:step(o and o.budget)
+end
+
+-- l'étage se suit dès que les cartes sont là, guide affiché ou non
+if CreateFrame and UnitPosition then
+    local at = 0
+    CreateFrame("Frame"):SetScript("OnUpdate", function(_, dt)
+        at = at + dt
+        if at < 0.2 or InCombatLockdown and InCombatLockdown() then return end
+        at = 0
+        local x, y, _, c = UnitPosition("player")
+        if x and c and not (issecretvalue and (issecretvalue(x) or issecretvalue(c))) then pcall(Nav.suis, c, x, y, UnitOnTaxi and UnitOnTaxi("player"), IsIndoors and IsIndoors()) end
+    end)
+    -- un rechargement contre un mur ne fait pas oublier l'étage
+    local f = CreateFrame("Frame")
+    f:RegisterEvent("PLAYER_LOGIN")
+    f:RegisterEvent("PLAYER_LOGOUT")
+    f:SetScript("OnEvent", function(_, ev)
+        if type(BigiToolsDB) ~= "table" then return end
+        if ev == "PLAYER_LOGIN" then Nav.garde = BigiToolsDB.navEtage return end
+        BigiToolsDB.navEtage = nil
+        for c, M in pairs(MAPS) do local e = M.etage if e then BigiToolsDB.navEtage = { c = c, x = e.x, y = e.y, z = e.z } end end
+    end)
 end

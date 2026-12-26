@@ -203,6 +203,15 @@
    "bas": -44,
    "haut": 85.4,
    "secs": 15
+  },
+  {
+   "nom": "Orgrimmar, haut de la rampe du maître de vol (marche)",
+   "cont": 1,
+   "X": 1679.2,
+   "Y": -4339.6,
+   "bas": 58,
+   "haut": 61,
+   "secs": 1
   }
  ]
 }

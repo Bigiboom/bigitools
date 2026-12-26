@@ -301,3 +301,16 @@ test("guide présent dans Plan.lua : relu au démarrage, pour savoir si un /relo
   fs.writeFileSync(f, 'BigiToolsPlans = {}\nBigiToolsPlans["Bob-Ici"] = function() return {v=1,key="Bob-Ici",t=1,cur={id="g1",title="Guide 1",steps={}}} end\n');
   try { assert.deepEqual([...planOnDisk()], [["Bob-Ici", { id: "g1", title: "Guide 1" }]]); } finally { if (old) fs.writeFileSync(f, old); else fs.rmSync(f); }
 });
+
+test("rampe en colimaçon : la flèche suit l'étage du joueur, et n'annonce pas l'arrivée trente mètres dessous", () => {
+  const A = new Addon();
+  // trois tours de rampe de six mètres de rayon, de la hauteur 0 à 30 ; la cible est en haut, à l'aplomb du bas
+  const vise = (x, y, z) => A.run(`local S, pts = BigiToolsSteps, {}
+    for i = 0, 24 do local a = i / 24 * 6 * math.pi pts[i + 1] = { 6 * math.cos(a), 6 * math.sin(a), i / 24 * 30 } end
+    local rt = S.Route(pts) local _, _, d = S.Aim({ c = 1, X = ${x}, Y = ${y}, z = ${z} }, { X = 7, Y = 0 }, rt) return d`);
+  const bas = vise(6, 0, 0), milieu = vise(-6, 0, 15), haut = vise(6, 0, 30);
+  assert.ok(bas > 95, `au pied : ${bas}`);
+  assert.ok(milieu > 40 && milieu < 70, `à mi-hauteur : ${milieu}`);
+  assert.ok(haut < 5, `en haut : ${haut}`);
+  assert.ok(vise(6, 0, "nil") < 5, "étage inconnu : comme avant, la distance à plat");
+});

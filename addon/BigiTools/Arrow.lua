@@ -231,7 +231,7 @@ local function Drive(x, y, c, t)
             Log("chemin", stats.yards, "m", stats.turns, "virages", stats.nodes, "cases", stats.cpu, "ms", ("%.1f s"):format(stats.secs))
             local pts = {}
             for i = 1, #w.pts - 1 do pts[i] = w.pts[i] end -- sans la cible : la flèche la vise au bout du chemin
-            live.rt, live.job, live.refine = S.Route(pts), nil, w.refine -- longue distance : recalcul en approchant de refine
+            live.rt, live.job, live.refine, live.depart = S.Route(pts), nil, w.refine, w.depart -- longue distance : recalcul en approchant de refine
             return
         end
         if why ~= "busy" then stats = { fail = why, at = time() } Log("échec", tostring(why)) live.job, live.failAt, live.fx, live.fy, live.fails = nil, now, x, y, (live.fails or 0) + 1 return end
@@ -564,10 +564,11 @@ local function Paint()
         local ax, ay, off
         local mine = live.rt and live.key == floor(t.X) .. ":" .. floor(t.Y)
         local rt = mine and live.rt or (not via and not mort and route) or nil
-        ax, ay, d, off = S.Aim({ c = c, X = x, Y = y }, t, rt)
+        ax, ay, d, off = S.Aim({ c = c, X = x, Y = y, z = BigiToolsNav and BigiToolsNav.etage and BigiToolsNav.etage(c, x, y) }, t, rt)
         -- hors du chemin assez longtemps (pas un virage coupé) : on en recalcule un depuis ici
         -- longue distance : fin de la partie détaillée en vue, on recalcule la suite depuis ici
         if mine and live.refine and (x - live.refine[1]) ^ 2 + (y - live.refine[2]) ^ 2 < (live.refine[3] or 400) ^ 2 then live.off, live.refine = true, nil end
+        if mine and live.depart and BigiToolsNav.faux and BigiToolsNav.faux(c, live.depart) then live.off, live.depart = true, nil end
         if mine and off and off > OFF then
             live.offSince = live.offSince or GetTime()
             if GetTime() - live.offSince > OFF_SECS then live.off = true end
