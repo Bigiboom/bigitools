@@ -6,7 +6,7 @@ import zlib from "node:zlib";
 import { LuaFactory } from "wasmoon";
 
 const DATA = new URL("../data/nav3d/", import.meta.url), MOTEUR = new URL("../../addon/BigiTools/Nav3D/", import.meta.url);
-const FICHIERS = ["Costs", "Doorways", "Scratch", "TileStore", "Spatial", "Raycast", "Funnel", "LocalAStar", "MacroGraph", "Backend3D"];
+export const FICHIERS = ["Costs", "Doorways", "Scratch", "TileStore", "Spatial", "Raycast", "Funnel", "LocalAStar", "MacroGraph", "Backend3D"];
 const BLOC = 1600 / 3, PROCHE = 2500;
 export const versMonde = ([bx, by]) => [(32 - by) * BLOC, (32 - bx) * BLOC];
 export const versBloc = (X, Y) => [32 - Y / BLOC, 32 - X / BLOC];
@@ -171,5 +171,5 @@ export const derniere = () => (actif ? usage : 0); // date du dernier calcul (0 
 let rendu = null;
 export function rends() {
   if (!actif || rendu) return rendu;
-  return (rendu = neuf().then((n) => { suivant = n; actif = null; usage = 0; cartes.clear(); rendu = null; }));
+  return (rendu = neuf().then((n) => { suivant = n; actif = null; usage = 0; cartes.clear(); }).catch(() => { /* moteur neuf impossible : l'actuel reste, nouvel essai plus tard */ }).finally(() => { rendu = null; }));
 }

@@ -187,6 +187,9 @@ test("cible sans chemin à pied : la flèche cherche un portail ou un vol, même
   S.run("BigiToolsNav.walkVrai = BigiToolsNav.walk BigiToolsNav.walk = function() return nil, BigiToolsNav.SANS end");
   try { U.at({ cont: 1, X: 9945, Y: 2600 }); U.run('Fire("PLAYER_LOGIN")'); for (let k = 0; k < 8; k++) { U.frame(1.1); if (k > 3) assert.match(U.texts(), /Portail/, `image ${k}`); } } finally { S.run("BigiToolsNav.walk = BigiToolsNav.walkVrai"); }
   assert.ok(U.run("return VIA") > 0, "itinéraire demandé sans la marche directe");
+  // l'échec n'est pas gardé pour toujours : deux minutes plus tard, un chemin trouvé remplace le détour
+  S.run("BigiToolsNav.walk = function() return { pts = { { 9945, 2600, 0 }, { 9400, 2400, 0 } } } end");
+  try { U.run("SIM.now = SIM.now + 130"); for (let k = 0; k < 8; k++) U.frame(1.1); assert.doesNotMatch(U.texts(), /Portail/); } finally { S.run("BigiToolsNav.walk = BigiToolsNav.walkVrai"); }
 });
 
 // Étages et murs : Orgrimmar. La banque a un toit praticable juste au-dessus de son entrée, l'auberge une seule porte.
@@ -350,4 +353,23 @@ test("un escalier monté contre sa rambarde : l'étage suit le chemin jusqu'en h
       if q[1] == 2063 then pts = N.walk(0, J.x, J.y, 2064, 288.6, { horde = true }).pts end end -- route recalculée au milieu de l'escalier
     J.dedans = nil return table.concat(l, " | ")`);
   assert.equal(got, "");
+});
+
+test("calculs abandonnés, même oubliés du ramasse-miettes : leurs cartes sont rendues", () => {
+  const got = S.run(`OUBLIE() VA(1719, -818, 0)
+    for i = 0, 39 do local a, b = 1500 - (i % 25) * 40, -600 + (i % 7) * 150 local j = BigiToolsNav.job(0, a, b, a - 700, b + 500, { horde = true })
+      if j then for _ = 1, 15 + i * 2 do local w, why = j:step(1) if w or why ~= "busy" then break end end end j = nil collectgarbage() IMAGES(1) end
+    IMAGES(15) local n = 0 for _, t in pairs(NS.Nav3DTileStore.State(0).tiles) do if t and t.pin > 0 then n = n + 1 end end return n`);
+  assert.equal(got, "0");
+});
+
+test("en combat, l'étage n'est plus suivi : une pente n'est pas prise pour un mur", () => {
+  const got = S.run(`local faux, n = 0, 0
+    for _, t in ipairs{ { 300, -4700, -100, -4000 }, { -4400, 200, -4000, 1200 }, { 6700, -600, 7400, -900 } } do
+      local pts = BigiToolsNav.walk(1, t[1], t[2], t[3], t[4], { horde = true }).pts OUBLIE() VA(pts[1][1], pts[1][2], 1) IMAGES(2) COMBAT = true
+      for i = 2, #pts - 1 do local p, q = pts[i], pts[i + 1] J.x, J.y = p[1], p[2] IMAGES(.3)
+        if math.sqrt((p[1] - pts[1][1]) ^ 2 + (p[2] - pts[1][2]) ^ 2) > 6 and NS.Nav3DBackend.SightClear(1, p[1], p[2], p[3], q[1], q[2], q[3], nil, true, .6) then n = n + 1
+          if not BigiToolsNav.vue(1, p[1], p[2], q[1], q[2], q[3], true) then faux = faux + 1 end end end
+      COMBAT = false IMAGES(.3) end return faux .. " " .. (n > 30 and "assez" or n)`);
+  assert.equal(got, "0 assez");
 });

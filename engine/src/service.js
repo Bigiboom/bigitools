@@ -133,10 +133,11 @@ let navPacked = false;
 function navPack() {
   if (navPacked) return;
   const dir = path.join(WOW_DIR, "Interface", "AddOns");
-  if (!fs.existsSync(path.join(dir, "BigiTools", "Nav.lua"))) return; // addon absent, ou d'avant le calcul en jeu
+  if (!fs.existsSync(path.join(dir, "BigiTools", "Nav3D", "Backend3D.lua"))) return; // addon absent, ou trop ancien pour lire ces cartes : les siennes restent
   navPacked = true;
   setTimeout(() => { if (PAUSE.differe("cartes", navPack)) { navPacked = false; return; } try { NAVPACK.packAll(dir); } catch (e) { navPacked = false; send({ event: "error", data: `cartes de la flèche : ${e.message || e}` }); } }, 4000);
 }
+setInterval(navPack, 30000).unref(); // addon installé ou mis à jour pendant que l'app est ouverte
 function planAll() {
   navPack();
   for (const { key, data } of K.dbs().P.prepare("SELECT key, data FROM character").all()) {

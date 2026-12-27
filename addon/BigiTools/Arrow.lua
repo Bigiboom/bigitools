@@ -174,7 +174,9 @@ local OFF, OFF_SECS, SLICE = 35, 1.5, 3
 local PRES, LEGER = 12, 150
 local live = {}
 local impasses = {} -- cibles sans chemin à pied, et d'où : la flèche y cherche un portail ou un vol au lieu d'aller droit dans le mur
-local function sansChemin(t, x, y) local i = impasses[floor(t.X) .. ":" .. floor(t.Y)] return i and (x - i.x) ^ 2 + (y - i.y) ^ 2 < 200 * 200 or false end
+-- Oubliées au bout de deux minutes : l'échec venait parfois d'un étage mal reconnu.
+local function lieu(t) return t.c .. ":" .. floor(t.X) .. ":" .. floor(t.Y) end
+local function sansChemin(t, x, y) local i = impasses[lieu(t)] return i and GetTime() - i.t < 120 and (x - i.x) ^ 2 + (y - i.y) ^ 2 < 200 * 200 or false end
 local stats = {} -- dernier calcul : « /bigitools chemin »
 -- journal de la flèche, gardé dans la sauvegarde (BigiToolsDB.navLog, 80 lignes) : ce qu'elle a calculé, suivi, raté
 local function Log(ev, ...)
@@ -192,7 +194,7 @@ local vuCont, vuX, vuY
 local vus, vusX, vusY, vusA = {}, 0, 0, 0
 local function voit(X, Y, Z)
     if (vuX - vusX) ^ 2 + (vuY - vusY) ^ 2 > 0.25 or GetTime() - vusA > 1 then wipe(vus) vusX, vusY, vusA = vuX, vuY, GetTime() end
-    local k = X + Y * 65536
+    local k = X + Y * 65536 + floor(Z or 0) * 4294967296
     local r = vus[k]
     if r == nil then
         local ok, v = pcall(BigiToolsNav.vue, vuCont, vuX, vuY, X, Y, Z, true)
@@ -212,6 +214,7 @@ local function Drive(x, y, c, t)
     if live.key ~= key then live = { key = key, cont = c, fails = 0 } end
     live.cont = c
     local now = GetTime()
+    if live.job and now - (live.job.vu or now) > 5 then live.job, live.off = nil, live.rt ~= nil end -- suspendu par un combat : repris d'ici, pas de l'ancienne place
     if not live.job then
         if live.rt and not live.off then return end
         if live.at and now - live.at < 1 then return end
@@ -234,7 +237,7 @@ local function Drive(x, y, c, t)
         local ok, job, why = pcall(N.job, c, x, y, t.X, t.Y, { horde = UnitFactionGroup("player") == "Horde", mapFrom = mapID })
         if not ok or not job then
             Log("pas de calcul", floor(x), floor(y), "->", floor(t.X), floor(t.Y), ok and tostring(why) or tostring(job))
-            live.failAt, live.fx, live.fy, live.fails = now, x, y, (live.fails or 0) + 1
+            live.failAt, live.fx, live.fy, live.fails, live.off = now, x, y, (live.fails or 0) + 1, live.rt ~= nil
             return
         end
         Log("calcul", floor(x), floor(y), "->", floor(t.X), floor(t.Y), sqrt((x - t.X) ^ 2 + (y - t.Y) ^ 2), "m")
@@ -244,7 +247,7 @@ local function Drive(x, y, c, t)
     local start = clock and clock()
     repeat
         local ok, w, why = pcall(live.job.step, live.job, 300)
-        if not ok then live.job, live.failAt, live.fx, live.fy = nil, now, x, y DB().guideError = { t = time(), err = "chemin : " .. tostring(w) } Log("erreur", tostring(w)) return end
+        if not ok then live.job, live.failAt, live.fx, live.fy, live.fails, live.off = nil, now, x, y, (live.fails or 0) + 1, live.rt ~= nil DB().guideError = { t = time(), err = "chemin : " .. tostring(w) } Log("erreur", tostring(w)) return end
         if w then
             stats = { cpu = live.cpu + (clock and clock() - start or 0), secs = now - live.t0, nodes = Explored(live.job), yards = w.yards, turns = #w.pts - 2, at = time() }
             live.cout = stats.cpu
@@ -252,9 +255,10 @@ local function Drive(x, y, c, t)
             local pts = {}
             for i = 1, #w.pts - 1 do pts[i] = w.pts[i] end -- sans la cible : la flèche la vise au bout du chemin
             live.rt, live.job, live.depart = S.Route(pts), nil, w.depart
+            live.off, live.failAt, live.fails, impasses[lieu(t)] = false, nil, 0, nil
             return
         end
-        if why ~= "busy" then if why == N.SANS then impasses[key] = { x = x, y = y } end stats = { fail = why, at = time() } Log("échec", tostring(why)) live.job, live.failAt, live.fx, live.fy, live.fails = nil, now, x, y, (live.fails or 0) + 1 return end
+        if why ~= "busy" then if why == N.SANS then impasses[lieu(t)] = { x = x, y = y, t = now } end stats = { fail = why, at = time() } Log("échec", tostring(why)) live.job, live.failAt, live.fx, live.fy, live.fails, live.off = nil, now, x, y, (live.fails or 0) + 1, live.rt ~= nil return end
     until not clock or clock() - start > (live.rt and SLICE / 2 or SLICE) -- une route est déjà affichée : rien ne presse
     if clock then live.cpu = live.cpu + clock() - start end
 end

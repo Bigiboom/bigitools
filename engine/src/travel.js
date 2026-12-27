@@ -11,6 +11,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { DATA_DIR } from "./paths.js";
 import { saveFile } from "./files.js";
+import { signature } from "./pathcache.js";
 import crypto from "node:crypto";
 // startedBy / finishedBy : tableau [pnj, objets, objets du sac], ou table Lua clairsemée ({"3": [...]})
 const byQ = (v) => (Array.isArray(v) ? [v[0] || [], v[1] || []] : v && typeof v === "object" ? [v[1] || v["1"] || [], v[2] || v["2"] || []] : [[], []]);
@@ -297,7 +298,14 @@ export function network(d, { ground = true } = {}) {
 // calculer que ses propres trajets.
 const NETG = path.join(DATA_DIR, "pathing", "reseau");
 const blkOf = (n) => [32 - n.Y / 533.33333, 32 - n.X / 533.33333];
-const pairFile = (horde) => path.join(NETG, `paires-${horde ? "horde" : "alliance"}-3.json`);
+const pairFile = (horde) => path.join(NETG, `paires-${horde ? "horde" : "alliance"}-${signature()}.json`);
+// Trajets mesurés avec d'autres cartes ou un autre calcul : plus jamais lus, retirés une fois par lancement.
+let trie = false;
+function trieReseau() {
+  if (trie) return;
+  trie = true;
+  try { for (const f of fs.readdirSync(NETG)) if (/^(paires|cibles)-.*\.json$/.test(f) && !f.includes(signature())) fs.rmSync(path.join(NETG, f), { force: true }); } catch { /* dossier absent */ }
+}
 const PAIRS = new Map(); // faction -> { "continent:X,Y>X,Y": mètres }
 function pairsOf(horde) {
   if (!PAIRS.has(horde)) { let o = {}; try { o = JSON.parse(fs.readFileSync(pairFile(horde), "utf8")); } catch { /* premier calcul */ } PAIRS.set(horde, o && typeof o === "object" ? o : {}); }
@@ -313,7 +321,7 @@ function measure(nodes, a, horde) { // trajets manquants du point a ; vrai s'il 
   if (r) l.forEach((n, k) => { P[pairKey(nodes[a], n)] = r[k].yards < Infinity ? Math.round(r[k].yards) : -1; });
   return !!r;
 }
-function savePairs(horde) { try { fs.mkdirSync(NETG, { recursive: true }); saveFile(pairFile(horde), JSON.stringify(pairsOf(horde))); } catch { /* recalculé la prochaine fois */ } }
+function savePairs(horde) { try { fs.mkdirSync(NETG, { recursive: true }); saveFile(pairFile(horde), JSON.stringify(pairsOf(horde))); trieReseau(); } catch { /* recalculé la prochaine fois */ } }
 function groundPairs(nodes, horde) {
   const P = pairsOf(horde), out = [];
   let neuf = false;
@@ -332,11 +340,11 @@ export async function groundReady(d) {
   if (neuf) savePairs(horde);
 }
 // Vrais trajets au sol entre la cible d'une étape et les points du réseau de son continent : [point, mètres, …] (-1 = injoignable).
-// Gardés sur disque par réseau (data\pathing\reseau\cibles-<réseau>.json) : chaque cible n'est calculée qu'une fois.
+// Gardés sur disque par réseau (data\pathing\reseau\cibles-<calcul>-<réseau>.json) : chaque cible n'est calculée qu'une fois.
 const TGT = new Map();
 let tgtFile = null, tgtDirty = 0;
 function tgtLoad(net, horde) {
-  const f = path.join(NETG, `cibles-${crypto.createHash("sha1").update(JSON.stringify([net.n.map((n) => [n.c, n.X, n.Y]), horde ? 1 : 0, 3])).digest("hex").slice(0, 16)}.json`);
+  const f = path.join(NETG, `cibles-${signature()}-${crypto.createHash("sha1").update(JSON.stringify([net.n.map((n) => [n.c, n.X, n.Y]), horde ? 1 : 0])).digest("hex").slice(0, 16)}.json`);
   if (f === tgtFile) return;
   saveTargetCache();
   TGT.clear();

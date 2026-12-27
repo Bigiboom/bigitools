@@ -4,12 +4,13 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { DATA_DIR } from "./paths.js";
+import { FICHIERS } from "./nav3d.js";
 
 const FILE = path.join(DATA_DIR, "pathing", "plans.json");
 const MAX = { walks: 4000 };
-const SOURCES = ["./nav3d.js", "./pathing.js", "../data/nav3d/liste.json", ...["Backend3D", "LocalAStar", "MacroGraph", "Funnel", "Spatial", "TileStore"].map((f) => `../../addon/BigiTools/Nav3D/${f}.lua`)];
+const SOURCES = ["./nav3d.js", "./pathing.js", "../data/nav3d/liste.json", ...FICHIERS.map((f) => `../../addon/BigiTools/Nav3D/${f}.lua`)];
 let sig = null;
-function signature() {
+export function signature() {
   if (sig) return sig;
   const h = crypto.createHash("sha1");
   for (const f of SOURCES) { try { h.update(fs.readFileSync(new URL(f, import.meta.url))); } catch { h.update(`absent ${f}`); } }

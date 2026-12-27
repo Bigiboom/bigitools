@@ -1025,7 +1025,7 @@ local function rouvre()
     local i = table.remove(run.hist)
     while i and not run.done[K(i)] do i = table.remove(run.hist) end
     if not i then -- rien validé en jeu : la dernière étape que l'app avait validée
-        for k = (cur and cur.idx or #plan.steps + 1) - 1, 1, -1 do local st = plan.steps[k] if not st.hid and st.d and not run.undone[K(st.i)] then i = st.i break end end
+        for k = (cur and cur.idx or #plan.steps + 1) - 1, 1, -1 do local st = plan.steps[k] if not st.hid and st.d and isDone(st) then i = st.i break end end
     end
     if not i then return false end
     run.done[K(i)] = nil

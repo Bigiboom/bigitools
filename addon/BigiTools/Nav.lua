@@ -268,7 +268,8 @@ local LARGEUR = 0.6
 function Nav.vue(cont, X0, Y0, X1, Y1, Z1, passe)
     if not Nav.map(cont) then return true end
     local z, sur = retenue(cont)
-    if not sur then return true end
+    -- En combat l'étage n'est plus suivi : la hauteur d'une autre place prendrait la pente pour un mur.
+    if not sur or hypot(X0 - etage.x, Y0 - etage.y) > 6 then return true end
     if passe then return M3.SightClear(cont, X0, Y0, z, X1, Y1, Z1, nil, true, LARGEUR) ~= false end
     return M3.Sight(cont, X0, Y0, z, X1, Y1, Z1, nil, true) ~= false
 end
@@ -282,9 +283,10 @@ local RAISON = { unreachable = Nav.SANS, disconnected = Nav.SANS, unsafe = Nav.S
 local LARGE = 130000 -- second essai, plus large, quand le premier s'est arrêté trop tôt
 local Job = {}
 Job.__index = Job
-local ouverts = setmetatable({}, { __mode = "k" })
+local ouverts = {} -- vidée par le ménage plus bas : un calcul oublié sans être lâché garderait ses cartes en mémoire
 local function lache(j) -- calcul fini ou abandonné : sa mémoire sert au suivant
     if j.travail then M3.Spare(j.travail) end
+    if j.co then ns.Nav3DTileStore.ReleaseDecodeOwner(j.co) end
     j.travail, j.co = nil, nil
     ouverts[j] = nil
 end
@@ -347,6 +349,7 @@ end
 function Nav.forget(cont)
     if not PRET[cont] then return end
     for j in pairs(ouverts) do j.travail = nil lache(j) end
+    if lecture.co then ns.Nav3DTileStore.ReleaseDecodeOwner(lecture.co) end
     lecture.co, PRET[cont] = nil, nil
     if etage.c == cont then etage.c, etage.z, colle.z, colle.pts = nil, nil, nil, nil end
     M3.ClearCaches()
