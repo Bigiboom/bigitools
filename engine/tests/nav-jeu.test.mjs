@@ -237,6 +237,7 @@ test("feu follet : deux arbres séparés par du sol libre ne font pas un bâtime
     return S.run(`return tostring((BigiToolsNav.batiment(${c}, ${a}, ${z(a)}, ${b}, ${z(b)})))`); };
   assert.equal(mur(0, [-9764, 453], [-9724, 456]), "nil", "bois d'Elwynn");
   assert.notEqual(mur(0, [-9464, 40], [-9464, -10]), "nil", "auberge de Comté-de-l'Or");
+  assert.notEqual(mur(1, [1446.2, -4353.9], [1471.9, -4343.6]), "nil", "rocher de trois mètres et demi à Orgrimmar : le parcours au mètre le manquait");
 });
 test("dans l'auberge d'Orgrimmar : le chemin sort par la porte, pas à travers le mur ; un rechargement n'y change rien", () => {
   oublie(); S.run("VA(1620, -4428, 1) MARCHE({ { 1627.1, -4435.4 }, { 1635, -4442.2 }, { 1638.7, -4436.6 } })");

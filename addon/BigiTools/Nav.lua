@@ -277,7 +277,7 @@ end
 
 -- Bâtiment entre la caméra et un point : rend la place où il commence et celle où il finit, ou nil (rien, ou on ne sait pas).
 -- X0, Y0 : sol sous la caméra ; Z0 : hauteur du joueur. Une clôture ou une caisse, plus minces, se voient par-dessus ; l'eau ne cache rien.
-local EPAIS = 3
+local EPAIS, PAS_BATI = 3, .5
 -- en ville, le sol d'une rue et celui d'une salle portent la même marque : une salle a un plancher ou un toit au-dessus d'elle
 local function couvert(cont, X, Y, z)
     for i = 1, M3.SurfacesAt(cont, X, Y, vus, nil, false) or 0 do if vus[i] > z + 2.5 then return true end end
@@ -297,10 +297,10 @@ function Nav.batiment(cont, X0, Y0, Z0, X1, Y1, Z1)
     local dx, dy = X1 - X0, Y1 - Y0
     local d = hypot(dx, dy)
     if (1 - a - b) * d < EPAIS then return nil end
-    -- Entre les deux, mètre par mètre : seuls des mètres bouchés à la suite font un bâtiment. Deux arbres séparés par du sol libre n'en font pas un.
+    -- Entre les deux, par demi-mètres : seuls ceux qui sont bouchés à la suite font un bâtiment (au mètre, un sur cinq était manqué). Deux arbres séparés par du sol libre n'en font pas un.
     local debut, h = nil, nil
-    for m = 0, floor((1 - a - b) * d) do
-        local s = a + m / d
+    for m = 0, floor((1 - a - b) * d / PAS_BATI) do
+        local s = a + m * PAS_BATI / d
         local x, y, droite = X0 + dx * s, Y0 + dy * s, z + (Z1 - z) * s
         local t, q, g = espace.FindPolyLoaded(st, x, y, h or droite, 3)
         if not q and h then t, q, g = espace.FindPolyLoaded(st, x, y, droite, 3) end
@@ -308,7 +308,7 @@ function Nav.batiment(cont, X0, Y0, Z0, X1, Y1, Z1)
         h = g or h
         if genre == 6 then return nil end
         if genre and genre ~= 4 and not (genre == 5 and couvert(cont, x, y, g)) then debut = nil
-        else debut = debut or s if (s - debut) * d >= EPAIS then return X0 + dx * debut, Y0 + dy * debut, x, y end end
+        else debut = debut or s if (s - debut) * d >= EPAIS - PAS_BATI then return X0 + dx * debut, Y0 + dy * debut, x, y end end
     end
     return nil
 end
