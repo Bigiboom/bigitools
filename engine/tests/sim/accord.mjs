@@ -5,13 +5,20 @@ const sim = await import("./joueur.mjs");
 const E = await import("../../src/guides.js");
 const { guidePlan } = await import("../../src/guideplan.js");
 
-export async function accord(id, { routes = false, max = Infinity, from = null } = {}) {
-  const g = sim.loadGuide(id), ch = sim.pickCharFor(g, id), key = `J-${id}`.slice(0, 60);
+export async function accord(id, { routes = false, max = Infinity, from = null, passer = 0 } = {}) {
+  const g = sim.loadGuide(id), ch = sim.pickCharFor(g, id), key = `J${passer || ""}-${id}`.slice(0, 60);
   const p = new sim.Joueur({ key, ...ch, level: sim.Joueur.startLevel(g, id) });
   p.prerequisitesOf(g); p.carryOver(g); p.save();
   E.guideStart({ key, guide: id });
   p.toCapital();
   if (from != null) E.guideGoto({ key, step: from });
+  // passer : nombre de quêtes passées en entier dans l'app avant le départ (une sur deux, dans l'ordre du guide)
+  if (passer) {
+    const v = await guidePlan({ key, pos: p.pos, live: p.live, routes: false });
+    const qs = [...new Set(v.cur.steps.flatMap((s) => (s.hid ? [] : s.a || []).filter((a) => a.t === "accept").map((a) => a.q)))].filter((_, i) => i % 2).slice(0, passer);
+    if (qs.length < Math.min(passer, 3)) throw new Error("pas assez de quêtes à passer");
+    for (const quest of qs) E.guideSkip({ key, quest });
+  }
   const A = new Addon();
   A.sync(p, p.clock);
   const plan = await guidePlan({ key, pos: p.pos, live: p.live, routes });

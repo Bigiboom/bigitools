@@ -1,5 +1,12 @@
 # Journal des changements
 
+## 1.0.21 (27 décembre 2026)
+
+- BigiUI 1.0.21 inclus.
+- Guide : celui choisi dans BigiTools passe devant les guides intégrés à BigiUI. Les changements faits par le Conseiller se voient de nouveau en jeu après /reload.
+- Quête passée dans l'application : le jeu ne la redemande plus.
+- Guides intégrés remis à jour, surtout ceux des métiers.
+
 ## 1.0.20 (27 décembre 2026)
 
 - BigiUI 1.0.20 inclus.

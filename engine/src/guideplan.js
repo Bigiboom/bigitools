@@ -137,6 +137,7 @@ function actionRec(a, st, i, { C, V, G, who, accepts, quests }) {
   if (cs.length) rec.cs = cs; else if (a.at) rec.at = atLua(a.at);
   if (a.id && !accepts.has(a.id) && (P.firstAccept(G).get(a.id) ?? Infinity) < i) rec.e = true; // quête que le guide a fait prendre plus tôt
   if (a.skipIfMissing) rec.s = true;
+  if (a.id && ["accept", "complete", "turnin"].includes(a.t) && C.s.skipped.has(`q:${a.id}`)) rec.pa = true; // quête passée en entier dans l'app
   // PNJ de la consigne : pour le bouton « Cibler » (seulement si c'est bien lui que le texte nomme)
   if (["accept", "turnin", "talk", "trainer", "train", "learn", "vendor", "buy", "fp", "fly", "home"].includes(a.t)) {
     const nm = [a.npc && P.npcById(a.npc), who && P.npcFr(who), /(?: auprès de | chez | à )([^«»()]+)$/.exec(rec.x)?.[1]].find((n) => n && rec.x.includes(n));

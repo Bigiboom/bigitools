@@ -36,6 +36,30 @@ for (const id of ["ps-horde-40-50-01b-riverglades", "ps-50-60-mount-hyjal", "h--
   });
 }
 
+for (const id of ["h--1-6-durotar", "ps-50-60-mount-hyjal", "ps-horde-40-50-01b-riverglades"]) {
+  test(`quêtes passées dans l'app : le jeu ne les demande pas non plus, sans nouveau /reload : ${id}`, async () => {
+    const r = await accord(id, { passer: 6 });
+    assert.ok(r.shown > 5, `${r.shown} étapes suivies`);
+    assert.deepEqual(r.diffs.slice(0, 3), []);
+  });
+}
+
+test("quête passée : ni l'app ni le jeu n'y renvoient quand il manque de l'argent (Durotar)", async () => {
+  const key = "Q2", p = player(key, "h--1-6-durotar"), A = new Addon();
+  E.guideSkip({ key, quest: 788 }); // La dent tranchante
+  p.money = 0; p.save();
+  A.sync(p, p.clock); A.load(await P.guidePlan({ key, pos: p.pos, live: p.live, routes: false }));
+  let argent = 0;
+  for (let k = 0; k < 8; k++) {
+    const r = await p.state(); A.sync(p, p.clock);
+    const j = A.tick(p.tick(), p.pos), dit = JSON.stringify([r.lines, r.also, j.lines, j.also]);
+    assert.doesNotMatch(dit, /La dent tranchante/, `étape ${r.step}`);
+    if (/argent/.test(dit)) argent++;
+    E.guideMark({ key, step: r.step }); A.run("BigiToolsSteps.Done()");
+  }
+  assert.ok(argent > 0, "l'étape d'argent a été vue");
+});
+
 // règle des guides : ne jamais faire tuer des monstres qu'une quête proche demande, tant qu'elle n'est pas prise
 test("en jeu aussi : la quête d'abord, les sangliers ensuite (Durotar)", async () => {
   const p = player("Q1", "h--1-6-durotar"), A = new Addon();

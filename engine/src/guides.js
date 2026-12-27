@@ -949,7 +949,7 @@ function questFirst(G, C, from, mobs, id) {
     if (shown(st, C, G) !== true) continue;
     const acts = st.actions.filter((a) => applies(a.cond, C.me));
     if (!acts.some((a) => a.t === "mob" && mobs.has(a.name))) continue;
-    const q = acts.find((a) => a.t === "complete" && !C.log.has(a.id) && !turnedIn(C, a.id));
+    const q = acts.find((a) => a.t === "complete" && !C.log.has(a.id) && !turnedIn(C, a.id) && !C.s.skipped.has(`q:${a.id}`));
     if (!q) continue;
     for (let k = from + 1; k < j; k++) {
       const s2 = G.steps[k];
