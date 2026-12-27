@@ -123,6 +123,12 @@ export function liveOverlay(p = {}) {
     if (Array.isArray(d.quests)) { const la = new Set((p.quests || []).map((q) => Number(q.id))), t = new Set(p.turned.map(Number).filter((id) => !la.has(id))); const kept = d.quests.filter((q) => !t.has(Number(q.id))); if (kept.length !== d.quests.length) { d.quests = kept; changed = true; } }
     d.ts.liveTurned = now;
   }
+  // quête répétable reprise : elle est au journal, donc de nouveau à faire
+  if (Array.isArray(p.quests) && Array.isArray(d.completedQuests)) {
+    const nouvelles = new Set([...journal.taken, ...(p.turned || []).map(Number).filter((id) => p.quests.some((q) => Number(q.id) === id))]);
+    const reste = nouvelles.size ? d.completedQuests.filter((id) => !nouvelles.has(Number(id))) : d.completedQuests;
+    if (reste.length !== d.completedQuests.length) { d.completedQuests = reste; changed = true; }
+  }
   if (journal.taken.length || journal.turned.length || journal.removed.length) {
     const t = new Set(journal.turned); // rendue : pas aussi « retirée »
     logDone({ key, taken: journal.taken, turned: journal.turned, removed: journal.removed.filter((x) => !t.has(x)) });

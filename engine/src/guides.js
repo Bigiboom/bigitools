@@ -124,7 +124,15 @@ function progFile(key) {
 // à l'écriture, fusion avec la version du disque (ce que l'autre processus a ajouté est gardé), suppressions explicites, fichier
 // remplacé d'un coup (écriture dans un fichier temporaire puis renommage : jamais un fichier à moitié écrit).
 const mtime = (f) => { try { return fs.statSync(f).mtimeMs; } catch { return 0; } };
-const readProg = (f) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return null; } };
+// null : pas de fichier, ou fichier abîmé (copie gardée à côté). Lecture refusée (antivirus, sauvegarde) : quelques essais, puis erreur ;
+// jamais « vide », sinon l'enregistrement suivant effacerait la progression.
+function readProg(f) {
+  let brut;
+  for (let n = 0; ; n++) {
+    try { brut = fs.readFileSync(f, "utf8"); break; } catch (e) { if (e.code === "ENOENT") return null; if (n >= 4) throw e; Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25); }
+  }
+  try { return JSON.parse(brut); } catch { try { fs.copyFileSync(f, `${f}.abime`); } catch { /* copie impossible */ } return null; }
+}
 const rendue = (key, id) => { try { return !!dbs().P.prepare("SELECT 1 FROM char_event WHERE char_key = ? AND kind = 'quest_turned_in' AND json_extract(data, '$.questID') = ? LIMIT 1").get(key, id); } catch { return false; } };
 // quête abandonnée : ses étapes déjà validées sont à refaire, sauf si le guide la fait justement abandonner
 function reprendQuete(s, id) {
@@ -143,7 +151,8 @@ const sess = (key) => {
   let s = SESSION.get(key);
   if (s?.nonEcrit) { if (Date.now() - s.nonEcrit > 5000) save(key, s); return s; } // pas encore sur le disque : la mémoire fait foi, nouvel essai
   if (!s || m > s.mtime) {
-    const saved = readProg(f) || {};
+    let saved, illisible = null;
+    try { saved = readProg(f) || {}; } catch (e) { if (s) return s; saved = {}; illisible = e.code || e.message; } // nouvel essai à l'appel suivant
     s = { seen: s?.seen || new Set(), visited: s?.visited || new Map(), completed: new Set(saved.completed || []), skipped: new Set(saved.skipped || []),
       behind: new Set(saved.behind || []),
       deferred: new Set(saved.deferred || []), // quêtes à prendre pas encore disponibles quand leur étape s'est validée : reproposées ensuite // étapes « laissées en route » (le joueur était déjà plus loin) : cachées tant que le joueur ne repasse pas devant
@@ -152,12 +161,13 @@ const sess = (key) => {
       wasDone: new Set([...(saved.wasDone || []), ...(s?.wasDone || [])]), // quêtes vues « terminées » dans le journal (une quête qui disparaît sans l'être a été abandonnée)
       removed: new Set(), // suppressions faites ici depuis la dernière écriture (revenir, recommencer)
       hist: saved.hist || [], // ordre dans lequel les étapes ont été validées (pour « revenir »)
-      current: saved.current || null, hsAt: saved.hsAt || 0, settings: saved.settings || {}, mtime: m };
-    SESSION.set(key, s);
+      current: saved.current || null, hsAt: saved.hsAt || 0, settings: saved.settings || {}, mtime: m, illisible };
+    if (!illisible) SESSION.set(key, s);
   }
   return s;
 };
 const save = (key, s) => {
+  if (s.illisible) { s.erreur = s.illisible; return false; } // la vraie progression n'a pas pu être lue : ne rien écrire par-dessus
   try {
     fs.mkdirSync(PROG, { recursive: true });
     const f = progFile(key), disk = mtime(f) > s.mtime ? readProg(f) : null;
@@ -275,6 +285,7 @@ export function guideStart({ key, guide: id }) {
   const s = sess(key);
   if (id && !exists(id)) throw new Error("Guide inconnu");
   s.current = id || null;
+  if (id) s.settings.choisiAt = Math.floor(Date.now() / 1000); // le jeu quitte alors le guide suivant s'il y était passé seul
   return rendu(key, s, { current: s.current });
 }
 export function guideSettings({ key, settings }) {
@@ -472,7 +483,7 @@ function charState(key, live) {
   for (const [bag, b] of Object.entries(d.bags || {})) {
     if (Number(bag) < 0) continue;
     const items = Array.isArray(b?.items) ? b.items : Object.values(b?.items || {});
-    free += Math.max(0, (b?.size || 0) - items.length);
+    if (!sacSpecial(b?.bag)) free += Math.max(0, (b?.size || 0) - items.length);
     for (const it of items) bagCount.set(Number(it.id), (bagCount.get(Number(it.id)) || 0) + (it.count || 1));
   }
   // butin à revendre : objets gris des sacs, au prix du vendeur (base du jeu)
@@ -531,6 +542,8 @@ function charState(key, live) {
       return { journal: a(Math.max(t.liveQuests || 0, t.quests || 0, t.completed || 0) || d.updated), sacs: a(Math.max(t.liveBags || 0, t.bags || 0) || d.updated), reload: a(d.updated) }; })(),
   };
 }
+// carquois, giberne, sac d'âmes, sac de métier : le butin ordinaire n'y entre pas
+const sacSpecial = (lien) => { const id = Number(/item:(\d+)/.exec(lien || "")?.[1]); if (!id) return false; const r = one("SELECT class, subclass FROM item WHERE id = ?", id); return !!r && (r.class === 11 || (r.class === 1 && r.subclass > 0)); };
 const turnedIn = (C, id) => C.done.has(id) || (C.s.gone.has(id) && !C.log.has(id));
 // noms de compétences de RestedXP -> lignes de compétence du jeu
 const SKILL_ID = { firstaid: 129, blacksmithing: 164, leatherworking: 165, alchemy: 171, herbalism: 182, cooking: 185, mining: 186, tailoring: 197, engineering: 202, enchanting: 333, fishing: 356, skinning: 393, riding: 762, lockpicking: 633 };

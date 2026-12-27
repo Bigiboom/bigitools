@@ -148,7 +148,8 @@ local function bagInfo()
     return cached("me", "bags", function()
         local C, out = NS("C_Container"), { free = 0, junk = 0 }
         for b = 0, 4 do
-            out.free = out.free + (R(C.GetContainerNumFreeSlots, b) or 0)
+            local n, genre = R(C.GetContainerNumFreeSlots, b)
+            if (genre or 0) == 0 then out.free = out.free + (n or 0) end -- carquois, sac d'âmes, sac de métier : pas de place pour le butin
             for s = 1, R(C.GetContainerNumSlots, b) or 0 do
                 local it = R(C.GetContainerItemInfo, b, s)
                 if type(it) == "table" and not issecret(it.quality) and it.quality == 0 and it.itemID then
@@ -186,9 +187,9 @@ local function Open(guide)
     run = c.guideRuns[plan.id]
     -- « revenir » ou « recommencer » dans l'app depuis : elle a le dernier mot
     if type(run) ~= "table" then run = { t = time() } end
-    run.done, run.undone, run.hist = run.done or {}, run.undone or {}, run.hist or {}
+    run.done, run.undone, run.hist, run.behind = run.done or {}, run.undone or {}, run.hist or {}, run.behind or {} -- behind : étapes laissées en route
     if plan.at then
-        for _, l in ipairs({ run.done, run.undone }) do for k, t in pairs(l) do if (tonumber(t) or 0) <= plan.at then l[k] = nil end end end
+        for _, l in ipairs({ run.done, run.undone, run.behind }) do for k, t in pairs(l) do if (tonumber(t) or 0) <= plan.at then l[k] = nil end end end
     end
     c.guideRuns[plan.id] = run
     c.guideCurrent = plan.id
@@ -215,7 +216,7 @@ function S.Load()
     if not ok or type(d) ~= "table" or type(d.cur) ~= "table" then data = nil Open(nil) return false end
     data = d
     -- guide déjà fini en jeu au dernier passage, et le suivant commencé : on reste sur le suivant
-    if d.next and me().guideCurrent == d.next.id and type(me().guideRuns) == "table" and me().guideRuns[d.next.id] and (tonumber(me().guideRuns[d.next.id].t) or 0) > (d.cur.at or 0) then Open(d.next) else Open(d.cur) end
+    if d.next and me().guideCurrent == d.next.id and type(me().guideRuns) == "table" and me().guideRuns[d.next.id] and (tonumber(me().guideRuns[d.next.id].t) or 0) > max(d.cur.at or 0, d.cur.ch or 0) then Open(d.next) else Open(d.cur) end
     return true
 end
 function S.Plan() return plan end
@@ -532,8 +533,8 @@ local function leftBehind(idx, st, acts, tg)
             if ahead then there = any(locs, function(l) return apart(l) and dist(l) <= 600 end) end
         end
     end
-    if ahead and there then visited[st.i .. ">"] = { here = true } end
-    local known = visited[st.i .. ">"] ~= nil
+    if ahead and there and not run.behind[K(st.i)] then run.behind[K(st.i)] = time() end
+    local known = run.behind[K(st.i)] ~= nil
     if not (ahead and (there or known)) then return false end
     return all(pend, function(e) local l = e.at or tg return not l or dist(l) > (known and 200 or 600) end)
 end
@@ -1028,10 +1029,10 @@ local function rouvre()
         for k = (cur and cur.idx or #plan.steps + 1) - 1, 1, -1 do local st = plan.steps[k] if not st.hid and st.d and isDone(st) then i = st.i break end end
     end
     if not i then return false end
-    run.done[K(i)] = nil
+    run.done[K(i)], run.behind[K(i)] = nil, nil
     run.undone[K(i)] = time()
     run.t = time()
-    for k in pairs(visited) do if k == i .. "" or k:find("^" .. i .. "[#@>]") then visited[k] = nil end end
+    for k in pairs(visited) do if k == i .. "" or k:find("^" .. i .. "[#@]") then visited[k] = nil end end
     S.reopened = i -- l'étape rouverte redevient celle à faire : elle ne compte plus comme « dépassée »
     return true
 end
@@ -1051,3 +1052,4 @@ function S.Back()
     return false
 end
 function S.TurnedIn(q) if q then turnedNow[q] = true end end
+function S.Accepted(q) if q then turnedNow[q] = nil end end -- quête répétable reprise : de nouveau à faire

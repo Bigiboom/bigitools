@@ -740,7 +740,7 @@ end
 local ev = CreateFrame("Frame")
 for _, e in ipairs({ "PLAYER_LOGIN", "QUEST_ACCEPTED", "QUEST_TURNED_IN", "QUEST_REMOVED", "QUEST_LOG_UPDATE", "BAG_UPDATE_DELAYED", "PLAYER_LEVEL_UP", "PLAYER_MONEY",
     "ZONE_CHANGED", "ZONE_CHANGED_NEW_AREA", "PLAYER_ENTERING_WORLD", "PLAYER_LEAVING_WORLD", "SPELLS_CHANGED", "SKILL_LINES_CHANGED", "TAXIMAP_OPENED" }) do pcall(ev.RegisterEvent, ev, e) end
-ev:SetScript("OnEvent", function(_, e, a)
+ev:SetScript("OnEvent", function(_, e, a, b)
     if e == "PLAYER_LOGIN" then
         -- cadre à part : celui de la flèche s'arrête quand le guide est coupé, et il faut encore effacer le chemin
         if type(BigiUI) == "table" then
@@ -764,7 +764,7 @@ ev:SetScript("OnEvent", function(_, e, a)
         loading = true
         C_Timer.After(1, function() loading = false if S.Plan() then Refresh() end end)
     end
-    if e == "QUEST_TURNED_IN" then S.TurnedIn(a) end
+    if e == "QUEST_TURNED_IN" then S.TurnedIn(a) elseif e == "QUEST_ACCEPTED" then S.Accepted(b or a) end
     -- écran de chargement : les cartes de marche du continent se chargent maintenant, pas en pleine partie
     if e == "PLAYER_ENTERING_WORLD" and BigiToolsNav and not DB().noGuide and S.Plan() and not (InCombatLockdown and InCombatLockdown()) then
         local _, _, c = Where()

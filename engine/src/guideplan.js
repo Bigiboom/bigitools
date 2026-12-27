@@ -296,6 +296,7 @@ export async function guidePlan({ key, pos, live, routes = true }) {
   const cur = await compile({ key, G, C, trace, routes, net });
   cur.start = r.finished ? null : r.step;
   cur.at = C.s.settings.planResetAt || undefined;
+  cur.ch = C.s.settings.choisiAt || undefined; // guide choisi dans l'app : il passe avant le suivant déjà commencé en jeu
   const nx = P.nextFor(G, C);
   const next = nx ? await compile({ key, G: P.guide(nx), C: { ...C, behindDone: new Set() }, trace: null, routes, net }) : null;
   if (!net) { try { net = network(C.d, { ground: false }); } catch { net = undefined; } } // envoi rapide : sans les vrais trajets
