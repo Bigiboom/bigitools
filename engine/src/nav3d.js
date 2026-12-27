@@ -7,7 +7,7 @@ import { LuaFactory } from "wasmoon";
 
 const DATA = new URL("../data/nav3d/", import.meta.url), MOTEUR = new URL("../../addon/BigiTools/Nav3D/", import.meta.url);
 const FICHIERS = ["Costs", "Doorways", "Scratch", "TileStore", "Spatial", "Raycast", "Funnel", "LocalAStar", "MacroGraph", "Backend3D"];
-const BLOC = 1600 / 3;
+const BLOC = 1600 / 3, PROCHE = 2500;
 export const versMonde = ([bx, by]) => [(32 - by) * BLOC, (32 - bx) * BLOC];
 export const versBloc = (X, Y) => [32 - Y / BLOC, 32 - X / BLOC];
 export const LISTE = JSON.parse(fs.readFileSync(new URL("liste.json", DATA), "utf8"));
@@ -39,7 +39,8 @@ function CHEMIN(c, ax, ay, az, bx, by, bz, camp)
   return "!" .. tostring(why)
 end
 -- distances à pied d'un point vers plusieurs : yards de chacun, « - » quand il est hors d'atteinte
-function LOIN(c, ax, ay, liste, camp)
+function LOIN(c, ax, ay, liste, camp, exact)
+  NS.Path.exactMany = exact == "oui"
   local cibles, out = {}, {}
   for x, y in liste:gmatch("([^,;]+),([^,;]+)") do cibles[#cibles + 1] = { x = tonumber(x), y = tonumber(y) } end
   local cost, why, exp, yards = M.FindManySync(c, { x = ax, y = ay }, cibles, { profile = camp })
@@ -113,8 +114,22 @@ export function chemin(cont, from, to, { horde = null, z = null } = {}) {
 export function distances(cont, from, points, { horde = null } = {}) {
   if (!pret(cont)) return null;
   if (!points.length) return [];
-  const A = versMonde(from), l = points.map((p) => versMonde(p).map((v) => v.toFixed(2)).join(",")).join(";");
-  return moteur().appelle("LOIN", cont, A[0], A[1], l, camp(horde)).split(";").map((v) => (v === "-" ? Infinity : Number(v)));
+  const A = versMonde(from), droit = points.map((p) => Math.hypot(p[0] - from[0], p[1] - from[1]) * BLOC), r = [];
+  // Au-delà de six cibles, le moteur vise le portail le plus proche à vol d'oiseau : sans gravité au loin, faux du simple au triple de près
+  // (il traverse les falaises). Les cibles proches passent donc par le calcul exact, plus lent.
+  for (const exact of [true, false]) {
+    const ids = droit.map((d, i) => i).filter((i) => (droit[i] < PROCHE) === exact);
+    if (!ids.length) continue;
+    const l = ids.map((i) => versMonde(points[i]).map((v) => v.toFixed(2)).join(",")).join(";");
+    moteur().appelle("LOIN", cont, A[0], A[1], l, camp(horde), exact ? "oui" : "non").split(";").forEach((v, k) => { r[ids[k]] = v === "-" ? Infinity : Number(v); });
+  }
+  // Même exact, le calcul groupé peut manquer un raccourci, ou partir du mauvais étage d'une tour : le vrai tracé tranche les cas douteux.
+  const vrai = (i) => { const t = chemin(cont, from, points[i], { horde }); if (t?.points) r[i] = t.meters; return !!t?.points; };
+  if (r.every((v) => v === Infinity)) {
+    const pres = droit.map((d, i) => i).sort((a, b) => droit[a] - droit[b]);
+    if (droit[pres[0]] < 1500 && vrai(pres[0])) for (const i of pres.slice(1)) vrai(i);
+  } else r.forEach((v, i) => { if (v < Infinity && droit[i] < 1000 && v > 60 && v > 1.8 * droit[i]) vrai(i); });
+  return r;
 }
 // hauteurs des sols à une place du monde
 export const sols = (cont, X, Y) => (pret(cont) ? moteur().appelle("SOLS", cont, X, Y).split(";").filter(Boolean).map(Number) : []);

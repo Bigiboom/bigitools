@@ -14,7 +14,7 @@ import { worldToBlock } from "./pathing.js";
 import { pathJob } from "./pathjobs.js";
 import { getPath, setPath, savePaths } from "./pathcache.js";
 import { itemPrice, marketOf } from "./prices.js";
-import { network, targetGround, saveTargetCache } from "./travel.js";
+import { groundReady, network, targetGround, saveTargetCache } from "./travel.js";
 import * as GUIDES from "./guides.js";
 
 const P = GUIDES.__plan;
@@ -292,7 +292,7 @@ export async function guidePlan({ key, pos, live, routes = true }) {
   const C = trace.C, G = P.guide(r.guideId);
   // réseau de trajets du perso (vols connus, bateaux, zeppelins, portails, pierre de foyer, téléportations) : Steps.lua S.Via
   let net;
-  if (routes) { try { net = network(C.d); } catch { net = undefined; } }
+  if (routes) { try { await groundReady(C.d); net = network(C.d); } catch { net = undefined; } }
   const cur = await compile({ key, G, C, trace, routes, net });
   cur.start = r.finished ? null : r.step;
   cur.at = C.s.settings.planResetAt || undefined;

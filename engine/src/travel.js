@@ -293,32 +293,50 @@ export function network(d, { ground = true } = {}) {
   return { n: nodes, e: edges, hs, tp, isle: isle ? [isle.map_id, r1(isle.min_x), r1(isle.min_y), r1(isle.max_x), r1(isle.max_y)] : undefined, g: ground ? groundPairs(nodes, horde) : undefined };
 }
 // Vrais trajets au sol (cartes de marche : cols, tunnels, jamais à travers les montagnes) entre les points du réseau d'un même continent :
-// à plat [a, b, mètres, …] (a < b ; -1 = injoignable au sol). Gardé sur disque : refait seulement si les points changent.
+// à plat [a, b, mètres, …] (a < b ; -1 = injoignable au sol). Gardé sur disque paire par paire : un point de vol découvert ne fait
+// calculer que ses propres trajets.
 const NETG = path.join(DATA_DIR, "pathing", "reseau");
 const blkOf = (n) => [32 - n.Y / 533.33333, 32 - n.X / 533.33333];
+const pairFile = (horde) => path.join(NETG, `paires-${horde ? "horde" : "alliance"}-3.json`);
+const PAIRS = new Map(); // faction -> { "continent:X,Y>X,Y": mètres }
+function pairsOf(horde) {
+  if (!PAIRS.has(horde)) { let o = {}; try { o = JSON.parse(fs.readFileSync(pairFile(horde), "utf8")); } catch { /* premier calcul */ } PAIRS.set(horde, o && typeof o === "object" ? o : {}); }
+  return PAIRS.get(horde);
+}
+const pairKey = (a, b) => `${a.c}:${Math.round(a.X)},${Math.round(a.Y)}>${Math.round(b.X)},${Math.round(b.Y)}`;
+const pairsAfter = (nodes, a) => nodes.slice(a + 1).filter((n) => n.c === nodes[a].c && (n.i || 0) === (nodes[a].i || 0));
+function measure(nodes, a, horde) { // trajets manquants du point a ; vrai s'il y a eu un calcul
+  const P = pairsOf(horde), l = pairsAfter(nodes, a).filter((n) => P[pairKey(nodes[a], n)] === undefined);
+  if (!l.length || !hasPaths(nodes[a].c)) return false;
+  let r = null;
+  try { r = groundDists(nodes[a].c, blkOf(nodes[a]), l.map(blkOf), { horde }); } catch { r = null; }
+  if (r) l.forEach((n, k) => { P[pairKey(nodes[a], n)] = r[k].yards < Infinity ? Math.round(r[k].yards) : -1; });
+  return !!r;
+}
+function savePairs(horde) { try { fs.mkdirSync(NETG, { recursive: true }); saveFile(pairFile(horde), JSON.stringify(pairsOf(horde))); } catch { /* recalculé la prochaine fois */ } }
 function groundPairs(nodes, horde) {
-  const key = crypto.createHash("sha1").update(JSON.stringify([nodes.map((n) => [n.c, n.X, n.Y, n.i || 0]), horde, 2])).digest("hex").slice(0, 16);
-  const file = path.join(NETG, `${key}.json`);
-  try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch { /* à calculer */ }
-  const out = [];
+  const P = pairsOf(horde), out = [];
+  let neuf = false;
   for (let a = 0; a < nodes.length; a++) {
-    const others = [];
-    for (let b = a + 1; b < nodes.length; b++) if (nodes[b].c === nodes[a].c && (nodes[b].i || 0) === (nodes[a].i || 0)) others.push(b);
-    if (!others.length || !hasPaths(nodes[a].c)) continue;
-    let r = null;
-    try { r = groundDists(nodes[a].c, blkOf(nodes[a]), others.map((b) => blkOf(nodes[b])), { horde }); } catch { r = null; }
-    if (!r) continue;
-    others.forEach((b, k) => out.push(a + 1, b + 1, r[k].yards < Infinity ? Math.round(r[k].yards) : -1));
+    if (measure(nodes, a, horde)) neuf = true;
+    for (let b = a + 1; b < nodes.length; b++) { const m = nodes[b].c === nodes[a].c && (nodes[b].i || 0) === (nodes[a].i || 0) ? P[pairKey(nodes[a], nodes[b])] : undefined; if (m !== undefined) out.push(a + 1, b + 1, m); }
   }
-  try { fs.mkdirSync(NETG, { recursive: true }); saveFile(file, JSON.stringify(out)); } catch { /* recalculé la prochaine fois */ }
+  if (neuf) savePairs(horde);
   return out;
+}
+// À attendre avant network() : le premier calcul prend une minute, l'application garde la main entre deux points.
+export async function groundReady(d) {
+  const { n: nodes } = network(d, { ground: false }), horde = d.faction ? d.faction === "Horde" : HORDE_RACES.has(d.raceFile);
+  let neuf = false;
+  for (let a = 0; a < nodes.length; a++) if (measure(nodes, a, horde)) { neuf = true; await new Promise((ok) => setTimeout(ok, 20)); }
+  if (neuf) savePairs(horde);
 }
 // Vrais trajets au sol entre la cible d'une étape et les points du réseau de son continent : [point, mètres, …] (-1 = injoignable).
 // Gardés sur disque par réseau (data\pathing\reseau\cibles-<réseau>.json) : chaque cible n'est calculée qu'une fois.
 const TGT = new Map();
 let tgtFile = null, tgtDirty = 0;
 function tgtLoad(net, horde) {
-  const f = path.join(NETG, `cibles-${crypto.createHash("sha1").update(JSON.stringify([net.n.map((n) => [n.c, n.X, n.Y]), horde ? 1 : 0, 2])).digest("hex").slice(0, 16)}.json`);
+  const f = path.join(NETG, `cibles-${crypto.createHash("sha1").update(JSON.stringify([net.n.map((n) => [n.c, n.X, n.Y]), horde ? 1 : 0, 3])).digest("hex").slice(0, 16)}.json`);
   if (f === tgtFile) return;
   saveTargetCache();
   TGT.clear();
