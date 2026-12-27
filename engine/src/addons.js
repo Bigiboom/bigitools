@@ -76,7 +76,8 @@ function readToc(folder) {
   if (!tocs.length) return null;
   const pref = tocs.find((t) => /_Camelot\.toc$/i.test(t)) || tocs.find((t) => /_Forever\.toc$/i.test(t))
     || tocs.find((t) => t.toLowerCase() === folder.toLowerCase() + ".toc") || tocs[0];
-  const text = fs.readFileSync(path.join(dir, pref), "utf8").slice(0, 8000);
+  let text;
+  try { text = fs.readFileSync(path.join(dir, pref), "utf8").slice(0, 8000); } catch { return null; } // fichier occupé ou illisible : un addon de moins, pas toute la liste
   const meta = {};
   for (const line of text.split(/\r?\n/)) {
     const m = /^##\s*([^:]+):\s*(.*)$/.exec(line);
@@ -672,7 +673,7 @@ export async function cleanBackups({ keep = 3, dry = true } = {}) { // asynchron
     if (n <= keep) continue;
     try { const s = await size(b.path); if (!dry) await fsp.rm(b.path, { recursive: true, force: true }); bytes += s; count++; } catch { /* dossier occupé : gardé */ }
   }
-  if (!dry) for (const d of fs.readdirSync(BACKUP_BASE).filter((x) => /^WoW-addons-backup-\d{4}-\d{2}-\d{2}$/.test(x))) try { fs.rmdirSync(path.join(BACKUP_BASE, d)); } catch { /* pas vide */ }
+  if (!dry && fs.existsSync(BACKUP_BASE)) for (const d of fs.readdirSync(BACKUP_BASE).filter((x) => /^WoW-addons-backup-\d{4}-\d{2}-\d{2}$/.test(x))) try { fs.rmdirSync(path.join(BACKUP_BASE, d)); } catch { /* pas vide */ }
   return { count, bytes, keep };
 }
 // remet une sauvegarde en place ; la version installée est d'abord sauvegardée à son tour (rien n'est perdu)

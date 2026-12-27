@@ -62,6 +62,8 @@ function loadTSM() {
     bucket.sets[kind] = { at, rows };
     if (kind === "AUCTIONDB_NON_COMMODITY_DATA" || kind === "AUCTIONDB_REGION_STAT") bucket.at = Math.max(bucket.at, at || 0);
   }
+  // fichier lu pendant que l'appli TSM l'écrit : les prix précédents restent, il sera relu
+  if (TSM && (!Object.keys(out.realms).length || (TSM.region && !out.region))) { tsmMtime = st.mtimeMs; return TSM; }
   TSM = out; tsmMtime = st.mtimeMs;
   return TSM;
 }

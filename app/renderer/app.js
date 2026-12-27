@@ -320,7 +320,11 @@ let loadSeq = 0; // une réponse arrivée après un autre choix de personnage es
 const LIVE_VIEWS = new Set(["character", "quests", "inventory", "access"]), RELOAD_VIEWS = new Set([...LIVE_VIEWS, "guide", "ah", "whispers"]);
 // autre personnage : ce qui était calculé pour le précédent ne doit ni s'afficher ni servir
 let persoSuivi = null;
-function persoChange() { GUIDE.data = GUIDE.frameKey = null; guideChain = null; QD.data = null; qgRender(); }
+function persoChange() { GUIDE.data = GUIDE.frameKey = null; guideChain = null; QD.data = null; qgRender();
+  // trajet, fiche et quête choisis sur la carte pour l'autre personnage
+  MAPV.focus = MAPV.gameTarget = MAPV.pin = MAPV.poiSel = null;
+  if (chatMapOpen) closeChatMap(); else MAPV.plan = null;
+}
 async function loadChar({ live = false, views = LIVE_VIEWS } = {}) {
   const tok = ++loadSeq, key = state.key;
   if (key !== persoSuivi) { persoSuivi = key; persoChange(); }
@@ -449,7 +453,8 @@ G.onService(async (m) => {
   if (m.event === "plan" && m.data) { PLAN_SEEN.set(m.data.key, m.data); qgRender(); }
   if (m.event === "updated" || m.event === "ready") {
     call("liveGeo").then((g) => { if (g && g.t !== LIVE.geo?.t) { LIVE.geo = g; LIVE.hintGeo = g.cols ? { cols: g.cols } : null; } }).catch(() => {});
-    ACC.data = null; // accès à recalculer avec les nouvelles données
+    AHV.cache = {}; // sacs, banque et courrier ont pu changer
+    ACC.v++; ACC.data = null; // accès à recalculer avec les nouvelles données
     bugNames().catch(() => {}); // pseudos à masquer, prêts même si le moteur tombe en panne ensuite
     await loadChars({ live: true, views: RELOAD_VIEWS }).catch(() => {});
     refreshStatus();
@@ -562,7 +567,7 @@ function updateLongConv() {
   if (!c?.ctx || c.ctx < LONG_CTX) { box.hidden = true; return; }
   box.hidden = false;
   box.innerHTML = `<span>Conversation longue : réponses ralenties ${qtip(`${Math.round(c.ctx / 1000)} k tokens relus à chaque message. Une nouvelle conversation rétablit la vitesse.`)}</span><span class="grow"></span><button class="btn small" id="long-new">Nouvelle conversation</button>`;
-  $("#long-new").addEventListener("click", () => { if (!streaming) newConversation(); });
+  $("#long-new").addEventListener("click", () => { if (streaming) return toast("Réponse en cours."); newConversation(); });
 }
 const currentConv = () => conv.list.find((c) => c.id === conv.current);
 function guideConvKey() { try { return GUIDE.convKey || "_"; } catch { return "_"; } }
@@ -614,7 +619,7 @@ function renderMessages(chKey = "main") {
   if (!c || !c.messages.length) {
     box.innerHTML = EMPTY[chKey]();
     $$(".suggests button", box).forEach((b) => b.addEventListener("click", () => sendPrompt(b.textContent, chKey)));
-    if (chKey === "main") fillResume();
+    if (chKey === "main") { fillResume(); updateLongConv(); }
     return;
   }
   box.innerHTML = c.messages.map(msgHTML).join("");
@@ -645,11 +650,11 @@ function renderStreaming() {
 }
 
 // qui : personnage en jeu d'où vient la question (false : pas encore enregistré) ; absent : le personnage affiché
-async function sendPrompt(text, chKey = "main", { screen, label, instant, mode, qui } = {}) {
+async function sendPrompt(text, chKey = "main", { screen, label, instant, mode, qui, saisie } = {}) {
   text = String(text || "").trim();
   if (streaming) return;
   // Images collées ou glissées : jointes au message tapé (pas aux screens du bouton ni aux suggestions)
-  const pend = !screen && !label ? attached[chKey] : null;
+  const pend = saisie ? attached[chKey] : null;
   if (pend?.some((p) => !p.name)) return; // une image est encore en cours d'enregistrement
   const screens = pend?.length ? pend.map((p) => p.name) : null;
   if (!text && !screens) return;
@@ -669,7 +674,7 @@ async function sendPrompt(text, chKey = "main", { screen, label, instant, mode, 
   const bot = { role: "bot", text: "", tools: [], t: Date.now(), streaming: true };
   c.messages.push(bot);
   streaming = { msg: bot, ch: chKey };
-  if (!screen) { $(ch.input).value = ""; autoGrow(); }
+  if (!screen && $(ch.input).value.trim() === shown) { $(ch.input).value = ""; autoGrow(); } // un brouillon en cours reste là quand la question vient d'ailleurs
   setBusy(true);
   saveConv(); // la question est gardée même si l'app se ferme avant la réponse
   renderMessages(chKey);
@@ -970,10 +975,10 @@ document.addEventListener("drop", (e) => {
 
 const autoGrow = () => { for (const sel of ["#prompt", "#addon-prompt", "#gd-prompt"]) { const t = $(sel); if (!t) continue; t.style.height = "auto"; t.style.height = Math.min(180, t.scrollHeight) + "px"; } };
 $("#prompt").addEventListener("input", autoGrow);
-$("#prompt").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendPrompt($("#prompt").value); } });
-$("#send").addEventListener("click", () => sendPrompt($("#prompt").value));
+$("#prompt").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendPrompt($("#prompt").value, "main", { saisie: true }); } });
+$("#send").addEventListener("click", () => sendPrompt($("#prompt").value, "main", { saisie: true }));
 $("#stop").addEventListener("click", stopChat);
-$("#conv-new").addEventListener("click", () => { if (!streaming) newConversation(); });
+$("#conv-new").addEventListener("click", () => { if (streaming) return toast("Réponse en cours."); newConversation(); });
 $("#conv-history").addEventListener("click", (e) => {
   e.stopPropagation();
   const box = $("#conv-list");
@@ -981,14 +986,14 @@ $("#conv-history").addEventListener("click", (e) => {
   box.innerHTML = conv.list.length ? conv.list.map((c) => `<div class="conv-item" ${KEYS} data-id="${c.id}">${esc(c.title)}<div class="d">${new Date(c.updated || c.created).toLocaleString("fr-FR")} · ${c.messages.length} messages</div></div>`).join("")
     : `<div class="empty-note">Aucune conversation.</div>`;
   $$(".conv-item", box).forEach((el) => el.addEventListener("click", () => {
-    if (streaming) return;
+    if (streaming) return toast("Réponse en cours.");
     conv.current = el.dataset.id; saveConv(); renderMessages(); box.classList.remove("open"); prewarm();
   }));
 });
 document.addEventListener("click", (e) => { if (!e.target.closest("#conv-list")) $("#conv-list").classList.remove("open"); });
 
 // Depuis les autres panneaux : « demander à BigiTools »
-function ask(text) { show("chat"); sendPrompt(text); }
+function ask(text) { if (streaming) return toast("Réponse en cours."); show("chat"); sendPrompt(text); }
 
 // ================================================================= personnage
 const PAPERDOLL_LEFT = [[1, "head"], [2, "neck"], [3, "shoulder"], [15, "back"], [5, "chest"], [4, "shirt"], [19, "tabard"], [9, "wrists"]];
@@ -1080,7 +1085,8 @@ async function showSkillPlan(prof) {
   ov.innerHTML = `<div class="frame plan-box"><div class="plan-head"><h2>${esc(prof)}</h2><span class="grow"></span><button class="btn small ghost" data-close>Fermer</button></div>
     <div class="plan-body"><div class="muted"><span class="spinner"></span>Calcul du chemin le moins cher…</div></div></div>`;
   document.body.appendChild(ov);
-  const close = () => ov.remove();
+  const echap = (e) => { if (e.key === "Escape") close(); }, close = () => { ov.remove(); document.removeEventListener("keydown", echap); };
+  document.addEventListener("keydown", echap);
   ov.addEventListener("click", (e) => { if (e.target === ov || e.target.closest("[data-close]")) close(); });
   const p = await call("skillPlan", { key: state.key, prof }).catch((e) => ({ error: e.message || String(e) }));
   const body = $(".plan-body", ov);
@@ -1339,7 +1345,7 @@ function statRows(st) {
   const sp = best(st.spellPower), sc = best(st.spellCrit);
   const attrs = Object.entries(st.attributes || {}).map(([k, v]) => `<span>${esc(k)}</span><span>${v ?? "—"}</span>`).join("");
   const res = Object.entries(st.resistances || {}).filter(([, v]) => v).map(([k, v]) => `${esc(k)} ${v}`).join(" · ");
-  return `<span>Vie / ${st.powerType === "MANA" ? "Mana" : "Énergie"}</span><span>${st.health ?? "—"} / ${st.power ?? "—"}</span>${attrs}
+  return `<span>Vie / ${{ MANA: "Mana", RAGE: "Rage", ENERGY: "Énergie" }[st.powerType] || "Ressource"}</span><span>${st.health ?? "—"} / ${st.power ?? "—"}</span>${attrs}
     <span>Armure</span><span>${st.armor ?? "—"}</span>
     ${sp && sp[1] > 0 ? `<span>Puissance des sorts</span><span>${sp[1]} (${esc(sp[0])})</span>` : ""}
     ${sc ? `<span>Critique des sorts</span><span>${pct(sc[1])}</span>` : ""}
@@ -1358,7 +1364,7 @@ function renderQuests() {
   if (QD.mode !== "log") setQMode(QD.mode); // vue Donjons gardée d'une fois sur l'autre
   const r = state.raw, c = state.char;
   const quests = r?.quests || [];
-  $("#quest-count").textContent = `${quests.length} quêtes`;
+  $("#quest-count").textContent = pl(quests.length, "quête");
   const zones = [...new Set(quests.map((q) => q.header || "Divers"))];
   if (!selQuest || !quests.some((q) => q.id === selQuest)) selQuest = quests[0]?.id ?? null; // jamais de page vide à droite
   // Zones repliées dans le journal en jeu : l'addon ne voit pas leurs quêtes. Une ligne, la liste en infobulle.
@@ -1398,6 +1404,10 @@ async function renderQuestDetail(q, enriched) {
       ${m ? `<div class="qbar"><div style="width:${pct}%"></div></div>` : ""}</div></li>`;
   };
   const next = enriched?.next && enriched.next.id !== q.id ? enriched.next : null;
+  // même quête relue en direct : le défilement et ce qui arrive après coup (récompenses, description) restent en place
+  const meme = box.dataset.q === String(q.id) && !!$("#q-rew"), haut = meme ? box.scrollTop : 0;
+  const rew = meme ? $("#q-rew").innerHTML : "", desc0 = meme ? $("#q-wh")?.innerHTML || "" : "";
+  box.dataset.q = q.id;
   box.innerHTML = `
     <div class="qhead">
       <h2>${esc(q.title)}</h2>
@@ -1413,14 +1423,14 @@ async function renderQuestDetail(q, enriched) {
     ${same ? `<h4>Donneur et retour</h4>${givers.map(npc).join("")}`
       : `${givers.length ? `<h4>Donneur</h4>${givers.map(npc).join("")}` : ""}${enders.length ? `<h4>À rendre à</h4>${enders.map(npc).join("")}` : ""}`}
     ${next ? `<h4>Suite</h4><p><span class="wowlink" data-tt="quest:${next.id}" data-kind="quest" data-id="${next.id}">${esc(next.name || `Quête #${next.id}`)}</span>${next.name === q.title ? ` <span class="sub">(partie suivante, #${next.id})</span>` : ""}</p>` : ""}
-    <div id="q-rew"></div>
-    <div id="q-wh"></div>
+    <div id="q-rew">${rew}</div>
+    <div id="q-wh">${desc0}</div>
     <div class="qactions">
       <button class="btn" id="q-ask">Aide du Conseiller</button>
       <button class="btn ghost" id="q-map">Voir sur la carte</button>
       <span class="wowlink qid" data-tt="quest:${q.id}" data-kind="quest" data-id="${q.id}">Voir sur Wowhead (#${q.id})</span>
     </div>`;
-  box.scrollTop = 0;
+  box.scrollTop = haut;
   $("#q-map").addEventListener("click", () => showQuestOnMap(q));
   // récompenses de la quête et de la fin de sa chaîne : ce qu'on gagne au bout, dès la première étape
   call("questRewards", { id: q.id }).then((r) => {
@@ -1910,7 +1920,8 @@ function drawMap() {
   drawMapPins(inView);
   // Zone du centre de l'écran (panneau de droite, sélecteur). Les rectangles se chevauchent : on prend celle dont le
   // centre est le plus proche, en proportion de sa taille, et on garde la zone actuelle tant que le centre reste dedans.
-  if (s < 20 || MAPV.anim) return;
+  // En suivi, la zone est celle du joueur : à la porte d'une ville, le centre tombe dans deux rectangles et la zone basculait sans fin.
+  if (s < 20 || MAPV.anim || (MAPV.follow && MAPV.zone && livePos())) return;
   const off = (z) => {
     const mx = nearX((z.g[0] + z.g[2]) / 2);
     return Math.max(Math.abs(MAPV.cx - mx) / ((z.g[2] - z.g[0]) / 2), Math.abs(MAPV.cy - (z.g[1] + z.g[3]) / 2) / ((z.g[3] - z.g[1]) / 2));
@@ -1921,6 +1932,13 @@ function drawMap() {
   if (center && center.id !== MAPV.zone) { MAPV.zone = center.id; $("#map-zone").value = String(center.id); MAPV.pin = null; mapZoneChanged(); }
 }
 
+// la fiche ouverte est retenue par sa place dans la liste : à chaque nouvelle liste, on la retrouve par son identité, ou on la ferme
+function pointGarde(quoi, id, avant, apres, cle) {
+  const s = MAPV[quoi];
+  if (!s || s.z !== id || !avant) return;
+  const p = avant[s.i], i = p ? (apres || []).findIndex((n) => cle(n) === cle(p)) : -1;
+  MAPV[quoi] = i < 0 ? null : { z: id, i };
+}
 async function loadMarkers(id) {
   const k = `${state.key}:${id}`;
   if ((MAPV.markers[k] && MAPV.markers[k].rev === MAPV.rev) || MAPV.loading.has(k)) return;
@@ -1928,6 +1946,7 @@ async function loadMarkers(id) {
   const rev = MAPV.rev, r = await call("mapMarkers", { id, key: state.key }).catch(() => null);
   if (!r) { setTimeout(() => { MAPV.loading.delete(k); if (carteVisible()) mapRedraw(); }, 5000); return; } // nouvel essai plus tard
   MAPV.loading.delete(k);
+  pointGarde("pin", id, MAPV.markers[k]?.pins, r.pins, (p) => `${p.kind}:${p.who?.type}:${p.who?.id}:${p.x}:${p.y}`);
   r.rev = rev; MAPV.markers[k] = r; // données changées pendant l'appel : le redessin relit
   mapRedraw();
   if (id === MAPV.zone) renderMapSide();
@@ -1958,6 +1977,7 @@ async function loadPois(id) {
   const rev = MAPV.rev, r = await call("mapPois", { id, key: state.key }).catch(() => null);
   if (!r) { setTimeout(() => { MAPV.poiLoading.delete(k); if (carteVisible()) mapRedraw(); }, 5000); return; }
   MAPV.poiLoading.delete(k);
+  pointGarde("poiSel", id, MAPV.pois[k]?.pois, r.pois, (p) => `${p.type}:${p.id}:${p.x}:${p.y}`);
   r.rev = rev; MAPV.pois[k] = r;
   mapRedraw();
   if (id === MAPV.zone) { renderMapSide(); renderMapFilters(); }
@@ -2073,8 +2093,8 @@ function fitZonePoints(z, pts) {
 async function mapRouteTo(lieu, game) {
   const lv = livePos();
   const req = { lieu, ...(lv ? { depuis: { uimap: lv.mapID, x: lv.x, y: lv.y } } : {}) };
-  const plan = await call("mapPlan", { key: state.key, req }).catch(() => null);
-  if (!plan || plan.error) return;
+  const plan = await call("mapPlan", { key: state.key, req }).catch((e) => ({ error: e.message || String(e) }));
+  if (!plan || plan.error) return toast(`Trajet impossible${plan?.error ? ` : ${esc(plan.error)}` : "."}`);
   MAPV.plan = plan; MAPV.focus = null;
   MAPV.gameTarget = game || null;
   if (game) gameSend(game);
@@ -2160,7 +2180,7 @@ async function openChatMap(req, game) {
   const lv0 = livePos(); // trajet depuis la position en direct si la liaison voit le jeu
   if (lv0 && !req.depuis) req = { ...req, depuis: { uimap: lv0.mapID, x: lv0.x, y: lv0.y } };
   const plan = await call("mapPlan", { key: state.key, req }).catch((e) => ({ error: e.message || String(e) }));
-  if (!plan || plan.error) return;
+  if (!plan || plan.error) return toast(`Carte impossible${plan?.error ? ` : ${esc(plan.error)}` : "."}`);
   const wasOpen = chatMapOpen;
   chatMapOpen = true;
   $("#chat-map").hidden = false;
@@ -2219,7 +2239,7 @@ function planLegendHTML(p) {
   } else if (p.target) html += `<div class="lg-row"><span class="lg-n" style="background:#39d0ff">★</span><div>${place(p.target)}</div></div>`;
   if (p.route?.steps) {
     html += `<div class="lg-q" style="margin-top:8px">Trajet le plus rapide : ${esc(p.route.totalText)}</div>`;
-    const ICON = { sol: "🐾", vol: "🦅", zeppelin: "🎈", bateau: "⛵", foyer: "🏠", "téléportation": "✨" };
+    const ICON = { sol: "🐾", vol: "🦅", zeppelin: "🎈", dirigeable: "🎈", tram: "🚋", bateau: "⛵", foyer: "🏠", portail: "✨", "téléportation": "✨" };
     html += p.route.steps.map((st) => `<div class="lg-row"><span>${ICON[st.mode] || "•"}</span><div>${esc(st.text)}</div><span class="lg-t">${st.secs < 90 ? st.secs + " s" : Math.round(st.secs / 60) + " min"}</span></div>`).join("");
   } else if (p.route?.error) html += `<div class="lg-warn">${esc(p.route.error)}</div>`;
   else if (!p.me) html += `<div class="lg-warn">Position inconnue. Faire /reload en jeu.</div>`;
@@ -2233,7 +2253,7 @@ function planLegendHTML(p) {
 // Dessin du plan dans le calque monde : trajet (SVG, trait d'épaisseur fixe à l'écran) et étapes numérotées
 function drawPlan(copiesShift) {
   const p = MAPV.plan, svg = $("#map-route");
-  if (!p) { svg.innerHTML = ""; return ""; }
+  if (!p) { if (svg.trace !== "") svg.innerHTML = svg.trace = ""; return ""; }
   let html = "", lines = "";
   const P = MAPV.world.period;
   for (const sh of copiesShift) {
@@ -2255,14 +2275,16 @@ function drawPlan(copiesShift) {
       const ax = nearX(a[0]) + sh, bx = ax + ((((b[0] - a[0]) % P) + P * 1.5) % P - P / 2);
       // épaisseur et pointillés en unités du monde (/ zoom) : constants à l'écran malgré la mise à l'échelle CSS
       const k = 1 / MAPV.s;
-      const st2 = { sol: [3, null], vol: [3, [10, 7]], zeppelin: [3, [3, 6]], bateau: [3, [3, 6]], foyer: [2.5, [2, 7]], "téléportation": [2.5, [2, 7]] }[st.mode] || [3, null];
-      const cls = { sol: "r-sol", vol: "r-vol", zeppelin: "r-eau", bateau: "r-eau", foyer: "r-tp", "téléportation": "r-tp" }[st.mode] || "r-sol";
+      const st2 = { sol: [3, null], vol: [3, [10, 7]], zeppelin: [3, [3, 6]], dirigeable: [3, [3, 6]], tram: [3, [3, 6]], bateau: [3, [3, 6]], foyer: [2.5, [2, 7]], portail: [2.5, [2, 7]], "téléportation": [2.5, [2, 7]] }[st.mode] || [3, null];
+      const cls = { sol: "r-sol", vol: "r-vol", zeppelin: "r-eau", dirigeable: "r-eau", tram: "r-eau", bateau: "r-eau", foyer: "r-tp", portail: "r-tp", "téléportation": "r-tp" }[st.mode] || "r-sol";
       const dash = st2[1] ? `stroke-dasharray:${st2[1].map((v) => v * k).join(" ")};` : "";
-      const pts = `${ax},${a[1]} ${bx},${b[1]}`;
+      // à pied : le vrai chemin quand le moteur le donne, sinon tout droit
+      const tr = st.mode === "sol" && st.pts?.length > 1 ? (st.monde ||= st.pts.map(([x, y]) => blockToWorld(st.from.cont, x, y)).filter(Boolean)) : [];
+      const pts = tr.length > 1 ? tr.map(([x, y]) => `${ax + x - a[0]},${y}`).join(" ") : `${ax},${a[1]} ${bx},${b[1]}`;
       lines += `<polyline class="r-halo" points="${pts}" style="stroke-width:${6 * k}"/><polyline class="${cls}" points="${pts}" style="stroke-width:${st2[0] * k};${dash}"/>`;
     }
   }
-  svg.innerHTML = lines;
+  if (svg.trace !== lines) svg.innerHTML = svg.trace = lines; // même vue : rien à réécrire
   return html;
 }
 
@@ -2719,7 +2741,8 @@ async function renderAccountInv() {
     <input class="input" id="inv-q" placeholder="Nom d'objet…" style="width:100%;margin-bottom:12px"><div id="inv-found"></div>`;
   $$("[data-ck]", body).forEach((el) => el.addEventListener("click", async () => { state.key = el.dataset.ck; await loadChar(); invTab = "bags"; $$("[data-inv]").forEach((x) => x.classList.toggle("on", x.dataset.inv === "bags")); renderInventory(); }));
   const go = async () => {
-    const q = $("#inv-q").value.trim();
+    const q = $("#inv-q")?.value.trim();
+    if (q === undefined) return; // onglet quitté entre-temps
     if (q.length < 2) { $("#inv-found").innerHTML = ""; return; }
     const res = await call("findItem", { query: q }).catch((e) => ({ error: e.message }));
     if (res.error || !res.hits) { $("#inv-found").innerHTML = `<div class="empty-note">${esc(res.error || "Recherche impossible.")}</div>`; return; }
@@ -3097,7 +3120,7 @@ $("#addon-update-all").addEventListener("click", async (e) => {
   try {
     const r = await call("addonUpdateAll");
     const ok = r.updated.filter((x) => x.ok).map((x) => x.addon);
-    const ko = r.updated.filter((x) => !x.ok);
+    const ko = r.updated.filter((x) => !x.ok && !x.skipped);
     toast(`${ok.length ? `<b>${pl(ok.length, "addon")}</b> mis à jour : ${esc(ok.join(", "))}.` : "Rien à mettre à jour."}${ko.length ? `<br>Échecs : ${esc(ko.map((x) => `${x.addon} (${x.error})`).join(" ; "))}` : ""}<br>Faire /reload en jeu.`);
   } catch (err) { toast(`Échec : ${esc(err.message)}`); }
   e.target.disabled = false; e.target.textContent = "Tout mettre à jour";
@@ -3121,8 +3144,8 @@ async function addFromLink() {
 $("#addon-link-go").addEventListener("click", addFromLink);
 $("#addon-link").addEventListener("keydown", (e) => { if (e.key === "Enter") addFromLink(); });
 $("#addon-prompt").addEventListener("input", autoGrow);
-$("#addon-prompt").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendPrompt($("#addon-prompt").value, "addons"); } });
-$("#addon-send").addEventListener("click", () => sendPrompt($("#addon-prompt").value, "addons"));
+$("#addon-prompt").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendPrompt($("#addon-prompt").value, "addons", { saisie: true }); } });
+$("#addon-send").addEventListener("click", () => sendPrompt($("#addon-prompt").value, "addons", { saisie: true }));
 $("#addon-stop").addEventListener("click", stopChat);
 
 G.onService((m) => {
@@ -3179,7 +3202,7 @@ ${sndRow(cat, "done", "Son de réponse prête", `Joué quand le GPS ou la répon
     <div class="settings-row"><span class="gold">Installation ${qtip("Dossier du jeu, addon, polices, base du jeu, Claude Code.")}</span><div><button class="btn small" id="set-setup">Vérifier l'installation</button></div></div>
     <div class="settings-row" id="set-bigiui-row" hidden><span class="gold">Interface BigiUI ${qtip("Installation, anciens addons, retour à l'ancienne interface.")}</span><div><button class="btn small" id="set-bigiui">Ouvrir</button></div></div>
     <div class="settings-row"><span class="gold">Addon en jeu ${qtip("Banque, courrier et métiers : à ouvrir au moins une fois par personnage pour être enregistrés.")}</span><div class="small muted"><span class="gold">/bigitools</span> : données enregistrées</div></div>`;
-  $$("[data-del-note]").forEach((b) => b.addEventListener("click", async () => { try { await call("removeNote", { id: Number(b.dataset.delNote) }); renderSettings(); } catch (err) { toast(`Suppression impossible : ${esc(err.message)}`); } }));
+  $$("[data-del-note]").forEach((b) => b.addEventListener("click", async () => { try { await call("removeNote", { id: Number(b.dataset.delNote) }); const t = $("#note-text")?.value || "", k = $("#note-kind")?.value; await renderSettings(); if (t) { $("#note-text").value = t; $("#note-kind").value = k; } } catch (err) { toast(`Suppression impossible : ${esc(err.message)}`); } }));
   $("#note-add").addEventListener("click", async () => {
     const text = $("#note-text").value.trim();
     if (!text) return;
@@ -4313,8 +4336,8 @@ function gdBindStart(box) {
 }
 // assistant du guide (canal « guide »)
 $("#gd-prompt").addEventListener("input", autoGrow);
-$("#gd-prompt").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendPrompt($("#gd-prompt").value, "guide"); } });
-$("#gd-send").addEventListener("click", () => sendPrompt($("#gd-prompt").value, "guide"));
+$("#gd-prompt").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendPrompt($("#gd-prompt").value, "guide", { saisie: true }); } });
+$("#gd-send").addEventListener("click", () => sendPrompt($("#gd-prompt").value, "guide", { saisie: true }));
 $("#gd-ia-stop").addEventListener("click", stopChat);
 $("#gd-ia-new").addEventListener("click", () => { if (streaming?.ch === "guide") return toast("Réponse en cours."); if (conv.guides) delete conv.guides[guideConvKey()]; saveConv(); renderMessages("guide"); });
 // ---- points vivants (le joueur, le groupe) : les positions arrivent par à-coups (5 par seconde pour le joueur, 1 ou 2 pour le groupe) ;
@@ -4932,7 +4955,7 @@ function addonConfirm(kind, input, fromCh = "main") {
 window.__addonConfirm = addonConfirm; // diagnostic (tests)
 
 // ================================================================= accès : clés, harmonisations et quêtes de donjon, perso par perso
-const ACC = { data: null, mode: localStorage.getItem("bt.acc") || "tout", sel: null, busy: false };
+const ACC = { data: null, mode: localStorage.getItem("bt.acc") || "tout", sel: null, busy: false, v: 0 };
 const ACC_ICON = { acquis: "✓", "en cours": "▶", "pas commencé": "•", "niveau trop bas": "🔒" };
 const accSlug = (s) => String(s).replace(/\s+/g, "-");
 async function renderAccess() {
@@ -4940,15 +4963,14 @@ async function renderAccess() {
   if (!ACC.data && !ACC.busy) {
     ACC.busy = true;
     $("#acc-grid").innerHTML = `<div class="loading">Calcul des accès…</div>`;
-    ACC.data = await call("accessOverview").catch((e) => ({ error: e.message }));
+    let v; do { v = ACC.v; ACC.data = await call("accessOverview").catch((e) => ({ error: e.message })); } while (v !== ACC.v); // données changées pendant le calcul : à refaire
     ACC.busy = false;
   }
   const d = ACC.data;
   if (!d) return;
   if (d.error) { ACC.data = null; failBox($("#acc-grid"), d.error, renderAccess); return; }
   const persos = [...d.persos].sort((a, b) => b.level - a.level);
-  const dup = new Set(persos.map((p) => p.name)).size < persos.length;
-  const label = (p) => (dup ? p.key.slice(p.key.indexOf("-") + 1) : p.name);
+  const label = (p) => charLabel(p.key);
   const insts = d.instances.filter((i) => ACC.mode === "tout" || (ACC.mode === "cle" ? i.acces.length : i.type === ACC.mode));
   const cell = (i, p) => {
     const q = i.quetes[p.key];
@@ -5226,14 +5248,15 @@ async function renderAccount() {
   $$(".acct-card", box).forEach((el) => el.addEventListener("click", async () => { state.key = el.dataset.ck; await loadChar(); }));
   let tm;
   const qui = async () => {
-    const q = $("#who-q").value.trim();
+    const q = $("#who-q")?.value.trim();
+    if (q === undefined) return;
     if (q.length < 2) { $("#who-res").innerHTML = ""; return; }
     const r = await call("whoKnows", { query: q }).catch((e) => ({ error: e.message }));
-    if (r.error) return;
+    if (r.error || !$("#who-res")) return;
     const by = {};
     for (const h of r.hits) (by[h.kind] ||= []).push(h);
     $("#who-res").innerHTML = r.hits.length ? Object.entries(by).map(([k, list]) => `<div class="dq"><div class="dq-h"><b>${esc(k)}</b><span class="muted small">${list.length}</span></div>
-      <table class="inv-t"><tbody>${list.slice(0, 40).map((h) => `<tr><td>${esc(charLabel(h.char))}</td><td>${h.id ? `<span class="wowlink" data-tt="item:${h.id}" data-kind="item" data-id="${h.id}">${esc(h.what)}</span>` : h.questId ? `<span class="wowlink" data-tt="quest:${h.questId}" data-kind="quest" data-id="${h.questId}">${esc(h.what)}</span>` : esc(h.what)}</td><td class="muted">${esc(h.detail || "")}</td></tr>`).join("")}</tbody></table></div>`).join("")
+      <table class="inv-t"><tbody>${list.map((h) => `<tr><td>${esc(charLabel(h.char))}</td><td>${h.id ? `<span class="wowlink" data-tt="item:${h.id}" data-kind="item" data-id="${h.id}">${esc(h.what)}</span>` : h.questId ? `<span class="wowlink" data-tt="quest:${h.questId}" data-kind="quest" data-id="${h.questId}">${esc(h.what)}</span>` : esc(h.what)}</td><td class="muted">${esc(h.detail || "")}</td></tr>`).join("")}</tbody></table></div>`).join("")
       : `<div class="empty-note">Aucun résultat.</div>`;
   };
   $("#who-q").addEventListener("input", () => { clearTimeout(tm); tm = setTimeout(qui, 250); });

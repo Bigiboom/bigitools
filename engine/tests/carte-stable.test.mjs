@@ -56,3 +56,19 @@ test("Grottes : ni ouverture ni fermeture sur un état d'un instant, ✕ respect
     joue("MAPV.cave = { id: 99, auto: false }; MAPV.caveNon = null"); pas(3000, true); assert.equal(joue("MAPV.cave.id"), 99, "choix du joueur");
   } finally { Date.now = vrai; }
 });
+
+test("Suivi : à la porte d'une ville, la zone affichée reste celle du joueur", () => {
+  // deux rectangles qui se recouvrent : la ville (10 à 12) et la région autour (8 à 20) ; le joueur est au bord de la ville
+  joue(monde + `MAPV.zones = [{ id: 1, name: "Ville", type: 3, cont: 1, g: [10, 10, 12, 12] }, { id: 2, name: "Région", type: 3, cont: 1, g: [8, 8, 20, 20] }];
+    MAPV.cx = 11.9; MAPV.cy = 11.9; MAPV.s = 64; MAPV.anim = null; MAPV.follow = true; MAPV.zone = 1; state.key = "A";
+    LIVE.state = { mapID: 1, x: 95, y: 95 }; LIVE.at = Date.now(); LIVE.since = Date.now() - 60000; LIVE.whoPage = true; LIVE.sur = "A";`);
+  assert.ok(joue("livePos()"), "position en direct");
+  joue("drawMap()"); assert.equal(joue("MAPV.zone"), 1);
+  joue("MAPV.follow = false; drawMap()"); assert.equal(joue("MAPV.zone"), 2, "sans suivi, la zone au centre");
+});
+
+test("Fiche ouverte : retrouvée par son identité quand la liste change, fermée si elle a disparu", () => {
+  const cle = "(p) => p.id";
+  joue("MAPV.pin = { z: 1, i: 1 }"); joue(`pointGarde("pin", 1, [{ id: 7 }, { id: 8 }], [{ id: 5 }, { id: 7 }, { id: 8 }], ${cle})`); assert.deepEqual(joue("MAPV.pin"), { z: 1, i: 2 });
+  joue(`pointGarde("pin", 1, [{ id: 5 }, { id: 7 }, { id: 8 }], [{ id: 5 }], ${cle})`); assert.equal(joue("MAPV.pin"), null);
+});

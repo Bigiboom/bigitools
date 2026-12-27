@@ -38,17 +38,48 @@ function CHEMIN(c, ax, ay, az, bx, by, bz, camp)
   end
   return "!" .. tostring(why)
 end
+-- hauteurs des sols à une place, carte chargée au besoin
+local function etages(c, x, y)
+  local S, t = NS.Nav3DTileStore, {}
+  local st = S.State(c)
+  if not st then return t, 0 end
+  S.GetTile(st, S.WorldToTile(st, x, y))
+  return t, M.SurfacesAt(c, x, y, t) or 0
+end
 -- distances à pied d'un point vers plusieurs : yards de chacun, « - » quand il est hors d'atteinte
 function LOIN(c, ax, ay, liste, camp, exact)
   NS.Path.exactMany = exact == "oui"
   local cibles, out = {}, {}
   for x, y in liste:gmatch("([^,;]+),([^,;]+)") do cibles[#cibles + 1] = { x = tonumber(x), y = tonumber(y) } end
-  local cost, why, exp, yards = M.FindManySync(c, { x = ax, y = ay }, cibles, { profile = camp })
+  local depart, cost, yards, _ = { x = ax, y = ay }
+  cost, _, _, yards = M.FindManySync(c, depart, cibles, { profile = camp })
+  local function rien() for i = 1, #cibles do if cost and cost[i] then return false end end return true end
+  -- Rien d'atteint : le départ a peut-être été accroché au mauvais étage, lui aussi.
+  if rien() then
+    local t, n = etages(c, ax, ay)
+    if n > 1 then for k = 1, n do
+      depart = { x = ax, y = ay, z = t[k] }
+      cost, _, _, yards = M.FindManySync(c, depart, cibles, { profile = camp })
+      if not rien() then break end
+    end end
+  end
+  -- Sans hauteur donnée, le moteur accroche la cible à un seul sol : sous une auberge ou dans une tour, ce peut être le mauvais, coupé du
+  -- reste. Les cibles manquées sont reprises à chacun de leurs étages.
+  local reprises, qui = {}, {}
+  for i, p in ipairs(cibles) do if not (cost and cost[i]) then
+    local t, n = etages(c, p.x, p.y)
+    if n > 1 then for k = 1, n do reprises[#reprises + 1], qui[#qui + 1] = { x = p.x, y = p.y, z = t[k] }, i end end
+  end end
+  if cost and #reprises > 0 then
+    local c2, _, _, y2 = M.FindManySync(c, depart, reprises, { profile = camp })
+    yards = yards or {}
+    for k, i in ipairs(qui) do if c2 and c2[k] and (not cost[i] or c2[k] < cost[i]) then cost[i], yards[i] = c2[k], y2 and y2[k] or c2[k] end end
+  end
   for i = 1, #cibles do out[i] = cost and cost[i] and tostring(yards and yards[i] or cost[i]) or "-" end
   return table.concat(out, ";")
 end
 function PRETE(c) local D = BigiToolsNavData and BigiToolsNavData[c] return D and M.ValidateMap(c, D) and M.State(c) and "oui" or "non" end
-function SOLS(c, x, y) local t, s = {}, {} for i = 1, M.SurfacesAt(c, x, y, t) or 0 do s[i] = string.format("%.2f", t[i]) end return table.concat(s, ";") end`;
+function SOLS(c, x, y) local s, t, n = {}, etages(c, x, y) for i = 1, n do s[i] = string.format("%.2f", t[i]) end return table.concat(s, ";") end`;
 
 const usine = new LuaFactory();
 export async function neuf() { // exporté pour les tests (tests/sim/nav.mjs)
@@ -128,7 +159,10 @@ export function distances(cont, from, points, { horde = null } = {}) {
   if (r.every((v) => v === Infinity)) {
     const pres = droit.map((d, i) => i).sort((a, b) => droit[a] - droit[b]);
     if (droit[pres[0]] < 1500 && vrai(pres[0])) for (const i of pres.slice(1)) vrai(i);
-  } else r.forEach((v, i) => { if (v < Infinity && droit[i] < 1000 && v > 60 && v > 1.8 * droit[i]) vrai(i); });
+  } else {
+    let essais = 3; // une cible vraiment hors d'atteinte coûte une recherche entière
+    r.forEach((v, i) => { if (v === Infinity ? droit[i] < 600 && essais-- > 0 : droit[i] < 1000 && v > 60 && v > 1.8 * droit[i]) vrai(i); });
+  }
   return r;
 }
 // hauteurs des sols à une place du monde
