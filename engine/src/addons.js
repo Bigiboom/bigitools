@@ -295,7 +295,7 @@ export async function checkUpdates({ onProgress, stop } = {}) {
   const muet = pannes > 0 && !joints; // hors ligne : la date de la dernière vérification réussie reste
   const result = { checkedAt: muet && avant?.checkedAt ? avant.checkedAt : new Date().toISOString(), ...(muet && { horsLigne: true }), addons: out, updates: out.filter((r) => r.status === "update").length };
   writeJSON(CHECK_FILE, result);
-  writeReminder(result);
+  try { writeReminder(result); } catch { /* fichier tenu par le jeu ou protégé : le rappel suivra à la prochaine vérification */ }
   return result;
 }
 export const lastCheck = () => readJSON(CHECK_FILE, null);

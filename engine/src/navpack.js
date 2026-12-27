@@ -8,6 +8,7 @@ import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { WOW_DIR } from "./paths.js";
 import { interfaceDe } from "./interface.js";
+import { renomme } from "./files.js";
 import { LISTE, fichiersDe } from "./nav3d.js";
 
 const FORMAT = 2; // à augmenter quand packMap écrit autre chose avec les mêmes données
@@ -59,8 +60,11 @@ export function packMap(cont, addonsDir) {
     "## Notes: Cartes de marche de la flèche BigiTools, chargées sur ce continent. Cartes de Polestar (GPL-3.0-or-later).",
     "## IconTexture: Interface\\AddOns\\BigiTools\\Icon", "## Author: BigiTools ; cartes de Polestar", `## Version: ${LISTE.version}`, `## X-Empreinte: ${empreinte(cont)}`,
     "## X-License: GPL-3.0-or-later", "## LoadOnDemand: 1", "## Dependencies: BigiTools", "", ...l.map(nomDe), ""].join("\n"));
-  fs.rmSync(dir, { recursive: true, force: true });
-  fs.renameSync(tmp, dir);
+  // L'ancien dossier ne part qu'une fois le nouveau en place : un fichier retenu un instant par l'antivirus ne prive pas le jeu de cartes.
+  const vieux = `${dir}.vieux.tmp`;
+  if (fs.existsSync(dir)) renomme(dir, vieux);
+  try { renomme(tmp, dir); } catch (e) { try { if (fs.existsSync(vieux)) renomme(vieux, dir); } catch { /* remis au prochain passage */ } throw e; }
+  try { fs.rmSync(vieux, { recursive: true, force: true }); } catch { /* effacé au prochain passage */ }
   return { dir, files: l.length, bytes };
 }
 

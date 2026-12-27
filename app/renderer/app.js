@@ -1715,9 +1715,10 @@ function caveName(c) {
   const z = (MAPV.zones || []).find((z) => z.g && z.cont === c.cont && z.type === 3 && cx >= z.g[0] && cx <= z.g[2] && cy >= z.g[1] && cy <= z.g[3]);
   return z ? `Grotte, ${z.name}` : "Grotte";
 }
+const caveEchec = (id) => MAPV.caveEchec?.id === id && Date.now() < MAPV.caveEchec.fin; // carte introuvable à l'instant : pas rouverte en boucle
 async function showCave(id, auto = false) {
   const c = (MAPV.caves || []).find((x) => x.id === id);
-  if (!c) return;
+  if (!c || (auto && caveEchec(id))) return;
   MAPV.cave = { id, auto };
   const box = $("#map-caves");
   const fit = Math.min(MAPV.W / (c.g[2] - c.g[0]), MAPV.H / (c.g[3] - c.g[1])) * 0.92;
@@ -1737,7 +1738,7 @@ async function showCave(id, auto = false) {
   if (!CAVE_IMG.has(id)) CAVE_IMG.set(id, await call("caveImage", { id }).catch(() => null));
   if (MAPV.cave?.id !== id) return;
   const im = CAVE_IMG.get(id);
-  if (!im) { CAVE_IMG.delete(id); hideCave(); return; }
+  if (!im) { CAVE_IMG.delete(id); MAPV.caveEchec = { id, fin: Date.now() + 60000 }; hideCave(); if (!auto) toast("Carte de la grotte indisponible pour le moment."); return; }
   const x = nearX(c.g[0]), w = c.g[2] - c.g[0], h = c.g[3] - c.g[1];
   // image à sa taille puis réduite par la transformation : une image de moins d'un pixel ne serait pas dessinée
   box.innerHTML = `<img class="mcave-img${c.mini ? " mini" : ""}" src="${im.src}" style="transform:translate(${x}px,${c.g[1]}px) scale(${w / im.w},${h / im.h});width:${im.w}px;height:${im.h}px" draggable="false">`;
@@ -2093,7 +2094,9 @@ function fitZonePoints(z, pts) {
 async function mapRouteTo(lieu, game) {
   const lv = livePos();
   const req = { lieu, ...(lv ? { depuis: { uimap: lv.mapID, x: lv.x, y: lv.y } } : {}) };
-  const plan = await call("mapPlan", { key: state.key, req }).catch((e) => ({ error: e.message || String(e) }));
+  const k0 = state.key, tour = MAPV.demande = (MAPV.demande || 0) + 1;
+  const plan = await call("mapPlan", { key: k0, req }).catch((e) => ({ error: e.message || String(e) }));
+  if (state.key !== k0 || MAPV.demande !== tour) return; // autre personnage, ou autre trajet demandé entre-temps
   if (!plan || plan.error) return toast(`Trajet impossible${plan?.error ? ` : ${esc(plan.error)}` : "."}`);
   MAPV.plan = plan; MAPV.focus = null;
   MAPV.gameTarget = game || null;
@@ -2179,7 +2182,9 @@ async function openChatMap(req, game) {
   try { await mapEnsure(); } catch (e) { toast(esc(e.message)); return; }
   const lv0 = livePos(); // trajet depuis la position en direct si la liaison voit le jeu
   if (lv0 && !req.depuis) req = { ...req, depuis: { uimap: lv0.mapID, x: lv0.x, y: lv0.y } };
-  const plan = await call("mapPlan", { key: state.key, req }).catch((e) => ({ error: e.message || String(e) }));
+  const k0 = state.key, tour = MAPV.demande = (MAPV.demande || 0) + 1;
+  const plan = await call("mapPlan", { key: k0, req }).catch((e) => ({ error: e.message || String(e) }));
+  if (state.key !== k0 || MAPV.demande !== tour) return;
   if (!plan || plan.error) return toast(`Carte impossible${plan?.error ? ` : ${esc(plan.error)}` : "."}`);
   const wasOpen = chatMapOpen;
   chatMapOpen = true;
@@ -2980,9 +2985,10 @@ function showAppUpdate(u) {
     : `<b>Mise à jour ${esc(u.version || "")}</b><div class="muted small">Échec du téléchargement : nouvel essai dans quelques heures.</div><div class="confirm-btns"><button class="btn small ghost" data-no>OK</button></div>`;
   updBox.querySelector("[data-no]")?.addEventListener("click", () => { updBox.remove(); updBox = null; });
   updBox.querySelector("[data-ok]")?.addEventListener("click", async (e) => {
-    e.currentTarget.disabled = true;
+    const b = e.currentTarget;
+    b.disabled = true;
     if (u.state === "available") { G.openExternal(u.url); updBox.remove(); updBox = null; }
-    else if (u.state === "ready") await G.appUpdate.install();
+    else if (u.state === "ready") { if (!(await G.appUpdate.install().catch(() => false))) b.disabled = false; } // refusé (remplacement en cours) : le bouton reste utilisable
   });
 }
 G.onDisque?.((m) => toast(`<b>Enregistrement impossible</b><div class="muted small">${esc(m)}</div>`));
@@ -3053,6 +3059,7 @@ function renderInstalled(inst) {
   $$("#addon-installed [data-act]").forEach((b) => b.addEventListener("click", () => addonAction(b)));
 }
 
+let addonOccupe = false; // une action en cours : la liste n'est pas redessinée, ses boutons redeviendraient cliquables
 async function addonAction(btn) {
   const key = btn.closest(".arow").dataset.key;
   const act = btn.dataset.act;
@@ -3064,12 +3071,14 @@ async function addonAction(btn) {
   }
   $$("#addon-installed button").forEach((b) => (b.disabled = true));
   btn.textContent = act === "update" ? "Mise à jour…" : "Retrait…";
+  addonOccupe = true;
   try {
     const r = act === "update" ? await call("addonUpdate", { key }) : await call("addonUninstall", { key });
-    toast(act === "update" ? `<b>${esc(r.addon)}</b> mis à jour en ${esc(r.version)}. Faire /reload en jeu.` : `<b>${esc(r.addon)}</b> retiré (dossiers dans la sauvegarde du jour).`);
+    toast(act === "update" ? `<b>${esc(r.addon)}</b> mis à jour en ${esc(r.version)}. Relancer le jeu s'il est ouvert.` : `<b>${esc(r.addon)}</b> retiré (dossiers dans la sauvegarde du jour).`);
   } catch (e) {
     toast(`Échec : ${esc(e.message)}`);
   }
+  addonOccupe = false;
   loadAddons();
 }
 
@@ -3090,7 +3099,7 @@ async function renderTop() {
     b.disabled = true; b.textContent = "Installation…";
     try {
       const r = await call("addonInstall", { ref: b.dataset.install });
-      toast(`<b>${esc(r.addon)}</b> ${esc(r.version)} installé${r.camelotTocCreated?.length ? " (correctif Forever appliqué)" : ""}. Faire /reload en jeu.`);
+      toast(`<b>${esc(r.addon)}</b> ${esc(r.version)} installé${r.camelotTocCreated?.length ? " (correctif Forever appliqué)" : ""}. Relancer le jeu s'il est ouvert.`);
     } catch (e) {
       toast(`Installation impossible : ${esc(e.message)}<br><span class="muted">La console Addons peut chercher une autre source.</span>`);
     }
@@ -3121,7 +3130,7 @@ $("#addon-update-all").addEventListener("click", async (e) => {
     const r = await call("addonUpdateAll");
     const ok = r.updated.filter((x) => x.ok).map((x) => x.addon);
     const ko = r.updated.filter((x) => !x.ok && !x.skipped);
-    toast(`${ok.length ? `<b>${pl(ok.length, "addon")}</b> mis à jour : ${esc(ok.join(", "))}.` : "Rien à mettre à jour."}${ko.length ? `<br>Échecs : ${esc(ko.map((x) => `${x.addon} (${x.error})`).join(" ; "))}` : ""}<br>Faire /reload en jeu.`);
+    toast(`${ok.length ? `<b>${pl(ok.length, "addon")}</b> mis à jour : ${esc(ok.join(", "))}.` : "Rien à mettre à jour."}${ko.length ? `<br>Échecs : ${esc(ko.map((x) => `${x.addon} (${x.error})`).join(" ; "))}` : ""}<br>Relancer le jeu s'il est ouvert.`);
   } catch (err) { toast(`Échec : ${esc(err.message)}`); }
   e.target.disabled = false; e.target.textContent = "Tout mettre à jour";
   loadAddons();
@@ -3133,7 +3142,7 @@ async function addFromLink() {
   btn.disabled = true; btn.textContent = "Installation…";
   try {
     const r = await call("addonInstall", { ref });
-    toast(`<b>${esc(r.addon)}</b> ${esc(r.version)} installé${r.camelotTocCreated?.length ? " (correctif Forever appliqué)" : ""}. Mises à jour suivies. Faire /reload en jeu.`);
+    toast(`<b>${esc(r.addon)}</b> ${esc(r.version)} installé${r.camelotTocCreated?.length ? " (correctif Forever appliqué)" : ""}. Mises à jour suivies. Relancer le jeu s'il est ouvert.`);
     inp.value = "";
   } catch (e) {
     toast(`Installation impossible : ${esc(e.message)}`);
@@ -3153,7 +3162,7 @@ G.onService((m) => {
     const ok = m.data.updated.filter((x) => x.ok).map((x) => x.addon);
     const skip = m.data.updated.filter((x) => x.skipped).map((x) => x.addon);
     const ko = m.data.updated.filter((x) => !x.ok && !x.skipped);
-    if (ok.length || ko.length || skip.length) toast(`${ok.length ? `Mis à jour automatiquement : <b>${esc(ok.join(", "))}</b>. Faire /reload en jeu.` : ""}`
+    if (ok.length || ko.length || skip.length) toast(`${ok.length ? `Mis à jour automatiquement : <b>${esc(ok.join(", "))}</b>. Relancer le jeu s'il est ouvert.` : ""}`
       + `${skip.length ? `<br>À faire à la main : ${esc(skip.join(", "))}.` : ""}${ko.length ? `<br>Échecs : ${esc(ko.map((x) => `${x.addon} (${x.error})`).join(" ; "))}` : ""}`);
   }
   if (m.event === "addons-progress") $("#addon-checked").textContent = `Vérification ${m.data.i}/${m.data.n}…`;
@@ -3161,8 +3170,8 @@ G.onService((m) => {
     const first = !addonCheck;
     addonCheck = m.data;
     setAddonBadge(addonCheck);
-    if (state.view === "addons") loadAddons();
-    if (first && addonCheck.updates) toast(`<b>${pl(addonCheck.updates, "addon")}</b> à mettre à jour. Clic pour ouvrir.`, () => show("addons"));
+    if (state.view === "addons" && !addonOccupe) loadAddons();
+    if (first && addonCheck?.updates) toast(`<b>${pl(addonCheck.updates, "addon")}</b> à mettre à jour. Clic pour ouvrir.`, () => show("addons"));
   }
 });
 
@@ -3290,7 +3299,7 @@ async function liveStart() {
     const loop = async () => {
       if (LIVE.video !== v) return;
       const t0 = performance.now();
-      await liveTick();
+      try { await liveTick(); } catch (e) { console.error("[direct]", e); } // une lecture ratée n'arrête pas la liaison
       if (LIVE.video !== v) return; // coupé pendant la lecture : liveStop a déjà prévu la suite
       const wait = liveEvery();
       liveFps(track, wait);
@@ -3652,12 +3661,16 @@ async function qgRefresh(force) {
     const k0 = state.key;
     const d = await call("guideState", { key: k0, pos: qgBlockPos(), live });
     if (state.key !== k0) { GUIDE.busy = false; return qgRefresh(true); } // perso changé pendant le calcul : réponse périmée
-    GUIDE.data = d;
+    GUIDE.data = d; GUIDE.rates = 0; GUIDE.dataKey = k0;
     call("guideJournal", { key: k0, d, pos: qgBlockPos(), mapID: lv?.mapID ?? state.raw?.position?.mapID ?? null }).catch(() => {}); // journal local des parties du joueur
     // autre perso ou autre guide : sa propre conversation (pas pendant une réponse en cours, qui reste dans la sienne)
     const ck = `${k0}|${d?.guideId || ""}`;
     if (ck !== GUIDE.convKey && streaming?.ch !== "guide") { GUIDE.convKey = ck; renderMessages("guide"); }
-  } catch (e) { GUIDE.data = { error: e.message }; }
+  } catch (e) {
+    // Une panne d'un instant (moteur relancé) n'efface ni l'étape ni son chemin : l'erreur s'affiche au troisième échec de suite.
+    GUIDE.rates = (GUIDE.rates || 0) + 1;
+    if (GUIDE.rates > 2 || !GUIDE.data || GUIDE.dataKey !== state.key) GUIDE.data = { error: e.message };
+  }
   GUIDE.busy = false;
   if (GUIDE.data?.none) { GUIDE.on = false; }
   qgRender();
@@ -3914,7 +3927,7 @@ function qgFrame(force) {
   let set = [...(me ? [me] : []), ...pts, ...(d.target.cont === cont || !pts.length ? [T] : [])], tight = false;
   if (me && pts.length) {
     const ahead = pts.filter((p) => dist(p, me) < near);
-    const cave = (MAPV.caves || []).find((c) => ahead.some((p) => p[0] >= c.g[0] && p[0] <= c.g[2] && p[1] >= c.g[1] && p[1] <= c.g[3]));
+    const cave = (MAPV.caves || []).find((c) => !caveEchec(c.id) && ahead.some((p) => p[0] >= c.g[0] && p[0] <= c.g[2] && p[1] >= c.g[1] && p[1] <= c.g[3]));
     const door = d.route?.indoor && dist(pts[pts.length - 1], me) < near ? pts[pts.length - 1] : null;
     if (cave || door) { tight = true; set = [me, ...ahead, ...(door ? [door, T] : [])]; }
     // le chemin entre dans une grotte connue : sa carte du jeu s'ouvre (intérieur visible, zoom fin), le joueur et toute la grotte cadrés

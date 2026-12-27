@@ -64,7 +64,9 @@ local function Add(tt, data)
     done[tt] = id
     local key = charKey()
     local me = D.c and D.c[key] or nil
-    local prices = D.m and (me and D.m[me.m] or select(2, next(D.m))) or nil
+    -- Personnage encore inconnu de l'app : les prix ne servent que s'il n'y a qu'un marché, jamais ceux d'un autre serveur ou d'un autre camp.
+    local seul = D.m and next(D.m)
+    local prices = D.m and (me and D.m[me.m] or not me and seul and next(D.m, seul) == nil and D.m[seul]) or nil
     local p = prices and prices[id]
     local v = me and me.v and me.v[id]
     local b = me and me.b and me.b[id]
@@ -85,7 +87,7 @@ local function Add(tt, data)
         if V then
             -- conseil court : le gain net pour l'HV, la raison pour garder, rien de plus
             local short = code == "h" and why:match("^(.-) net") or (code == "g" or code == "m") and why or nil
-            if short and code ~= "m" and #short > 46 then short = short:sub(1, 44) .. "…" end
+            if short and code ~= "m" and #short > 46 then short = short:sub(1, 44):gsub("[\194-\244][\128-\191]*$", "") .. "…" end -- jamais une lettre accentuée coupée en deux
             tt:AddLine(V[1] .. (short and short ~= "" and (" : " .. (code == "h" and (short .. " net") or short)) or ""), V[2], V[3], V[4])
         end
     end

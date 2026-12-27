@@ -47,6 +47,7 @@ import { WOW_DIR } from "./paths.js";
 import { NO_GAME_DB } from "./db.js";
 import { refreshPack } from "./packs.js";
 import { creePause } from "./pause.js";
+import { jeuOuvert } from "./bigiui.js";
 
 const send = (o) => process.stdout.write(JSON.stringify(o) + "\n");
 const PAUSE = creePause(); // remplacement du dossier AddOns par l'app : voir pause.js
@@ -363,14 +364,16 @@ const METHODS = {
 };
 
 // ---------------------------------------------------------------- addons
-let checking = null;
-function runAddonCheck() {
+let checking = null, reverifier = false;
+// apres : un addon vient de changer. Une vérification déjà partie a lu l'ancienne liste : une autre suit.
+function runAddonCheck(apres = false) {
+  if (apres && checking) reverifier = true;
   if (PAUSE.differe("vérification des addons", runAddonCheck)) return Promise.resolve(A.lastCheck());
   if (!checking) {
     checking = PAUSE.suit("vérification des addons", A.checkUpdates({ stop: () => PAUSE.active, onProgress: (i, n, title) => send({ event: "addons-progress", data: { i, n, title } }) })
       .then((r) => { send({ event: "addons", data: r }); return r; })
-      .catch((e) => ({ error: String(e.message || e) }))
-      .finally(() => { checking = null; }));
+      .catch((e) => { send({ event: "addons", data: A.lastCheck() || { checkedAt: null, addons: [], updates: 0 } }); return { error: String(e.message || e) }; })
+      .finally(() => { checking = null; if (reverifier) { reverifier = false; runAddonCheck(); } }));
   }
   return checking;
 }
@@ -381,26 +384,28 @@ const stop = () => PAUSE.active; // « tout mettre à jour » s'arrête entre de
 Object.assign(METHODS, {
   addonsInstalled: () => A.installed(),
   addonBackups: () => A.listBackups(),
-  addonRestore: addonJob(({ path: p }) => { const r = A.restoreBackup(p); runAddonCheck(); return r; }),
+  addonRestore: addonJob(({ path: p }) => { const r = A.restoreBackup(p); runAddonCheck(true); return r; }),
   addonBackupsClean: ({ dry }) => (dry ? A.cleanBackups({ dry }) : addonJob(() => A.cleanBackups({ dry }))()),
   addonsLast: () => A.lastCheck(),
   addonsCheck: () => runAddonCheck(),
   addonsTop: () => A.top(),
   addonTopDetails: ({ slug }) => A.topDetails(slug),
-  addonInstall: addonJob(async ({ ref, fileId }) => { const r = await A.install(ref, fileId ? { fileId } : undefined); runAddonCheck(); return r; }),
-  addonUpdate: addonJob(async ({ key }) => { const r = await A.update(key); runAddonCheck(); return r; }),
-  addonUpdateAll: addonJob(async () => { const r = await A.updateAll({ stop }); send({ event: "addons", data: A.lastCheck() }); return r; }),
+  addonInstall: addonJob(async ({ ref, fileId }) => { const r = await A.install(ref, fileId ? { fileId } : undefined); runAddonCheck(true); return r; }),
+  addonUpdate: addonJob(async ({ key }) => { const r = await A.update(key); runAddonCheck(true); return r; }),
+  addonUpdateAll: addonJob(async () => { const r = await A.updateAll({ stop }); if (checking) reverifier = true; send({ event: "addons", data: A.lastCheck() }); return r; }),
   // Cycle lancé par l'app au démarrage puis toutes les 6 h : vérifie, et met à jour si l'option est cochée
   addonsCycle: async ({ auto } = {}) => {
     const check = await runAddonCheck();
     if (!auto || !check.updates) return { check, updated: [] };
+    // Jeu ouvert : un addon remplacé sous lui peut se charger à moitié au prochain /reload. Reporté, l'app redemande plus tard.
+    if (await jeuOuvert(WOW_DIR).catch(() => true)) return { check, updated: [], reporte: true };
     const r = await addonJob(() => A.updateAll({ check, auto: true, stop }))();
     const after = A.lastCheck();
     send({ event: "addons", data: after });
     send({ event: "addons-auto", data: r });
     return { check: after, updated: r.updated };
   },
-  addonUninstall: addonJob(({ key }) => { const r = A.uninstall(key); runAddonCheck(); return r; }),
+  addonUninstall: addonJob(({ key }) => { const r = A.uninstall(key); runAddonCheck(true); return r; }),
 });
 
 const rl = readline.createInterface({ input: process.stdin });

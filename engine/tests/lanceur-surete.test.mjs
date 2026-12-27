@@ -117,12 +117,22 @@ test("app : occupée pendant toute l'opération, pause refusée = rien ne bouge"
   const m3 = monde(); ecrit(path.join(m3.jeu, "Interface", "BigiUI-installation.json"), JSON.stringify({ encours: { temporaires: [], echanges: [] } }));
   const d = fausseApp(root, m3.jeu, async () => () => {}); await d.b.lancement(); assert.deepEqual(d.recu, [["bigiui:info", { type: "reprise", resultat: { resultat: "annulee", quoi: "mise à jour" } }]]);
 });
-test("app : redémarrage pour mise à jour et fermeture refusés pendant l'opération", () => {
-  const s = fs.readFileSync(path.join(APP, "main.js"), "utf8");
-  const f = /ipcMain\.handle\("app:update:install", \(\) => \{([\s\S]*?)\n\}\);/.exec(s)[1].replace(/\r/g, "");
-  const joue = (occupe) => { const vu = []; const r = new Function("bigiui", "send", "INSTALLED", "process", "appUpdate", "app", "require", f)({ occupe: () => occupe }, (...x) => vu.push(x), true, { platform: "win32" }, { state: "ready" }, {}, () => ({ autoUpdater: { quitAndInstall: () => vu.push("redémarre") } })); return [r, vu]; };
-  assert.deepEqual(joue(true), [false, [["bigiui:info", { type: "refus" }]]]); assert.deepEqual(joue(false), [true, ["redémarre"]]);
-  assert.match(s, /app\.on\("before-quit", \(\) => \{ if \(bigiui\.occupe\(\)\) return;/);
+test("app : redémarrage pour mise à jour et fermeture refusés pendant l'opération", async () => {
+  const s = fs.readFileSync(path.join(APP, "main.js"), "utf8").replace(/\r/g, "");
+  const f = /ipcMain\.handle\("app:update:install", async \(\) => \{([\s\S]*?)\n\}\);/.exec(s)[1].replace(/\r/g, "");
+  const joue = async (occupe) => { const vu = []; const r = await new (Object.getPrototypeOf(async () => {}).constructor)("bigiui", "send", "INSTALLED", "process", "appUpdate", "app", "require", "finMoteur", f)({ occupe: () => occupe }, (...x) => vu.push(x), true, { platform: "win32" }, { state: "ready" }, {}, () => ({ autoUpdater: { quitAndInstall: () => vu.push("redémarre") } }), async () => vu.push("moteur fermé")); return [r, vu]; };
+  assert.deepEqual(await joue(true), [false, [["bigiui:info", { type: "refus" }]]]); assert.deepEqual(await joue(false), [true, ["moteur fermé", "redémarre"]]);
+  // fermeture : le moteur finit son écriture, l'application n'attend que lui
+  const code = s.slice(s.indexOf("function finMoteur()"), s.indexOf('app.on("window-all-closed"'));
+  const ferme = (occupe, lent) => {
+    const vu = []; let quitte, fin; const svc = { exitCode: null, once: (_, f) => { fin = f; }, stdin: { end: () => vu.push("entrée fermée") }, kill: () => vu.push("tué") };
+    const app = { on: (_, f) => { quitte = f; }, quit: () => { vu.push("quit"); quitte({ preventDefault: () => vu.push("retenu") }); } };
+    new Function("bigiui", "app", "svc", "svcTicks", "pool", "killWorker", code)({ occupe: () => occupe }, app, svc, lent ? 5 : 0, {}, () => {});
+    quitte({ preventDefault: () => vu.push("retenu") }); return { vu, fin: () => fin() };
+  };
+  const a = ferme(false); assert.deepEqual(a.vu, ["retenu", "entrée fermée"]); a.fin(); await new Promise((r) => setTimeout(r, 10)); assert.deepEqual(a.vu, ["retenu", "entrée fermée", "quit"]);
+  assert.deepEqual(ferme(true).vu, []);
+  const b = ferme(false, true); await new Promise((r) => setTimeout(r, 30)); assert.ok(b.vu.includes("tué") && b.vu.at(-1) === "quit", "moteur figé : arrêté");
 });
 test("app : paquet absent = rien à proposer ; dépôt voisin = jamais de mise à jour automatique", async () => {
   const lit = (m) => /Version: (\S+)/.exec(fs.readFileSync(path.join(m.ad, "BIGILUA", "BIGILUA.toc"), "utf8"))[1], rien = async () => () => {};

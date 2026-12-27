@@ -13,6 +13,10 @@ import { hasFile, saveFile } from "./files.js";
 
 const DATA = JSON.parse(fs.readFileSync(new URL("../data/caves.json", import.meta.url), "utf8"));
 const OUT = path.join(DATA_DIR, "caves");
+// Une image enregistrée pendant une coupure du réseau gardait des trous : le nom « v2 » les fait toutes refaire une fois.
+const fichier = (id) => path.join(OUT, `${id}.v2.png`);
+// Réseau coupé ou site en panne : rien n'est enregistré, la grotte sera redemandée. Image absente du jeu : la grotte se passe d'elle.
+const passagere = (e) => /^(TypeError|TimeoutError|AbortError)$/.test(e?.name) || /indisponible/.test(e?.message);
 const LOCAL = path.join(OUT, "blp"); // images lues dans le jeu installé par l'app (instantané), au démarrage
 async function gameFile(fd) {
   const f = path.join(LOCAL, `${fd}.blp`);
@@ -40,7 +44,7 @@ async function drawnCave(c) {
   const W = 1002, H = 668, out = Buffer.alloc(W * H * 4);
   for (let k = 0; k < 12; k++) {
     let t;
-    try { t = decodeBLP(await gameFile(c.tiles[k])); } catch { continue; }
+    try { t = decodeBLP(await gameFile(c.tiles[k])); } catch (e) { if (passagere(e)) throw e; continue; }
     const col = k % 4, row = Math.floor(k / 4);
     for (let y = 0; y < t.h && row * 256 + y < H; y++) {
       const n = Math.min(t.w, W - col * 256);
@@ -58,7 +62,7 @@ async function miniCave(c) {
   const W = Math.ceil((maxY - minY) * P), H = Math.ceil((maxX - minX) * P), out = Buffer.alloc(W * H * 4);
   for (const [fd, X, Y, side, rot, u1, v0] of c.pics) {
     let t;
-    try { t = decodeBLP(await gameFile(fd)); } catch { continue; }
+    try { t = decodeBLP(await gameFile(fd)); } catch (e) { if (passagere(e)) throw e; continue; }
     const co = Math.cos(rot), si = Math.sin(rot), cx = (maxY - Y) * P, cy = (maxX - X) * P, R = Math.ceil((side / 2) * 1.5 * P);
     for (let py = Math.max(0, Math.floor(cy - R)); py < Math.min(H, cy + R); py++) {
       for (let px = Math.max(0, Math.floor(cx - R)); px < Math.min(W, cx + R); px++) {
@@ -86,7 +90,7 @@ export async function cavesPrebuild() {
   let built = 0;
   try {
     for (const c of [...DATA.caves, ...(DATA.mini || [])]) {
-      if (fs.existsSync(path.join(OUT, `${c.id}.png`))) continue;
+      if (hasFile(fichier(c.id))) continue;
       const ids = c.pics ? c.pics.map((p) => p[0]) : c.tiles;
       if (!ids.every((fd) => fs.existsSync(path.join(LOCAL, `${fd}.blp`)))) continue;
       await caveImage(c.id).catch(() => {});
@@ -101,12 +105,13 @@ export async function caveImage(id) {
   id = Number(id);
   const c = DATA.caves.find((x) => x.id === id) || (DATA.mini || []).find((x) => x.id === id);
   if (!c) throw new Error(`Grotte inconnue : ${id}`);
-  const file = path.join(OUT, `${id}.png`);
+  const file = fichier(id);
   if (!hasFile(file)) {
     if (!building.has(file)) building.set(file, (async () => {
       const { W, H, out } = c.pics ? await miniCave(c) : await drawnCave(c);
       fs.mkdirSync(OUT, { recursive: true });
       saveFile(file, encodePNG(W, H, out));
+      try { fs.rmSync(path.join(OUT, `${id}.png`), { force: true }); } catch { /* ancienne image occupée */ }
     })().finally(() => building.delete(file)));
     await building.get(file);
   }

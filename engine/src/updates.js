@@ -256,7 +256,8 @@ ${KNOW === KNOW_LOCAL ? "2. Ne modifie aucun autre fichier : ce journal l'emport
     // Outils limités à lire et modifier les fiches existantes du dossier courant (pas de création de fichier, pas de web).
     const args = ["-p", "--model", "sonnet", "--tools", "Read,Edit,Grep,Glob", "--allowedTools", "Read,Edit,Grep,Glob",
       "--permission-mode", "acceptEdits", "--output-format", "json"];
-    const child = spawn(claude, args, { cwd: KNOW, windowsHide: true, shell: /\.cmd$/i.test(claude) }); // arguments fixes : sans danger même via le shell du .cmd
+    const cmd = /\.cmd$/i.test(claude); // par le shell, un chemin avec une espace doit être entre guillemets
+    const child = spawn(cmd ? `"${claude}"` : claude, args, { cwd: KNOW, windowsHide: true, shell: cmd }); // arguments fixes : sans danger même via le shell du .cmd
     child.on("error", (e) => resolve({ ok: false, error: String(e.message || e) }));
     child.stdin.on("error", () => {}); // Claude arrêté pendant l'envoi : « close » donne le résultat
     child.stdin.end(prompt);

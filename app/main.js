@@ -210,7 +210,9 @@ let addonsTimer = null;
 function addonsCycle() {
   clearTimeout(addonsTimer);
   addonsTimer = setTimeout(addonsCycle, 6 * 3600e3);
-  call("addonsCycle", { auto: !!settings.addonsAuto }).catch((e) => console.error("[addons]", e.message));
+  call("addonsCycle", { auto: !!settings.addonsAuto }).then((r) => {
+    if (r?.reporte) { clearTimeout(addonsTimer); addonsTimer = setTimeout(addonsCycle, 30 * 60e3); } // jeu ouvert : nouvel essai dans une demi-heure
+  }).catch((e) => console.error("[addons]", e.message));
 }
 
 // ---------------------------------------------------------------- Claude (abonnement, via Claude Code)
@@ -867,14 +869,34 @@ function startAppUpdates() {
 ipcMain.handle("app:update:get", () => appUpdate);
 ipcMain.handle("app:update:check", async () => (appUpdateCheck ? appUpdateCheck() : { state: "dev", version: currentVersion() })); // exe de développement : pas de mise à jour
 ipcMain.handle("app:version", () => ({ version: currentVersion(), installed: INSTALLED }));
-ipcMain.handle("app:update:install", () => {
+ipcMain.handle("app:update:install", async () => {
   if (bigiui.occupe()) { send("bigiui:info", { type: "refus" }); return false; } // redémarrer couperait le remplacement des addons
   if (!INSTALLED || process.platform !== "win32" || appUpdate?.state !== "ready") return false;
   app.isQuitting = true;
+  await finMoteur(); // un remplacement d'addon en cours va au bout avant l'installation
   require("electron-updater").autoUpdater.quitAndInstall(true, true); // electron-updater 6 : (silencieux, relancer après) ; fermeture, installation, relance
   return true;
 });
-app.on("before-quit", () => { if (bigiui.occupe()) return; app.isQuitting = true; svc?.kill(); for (const ch of Object.keys(pool)) killWorker(ch); });
+// Le moteur se ferme seul dès que son entrée est fermée, après l'écriture en cours : l'arrêter d'un coup pourrait laisser un addon à moitié copié.
+// Forcé au bout de quinze secondes, ou tout de suite s'il ne répondait déjà plus.
+function finMoteur() {
+  const p = svc;
+  if (!p || p.exitCode !== null || p.signalCode) return Promise.resolve();
+  return new Promise((ok) => {
+    const t = setTimeout(() => { p.kill(); ok(); }, svcTicks > 2 ? 0 : 15000);
+    p.once("exit", () => { clearTimeout(t); ok(); });
+    p.stdin.end();
+  });
+}
+let moteurFini = false;
+app.on("before-quit", (e) => {
+  if (bigiui.occupe()) return;
+  app.isQuitting = true;
+  for (const ch of Object.keys(pool)) killWorker(ch);
+  if (moteurFini || !svc) return;
+  e.preventDefault();
+  finMoteur().then(() => { moteurFini = true; app.quit(); });
+});
 app.on("window-all-closed", () => app.quit());
 // une erreur isolée est notée sans fermer l'app ; avant l'ouverture de la fenêtre, elle est affichée
 let opened = false;
