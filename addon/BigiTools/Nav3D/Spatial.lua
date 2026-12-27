@@ -1,4 +1,4 @@
--- Repris par BigiTools de Polestar 0.5.1 (Polestar_Nav/Nav3D/Spatial.lua, github.com/fitzforge/polestar), GPL-3.0-or-later ; noms globaux changés le 27/12/2026.
+-- Repris par BigiTools de Polestar 0.5.1 (Polestar_Nav/Nav3D/Spatial.lua, github.com/fitzforge/polestar), GPL-3.0-or-later ; noms globaux changés le 27/12/2026 ; Pocket et dropBuried ajoutés le 27/12/2026.
 -- Polestar_Nav/Nav3D/Spatial.lua
 -- O(1) 8x8 sub-grid surface queries, barycentric Z interpolation, multi-floor SnapPoly,
 -- Layer E floorPriors / TrailFloor, and zero-allocation 8-state Log-Viterbi FloorHMM.
@@ -1175,6 +1175,84 @@ local function transitionCost(st, t1, p1, z1, t2, p2, z2, dObs, vMax, dt, fallin
 	return HMM_WALL_PENALTY
 end
 
+-- BigiTools: ground buried under a building is a pocket of a few faces that nothing links to the rest of the map.
+-- true: closed pocket; false: opens on more than POCKET_MAX faces, or has a lift, a drop or a portal; nil: a tile is missing.
+-- The answer is kept for every face visited.
+local POCKET_MAX = 150
+local pkTile, pkPoly, pkSeen = {}, {}, {}
+function Spatial.Pocket(st, tile, pid)
+	local known = tile.pocket and tile.pocket[pid]
+	if known ~= nil then return known end
+	wipe(pkSeen)
+	local n, i, res = 1, 0, true
+	pkTile[1], pkPoly[1] = tile, pid
+	pkSeen[tile.key * 8192 + pid] = true
+	local function add(t, p)
+		local k = t.key * 8192 + p
+		if not pkSeen[k] then pkSeen[k] = true n = n + 1 pkTile[n], pkPoly[n] = t, p end
+	end
+	while i < n and res do
+		i = i + 1
+		local t, p = pkTile[i], pkPoly[i]
+		if n > POCKET_MAX or t.pocket and t.pocket[p] == false then res = false break end
+		if t.offFwd == nil then t.offFwd = TileStore.TileOffFwd(st, t.key) end
+		if t.offRev == nil then t.offRev = TileStore.TileOffRev(st, t.key) end
+		for q = 1, t.offFwd and #t.offFwd or 0, 3 do if t.offFwd[q] == p then res = false end end
+		for q = 1, t.offRev and #t.offRev or 0, 3 do if t.offRev[q] == p then res = false end end
+		local pv = t.p[p]
+		local coff = floor(pv / 32)
+		for e = 1, (pv % 8) + 3 do
+			local nbr = floor(t.c[coff + e] / 65536)
+			if nbr > 0 then add(t, nbr) end
+		end
+		for side = 0, 6, 2 do
+			if t.bSide[side] or t.borderEx and t.borderEx[side] then
+				local touches = t.borderEx and t.borderEx[side] and true or false
+				local b = t.bSide[side]
+				for q = 1, b and #b or 0, 6 do if b[q] == p then touches = true break end end
+				if touches then
+					local ox, oy = t.tx + SIDE_DTX[side], t.ty + SIDE_DTY[side]
+					local other = st.tiles[TileStore.TileKey(ox, oy)]
+					if other == nil then -- to be read before asking again
+						Spatial.missX, Spatial.missY = st.origWx + (oy + .5) * TileStore.TILE_SIDE, st.origWy + (ox + .5) * TileStore.TILE_SIDE
+						wipe(pkTile)
+						return nil
+					end
+					local pl = other and TileStore.LinkSide(t, side, other)
+					pl = pl and pl[p]
+					for q = 1, pl and #pl or 0, 4 do add(other, pl[q + 1]) end
+				end
+			end
+		end
+	end
+	for k = 1, n do
+		local t = pkTile[k]
+		if not t.pocket then t.pocket = {} end
+		t.pocket[pkPoly[k]] = res
+	end
+	wipe(pkTile) -- no tile is held back from the cache
+	return res
+end
+
+-- The buried ground goes when an open floor lies above it: the player cannot be there.
+local function dropBuried(st, h, n)
+	local cPoly, cTile, cZ, cDxy, cAttr, cArea = h.cPoly, h.cTile, h.cZ, h.cDxy, h.cAttr, h.cArea
+	local w = 0
+	for k = 1, n do
+		local buried = false
+		for o = 1, n do
+			local gap = cZ[o] - cZ[k]
+			if gap > 1 and (gap < 12 or cAttr[k] % 8 == 0 and (cArea[k] or 0) == 0) and Spatial.Pocket(st, cTile[k], cPoly[k]) == true
+				and Spatial.Pocket(st, cTile[o], cPoly[o]) == false then buried = true break end
+		end
+		if not buried then
+			w = w + 1
+			cPoly[w], cTile[w], cZ[w], cDxy[w], cAttr[w], cArea[w] = cPoly[k], cTile[k], cZ[k], cDxy[k], cAttr[k], cArea[k]
+		end
+	end
+	return w
+end
+
 -- Gather up to HMM_MAX (8) candidate polygons at (wx, wy) on resident tiles (0 allocs).
 local function gatherHMMCands(st, wx, wy, h)
 	local tx, ty = TileStore.WorldToTile(st, wx, wy)
@@ -1295,6 +1373,13 @@ local function gatherHMMCands(st, wx, wy, h)
 		end
 	end
 
+	if n > 1 then
+		local w = dropBuried(st, h, n)
+		if w < n then
+			n, maxDesire = w, 0
+			for k = 1, n do maxDesire = max(maxDesire, desireTier(cAttr[k])) end
+		end
+	end
 	h.cCount = n
 	return n, maxDesire
 end

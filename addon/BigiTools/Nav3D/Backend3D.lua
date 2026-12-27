@@ -31,6 +31,13 @@ function Backend.FloorStep(map, wx, wy, dObs, vMax, dt, indoors, swimming, subzo
 	return Spatial.FloorHMM.Step(map, wx, wy, dObs, vMax, dt, indoors, swimming, subzoneId, reset, falling)
 end
 
+-- BigiTools: centre of the tile the last FloorStep lacked to tell buried ground from a real floor, once.
+function Backend.FloorMiss()
+	local x, y = Spatial.missX, Spatial.missY
+	Spatial.missX, Spatial.missY = nil, nil
+	return x, y
+end
+
 function Backend.FloorReset()
 	Spatial.FloorHMM.Reset()
 end

@@ -225,6 +225,9 @@ local function Drive(x, y, c, t)
             if not live.noMaps then live.noMaps = true Log("cartes absentes", c, N.loadError or "") end
             return
         end
+        live.des = live.des or now
+        if N.cherche and N.cherche(c) and now - live.des < 2 then return end
+        live.des = nil
         if live.off then Log("hors du chemin, recalcul", floor(x), floor(y)) end
         live.at, live.off, live.offSince = now, false, nil
         local mapID = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")

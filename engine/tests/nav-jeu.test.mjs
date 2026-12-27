@@ -330,3 +330,24 @@ test("aucun aller-retour inutile vers un point de passage", () => {
     return table.concat(out, " ")`);
   assert.equal(got, "");
 });
+
+// Relevé en jeu le 27/12 au pied de la tour des zeppelins : le terrain enterré sous le plancher passait pour l'étage du joueur, et la flèche disait « Sur place ».
+test("le terrain enterré sous un bâtiment n'est jamais l'étage du joueur", () => {
+  const got = S.run(`local l = {} for _, dedans in ipairs{ false, true } do for _, q in ipairs{ { 2073.4, 283.2 }, { 2071.4, 279.5 }, { 2064, 280 } } do
+      OUBLIE() J.dedans = dedans VA(q[1], q[2], 0) IMAGES(30) local z = BigiToolsNav.etage(0, q[1], q[2]) or 0
+      local w = BigiToolsNav.walk(0, q[1], q[2], 2064, 288.6, { horde = true }) if z < 59 or not w or w.yards < 100 then l[#l + 1] = string.format("%.0f,%.0f : étage %.1f, %.0f m", q[1], q[2], z, w and w.yards or 0) end end end
+    J.dedans = nil return table.concat(l, " | ")`);
+  assert.equal(got, "");
+});
+
+// Relevé en jeu le 27/12 dans l'escalier de la même tour : contre la rambarde, la carte ne connaît que le sol du dessous, et l'étage retombait au rez-de-chaussée.
+test("un escalier monté contre sa rambarde : l'étage suit le chemin jusqu'en haut", () => {
+  const got = S.run(`local N, l = BigiToolsNav, {} OUBLIE() J.dedans = true VA(2071.4, 279.5, 0) IMAGES(30)
+    local pts = N.walk(0, 2071.4, 279.5, 2064, 288.6, { horde = true }).pts
+    for _, q in ipairs{ { 2064.5, 276 }, { 2063, 262 }, { 2060.5, 257 } } do local X, Y = J.x, J.y local L = math.sqrt((q[1] - X) ^ 2 + (q[2] - Y) ^ 2)
+      for d = 1.4, L, 1.4 do MARCHE({ { X + (q[1] - X) * d / L, Y + (q[2] - Y) * d / L } }) local z = N.etage(0, J.x, J.y, pts) or 0
+        if J.y < 263 and z < 67 then l[#l + 1] = string.format("%.0f,%.0f : %.1f", J.x, J.y, z) end end
+      if q[1] == 2063 then pts = N.walk(0, J.x, J.y, 2064, 288.6, { horde = true }).pts end end -- route recalculée au milieu de l'escalier
+    J.dedans = nil return table.concat(l, " | ")`);
+  assert.equal(got, "");
+});

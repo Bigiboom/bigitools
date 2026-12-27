@@ -131,10 +131,11 @@ function Nav.suis(cont, X, Y, vol, dedans, tombe, nage, dt)
     local pas = etage.c == cont and hypot(X - etage.x, Y - etage.y) or huge
     if pas == huge then
         M3.FloorReset()
-        etage.neuf, etage.doute, etage.trajet, etage.appui = 0, 0, 0, nil
+        etage.neuf, etage.doute, etage.trajet, etage.appui, etage.lus = 0, 0, 0, nil, 0
     end
     local nom = annonce()
-    if pas < 0.3 and etage.dedans == dedans and etage.nom == nom and not tombe then etage.t = nil return end
+    if pas < 0.3 and etage.dedans == dedans and etage.nom == nom and not tombe and not etage.voisin then etage.t = nil return end
+    etage.voisin = nil
     -- arrivé là où un sol manque : rien n'est sûr, et le choix se refait au premier pas qui le retrouve
     if pas == huge then etage.manqueSol = manqueSol(cont, X, Y) and { X, Y } or nil
     elseif etage.manqueSol then
@@ -164,13 +165,24 @@ function Nav.suis(cont, X, Y, vol, dedans, tombe, nage, dt)
     etage.c, etage.x, etage.y, etage.z, etage.dedans, etage.nom = cont, X, Y, z, dedans, nom
     etage.sur = (marge or 0) >= 2.5 and not (faux and etage.neuf < 3) and not etage.manqueSol
     etage.appui = etage.appui or etage.sur
+    -- La carte du morceau voisin manque pour reconnaître un sol enterré sous un bâtiment : elle se lit, puis l'étage est revu sur place.
+    local vx, vy = M3.FloorMiss()
+    if vx and etage.lusX and hypot(X - etage.lusX, Y - etage.lusY) > 40 then etage.lus = 0 end
+    if vx and (etage.lus or 0) < 12 then
+        etage.lusX, etage.lusY = X, Y
+        etage.lus, etage.voisin = (etage.lus or 0) + 1, true
+        Nav.lire(cont, vx, vy)
+        return true
+    end
 end
 -- Une rampe au-dessus d'une salle, un pont au-dessus d'une rue : à plat, le même pas convient aux deux. Tant que le joueur suit son
 -- chemin, son étage est celui du chemin ; il le quitte en s'en écartant de quelques mètres, ou là où ce sol n'existe pas.
 local function surChemin(cont, X, Y, pts)
     if colle.pts == pts and colle.x == X and colle.y == Y then return colle.z end
     local suite = colle.pts == pts and colle.z and hypot(X - colle.x, Y - colle.y) < 20
-    local de, a, vers = 2, #pts, suite and colle.z or etage.z
+    -- chemin recalculé en route : le nouveau part de l'étage où l'ancien était suivi
+    local garde = not suite and colle.z and colle.c == cont and hypot(X - colle.x, Y - colle.y) < 3
+    local de, a, vers = 2, #pts, (suite or garde) and colle.z or etage.z
     if suite then de, a = max(2, colle.i - 15), min(#pts, colle.i + 25) end
     local mieux, z, rang = huge, nil, nil
     for i = de, a do
@@ -187,7 +199,15 @@ local function surChemin(cont, X, Y, pts)
     if z then -- le sol de la carte à cette hauteur
         local n, sol = M3.SurfacesAt(cont, X, Y, vus, nil, false), nil
         for k = 1, n or 0 do if abs(vus[k] - z) < 3.5 and (not sol or abs(vus[k] - z) < abs(sol - z)) then sol = vus[k] end end
-        if n and n > 0 and not sol then z = nil else z = sol or z end
+        if n and n > 0 and not sol then
+            -- contre une rambarde ou un mur, la carte s'arrête un peu avant le bord : le même sol à deux pas suffit
+            local pres = false
+            for _, p in ipairs(AUTOUR) do
+                for k = 1, M3.SurfacesAt(cont, X + p[1], Y + p[2], vus, nil, false) or 0 do if abs(vus[k] - z) < 3.5 then pres = true break end end
+                if pres then break end
+            end
+            if not pres then z = nil end
+        else z = sol or z end
     end
     if z then colle.c, colle.pts, colle.x, colle.y, colle.z, colle.i = cont, pts, X, Y, z, rang
     elseif colle.pts == pts then colle.pts, colle.z = nil, nil end
@@ -204,6 +224,8 @@ function Nav.etage(cont, X, Y, pts)
     if etage.c ~= cont or not etage.z or hypot(X - etage.x, Y - etage.y) > 20 then return nil end
     return pts and surChemin(cont, X, Y, pts) or (retenue(cont))
 end
+-- vrai tant que la carte sous le joueur se lit : un chemin calculé maintenant pourrait partir du mauvais étage
+function Nav.cherche(cont) return etage.c ~= cont or etage.voisin or etage.manque ~= nil end
 -- vrai quand un chemin est parti d'un autre étage que celui du joueur, reconnu depuis : à recalculer. depart : voir Job:step
 function Nav.faux(cont, depart)
     local z, sur = retenue(cont)

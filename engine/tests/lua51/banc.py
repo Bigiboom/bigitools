@@ -53,7 +53,7 @@ BigiToolsSteps.Tick = function() return { i = 1, guide = "test", total = 1, inde
   hunt = HUNT and "Mob test" or nil, mz = HUNT and { { n = "Mob test", p = { 2450, -1590, 2500, -1600 } } } or nil } end
 SIM.cont, SIM.X, SIM.Y, SIM.facing = 0, 1719, -818, 0 Fire('PLAYER_LOGIN')
 """.encode())
-for _ in range(4): L(b"Frame(1.1)")
+for _ in range(8): L(b"Frame(1.1)")
 out["fleche_court"] = s(L(b"return table.concat(BigiToolsArrowNav(), ' | ')"))
 L(b"BigiToolsArrowWorldMap()")
 out["carte_traits"] = L(b"local n = 0 for _, f in ipairs(FRAMES) do if f.kind == 'Line' and f.shown and f.parent ~= Minimap then n = n + 1 end end return n")
