@@ -143,6 +143,7 @@ export function inventoryView(charKey, where = "bags") {
       if (isConsumable(it)) why = "consommable de niveau trop bas : ";
       if (verdict === "hv") why = (why || "") + `${fmt(p.net)} net à l'HV contre ${fmt(p.vendorSell)} au PNJ${p.region?.soldPerDay != null ? `, ${Math.round(p.region.soldPerDay)} vente${Math.round(p.region.soldPerDay) > 1 ? "s" : ""}/jour` : ""}`;
       else if (verdict === "pnj") why = (why || "") + (p.bound ? "lié, invendable à l'HV" : !p.ah ? "pas de prix HV connu" : p.liquidity === "très faible" ? "se vend très rarement à l'HV" : "l'HV ne rapporte pas plus");
+      else if (p.vendorSell > 0) why = (why || "") + "pas de prix HV connu : à vérifier avant de vendre au PNJ";
       else why = "pas de prix connu (ni PNJ ni HV) : peut servir ailleurs, à vérifier avant de s'en séparer";
     }
     const vendorTotal = p.vendorSell * a.count, ahTotal = (p.ah?.value || 0) * a.count;

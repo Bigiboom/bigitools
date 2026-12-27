@@ -337,7 +337,7 @@ async function loadChar({ live = false, views = LIVE_VIEWS } = {}) {
   if (GUIDE.on) qgRefresh(true);
   if (MAPV.drawnZone && !DMAP.key && state.view === "map") showDrawnZone(zoneById(MAPV.drawnZone)); // carte dessinée : ses repères viennent d'être vidés
   renderSidebar();
-  renderGoal();
+  if (!live || !$("#goal-box .goal-pick")) renderGoal(); // choix d'un objectif en cours : un objet ramassé ne referme pas le formulaire
   setBackground();
   themeDuJeu();
   if (state.view === "chat") { if ($("#resume")) fillResume(); return; } // accueil du Conseiller : résumé du perso choisi
@@ -1784,7 +1784,7 @@ function flyToZone(z, instant) {
   MAPV.zone = z.id;
   $("#map-zone").value = String(z.id);
   MAPV.pin = null;
-  if (!z.g) { showDrawnZone(z); return; }
+  if (!z.g) { DMAP.key = null; $("#map-dungeon").value = ""; showDrawnZone(z); return; }
   hideDrawnZone();
   mapZoneChanged();
   const fit = Math.min(MAPV.W / (z.g[2] - z.g[0]), MAPV.H / (z.g[3] - z.g[1])) * 0.98;
@@ -1991,7 +1991,8 @@ function renderMapFilters() {
   $("#mf-none").addEventListener("click", () => { MAPV.cats.clear(); Object.assign(MAPV.layers, { log: false, available: false, flight: false }); changed(); });
 }
 $("#map-show-btn").addEventListener("click", (e) => { e.stopPropagation(); poiInit(); $("#map-filters").hidden = !$("#map-filters").hidden; });
-document.addEventListener("click", (e) => { if (!e.target.closest(".map-show")) $("#map-filters").hidden = true; });
+// un bouton du menu se redessine au clic : il n'est alors plus dans la page, le menu reste ouvert
+document.addEventListener("click", (e) => { if (e.target.isConnected && !e.target.closest(".map-show")) $("#map-filters").hidden = true; });
 
 // Points d'intérêt d'une zone, dans le calque monde
 function poiHTML(z, at) {
@@ -2013,7 +2014,7 @@ let searchTimer = 0, searchSeq = 0;
 async function mapSearch(q) {
   q = q.trim();
   const seq = ++searchSeq;
-  if (q.length < 2) { MAPV.search = null; mapRedraw(); renderMapSide(); return; }
+  if (q.length < 2) { MAPV.search = null; mapRedraw(); renderMapSide(); if (MAPV.drawnZone && !DMAP.key) showDrawnZone(zoneById(MAPV.drawnZone)); return; }
   const res = await call("mapSearch", { q, key: state.key }).catch(() => ({ results: [] }));
   if (seq !== searchSeq) return;
   const byZone = new Map();
@@ -2295,7 +2296,7 @@ const npcLink = (type, id, name) => type === "npc" ? `<span class="wowlink" data
 // Panneau de droite : fiche d'un point > résultats de recherche > zone (quêtes, puis ce qui est affiché ici)
 function renderMapSide() {
   const side = $("#map-side");
-  if (DMAP.key && DMAP.data && !DMAP.data.error) {
+  if (DMAP.key && DMAP.data && !DMAP.data.error && !MAPV.search) {
     const d = DMAP.data;
     side.innerHTML = `<h3>${esc(d.name)}</h3>
       <div class="ms-sub">Boss <span class="muted">${d.bosses.length}</span> ${qtip("Plans et repères des boss : Dungeon Journal, par Exehn. Dans les donjons à terrain ouvert, la position est retrouvée sur la minicarte (bouton « Position »).")}</div>
@@ -2434,6 +2435,7 @@ function renderMapSideBase() {
   const fingers = new Map();
   let pinch = null;
   stage.addEventListener("pointerdown", (e) => {
+    if (MAPV.drawnZone) moved = false; // carte dessinée : rien à glisser, le glissé d'avant ne bloque plus les clics
     if (e.button !== 0 || MAPV.drawnZone) return;
     if (e.pointerType !== "mouse") {
       fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -2500,9 +2502,10 @@ function renderMapSideBase() {
         + `<div class="muted">${p.x.toFixed(1)}, ${p.y.toFixed(1)}</div>`;
     }
     tip.innerHTML = html; tip.hidden = false;
-    const r = $(".view.active").getBoundingClientRect();
-    tip.style.left = `${Math.min(e.clientX - r.left + 16, r.width - tip.offsetWidth - 8)}px`;
-    tip.style.top = `${e.clientY - r.top + 16}px`;
+    const z = tip.offsetWidth ? tip.getBoundingClientRect().width / tip.offsetWidth : 1; // taille du texte réglée : la page est agrandie
+    const w = tip.offsetWidth * z, h = tip.offsetHeight * z;
+    tip.style.left = `${Math.max(4, Math.min(e.clientX + 16, innerWidth - w - 8)) / z}px`;
+    tip.style.top = `${Math.max(4, e.clientY + 16 + h > innerHeight - 8 ? e.clientY - h - 12 : e.clientY + 16) / z}px`;
   });
   stage.addEventListener("mouseleave", () => { tip.hidden = true; });
   stage.addEventListener("click", (e) => {
@@ -2705,6 +2708,7 @@ async function renderAccountInv() {
   const body = $("#inv-body");
   const o = await call("accountOverview").catch((e) => ({ error: e.message }));
   if (o.error) { body.innerHTML = `<div class="empty-note">${esc(o.error)}</div>`; return; }
+  const cherche = $("#inv-q")?.value || "", trouve = $("#inv-found")?.innerHTML || ""; // la mise à jour ne vide pas la recherche en cours
   body.innerHTML = `<div class="inv-sum"><div class="inv-card static"><span>Fortune du compte</span><b>${moneyShort(o.total)}</b><i>or + sacs + banque + courrier, au mieux</i></div>
       <div class="inv-card static"><span>Or</span><b>${moneyShort(o.money)}</b><i>sur ${o.chars.length} personnages</i></div></div>
     <table class="inv-t"><thead><tr><th>Personnage</th><th class="num">Niv.</th><th class="num">Or</th><th class="num">Sacs</th><th class="num">Banque</th><th class="num">Place libre</th><th>Données</th></tr></thead><tbody>
@@ -2724,12 +2728,13 @@ async function renderAccountInv() {
     hydrateIcons($("#inv-found"));
   };
   let tm; $("#inv-q").addEventListener("input", () => { clearTimeout(tm); tm = setTimeout(go, 250); });
+  if (cherche) { $("#inv-q").value = cherche; $("#inv-found").innerHTML = trouve; go(); }
 }
 const note = (ts) => `<div class="muted small" style="margin-top:8px">Enregistré ${ts ? ago(new Date(ts * 1000).toISOString()) : "?"}.</div>`;
 
 // ================================================================= HV
 // Cinq vues : fiche d'un objet, bonnes affaires, revente au PNJ, rentabilité de mes recettes, recettes à apprendre.
-let acSel = -1, acItems = [];
+let acSel = -1, acItems = [], acTour = 0, acPresse = false;
 const AHV = { mode: localStorage.getItem("bt.ahMode") || "deals", item: null, cache: {}, sort: { k: "score", dir: -1 }, tok: 0 };
 $$("#ah-mode button").forEach((b) => b.addEventListener("click", () => { AHV.mode = b.dataset.ahm; localStorage.setItem("bt.ahMode", AHV.mode); AHV.sort = { k: "score", dir: -1 }; renderAH(); }));
 async function renderAH() {
@@ -2815,14 +2820,19 @@ async function colorNames(root) {
 $("#ah-q").addEventListener("input", async () => {
   const q = $("#ah-q").value.trim();
   const box = $("#ah-ac");
+  acItems = []; acSel = -1; // Entrée juste après la frappe n'ouvre plus l'objet d'avant
+  const tour = ++acTour;
   if (q.length < 2) { box.classList.remove("open"); return; }
-  acItems = await call("search", { text: q, kind: "item", limit: 12 });
-  acSel = -1;
+  const lus = await call("search", { text: q, kind: "item", limit: 12 }).catch(() => []);
+  if (tour !== acTour) return;
+  acItems = lus;
+  if (!acItems.length) { box.innerHTML = `<div class="muted">Aucun objet.</div>`; box.classList.add("open"); if (acPresse) acPresse = false; return; }
   box.innerHTML = acItems.map((it, i) => `<div data-i="${i}"><img src="${icon()}" data-icon="item:${it.id}" style="width:22px;height:22px;border-radius:3px"><span data-q-id="${it.id}">${esc(it.name)}</span></div>`).join("");
   box.classList.toggle("open", acItems.length > 0);
   hydrateIcons(box);
   colorNames(box);
   $$("div[data-i]", box).forEach((el) => el.addEventListener("mousedown", () => pick(Number(el.dataset.i))));
+  if (acPresse) { acPresse = false; pick(0); }
 });
 $("#ah-q").addEventListener("keydown", (e) => {
   const box = $("#ah-ac");
@@ -2830,7 +2840,8 @@ $("#ah-q").addEventListener("keydown", (e) => {
     acSel = Math.max(0, Math.min(acItems.length - 1, acSel + (e.key === "ArrowDown" ? 1 : -1)));
     $$("div[data-i]", box).forEach((el, i) => el.classList.toggle("sel", i === acSel));
     e.preventDefault();
-  } else if (e.key === "Enter") pick(acSel >= 0 ? acSel : 0);
+  } else if (e.key === "Enter") { if (acItems.length) pick(acSel >= 0 ? acSel : 0); else acPresse = $("#ah-q").value.trim().length >= 2; } // résultats en route : le premier s'ouvrira
+  else acPresse = false;
 });
 $("#ah-q").addEventListener("blur", () => setTimeout(() => $("#ah-ac").classList.remove("open"), 150));
 function pick(i) { const it = acItems[i]; if (!it) return; $("#ah-ac").classList.remove("open"); $("#ah-q").value = it.name; AHV.mode = "item"; AHV.item = it.id; renderAH(); }
@@ -3760,7 +3771,8 @@ function qgRender() {
     sets.hidden = !GUIDE.on;
     if (GUIDE.on && state.key && GUIDE.setKey !== state.key) {
       const k = GUIDE.setKey = state.key;
-      qgSettingsHTML().then((h) => { if (GUIDE.setKey === k) { sets.innerHTML = h; qgBindSettings(sets); } });
+      const ouvert = !!$(".gd-set", sets)?.open;
+      qgSettingsHTML().then((h) => { if (GUIDE.setKey === k) { sets.innerHTML = h; $(".gd-set", sets).open = ouvert; qgBindSettings(sets); } });
     }
     $("#gd-sub").textContent = GUIDE.on && d && !d.none && !d.error ? d.guide : "";
   }
@@ -4076,7 +4088,7 @@ const MOB_COLORS = ["#f87171", "#fbbf24", "#a78bfa", "#38bdf8", "#f472b6", "#34d
 const qgMobLegend = (d) => (d.mobZones?.length ? `<div class="mg-mobleg">Zones de chasse sur la carte : ${d.mobZones.map((z, i) => `<span><i style="background:${MOB_COLORS[i % MOB_COLORS.length]}"></i>${esc(z.name)}</span>`).join("")}</div>` : "");
 // bouton « Guide » de la carte : reprend le guide en cours du perso, sinon ouvre l'onglet Guide pour en choisir un
 async function qgToggle(on) {
-  if (!on) { GUIDE.on = false; qgRender(); if (state.view === "guide") guidePage("home"); return; }
+  if (!on) { GUIDE.on = false; qgRecenterBtn(); qgRender(); if (state.view === "guide") guidePage("home"); return; }
   const k0 = state.key, st = await call("guideState", { key: k0 }).catch(() => null);
   if (k0 !== state.key) return;
   if (!st || st.none) { show("guide"); return; }
@@ -4205,7 +4217,17 @@ async function renderGuidePick(cat) {
   const box = $("#gd-pick");
   const c = GD_CATS.find((x) => x.k === cat);
   const head = (extra = "") => `<div class="gd-top"><h3 class="gd-h"><img src="wowicon://large/${c?.ic}" alt="">${esc(c?.title || "")}</h3>${extra}</div>`;
-  box.innerHTML = `${head()}<div class="muted">Chargement…</div>`;
+  // même page relue après un /reload : la recherche, la liste dépliée et la position restent
+  const meme = box.dataset.vu === `${state.key}|${cat}`, avant = meme ? { q: $("#gd-q", box)?.value || "", tout: $("#gd-all", box)?.hidden === false, haut: box.scrollTop } : null;
+  const rend = () => {
+    box.dataset.vu = `${state.key}|${cat}`;
+    if (!avant) return;
+    if (avant.tout && $("#gd-more", box) && !$("#gd-more", box).hidden) $("#gd-more", box).click();
+    const champ = $("#gd-q", box);
+    if (avant.q && champ) { champ.value = avant.q; champ.dispatchEvent(new Event("input")); }
+    box.scrollTop = avant.haut;
+  };
+  if (!meme) box.innerHTML = `${head()}<div class="muted">Chargement…</div>`;
   if (!state.key) { box.innerHTML = `${head()}${noChar()}`; return; }
   let html = "";
   if (cat === "pex") {
@@ -4226,6 +4248,7 @@ async function renderGuidePick(cat) {
     $("#gd-more", box).addEventListener("click", () => { const a = $("#gd-all", box); a.hidden = false; a.dataset.open = "1"; $("#gd-more", box).hidden = true; });
     gdSearch(box, $("#gd-q", box));
     gdBindStart(box); hydrateIcons(box);
+    rend();
     return;
   }
   if (cat === "metier") {
@@ -4257,6 +4280,7 @@ async function renderGuidePick(cat) {
       gdBindStart($("#gd-prof-list", box));
     }));
     gdBindStart(box); hydrateIcons(box);
+    rend();
     return;
   }
   // autres catégories (classe, réputations, donjons, montures…) : recherche + liste par dossier
@@ -4273,6 +4297,7 @@ async function renderGuidePick(cat) {
   if ($("#gd-q", box)) gdSearch(box, $("#gd-q", box));
   gdBindStart(box);
   hydrateIcons(box);
+  rend();
 }
 function gdBindStart(box) {
   $$("[data-start]", box).forEach((b) => b.addEventListener("click", async () => {
@@ -5016,7 +5041,7 @@ function applyCharMode() {
 }
 async function renderBis() {
   const box = $("#char-bis");
-  if (!state.key) return;
+  if (!state.key) { box.innerHTML = noChar(); return; }
   const ver = CB.ver = (CB.ver || 0) + 1;
   if (!CB.data || CB.data.key !== state.key) box.innerHTML = `<div class="loading">Calcul de la BiS…</div>`;
   const d = await call("bisForChar", { key: state.key, spec: CB.spec[state.key], phase: CB.phase }).catch((e) => ({ error: e.message }));
@@ -5026,13 +5051,14 @@ async function renderBis() {
   const meta = d.meta?.sites || {};
   const srcTxt = d.sources.map((s) => `${esc(s)}${meta[s]?.updated ? ` <span class="muted">(${esc(meta[s].updated)})</span>` : ""}`).join(" · ");
   const sm = d.summary;
+  const haut = box.dataset.vu === state.key && $("#bis-up")?.innerHTML || ""; box.dataset.vu = state.key; // gardé pendant le nouveau calcul : la page ne saute pas
   box.innerHTML = `<div class="bis-head">
       <select class="input" id="bis-spec">${d.choices.map((c) => `<option value="${esc(c.key)}" ${c.key === d.spec ? "selected" : ""}>${esc(c.label)}${c.key === d.auto ? " (talents actuels)" : ""}</option>`).join("")}</select>
       <div class="qmode"><button data-bphase="preraid" class="${d.phase === "preraid" ? "on" : ""}">Pré-raid</button><button data-bphase="raid" class="${d.phase === "raid" ? "on" : ""}">Raid</button></div>
       <div class="bis-prog"><b>${sm.bis}</b>/${sm.total} BiS<span class="muted"> · ${sm.close} proche${sm.close > 1 ? "s" : ""} · ${sm.bag} en sac · ${sm.todo} à obtenir</span></div>
       <span class="grow"></span><span class="muted small">Sources : ${srcTxt} ${qtip("Clic sur un objet : comment l'obtenir. M = Method, W = Wowhead, I = Icy Veins. Clic droit sur tout objet de l'application : même panneau.")}</span></div>
     ${d.sources.length < 2 ? `<div class="muted small" style="margin:0 2px 10px">Source unique pour cette spé ${qtip("Listes Wowhead et Icy Veins ajoutées après collecte.")}</div>` : ""}
-    <div id="bis-up"></div>
+    <div id="bis-up">${haut}</div>
     <div class="bis-grid">${d.slots.map((s) => bisCard(s)).join("")}</div>`;
   $("#bis-spec").addEventListener("change", (e) => { CB.spec[state.key] = e.target.value; renderBis(); });
   $$("[data-bphase]", box).forEach((b) => b.addEventListener("click", () => { CB.phase = b.dataset.bphase; localStorage.setItem("bt.bisPhase", CB.phase); renderBis(); }));
@@ -5041,7 +5067,8 @@ async function renderBis() {
   // améliorations accessibles (calculées après l'affichage)
   call("upgradesForChar", { key: state.key, spec: CB.spec[state.key] }).then((u) => {
     const el = $("#bis-up");
-    if (ver !== CB.ver || !el || !u?.upgrades?.length) return;
+    if (ver !== CB.ver || !el) return;
+    if (!u?.upgrades?.length) { el.innerHTML = ""; return; }
     const EASE = { facile: "c-green", moyen: "c-yellow", difficile: "c-orange" };
     el.innerHTML = `<div class="rs-card wide bis-upcard"><h4>Accessible maintenant ${qtip("Meilleur objet obtenable dès maintenant, emplacement par emplacement.")}</h4>
       ${u.upgrades.map((x) => `<div class="bis-up" ${KEYS} data-obtain="${x.item.id}"><span class="tag ${EASE[x.ease] || ""}">${esc(x.ease)}</span> <b>${esc(x.label)}</b> :
@@ -5171,6 +5198,7 @@ async function renderAccount() {
   const d = await call("accountDashboard").catch((e) => ({ error: e.message }));
   if (d.error) { box.innerHTML = `<div class="empty-note">${esc(d.error)}</div>`; return; }
   const restTxt = (r) => !r ? `<span class="muted">niveau max</span>` : `<div class="restbar ${r.full ? "full" : ""}" title="${r.inn ? "en auberge : 5 % d'un niveau par 8 h" : "hors auberge : 4 fois moins vite"}"><i style="width:${Math.min(100, r.pctOfLevel / 1.5)}%"></i><b>${r.pctOfLevel} %</b></div>`;
+  const cherche = $("#who-q")?.value || "", trouve = $("#who-res")?.innerHTML || "";
   box.innerHTML = `<div class="inv-sum">
       <div class="inv-card static"><span>Or du compte</span><b>${moneyShort(d.totalMoney)}</b><i>${d.chars.length} personnage${d.chars.length > 1 ? "s" : ""}</i></div>
       ${d.restPick ? `<div class="inv-card static"><span>À jouer pour son repos</span><b>${esc(charLabel(d.restPick.key))}</b><i>${d.restPick.pct} % d'un niveau en XP doublée</i></div>` : ""}
@@ -5197,7 +5225,7 @@ async function renderAccount() {
   }));
   $$(".acct-card", box).forEach((el) => el.addEventListener("click", async () => { state.key = el.dataset.ck; await loadChar(); }));
   let tm;
-  $("#who-q").addEventListener("input", () => { clearTimeout(tm); tm = setTimeout(async () => {
+  const qui = async () => {
     const q = $("#who-q").value.trim();
     if (q.length < 2) { $("#who-res").innerHTML = ""; return; }
     const r = await call("whoKnows", { query: q }).catch((e) => ({ error: e.message }));
@@ -5207,7 +5235,9 @@ async function renderAccount() {
     $("#who-res").innerHTML = r.hits.length ? Object.entries(by).map(([k, list]) => `<div class="dq"><div class="dq-h"><b>${esc(k)}</b><span class="muted small">${list.length}</span></div>
       <table class="inv-t"><tbody>${list.slice(0, 40).map((h) => `<tr><td>${esc(charLabel(h.char))}</td><td>${h.id ? `<span class="wowlink" data-tt="item:${h.id}" data-kind="item" data-id="${h.id}">${esc(h.what)}</span>` : h.questId ? `<span class="wowlink" data-tt="quest:${h.questId}" data-kind="quest" data-id="${h.questId}">${esc(h.what)}</span>` : esc(h.what)}</td><td class="muted">${esc(h.detail || "")}</td></tr>`).join("")}</tbody></table></div>`).join("")
       : `<div class="empty-note">Aucun résultat.</div>`;
-  }, 250); });
+  };
+  $("#who-q").addEventListener("input", () => { clearTimeout(tm); tm = setTimeout(qui, 250); });
+  if (cherche) { $("#who-q").value = cherche; $("#who-res").innerHTML = trouve; qui(); }
 }
 
 // ================================================================= « Reprendre ma partie » (accueil du Conseiller)
@@ -5601,8 +5631,9 @@ function verRows() {
   else if (g.attente) rows.push({ key: "db", ok: true, attente: true, title: "Base du jeu", text: "nouvelle version prête : installée au prochain lancement de BigiTools" });
   else {
     const stale = !g.incomplet && g.expected && (g.schema ?? 0) < g.expected, noSpells = g.quests && !g.spells;
-    const ok = !stale && !g.incomplet && !noSpells && !g.retard && j.state !== "error";
-    rows.push({ key: "db", ok, title: "Base du jeu", text: j.state === "error" ? `échec de la mise à jour : ${j.error}` : ok
+    const absente = !g.installed && !s.gameDbBuilt && !g.quests;
+    const ok = !absente && !stale && !g.incomplet && !noSpells && !g.retard && j.state !== "error";
+    rows.push({ key: "db", ok, title: "Base du jeu", text: j.state === "error" ? `échec de la mise à jour : ${j.error}` : absente ? "absente : à télécharger" : ok
       ? `à jour : ${g.quests ? `${g.quests.toLocaleString("fr-FR")} quêtes, ${(g.spells || 0).toLocaleString("fr-FR")} sorts détaillés, ` : ""}construite ${verAgo(s.gameDbBuilt)}`
       : g.retard && !stale && !g.incomplet && !noSpells ? `construite pour le client ${g.retard.de || "?"} ${verAgo(s.gameDbBuilt)} ; ${retardTxt(g.retard)}`
       : !stale ? "incomplète : téléchargement interrompu, à reprendre" : `ancienne (version ${g.schema ?? "?"}, attendue ${g.expected}) : à reconstruire`,

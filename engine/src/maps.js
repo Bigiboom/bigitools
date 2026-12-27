@@ -37,6 +37,7 @@ const jparse = (s) => { try { return s ? JSON.parse(s) : null; } catch { return 
 let ART = null;
 function art() {
   if (ART) return ART;
+  if (!fs.existsSync(path.join(WAGO, "UiMapArtStyleLayer.csv"))) throw new Error("Base du jeu absente : à télécharger dans Réglages > État de BigiTools.");
   const csv = (t) => {
     const [head, ...lines] = fs.readFileSync(path.join(WAGO, `${t}.csv`), "utf8").trim().split(/\r?\n/);
     const cols = head.split(",");

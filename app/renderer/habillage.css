@@ -107,7 +107,7 @@ nav.tabs button.active svg { color: var(--acc); opacity: 1; }
 .alt { border-radius: var(--lame); corner-shape: var(--lame-forme); padding: 4px 12px; }
 .alt:hover { background: rgb(255 255 255 / .06); }
 .alt.active { box-shadow: none; background: linear-gradient(90deg, color-mix(in srgb, var(--acc) 30%, transparent), transparent); }
-@media (max-height: 830px) { nav.tabs { overflow-x: hidden; margin-right: -14px; } nav.tabs .grp { display: none; } nav.tabs button { gap: 7px; padding: 5px 6px 5px 10px; font-size: .93em; } nav.tabs button svg { width: 15px; } nav.tabs button:is(:hover, .active) { padding-left: 12px; } }
+@media (max-height: 930px) { nav.tabs { overflow-x: hidden; margin-right: -14px; } nav.tabs .grp { display: none; } nav.tabs button { gap: 7px; padding: 5px 6px 5px 10px; font-size: .93em; } nav.tabs button svg { width: 15px; } nav.tabs button:is(:hover, .active) { padding-left: 12px; } }
 
 /* ------------------------------------------------------------ lames : boutons, champs, pastilles */
 .btn, .btn.ghost, .st-ver, .suggests button { background: rgb(255 255 255 / .09); color: var(--text); border: 0; border-radius: var(--lame); corner-shape: var(--lame-forme); font-weight: 400; transition: background .15s, color .15s, transform .12s; }

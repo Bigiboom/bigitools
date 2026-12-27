@@ -95,6 +95,8 @@ bDone:SetPoint("TOPRIGHT", 0, -4)
 -- Contenu
 ---------------------------------------------------------------------------
 local state, lastKey, route, dirty, lastTick = nil, nil, nil, true, 0
+-- guillemets collés à leur mot : jamais seuls au bout ou au début d'une ligne
+local function Glue(s) return (s:gsub("« ", "«\194\160"):gsub(" »", "\194\160»")) end
 local function Say(l)
     local t = l.text
     if l.need and l.have and l.need ~= 0 and not t:find("%d+%s*/%s*%d+") then
@@ -108,7 +110,7 @@ local function Layout()
     if arrow:IsShown() then dist:ClearAllPoints() dist:SetPoint("TOP", arrow, "BOTTOM", 0, -2) else dist:ClearAllPoints() dist:SetPoint("TOP", 0, -26) end
     local shown = {}
     if state and state.finished then
-        lines[1]:SetText(("Guide « %s » terminé."):format(state.guide))
+        lines[1]:SetText(Glue(("Guide « %s » terminé."):format(state.guide)))
         shown[1] = lines[1]
         nextLine:SetText("Suite à choisir dans BigiTools, puis /reload.")
         shown[2] = nextLine
@@ -118,10 +120,10 @@ local function Layout()
         for _, l in ipairs(state.also) do all[#all + 1] = "|cff" .. COL.gris .. "En chemin :|r " .. Say(l) end
         local n = min(#all, LINES)
         for i = 1, n do
-            lines[i]:SetText(i == LINES and #all > LINES and ("|cff" .. COL.gris .. "… et %d autres (survol)|r"):format(#all - LINES + 1) or all[i])
+            lines[i]:SetText(Glue(i == LINES and #all > LINES and ("|cff" .. COL.gris .. "… et %d autres (survol)|r"):format(#all - LINES + 1) or all[i]))
             shown[#shown + 1] = lines[i]
         end
-        if state.next and state.next ~= state.lines[1].text then nextLine:SetText("Ensuite : " .. state.next) shown[#shown + 1] = nextLine end
+        if state.next and state.next ~= state.lines[1].text then nextLine:SetText(Glue("Ensuite : " .. state.next)) shown[#shown + 1] = nextLine end
     end
     for i = 1, LINES do lines[i]:SetShown(false) end
     nextLine:SetShown(false)
