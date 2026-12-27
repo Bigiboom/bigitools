@@ -44,6 +44,6 @@ export function bugContext({ key } = {}) {
   return { quests, events: events.slice(-MAX_EVENTS).map((e) => {
     if (e.kind !== "affiche") return `${hour(e.t)} ${VERB[e.kind] || e.kind} : ${name(e.quest)}`;
     const pos = e.pos ? `, position ${Number(e.pos.bx).toFixed(2)} / ${Number(e.pos.by).toFixed(2)} (continent ${e.pos.cont})` : "";
-    return `${hour(e.t)} guide ${e.guide} étape ${e.step} : ${(e.lines || []).map((x) => x.text).join(" | ")} [carte ${e.mapID ?? "?"}${pos}]`;
+    return `${hour(e.t)} guide ${e.guide} étape ${e.step >= 0 ? Number(e.step) + 1 : "achats"} : ${(e.lines || []).map((x) => x.text).join(" | ")} [carte ${e.mapID ?? "?"}${pos}]`;
   }) };
 }

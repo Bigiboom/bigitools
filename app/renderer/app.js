@@ -704,7 +704,7 @@ async function sendPrompt(text, chKey = "main", { screen, label, instant, mode, 
   if (chKey === "guide") {
     context = `bulle « Assistant du guide » de l'onglet Guide. ${context}`;
     const d = GUIDE.data;
-    if (d && !d.error && !d.none && !d.finished && Array.isArray(d.lines)) text = `[Guide en cours : « ${d.guide} » (${d.src === "polestar" ? "Polestar" : "RestedXP"}), étape ${etapeDe(d)} ; affiché : ${d.lines.map((l) => l.text + (l.progress ? ` ${l.progress.have}/${l.progress.need}` : "")).join(" | ")}${d.also?.length ? ` ; en chemin : ${d.also.map((l) => l.text).join(" | ")}` : ""}${d.why ? ` ; pourquoi : ${d.why}` : ""}${d.notes?.length ? ` ; notes du guide : ${d.notes.join(" / ")}` : ""}]\n\n${text}`;
+    if (d && !d.error && !d.none && !d.finished && Array.isArray(d.lines)) text = `[Guide en cours : « ${d.guide} » (${d.src === "polestar" ? "Polestar" : "RestedXP"}), étape ${d.shopping ? "achats" : etapeDe(d)} ; affiché : ${d.lines.map((l) => l.text + (l.progress ? ` ${l.progress.have}/${l.progress.need}` : "")).join(" | ")}${d.also?.length ? ` ; en chemin : ${d.also.map((l) => l.text).join(" | ")}` : ""}${d.why ? ` ; pourquoi : ${d.why}` : ""}${d.notes?.length ? ` ; notes du guide : ${d.notes.join(" / ")}` : ""}]\n\n${text}`;
     else text = `[Aucun guide en cours dans l'onglet Guide]\n\n${text}`;
   }
   // Nouvelle session : l'app joint le dossier du perso (évite à Claude d'aller le chercher)

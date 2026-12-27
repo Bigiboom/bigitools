@@ -113,7 +113,7 @@ tool("guide_etat",
   const key = K.charNomme(perso);
   const st = await GUIDES.guideState({ key, pos: guidePos(key), noRoute: true });
   if (st.none) return { aucun_guide: true, conseil: GUIDES.guideSuggest({ key }) };
-  return { guide: st.guide, id_guide: st.guideId, source: st.src === "polestar" ? "Polestar (GPL-3)" : "RestedXP (CC BY-NC-SA)", etape: st.step + 1, total: st.total, faites: st.doneCount,
+  return { guide: st.guide, id_guide: st.guideId, source: st.src === "polestar" ? "Polestar (GPL-3)" : "RestedXP (CC BY-NC-SA)", etape: st.step >= 0 ? st.step + 1 : "achats", total: st.total, faites: st.doneCount,
     a_faire: st.lines, en_chemin: st.also, pourquoi: st.why, notes_du_guide: st.notes, sans_controle_auto: st.manual, cible: st.target ? { continent: st.target.cont, carte: st.target.uimap } : null,
     guide_termine: st.finished || false, passe_au_guide_suivant: st.switched || null,
     derniere_validation: st.lastWhy ? `${st.lastWhy.text ? `« ${st.lastWhy.text} » : ` : ""}${st.lastWhy.why}` : null, // si le joueur dit que c'est faux : guide_ajuster revenir

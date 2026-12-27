@@ -19,7 +19,7 @@ test("Contexte : quêtes en cours, étapes affichées et actions du perso, sans 
   LO.liveOverlay({ key: KEY, level: 57, classFile: "MAGE", quests: [{ id: 99901, done: false, obj: [[2, 8]] }], turned: [99902] });
   const c = bugContext({ key: KEY }), t = JSON.stringify(c);
   assert.ok(c.quests.some((q) => q.includes("99901") && q.includes("2/8")), t);
-  assert.ok(c.events.some((e) => e.includes("ps-50-60-mount-hyjal étape 51 : Rendre la quête [carte 1454, position 40.25 / 28.90")), t);
+  assert.ok(c.events.some((e) => e.includes("ps-50-60-mount-hyjal étape 52 : Rendre la quête [carte 1454, position 40.25 / 28.90")), t);
   assert.ok(c.events.some((e) => e.includes("rendue : quête 99902")), t);
   assert.ok(!t.includes("guide-autre") && !t.includes(KEY) && !t.includes("Alpha"), t);
 });
