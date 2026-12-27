@@ -17,7 +17,7 @@ L(b"C_EncodingUtil = { DecompressString = function(s) return ZINFLATE(s) end } E
 L(b"function wipe(t) for k in pairs(t) do t[k] = nil end return t end NAVNS = {}")
 charge = L(b"return function(s, n) assert(loadstring(s, n))('BigiTools', NAVNS) end")
 for f in [l.strip().replace("\\", "/") for l in open(os.path.join(ADDON, "BigiTools.toc"), encoding="utf-8")]:
-    if f.startswith("Nav3D/") or f == "Nav.lua": charge(open(os.path.join(ADDON, f), "rb").read(), ("@" + f).encode())
+    if f.startswith("Nav3D/") or f in ("Salles.lua", "Nav.lua"): charge(open(os.path.join(ADDON, f), "rb").read(), ("@" + f).encode())
 for name in ["BigiTools_Nav_EK", "BigiTools_Nav_Kalimdor"]:
     toc = open(os.path.join(NAVS, name, name + ".toc"), encoding="utf-8").read().split("\n")
     for f in [l.strip() for l in toc if l.strip().endswith(".lua")]: L(open(os.path.join(NAVS, name, f), "rb").read())

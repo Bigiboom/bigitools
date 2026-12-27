@@ -139,13 +139,31 @@ local function Clear()
     coords = coords or FindCoords(cluster, 3) or FindCoords(_G.MinimapBackdrop, 1)
     if coords then
         if not moved[coords] then moved[coords] = { coords:GetPoint(1) } end
-        coords:ClearAllPoints()
-        coords:SetPoint("CENTER", Minimap, "CENTER", 0, -(outer + 13) / Pixels(coords))
     end
     -- boutons des autres addons (bibliothèque commune LibDBIcon)
     local lib = LibStub and LibStub("LibDBIcon-1.0", true)
     if lib and lib.SetButtonRadius then pcall(lib.SetButtonRadius, lib, (outer - radius + 15) / Pixels(Minimap)) end
     if BigiToolsPlaceScreenButton then BigiToolsPlaceScreenButton() end
+    if coords then
+        -- un bouton d'addon rangé en bas : les coordonnées passent dessous
+        local mx, my = Minimap:GetCenter()
+        local km, kc, bas = Pixels(Minimap), Pixels(coords), outer + 13
+        local large = math.max(28, (coords.CoordText.GetStringWidth and coords.CoordText:GetStringWidth() or 0) * kc / 2)
+        local names = lib and lib.GetButtonList and lib:GetButtonList() or {}
+        for _, n in ipairs(names) do
+            local f = lib.GetMinimapButton and lib:GetMinimapButton(n)
+            local x, y = nil, nil
+            if f and f:IsShown() then x, y = f:GetCenter() end
+            if x and mx then
+                local kf = Pixels(f)
+                local half = (f:GetHeight() or 0) * kf / 2
+                local dx, dy = x * kf - mx * km, my * km - y * kf
+                if dy > 0 and math.abs(dx) < half + large and dy + half > outer then bas = math.max(bas, dy + half + 8) end
+            end
+        end
+        coords:ClearAllPoints()
+        coords:SetPoint("CENTER", Minimap, "CENTER", 0, -bas / kc)
+    end
 end
 local function Restore()
     for f, p in pairs(moved) do if p[1] then f:ClearAllPoints() f:SetPoint(unpack(p)) end end

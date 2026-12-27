@@ -872,15 +872,17 @@ function S.Aim(p, t, rt)
 end
 
 -- Points du chemin que suit la flèche, du joueur à la cible (à appeler après S.Aim, qui a choisi le tronçon) : tracé sur la minicarte.
+-- { X, Y, hauteur ou nil } : sans elle, sous une ville souterraine, le tracé serait posé sur la surface.
 function S.Trail(p, t, rt)
     local out = { { p.X, p.Y } }
     if rt and rt.X and rt.e and rt.follow then
-        if rt.jx then out[#out + 1] = { rt.jx, rt.jy } end
-        local X, Y, P = rt.X, rt.Y, rt.P
+        local X, Y, P, Z = rt.X, rt.Y, rt.P, rt.Z or {}
+        out[1][3] = Z[rt.e]
+        if rt.jx then out[#out + 1] = { rt.jx, rt.jy, Z[rt.e] } end
         local i, n = P[rt.e], 0
-        while i and i ~= 0 and n < 3000 do out[#out + 1] = { X[i], Y[i] } i = P[i] n = n + 1 end
+        while i and i ~= 0 and n < 3000 do out[#out + 1] = { X[i], Y[i], Z[i] } i = P[i] n = n + 1 end
     end
-    out[#out + 1] = { t.X, t.Y }
+    out[#out + 1] = { t.X, t.Y, out[#out][3] }
     return out
 end
 

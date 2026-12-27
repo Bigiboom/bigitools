@@ -26,6 +26,7 @@ Nav3D\Funnel.lua
 Nav3D\LocalAStar.lua
 Nav3D\MacroGraph.lua
 Nav3D\Backend3D.lua
+Salles.lua
 Nav.lua
 Steps.lua
 Arrow.lua

@@ -16,6 +16,7 @@ function EVT(e) for _, f in ipairs(CADRES) do if f.e[e] and f.s.OnEvent then f.s
 function IMAGES(s) for _ = 1, math.floor(s / 0.05 + .5) do T = T + 0.05 for _, f in ipairs(CADRES) do if f.s.OnUpdate then f.s.OnUpdate(f, 0.05) end end end end
 function UnitPosition() return J.x, J.y, 0, J.c end
 function UnitOnTaxi() return J.vol end function IsFlying() return false end function IsIndoors() return J.dedans end function IsFalling() return J.tombe end function IsSwimming() return false end
+function GetSubZoneText() return SALLE or '' end
 BigiToolsDB, BigiToolsKey = {}, "Essai"
 C_AddOns = { LoadAddOn = function() return false, "MISSING" end }
 function RUN(s) local v = assert(load(s))() return v == nil and "" or tostring(v) end
@@ -29,7 +30,7 @@ export class NavSim {
   static async cree(...cartes) {
     const S = new NavSim(), M = (S.M = await neuf());
     M.lance(Buffer.from(CLIENT), "client");
-    M.lance(Buffer.concat([Buffer.from("local function f(...) "), fs.readFileSync(new URL("../../../addon/BigiTools/Nav.lua", import.meta.url)), Buffer.from("\nend f('BigiTools', NS)")]), "Nav.lua");
+    for (const f of ["Salles.lua", "Nav.lua"]) M.lance(Buffer.concat([Buffer.from("local function f(...) "), fs.readFileSync(new URL(`../../../addon/BigiTools/${f}`, import.meta.url)), Buffer.from("\nend f('BigiTools', NS)")]), f);
     for (const c of cartes) for (const f of fichiersDe(c)) M.lance(fs.readFileSync(f), f.pathname.split("/").pop());
     return S;
   }

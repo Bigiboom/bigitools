@@ -72,6 +72,31 @@ local function lis()
     if not ok or coroutine.status(lecture.co) == "dead" then lecture.co = nil end
 end
 local vus, colle = {}, {} -- colle : place du joueur sur le chemin qu'il suit
+-- Le jeu dit dans quelle salle est le personnage (« Quartier des marchands »), et la carte connaît la salle de chaque sol : un étage
+-- d'une autre salle est donc faux. Rend le nom porté par la carte (Salles.lua traduit le français).
+local ids = {}
+local function annonce()
+    local function lu(f) local t = f and f() if t and not (issecretvalue and issecretvalue(t)) and t ~= "" then return t end end
+    local t = lu(GetSubZoneText) or lu(GetZoneText)
+    return t and (ns.salles and ns.salles[t] or t)
+end
+-- vrai si le sol retenu est dans une autre salle que celle annoncée ; puis la hauteur du sol de la bonne salle, s'il y en a un ici ou à deux pas
+local PAS = { { 0, 0 }, { 2.5, 0 }, { -2.5, 0 }, { 0, 2.5 }, { 0, -2.5 } }
+local function autreSalle(cont, X, Y, z, nom)
+    local noms = BigiToolsNavData[cont].areaNames
+    if not noms or not nom or not z then return false end
+    local ici, bon = nil, nil
+    for k, p in ipairs(PAS) do
+        for i = 1, M3.SurfacesAt(cont, X + p[1], Y + p[2], vus, ids, false) or 0 do
+            local n = noms[ids[i]]
+            if k == 1 and abs(vus[i] - z) < 1.5 then ici = n or "" end
+            if n == nom and (not bon or abs(vus[i] - z) < abs(bon - z)) then bon = vus[i] end
+        end
+        if k == 1 and (ici == nom or ici == "") then return false end -- "" : dehors, la carte ne nomme rien
+        if bon then break end
+    end
+    return ici ~= nil or bon ~= nil, bon
+end
 -- à appeler plusieurs fois par seconde. vol : en vol, ou place inconnue. dedans : le jeu dit le personnage sous un toit.
 -- Rend vrai tant que la carte se lit : à rappeler dès l'image suivante.
 function Nav.suis(cont, X, Y, vol, dedans, tombe, nage, dt)
@@ -90,13 +115,28 @@ function Nav.suis(cont, X, Y, vol, dedans, tombe, nage, dt)
     local pas = etage.c == cont and hypot(X - etage.x, Y - etage.y) or huge
     if pas == huge then
         M3.FloorReset()
-    elseif pas < 0.3 and etage.dedans == dedans and not tombe then etage.t = nil return end
+        etage.neuf, etage.doute, etage.trajet = 0, 0, 0
+    end
+    local nom = annonce()
+    if pas < 0.3 and etage.dedans == dedans and etage.nom == nom and not tombe then etage.t = nil return end
     local z, marge = M3.FloorStep(cont, X, Y, pas == huge and 0 or pas, nil, dt or 0.25, dedans, nage, nil, pas > 30, tombe)
     if g and g.z and g.c == cont and g.p == BigiToolsKey and hypot(X - g.x, Y - g.y) < 20 then
         M3.FloorAnchor(g.z)
         z, marge = M3.FloorStep(cont, X, Y, 0, nil, dt or 0.25, dedans, nage, nil, false, tombe)
     end
-    etage.c, etage.x, etage.y, etage.z, etage.sur, etage.dedans = cont, X, Y, z, (marge or 0) >= 2.5, dedans
+    -- Arrivée (connexion, téléportation) : corrigé aussitôt. En marche, le nom change un peu avant ou après la porte : le désaccord doit durer.
+    local d = dt or 0.25
+    etage.neuf = (etage.neuf or 9) + d
+    local faux, bon = autreSalle(cont, X, Y, z, nom)
+    etage.doute, etage.trajet = faux and (etage.doute or 0) + d or 0, faux and (etage.trajet or 0) + (pas < huge and pas or 0) or 0
+    if faux and bon and (etage.neuf < 3 or etage.doute > 2 and etage.trajet > 6) then
+        M3.FloorAnchor(bon)
+        z, marge = M3.FloorStep(cont, X, Y, 0, nil, d, dedans, nage, nil, false, tombe)
+        etage.doute, etage.trajet, colle.z, colle.pts = 0, 0, nil, nil
+        faux = z and abs(z - bon) > 3
+    end
+    etage.c, etage.x, etage.y, etage.z, etage.dedans, etage.nom = cont, X, Y, z, dedans, nom
+    etage.sur = (marge or 0) >= 2.5 and not (faux and etage.neuf < 3)
 end
 -- Une rampe au-dessus d'une salle, un pont au-dessus d'une rue : à plat, le même pas convient aux deux. Tant que le joueur suit son
 -- chemin, son étage est celui du chemin ; il le quitte en s'en écartant de quelques mètres, ou là où ce sol n'existe pas.

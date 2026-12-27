@@ -234,3 +234,9 @@ test("hauteur du sol, pour le feu follet : l'étage demandé, rien hors des cart
   assert.ok(sol(40) - sol(5) > 5, `toit ${sol(40)}, sol ${sol(5)}`);
   assert.equal(S.run("return tostring(BigiToolsNav.sol(1, 9e5, 9e5, 0))"), "nil"); assert.equal(S.run("return tostring(BigiToolsNav.ground(0, 9e5, 9e5))"), "nil");
 });
+// Relevé en jeu le 27/12 : la pierre de foyer ramène à l'auberge de Fossoyeuse, et la flèche partait du canal, un étage plus bas.
+test("arrivée à l'auberge de Fossoyeuse : l'étage de la salle annoncée par le jeu", () => {
+  const la = (x, y, salle) => { oublie(); S.run(`SALLE = "${salle}" VA(${x}, ${y}, 0) VA(${x}, ${y}, 0)`); return Number(S.run(`return BigiToolsNav.etage(0, ${x}, ${y}) or "nil"`)); };
+  assert.ok(Math.abs(la(1644, 226, "Quartier des marchands") + 43) < 1.5); assert.ok(Math.abs(la(1644, 226, "Canaux") + 56.8) < 1.5); assert.ok(Math.abs(la(1644, 226, "Canals") + 56.8) < 1.5, "jeu en anglais");
+  S.run("SALLE = nil");
+});
