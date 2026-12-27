@@ -1,67 +1,62 @@
-// Fait tourner le VRAI moteur de marche de l'addon (addon\BigiTools\Nav.lua) hors du jeu (fengari), nourri des mêmes cartes que
-// navgrid.js : sert à vérifier que la flèche calcule en jeu les mêmes chemins que l'app.
+// Fait tourner le VRAI moteur de marche de l'addon (addon\BigiTools\Nav3D et Nav.lua) hors du jeu, dans le même Lua que l'app (nav3d.js),
+// avec les vraies cartes. addNav le branche sur le faux client de l'addon (sim\addon.mjs) : la flèche s'en sert comme en jeu.
 import fs from "node:fs";
-import path from "node:path";
-import zlib from "node:zlib";
 import { createRequire } from "node:module";
-import { fileURLToPath } from "node:url";
-import { nav } from "../../src/navgrid.js";
-import { trailPages } from "../../src/navpack.js";
+import { neuf, fichiersDe } from "../../src/nav3d.js";
 
-const { lua, lauxlib, lualib, to_luastring, to_jsstring } = createRequire(import.meta.url)("fengari");
-const ADDON = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "addon", "BigiTools");
-const { ascenseurs: LIFTS, sousterre: UNDER } = JSON.parse(fs.readFileSync(new URL("../../data/sorties.json", import.meta.url), "utf8"));
-
-// ajoute le moteur de marche et ses cartes à un Lua déjà prêt (t.L, t.run) : NavSim, ou le faux client de l'addon (sim\addon.mjs)
-export function addNav(t) {
-  const { L } = t;
-  t.run(fs.readFileSync(path.join(ADDON, "Nav.lua"), "utf8"), "Nav.lua");
-  // pages : « carte:champ:grappe » -> octets décompressés, lus par navgrid.js (les mêmes que dans les addons de cartes)
-  const trails = new Map();
-  lua.lua_pushjsfunction(L, (Ls) => {
-    const s = to_jsstring(lua.lua_tostring(Ls, 1)), [cont, field, k] = s.split(":"), c = Number(cont);
-    let raw = null;
-    if (field === "trail") { if (!trails.has(c)) trails.set(c, trailPages(c, nav(c).m)); raw = trails.get(c).get(Number(k)) || null; }
-    else raw = nav(c)?.page(field, Number(k)) || null;
-    if (raw) lua.lua_pushstring(Ls, new Uint8Array(raw)); else lua.lua_pushnil(Ls);
-    return 1;
-  });
-  lua.lua_setglobal(L, to_luastring("JSPAGE"));
-  t.run("BigiToolsNav.inflate = function(s) return JSPAGE(s) end BigiToolsNavData = {}");
-  // carte d'un continent servie par navgrid.js (mêmes ascenseurs et villes sous terre que l'addon de cartes)
-  t.loadMap = (cont) => {
-    const m = nav(cont).m;
-    const lifts = LIFTS.filter((l) => l.cont === cont).map((l) => `{ X = ${l.X}, Y = ${l.Y}, bas = ${l.bas}, haut = ${l.haut}, secs = ${l.secs} }`).join(",");
-    const under = Object.entries(UNDER).filter(([, u]) => u.cont === cont).map(([id, u]) => `[${id}] = { monde = { ${u.monde.join(",")} }, hauteur = { ${u.hauteur.join(",")} } }`).join(",");
-    t.run(`local pages = {}
-      for _, f in ipairs({ "grid", "height", "floor", "class", "graph", "trail" }) do
-        pages[f] = setmetatable({}, { __index = function(tt, k) local s = "${cont}:" .. f .. ":" .. k rawset(tt, k, s) return s end })
-      end
-      BigiToolsNavData[${cont}] = { cont = ${cont}, cx0 = ${m.cx0}, cy0 = ${m.cy0}, nx = ${m.nx}, ny = ${m.ny}, zstep = ${m.zstep}, lifts = { ${lifts} }, under = { ${under} }, pages = pages }`);
-  };
-  return t;
-}
+const { lua, lualib, to_luastring, to_jsstring } = createRequire(import.meta.url)("fengari");
+void lualib;
+const CLIENT = `
+T, HORLOGE, COMBAT, CADRES, J = 0, 0, false, {}, { x = 0, y = 0, c = 0 }
+function GetTime() return T end
+function debugprofilestop() HORLOGE = HORLOGE + 0.05 return HORLOGE end -- chaque coup d'œil à l'heure : 0,05 ms
+function InCombatLockdown() return COMBAT end
+function CreateFrame() local f = { s = {}, e = {} } function f:SetScript(k, v) self.s[k] = v end function f:RegisterEvent(e) self.e[e] = true end CADRES[#CADRES + 1] = f return f end
+function EVT(e) for _, f in ipairs(CADRES) do if f.e[e] and f.s.OnEvent then f.s.OnEvent(f, e) end end end
+function IMAGES(s) for _ = 1, math.floor(s / 0.05 + .5) do T = T + 0.05 for _, f in ipairs(CADRES) do if f.s.OnUpdate then f.s.OnUpdate(f, 0.05) end end end end
+function UnitPosition() return J.x, J.y, 0, J.c end
+function UnitOnTaxi() return J.vol end function IsFlying() return false end function IsIndoors() return J.dedans end function IsFalling() return J.tombe end function IsSwimming() return false end
+BigiToolsDB, BigiToolsKey = {}, "Essai"
+C_AddOns = { LoadAddOn = function() return false, "MISSING" end }
+function RUN(s) local v = assert(load(s))() return v == nil and "" or tostring(v) end
+-- le personnage se tient là, ou y marche (7 m par seconde), et le jeu tourne
+function VA(x, y, c) if c then J.c = c end J.x, J.y = x, y IMAGES(.3) end
+function MARCHE(l) for _, p in ipairs(l) do local x, y = J.x, J.y local d = math.sqrt((p[1] - x) ^ 2 + (p[2] - y) ^ 2) local n = math.max(1, math.ceil(d / 1.4))
+  for i = 1, n do J.x, J.y = x + (p[1] - x) * i / n, y + (p[2] - y) * i / n IMAGES(.2) end end end
+function OUBLIE() J.vol = true IMAGES(.3) J.vol = nil end`;
 
 export class NavSim {
-  constructor() {
-    const L = (this.L = lauxlib.luaL_newstate());
-    lualib.luaL_openlibs(L);
-    addNav(this);
+  static async cree(...cartes) {
+    const S = new NavSim(), M = (S.M = await neuf());
+    M.lance(Buffer.from(CLIENT), "client");
+    M.lance(Buffer.concat([Buffer.from("local function f(...) "), fs.readFileSync(new URL("../../../addon/BigiTools/Nav.lua", import.meta.url)), Buffer.from("\nend f('BigiTools', NS)")]), "Nav.lua");
+    for (const c of cartes) for (const f of fichiersDe(c)) M.lance(fs.readFileSync(f), f.pathname.split("/").pop());
+    return S;
   }
-  run(code, name = "test") {
-    const { L } = this, buf = typeof code === "string" ? to_luastring(code) : new Uint8Array(code); // fichiers de cartes : octets tels quels
-    if (lauxlib.luaL_loadbuffer(L, buf, buf.length, to_luastring(`@${name}`)) || lua.lua_pcall(L, 0, 1, 0)) throw new Error(lua.lua_tojsstring(L, -1));
-    const v = lua.lua_type(L, -1) === lua.LUA_TSTRING ? lua.lua_tojsstring(L, -1) : lua.lua_type(L, -1) === lua.LUA_TNUMBER ? lua.lua_tonumber(L, -1) : null;
-    lua.lua_pop(L, 1);
-    return v;
-  }
-  load(cont) { this.loadMap(cont); }
-  // chemin à pied calculé par l'addon (points du monde) ; null sans chemin
-  walk(cont, [fx, fy], [tx, ty], { horde = true, mapFrom = null, mapTo = null } = {}) {
-    const r = this.run(`local w, why = BigiToolsNav.walk(${cont}, ${fx}, ${fy}, ${tx}, ${ty}, { horde = ${horde}, mapFrom = ${mapFrom ?? "nil"}, mapTo = ${mapTo ?? "nil"} })
+  run(code) { return Buffer.from(this.M.appelle("RUN", code), "latin1").toString("utf8"); }
+  // chemin calculé par l'addon (points du monde, hauteur comprise) ; { error } sans chemin
+  walk(cont, [fx, fy], [tx, ty], { horde = true, z = null } = {}) {
+    const r = this.run(`local w, why = BigiToolsNav.walk(${cont}, ${fx}, ${fy}, ${tx}, ${ty}, { horde = ${horde}, z = ${z ?? "nil"} })
       if not w then return "nil:" .. tostring(why) end
-      local o = {} for i, p in ipairs(w.pts) do o[i] = string.format("%.2f,%.2f", p[1], p[2]) end return table.concat(o, ";")`);
+      local o = {} for i, p in ipairs(w.pts) do o[i] = string.format("%.2f,%.2f,%.2f", p[1], p[2], p[3]) end return table.concat(o, ";")`);
     if (r.startsWith("nil:")) return { error: r.slice(4) };
     return { points: r.split(";").map((p) => p.split(",").map(Number)) };
   }
+}
+// BigiToolsNav du faux client : mêmes appels, faits par le vrai moteur d'un NavSim
+export function addNav(U, S) {
+  lua.lua_pushjsfunction(U.L, (L) => {
+    const [c, fx, fy, tx, ty, h] = to_jsstring(lua.lua_tostring(L, 1)).split(",").map(Number), r = S.walk(c, [fx, fy], [tx, ty], { horde: !!h });
+    lua.lua_pushstring(L, to_luastring(r.error ? `nil:${r.error}` : r.points.map((p) => p.join(",")).join(";")));
+    return 1;
+  });
+  lua.lua_setglobal(U.L, to_luastring("JSMARCHE"));
+  U.run(`BigiToolsNavData = { [0] = {}, [1] = {} }
+    BigiToolsNav = { ADDONS = {}, SANS = "pas de chemin à pied", ensure = function() return true end, forget = function() end, etage = function() end, vue = function() return true end, faux = function() return false end,
+      job = function(c, fx, fy, tx, ty, o) return { n = 1, step = function()
+        local s = JSMARCHE(table.concat({ c, fx, fy, tx, ty, o.horde and 1 or 0 }, ","))
+        if s:sub(1, 4) == "nil:" then return nil, s:sub(5) end
+        local w, x0, y0 = { pts = {}, yards = 0 } for x, y, z in s:gmatch("([^,;]+),([^,;]+),([^,;]+)") do x, y = tonumber(x), tonumber(y) w.pts[#w.pts + 1] = { x, y, tonumber(z) } if x0 then w.yards = w.yards + math.sqrt((x - x0) ^ 2 + (y - y0) ^ 2) end x0, y0 = x, y end
+        return w end } end }`);
+  return U;
 }

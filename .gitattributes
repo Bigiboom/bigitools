@@ -1,0 +1,4 @@
+# Cartes de marche : octets compressés dans des fichiers Lua, à ne jamais convertir.
+engine/data/nav3d/*.lua binary
+# Moteur repris tel quel : fins de ligne d’origine.
+addon/BigiTools/Nav3D/* -text

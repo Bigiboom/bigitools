@@ -13,7 +13,7 @@ import { currentProfessions, dbs, knownTaxi, npcIdByEn, npcIdByName } from "./kn
 import { fixGuide } from "./guidefix.js";
 import { DATA_DIR, WOW_DIR } from "./paths.js";
 import { ancienneCle, cleFichier, saveFile } from "./files.js";
-import { walkPath, worldToBlock } from "./pathing.js";
+import { hasPaths, walkPath, worldToBlock } from "./pathing.js";
 import { itemPrice, marketOf } from "./prices.js";
 import { recipesData } from "./professions.js";
 import { route as travelRoute, toZone } from "./travel.js";
@@ -1388,29 +1388,30 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
     if (npcId) out.target.npc = npcId;
     out.target.label = cur.hunt || (npcId && npcById(npcId)) || (objTarget && (tAct.text || "").replace(/^Finis d'abord : /, "").replace(/\s*\(«.*$/, "").slice(0, 60)) || out.lines[0]?.text?.slice(0, 60) || "Étape du guide";
     if (pos && !noRoute) {
-      // loin ou sur l'autre continent : itinéraire complet (vols connus, zeppelin, bateau, pierre de foyer, téléportation) ;
-      // le tracé à pied mène alors à la première étape (maître de vol, quai…)
-      const far = here && (here.cont !== cont || Math.hypot(here.X - cur.tg.X, here.Y - cur.tg.Y) > 1200);
-      let walkTo = [bx, by];
-      if (far) {
-        const tr = travelPlan(key, { ...here, uimap: C.mapID }, cur.tg);
-        if (tr && !tr.error && tr.steps.some((x) => x.mode !== "sol")) {
-          out.travel = { total: tr.totalText, steps: tr.steps.map((x) => `${x.text} (${x.secs < 90 ? `${x.secs} s` : `${Math.round(x.secs / 60)} min`})`), warnings: tr.warnings,
-            // tracé de tout le trajet pour la carte (blocs du continent) : chemins à monture, vols et bateaux en ligne
-            legs: tr.steps.map((x) => ({ mode: x.mode, cont: x.from.cont, pts: x.pts, a: worldToBlock(x.from.wx, x.from.wy), b: worldToBlock(x.to.wx, x.to.wy) })) };
-          const first = tr.steps[0];
-          if (first?.mode === "sol" && first.to.cont === pos.cont) walkTo = worldToBlock(first.to.wx, first.to.wy);
-          else walkTo = null; // pierre de foyer, téléportation : pas de marche d'abord
-        }
-      }
-      if (walkTo && (!far || out.travel || here.cont === cont)) {
-        const r = await walkPath(pos.cont, [pos.bx, pos.by], walkTo, { from: C.mapID, to: walkTo[0] === bx && walkTo[1] === by ? cur.tg.uimap : null, z: walkTo[0] === bx && walkTo[1] === by ? cur.tg.z ?? null : null, horde: hordeOf(C) }).catch(() => null);
-        if (r) out.route = { ...r, cont: pos.cont };
-      }
-      if (!out.route && !out.travel && here?.cont !== cont) out.elsewhere = true;
+      await trajet(out, cur.tg, cont, { key, C, pos, here });
     }
   }
   return out;
+}
+// trajet du joueur à la cible (partagé par les étapes et « Achats »). Loin, sur l'autre continent, ou sans chemin à pied (île, tour qui
+// ne s'atteint que par un portail) : itinéraire complet (vols connus, zeppelin, bateau, pierre de foyer, téléportation, portail) ; le
+// tracé à pied mène alors à la première étape (maître de vol, quai…). Rien de tout ça : out.noWalk, dit à l'écran.
+async function trajet(out, tg, cont, { key, C, pos, here }) {
+  const voyage = () => {
+    const tr = travelPlan(key, { ...here, uimap: C.mapID }, tg);
+    if (!tr || tr.error || !tr.steps.some((x) => x.mode !== "sol")) return false;
+    out.travel = { total: tr.totalText, steps: tr.steps.map((x) => `${x.text} (${x.secs < 90 ? `${x.secs} s` : `${Math.round(x.secs / 60)} min`})`), warnings: tr.warnings,
+      // tracé de tout le trajet pour la carte (blocs du continent) : chemins à monture, vols et bateaux en ligne
+      legs: tr.steps.map((x) => ({ mode: x.mode, cont: x.from.cont, pts: x.pts, a: worldToBlock(x.from.wx, x.from.wy), b: worldToBlock(x.to.wx, x.to.wy) })) };
+    const first = tr.steps[0]; // pierre de foyer, téléportation : pas de marche d'abord
+    return first?.mode === "sol" && first.to.cont === pos.cont ? worldToBlock(first.to.wx, first.to.wy) : null;
+  };
+  const marche = async (to, z = null) => { const r = await walkPath(pos.cont, [pos.bx, pos.by], to, { z, horde: hordeOf(C) }).catch(() => null); if (r) out.route = { ...r, cont: pos.cont }; return !!r; };
+  const but = worldToBlock(tg.X, tg.Y), ici = here?.cont === cont || (!here && pos.cont === cont);
+  const v = here && (!ici || Math.hypot(here.X - tg.X, here.Y - tg.Y) > 1200) ? voyage() : false;
+  if (v) await marche(v);
+  else if (v === false && ici && !(await marche(but, tg.z ?? null)) && here && !out.travel) { const w = voyage(); if (w) await marche(w); }
+  if (!out.route && !out.travel) { if (here && !ici) out.elsewhere = true; else if (ici && hasPaths(cont)) out.noWalk = true; }
 }
 // notes de RestedXP qui redisent ce que nos lignes disent déjà (en français, avec le nom du PNJ) : pas affichées
 const REDUNDANT = /^(Talk to|Speak (to|with)|Accept|Turn in|Fly to|Travel to|Go to|Enter|Head to|Run to)\b/i;
@@ -1790,18 +1791,7 @@ async function attachTarget(out, tg, npcId, { key, C, pos, here, noRoute, label 
   if (npcId) out.target.npc = npcId;
   out.target.label = (npcId && npcById(npcId)) || label || out.lines[0]?.text?.slice(0, 60) || "Étape du guide";
   if (pos && !noRoute) {
-    const far = here && (here.cont !== cont || Math.hypot(here.X - tg.X, here.Y - tg.Y) > 1200);
-    let walkTo = [bx, by];
-    if (far) {
-      const tr = travelPlan(key, { ...here, uimap: C.mapID }, tg);
-      if (tr && !tr.error && tr.steps.some((x) => x.mode !== "sol")) {
-        out.travel = { total: tr.totalText, steps: tr.steps.map((x) => `${x.text} (${x.secs < 90 ? `${x.secs} s` : `${Math.round(x.secs / 60)} min`})`), warnings: tr.warnings };
-        const f0 = tr.steps[0];
-        if (f0?.mode === "sol" && f0.to.cont === pos.cont) walkTo = worldToBlock(f0.to.wx, f0.to.wy); else walkTo = null;
-      }
-    }
-    if (walkTo && (!far || out.travel || here.cont === cont)) { const r = await walkPath(pos.cont, [pos.bx, pos.by], walkTo, { from: C.mapID, to: walkTo[0] === bx && walkTo[1] === by ? tg.uimap : null, horde: hordeOf(C) }).catch(() => null); if (r) out.route = { ...r, cont: pos.cont }; }
-    if (!out.route && !out.travel && here?.cont !== cont) out.elsewhere = true;
+    await trajet(out, tg, cont, { key, C, pos, here });
   }
 }
 export { mobZones as _mobZonesTest }; // tests

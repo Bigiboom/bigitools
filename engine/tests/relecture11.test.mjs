@@ -15,13 +15,10 @@ test("pierre de foyer : l'auberge du lieu nommé, rien si on ne sait pas laquell
   assert.deepEqual(ou("Baie-du-Butin", false), [27, 77]); assert.deepEqual(ou("Campement Grom'gol", true), [32, 30]); assert.equal(TR.innOf("Les Tarides", true), null); assert.ok(TR.innOf("Orgrimmar", true));
 });
 
-test("flèche : le vrai chemin est retenté en approchant d'une cible au bout d'un grand détour", () => {
-  const r = TR.toWorld({ uimap: TR.zoneByName("Hautes-terres d'Arathi"), x: 83.4, y: 32.1 }), C = [r.wx, r.wy], S = new NavSim(); S.load(0);
-  S.run(`function VA(a, b) local j = BigiToolsNav.job(0, a, b, ${C[0]}, ${C[1]}, { horde = true }) for i = 1, 5000 do local w, e = j:step(4000) if w then return string.format("%.0f %d", w.yards, #w.pts) end if e ~= "busy" then return "rien" end end end`);
-  // la recherche courte avait échoué de loin (900 m) ; à 257 m à vol d'oiseau, le chemin en fait près de trois fois plus
-  S.run(`BigiToolsNav.map(0).farOnly = { ["${Math.floor(C[0] + .5)}:${Math.floor(C[1] + .5)}:true"] = 900 }`);
-  const pres = [C[0] + 129, C[1] - 223], app = P.groundDists(0, P.worldToBlock(...pres), [P.worldToBlock(...C)], { horde: true })[0].yards, jeu = Number(S.run(`return VA(${pres[0]}, ${pres[1]})`).split(" ")[0]);
-  assert.ok(app > 600 && Math.abs(jeu - app) < app * .15, `flèche ${jeu}, app ${app}`);
+test("flèche : cible au bout d'un grand détour, même distance que l'app", async () => {
+  const r = TR.toWorld({ uimap: TR.zoneByName("Hautes-terres d'Arathi"), x: 83.4, y: 32.1 }), C = [r.wx, r.wy], S = await NavSim.cree(0), pres = [C[0], C[1] + 300];
+  const app = P.groundDists(0, P.worldToBlock(...pres), [P.worldToBlock(...C)], { horde: true })[0].settle(), jeu = Number(S.run(`local w = BigiToolsNav.walk(0, ${pres}, ${C}, { horde = true }) return w and w.yards`));
+  assert.ok(app > 400 && Math.abs(jeu - app) < 5, `flèche ${jeu}, app ${app}`);
 });
 
 test("maître des portails : sa liste ne remplace pas celle du maître de classe", () => {

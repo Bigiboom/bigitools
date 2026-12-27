@@ -194,33 +194,16 @@ test("la flèche garde le chemin : 1er tronçon, mur à contourner, chemin à re
   A.run("RT = nil"); assert.equal(xy(aim(200, 400)), "600;300", "trop loin du chemin : tout droit");
 });
 
-test("chemins du plan : arbres vers les prochaines étapes, chemin simple ensuite ; la flèche ne les lâche pas", async () => {
+test("chemins du plan : chaque étape part de la précédente ; la flèche ne les lâche pas", async () => {
   const key = "S1", p = player(key, "ps-horde-40-50-01b-riverglades");
   const plan = await P.guidePlan({ key, pos: p.pos, live: p.live, routes: true });
   const A = new Addon();
-  let last = null, nf = 0, nr = 0;
+  let last = null, nr = 0;
   const aimsAt = (X, Y, w) => A.run(`local x, y = BigiToolsSteps.Aim({ X = ${X}, Y = ${Y} }, { X = ${w.X}, Y = ${w.Y} }, RT) return x == ${w.X} and y == ${w.Y}`);
   for (const s of plan.cur.steps) {
     if (s.hid) continue;
     const w = s.g || (s.a || []).map((a) => a.at).find(Boolean);
-    if (s.fx && w) {
-      nf++;
-      const n = s.fx.length / 3, X = (i) => (i ? s.fx[3 * i - 3] : w.X), Y = (i) => (i ? s.fx[3 * i - 2] : w.Y), Pa = (i) => s.fx[3 * i - 1];
-      for (let i = 1; i <= n; i++) assert.ok(Pa(i) < i, `étape ${s.i} : point ${i} avant son parent`);
-      const R = [0]; for (let i = 1; i <= n; i++) R[i] = Math.hypot(X(i) - X(Pa(i)), Y(i) - Y(Pa(i))) + R[Pa(i)];
-      // posé sur n'importe quel point de l'arbre (arrivée quelconque) : la flèche suit l'arbre, sauf si c'est quasi tout droit
-      A.run(`RT = BigiToolsSteps.Route(nil, { ${s.fx.join(",")} })`);
-      const lost = [];
-      for (let i = 1; i <= n; i += Math.max(1, Math.floor(n / 150))) {
-        const direct = Math.hypot(X(i) - w.X, Y(i) - w.Y);
-        if (direct > 25 && R[i] - direct > 30 && aimsAt(X(i), Y(i), w)) lost.push(i);
-      }
-      assert.deepEqual(lost, [], `étape ${s.i} : la flèche lâche l'arbre`);
-      if (last && last.c === w.c) {
-        let lo = Infinity; for (let i = 1; i <= n; i++) { const ax = X(i), ay = Y(i), bx = X(Pa(i)), by = Y(Pa(i)), vx = bx - ax, vy = by - ay, k = Math.max(0, Math.min(1, ((last.X - ax) * vx + (last.Y - ay) * vy) / (vx * vx + vy * vy || 1))); lo = Math.min(lo, Math.hypot(last.X - ax - k * vx, last.Y - ay - k * vy)); }
-        assert.ok(lo < 70, `étape ${s.i} : le lieu de l'étape d'avant est à ${lo.toFixed(0)} m de l'arbre`);
-      }
-    } else if (s.rt && last && w) {
+    if (s.rt && last && w) {
       nr++;
       assert.ok(Math.hypot(s.rt[0][0] - last.X, s.rt[0][1] - last.Y) < 2, `étape ${s.i} : le chemin part du lieu de l'étape d'avant`);
       // marche le long du chemin, tous les 10 m : la flèche ne doit jamais l'abandonner tant qu'il reste un virage devant
@@ -238,7 +221,7 @@ test("chemins du plan : arbres vers les prochaines étapes, chemin simple ensuit
     }
     if (w && !s.cw) last = w;
   }
-  assert.ok(nf >= 8 && nr > 10, `assez de chemins vérifiés (${nf} arbres, ${nr} chemins)`);
+  assert.ok(nr > 40, `assez de chemins vérifiés (${nr})`);
 });
 
 // ---------------------------------------------------------------- aller-retour app <-> jeu

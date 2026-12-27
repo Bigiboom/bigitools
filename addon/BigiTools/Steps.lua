@@ -728,7 +728,7 @@ function S.Tick(now, p)
     local st, tg, main, waiting, ready, feeder = cur.st, cur.tg, {}, nil, nil, nil
     for _, e in ipairs(cur.acts) do if not e.info and not e.done then main[#main + 1] = e if e.kind == "money" then if e.ready then ready = e else waiting = e end end end end
     if waiting or ready then for _, s in ipairs(cur.side) do if s.tg and any(s.acts, function(e) return e.kind == "mob" end) then feeder = s break end end end
-    local out = { i = st.i, guide = plan.title, total = #plan.steps, index = cur.idx, lines = {}, also = {}, notes = {}, route = st.rt, funnel = st.fx, nt = st.nt, zone = st.z }
+    local out = { i = st.i, guide = plan.title, total = #plan.steps, index = cur.idx, lines = {}, also = {}, notes = {}, route = st.rt, nt = st.nt, zone = st.z }
     local seen = {}
     local function add(t, e) if e.text ~= "" and not seen[e.text] then seen[e.text] = true t[#t + 1] = line(e) end end
     local extra -- consigne ajoutée à la fin
@@ -736,7 +736,7 @@ function S.Tick(now, p)
         local mobs, names = mobsOf(feeder.st)
         local c = questCounting(cur.idx, mobs)
         if c and not c.done and c.turn and tg and c.turn.c == tg.c and sqrt((c.turn.X - tg.X) ^ 2 + (c.turn.Y - tg.Y) ^ 2) < 80 then
-            tg, out.route, out.funnel, out.nt, out.zone = feeder.tg, nil, nil, nil, feeder.st.z
+            tg, out.route, out.nt, out.zone = feeder.tg, nil, nil, feeder.st.z
             add(out.lines, { text = ("Terminer « %s » : tuer encore des %s"):format(qname(c.q), table.concat(names, ", ")), prog = c.o, act = "complete", quest = c.q })
             add(out.lines, { text = "Ensuite : rendre la quête et vendre le butin au même endroit" })
             main = {}
@@ -751,14 +751,14 @@ function S.Tick(now, p)
             cur.vu = s2 -- « Fait » porte sur l'étape montrée
             st, tg, main, feeder = s2, best and best.at or s2.g, {}, nil
             cur.side, cur.acts = {}, acts
-            out.i, out.route, out.funnel, out.nt, out.zone, out.promoted = s2.i, s2.rt, s2.fx, s2.nt, s2.z, true
+            out.i, out.route, out.nt, out.zone, out.promoted = s2.i, s2.rt, s2.nt, s2.z, true
             for _, e in ipairs(acts) do if not e.info and not e.done then main[#main + 1] = e end end
             extra = { text = ("Ensuite, tuer : %s. Ils compteront pour « %s » et leur butin paiera les sorts."):format(table.concat(names, ", "), qname(q)) }
         end
     end
     if #out.lines > 0 then -- déjà rempli
     elseif feeder then -- il manque de l'argent : d'abord les monstres indiqués « en chemin »
-        tg, out.route, out.funnel, out.nt, out.zone = feeder.tg, nil, nil, nil, feeder.st.z
+        tg, out.route, out.nt, out.zone = feeder.tg, nil, nil, feeder.st.z
         for _, e in ipairs(feeder.acts) do if e.kind == "mob" then add(out.lines, e) end end
         add(out.lines, waiting)
         for _, e in ipairs(main) do if e ~= waiting then add(out.lines, e) end end
@@ -774,7 +774,7 @@ function S.Tick(now, p)
     -- objectif de chasse en tête : la flèche vise le point d'apparition le plus proche, et la minicarte montre la zone
     if not feeder then
         local hb = firstOpen(cur.acts)
-        if hb and hb.hunt then tg, out.hunt, out.mz, out.route, out.funnel, out.nt = hb.at, hb.hunt, hb.a.mz, nil, nil, nil end
+        if hb and hb.hunt then tg, out.hunt, out.mz, out.route, out.nt = hb.at, hb.hunt, hb.a.mz, nil, nil end
     end
     if tg then out.target = { c = tg.c, X = tg.X, Y = tg.Y, r = tg.r or 8 } end
     -- quêtes laissées plus tôt faute de niveau ou de quête préalable, prenables maintenant
@@ -790,17 +790,13 @@ function S.Tick(now, p)
     return out
 end
 
--- Chemins de l'étape, calculés par l'app. Deux formes, rendues en un arbre de points qui mène à la cible :
---  fx : arbre de tous les chemins vers la cible, à plat { x, y, parent, ... } (parent 0 = la cible, toujours avant ses enfants) ;
---  pts : un seul chemin, depuis le lieu de l'étape d'avant { {x, y}, ... } (plans d'avant l'arbre).
+-- Chemin vers la cible : pts = { {x, y, hauteur ou nil}, ... }, calculé en jeu (Nav.lua) ou par l'app depuis le lieu de l'étape d'avant.
 -- La flèche prend le tronçon le plus proche du joueur, vise le point suivant vers la cible, puis la cible.
-function S.Route(pts, fx)
+function S.Route(pts)
     local X, Y, P, Z = {}, {}, {}, {}
-    if fx and #fx >= 3 then
-        for k = 1, #fx - 2, 3 do local n = #X + 1 X[n], Y[n], P[n] = fx[k], fx[k + 1], fx[k + 2] end
-    elseif pts and #pts > 0 then -- chemin simple : le dernier point d'abord (parent = la cible), puis en remontant
-        for k = #pts, 1, -1 do local n = #X + 1 X[n], Y[n], P[n], Z[n] = pts[k][1], pts[k][2], n - 1, pts[k][3] end
-    else return nil end
+    if not pts or #pts == 0 then return nil end
+    -- le dernier point d'abord (parent = la cible, 0), puis en remontant
+    for k = #pts, 1, -1 do local n = #X + 1 X[n], Y[n], P[n], Z[n] = pts[k][1], pts[k][2], n - 1, pts[k][3] end
     return { X = X, Y = Y, P = P, Z = Z, pts = pts }
 end
 local ONROUTE, REJOIN = 70, 160 -- mètres : sur le chemin / assez près pour le rejoindre plutôt que filer tout droit
@@ -864,7 +860,14 @@ function S.Aim(p, t, rt)
     end
     local i = P[e]
     local x, y = at(i)
-    while i ~= 0 and d(p.X, p.Y, x, y) < 14 and loin(rt.Z and rt.Z[i]) < 4 do i = P[i] x, y = at(i) end
+    -- un virage tout proche est passé pour viser le suivant, sauf si un mur le cache encore (p.vue)
+    while i ~= 0 and loin(rt.Z and rt.Z[i]) < 4 do
+        local dd = d(p.X, p.Y, x, y)
+        if dd >= 14 then break end
+        local sx, sy = at(P[i])
+        if dd > 1.5 and p.vue and not p.vue(sx, sy) then break end
+        i, x, y = P[i], sx, sy
+    end
     return x, y, d(p.X, p.Y, x, y) + R[i], bd
 end
 
@@ -886,7 +889,7 @@ end
 -- la cible de l'étape et ces points (nt) ; seule la marche depuis la position du joueur est estimée (vol d'oiseau × 1,3). Réseau : plan.net.
 -- Renvoie la 1re étape : { c, X, Y, text } (point à rejoindre ; text = ce qu'on y prend), { now = true, text } (pierre, téléportation),
 -- nil (aller droit à la cible).
-function S.Via(p, t, nt)
+function S.Via(p, t, nt, sans)
     local net = data and data.net
     if not net or not p or not t then return nil end
     local sp = me().mountSpeed or (level() >= 40 and 11.2 or 7) -- vitesse mesurée sur monture (Arrow.lua), sinon selon le niveau
@@ -910,7 +913,8 @@ function S.Via(p, t, nt)
         GP[a][b], GP[b][a] = y, y
     end
     for k = 1, #(nt or {}) - 1, 2 do TG[nt[k] + 2] = nt[k + 1] end
-    local function walk(u, v, A, B)
+    local function walk(u, v, A, B) -- sans : la marche directe est déjà connue pour impossible (île, porte fermée)
+        if sans and u == 1 and v == 2 then return nil end
         local y = (v == 2 and TG[u]) or (GP[u] and GP[u][v])
         if y then if y < 0 then return nil end return y / sp end
         return sqrt((A.X - B.X) ^ 2 + (A.Y - B.Y) ^ 2) * 1.3 / sp

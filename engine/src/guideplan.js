@@ -194,28 +194,18 @@ async function walk(a, b, horde) {
   const k = [a.c, a.X, a.Y, b.X, b.Y, a.m || 0, b.m || 0, horde ? 1 : 0].map((v) => Math.round(v)).join(":");
   const old = getPath("walks", k);
   if (old !== undefined) return old;
-  const v = await pathJob("walk", [a.c, worldToBlock(a.X, a.Y), worldToBlock(b.X, b.Y), { from: a.m, to: b.m, horde }]).catch(() => null);
+  const v = await pathJob("walk", [a.c, worldToBlock(a.X, a.Y), worldToBlock(b.X, b.Y), { horde }]).catch(() => null);
   setPath("walks", k, v);
-  return v;
-}
-// tous les chemins vers la cible d'une étape (arbre, voir navgrid.funnel) : la flèche en trouve un d'où que le joueur arrive.
-// Rendu à plat pour le Lua : x, y, parent (0 = la cible, sinon numéro du point ; un parent avant ses enfants).
-async function funnelTo(b, { horde, radius, from }) {
-  const k = [b.c, b.X, b.Y, b.m || 0, horde ? 1 : 0, radius, from ? from.X : 0, from ? from.Y : 0].map((v) => Math.round(v)).join(":");
-  const old = getPath("funnels", k);
-  if (old !== undefined) return old;
-  const v = await pathJob("funnel", [b.c, worldToBlock(b.X, b.Y), { to: b.m, horde, radius, spacing: radius > 800 ? 160 : 120, extra: from ? [worldToBlock(from.X, from.Y)] : [] }]).catch(() => null);
-  setPath("funnels", k, v);
   return v;
 }
 
 // ---------------------------------------------------------------- un guide -> plan
-async function compile({ key, G, C, trace, routes = true, funnels = 12, net = null, zones = null }) {
+async function compile({ key, G, C, trace, routes = true, net = null, zones = null }) {
   const V = blank(C), me = C.me, steps = [], quests = {};
   const passed = new Set(trace ? [...C.behindDone || [], ...trace.left] : []);
   if (trace) for (const k of [...C.s.completed, ...C.s.skipped]) { const [g, x] = k.split(":"); if (g === G.id) passed.add(Number(x)); }
   const labels = new Set(G.steps.flatMap((s) => (s.ps?.skipto || []).map((x) => x.to)));
-  let via = [], last = null, ahead = 0, nts = 0; // étapes à faire munies de leur arbre de chemins / de leurs vrais trajets vers le réseau
+  let via = [], last = null, nts = 0; // nts : étapes à faire munies de leurs vrais trajets vers le réseau
   for (let i = 0; i < G.steps.length; i++) {
     const st = G.steps[i];
     st.i = i;
@@ -269,17 +259,13 @@ async function compile({ key, G, C, trace, routes = true, funnels = 12, net = nu
       }
       // vrais trajets au sol entre la cible et les maîtres de vol, quais… (S.Via en jeu), sur les 40 prochaines étapes
       if (net && nts < 40) { nts++; await new Promise((ok) => setImmediate(ok)); rec.nt = targetGround(net, { c: to.c, X: to.X, Y: to.Y }, me.faction === "Horde") || undefined; }
-      if (ahead < funnels) {
-        ahead++;
-        rec.fx = (await funnelTo(to, { horde: me.faction === "Horde", radius: dPrev < 400 ? 700 : 1200, from: prev })) || undefined;
-      }
-      if (!rec.fx && prev) {
+      if (prev) {
         const d = Math.hypot(last.X - to.X, last.Y - to.Y);
         if (d > 80 && d < 1500) {
           const w = await walk(last, to, me.faction === "Horde");
           // chemin sûr seulement : recherche aboutie, et pas un détour absurde
           // départ gardé (1er point) : sans lui, la flèche ne connaît pas le 1er tronçon ; la cible ferme le chemin
-          if (w && !w.cut && w.points.length > 2 && w.meters < d * 3) rec.rt = w.points.slice(0, -1).map(([bx, by]) => [Math.round((32 - by) * 533.33333), Math.round((32 - bx) * 533.33333)]);
+          if (w && w.points.length > 2 && w.meters < d * 3) rec.rt = w.points.slice(0, -1).map(([bx, by]) => [Math.round((32 - by) * 533.33333), Math.round((32 - bx) * 533.33333)]);
         }
       }
     }
@@ -311,7 +297,7 @@ export async function guidePlan({ key, pos, live, routes = true }) {
   cur.start = r.finished ? null : r.step;
   cur.at = C.s.settings.planResetAt || undefined;
   const nx = P.nextFor(G, C);
-  const next = nx ? await compile({ key, G: P.guide(nx), C: { ...C, behindDone: new Set() }, trace: null, routes, funnels: 3, net }) : null;
+  const next = nx ? await compile({ key, G: P.guide(nx), C: { ...C, behindDone: new Set() }, trace: null, routes, net }) : null;
   if (!net) { try { net = network(C.d, { ground: false }); } catch { net = undefined; } } // envoi rapide : sans les vrais trajets
   saveTargetCache();
   savePaths();

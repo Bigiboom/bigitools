@@ -50,7 +50,7 @@ Code sous licence GPL-3.0-or-later ([LICENSE](LICENSE)), sauf :
 - `vendor/wow.export` : [wow.export](https://github.com/Kruithne/wow.export), MIT.
 - `engine/data/guides/rxp/` et leurs traductions : [RestedXP](https://github.com/RestedXP/RXPGuides), CC BY-NC-SA 4.0, usage non commercial.
 - `engine/data/guides/polestar/` et leurs traductions : Polestar, GPL-3.
-- `engine/data/nav/` : cartes de marche de Leffe et de [Polestar](https://github.com/fitzforge/polestar), avec des portions de [Shortest Path Forever](https://github.com/cjber/shortest-path-forever) (Cillian Berragan), GPL-3.0-or-later (`engine/data/nav/CREDITS.md`).
+- `engine/data/nav3d/` et `addon/BigiTools/Nav3D/` : cartes et moteur de marche de [Polestar](https://github.com/fitzforge/polestar), avec des portions de [Shortest Path Forever](https://github.com/cjber/shortest-path-forever) (Cillian Berragan), GPL-3.0-or-later (`engine/data/nav3d/CREDITS.md`).
 - `engine/data/donjons.json` : entrées des donjons, d'après [QuestieDB](https://github.com/Questie/QuestieDB), GPL-3.
 - `engine/data/donjons-journal.json` : identifiants des quêtes, boss et butins de donjon, relevés dans [Dungeon Journal](https://www.curseforge.com/wow/addons/dungeonjournal), par Exehn.
 - `engine/data/caves.json` et liste des tuiles de minicarte : [OpenMap](https://www.curseforge.com/wow/addons/openmap), MIT, © 2026 OpenMap contributors (`engine/data/caves.LICENSE`).

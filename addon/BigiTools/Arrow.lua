@@ -159,16 +159,18 @@ local function Refresh()
     if not on then Target(nil) return end
     local t = r.target
     local key = (r.i or "fin") .. (t and (":" .. floor(t.X) .. ":" .. floor(t.Y)) or "")
-    if key ~= lastKey then lastKey = key route = S.Route(r.route, r.funnel) end
+    if key ~= lastKey then lastKey = key route = S.Route(r.route) end
     Layout()
 end
 
 -- Chemin calculé ici même, depuis la position du joueur (Nav.lua) : il remplace celui de l'app dès qu'il est prêt.
--- Recalculé à un écart de plus de 20 m (au plus une fois par seconde) : la recherche déjà faite resservant, c'est rapide.
+-- Recalculé quand le joueur s'en écarte ou passe derrière un mur (au plus une fois par seconde).
 -- Le calcul avance par tranches de quelques millisecondes à chaque image, et s'arrête en combat.
--- hors du chemin : mètres et secondes avant d'en recalculer un ; millisecondes de calcul par image (premier calcul : 2 à 3 s de calcul)
-local OFF, OFF_SECS, SLICE = 35, 1.5, 6
+-- hors du chemin : mètres et secondes avant d'en recalculer un ; millisecondes de calcul par image (un chemin court en demande une cinquantaine)
+local OFF, OFF_SECS, SLICE = 35, 1.5, 3
 local live = {}
+local impasses = {} -- cibles sans chemin à pied, et d'où : la flèche y cherche un portail ou un vol au lieu d'aller droit dans le mur
+local function sansChemin(t, x, y) local i = impasses[floor(t.X) .. ":" .. floor(t.Y)] return i and (x - i.x) ^ 2 + (y - i.y) ^ 2 < 200 * 200 or false end
 local stats = {} -- dernier calcul : « /bigitools chemin »
 -- journal de la flèche, gardé dans la sauvegarde (BigiToolsDB.navLog, 80 lignes) : ce qu'elle a calculé, suivi, raté
 local function Log(ev, ...)
@@ -180,11 +182,10 @@ local function Log(ev, ...)
     l[#l + 1] = table.concat(parts, " ")
     while #l > 80 do table.remove(l, 1) end
 end
--- cases explorées par un calcul (chemin court : son arbre ; longue distance : celui du chemin détaillé, s'il a commencé)
-local function Explored(job)
-    local t = job and (job.t or (job.near and job.near.t))
-    return t and t.tree and t.tree.n or 0
-end
+local function Explored(job) return job and job.n or 0 end -- cases explorées par un calcul
+local vuCont, vuX, vuY
+local function voit(X, Y) local ok, r = pcall(BigiToolsNav.vue, vuCont, vuX, vuY, X, Y) return not ok or r end
+local function Vue(c, x, y) if BigiToolsNav and BigiToolsNav.vue then vuCont, vuX, vuY = c, x, y return voit end end
 local function Drive(x, y, c, t)
     local N = BigiToolsNav
     if not N or not t or not x or c ~= t.c or DB().guideNoLivePath then return end
@@ -208,7 +209,6 @@ local function Drive(x, y, c, t)
             if not live.noMaps then live.noMaps = true Log("cartes absentes", c, N.loadError or "") end
             return
         end
-        if not N.prepare(c, x, y, t.X, t.Y) then return end -- cartes du départ et de la cible, lues par tranches : la demande reste entière
         if live.off then Log("hors du chemin, recalcul", floor(x), floor(y)) end
         live.at, live.off, live.offSince = now, false, nil
         local mapID = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
@@ -227,14 +227,14 @@ local function Drive(x, y, c, t)
         local ok, w, why = pcall(live.job.step, live.job, 300)
         if not ok then live.job, live.failAt, live.fx, live.fy = nil, now, x, y DB().guideError = { t = time(), err = "chemin : " .. tostring(w) } Log("erreur", tostring(w)) return end
         if w then
-            stats = { cpu = live.cpu + (clock and clock() - start or 0), secs = now - live.t0, nodes = Explored(live.job), far = live.job.res ~= nil or nil, yards = w.yards, turns = #w.pts - 2, at = time() }
+            stats = { cpu = live.cpu + (clock and clock() - start or 0), secs = now - live.t0, nodes = Explored(live.job), yards = w.yards, turns = #w.pts - 2, at = time() }
             Log("chemin", stats.yards, "m", stats.turns, "virages", stats.nodes, "cases", stats.cpu, "ms", ("%.1f s"):format(stats.secs))
             local pts = {}
             for i = 1, #w.pts - 1 do pts[i] = w.pts[i] end -- sans la cible : la flèche la vise au bout du chemin
-            live.rt, live.job, live.refine, live.depart = S.Route(pts), nil, w.refine, w.depart -- longue distance : recalcul en approchant de refine
+            live.rt, live.job, live.depart = S.Route(pts), nil, w.depart
             return
         end
-        if why ~= "busy" then stats = { fail = why, at = time() } Log("échec", tostring(why)) live.job, live.failAt, live.fx, live.fy, live.fails = nil, now, x, y, (live.fails or 0) + 1 return end
+        if why ~= "busy" then if why == N.SANS then impasses[key] = { x = x, y = y } end stats = { fail = why, at = time() } Log("échec", tostring(why)) live.job, live.failAt, live.fx, live.fy, live.fails = nil, now, x, y, (live.fails or 0) + 1 return end
     until not clock or clock() - start > SLICE
     if clock then live.cpu = live.cpu + clock() - start end
 end
@@ -543,11 +543,11 @@ local function Paint()
     -- cible loin ou sur un autre continent : la flèche mène à la 1re étape du trajet le plus rapide (Steps.lua S.Via)
     local via
     if mort then viaCur, viaAt = nil, nil end
-    if t and x and not mort and S.Via and (c ~= t.c or (x - t.X) ^ 2 + (y - t.Y) ^ 2 > 600 * 600) then
+    if t and x and not mort and S.Via and (c ~= t.c or (x - t.X) ^ 2 + (y - t.Y) ^ 2 > 600 * 600 or sansChemin(t, x, y)) then
         local viaKey = t.c .. ":" .. t.X .. ":" .. t.Y -- la cible est recréée à chaque passage : comparée par sa position
         if not viaAt or GetTime() - viaAt > 1 or viaFor ~= viaKey then
             viaAt, viaFor = GetTime(), viaKey
-            local ok, v = pcall(S.Via, { c = c, X = x, Y = y }, t, state.nt)
+            local ok, v = pcall(S.Via, { c = c, X = x, Y = y }, t, state.nt, sansChemin(t, x, y))
             viaCur = ok and v or nil
         end
         via = viaCur
@@ -566,10 +566,8 @@ local function Paint()
         local ax, ay, off
         local mine = live.rt and live.key == floor(t.X) .. ":" .. floor(t.Y)
         local rt = mine and live.rt or (not via and not mort and route) or nil
-        ax, ay, d, off = S.Aim({ c = c, X = x, Y = y, z = BigiToolsNav and BigiToolsNav.etage and BigiToolsNav.etage(c, x, y, rt and rt.pts) }, t, rt)
+        ax, ay, d, off = S.Aim({ c = c, X = x, Y = y, z = BigiToolsNav and BigiToolsNav.etage and BigiToolsNav.etage(c, x, y, rt and rt.pts), vue = mine and Vue(c, x, y) }, t, rt)
         -- hors du chemin assez longtemps (pas un virage coupé) : on en recalcule un depuis ici
-        -- longue distance : fin de la partie détaillée en vue, on recalcule la suite depuis ici
-        if mine and live.refine and (x - live.refine[1]) ^ 2 + (y - live.refine[2]) ^ 2 < (live.refine[3] or 400) ^ 2 then live.off, live.refine = true, nil end
         if mine and live.depart and BigiToolsNav.faux and BigiToolsNav.faux(c, live.depart) then live.off, live.depart = true, nil end
         -- un mur entre le joueur et le chemin (entré dans un bâtiment) : recalculé sans attendre l'écart, une fois par place
         if not (mine and off and off > 8 and off <= OFF) then live.mur = nil

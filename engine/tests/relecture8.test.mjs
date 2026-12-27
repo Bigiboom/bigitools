@@ -20,7 +20,7 @@ globalThis.fetch = async (u) => {
   throw new Error(`réseau interdit ${u}`);
 };
 after(() => { globalThis.fetch = vrai; cleanup(); });
-const I = await import("../src/bigiui.js"), P = await import("../src/navpack.js"), { nav } = await import("../src/navgrid.js");
+const I = await import("../src/bigiui.js"), P = await import("../src/navpack.js");
 const neuf = () => import(`../src/addons.js?essai=${Math.random()}`); // sans mémoire des fiches déjà lues
 const toc = (v, i = "16001", id = "") => `## Interface: ${i}\n## Title: X\n## Version: ${v}\n${id ? `## X-Curse-Project-ID: ${id}\n` : ""}`;
 const jour = (n) => new Date(Date.now() + n * 864e5).toISOString();
@@ -38,11 +38,11 @@ test("1. addon marqué 16002 seul : accepté", { skip: sansZip }, async () => {
   await assert.rejects(A.install("ar"), /aucun dossier compatible/);
 });
 
-test("2. cartes de marche : refaites si l'interface du jeu change ou si un fichier manque", { skip: !nav(2991) && "pas de carte de Zéphras" }, () => {
+test("2. cartes de marche : refaites si l'interface du jeu change ou si un fichier manque", () => {
   const d = path.join(TMP, "nav8"), z = path.join(d, "BigiTools_Nav_Zephras"), info = path.join(TMP, "monde8", ".build.info"); fs.mkdirSync(d);
   const fait = () => { const r = P.packAll(d); return !r[2991].same; };
   assert.equal(fait(), true); assert.equal(fait(), false, "rien n'a changé");
-  fs.rmSync(path.join(z, "Data1.lua")); assert.equal(fait(), true); assert.ok(fs.existsSync(path.join(z, "Data1.lua")));
+  fs.rmSync(path.join(z, "Nav2991_1.lua")); assert.equal(fait(), true); assert.ok(fs.existsSync(path.join(z, "Nav2991_1.lua")));
   ecrit(info, "Branch!STRING:0|Version!STRING:0|Product!STRING:0\neu|1.60.2.80000|wowf\n");
   try { assert.equal(fait(), true); assert.match(fs.readFileSync(path.join(z, "BigiTools_Nav_Zephras.toc"), "utf8"), /^## Interface: 16002$/m); assert.equal(fait(), false); } finally { fs.rmSync(info); }
 });

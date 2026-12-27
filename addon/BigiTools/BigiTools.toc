@@ -16,6 +16,16 @@ Ring.lua
 Live.lua
 Guide.lua
 Plan.lua
+Nav3D\Costs.lua
+Nav3D\Doorways.lua
+Nav3D\Scratch.lua
+Nav3D\TileStore.lua
+Nav3D\Spatial.lua
+Nav3D\Raycast.lua
+Nav3D\Funnel.lua
+Nav3D\LocalAStar.lua
+Nav3D\MacroGraph.lua
+Nav3D\Backend3D.lua
 Nav.lua
 Steps.lua
 Arrow.lua

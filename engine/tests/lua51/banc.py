@@ -13,8 +13,11 @@ L(re.search(r"const CLIENT = `(.*?)`;", src, re.S).group(1).encode())
 L(open(os.path.join(ADDON, "Steps.lua"), "rb").read())
 L(re.search(r"const UI = `(.*?)`;", src, re.S).group(1).encode())
 L(open(os.path.join(ADDON, "Arrow.lua"), "rb").read())
-L(open(os.path.join(ADDON, "Nav.lua"), "rb").read())
-L(b"BigiToolsNav.inflate = function(s) return ZINFLATE(s) end C_AddOns = { LoadAddOn = function() return false, 'test' end }")
+L(b"C_EncodingUtil = { DecompressString = function(s) return ZINFLATE(s) end } Enum = Enum or {} Enum.CompressionMethod = { Deflate = 0, Zlib = 1 } C_AddOns = { LoadAddOn = function() return false, 'test' end }")
+L(b"function wipe(t) for k in pairs(t) do t[k] = nil end return t end NAVNS = {}")
+charge = L(b"return function(s, n) assert(loadstring(s, n))('BigiTools', NAVNS) end")
+for f in [l.strip().replace("\\", "/") for l in open(os.path.join(ADDON, "BigiTools.toc"), encoding="utf-8")]:
+    if f.startswith("Nav3D/") or f == "Nav.lua": charge(open(os.path.join(ADDON, f), "rb").read(), ("@" + f).encode())
 for name in ["BigiTools_Nav_EK", "BigiTools_Nav_Kalimdor"]:
     toc = open(os.path.join(NAVS, name, name + ".toc"), encoding="utf-8").read().split("\n")
     for f in [l.strip() for l in toc if l.strip().endswith(".lua")]: L(open(os.path.join(NAVS, name, f), "rb").read())
@@ -24,15 +27,13 @@ def s(v): return v.decode("utf-8") if isinstance(v, bytes) else v
 base = mem()
 t0 = time.time(); out["court"] = s(L(b"local w = BigiToolsNav.walk(0, 1719, -818, 2443.6, -1582.8, { horde = true }) return w and w.yards")); out["court_s"] = time.time() - t0
 out["court_mo"] = mem() - base
-out["far0"] = s(L(b"local r = BigiToolsNav.far(0, 1719, -818, 2300, -5300, { horde = true }) return r and r.yards"))
-out["far1"] = s(L(b"local r = BigiToolsNav.far(1, 339, -4706, -2350, -1900, { horde = true }) return r and r.yards"))
+out["far0"] = s(L(b"local r = BigiToolsNav.walk(0, 1719, -818, 2300, -5300, { horde = true }) return r and r.yards"))
+out["far1"] = s(L(b"local r = BigiToolsNav.walk(1, 339, -4706, -2350, -1900, { horde = true }) return r and r.yards"))
 L(b"BigiToolsNav.forget(1)") # en jeu : le continent quitté est libéré
 t0 = time.time()
 out["long"] = s(L(b"local j = BigiToolsNav.job(0, 1719, -818, 2300, -5300, { horde = true }) local w, why repeat w, why = j:step(300) until w or why ~= 'busy' return w and w.yards"))
 out["long_s"] = time.time() - t0
 out["long_mo"] = mem() - base
-out["secours"] = s(L(b"""local j = BigiToolsNav.job(0, 1700, -830, 2443.6, -1582.8, { horde = true }) if getmetatable(j) == BigiToolsNav.FarJob then return 'direct' end
-  j.t.tree.bound = function() return false end local w, why repeat w, why = j:step(300) until w or why ~= 'busy' return w and (j.far and 'reseau' or 'court') or tostring(why)"""))
 # flèche complète : court, long, chasse, grande carte avec OpenMap
 L(r"""
 SIM = { now = 1000, map = 1422, log = {}, done = {}, bag = {}, level = 58, xp = 0, xpMax = 1000, money = 0, equip = {} }

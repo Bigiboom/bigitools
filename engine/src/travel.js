@@ -4,7 +4,7 @@
 // - Le plus rapide est trouvé par un plus court chemin (Dijkstra) en secondes estimées.
 // - Positions en coordonnées du monde du jeu (x vers le nord, y vers l'ouest), par continent (0 Royaumes de l'Est, 1 Kalimdor).
 import { dbs, knownTaxi } from "./knowledge.js";
-import { groundDists, hasSlopes } from "./pathing.js";
+import { groundDists, hasPaths } from "./pathing.js";
 import { questObjectives } from "./lua.js";
 import { gatherPoints } from "./gather.js";
 import fs from "node:fs";
@@ -140,7 +140,6 @@ export function route(charKey, from, to) {
   const isle = nodes.map((n) => { const u = n.uimap || toZone(n.cont, n.wx, n.wy)?.uimap; return ISLANDS.has(Number(u)) ? Number(u === 1457 ? 1438 : u) : 0; });
   // départ et arrivée : distance PAR LES CHEMINS (cartes de marche : tunnels, cols, sans traverser les montagnes) vers les points
   // les plus proches (maîtres de vol, quais, auberge) ; sans cartes de marche, le vol d'oiseau × 1,3 comme avant.
-  const mapOf = (n) => n.uimap ?? null; // ville sous terre (Fossoyeuse) : dedans ou en surface
   const blk = (n) => [32 - n.wy / 533.33333, 32 - n.wx / 533.33333];
   // liens calculés par les chemins : « a>b » ; ceux qui restent (trop loin pour la région, pas de cartes) gardent le vol d'oiseau
   const real = new Set();
@@ -148,8 +147,7 @@ export function route(charKey, from, to) {
     cands = cands.filter((i) => i !== origin && nodes[i].cont === nodes[origin].cont && isle[i] === isle[origin]);
     if (!cands.length) return;
     let r = null;
-    // sans carte des pentes pour ce continent, les cartes de marche laissent passer à travers les montagnes : vol d'oiseau, signalé
-    try { r = hasSlopes(nodes[origin].cont) ? groundDists(nodes[origin].cont, blk(nodes[origin]), cands.map((i) => blk(nodes[i])), { horde, maps: { from: mapOf(nodes[origin]), to: cands.map((i) => mapOf(nodes[i])) } }) : null; } catch { r = null; }
+    try { r = hasPaths(nodes[origin].cont) ? groundDists(nodes[origin].cont, blk(nodes[origin]), cands.map((i) => blk(nodes[i])), { horde }) : null; } catch { r = null; }
     if (!r) return; // région trop grande ou pas de cartes de marche : estimation à vol d'oiseau
     cands.forEach((i, k) => {
       const [a, b] = dir === "from" ? [origin, i] : [i, origin];
@@ -198,7 +196,7 @@ export function route(charKey, from, to) {
     for (const [a, b, e] of guess) {
       e.checked = true;
       const key = `${nodes[a].cont}:${[nodes[a], nodes[b]].map((n) => `${Math.round(n.wx)},${Math.round(n.wy)}`).join(">")}:${horde}`;
-      if (!LEGS.has(key)) { if (LEGS.size > 500) LEGS.clear(); let r = null; try { r = hasSlopes(nodes[a].cont) ? groundDists(nodes[a].cont, blk(nodes[a]), [blk(nodes[b])], { horde, maps: { from: mapOf(nodes[a]), to: [mapOf(nodes[b])] } })?.[0] : null; } catch { /* estimation gardée */ } LEGS.set(key, r); }
+      if (!LEGS.has(key)) { if (LEGS.size > 500) LEGS.clear(); let r = null; try { r = hasPaths(nodes[a].cont) ? groundDists(nodes[a].cont, blk(nodes[a]), [blk(nodes[b])], { horde })?.[0] : null; } catch { /* estimation gardée */ } LEGS.set(key, r); }
       const r = LEGS.get(key);
       if (r) Object.assign(e, { secs: r.yards / ground, pts: r.pts, settle: r.settle, estimated: false });
     }
@@ -299,14 +297,14 @@ export function network(d, { ground = true } = {}) {
 const NETG = path.join(DATA_DIR, "pathing", "reseau");
 const blkOf = (n) => [32 - n.Y / 533.33333, 32 - n.X / 533.33333];
 function groundPairs(nodes, horde) {
-  const key = crypto.createHash("sha1").update(JSON.stringify([nodes.map((n) => [n.c, n.X, n.Y, n.i || 0]), horde, 1])).digest("hex").slice(0, 16);
+  const key = crypto.createHash("sha1").update(JSON.stringify([nodes.map((n) => [n.c, n.X, n.Y, n.i || 0]), horde, 2])).digest("hex").slice(0, 16);
   const file = path.join(NETG, `${key}.json`);
   try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch { /* à calculer */ }
   const out = [];
   for (let a = 0; a < nodes.length; a++) {
     const others = [];
     for (let b = a + 1; b < nodes.length; b++) if (nodes[b].c === nodes[a].c && (nodes[b].i || 0) === (nodes[a].i || 0)) others.push(b);
-    if (!others.length || !hasSlopes(nodes[a].c)) continue;
+    if (!others.length || !hasPaths(nodes[a].c)) continue;
     let r = null;
     try { r = groundDists(nodes[a].c, blkOf(nodes[a]), others.map((b) => blkOf(nodes[b])), { horde }); } catch { r = null; }
     if (!r) continue;
@@ -320,7 +318,7 @@ function groundPairs(nodes, horde) {
 const TGT = new Map();
 let tgtFile = null, tgtDirty = 0;
 function tgtLoad(net, horde) {
-  const f = path.join(NETG, `cibles-${crypto.createHash("sha1").update(JSON.stringify([net.n.map((n) => [n.c, n.X, n.Y]), horde ? 1 : 0])).digest("hex").slice(0, 16)}.json`);
+  const f = path.join(NETG, `cibles-${crypto.createHash("sha1").update(JSON.stringify([net.n.map((n) => [n.c, n.X, n.Y]), horde ? 1 : 0, 2])).digest("hex").slice(0, 16)}.json`);
   if (f === tgtFile) return;
   saveTargetCache();
   TGT.clear();
@@ -337,7 +335,7 @@ export function targetGround(net, to, horde) {
   if (TGT.has(k)) return TGT.get(k) || undefined;
   let out;
   const idx = net.n.map((n, i) => i).filter((i) => net.n[i].c === to.c);
-  if (idx.length && hasSlopes(to.c)) {
+  if (idx.length && hasPaths(to.c)) {
     let r = null;
     try { r = groundDists(to.c, blkOf(to), idx.map((i) => blkOf(net.n[i])), { horde }); } catch { r = null; }
     if (r) out = idx.flatMap((i, j) => [i + 1, r[j].yards < Infinity ? Math.round(r[j].yards) : -1]);

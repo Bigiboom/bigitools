@@ -6,8 +6,8 @@ import crypto from "node:crypto";
 import { DATA_DIR } from "./paths.js";
 
 const FILE = path.join(DATA_DIR, "pathing", "plans.json");
-const MAX = { walks: 4000, funnels: 800 };
-const SOURCES = ["./navgrid.js", "./pathing.js", "../data/sorties.json", "../data/trails-0.bin", "../data/trails-1.bin", "../data/nav/nav5-0.json", "../data/nav/nav5-1.json", "../data/nav/nav5-2991.json"];
+const MAX = { walks: 4000 };
+const SOURCES = ["./nav3d.js", "./pathing.js", "../data/nav3d/liste.json", ...["Backend3D", "LocalAStar", "MacroGraph", "Funnel", "Spatial", "TileStore"].map((f) => `../../addon/BigiTools/Nav3D/${f}.lua`)];
 let sig = null;
 function signature() {
   if (sig) return sig;
@@ -16,7 +16,7 @@ function signature() {
   return (sig = h.digest("hex").slice(0, 16));
 }
 
-const C = { walks: new Map(), funnels: new Map() };
+const C = { walks: new Map() };
 let loaded = false, dirty = false;
 function load() {
   if (loaded) return;
@@ -46,7 +46,7 @@ export function savePaths() {
   try {
     fs.mkdirSync(path.dirname(FILE), { recursive: true });
     const tmp = `${FILE}.${process.pid}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify({ sig: signature(), walks: keep(C.walks), funnels: keep(C.funnels) }));
+    fs.writeFileSync(tmp, JSON.stringify({ sig: signature(), walks: keep(C.walks) }));
     fs.renameSync(tmp, FILE);
     dirty = false;
   } catch { /* au prochain plan */ }

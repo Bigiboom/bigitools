@@ -3678,11 +3678,12 @@ function qgStepHTML(d, full) {
     ${d.also?.length ? `<div class="mg-also">En chemin : ${d.also.map((l) => esc(l.text) + qgProg(l.progress)).join(" · ")}</div>` : ""}
     ${d.why ? `<div class="mg-why">Pourquoi : ${esc(d.why)}</div>` : ""}
     ${full && d.notes?.length ? `<div class="gd-notes">${d.notes.map((n) => `<div>${esc(n)}</div>`).join("")}</div>` : ""}
-    ${d.route ? `<div class="mg-route muted small">${d.route.meters} m à pied${d.route.roadShare ? `, ${d.route.roadShare} % par la route` : ""}${d.route.cut ? " ; trajet approximatif, suivre la flèche" : ""}${d.route.indoor && !d.route.cut ? " ; cible en intérieur : pointillés jusqu'au point exact" : ""}</div>` : ""}
+    ${d.route ? `<div class="mg-route muted small">${d.route.meters} m à pied${d.route.indoor && !d.route.cut ? " ; cible en intérieur : pointillés jusqu'au point exact" : ""}</div>` : ""}
     ${d.travel ? `<div class="gd-travel"><div class="small"><b>Itinéraire</b> ≈ ${esc(d.travel.total)}</div>${d.travel.steps.map((x, k) => `<div class="small">${k + 1}. ${esc(x)}</div>`).join("")}${(d.travel.warnings || []).map((w) => `<div class="muted small">⚠ ${esc(w)}</div>`).join("")}</div>` : ""}
     ${full && d.stale ? `<div class="mg-route small" style="color:#e9b949">⚠ ${esc(d.stale)}</div>` : ""}
     ${full && d.missing ? `<div class="mg-route muted small">ℹ ${esc(d.missing)}</div>` : ""}
     ${full && d.lastWhy ? `<div class="mg-route muted small" title="En cas d'erreur : ↶">✓ Étape précédente validée${d.lastWhy.text ? ` (« ${esc(d.lastWhy.text.slice(0, 60))} »)` : ""} : ${esc(d.lastWhy.why)}</div>` : ""}
+    ${d.noWalk ? `<div class="mg-route muted small">Aucun chemin à pied jusqu'à la cible depuis ici.</div>` : ""}
     ${d.elsewhere ? `<div class="mg-route muted small">Cible sur l'autre continent : bateau, zeppelin ou pierre de foyer.</div>` : ""}`;
 }
 // réglages du guide (par perso) : quêtes de groupe, donjons, raccourcis par la mort
@@ -3813,8 +3814,8 @@ function qgBannerHTML(d) {
     <div class="gb-line">${esc(d.text)}</div></div><div class="gb-side"><button class="btn small" data-g="next">Choisir la suite</button></div></div>`;
   const pct = d.total ? Math.round((d.doneCount / d.total) * 100) : 0;
   const prog = (p) => (p ? `<span class="gb-prog${p.have >= p.need ? " ok" : ""}">${esc(String(p.have))}/${esc(String(p.need))}${p.unit || ""}</span>` : "");
-  const sub = [d.why && `Pourquoi : ${d.why}`, GUIDE.pathMeters ? `${GUIDE.pathMeters} m à pied` : d.route && `${d.route.meters} m à pied${d.route.roadShare ? ` (${d.route.roadShare} % par la route)` : ""}`,
-    d.travel && `Itinéraire ≈ ${d.travel.total} : ${d.travel.steps.join(" → ")}`, d.elsewhere && "Cible sur l'autre continent : bateau, zeppelin ou pierre de foyer."].filter(Boolean);
+  const sub = [d.why && `Pourquoi : ${d.why}`, GUIDE.pathMeters ? `${GUIDE.pathMeters} m à pied` : d.route && `${d.route.meters} m à pied`,
+    d.travel && `Itinéraire ≈ ${d.travel.total} : ${d.travel.steps.join(" → ")}`, d.noWalk && "Aucun chemin à pied jusqu'à la cible depuis ici.", d.elsewhere && "Cible sur l'autre continent : bateau, zeppelin ou pierre de foyer."].filter(Boolean);
   const extra = [...(d.also?.length ? [`En chemin : ${d.also.map((l) => l.text + (l.progress ? ` ${l.progress.have}/${l.progress.need}` : "")).join(" · ")}`] : []), ...(d.notes || []).slice(0, 2)];
   return `<div class="gb${fresh ? " fresh" : ""}">
     <div class="gb-face${fresh ? " talk" : ""}" style="${face}" title="${esc(F.name)}"></div>
@@ -4040,7 +4041,7 @@ function qgDraw() {
   const k = 1 / MAPV.s, way = svg.querySelector(".mg-way"), inn = svg.querySelector(".mg-in");
   way.setAttribute("points", str(pts)); way.style.strokeWidth = 5 * k;
   const last = pts[pts.length - 1];
-  inn.setAttribute("points", last && (gp.dash || (d.route?.indoor && !gp.cave)) ? str([last, T]) : "");
+  inn.setAttribute("points", last && gp.dash ? str([last, T]) : "");
   GUIDE.caveEntry = !!gp.entry; inn.style.strokeWidth = 4 * k; inn.style.strokeDasharray = `${1 * k} ${9 * k}`;
   // trajet complet (vols, bateaux, monture par les chemins) au-delà de la première marche : jaune = monture, pointillés bleus = vol
   let trip = svg.querySelector(".mg-trip");
