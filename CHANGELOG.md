@@ -1,5 +1,19 @@
 # Journal des changements
 
+## 1.0.19 (à publier)
+
+Version de corrections, sans nouvelle fonction.
+
+- BigiUI 1.0.19 inclus.
+- Carte : plus de fond vide au changement de zoom, plus de repères qui clignotent. La carte d'une grotte ne s'ouvre et ne se ferme plus sans arrêt à l'entrée, et la croix la ferme pour de bon.
+- Chemins : nouveau calcul sur des cartes en trois dimensions, tirées de Polestar 0.5.1. Il tient compte des étages, des rampes et des toits. Les trajets sont mesurés dans le sens de la marche.
+- Flèche et feu follet : la hauteur suit le sol des maisons, des tours et des villes. Un bâtiment placé devant la lumière la cache.
+- Pierre de foyer : le trajet conseillé part de la bonne salle, y compris à Fossoyeuse.
+- Guide : une étape laissée en route se reprend, une quête répétable reprise est de nouveau à faire, et le numéro d'étape est le même à l'écran, en jeu et pour le Conseiller.
+- Hôtel des ventes : le prix d'une confirmation affiche ses pièces. Une enchère absurde ne fausse plus les marges.
+- Installation : l'addon LayerSwap n'est plus mis de côté.
+- Application : mémoire rendue après un calcul de chemin abandonné, reprise après une coupure du réseau, fermeture sûre pendant le remplacement d'un addon.
+
 ## 1.0.18 (26 décembre 2026)
 
 - BigiUI 1.0.18 inclus.
