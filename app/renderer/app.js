@@ -668,6 +668,8 @@ async function sendPrompt(text, chKey = "main", { screen, label, instant, mode, 
   const ch = CH[chKey];
   const c = ch.conv;
   if (!c.messages.length && chKey === "main" && c.title === "Nouvelle conversation") c.title = (label || shown || "Image collée").slice(0, 70);
+  const rang = conv.list.indexOf(c); // la dernière utilisée en tête : au-delà de soixante, ce sont les plus anciennes qui partent
+  if (rang > 0) { conv.list.splice(rang, 1); conv.list.unshift(c); }
   c.messages.push({ role: "user", text: label || shown, t: Date.now(), ...(screen ? { screen } : {}), ...(screens ? { screens } : {}) });
   if (screens) { dropPics(attached[chKey]); attached[chKey] = []; renderAttach(chKey); }
   if (instant) c.messages.push({ role: "bot", text: instant, tools: [], t: Date.now(), instant: true });
@@ -1277,21 +1279,24 @@ function char3dShow(key, r) {
     if (id) items[s] = id;
   }
   if (items[3]) items[30] = items[3];
+  // Panneau « Apparence » ouvert : les retouches vont au personnage qui les a reçues ; son nouvel équipement attend la fin.
+  const meme = C3D.want?.key === key;
+  if (C3D.looking && !meme) C3D.range = char3dLook(false);
   C3D.want = { key, race: RACE_IDS[r.raceFile] ?? null, gender: r.sex === 3 ? 1 : 0, items, choices: C3D.looks[key] || [] };
   char3dSnap(key);
   if (!C3D.want.race) { char3dStatus(`Race non prise en charge par la vue 3D : ${r.race || "?"}.`, true); return; }
-  if (C3D.phase === "ready") char3dApply();
+  if (C3D.phase === "ready" && !(C3D.looking && meme)) char3dApply();
   char3dUI();
 }
 
 // Envoie le perso voulu à wow.export : race et sexe (modèle), apparence enregistrée, équipement
 async function char3dApply() {
+  if (C3D.range) { const r = C3D.range; await r.catch(() => {}); if (C3D.range === r) C3D.range = null; }
   const w = C3D.want;
   if (!w || C3D.phase !== "ready") return;
   const sig = JSON.stringify(w);
   if (sig === C3D.shown) return;
   C3D.shown = sig;
-  if (C3D.looking) char3dLook(false);
   char3dStatus("Habillage du personnage…");
   try {
     await wexJS(`(() => {
@@ -1323,18 +1328,20 @@ async function char3dApply() {
 // Apparence : ouvre le panneau de wow.export (visage, coiffure, couleurs…), puis enregistre les choix pour ce perso
 async function char3dLook(open = !C3D.looking) {
   if (C3D.phase !== "ready") return;
+  const w = C3D.want;
   C3D.looking = open;
   $("#char3d-look").textContent = open ? "Enregistrer l'apparence" : "Apparence";
   $("#char3d").classList.toggle("looking", open);
   await wexJS(`document.documentElement.classList.toggle('bt-look', ${open}); 1`);
   setTimeout(() => wexJS(WEX_FIT).catch(() => {}), 350); // la vue change de taille : on recadre
-  if (open || !C3D.want) return;
+  if (open || !w) return;
   const choices = await wexJS(`JSON.parse(JSON.stringify(require('./js/core').view.chrCustActiveChoices))`).catch(() => null);
   if (!choices) return;
-  C3D.looks = { ...C3D.looks, [C3D.want.key]: choices };
+  C3D.looks = { ...C3D.looks, [w.key]: choices };
   await G.settings.set({ char3d: C3D.looks });
+  if (C3D.want?.key !== w.key) return;
   C3D.want.choices = choices;
-  C3D.shown = JSON.stringify(C3D.want);
+  char3dApply(); // l'équipement changé pendant la retouche
 }
 $("#char3d-look").addEventListener("click", () => char3dLook());
 
@@ -2908,7 +2915,7 @@ async function showPrice(id) {
     </div>`}
     <h4 class="acc-h">Inventaire</h4>
     <div class="kpis">
-      ${kpi("Prix PNJ", c.vendorSell ? moneyShort(c.vendorSell) : "—", c.vendorBuy ? `vendu ${moneyShort(c.vendorBuy)} par les marchands` : "")}
+      ${kpi("Prix PNJ", c.vendorSell ? moneyShort(c.vendorSell) : "—", c.vendorBuy ? `vendu ${moneyShort(c.vendorBuy * (c.vendorLot || 1))}${c.vendorLot > 1 ? ` les ${c.vendorLot}` : ""} par les marchands` : "")}
       ${kpi("Conseil", c.verdict === "aucune valeur" ? "—" : VERDICT[c.verdict]?.[0] || "—", c.keep ? esc(c.keep) : c.lie ? "exemplaires liés, invendables à l'HV" : c.ah ? `${moneyShort(c.net)} net à l'HV` : "")}
       ${kpi("Possédés", String(heldTot), c.held.map((h) => `${esc(charLabel(h.char))} ${h.count} (${esc(h.where)})`).join("<br>"))}
     </div>
@@ -5006,7 +5013,7 @@ async function renderAccess() {
   $$("#acc-grid [data-acc-i]").forEach((el) => el.addEventListener("click", () => accSelect(el.dataset.accI, el.dataset.accK)));
   const qsrc = await call("dungeonList").then((l) => (l.some((x) => x.journal) ? "Quêtes : Dungeon Journal" : "Quêtes : base du jeu")).catch(() => "");
   $("#acc-src").textContent = qsrc;
-  if (ACC.sel) accDetail();
+  if (ACC.sel) return accDetail();
 }
 $$("#acc-mode button").forEach((b) => b.addEventListener("click", () => { ACC.mode = b.dataset.acc; localStorage.setItem("bt.acc", ACC.mode); renderAccess(); }));
 function accSelect(inst, key) {
@@ -5020,7 +5027,9 @@ async function accDetail() {
   const i = d?.instances.find((x) => x.key === sel?.inst), p = d?.persos.find((x) => x.key === sel?.key);
   if (!i || !p) return;
   const mine = i.acces.filter((a) => a.persos[p.key] && a.persos[p.key].statut !== "autre faction");
-  box.innerHTML = `<div class="empty-note">Chargement…</div>`;
+  const cas = `${sel.inst}|${sel.key}`; // même case relue en direct : l'ancien détail reste jusqu'au nouveau
+  if (box.dataset.cas !== cas || !box.querySelector(".dg-head")) box.innerHTML = `<div class="empty-note">Chargement…</div>`;
+  box.dataset.cas = cas;
   const details = await Promise.all(mine.map((a) => call("accessDetail", { key: p.key, id: a.id }).catch((e) => ({ error: e.message }))));
   if (ACC.sel !== sel) return;
   const q = i.quetes[p.key];
@@ -5063,7 +5072,7 @@ async function accDetail() {
 }
 
 // ================================================================= BiS (Personnage) et « Comment l'obtenir » (partout)
-const CB = { mode: localStorage.getItem("bt.charMode") || "gear", phase: localStorage.getItem("bt.bisPhase") || "preraid", spec: {}, data: null };
+const CB = { mode: localStorage.getItem("bt.charMode") || "gear", phase: localStorage.getItem("bt.bisPhase") || "preraid", spec: {}, data: null, how: {} };
 const SRC_SHORT = { "Method": "M", "Wowhead": "W", "Icy Veins": "I" };
 const STATE_CLS = { "BiS": "st-bis", "proche": "st-close", "en sac": "st-bag", "à obtenir": "st-todo", "aucune donnée": "st-none", "deux mains": "st-none" };
 $$("#char-mode button").forEach((b) => b.addEventListener("click", () => { CB.mode = b.dataset.cmode; localStorage.setItem("bt.charMode", CB.mode); applyCharMode(); }));
@@ -5120,9 +5129,10 @@ async function renderBis() {
   // une ligne « comment l'obtenir » pour chaque objet à obtenir (calculée après l'affichage)
   for (const s of d.slots) {
     if (!s.best || s.state === "BiS") continue;
+    const cle = `${state.key}|${s.best.id}`;
     call("howToGet", { id: s.best.id, key: state.key }).then((h) => {
       const el = $(`#bis-how-${s.slot}`);
-      if (ver === CB.ver && el && h?.sources) el.innerHTML = esc(h.sources.filter((x) => x.type !== "hv").map((x) => x.summary)[0] || h.sources[0]?.summary || "");
+      if (ver === CB.ver && el && h?.sources) el.textContent = CB.how[cle] = h.sources.filter((x) => x.type !== "hv").map((x) => x.summary)[0] || h.sources[0]?.summary || "";
     }).catch(() => {});
   }
 }
@@ -5134,7 +5144,7 @@ function bisCard(s) {
     <div class="bis-now muted small">Porté : ${s.equipped ? `<span class="wowlink" data-tt="item:${s.equipped.id}" data-kind="item" data-id="${s.equipped.id}"><span class="q${s.equipped.quality ?? 1}">${esc(s.equipped.name || "?")}</span></span>` : "rien"}</div>
     ${b ? `<div class="bis-best" ${KEYS} data-obtain="${b.id}"><img src="${icon()}" data-icon="item:${b.id}"><div><div class="q${b.quality ?? 1}" data-tt="item:${b.id}">${esc(b.name)}</div>
       <div class="small">${badges(b)}${b.owned ? ` <span class="tag">possédé (${esc(b.ownedWhere.join(", "))})</span>` : ""}</div>
-      ${s.state !== "BiS" ? `<div class="bis-how small muted" id="bis-how-${s.slot}">…</div>` : ""}</div></div>
+      ${s.state !== "BiS" ? `<div class="bis-how small muted" id="bis-how-${s.slot}">${esc(CB.how[`${state.key}|${b.id}`] ?? "…")}</div>` : ""}</div></div>
       ${s.list.length > 1 ? `<div class="bis-alts">${s.list.slice(1).map((x) => `<span class="bis-alt ${x.worn ? "worn" : ""}" ${KEYS} data-obtain="${x.id}" data-tt="item:${x.id}" title=""><img src="${icon()}" data-icon="item:${x.id}">${badges(x)}</span>`).join("")}</div>` : ""}`
       : `<div class="muted small">${s.twoHand ? "Rien : l'arme recommandée se tient à deux mains." : "Pas de recommandation."}</div>`}
   </div>`;
@@ -5159,7 +5169,7 @@ async function openObtain(id) {
     if (s.type === "donjon" || s.type === "butin") return `<div class="dq"><div class="dq-h"><b>${s.type === "donjon" ? "Donjon" : "Butin"}</b><span class="muted small">${esc(s.summary)}</span></div>
       ${s.mobs.map((m) => placeLine(m.place || { name: m.name }, "")).join("")}
       ${s.access?.length ? `<div class="small" style="margin-top:4px">${s.access.map((a) => `Accès : <b>${esc(a.nom)}</b> ${a.obligatoire ? "" : "(facultatif) "}<span class="pill">${esc(a.statut)}</span>${a.prochaine ? ` <span class="muted">→ ${esc(a.prochaine)}</span>` : ""}`).join("<br>")}</div>` : ""}</div>`;
-    if (s.type === "marchand") return `<div class="dq"><div class="dq-h"><b>Marchand</b>${s.price ? ` <span>${moneyShort(s.price)}</span>` : ""}</div>${s.vendors.map((v) => placeLine(v.place || { name: v.name, zone: v.zone })).join("")}</div>`;
+    if (s.type === "marchand") return `<div class="dq"><div class="dq-h"><b>Marchand</b>${s.price ? ` <span>${esc(s.priceText || moneyShort(s.price))}</span>` : ""}</div>${s.vendors.map((v) => placeLine(v.place || { name: v.name, zone: v.zone })).join("")}</div>`;
     if (s.type === "fabrication") return `<div class="dq"><div class="dq-h"><b>${esc(s.profession)}</b><span class="muted small">${esc(s.summary)}</span></div>
       <div class="small">${s.reagents.map((x) => `${x.n}× <span class="wowlink" data-tt="item:${x.id}" data-kind="item" data-id="${x.id}">${esc(x.name || "?")}</span>${x.unit ? ` <span class="muted">(${moneyShort(x.unit)})</span>` : ""}`).join("<br>")}</div>
       ${s.cost ? `<div class="small">Coût des composants : ${moneyShort(s.cost)}</div>` : ""}${s.recipeItems?.length ? `<div class="small muted">Recette : ${s.recipeItems.map((r) => `<span class="wowlink" data-tt="item:${r.id}" data-kind="item" data-id="${r.id}">${esc(r.name || "?")}</span>`).join(", ")}</div>` : ""}</div>`;
@@ -5627,14 +5637,19 @@ async function profPlanOpen(guideId, startTarget) {
     if ($("#pp-t")) $("#pp-t").onchange = (e) => retarget(Number(e.target.value));
     $("#pp-go").onclick = async () => {
       $("#pp-go").disabled = true;
-      await guideFait("guideProfStart", { guide: guideId, target: p.target, pos: qgBlockPos() });
+      const voulu = Math.round(Number($("#pp-t")?.value)) || p.target; // tapé juste avant le clic : le plan n'est pas encore revenu
+      parti = true;
+      await guideFait("guideProfStart", { guide: guideId, target: Math.max(Math.min(p.cur + 1, 300), Math.min(300, voulu)), pos: qgBlockPos() });
       dlg.hidden = true;
       GUIDE.on = true; GUIDE.data = null;
       guidePage("run");
       done(true);
     };
   };
-  const retarget = async (t) => { const np = await call("profPlan", { key: state.key, guide: guideId, target: t, pos: qgBlockPos() }).catch(() => null); if (np?.craft) { p = np; render(); } };
+  let parti = false;
+  const retarget = async (t) => { const np = await call("profPlan", { key: state.key, guide: guideId, target: t, pos: qgBlockPos() }).catch(() => null);
+    while ($("#pp-go")?.matches(":active")) await new Promise((r) => setTimeout(r, 40)); // un clic en cours garde son bouton
+    if (np?.craft && !parti) { p = np; render(); } };
   let done;
   const result = new Promise((r) => (done = r));
   dlg.hidden = false;

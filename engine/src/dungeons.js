@@ -188,7 +188,7 @@ export function dungeonQuests(charKey, query, { light = false, state = null } = 
     // chaîne : celle du journal (prérequis vérifiés en jeu par son auteur) complétée par celle de la base
     const base = chainOf(id, st);
     const jc = !st.done.has(id) && !st.log.has(id) ? jchains[id] : null;
-    const chainIds = jc ? [...new Set([...jc.filter((p) => p !== id), ...base])] : base;
+    const chainIds = jc ? [...new Set([...jc.filter((p) => { const c = p !== id && questInfo(p); return c && (st.done.has(p) || st.log.has(p) || raceOK(c.qd, st) && classOK(c.qd, st)); }), ...base])] : base;
     const chain = chainIds.map(questInfo).filter(Boolean).map((c) => (c.req ? c : { ...c, req: jreq.get(c.id) || null })).map((c) => {
       const status = statusOf(c, st);
       const [sNpc, sObj] = by(c.qd.startedBy);

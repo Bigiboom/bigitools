@@ -45,6 +45,24 @@ test("Prix : jamais ceux de l'autre faction, enchère isolée remplacée par la 
   assert.equal(P.itemPrice(2589, { market: "PvP Horde" }).listAt, 1000);
 });
 
+test("Marge d'une recette : une enchère absurde et seule ne fait pas le prix", async () => {
+  const MK = await import("../src/market.js");
+  assert.equal(MK.reagentCost(2589, "PvP Horde", new Map()).cost, 1000);
+  assert.equal(MK.reagentCost(2592, "PvP Horde", new Map()).cost, 1000);
+});
+
+test("Quêtes de donjon : aucune étape d'une autre faction ou d'une autre classe", () => {
+  let vues = 0;
+  for (const [side, race] of [["A", 1], ["H", 2]]) for (const dg of D.dungeonList()) {
+    const st = { level: 60, side, race, skyborne: false, cls: 1, done: new Set(), log: new Map() };
+    for (const q of D.dungeonQuests("x", dg, { light: true, state: st }).quests) for (const c of q.chain) {
+      const qd = D.questInfo(c.id).qd; vues++;
+      assert.ok(D.raceOK(qd, st) && !(qd.requiredClasses && !(qd.requiredClasses & 1)), `${side} ${dg.name} ${q.id} : ${c.id}`);
+    }
+  }
+  assert.ok(vues > 100);
+});
+
 test("Étape « Achats » d'un guide de métier : liste affichée sans erreur, avec sa cible", async () => {
   const list = G.guideList({ key: "Testeur-Alpha" }), all = JSON.stringify(list);
   const ids = [...new Set([...all.matchAll(/"id":"([^"]+)"/g)].map((m) => m[1]))];

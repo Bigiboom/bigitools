@@ -224,6 +224,14 @@ test("feu follet : un mur le cache, la rue non ; sans étage connu, rien n'est c
   S.run("VA(1614, -4425, 1) MARCHE({ { 1614, -4412 }, { 1614.5, -4395.5 } })");
   assert.equal(vue([1609, -4408]), "true", "la rue"); assert.equal(vue([1665, -4352]), "false", "derrière la banque");
 });
+test("feu follet : un bâtiment entre la caméra et lui, pas la rue", () => {
+  oublie(); S.run("VA(1614, -4425, 1) MARCHE({ { 1614, -4412 }, { 1614.5, -4395.5 } })");
+  const z = (X, Y) => S.run(`return BigiToolsNav.sol(1, ${X}, ${Y}, BigiToolsNav.etage(1, 1614.5, -4395.5)) or "nil"`);
+  const mur = (a, b) => S.run(`return tostring((BigiToolsNav.batiment(1, ${a}, ${z(...a)}, ${b}, ${z(...b)})))`);
+  assert.notEqual(mur([1614.5, -4395.5], [1665, -4352]), "nil", "la banque");
+  assert.equal(mur([1614.5, -4395.5], [1609, -4408]), "nil", "la rue");
+  assert.equal(mur([9e5, 9e5], [1609, -4408]), "nil", "hors des cartes");
+});
 test("dans l'auberge d'Orgrimmar : le chemin sort par la porte, pas à travers le mur ; un rechargement n'y change rien", () => {
   oublie(); S.run("VA(1620, -4428, 1) MARCHE({ { 1627.1, -4435.4 }, { 1635, -4442.2 }, { 1638.7, -4436.6 } })");
   const bas = (z) => Math.min(...z.walk(1, [1638.7, -4436.6], [1677, -4340]).points.map((p) => p[0]));

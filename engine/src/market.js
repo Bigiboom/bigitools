@@ -82,13 +82,15 @@ function row(p, extra) {
 }
 
 // ---------------------------------------------------------------- métiers : recettes connues ou à apprendre
+// une enchère absurde et seule ne fait pas le prix : la valeur corrigée par itemPrice la remplace
+const venteHV = (p) => (p.isole ? p.ah?.value : p.tsm?.recent || p.tsm?.market || p.ah?.value) || null;
 export function reagentCost(id, market, cache) {
   if (cache.has(id)) return cache.get(id);
   const { G } = dbs();
   const it = G.prepare("SELECT name, buy_price, data FROM item WHERE id = ?").get(id);
   const vendor = it && it.buy_price > 0 && (jparse(it.data)?.vendors || []).length ? it.buy_price : null;
   const p = itemPrice(id, { market });
-  const ah = p.tsm?.recent || p.tsm?.market || p.ah?.value || null;
+  const ah = venteHV(p);
   const best = vendor != null && (ah == null || vendor <= ah) ? { cost: vendor, from: "PNJ" } : ah != null ? { cost: ah, from: "HV" } : { cost: null, from: "aucun prix" };
   const out = { id, name: it?.name || `#${id}`, ...best };
   cache.set(id, out);
@@ -115,7 +117,7 @@ export function crafts({ key, mode = "known", limit = 80 } = {}) {
     if (mode === "known" ? !isKnown : isKnown) continue;
     const prod = itemPrice(r.creates, { market });
     if (prod.bound) continue;
-    const sale = prod.tsm?.recent || prod.tsm?.market || prod.ah?.value || null;
+    const sale = venteHV(prod);
     if (!sale) continue;
     const parts = r.reagents.map((x) => ({ ...reagentCost(x.id, market, cache), n: x.n, have: mine(x.id) }));
     if (parts.some((x) => x.cost == null)) continue;
@@ -167,7 +169,7 @@ export function itemCard(id, { key } = {}) {
      line: Object.keys(PROFS).find((n) => PROFS[n] === r.line) }));
   // le client donne un prix d'achat à tous les objets, même ceux qu'aucun marchand ne vend
   const sold = (jparse(dbs().G.prepare("SELECT data FROM item WHERE id = ?").get(id)?.data)?.vendors || []).length > 0;
-  return { ...p, vendorBuy: sold ? p.vendorBuy : 0, ...keepFor(id, k, held), history: hist, held, madeBy, usedIn };
+  return { ...p, vendorBuy: sold ? p.vendorBuy : 0, vendorLot: jparse(dbs().G.prepare('SELECT sparse FROM item WHERE id = ?').get(id)?.sparse)?.lot || 1, ...keepFor(id, k, held), history: hist, held, madeBy, usedIn };
 }
 
 // ---------------------------------------------------------------- vendre mon stock : tous les persos

@@ -123,7 +123,7 @@ export function howToGet(itemId, charKey) {
   const side = fac === "Horde" ? "H" : fac === "Alliance" ? "A" : null;
   const vendors = (d.vendors || []).filter((n) => { const f = side && G.prepare("SELECT friendly FROM npc WHERE id = ?").get(n)?.friendly; return !f || !/^(A|H|AH)$/.test(f) || f.includes(side); })
     .slice(0, 12).map((n) => whereIs("npc", n)).filter(Boolean);
-  if (vendors.length) out.sources.push({ type: "marchand", price: it.buy_price || null, vendors: vendors.map((v) => ({ id: v.id, name: v.name, place: v.place, zone: v.zone })),
+  if (vendors.length) out.sources.push({ type: "marchand", price: it.buy_price || null, priceText: it.buy_price ? prixLot(it) : null, vendors: vendors.map((v) => ({ id: v.id, name: v.name, place: v.place, zone: v.zone })),
     summary: `vendu par ${vendors.map((v) => v.name).slice(0, 3).join(", ")}${it.buy_price ? ` (${prixLot(it)})` : ""}` });
 
   // fabrication : composant au moins cher du marchand et de l'HV, comme dans l'onglet HV

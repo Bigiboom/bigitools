@@ -274,6 +274,31 @@ function Nav.vue(cont, X0, Y0, X1, Y1, Z1, passe)
     return M3.Sight(cont, X0, Y0, z, X1, Y1, Z1, nil, true) ~= false
 end
 
+-- Bâtiment entre la caméra et un point : rend la place où il commence et celle où il finit, ou nil (rien, ou on ne sait pas).
+-- X0, Y0 : sol sous la caméra ; Z0 : hauteur du joueur. Une clôture ou une caisse, plus minces, se voient par-dessus ; l'eau ne cache rien.
+local EPAIS = 3
+function Nav.batiment(cont, X0, Y0, Z0, X1, Y1, Z1)
+    local rayon, espace, tuiles = ns.Nav3DRaycast, ns.Nav3DSpatial, ns.Nav3DTileStore
+    if not Z0 or not Z1 or not rayon or not espace or not tuiles or not Nav.map(cont) then return nil end
+    local st = tuiles.StateIfResident(cont)
+    local _, p, z = nil, nil, nil
+    if st then _, p, z = espace.FindPolyLoaded(st, X0, Y0, Z0, 6) end
+    if not p then return nil end
+    local ok, a = rayon.Sight(cont, X0, Y0, z, X1, Y1, Z1, nil, true)
+    if ok ~= false or a <= 0 then return nil end
+    local ok2, b = rayon.Sight(cont, X1, Y1, Z1, X0, Y0, z, nil, true)
+    if ok2 ~= false or b <= 0 then return nil end
+    local dx, dy = X1 - X0, Y1 - Y0
+    local d = hypot(dx, dy)
+    if (1 - a - b) * d < EPAIS then return nil end
+    for k = 1, 2 do
+        local s = a + k / d
+        local t, q = espace.FindPolyLoaded(st, X0 + dx * s, Y0 + dy * s, z + (Z1 - z) * s, 6)
+        if q and t.pa[q] % 8 == 6 then return nil end
+    end
+    return X0 + dx * a, Y0 + dy * a, X1 - dx * b, Y1 - dy * b
+end
+
 -- Chemins -------------------------------------------------------------------------------------------------
 -- Nav.job(...) prépare un calcul ; job:step(tranche) l'avance d'une milliseconde et renvoie :
 -- le chemin { pts = { {X, Y, Z}, ... }, yards } ; ou nil, "busy" (rappeler) ; ou nil, raison. Sans argument, d'un trait.
