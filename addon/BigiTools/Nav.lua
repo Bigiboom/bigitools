@@ -277,6 +277,11 @@ end
 -- Bâtiment entre la caméra et un point : rend la place où il commence et celle où il finit, ou nil (rien, ou on ne sait pas).
 -- X0, Y0 : sol sous la caméra ; Z0 : hauteur du joueur. Une clôture ou une caisse, plus minces, se voient par-dessus ; l'eau ne cache rien.
 local EPAIS = 3
+-- en ville, le sol d'une rue et celui d'une salle portent la même marque : une salle a un plancher ou un toit au-dessus d'elle
+local function couvert(cont, X, Y, z)
+    for i = 1, M3.SurfacesAt(cont, X, Y, vus, nil, false) or 0 do if vus[i] > z + 2.5 then return true end end
+    return false
+end
 function Nav.batiment(cont, X0, Y0, Z0, X1, Y1, Z1)
     local rayon, espace, tuiles = ns.Nav3DRaycast, ns.Nav3DSpatial, ns.Nav3DTileStore
     if not Z0 or not Z1 or not rayon or not espace or not tuiles or not Nav.map(cont) then return nil end
@@ -291,12 +296,20 @@ function Nav.batiment(cont, X0, Y0, Z0, X1, Y1, Z1)
     local dx, dy = X1 - X0, Y1 - Y0
     local d = hypot(dx, dy)
     if (1 - a - b) * d < EPAIS then return nil end
-    for k = 1, 2 do
-        local s = a + k / d
-        local t, q = espace.FindPolyLoaded(st, X0 + dx * s, Y0 + dy * s, z + (Z1 - z) * s, 6)
-        if q and t.pa[q] % 8 == 6 then return nil end
+    -- Entre les deux, mètre par mètre : seuls des mètres bouchés à la suite font un bâtiment. Deux arbres séparés par du sol libre n'en font pas un.
+    local debut, h = nil, nil
+    for m = 0, floor((1 - a - b) * d) do
+        local s = a + m / d
+        local x, y, droite = X0 + dx * s, Y0 + dy * s, z + (Z1 - z) * s
+        local t, q, g = espace.FindPolyLoaded(st, x, y, h or droite, 3)
+        if not q and h then t, q, g = espace.FindPolyLoaded(st, x, y, droite, 3) end
+        local genre = q and t.pa[q] % 8
+        h = g or h
+        if genre == 6 then return nil end
+        if genre and genre ~= 4 and not (genre == 5 and couvert(cont, x, y, g)) then debut = nil
+        else debut = debut or s if (s - debut) * d >= EPAIS then return X0 + dx * debut, Y0 + dy * debut, x, y end end
     end
-    return X0 + dx * a, Y0 + dy * a, X1 - dx * b, Y1 - dy * b
+    return nil
 end
 
 -- Chemins -------------------------------------------------------------------------------------------------

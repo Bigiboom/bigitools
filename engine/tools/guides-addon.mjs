@@ -45,7 +45,7 @@ function S.Faite(st) return isDone(st) or behindS[st.i] or false end
 -- Reprendre à une étape choisie : tout ce qui précède compte comme fait, la suite est à refaire.
 function S.Aller(i)
     if not plan then return end
-    run.done, run.undone, run.hist = {}, {}, {}
+    run.done, run.undone, run.hist, run.behind = {}, {}, {}, {}
     for _, st in ipairs(plan.steps) do if st.i < i then run.done[K(st.i)] = time() end end
     visited, deferred, behindS, S.reopened = {}, {}, {}, i
     run.t = time()

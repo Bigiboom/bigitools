@@ -594,13 +594,16 @@ const NO_AUTO = { ...LOCAL.noAuto };
 const NO_AUTO_FOLDERS = { RXPGuides: "la version publique remplace les guides d'une version payante" };
 const byFolder = (row) => (row.folders || []).map((f) => NO_AUTO_FOLDERS[f]).find(Boolean) || null;
 
+// mise à jour laissée au joueur : restaurée par lui, source injoignable ou numéro inférieur
+const auJoueur = (r) => r.refusee || r.ancien || r.inferieure;
+// des mises à jour que le cycle automatique posera vraiment
+export const aPoser = (check) => (check?.addons || []).some((r) => r.status === "update" && !auJoueur(r) && !byFolder(r) && !NO_AUTO[r.key]);
 export async function updateAll({ check, auto = false, stop } = {}) {
   check ||= await checkUpdates({ stop });
   const results = [];
   for (const r of check.addons.filter((x) => x.status === "update")) {
     if (stop?.()) return { updated: results, remaining: check.updates - results.length };
-    if (auto && (r.refusee || r.ancien)) continue; // restauré par le joueur, ou source injoignable
-    if (auto && r.inferieure) continue;
+    if (auto && auJoueur(r)) continue;
     const why = byFolder(r) || (r.inferieure ? "numéro inférieur à la version installée" : auto && NO_AUTO[r.key]);
     if (why) { results.push({ ok: false, skipped: true, addon: r.title, error: `à mettre à jour séparément (${why})` }); continue; }
     try { results.push(await update(r.key)); } catch (e) { results.push({ ok: false, addon: r.title, error: String(e.message || e) }); }

@@ -125,7 +125,9 @@ export function liveOverlay(p = {}) {
   }
   // quête répétable reprise : elle est au journal, donc de nouveau à faire
   if (Array.isArray(p.quests) && Array.isArray(d.completedQuests)) {
-    const nouvelles = new Set([...journal.taken, ...(p.turned || []).map(Number).filter((id) => p.quests.some((q) => Number(q.id) === id))]);
+    const vues = new Set([...journal.taken, ...(p.turned || []).map(Number)]);
+    // encore « terminée » : le journal a été relevé juste avant que la quête rendue n'en sorte
+    const nouvelles = new Set(p.quests.filter((q) => !q.done && vues.has(Number(q.id))).map((q) => Number(q.id)));
     const reste = nouvelles.size ? d.completedQuests.filter((id) => !nouvelles.has(Number(id))) : d.completedQuests;
     if (reste.length !== d.completedQuests.length) { d.completedQuests = reste; changed = true; }
   }

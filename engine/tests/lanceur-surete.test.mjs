@@ -124,14 +124,15 @@ test("app : redémarrage pour mise à jour et fermeture refusés pendant l'opér
   assert.deepEqual(await joue(true), [false, [["bigiui:info", { type: "refus" }]]]); assert.deepEqual(await joue(false), [true, ["moteur fermé", "redémarre"]]);
   // fermeture : le moteur finit son écriture, l'application n'attend que lui
   const code = s.slice(s.indexOf("function finMoteur()"), s.indexOf('app.on("window-all-closed"'));
-  const ferme = (occupe, lent) => {
+  const ferme = (occupe, lent, relance = false) => {
     const vu = []; let quitte, fin; const svc = { exitCode: null, once: (_, f) => { fin = f; }, stdin: { end: () => vu.push("entrée fermée") }, kill: () => vu.push("tué") };
-    const app = { on: (_, f) => { quitte = f; }, quit: () => { vu.push("quit"); quitte({ preventDefault: () => vu.push("retenu") }); } };
-    new Function("bigiui", "app", "svc", "svcTicks", "pool", "killWorker", code)({ occupe: () => occupe }, app, svc, lent ? 5 : 0, {}, () => {});
+    const app = { on: (_, f) => { quitte = f; }, relaunch: () => vu.push("relance"), quit: () => { vu.push("quit"); quitte({ preventDefault: () => vu.push("retenu") }); } };
+    new Function("bigiui", "app", "svc", "svcTicks", "pool", "killWorker", "relance", code)({ occupe: () => occupe }, app, svc, lent ? 5 : 0, {}, () => {}, relance);
     quitte({ preventDefault: () => vu.push("retenu") }); return { vu, fin: () => fin() };
   };
   const a = ferme(false); assert.deepEqual(a.vu, ["retenu", "entrée fermée"]); a.fin(); await new Promise((r) => setTimeout(r, 10)); assert.deepEqual(a.vu, ["retenu", "entrée fermée", "quit"]);
   assert.deepEqual(ferme(true).vu, []);
+  const r = ferme(false, false, true); r.fin(); await new Promise((ok) => setTimeout(ok, 10)); assert.deepEqual(r.vu.slice(2), ["relance", "quit"], "icône cliquée pendant la fermeture");
   const b = ferme(false, true); await new Promise((r) => setTimeout(r, 30)); assert.ok(b.vu.includes("tué") && b.vu.at(-1) === "quit", "moteur figé : arrêté");
 });
 test("app : paquet absent = rien à proposer ; dépôt voisin = jamais de mise à jour automatique", async () => {

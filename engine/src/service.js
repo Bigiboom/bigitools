@@ -394,11 +394,13 @@ Object.assign(METHODS, {
   addonUpdate: addonJob(async ({ key }) => { const r = await A.update(key); runAddonCheck(true); return r; }),
   addonUpdateAll: addonJob(async () => { const r = await A.updateAll({ stop }); if (checking) reverifier = true; send({ event: "addons", data: A.lastCheck() }); return r; }),
   // Cycle lancé par l'app au démarrage puis toutes les 6 h : vérifie, et met à jour si l'option est cochée
-  addonsCycle: async ({ auto } = {}) => {
+  addonsCycle: async ({ auto, reessai } = {}) => {
+    // nouvel essai d'une mise à jour reportée : rien à redemander aux sites tant que le jeu est ouvert
+    if (auto && reessai && await jeuOuvert(WOW_DIR).catch(() => true)) return { check: A.lastCheck(), updated: [], reporte: true };
     const check = await runAddonCheck();
     if (!auto || !check.updates) return { check, updated: [] };
     // Jeu ouvert : un addon remplacé sous lui peut se charger à moitié au prochain /reload. Reporté, l'app redemande plus tard.
-    if (await jeuOuvert(WOW_DIR).catch(() => true)) return { check, updated: [], reporte: true };
+    if (A.aPoser(check) && await jeuOuvert(WOW_DIR).catch(() => true)) return { check, updated: [], reporte: true };
     const r = await addonJob(() => A.updateAll({ check, auto: true, stop }))();
     const after = A.lastCheck();
     send({ event: "addons", data: after });

@@ -105,16 +105,16 @@ export async function caveImage(id) {
   id = Number(id);
   const c = DATA.caves.find((x) => x.id === id) || (DATA.mini || []).find((x) => x.id === id);
   if (!c) throw new Error(`Grotte inconnue : ${id}`);
-  const file = fichier(id);
+  const file = fichier(id), ancien = path.join(OUT, `${id}.png`);
   if (!hasFile(file)) {
     if (!building.has(file)) building.set(file, (async () => {
       const { W, H, out } = c.pics ? await miniCave(c) : await drawnCave(c);
       fs.mkdirSync(OUT, { recursive: true });
       saveFile(file, encodePNG(W, H, out));
-      try { fs.rmSync(path.join(OUT, `${id}.png`), { force: true }); } catch { /* ancienne image occupée */ }
+      try { fs.rmSync(ancien, { force: true }); } catch { /* ancienne image occupée */ }
     })().finally(() => building.delete(file)));
-    await building.get(file);
+    try { await building.get(file); } catch (e) { if (!hasFile(ancien)) throw e; } // réseau coupé : l'image d'avant sert encore
   }
-  const png = fs.readFileSync(file);
+  const png = fs.readFileSync(hasFile(file) ? file : ancien);
   return { src: `data:image/png;base64,${png.toString("base64")}`, w: png.readUInt32BE(16), h: png.readUInt32BE(20) };
 }

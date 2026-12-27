@@ -153,6 +153,7 @@ test("direct : quête répétable rendue puis reprise dans le même lot, elle re
   const { liveOverlay } = await import(src("liveoverlay")), pose = (d) => P.prepare("INSERT OR REPLACE INTO character (key, name, realm, class, level, updated, data) VALUES ('Kiara-Un','Kiara','Un','Mage',20,1,?)").run(JSON.stringify({ classFile: "MAGE", level: 20, quests: [{ id: 77, title: "Q", complete: true, objectives: [] }], ...d })), etat = () => JSON.parse(P.prepare("SELECT data FROM character WHERE key = 'Kiara-Un'").get().data);
   const lot = { key: "Kiara-Un", level: 20, classFile: "MAGE", identite: true, turned: [77], removed: [], questsAll: false };
   pose({}); liveOverlay({ ...lot, quests: [{ id: 77, done: 0, obj: [[0, 5]] }] }); assert.deepEqual([etat().quests.map((q) => [q.id, q.complete]), etat().completedQuests], [[[77, false]], []]);
+  pose({}); liveOverlay({ ...lot, quests: [{ id: 77, done: 1, obj: [[5, 5]] }] }); assert.deepEqual(etat().completedQuests, [77], "journal relevé juste avant qu'elle en sorte : rendue");
   pose({}); liveOverlay({ ...lot, quests: [] }); assert.deepEqual(etat().quests, [], "rendue seulement");
 });
 test("objet lié : fiche d'un objet dont tous les exemplaires sont liés, jamais « Vendre à l'HV »", async () => {

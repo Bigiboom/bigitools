@@ -86,3 +86,10 @@ test("sacs pleins, carquois libre : l'étape « Vendre » reste", async () => {
   A.run("C_Container.GetContainerNumFreeSlots = function(b) if b == 1 then return 12, 0 end return 0, 0 end");
   assert.equal(etape(), 1);
 });
+
+test("mises à jour laissées au joueur : elles ne font pas revenir le cycle toutes les demi-heures", async () => {
+  const { aPoser } = await import("../src/addons.js"), a = (o) => ({ addons: [{ key: "x", folders: ["X"], status: "update", ...o }] });
+  assert.equal(aPoser(a({})), true);
+  for (const o of [{ refusee: true }, { ancien: true }, { inferieure: true }, { status: "ok" }]) assert.equal(aPoser(a(o)), false, JSON.stringify(o));
+  assert.equal(aPoser(null), false);
+});

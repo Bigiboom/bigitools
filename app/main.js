@@ -26,7 +26,8 @@ const AGENT_DIR = path.join(ROOT, "agent");
 if (process.env.BIGITOOLS_USERDATA) app.setPath("userData", process.env.BIGITOOLS_USERDATA);
 // une seule fenêtre par dossier de réglages : deux instances écraseraient leurs conversations et écriraient deux fois dans le jeu
 if (!app.requestSingleInstanceLock()) { app.exit(0); return; }
-app.on("second-instance", () => { if (!win || win.isDestroyed()) return; if (win.isMinimized()) win.restore(); win.show(); win.focus(); });
+let relance = false; // icône cliquée pendant la fermeture : l'app repart une fois arrêtée
+app.on("second-instance", () => { if (app.isQuitting) relance = true; if (!win || win.isDestroyed()) return; if (win.isMinimized()) win.restore(); win.show(); win.focus(); });
 const USER = app.getPath("userData");
 const ICON_CACHE = path.join(USER, "icons");
 const CONV_FILE = path.join(USER, "conversations.json");
@@ -207,11 +208,11 @@ ipcMain.handle("svc:call", (_, method, params) => call(method, params));
 
 // ---------------------------------------------------------------- addons : vérification au démarrage puis toutes les 6 h, sans IA
 let addonsTimer = null;
-function addonsCycle() {
+function addonsCycle(reessai = false) {
   clearTimeout(addonsTimer);
   addonsTimer = setTimeout(addonsCycle, 6 * 3600e3);
-  call("addonsCycle", { auto: !!settings.addonsAuto }).then((r) => {
-    if (r?.reporte) { clearTimeout(addonsTimer); addonsTimer = setTimeout(addonsCycle, 30 * 60e3); } // jeu ouvert : nouvel essai dans une demi-heure
+  call("addonsCycle", { auto: !!settings.addonsAuto, reessai }).then((r) => {
+    if (r?.reporte) { clearTimeout(addonsTimer); addonsTimer = setTimeout(addonsCycle, 30 * 60e3, true); } // jeu ouvert : nouvel essai dans une demi-heure
   }).catch((e) => console.error("[addons]", e.message));
 }
 
@@ -895,7 +896,7 @@ app.on("before-quit", (e) => {
   for (const ch of Object.keys(pool)) killWorker(ch);
   if (moteurFini || !svc) return;
   e.preventDefault();
-  finMoteur().then(() => { moteurFini = true; app.quit(); });
+  finMoteur().then(() => { moteurFini = true; if (relance) app.relaunch(); app.quit(); });
 });
 app.on("window-all-closed", () => app.quit());
 // une erreur isolée est notée sans fermer l'app ; avant l'ouverture de la fenêtre, elle est affichée
