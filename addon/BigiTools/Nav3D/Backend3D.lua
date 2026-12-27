@@ -1,4 +1,4 @@
--- Repris par BigiTools de Polestar 0.5.1 (Polestar_Nav/Nav3D/Backend3D.lua, github.com/fitzforge/polestar), GPL-3.0-or-later ; noms globaux changés le 27/12/2026.
+-- Repris par BigiTools de Polestar 0.5.1 (Polestar_Nav/Nav3D/Backend3D.lua, github.com/fitzforge/polestar), GPL-3.0-or-later ; noms globaux changés le 27/12/2026 ; dropSpurs ajouté le 27/12/2026.
 -- Polestar_Nav/Nav3D/Backend3D.lua
 -- Complete 3D navmesh Backend adapter implementing the format-6 Polestar_NavEngine contract.
 -- Wires TileStore, Scratch, Spatial, Raycast, Funnel, LocalAStar, and MacroGraph cleanly.
@@ -279,6 +279,47 @@ local function avoidFaces(st, points)
 	return extra
 end
 
+-- BigiTools: the corridor is threaded through macro portals, and one that sits aside leaves a walk of a few
+-- yards to it and straight back (one route in ten on the Eastern Kingdoms, up to 74 yards). Such a spur goes
+-- when its two ends see each other. Lifts and drops are kept.
+local SPUR_POINTS, SPUR_YARDS = 6, 90
+local function inReach(st, a, b, flat) -- a ray stops at a tile the cache has let go: it is read again first
+	for k = 0, 1, 1 / max(1, math.ceil(flat / 8)) do
+		local tx, ty = TileStore.WorldToTile(st, a.x + (b.x-a.x) * k, a.y + (b.y-a.y) * k)
+		if tx then TileStore.GetTile(st, tx, ty) end
+	end
+	return true
+end
+local function dropSpurs(st, points, opts)
+	local saved, i = 0, 1
+	local profile = type(opts) == "table" and opts.profile or nil
+	while i < #points - 1 do
+		local a, along, cut = points[i], 0, nil
+		for j = i + 1, min(#points, i + SPUR_POINTS) do
+			local p, b = points[j-1], points[j]
+			if b.rideFrom or b.boarding or b.cls == 2 or b.cls == 7 or not b.z then break end
+			along = along + sqrt((b.x-p.x)^2 + (b.y-p.y)^2)
+			if along > SPUR_YARDS then break end
+			if j > i + 1 and along > 3 then
+				local flat = sqrt((b.x-a.x)^2 + (b.y-a.y)^2)
+				if flat < along * .5 and abs(b.z-a.z) < 2 + 1.2 * flat
+					and (flat < .5 or inReach(st, a, b, flat) and Raycast.SightClear(st.map, a.x, a.y, a.z, b.x, b.y, b.z, profile, true, .25)) then
+					cut, saved = j, saved + along - flat
+					break
+				end
+			end
+		end
+		if cut then
+			local n = cut - i - 1
+			for k = cut, #points do points[k-n] = points[k] end
+			for k = #points, #points - n + 1, -1 do points[k] = nil end
+			if points.refinedTo then points.refinedTo = max(1, points.refinedTo - n) end
+			i = max(1, i - 1)
+		else i = i + 1 end
+	end
+	return saved
+end
+
 local function solvePair(st, sTile, sPoly, sx, sy, sz, sRescued, gTile, gPoly, gx, gy, gz, from, to, opts, state, strict, directOnly)
 	-- Fast rejection of invalid indoor/off-mesh departure when no FinalDrySight is possible.
 	if strict and (not from.z) and sRescued and not checkSafeDeparture(st, sTile, sPoly, sx, sy, sz, sRescued, from, nil) then
@@ -409,6 +450,8 @@ local function solvePair(st, sTile, sPoly, sx, sy, sz, sRescued, gTile, gPoly, g
 		end
 	end
 	if type(res) == "table" then
+		local saved = dropSpurs(st, res, opts)
+		if saved > 0 and state.yards then state.yards = max(0, state.yards - saved) end
 		local extra = avoidFaces(st, res)
 		if not extra then return "unsafe", nil, "no safe walking route" end
 		if extra > 0 then

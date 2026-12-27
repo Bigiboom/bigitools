@@ -1,4 +1,4 @@
--- Repris par BigiTools de Polestar 0.5.1 (Polestar_Nav/Nav3D/LocalAStar.lua, github.com/fitzforge/polestar), GPL-3.0-or-later ; noms globaux changés le 27/12/2026.
+-- Repris par BigiTools de Polestar 0.5.1 (Polestar_Nav/Nav3D/LocalAStar.lua, github.com/fitzforge/polestar), GPL-3.0-or-later ; noms globaux changés le 27/12/2026 ; Local.Closed ajouté le 27/12/2026.
 -- Polestar_Nav/Nav3D/LocalAStar.lua
 -- Tier-1 Line-Projected Entry-Point A* and local Dijkstra on Layout C+ 3D convex polygons.
 -- Full Costs.lua parity, swim/Water Walking/shore transition, BEREICH_HANG directional slope,
@@ -19,6 +19,8 @@ local SIDE_DTX = TileStore.SIDE_DTX
 local SIDE_DTY = TileStore.SIDE_DTY
 local CHECK_CADENCE = 4
 local LOCAL_ESCALATE_EXP = 12000
+-- BigiTools: past CLOSED_AT expansions, the goal's side is walked backwards, CLOSED_MAX polygons at most.
+local CLOSED_AT, CLOSED_MAX = 400, 1500
 local SAFE_FALL = 14.57
 local FALL_COMFORT_FREE = 5.0
 local FALL_COMFORT = 0.6
@@ -813,6 +815,20 @@ local function tracebackCorridor(a, startId, goalId)
 	return len
 end
 
+-- BigiTools: true when no walk can end on the goal. A roof or an airship deck above the wanted floor is a
+-- handful of polygons: walked backwards it runs out at once, where the forward search would flood the whole
+-- country (58 000 polygons and 25 seconds in game for the top of the Undercity zeppelin tower).
+function Local.Closed(st, sTile, sPoly, sx, sy, sz, gTile, gPoly, gx, gy, gz, opts)
+	local main = Scratch.Swap(Scratch.New())
+	Scratch.Acquire().under = main -- unpinned with it if the job is dropped meanwhile
+	local costs, _, exp = Local.DijkstraTargets(st, gTile, gPoly, gx, gy, gz,
+		{ { id = 1, tileKey = sTile.key, poly = sPoly, x = sx, y = sy, z = sz } }, opts, true, nil, CLOSED_MAX)
+	local side = Scratch.Swap(main)
+	side.under = nil
+	Scratch.Spare(side)
+	return costs[1] == nil and exp <= CLOSED_MAX, exp
+end
+
 -- Core Tier-1 Line-Projected Entry-Point A* between snapped polygons.
 -- Returns: status ("ok" | "unreachable" | "escalate" | "budget"), cost, yards, corridorLen, goalId, expansions, reachedPt
 function Local.Search(st, sTile, sPoly, sx, sy, sz, gTile, gPoly, gx, gy, gz, opts, policyCheck)
@@ -883,6 +899,14 @@ function Local.Search(st, sTile, sPoly, sx, sy, sz, gTile, gPoly, gx, gy, gz, op
 			if ops >= CHECK_CADENCE then
 				checkpoint(ops)
 				ops = 0
+			end
+			if exp == CLOSED_AT and not reach2 and ctx.bestGoalCost == huge then
+				local closed, n = Local.Closed(st, sTile, sPoly, sx, sy, sz, gTile, gPoly, gx, gy, gz, opts)
+				if closed then
+					addExpansions(ops)
+					Scratch.UnpinTiles(a)
+					return "unreachable", nil, 0, 0, nil, exp + n, nil
+				end
 			end
 			if escalateExp and exp >= escalateExp then
 				addExpansions(ops)

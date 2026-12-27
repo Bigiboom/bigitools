@@ -170,6 +170,8 @@ end
 -- Le calcul avance par tranches de quelques millisecondes à chaque image, et s'arrête en combat.
 -- hors du chemin : mètres et secondes avant d'en recalculer un ; millisecondes de calcul par image (un chemin court en demande une cinquantaine)
 local OFF, OFF_SECS, SLICE = 35, 1.5, 3
+-- Un calcul léger est refait dès douze mètres d'écart, au plus toutes les quatre secondes : la flèche ne ramène pas à un ancien tracé.
+local PRES, LEGER = 12, 150
 local live = {}
 local impasses = {} -- cibles sans chemin à pied, et d'où : la flèche y cherche un portail ou un vol au lieu d'aller droit dans le mur
 local function sansChemin(t, x, y) local i = impasses[floor(t.X) .. ":" .. floor(t.Y)] return i and (x - i.x) ^ 2 + (y - i.y) ^ 2 < 200 * 200 or false end
@@ -242,6 +244,7 @@ local function Drive(x, y, c, t)
         if not ok then live.job, live.failAt, live.fx, live.fy = nil, now, x, y DB().guideError = { t = time(), err = "chemin : " .. tostring(w) } Log("erreur", tostring(w)) return end
         if w then
             stats = { cpu = live.cpu + (clock and clock() - start or 0), secs = now - live.t0, nodes = Explored(live.job), yards = w.yards, turns = #w.pts - 2, at = time() }
+            live.cout = stats.cpu
             Log("chemin", stats.yards, "m", stats.turns, "virages", stats.nodes, "cases", stats.cpu, "ms", ("%.1f s"):format(stats.secs))
             local pts = {}
             for i = 1, #w.pts - 1 do pts[i] = w.pts[i] end -- sans la cible : la flèche la vise au bout du chemin
@@ -249,7 +252,7 @@ local function Drive(x, y, c, t)
             return
         end
         if why ~= "busy" then if why == N.SANS then impasses[key] = { x = x, y = y } end stats = { fail = why, at = time() } Log("échec", tostring(why)) live.job, live.failAt, live.fx, live.fy, live.fails = nil, now, x, y, (live.fails or 0) + 1 return end
-    until not clock or clock() - start > SLICE
+    until not clock or clock() - start > (live.rt and SLICE / 2 or SLICE) -- une route est déjà affichée : rien ne presse
     if clock then live.cpu = live.cpu + clock() - start end
 end
 -- « /bigitools chemin » : où en est le calcul en jeu, ce qu'il a coûté
@@ -593,7 +596,8 @@ local function Paint()
             local ok, vu = pcall(BigiToolsNav.vue, c, x, y, rt.qx, rt.qy)
             live.mur = ok and not vu and not (live.murX and (x - live.murX) ^ 2 + (y - live.murY) ^ 2 < 64)
         end
-        if mine and off and (off > OFF or live.mur) then
+        local ecarte = off and (off > OFF or off > PRES and (live.cout or 0) < LEGER and GetTime() - (live.at or 0) > 4)
+        if mine and off and (ecarte or live.mur) then
             live.offSince = live.offSince or GetTime()
             if GetTime() - live.offSince > OFF_SECS then
                 live.off = true

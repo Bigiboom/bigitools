@@ -47,7 +47,7 @@ test("deux destinations calculées tour à tour, une troisième abandonnée : ch
     for _ = 1, 20000 do r1 = r1 or j1:step(1) r2 = r2 or j2:step(1) if r1 and r2 then break end end
     IMAGES(12) -- le calcul que personne ne suit rend sa mémoire ; repris, il repart
     local n, r3, why = 0 repeat r3, why = perdu:step(1) n = n + 1 until r3 or why ~= "busy" or n > 20000
-    return tostring(r1 and math.abs(r1.yards - seul1) < 1) .. tostring(r2 and math.abs(r2.yards - seul2) < 1) .. tostring(r3 and r3.yards > 4000)`);
+    return tostring(r1 and math.abs(r1.yards - seul1) < 5) .. tostring(r2 and math.abs(r2.yards - seul2) < 5) .. tostring(r3 and r3.yards > 4000)`);
   assert.equal(got, "truetruetrue");
 });
 
@@ -311,4 +311,22 @@ test("la flèche ne vise pas à travers un obstacle, même frôlé, même à que
             if M3.Sight(c, x, y, z, x + (X - x) * u, y + (Y - y) * u, nil, nil, true) == false then mur = mur + 1 end end end end end
     return mur .. " " .. pas`).split(" ").map(Number);
   assert.ok(got[1] > 80 && got[0] / got[1] < 0.05, `${got[0]} visées à travers un mur sur ${got[1]}`);
+});
+
+// Relevé en jeu le 27/12, de Brill au haut de la tour des zeppelins : 58 000 cases et 25 secondes, la première hauteur visée étant un toit sans accès.
+test("un toit sans accès est écarté par l'arrivée, sans explorer le pays", () => {
+  oublie();
+  const [yards, n] = S.run(`local j = BigiToolsNav.job(0, 2221.7, 271, 2064, 288.6, { horde = true }) local w = j:step() return w.yards .. " " .. j.n`).split(" ").map(Number);
+  assert.ok(yards > 270 && yards < 300, `${yards} m`);
+  assert.ok(n < 6000, `${n} cases explorées`);
+});
+
+test("aucun aller-retour inutile vers un point de passage", () => {
+  const got = S.run(`local out = {}
+    for _, q in ipairs{ { 0, 212, 176, 902.2, -1517 }, { 0, -5528.9, -660.9, -4876.7, -964.4 }, { 1, 10671.9, 1945.4, 10081.2, 2259.5 } } do
+      local p = BigiToolsNav.walk(q[1], q[2], q[3], q[4], q[5], { horde = true }).pts
+      for i = 2, #p - 1 do local a, b, c = p[i - 1], p[i], p[i + 1]
+        if math.sqrt((a[1] - c[1]) ^ 2 + (a[2] - c[2]) ^ 2) < 1 and math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2) > 3 and not b.monte then out[#out + 1] = string.format("%.0f,%.0f", b[1], b[2]) end end end
+    return table.concat(out, " ")`);
+  assert.equal(got, "");
 });

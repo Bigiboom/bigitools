@@ -286,6 +286,9 @@ function Scratch.Spare(keep)
 		return
 	end
 	Scratch.UnpinTiles(keep)
+	local under = keep.under -- BigiTools: job dropped while its main search was paused (Local.Closed)
+	keep.under = nil
+	if under and under.seqTile then Scratch.UnpinTiles(under) end
 	if keep == activeArena then
 		activeArena = nil
 	end
