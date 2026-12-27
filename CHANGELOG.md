@@ -1,6 +1,6 @@
 # Journal des changements
 
-## 1.0.19 (à publier)
+## 1.0.19 (27 décembre 2026)
 
 Version de corrections, sans nouvelle fonction.
 
@@ -11,6 +11,9 @@ Version de corrections, sans nouvelle fonction.
 - Pierre de foyer : le trajet conseillé part de la bonne salle, y compris à Fossoyeuse.
 - Guide : une étape laissée en route se reprend, une quête répétable reprise est de nouveau à faire, et le numéro d'étape est le même à l'écran, en jeu et pour le Conseiller.
 - Hôtel des ventes : le prix d'une confirmation affiche ses pièces. Une enchère absurde ne fausse plus les marges.
+- Réglages : les voix choisies ne sont plus effacées quand la page s'ouvre pendant un redémarrage du moteur.
+- Addons : « Tout mettre à jour » dit ce qui a été fait, reporté ou manqué.
+- Minicarte : l'anneau revient quand elle reprend sa taille.
 - Installation : l'addon LayerSwap n'est plus mis de côté.
 - Application : mémoire rendue après un calcul de chemin abandonné, reprise après une coupure du réseau, fermeture sûre pendant le remplacement d'un addon.
 
