@@ -36,12 +36,12 @@ local function itemID(tt, data)
     if ok and type(link) == "string" then return tonumber(link:match("item:(%d+)")) end
 end
 
--- « Alpha 3 (sacs), Beta 1 (banque) » sans la ligne du perso connecté dans ses sacs (c'est l'objet qu'on survole)
+-- « Alpha 3 (sacs), Beta 1 (banque) » sans ce que le perso connecté a sur lui, sacs ou équipement (c'est l'objet qu'on survole)
 local function elsewhere(held, myName)
     local out = {}
     for part in held:gmatch("[^,]+") do
         part = strtrim(part)
-        if not (myName and part:sub(1, #myName + 1) == myName .. " " and part:sub(#myName + 2):find("^%d+ %(sacs%)$")) then out[#out + 1] = part end
+        if not (myName and part:sub(1, #myName + 1) == myName .. " " and (part:sub(#myName + 2):find("^%d+ %(sacs%)$") or part:sub(#myName + 2):find("^%d+ %(équipé%)$"))) then out[#out + 1] = part end
     end
     return #out > 0 and table.concat(out, ", ") or nil
 end
@@ -50,7 +50,7 @@ end
 --   BigiTools · HV (TSM, 1,7/j) ........ 2 po 68 pa      (pas de ligne PNJ : le jeu affiche déjà le prix de vente)
 --   Vendre à l'HV : 2 po 55 pa net                         (conseil pour ce perso, court)
 --   BiS pré-raid, Pieds                                    (si c'est une BiS de ce perso)
---   Aussi : Alpha 1 (banque)                               (possessions ailleurs que dans les sacs)
+--   Aussi : Alpha 1 (banque)                               (possessions ailleurs que sur soi)
 -- objet déjà traité par infobulle (table à part : rien n'est écrit dans les cadres du jeu)
 local done, hooked = setmetatable({}, { __mode = "k" }), setmetatable({}, { __mode = "k" })
 local function Clear(tt) done[tt] = nil end
