@@ -568,7 +568,8 @@ local function Paint()
         local ax, ay, off
         local mine = live.rt and live.key == floor(t.X) .. ":" .. floor(t.Y)
         local rt = mine and live.rt or (not via and not mort and route) or nil
-        ax, ay, d, off = S.Aim({ c = c, X = x, Y = y, z = BigiToolsNav and BigiToolsNav.etage and BigiToolsNav.etage(c, x, y, rt and rt.pts), vue = mine and Vue(c, x, y) }, t, rt)
+        local z = BigiToolsNav and BigiToolsNav.etage and BigiToolsNav.etage(c, x, y, rt and rt.pts)
+        ax, ay, d, off = S.Aim({ c = c, X = x, Y = y, z = z, vue = mine and Vue(c, x, y) }, t, rt)
         -- hors du chemin assez longtemps (pas un virage coupé) : on en recalcule un depuis ici
         if mine and live.depart and BigiToolsNav.faux and BigiToolsNav.faux(c, live.depart) then live.off, live.depart = true, nil end
         -- un mur entre le joueur et le chemin (entré dans un bâtiment) : recalculé sans attendre l'écart, une fois par place
@@ -587,7 +588,7 @@ local function Paint()
         else live.offSince = nil end
         local src = mine and "calculé en jeu" or route and "préparé par l'app" or "tout droit"
         if src ~= live.src then live.src = src Log("suit", src, floor(x), floor(y), "->", floor(t.X), floor(t.Y)) end
-        trail = { rt = rt, p = { X = x, Y = y }, t = t }
+        trail = { rt = rt, p = { X = x, Y = y, z = z }, t = t }
         lastTrail = trail
         lastTrail.at = GetTime()
         if not wmLayer then MapLayer() end

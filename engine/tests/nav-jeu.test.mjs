@@ -257,7 +257,31 @@ test("rampe au-dessus du joueur : la flèche en fait le tour, elle ne vise pas s
     local N, x, y = BigiToolsNav, 1669.1, -4324.1
     local w = N.walk(1, x, y, 1676.25, -4313.45, { horde = true })
     local ax, ay = BigiToolsSteps.Aim({ c = 1, X = x, Y = y, z = N.etage(1, x, y, w.pts), vue = function(X, Y, Z) return N.vue(1, x, y, X, Y, Z) end }, { c = 1, X = 1676.25, Y = -4313.45 }, BigiToolsSteps.Route(w.pts))
-    return string.format("%.1f %.1f %.1f", N.etage(1, x, y), ax, ay)`).split(" ").map(Number);
+    -- plus près de la rampe : le tracé remis à BigiUI commence à la hauteur du joueur, et la relire ne change pas d'étage
+    MARCHE({ { 1669, -4327.8 } })
+    local rt, p = BigiToolsSteps.Route(w.pts), { c = 1, X = J.x, Y = J.y, z = N.etage(1, J.x, J.y, w.pts), vue = function(X, Y, Z) return N.vue(1, J.x, J.y, X, Y, Z) end }
+    BigiToolsSteps.Aim(p, { c = 1, X = 1676.25, Y = -4313.45 }, rt)
+    local z0 = BigiToolsSteps.Trail(p, { c = 1, X = 1676.25, Y = -4313.45 }, rt)[1][3]
+    for _ = 1, 5 do N.etage(1, J.x, J.y, BigiToolsSteps.Trail(p, { c = 1, X = 1676.25, Y = -4313.45 }, rt)) end
+    return string.format("%.1f %.1f %.1f %.1f %.1f", N.etage(1, x, y), ax, ay, z0, N.etage(1, J.x, J.y))`).split(" ").map(Number);
   assert.ok(Math.abs(got[0] - 32.5) < 0.5, `étage ${got[0]}`);
   assert.ok(got[1] < 1667 && got[2] < -4329, `la flèche vise ${got[1]}, ${got[2]}`);
+  assert.ok(Math.abs(got[3] - 32.5) < 0.5 && Math.abs(got[4] - 32.5) < 0.5, `tracé à ${got[3]}, étage ${got[4]}`);
+});
+
+test("connexion contre une rampe : un chemin parti du haut de la tour est refait, même si le bas hésite entre deux sols", () => {
+  oublie();
+  const got = S.run(`SALLE = '' J.dedans = true BigiToolsNav.garde = { p = BigiToolsKey, c = 1, x = 1669, y = -4327.8, z = 34.74 }
+    VA(1669, -4327.8, 1) IMAGES(1) local r = tostring(BigiToolsNav.etage(1, J.x, J.y)) .. ' ' .. tostring(BigiToolsNav.faux(1, { 1669, -4327.8, 61.4 })) .. ' ' .. tostring(BigiToolsNav.faux(1, { 1669, -4327.8, 32.5 }))
+    J.dedans = nil return r`);
+  assert.match(got, /^34\.7\d* true false$/);
+});
+
+test("rechargement contre une rampe : l'étage suivi en marchant est gardé même s'il hésite, une supposition ne l'est pas", () => {
+  oublie();
+  const got = S.run(`SALLE = '' VA(1610, -4382, 1) MARCHE(BigiToolsNav.walk(1, 1610, -4382, 1669, -4327.8, { horde = true, z = 32.5 }).pts)
+    BigiToolsDB = {} EVT('PLAYER_LOGOUT') local a = BigiToolsDB.navEtage
+    J.vol = true IMAGES(.3) J.vol = nil EVT('PLAYER_LOGIN') VA(1669, -4327.8, 1) IMAGES(1) local b = BigiToolsNav.etage(1, J.x, J.y)
+    return string.format('%.1f %.1f', a and a.z or -1, b or -1)`).split(" ").map(Number);
+  assert.ok(got[0] < 36 && got[0] > 32 && got[1] < 36 && got[1] > 32, got.join(" "));
 });

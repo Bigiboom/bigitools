@@ -39,6 +39,10 @@ function Backend.FloorAnchor(z)
 	Spatial.FloorHMM.Anchor(z)
 end
 
+function Backend.FloorCost(z, tol)
+	return Spatial.FloorHMM.Cost(z, tol)
+end
+
 -- Lifecycle & memory management.
 function Backend.InitMap(map, D)
 	return TileStore.InitMap(map, D)

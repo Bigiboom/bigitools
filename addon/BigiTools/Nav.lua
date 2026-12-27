@@ -131,7 +131,7 @@ function Nav.suis(cont, X, Y, vol, dedans, tombe, nage, dt)
     local pas = etage.c == cont and hypot(X - etage.x, Y - etage.y) or huge
     if pas == huge then
         M3.FloorReset()
-        etage.neuf, etage.doute, etage.trajet = 0, 0, 0
+        etage.neuf, etage.doute, etage.trajet, etage.appui = 0, 0, 0, nil
     end
     local nom = annonce()
     if pas < 0.3 and etage.dedans == dedans and etage.nom == nom and not tombe then etage.t = nil return end
@@ -146,6 +146,7 @@ function Nav.suis(cont, X, Y, vol, dedans, tombe, nage, dt)
     end
     local z, marge = M3.FloorStep(cont, X, Y, pas == huge and 0 or pas, nil, dt or 0.25, dedans, nage, nil, pas > 30, tombe)
     if g and g.z and g.c == cont and g.p == BigiToolsKey and hypot(X - g.x, Y - g.y) < 20 then
+        etage.appui = true -- appui : l'étage vient d'une marche suivie, pas d'une supposition à l'arrivée
         M3.FloorAnchor(g.z)
         z, marge = M3.FloorStep(cont, X, Y, 0, nil, dt or 0.25, dedans, nage, nil, false, tombe)
     end
@@ -162,6 +163,7 @@ function Nav.suis(cont, X, Y, vol, dedans, tombe, nage, dt)
     end
     etage.c, etage.x, etage.y, etage.z, etage.dedans, etage.nom = cont, X, Y, z, dedans, nom
     etage.sur = (marge or 0) >= 2.5 and not (faux and etage.neuf < 3) and not etage.manqueSol
+    etage.appui = etage.appui or etage.sur
 end
 -- Une rampe au-dessus d'une salle, un pont au-dessus d'une rue : à plat, le même pas convient aux deux. Tant que le joueur suit son
 -- chemin, son étage est celui du chemin ; il le quitte en s'en écartant de quelques mètres, ou là où ce sol n'existe pas.
@@ -205,9 +207,12 @@ end
 -- vrai quand un chemin est parti d'un autre étage que celui du joueur, reconnu depuis : à recalculer. depart : voir Job:step
 function Nav.faux(cont, depart)
     local z, sur = retenue(cont)
-    if not depart or not z or not sur and GetTime() > (etage.change or 0) then return false end
+    if not depart or not z then return false end
     local d = hypot(etage.x - depart[1], etage.y - depart[2])
-    return d < 25 and abs(z - depart[3]) > 4 + 0.6 * d
+    local ecart = 4 + 0.6 * d
+    if d >= 25 or abs(z - depart[3]) <= ecart then return false end
+    -- étage incertain (deux sols proches se valent) : le chemin est faux si aucun des étages possibles n'est celui de son départ
+    return sur or GetTime() <= (etage.change or 0) or M3.FloorCost ~= nil and M3.FloorCost(depart[3], ecart) > 2.5
 end
 
 -- Sol et murs ---------------------------------------------------------------------------------------------
@@ -348,6 +353,6 @@ if M3 and CreateFrame and UnitPosition then
         if type(BigiToolsDB) ~= "table" then return end
         if ev == "PLAYER_LOGIN" then Nav.garde = BigiToolsDB.navEtage return end
         local z, sur = retenue(etage.c)
-        BigiToolsDB.navEtage = z and sur and { p = BigiToolsKey, c = etage.c, x = etage.x, y = etage.y, z = z } or nil
+        BigiToolsDB.navEtage = z and (sur or etage.appui) and { p = BigiToolsKey, c = etage.c, x = etage.x, y = etage.y, z = z } or nil
     end)
 end

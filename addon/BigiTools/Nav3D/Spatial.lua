@@ -1355,6 +1355,15 @@ function FloorHMM.Anchor(z)
 	end
 end
 
+-- BigiTools: cost of the cheapest current floor belief within `tol` of `z` (0 = best belief, huge = none).
+function FloorHMM.Cost(z, tol)
+	local h, best = hmmState, huge
+	for i = 1, h.nPrv do
+		if abs(h.zPrv[i] - z) <= tol and h.vPrv[i] < best then best = h.vPrv[i] end
+	end
+	return best
+end
+
 -- Execute one 8-state Log-Viterbi step (strictly 0 bytes allocated!).
 -- Returns: bestZ, margin (>= 2.5 => locked), bestPoly, bestTile
 function FloorHMM.Step(map, wx, wy, dObs, vMax, dt, indoors, swimming, subzoneId, reset, falling)

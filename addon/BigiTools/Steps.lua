@@ -853,8 +853,9 @@ function S.Aim(p, t, rt)
         rt.e, rt.lx, rt.ly = best, p.X, p.Y
     end
     local e = rt.e
-    local bd, qx, qy = proj(e)
-    rt.qx, rt.qy = qx, qy -- point du chemin le plus proche du joueur
+    local bd, qx, qy, qk = proj(e)
+    local za, zb = rt.Z and rt.Z[e], rt.Z and rt.Z[P[e]]
+    rt.qx, rt.qy, rt.qz = qx, qy, za and za + ((zb or za) - za) * qk -- point du chemin le plus proche du joueur
     rt.follow, rt.jx, rt.jy = true, nil, nil
     if bd > REJOIN or (bd > ONROUTE and direct < bd * 1.5) then rt.follow = false return t.X, t.Y, direct, bd end
     if bd > ONROUTE then -- à côté du chemin : on le rejoint au plus court
@@ -881,8 +882,9 @@ function S.Trail(p, t, rt)
     local out = { { p.X, p.Y } }
     if rt and rt.X and rt.e and rt.follow then
         local X, Y, P, Z = rt.X, rt.Y, rt.P, rt.Z or {}
-        out[1][3] = Z[rt.e]
-        if rt.jx then out[#out + 1] = { rt.jx, rt.jy, Z[rt.e] } end
+        -- la hauteur du joueur, pas celle d'un point voisin : elle dit l'étage à qui lit ce tracé
+        out[1][3] = p.z or rt.qz or Z[rt.e]
+        if rt.jx then out[#out + 1] = { rt.jx, rt.jy, rt.qz or Z[rt.e] } end
         local i, n = P[rt.e], 0
         while i and i ~= 0 and n < 3000 do out[#out + 1] = { X[i], Y[i], Z[i] } i = P[i] n = n + 1 end
     end
