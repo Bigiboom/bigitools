@@ -112,12 +112,12 @@ test("trajet le plus rapide en jeu : vol plutôt qu'une longue chevauchée, bate
   // vrais trajets de l'app : le maître de vol B est injoignable au sol depuis la cible (falaise, mer) : pas de vol vers lui
   assert.equal(via("{ c = 0, X = 0, Y = 0 }", "{ c = 0, X = 6000, Y = 300 }", [2, -1]), "rien", "vol inutile si l'arrivée ne mène pas à la cible");
   // pierre de foyer prête et liée là : elle gagne ; en recharge : bateau
-  U.run(`SIM.hs = nil SIM.bind = "Auberge test" SIM.bag[6948] = 1`); U.frame(0.6); // un passage de l'addon relit le jeu (pierre, lieu de rappel)
+  U.run(`SIM.hs = nil SIM.bind = "Auberge test" SIM.bag[6948] = 1`); U.frame(1.1); // un passage de l'addon relit le jeu (pierre, lieu de rappel)
   assert.equal(via("{ c = 0, X = 5950, Y = 0 }", "{ c = 1, X = 0, Y = 950 }"), "Pierre de foyer · Auberge test");
   // recharge globale d'un sort (1,5 s) : la pierre reste prête, la flèche ne change pas de route à chaque coup
-  U.run(`SIM_CD = C_Container.GetItemCooldown C_Container.GetItemCooldown = function() return SIM.now, 1.5, 1 end`); U.frame(0.6);
+  U.run(`SIM_CD = C_Container.GetItemCooldown C_Container.GetItemCooldown = function() return SIM.now, 1.5, 1 end`); U.frame(1.1);
   assert.equal(via("{ c = 0, X = 5950, Y = 0 }", "{ c = 1, X = 0, Y = 950 }"), "Pierre de foyer · Auberge test", "recharge globale");
-  U.run(`C_Container.GetItemCooldown = SIM_CD`); U.frame(0.6);
+  U.run(`C_Container.GetItemCooldown = SIM_CD`); U.frame(1.1);
   // la flèche affiche l'étape et mène au point à rejoindre (le vrai réseau du perso)
   U.run(`BigiToolsPlans = { F2 = function() return ${P.toLua(plan)} end } SIM.hs = SIM.now`);
   const T = (await p.state()).target;
@@ -240,7 +240,7 @@ test("étapes validées en jeu reprises par l'app, « Retour » dans l'app respe
   assert.equal(E.guideSyncGame({ key, runs }).added, 0, "une seule fois");
   assert.equal((await p.state()).step, second);
   // il revient en arrière dans l'app : le jeu oublie aussi, et l'ancien relevé ne refait pas l'étape
-  E.guideBack({ key });
+  await E.guideBack({ key });
   E.guideSyncGame({ key, runs: { "h--1-6-durotar": { done: { [`s${first}`]: Math.floor(Date.now() / 1000) - 5 } } } });
   assert.equal((await p.state()).step, first);
   const plan = await P.guidePlan({ key, pos: p.pos, live: p.live, routes: false });

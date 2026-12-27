@@ -534,7 +534,8 @@ end
 
 -- à chaque image : direction et distance seulement (le reste deux fois par seconde)
 local shownText, shownA, shownAt
-local viaAt, viaFor, aimT -- autre continent : passage choisi (revu chaque seconde) ; point réellement visé
+local tickX, tickY -- place du joueur au dernier passage
+local viaAt, viaFor, viaX, viaY, viaSans, aimT -- autre continent : passage choisi, et d'où (revu chaque seconde en marchant, toutes les cinq à l'arrêt) ; point réellement visé
 local function Paint()
     trail = nil
     local mort = state and Corps()
@@ -547,9 +548,10 @@ local function Paint()
     if mort then viaCur, viaAt = nil, nil end
     if t and x and not mort and S.Via and (c ~= t.c or (x - t.X) ^ 2 + (y - t.Y) ^ 2 > 600 * 600 or sansChemin(t, x, y)) then
         local viaKey = t.c .. ":" .. t.X .. ":" .. t.Y -- la cible est recréée à chaque passage : comparée par sa position
-        if not viaAt or GetTime() - viaAt > 1 or viaFor ~= viaKey then
-            viaAt, viaFor = GetTime(), viaKey
-            local ok, v = pcall(S.Via, { c = c, X = x, Y = y }, t, state.nt, sansChemin(t, x, y))
+        local sans = sansChemin(t, x, y)
+        if not viaAt or viaFor ~= viaKey or viaSans ~= sans or GetTime() - viaAt > ((x - viaX) ^ 2 + (y - viaY) ^ 2 > 25 and 1 or 5) then
+            viaAt, viaFor, viaX, viaY, viaSans = GetTime(), viaKey, x, y, sans
+            local ok, v = pcall(S.Via, { c = c, X = x, Y = y }, t, state.nt, sans)
             viaCur = ok and v or nil
         end
         via = viaCur
@@ -651,8 +653,12 @@ f:SetScript("OnUpdate", function()
         local ok, err = pcall(BigiToolsArrowMinimap)
         if not ok and not mmErr then mmErr = true DB().guideError = { t = time(), err = "minicarte : " .. tostring(err) } Log("erreur minicarte", tostring(err)) end
     end
+    -- à l'arrêt et sans évènement, l'étape ne change qu'avec le temps qui passe : revue moins souvent
     local now = GetTime()
-    if dirty or now - lastTick >= 0.5 then Refresh() Target(d) end
+    if dirty or now - lastTick >= 0.5 then
+        local x, y = Where()
+        if dirty or now - lastTick >= 1 or x ~= tickX or y ~= tickY then tickX, tickY = x, y Refresh() Target(aimT and state and state.target and aimT.X == state.target.X and aimT.Y == state.target.Y and d or nil) end -- relais (vol, quai) ou corps visé : le PNJ de l'étape n'y est pas
+    end
 end)
 
 ---------------------------------------------------------------------------

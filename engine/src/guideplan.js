@@ -232,7 +232,7 @@ async function compile({ key, G, C, trace, routes = true, net = null, zones = nu
     const notes = [...via, st.title && P.fill(st.title, G), st.note && P.fill(st.note, G), ...(st.notes || []).filter((n) => applies(n.cond, me) && !n.tip && !(P.REDUNDANT.test(n.text || "") && (n.text || "").length < 45)).map((n) => P.simpleFr(n.text, G))]
       .filter(Boolean).slice(0, 3).map((t) => (t.length > 260 ? `${t.slice(0, 257)}…` : t));
     via = [];
-    const rec = { i, d: passed.has(i) || undefined, c: cond.length ? cond : undefined, a: acts.length ? acts : undefined, lb: label, cw: cw || (opt ? "next" : undefined), sk: skipto.length ? skipto : undefined,
+    const rec = { i, d: passed.has(i) ? C.s.settings?.marks?.[`${G.id}:${i}`] || true : undefined, c: cond.length ? cond : undefined, a: acts.length ? acts : undefined, lb: label, cw: cw || (opt ? "next" : undefined), sk: skipto.length ? skipto : undefined,
       g: tg ? atLua(tg) : undefined, n: notes.length ? notes : undefined, gx: !acts.some((a) => !a.info) && tg ? P.gotoText({ st, tg }, V, G) : undefined };
     const map = Number(tg?.uimap ?? raw.find((a) => a.at)?.at.map) || null; // ville sous terre : sortie par l'ascenseur (pathing.js)
     const zTg = tg || (where && { cont: where.c, X: where.X, Y: where.Y });

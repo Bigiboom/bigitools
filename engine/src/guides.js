@@ -190,7 +190,7 @@ export function guideSyncGame({ key, runs }) {
   for (const [id, run] of Object.entries(runs)) {
     if (!exists(id) || !run) continue;
     const list = (o) => Object.entries(o && typeof o === "object" ? o : {}).map(([k, t]) => [Number(String(k).slice(1)), Number(t) || 0]).filter(([i, t]) => Number.isInteger(i) && t > since).sort((a, b) => a[1] - b[1] || a[0] - b[0]);
-    for (const [i] of list(run.undone)) { const k = `${id}:${i}`; if (s.completed.has(k) || s.skipped.has(k)) { forget(s, k); removed++; } }
+    for (const [i, t] of list(run.undone)) { const k = `${id}:${i}`; if (t <= (s.settings.marks?.[k] || 0)) continue; if (s.completed.has(k) || s.skipped.has(k)) { forget(s, k); removed++; } }
     for (const [i] of list(run.done)) { const k = `${id}:${i}`; if (!s.completed.has(k) && !s.skipped.has(k)) { s.completed.add(k); s.hist.push(k); added++; } }
   }
   if (added || removed) save(key, s);
@@ -202,6 +202,7 @@ export const progressFile = (key) => progFile(key);
 export function guideMark({ key, guide: id, step }) { const s = sess(key); id ||= s.current;
   if (Number(step) === -1) { if (s.settings.shop?.[id]) s.settings.shop[id].done = true; return rendu(key, s); } // « Achats » faits
   const k = `${id}:${step}`; if (!s.completed.has(k)) { s.completed.add(k); s.hist.push(k); }
+  (s.settings.marks ||= {})[k] = Math.floor(Date.now() / 1000); // un « Retour » fait en jeu avant ce moment ne l'annule pas
   s.lastWhy = { step: Number(step), why: "marquée faite" }; return rendu(key, s); }
 export function guideSkip({ key, guide: id, step, quest }) {
   const s = sess(key); id ||= s.current;
@@ -241,19 +242,34 @@ export function guideReset({ key, guide: id, from = 0, keepManual = false }) {
   return rendu(key, s);
 }
 // « revenir » : défait la dernière étape faite du guide en cours (et ce qui a été passé après elle)
-export function guideBack({ key }) {
+// Une étape que le jeu revalide aussitôt (quête rendue, objet dans les sacs) ne ramène à rien : on remonte jusqu'à une qui reste ouverte.
+export async function guideBack({ key, pos, live }) {
   const s = sess(key), id = s.current;
   if (!id) return { ok: false };
+  const hist = [...s.hist], avant = [new Set(s.completed), new Set(s.skipped)];
+  for (let n = 0; n < 200; n++) {
+    const r = defait(key, s, id);
+    if (!r) break;
+    const k = `${id}:${r.step}`;
+    const e = await guideState({ key, guide: id, pos, live, noRoute: true }).catch(() => null);
+    if (!s.completed.has(k) && !s.behind?.has(k) && !(e && (e.finished || e.switched))) return rendu(key, s, r);
+    while (s.hist.length && s.hist.at(-1) === k) s.hist.pop();
+  }
+  // tout est réellement fait : rien ne change
+  s.hist = hist; for (const k of avant[0]) s.completed.add(k); for (const k of avant[1]) s.skipped.add(k);
+  return rendu(key, s, { step: null });
+}
+function defait(key, s, id) {
   // la dernière étape VALIDÉE (historique), sinon la plus loin dans le guide
   let k = null;
   while (s.hist.length && !k) { const h = s.hist.pop(); if (h.startsWith(id + ":") && (s.completed.has(h) || s.skipped.has(h))) k = h; }
   if (!k) {
     const mine = [...s.completed, ...s.skipped].filter((x) => x.startsWith(id + ":")).map((x) => Number(x.split(":")[1])).filter(Number.isFinite);
-    if (!mine.length) return { ok: false };
+    if (!mine.length) return null;
     k = `${id}:${Math.max(...mine)}`;
   }
   forget(s, k); planReset(s);
-  return rendu(key, s, { step: Number(k.split(":")[1]) });
+  return { step: Number(k.split(":")[1]) };
 }
 export function guideStart({ key, guide: id }) {
   const s = sess(key);
@@ -509,7 +525,7 @@ function charState(key, live) {
     spellNames: new Set((d.spells || []).map((x) => `${x.name}|${x.rank || ""}`)),
     spellMax: (d.spells || []).reduce((m, x) => { const id = Number(x.id); if (x.name && id > (m.get(x.name) || 0)) m.set(x.name, id); return m; }, new Map()), // plus haut rang connu par sort // « Frappe héroïque|Rang 3 » : pour la liste du maître de classe
     taxi: knownTaxi(d) || new Set(),
-    bind: d.bind || null, mapID: live?.mapID ?? pos.mapID ?? null, subzone: live?.subzone ?? pos.subzone ?? null, zone: pos.zone || null, s,
+    bind: d.bind || null, mapID: live?.mapID ?? pos.mapID ?? null, subzone: (live ? live.subzone : pos.subzone) ?? null, zone: pos.zone || null, s,
     // âge des données (secondes) : journal et sacs (direct ou /reload), sorts / vols / métiers (/reload seulement)
     age: (() => { const now = Date.now() / 1000, t = d.ts || {}; const a = (x) => (x ? Math.max(0, Math.round(now - x)) : null);
       return { journal: a(Math.max(t.liveQuests || 0, t.quests || 0, t.completed || 0) || d.updated), sacs: a(Math.max(t.liveBags || 0, t.bags || 0) || d.updated), reload: a(d.updated) }; })(),
@@ -760,7 +776,9 @@ function action(a, C, who, G) {
       return { check: true, done: turnedIn(C, a.id) || C.s.skipped.has(`q:${a.id}`), quest: a.id, text: `Rendre ${qn}${npc ? (npc.startsWith("l'objet ") ? ` sur ${npc}` : ` à ${npc}`) : ""}`, why: "L'XP et la récompense de la quête.", note }; }
     case "complete": {
       if (C.s.skipped.has(`q:${a.id}`)) return { check: true, done: true, text: "" };
-      const lq = C.log.get(a.id), o = lq?.objectives?.[(a.obj || 1) - 1];
+      const lq = C.log.get(a.id), lo = Array.isArray(lq?.objectives) ? lq.objectives : [];
+      // sans numéro d'objectif, la quête entière : tous comptent, le premier qui manque est montré
+      const nObj = a.obj ? a.obj - 1 : Math.max(0, lo.findIndex((x) => x && !x.done)), o = lo[nObj];
       const done = turnedIn(C, a.id) || !!lq?.complete || !!o?.done;
       let objs = jparse(q?.objectives_fr) || [];
       if (!objs.length) objs = wowheadObjs(a.id);
@@ -768,8 +786,8 @@ function action(a, C, who, G) {
       const realText = o?.text && !/^\s*\d+\s*\/\s*\d+\s*$/.test(o.text) && objText(o.text, o.need)?.trim() ? o.text : null;
       // sinon, l'objectif d'après la base du jeu (mob à tuer, objet à récupérer) : plus court que le texte de la quête
       const qo = qObjs(q?.d?.objectives), ql = [...(qo[0] || []).map((x) => ({ npc: [x[0]].flat()[0] })), ...(qo[1] || []).map(() => null), ...(qo[2] || []).map((x) => ({ item: [x[0]].flat()[0] }))];
-      const fromDb = (() => { const e = ql[(a.obj || 1) - 1]; if (!e) return null; if (e.npc) { const n = npcById(Number(e.npc)); return n && !/\bDNT\b|kill credit/i.test(n) ? `Tuer : ${n}` : null; /* PNJ technique du jeu : texte de la quête à la place */ } if (e.item) { const n = itemFr(e.item); return n ? `Récupérer : ${n}` : null; } return null; })();
-      const base = realText ? (o.kill && !/^tuer?\b/i.test(realText) ? `Tuer : ${objText(realText, o.need)}` : objText(realText, o.need)) : fromDb || objs[(a.obj || 1) - 1] || objs[0] || (a.pst === "kill" && a.target ? `Tuer ${a.count || ""} ${npcFr(a.target)}`.replace(/\s+/g, " ") : a.itemName ? `Récupérer ${a.count || 1} × ${a.item ? itemFr(a.item) : a.itemName}` : "Objectif");
+      const fromDb = (() => { const e = ql[nObj]; if (!e) return null; if (e.npc) { const n = npcById(Number(e.npc)); return n && !/\bDNT\b|kill credit/i.test(n) ? `Tuer : ${n}` : null; /* PNJ technique du jeu : texte de la quête à la place */ } if (e.item) { const n = itemFr(e.item); return n ? `Récupérer : ${n}` : null; } return null; })();
+      const base = realText ? (o.kill && !/^tuer?\b/i.test(realText) ? `Tuer : ${objText(realText, o.need)}` : objText(realText, o.need)) : fromDb || objs[nObj] || objs[0] || (a.pst === "kill" && a.target ? `Tuer ${a.count || ""} ${npcFr(a.target)}`.replace(/\s+/g, " ") : a.itemName ? `Récupérer ${a.count || 1} × ${a.item ? itemFr(a.item) : a.itemName}` : "Objectif");
       // objectif qui redit le nom de la quête (« Médaillon de la Lame ardente » / « Le médaillon de la Lame ardente ») : une seule fois
       const nrm = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/^(tuer?\s*:\s*)?(le|la|les|l'|un|une|des)\s+/, "").replace(/[^a-z0-9]+/g, " ").trim();
       const same = q?.name && nrm(base) && (nrm(q.name).includes(nrm(base)) || nrm(base).includes(nrm(q.name)));
@@ -967,13 +985,15 @@ function guideFits(g, C, loose = false) {
 // passage sur un lieu : « here » en arrivant (heure notée), « left » en repartant SI le joueur est resté au moins DWELL (une interaction : maître, vendeur,
 // quête) ; reparti plus tôt = simple passage, la visite est oubliée. Pour les tests, « now » peut être fourni.
 const DWELL = 5000; // l'app observe toutes les ~4 s : au moins deux observations espacées sur place
-function visit(V, k, d, r, now) {
+function visit(V, k, d, r, now, vol) { // vol : l'étape est de prendre un vol d'ici, s'en éloigner plus vite qu'une monture suffit
   const v = V.get(k);
   if (v === "left") return;
   if (d < r) { if (!V.has(k + "^")) V.set(k + "^", now); V.set(k + "~", now); V.set(k, "here"); } // « ^ » première, « ~ » dernière observation sur place
   else if (v === "here" && d > 30) {
     // présence = temps OBSERVÉ sur place (pas l'intervalle jusqu'à l'observation suivante, qui peut venir bien plus tard)
-    if ((V.get(k + "~") || 0) - (V.get(k + "^") || 0) >= DWELL) V.set(k, "left");
+    const depuis = (now - (V.get(k + "~") || 0)) / 1000;
+    if (vol && d < 100 && depuis < 6) return; // décollage : trop tôt pour juger la vitesse
+    if ((V.get(k + "~") || 0) - (V.get(k + "^") || 0) >= DWELL || (vol && d < 1e5 && (d - r) / Math.max(1, depuis) > 20)) V.set(k, "left");
     else { V.delete(k); V.delete(k + "^"); V.delete(k + "~"); }
   }
 }
@@ -1045,6 +1065,8 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
   let progressMax = -1;
   for (const k of [...C.s.completed, ...C.s.skipped]) { const [g, x] = k.split(":"); if (g === id && Number(x) > progressMax) progressMax = Number(x); }
   const behindTo = Math.max(engagedTo, progressMax); if (trace) trace.behindTo = behindTo;
+  // étape « en même temps que… jusqu'à X » : derrière le joueur seulement une fois X passée
+  const limite = (st, i) => { const cw = tag(st, "completewith", C.me); if (!cw || cw === "next") return i; const j = G.steps.findIndex((x, n) => n > i && labelOf(x, C) === cw); return j < 0 ? i : j; };
   C.behindDone = new Set(); // étapes passées parce que derrière le joueur (pour les repères Polestar « une fois X fait »)
   // en reprise, une action de quête est « dépassée » si : prendre -> quête prise ou rendue ; rendre -> rendue ; objectif -> quête
   // terminée ou rendue, ou JAMAIS PRISE (le moteur l'ignore déjà en temps normal). « Utilise / clique » sans objectif précis :
@@ -1075,7 +1097,7 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
     const sh = shown(st, C, G);
     if (sh === "skip") { done.push(i); complete(key, C.s, `${id}:${i}`); C.s.lastWhy = { step: i, why: "condition du guide remplie (ex. déjà dans la zone, ou niveau / argent suffisant)" }; continue; }
     if (!sh) continue;
-    if (i < behindTo) {
+    if (i < engagedTo || limite(st, i) < behindTo) {
       const qa = st.actions.filter((a) => qidOf(a) && ["accept", "complete", "turnin", "collect", "use", "interact"].includes(a.t) && applies(a.cond, C.me));
       // ce que le jeu peut vérifier (niveau, métier, argent, réputation, objets, recette…) et qui n'est pas rempli : jamais sauté
       const unmet = st.actions.some((a) => CHECKED.has(a.t) && !qidOf(a) && applies(a.cond, C.me) && !a.skipstep && !a.below && (() => { try { const r = action(a, C, null, G); return r && r.check && !r.done; } catch { return false; } })());
@@ -1167,7 +1189,7 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
     if (pos) acts.forEach((a, k) => {
       if (!a.at || a.check || a.info || a.done) return;
       const vk = `${id}:${i}#${k}`, [abx, aby] = worldToBlock(a.at.X, a.at.Y);
-      visit(C.s.visited, vk, a.at.cont === pos.cont ? Math.hypot(pos.bx - abx, pos.by - aby) * 533.33 : Infinity, Math.max(12, a.at.r || 10), now);
+      visit(C.s.visited, vk, a.at.cont === pos.cont ? Math.hypot(pos.bx - abx, pos.by - aby) * 533.33 : Infinity, Math.max(12, a.at.r || 10), now, a.act === "fly");
       if (C.s.visited.get(vk) === "left") a.done = true;
     });
     // cible : l'objectif pas fini le plus proche (guides Polestar : un lieu par objectif), sinon le point de l'étape
@@ -1181,15 +1203,21 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
     else if (!tg) { const any = acts.find((a) => a.at); if (any) tg = tgOfAt(any.at); }
     // passé sur place puis reparti : étape sans contrôle possible (vendeur, maître de classe…) faite
     const key2 = `${id}:${i}`;
-    if (tg && pos) visit(C.s.visited, key2, tg.cont === pos.cont ? Math.hypot(pos.bx - worldToBlock(tg.X, tg.Y)[0], pos.by - worldToBlock(tg.X, tg.Y)[1]) * 533.33 : Infinity, Math.max(10, tg.r), now);
+    if (tg && pos) visit(C.s.visited, key2, tg.cont === pos.cont ? Math.hypot(pos.bx - worldToBlock(tg.X, tg.Y)[0], pos.by - worldToBlock(tg.X, tg.Y)[1]) * 533.33 : Infinity, Math.max(10, tg.r), now, acts.some((a) => a.act === "fly"));
     const pureGoto = !acts.some((a) => !a.info && !a.travel);
     // pierre de foyer sans lieu dans le guide : celui de l'étape (zone de l'aubergiste)
     if (tg) for (const a of acts) if (a.text?.startsWith("Lier la pierre de foyer (") || a.text === "Lier la pierre de foyer") { const z = placeOf(tg); if (z) a.text = a.text.replace("Lier la pierre de foyer", `Lier la pierre de foyer à ${z.zone}`); }
+    let foyer = false;
     // sans point sur la carte (pierre de foyer, mort volontaire, vol…) : faite quand le joueur a bougé loin de là où elle a été montrée
     if (!tg && pos) {
       const w = posWorld(pos), at = C.s.visited.get(key2 + "@");
       if (!at) C.s.visited.set(key2 + "@", w);
-      else if (wdist(at, w) > 150) C.s.visited.set(key2, "left");
+      else {
+        // pierre de foyer : s'écarter de quelques pas pour l'utiliser ne la valide pas, il faut un bond (ou être allé vraiment ailleurs)
+        const hs = acts.some((a) => a.hs), av = C.s.visited.get(key2 + "@p"), bond = !hs || (av && wdist(av.w, w) > 150 && wdist(av.w, w) / Math.max(1, (now - av.t) / 1000) > 40);
+        if (hs) C.s.visited.set(key2 + "@p", { w, t: now });
+        if (wdist(at, w) > (bond || (C.bind && C.bind === C.subzone) ? 150 : 800)) { C.s.visited.set(key2, "left"); foyer = hs && bond; }
+      }
     }
     const left = C.s.visited.get(key2) === "left", hereNow = C.s.visited.has(key2) || C.s.visited.has(key2 + "^");
     // « .money >X » atteint : RestedXP termine toute l'étape (functions.lua : step.completed = true) ; la vente n'en est que le moyen
@@ -1209,7 +1237,7 @@ export async function guideState({ key, guide: id, pos, live, noRoute = false, n
       for (const a of raw) if (a.t === "abandon" && a.id) { C.s.wasDone.delete(a.id); C.s.gone.delete(a.id); } // abandonnée, pas rendue
       for (const qid of stepLater) C.s.deferred.add(qid);
       done.push(i); complete(key, C.s, key2);
-      if (acts.some((a) => a.hs) && left) { C.s.hsAt = Date.now(); save(key, C.s); }
+      if (foyer) { C.s.hsAt = Date.now(); save(key, C.s); }
       // « en même temps que » : fini avec la suivante (next) ou avec l'étape du repère nommé ; les autres continuent
       const lab = labelOf(st, C);
       side = side.filter((sd) => { if (sd.until === "next" || (lab && sd.until === lab)) { complete(key, C.s, `${id}:${sd.i}`); return false; } return true; });

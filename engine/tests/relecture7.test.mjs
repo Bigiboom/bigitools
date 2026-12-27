@@ -141,7 +141,7 @@ test("guide : deux noms accentués proches ont chacun leur progression ; l'ancie
 test("disque plein pendant un guide : échec annoncé, gardé en mémoire, enregistré dès que possible", async () => {
   const key = "Testeur-Alpha", g = GUIDE, f = G.progressFile(key), vrai = fs.writeFileSync; G.guideStart({ key, guide: g }); G.guideReset({ key, guide: g });
   fs.writeFileSync = (x, ...r) => (String(x).includes("guides-progress") ? plein() : vrai(x, ...r));
-  try { for (const r of [G.guideMark({ key, guide: g, step: 2 }), G.guideSkip({ key, guide: g, step: 3 }), G.guideBack({ key }), G.guideSettings({ key, settings: { noDeathSkip: true } }), G.guideStart({ key, guide: g })]) { assert.equal(r.ok, false); assert.match(r.erreur, /non enregistrée.*disque plein/); } }
+  try { for (const r of [G.guideMark({ key, guide: g, step: 2 }), G.guideSkip({ key, guide: g, step: 3 }), await G.guideBack({ key }), G.guideSettings({ key, settings: { noDeathSkip: true } }), G.guideStart({ key, guide: g })]) { assert.equal(r.ok, false); assert.match(r.erreur, /non enregistrée.*disque plein/); } }
   finally { fs.writeFileSync = vrai; }
   assert.deepEqual(fs.readdirSync(path.dirname(f)).filter((n) => /tmp$/.test(n)), []);
   assert.equal(G.guideSave({ key }).ok, true); assert.ok(JSON.parse(fs.readFileSync(f, "utf8")).completed.includes(`${g}:2`), "rien de perdu");

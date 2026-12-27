@@ -3636,6 +3636,11 @@ function qgBlockPos() {
   return { cont: z.cont, bx: (wx - t.ox) / t.k, by: (wy - t.oy) / t.k };
 }
 const blockToWorld = (cont, bx, by) => { const t = MAPV.world?.conts[cont]; return t ? [t.ox + t.k * bx, t.oy + t.k * by] : null; };
+// ce que le jeu dit en direct du personnage, pour le guide
+function qgLive() {
+  const p1 = LIVE.pages?.[1], lv = livePos(), fresh = p1 && Date.now() - p1.at < 30000;
+  return lv ? { level: LIVE.state.level, money: fresh ? p1.money : undefined, xpFrac: fresh && p1.xp <= 1000 ? p1.xp / 1000 : undefined, mapID: lv.mapID } : undefined;
+}
 async function qgRefresh(force) {
   if (GUIDE.busy && force) { GUIDE.pending = true; return; } // une demande en cours : celle-ci repart juste après
   if (!GUIDE.on || GUIDE.busy || !state.key) return;
@@ -3643,8 +3648,7 @@ async function qgRefresh(force) {
   GUIDE.busy = true; GUIDE.at = Date.now();
   try {
     if (!MAPV.world) await mapEnsure().catch(() => {});
-    const p1 = LIVE.pages?.[1], lv = livePos(), fresh = p1 && Date.now() - p1.at < 30000;
-    const live = lv ? { level: LIVE.state.level, money: fresh ? p1.money : undefined, xpFrac: fresh && p1.xp <= 1000 ? p1.xp / 1000 : undefined, mapID: lv.mapID } : undefined;
+    const lv = livePos(), live = qgLive();
     const k0 = state.key;
     const d = await call("guideState", { key: k0, pos: qgBlockPos(), live });
     if (state.key !== k0) { GUIDE.busy = false; return qgRefresh(true); } // perso changé pendant le calcul : réponse périmée
@@ -3768,7 +3772,7 @@ function qgBind(box) {
     if (g === "gps") return gameSend({ uimap: d.target.uimap, x: d.target.x, y: d.target.y, npc: d.target.npc || 0, kind: d.target.npc ? "a" : "o", name: d.target.label });
     if (g === "done") await guideFait("guideMark", { guide: d.guideId, step: d.step });
     if (g === "skip") await guideFait("guideSkip", { guide: d.guideId, step: d.step });
-    if (g === "back") await guideFait("guideBack", {});
+    if (g === "back") await guideFait("guideBack", { pos: qgBlockPos(), live: qgLive() });
     qgRefresh(true);
   }));
 }
@@ -4862,10 +4866,11 @@ async function renderSetup() {
   }).join("");
   $$("[data-setup]", $("#setup-steps")).forEach((b) => b.addEventListener("click", () => setupRun(b.dataset.setup, b)));
   const essentials = ["wow", "db"].every((k) => SETUP_STEPS.find((x) => x.key === k).ok(s));
+  const sansJeu = !s.wowOk && s.gameDb && s.done; // jeu désinstallé ou disque débranché : les données enregistrées restent lisibles
   const sansBase = !essentials && s.wowOk && baseEchec; // hors ligne : l'écran ne bloque pas, il revient au prochain lancement
-  $("#setup-ok").disabled = !essentials && !sansBase;
-  $("#setup-ok").textContent = sansBase ? "Continuer sans la base" : essentials && !s.addon.have ? "Continuer sans l'addon" : "Terminer";
-  $("#setup-ok").title = sansBase ? "Quêtes, objets et carte resteront vides. Nouvel essai au prochain lancement." : !essentials ? "Dossier du jeu et base du jeu sont nécessaires" : s.addon.have ? "" : "Sans l'addon BigiTools, aucun personnage ne s'affiche";
+  $("#setup-ok").disabled = !essentials && !sansBase && !sansJeu;
+  $("#setup-ok").textContent = sansJeu ? "Continuer sans le jeu" : sansBase ? "Continuer sans la base" : essentials && !s.addon.have ? "Continuer sans l'addon" : "Terminer";
+  $("#setup-ok").title = sansJeu ? "Données déjà enregistrées seulement. Le dossier du jeu sera redemandé au prochain lancement." : sansBase ? "Quêtes, objets et carte resteront vides. Nouvel essai au prochain lancement." : !essentials ? "Dossier du jeu et base du jeu sont nécessaires" : s.addon.have ? "" : "Sans l'addon BigiTools, aucun personnage ne s'affiche";
 }
 function setupRun(key, btn) {
   if (!setupEnCours.has(key)) setupEnCours.set(key, setupEtape(key, btn));

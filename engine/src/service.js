@@ -146,7 +146,7 @@ function planAll() {
     } catch (e) { send({ event: "error", data: `guide en jeu : ${e.message || e}` }); }
   }
 }
-const guideDo = (fn) => (p) => { const r = fn(p); planSoon(p); return r; };
+const guideDo = (fn) => (p) => { const r = fn(p); if (r?.then) return r.then((x) => { planSoon(p); return x; }); planSoon(p); return r; };
 // besoins de chaque perso pour le radar de groupes de l'addon (Needs.lua, lu au prochain /reload)
 let needsBusy = false, needsDone = false, needsEncore = false;
 // fichier de l'addon pas écrit (disque plein, dossier protégé) : l'ancien reste, et l'app le dit
