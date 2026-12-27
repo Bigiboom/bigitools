@@ -766,7 +766,6 @@ local function OnUpdate(_, dt)
     end
     Encode()
 end
-strip:SetScript("OnUpdate", OnUpdate)
 
 -- Affiche l'anneau ou le bloc, selon le choix du menu
 local previewOn, moving = false, false
@@ -783,6 +782,15 @@ local function ShowStrip()
         if show or ring.frame:IsShown() then ring.Show(show) end
     end
 end
+-- Bloc posé faute de place pour l'anneau (minicarte agrandie ou au bord) : l'anneau revient dès qu'il tient de nouveau.
+local retour = 0
+strip:SetScript("OnUpdate", function(_, dt)
+    OnUpdate(_, dt)
+    retour = retour + dt
+    if retour < 2 then return end
+    retour = 0
+    if FMT and WantRing() then ShowStrip() if FMT.ring then SaveGeo() end end
+end)
 if ring then
     local tick, beat = 0, 0
     ring.frame:SetScript("OnUpdate", function(_, dt)

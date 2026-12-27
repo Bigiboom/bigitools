@@ -97,7 +97,15 @@ close:SetScript("OnClick", function() alert:Hide() end)
 local hideAt = 0
 alert:SetScript("OnUpdate", function(self) if GetTime() > hideAt then self:Hide() end end)
 
-local function plain(s, n) return (s:sub(1, n):gsub("|", "||")) end -- coupe puis échappe : jamais une séquence coupée en deux
+-- un lien ne garde que son nom ; la coupe ne tombe ni dans un lien, ni au milieu d'une lettre accentuée
+local function plain(s, n)
+    s = s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|cn[^:|]*:", ""):gsub("|r", ""):gsub("|H.-|h", ""):gsub("|h", "")
+    if #s > n then
+        while n > 0 and (s:byte(n + 1) or 0) >= 128 and s:byte(n + 1) < 192 do n = n - 1 end
+        s = s:sub(1, n)
+    end
+    return (s:gsub("|", "||"))
+end
 local function show(author, need, msg)
     title:SetText(("|cff9f7fffBigiTools|r  Groupe pour |cffffd100%s|r"):format(need.name))
     body:SetText(("|cffffffff%s|r : « %s »\n|cff9a8d6dIntérêt : %s|r"):format(author, plain(msg, 90), need.why or ""))

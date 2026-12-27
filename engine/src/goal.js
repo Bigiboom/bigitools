@@ -11,7 +11,7 @@ import { resumeFor } from "./resume.js";
 
 const DATA = JSON.parse(fs.readFileSync(new URL("../data/acces.json", import.meta.url), "utf8"));
 const jparse = (s) => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
-const po = (c) => `${Math.round((c || 0) / 100) / 100} po`;
+const po = (c) => `${String(Math.round((c || 0) / 100) / 100).replace(".", ",")} po`;
 
 function ensure() { dbs().P.exec("CREATE TABLE IF NOT EXISTS goal (char_key TEXT PRIMARY KEY, kind TEXT, target TEXT, label TEXT, t INTEGER)"); }
 

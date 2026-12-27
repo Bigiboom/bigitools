@@ -217,7 +217,7 @@ function marketLines(m) {
   if (!m) return "";
   const out = [];
   if (m.ah && !m.bound) out.push(`<span class="k">HV</span> ${moneyShort(m.ah.value)} <span class="k">· ${esc(m.ah.source)} ${esc(ago(m.ah.at))}</span>`);
-  if (m.tsm?.min && !m.bound && m.tsm.min < (m.ah?.value || 0) * 0.85) out.push(`<span class="k">Moins cher en vente</span> ${moneyShort(m.tsm.min)} <span class="k">(${m.tsm.auctions} enchères)</span>`);
+  if (m.tsm?.min && !m.bound && m.tsm.min < (m.ah?.value || 0) * 0.85) out.push(`<span class="k">Moins cher en vente</span> ${moneyShort(m.tsm.min)} <span class="k">(${pl(m.tsm.auctions, "enchère")})</span>`);
   if (m.region?.soldPerDay != null && !m.bound) out.push(`<span class="k">Ventes</span> ${perDayTxt(m.region.soldPerDay)} par jour<span class="k">${m.region.saleRate != null ? ` · ${Math.round(m.region.saleRate * 100)} % des enchères partent` : ""} (région)</span>`);
   if (m.vendorSell) out.push(`<span class="k">PNJ</span> ${moneyShort(m.vendorSell)}`);
   if (m.held?.length) {
@@ -324,6 +324,9 @@ function persoChange() { GUIDE.data = GUIDE.frameKey = null; guideChain = null; 
   // trajet, fiche et quête choisis sur la carte pour l'autre personnage
   MAPV.focus = MAPV.gameTarget = MAPV.pin = MAPV.poiSel = null;
   if (chatMapOpen) closeChatMap(); else MAPV.plan = null;
+  // fiche d'objet et donjon ouverts : la fiche se ferme, le donjon se relit pour le nouveau personnage
+  obtainTok++; $("#obtain").hidden = true;
+  if (DMODE.nameEn) openDungeonMode(DMODE.nameEn, DMODE.auto);
 }
 async function loadChar({ live = false, views = LIVE_VIEWS } = {}) {
   const tok = ++loadSeq, key = state.key;
@@ -1347,7 +1350,7 @@ $("#char3d-look").addEventListener("click", () => char3dLook());
 
 function statRows(st) {
   if (!st) return "";
-  const pct = (v) => (typeof v === "number" ? `${v.toFixed(2)} %` : "—");
+  const pct = (v) => (typeof v === "number" ? `${v.toFixed(2).replace(".", ",")} %` : "—");
   const best = (o) => Object.entries(o || {}).filter(([, v]) => typeof v === "number").sort((a, b) => b[1] - a[1])[0];
   const sp = best(st.spellPower), sc = best(st.spellCrit);
   const attrs = Object.entries(st.attributes || {}).map(([k, v]) => `<span>${esc(k)}</span><span>${v ?? "—"}</span>`).join("");
@@ -1357,7 +1360,7 @@ function statRows(st) {
     ${sp && sp[1] > 0 ? `<span>Puissance des sorts</span><span>${sp[1]} (${esc(sp[0])})</span>` : ""}
     ${sc ? `<span>Critique des sorts</span><span>${pct(sc[1])}</span>` : ""}
     <span>Critique physique</span><span>${pct(st.crit)}</span>
-    ${st.spellHit ? `<span>Toucher des sorts</span><span>+${st.spellHit} %</span>` : ""}
+    ${st.spellHit ? `<span>Toucher des sorts</span><span>+${String(st.spellHit).replace(".", ",")} %</span>` : ""}
     ${res ? `<span>Résistances</span><span>${res}</span>` : ""}`;
 }
 function bar(name, v, max, color, extra) {
@@ -2659,8 +2662,9 @@ const VERDICT = { hv: ["Vendre à l'HV", "v-hv"], pnj: ["Vendre au PNJ", "v-pnj"
 $$("[data-invview]").forEach((b) => b.addEventListener("click", () => { invView = b.dataset.invview; localStorage.setItem("bt.invView", invView); renderInventory(); }));
 let tsmInfo = null;
 async function priceFreshness() {
-  if (!tsmInfo || Date.now() - tsmInfo.t > 60000) tsmInfo = { t: Date.now(), v: await call("tsmStatus").catch(() => null) };
-  const r = tsmInfo.v?.realms?.[0];
+  const key = state.key;
+  if (!tsmInfo || tsmInfo.key !== key || Date.now() - tsmInfo.t > 60000) tsmInfo = { t: Date.now(), key, v: await call("tsmStatus", { key }).catch(() => null) };
+  const r = tsmInfo.v?.realms?.find((x) => !key || x.name === tsmInfo.v.marche);
   return tsmInfo.v?.installed && r?.at ? `prix TSM ${ago(r.at)}` : `${state.status?.markets?.length ? "prix : derniers relevés en jeu" : "aucun prix enregistré"} ${qtip("L'application TSM fournit des prix à jour sans passage à l'HV.")}`;
 }
 async function renderInventory() {
@@ -2718,7 +2722,7 @@ function invSummary(v, fresh) {
     <button class="inv-card v-hv ${on("hv")}" data-invf="hv"><span>À vendre à l'HV</span><b>${moneyShort(t.sellHv)}</b><i>${pl(n("hv"), "objet")} · net de la commission</i></button>
     <button class="inv-card v-pnj ${on("pnj")}" data-invf="pnj"><span>À vendre au PNJ</span><b>${moneyShort(t.sellPnj)}</b><i>${pl(n("pnj"), "objet")}</i></button>
     <button class="inv-card v-keep ${on("garder")}" data-invf="garder"><span>À garder</span><b>${n("garder")}</b><i>quêtes, métiers, accès, consommables</i></button>
-    ${sp ? `<div class="inv-card static"><span>Place</span><b>${sp.free} libres</b><i>sur ${sp.size}</i></div>` : ""}
+    ${sp ? `<div class="inv-card static"><span>Place</span><b>${pl(sp.free, "libre")}</b><i>sur ${sp.size}</i></div>` : ""}
   </div>
   <div class="inv-fresh muted small">${invTab === "bank" ? "Banque enregistrée" : invTab === "mail" ? "Courrier enregistré" : "Sacs enregistrés"} ${ago(rec)} · ${fresh}${invFilter !== "tout" ? ` · filtre : ${VERDICT[invFilter]?.[0] || invFilter}` : ""}</div>`;
 }
@@ -2735,7 +2739,7 @@ function invTable(rows) {
       <td class="num" title="${esc(r.others.map((o) => `${charLabel(o.char)} : ${o.count} (${o.where})`).join("\n"))}">${r.othersTotal || ""}</td>
       <td class="num" title="${r.vendor && r.count > 1 ? `${moneyText(r.vendor)} l'unité` : ""}">${r.vendor ? moneyShort(r.count > 1 ? r.vendorTotal : r.vendor) : `<span class="muted">—</span>`}</td>
       <td class="num" title="${r.ah ? esc(`${r.count > 1 ? `${moneyText(r.ah.value)} l'unité · ` : ""}${r.ah.source}, ${ago(r.ah.at)}`) : ""}">${r.ah && !r.bound ? moneyShort(r.count > 1 ? r.ahTotal : r.ah.value) : `<span class="muted">—</span>`}</td>
-      <td class="num" title="${r.saleRate != null ? `taux de vente ${Math.round(r.saleRate * 100)} %` : ""}">${r.soldPerDay != null ? Math.round(r.soldPerDay).toLocaleString("fr-FR") : `<span class="muted">—</span>`}</td>
+      <td class="num" title="${r.saleRate != null ? `taux de vente ${Math.round(r.saleRate * 100)} %` : ""}">${r.soldPerDay === 0 ? "0" : perDayTxt(r.soldPerDay)}</td>
       <td class="inv-why" title="${esc(r.why || "")}"><span class="vchip ${VERDICT[r.verdict]?.[1] || ""}">${VERDICT[r.verdict]?.[0] || r.verdict}</span><span class="why">${esc(r.why || "")}</span></td></tr>`).join("")}</tbody></table>`;
 }
 async function renderAccountInv() {
@@ -3099,17 +3103,18 @@ async function renderTop() {
       const d = topDetails.get(t.slug);
       return `<div class="trow" data-slug="${esc(t.slug)}"><span class="rk">${t.rank}</span>
         <img class="th" src="${esc(d?.thumbnail || icon("inv_misc_questionmark"))}" alt="">
-        <div><div class="n">${esc(t.name)}<span class="pill">${esc(t.cat)}</span></div><div class="d">${esc(t.desc)}${d?.downloads ? ` · ${(d.downloads / 1e6).toFixed(1)} M téléchargements` : ""}</div></div>
+        <div><div class="n">${esc(t.name)}<span class="pill">${esc(t.cat)}</span></div><div class="d">${esc(t.desc)}${d?.downloads ? ` · ${(d.downloads / 1e6).toFixed(1).replace(".", ",")} M téléchargements` : ""}</div></div>
         <div>${t.installed ? `<span class="inst">Installé ✓</span>` : `<button class="btn small" data-install="${esc(t.slug)}">Installer</button>`}</div></div>`;
     }).join("");
   $$("#addon-top [data-install]").forEach((b) => b.addEventListener("click", async () => {
-    b.disabled = true; b.textContent = "Installation…";
+    b.disabled = true; b.textContent = "Installation…"; addonOccupe = true;
     try {
       const r = await call("addonInstall", { ref: b.dataset.install });
       toast(`<b>${esc(r.addon)}</b> ${esc(r.version)} installé${r.camelotTocCreated?.length ? " (correctif Forever appliqué)" : ""}. Relancer le jeu s'il est ouvert.`);
     } catch (e) {
       toast(`Installation impossible : ${esc(e.message)}<br><span class="muted">La console Addons peut chercher une autre source.</span>`);
     }
+    addonOccupe = false;
     loadAddons();
   }));
   // Vignettes et téléchargements, chargés en arrière-plan
@@ -3120,7 +3125,7 @@ async function renderTop() {
       topDetails.set(t.slug, d);
       const row = $(`#addon-top .trow[data-slug="${CSS.escape(t.slug)}"]`);
       if (row && d?.thumbnail) row.querySelector("img.th").src = d.thumbnail;
-      if (row && d?.downloads) row.querySelector(".d").textContent = `${t.desc} · ${(d.downloads / 1e6).toFixed(1)} M téléchargements`;
+      if (row && d?.downloads) row.querySelector(".d").textContent = `${t.desc} · ${(d.downloads / 1e6).toFixed(1).replace(".", ",")} M téléchargements`;
     }).catch(() => topDetails.delete(t.slug)); // hors connexion : nouvel essai à la prochaine ouverture
   }
 }
@@ -3132,21 +3137,21 @@ $("#addon-check").addEventListener("click", async (e) => {
   loadAddons();
 });
 $("#addon-update-all").addEventListener("click", async (e) => {
-  e.target.disabled = true; e.target.textContent = "Mise à jour en cours…";
+  e.target.disabled = true; e.target.textContent = "Mise à jour en cours…"; addonOccupe = true;
   try {
     const r = await call("addonUpdateAll");
     const ok = r.updated.filter((x) => x.ok).map((x) => x.addon);
     const ko = r.updated.filter((x) => !x.ok && !x.skipped);
     toast(`${ok.length ? `<b>${pl(ok.length, "addon")}</b> mis à jour : ${esc(ok.join(", "))}.` : "Rien à mettre à jour."}${ko.length ? `<br>Échecs : ${esc(ko.map((x) => `${x.addon} (${x.error})`).join(" ; "))}` : ""}<br>Relancer le jeu s'il est ouvert.`);
   } catch (err) { toast(`Échec : ${esc(err.message)}`); }
-  e.target.disabled = false; e.target.textContent = "Tout mettre à jour";
+  e.target.disabled = false; e.target.textContent = "Tout mettre à jour"; addonOccupe = false;
   loadAddons();
 });
 async function addFromLink() {
   const inp = $("#addon-link"), btn = $("#addon-link-go");
   const ref = inp.value.trim();
   if (!ref) return;
-  btn.disabled = true; btn.textContent = "Installation…";
+  btn.disabled = true; btn.textContent = "Installation…"; addonOccupe = true;
   try {
     const r = await call("addonInstall", { ref });
     toast(`<b>${esc(r.addon)}</b> ${esc(r.version)} installé${r.camelotTocCreated?.length ? " (correctif Forever appliqué)" : ""}. Mises à jour suivies. Relancer le jeu s'il est ouvert.`);
@@ -3154,7 +3159,7 @@ async function addFromLink() {
   } catch (e) {
     toast(`Installation impossible : ${esc(e.message)}`);
   }
-  btn.disabled = false; btn.textContent = "Ajouter";
+  btn.disabled = false; btn.textContent = "Ajouter"; addonOccupe = false;
   loadAddons();
 }
 $("#addon-link-go").addEventListener("click", addFromLink);
@@ -4536,7 +4541,7 @@ function liveDetails() {
   if (fresh(p1)) {
     const g = Math.floor(p1.money / 10000), s = Math.floor((p1.money % 10000) / 100);
     out.push(`or ${g} po ${s} pa`);
-    if (p1.xp < 1023) out.push(`XP ${(p1.xp / 10).toFixed(1)} % du niveau${p1.rested && p1.rested < 255 ? `, repos ${p1.rested} % du niveau` : ""}`);
+    if (p1.xp < 1023) out.push(`XP ${(p1.xp / 10).toFixed(1).replace(".", ",")} % du niveau${p1.rested && p1.rested < 255 ? `, repos ${p1.rested} % du niveau` : ""}`);
     if (p1.bagTotal) out.push(`sacs ${p1.bagFree}/${p1.bagTotal} places libres`);
     if (p1.durability < 127) out.push(`durabilité mini ${p1.durability} %`);
   }
@@ -4654,14 +4659,15 @@ function sndRow(cat, k, title, help) {
 function sndBind() {
   for (const box of $$("[data-snd-k]")) {
     const k = box.dataset.sndK;
-    const sync = () => {
-      const ids = $$(`[data-snd-id="${k}"]:checked`, box).map((c) => Number(c.value));
-      soundSave(k, { ids, vol: Number($(`[data-snd-vol="${k}"]`, box).value) });
+    const sync = (garde = true) => {
+      // catalogue non reçu : aucune case à lire, le choix enregistré reste
+      const ids = $(`[data-snd-id="${k}"]`, box) ? $$(`[data-snd-id="${k}"]:checked`, box).map((c) => Number(c.value)) : soundPref(k).ids;
+      if (garde) soundSave(k, { ids, vol: Number($(`[data-snd-vol="${k}"]`, box).value) });
       $("[data-snd-count]", box).textContent = ids.length ? `${pl(ids.length, "voix cochée", "voix cochées")}${ids.length > 1 ? ", lecture aléatoire" : ""}` : "Aucun son";
       for (const g of $$(".snd-g", box)) { const n = $$("input:checked", g).length; $("[data-snd-n]", g).textContent = n ? pl(n, "cochée") : ""; }
     };
-    sync();
-    box.addEventListener("change", sync);
+    sync(false); // à l'ouverture : les compteurs seulement
+    box.addEventListener("change", () => sync());
     box.addEventListener("click", (e) => {
       const t = e.target.closest("[data-snd-try], [data-snd-test], [data-snd-none], [data-snd-all]");
       if (!t) return;
@@ -4979,6 +4985,13 @@ function addonConfirm(kind, input, fromCh = "main") {
         : kind === "updateAll" ? await call("addonsCycle", { auto: true })
         : await call("addonUninstall", { key: input.cle });
       el.remove();
+      if (kind === "updateAll" && !r?.error) {
+        const l = r?.updated || [], ok = l.filter((x) => x.ok).map((x) => x.addon), ko = l.filter((x) => !x.ok && !x.skipped);
+        if (ok.length && fromCh === "addons") resetAddonConsole(`Mis à jour : ${ok.join(", ")}. Nouvelle conversation.`);
+        if (r?.reporte) return toast("Mises à jour reportées : le jeu est ouvert.");
+        const fait = ok.length ? `<b>${pl(ok.length, "addon")}</b> mis à jour : ${esc(ok.join(", "))}.` : ko.length ? "Aucun addon mis à jour." : "Rien à mettre à jour.";
+        return toast(`${fait}${ko.length ? `<br>Échecs : ${esc(ko.map((x) => `${x.addon} (${x.error})`).join(" ; "))}` : ""}`);
+      }
       if (!r?.error && fromCh === "addons") resetAddonConsole(`${DONE[kind]} : ${r?.title || input.ref || input.cle || "addons"}. Nouvelle conversation.`);
       toast(r?.error ? `<b>Échec</b> : ${esc(r.error)}` : `<b>${DONE[kind]}</b> : ${esc(r?.title || input.ref || input.cle)}<div class="muted small">En jeu : /reload</div>`);
     } catch (e) { el.remove(); toast(`<b>Échec</b> : ${esc(e.message)}`); }
@@ -5266,7 +5279,7 @@ async function renderAccount() {
       <div class="acct-row"><span class="k">Or</span>${moneyShort(c.money)}<span class="k" style="margin-left:14px">Sacs</span>${c.bags.free}/${c.bags.size} libres${c.minDura != null ? `<span class="k" style="margin-left:14px">Usure</span><span class="${c.minDura <= 25 ? "warn" : ""}">${c.minDura} %</span>` : ""}</div>
       <div class="acct-row"><span class="k">Recharges</span>${c.cooldownsKnown ? (c.cooldowns.length ? c.cooldowns.map((x) => `<span class="tag ${x.ready ? "c-green" : ""}">${esc(x.name)} : ${x.ready ? "prête" : `${x.inH} h`}</span>`).join(" ") : `<span class="muted">aucune</span>`) : `<span class="muted">au prochain /reload</span>`}</div>
       <div class="acct-row"><span class="k">Verrous</span>${c.lockoutsKnown ? (c.lockouts.length ? c.lockouts.map((l) => `<span class="tag" title="réinitialisé dans ${l.inH} h">${esc(l.name)}${l.total ? ` ${l.done}/${l.total}` : ""}</span>`).join(" ") : `<span class="muted">aucun</span>`) : `<span class="muted">au prochain /reload</span>`}</div>
-      ${c.mail.soon ? `<div class="acct-row"><span class="k">Courrier</span><span class="${c.mail.soon.days <= 3 ? "warn" : ""}">« ${esc(c.mail.soon.subject)} » expire dans ${c.mail.soon.days} j</span></div>` : ""}
+      ${c.mail.soon ? `<div class="acct-row"><span class="k">Courrier</span><span class="${c.mail.soon.days <= 3 ? "warn" : ""}">« ${esc(c.mail.soon.subject)} » expire dans ${String(c.mail.soon.days).replace(".", ",")} j</span></div>` : ""}
       ${c.todo.length ? `<ul class="acct-todo">${c.todo.map((t) => `<li class="t-${t.level}">${esc(t.text)}</li>`).join("")}</ul>` : ""}
     </div>`).join("")}</div>
     <h4 class="acc-h">Qui sait quoi ?</h4>
@@ -5309,7 +5322,7 @@ async function fillResume() {
   const ilink = (x) => `<span class="wowlink" data-tt="item:${x.id}" data-kind="item" data-id="${x.id}"><span class="q${x.quality ?? 1}">${esc(x.name)}</span></span>`;
   const cards = [];
   cards.push(`<div class="rs-card"><h4>Progression</h4>
-    <div><b>${esc(charLabel(r.key))}</b> niv. ${r.level}${r.xpPct != null && r.level < 60 ? ` · ${r.xpPct} %` : ""}</div>
+    <div><b>${esc(charLabel(r.key))}</b> niv. ${r.level}${r.xpPct != null && r.level < 60 ? ` · ${String(r.xpPct).replace(".", ",")} %` : ""}</div>
     <div class="muted small">${esc(r.subzone ? `${r.subzone}, ` : "")}${esc(r.zone || "?")} · données ${esc(ago(r.updated))}</div>
     ${r.rested && r.level < 60 ? `<div class="small" style="margin-top:4px">Repos estimé : <b>${r.rested.pctOfLevel} %</b> d'un niveau en XP doublée</div>` : ""}
     ${r.last ? `<div class="small" style="margin-top:4px">Dernière session : ${r.last.minutes} min, ${r.last.kills} monstre${r.last.kills > 1 ? "s" : ""}${r.last.loot ? `, ${moneyShort(r.last.loot)} de butin` : ""}${r.last.deaths ? `, <span class="warn">${r.last.deaths} mort${r.last.deaths > 1 ? "s" : ""}</span>` : ""}</div>` : ""}</div>`);
@@ -5336,8 +5349,9 @@ async function openDungeonMode(nameEn, auto = false) {
   DMODE.nameEn = nameEn;
   pane.hidden = false;
   body.innerHTML = `<div class="loading">Préparation du donjon…</div>`;
-  const d = await call("dungeonMode", { key: state.key, nameEn }).catch((e) => ({ error: e.message }));
-  if (DMODE.nameEn !== nameEn) return;
+  const key = state.key;
+  const d = await call("dungeonMode", { key, nameEn }).catch((e) => ({ error: e.message }));
+  if (DMODE.nameEn !== nameEn || key !== state.key) return;
   if (d.error) { body.innerHTML = `<div class="empty-note">${esc(d.error)}</div>`; return; }
   const ilink = (x) => `<span class="dm-item ${x.bis ? "bis" : ""} ${x.quest ? "quest" : ""}" data-tt="item:${x.id}" title=""><img src="${icon()}" data-icon="item:${x.id}">${x.bis || x.quest ? `<span class="q${x.quality ?? 1}">${esc(x.name)}</span>${x.bis ? ` <span class="tag c-yellow">BiS ${esc(x.bis.slot)}${x.bis.rank > 1 ? ` (n° ${x.bis.rank})` : ""}</span>` : ""}${x.quest ? ` <span class="tag c-green">quête</span>` : ""}` : ""}</span>`;
   const bosses = DMODE.all ? d.bosses : d.bosses.filter((b) => b.interest);
@@ -5421,7 +5435,9 @@ async function openBackups() {
   const pane = $("#obtain"), body = $("#obtain-body");
   pane.hidden = false;
   body.innerHTML = `<div class="loading">Lecture des sauvegardes…</div>`;
-  const all = await call("addonBackups").catch(() => []);
+  const all = await call("addonBackups").catch((e) => ({ error: e.message }));
+  if (tok !== obtainTok) return;
+  if (all.error) { body.innerHTML = `<div class="empty-note">Sauvegardes illisibles : ${esc(all.error)}</div>`; return; }
   // seulement les versions différentes de celle installée (les vrais retours en arrière), 3 au plus par addon
   const by = new Map();
   for (const b of all) {

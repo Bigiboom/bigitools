@@ -273,7 +273,7 @@ const METHODS = {
   sessions: ({ key, limit }) => LOGS.sessions(K.resolveChar(key), { limit }),
   inventoryView: ({ key, where }) => INV.inventoryView(key, where),
   itemMarket: ({ id, key }) => INV.itemMarket(id, key),
-  tsmStatus: () => PR.tsmStatus(),
+  tsmStatus: ({ key } = {}) => ({ ...PR.tsmStatus(), ...(key ? { marche: INV.marcheTsm(key) } : {}) }),
   // bande de pixels : où la lire (menu de l'addon), et sacs / quêtes reçus en direct
   liveGeo: () => { try { return JSON.parse(fs.readFileSync(path.join(DATA_DIR, "live-geo.json"), "utf8")); } catch { return null; } },
   liveOverlay: (p) => LIVEO.liveOverlay(p),

@@ -38,7 +38,7 @@ export function accountDashboard() {
     if (rested?.full) todo.push({ level: "info", text: `repos au maximum (${rested.pctOfLevel} %) : ce perso ne gagne plus de repos` });
     else if (rested && rested.pctOfLevel >= 100) todo.push({ level: "info", text: `repos : ${rested.pctOfLevel} % d'un niveau d'XP doublée` });
     for (const x of cds.filter((x) => x.ready)) todo.push({ level: "go", text: `${x.name} prête (${x.prof})` });
-    if (soon && soon.daysNow <= 3) todo.push({ level: "warn", text: `courrier « ${soon.subject} » expire dans ${Math.max(0, Math.round(soon.daysNow * 10) / 10)} j` });
+    if (soon && soon.daysNow <= 3) todo.push({ level: "warn", text: `courrier « ${soon.subject} » expire dans ${String(Math.max(0, Math.round(soon.daysNow * 10) / 10)).replace(".", ",")} j` });
     if (bags.size && bags.size - bags.used <= 3) todo.push({ level: "warn", text: `sacs presque pleins (${bags.size - bags.used} places)` });
     if (minDura != null && minDura <= 25) todo.push({ level: "warn", text: `équipement abîmé (${minDura} %) : passe chez un réparateur` });
     if (!d.ts?.bank) todo.push({ level: "info", text: "banque jamais ouverte : son contenu est inconnu" });

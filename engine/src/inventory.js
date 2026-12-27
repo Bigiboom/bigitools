@@ -2,7 +2,7 @@
 // ventes par jour, et un conseil (garder, vendre au PNJ, vendre à l'HV) toujours accompagné de sa raison.
 import fs from "node:fs";
 import { dbs, parseLink, resolveChar, currentProfessions } from "./knowledge.js";
-import { itemPrice, marketOf } from "./prices.js";
+import { itemPrice, marketOf, tsmRealm } from "./prices.js";
 import { questObjectives } from "./lua.js";
 import { profLine, recipesData } from "./professions.js";
 
@@ -111,6 +111,12 @@ function staticReason(it, level, cls) {
 
 // exemplaire déjà lié (porté puis remplacé) : invendable à l'HV, quel que soit le prix de l'objet
 const prixDe = (id, market, lie) => { const p = itemPrice(id, { market }); return lie && !p.bound ? { ...p, bound: true, verdict: p.vendorSell ? "pnj" : "aucune valeur" } : p; };
+
+// marché TSM du personnage, ou null : l'âge affiché est celui de ses prix
+export function marcheTsm(charKey) {
+  const key = resolveChar(charKey), row = key && dbs().P.prepare("SELECT data FROM character WHERE key = ?").get(key);
+  return tsmRealm(row ? marketOf(jparse(row.data) || {}) : undefined);
+}
 
 export function inventoryView(charKey, where = "bags") {
   const key = resolveChar(charKey);
