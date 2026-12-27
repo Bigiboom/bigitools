@@ -285,3 +285,14 @@ test("rechargement contre une rampe : l'étage suivi en marchant est gardé mêm
     return string.format('%.1f %.1f', a and a.z or -1, b or -1)`).split(" ").map(Number);
   assert.ok(got[0] < 36 && got[0] > 32 && got[1] < 36 && got[1] > 32, got.join(" "));
 });
+
+test("étage gardé d'une session à l'autre : les premiers pas ne le perdent pas", () => {
+  oublie();
+  const got = S.run(`local rates = {} local N = BigiToolsNav
+    for _, dir in ipairs{ { 1, 0 }, { .7, -.7 }, { -.7, -.7 }, { -1, 0 } } do
+      OUBLIE() SALLE = '' J.dedans = true N.garde = { p = BigiToolsKey, c = 1, x = 1669, y = -4327.8, z = 32.5 } VA(1669, -4327.8, 1) IMAGES(1)
+      for i = 1, 8 do MARCHE({ { 1669 + dir[1] * i, -4327.8 + dir[2] * i } }) local z = N.etage(1, J.x, J.y) or 0 if z > 37 or z < 30 then rates[#rates + 1] = string.format('%.1f', z) end end
+    end
+    J.dedans = nil return table.concat(rates, ' ')`);
+  assert.equal(got, "");
+});

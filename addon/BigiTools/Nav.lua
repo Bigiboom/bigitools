@@ -146,7 +146,7 @@ function Nav.suis(cont, X, Y, vol, dedans, tombe, nage, dt)
     end
     local z, marge = M3.FloorStep(cont, X, Y, pas == huge and 0 or pas, nil, dt or 0.25, dedans, nage, nil, pas > 30, tombe)
     if g and g.z and g.c == cont and g.p == BigiToolsKey and hypot(X - g.x, Y - g.y) < 20 then
-        etage.appui = true -- appui : l'étage vient d'une marche suivie, pas d'une supposition à l'arrivée
+        etage.appui, etage.manqueSol = true, nil -- appui : l'étage vient d'une marche suivie, pas d'une supposition à l'arrivée ; rien à refaire au premier pas
         M3.FloorAnchor(g.z)
         z, marge = M3.FloorStep(cont, X, Y, 0, nil, dt or 0.25, dedans, nage, nil, false, tombe)
     end
