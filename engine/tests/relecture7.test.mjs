@@ -164,6 +164,7 @@ test("Conseiller : un personnage mal écrit ou ambigu est refusé, jamais rempla
     assert.match(await outil("guide_ajuster", { perso: "Testeur", action: "passer_etape" }), /Plusieurs personnages/);
     assert.match(await outil("perso", { perso: "Testeurre" }), /Aucun personnage/);
     assert.equal(fs.readFileSync(G.progressFile(cle), "utf8"), avant, "progression affichée intacte");
+    const e = await outil("guide_ajuster", { perso: "alpha", action: "aller_a", etape: 4 }); assert.match(e, /etape\W+4\b/, "le numéro demandé est celui affiché"); assert.match(await outil("guide_etat", { perso: "alpha" }), /etape\W+4\b/);
     assert.doesNotMatch(await outil("perso", { perso: "alpha", sections: ["xp"] }), /personnage/i, "morceau de nom sans ambiguïté");
   } finally { s.stdin.end(); s.kill(); }
   assert.throws(() => K.addNote({ text: "Note pour un inconnu", perso: "Testeurre" }), /Aucun personnage/);

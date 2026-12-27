@@ -79,6 +79,8 @@ const qObjList = (o) => (Array.isArray(o) ? o : o && typeof o === "object" ? [o[
 const jparse = (s) => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
 // id : un nombre ; certaines données de quêtes donnent une liste d'identifiants (plusieurs objets possibles) : le premier
 const nameOf = (table, id) => { if (Array.isArray(id)) id = id.find((x) => Number.isFinite(Number(x))); id = Number(id); return id ? dbs().G.prepare(`SELECT name FROM ${table} WHERE id = ?`).get(id)?.name ?? null : null; };
+// PNJ (0), objets du décor (1) ou objets de sac (2) qui donnent ou reprennent une quête : la base les écrit en tableau, ou par numéro (« 3 » : [id])
+const cote = (v, k) => { const x = Array.isArray(v) ? v[k] : v?.[String(k + 1)]; return Array.isArray(x) ? x : x && typeof x === "object" ? Object.values(x) : []; };
 const listNames = (table, ids, max = 25) => (Array.isArray(ids) ? ids : []).slice(0, max)
   .map((id) => ({ id, name: nameOf(table, id) }));
 
@@ -207,8 +209,8 @@ function questLogEnriched(d) {
     const out = { id: q.id, title: q.title, niveau_quete: q.level, niveau_requis: qd?.requiredLevel || null, zone: q.header, complete: q.complete, failed: q.failed || undefined,
       objectives: (q.objectives || []).map((o) => `${o.done ? "✔" : "•"} ${o.text}`) };
     if (qd) {
-      const starters = qd.startedBy?.[0] || [];
-      const enders = qd.finishedBy?.[0] || [];
+      const starters = cote(qd.startedBy, 0);
+      const enders = cote(qd.finishedBy, 0);
       out.giver = starters.slice(0, 2).map((id) => npcBrief(id));
       out.turnIn = enders.slice(0, 2).map((id) => npcBrief(id));
       if (qd.nextQuestInChain) out.next = { id: qd.nextQuestInChain, name: nameOf("quest", qd.nextQuestInChain) };
@@ -295,8 +297,8 @@ export function questInfo(id) {
   return {
     id, name: r.name, name_en: r.name_en, level: r.level, requiredLevel: r.req_level, zone: areaName(d.zoneOrSort > 0 ? d.zoneOrSort : null),
     objectivesText: jparse(r.objectives_fr) || d.objectivesText,
-    startedBy: { npcs: (d.startedBy?.[0] || []).map(npcBrief), objects: listNames("object", d.startedBy?.[1]), items: listNames("item", d.startedBy?.[2]) },
-    finishedBy: { npcs: (d.finishedBy?.[0] || []).map(npcBrief), objects: listNames("object", d.finishedBy?.[1]) },
+    startedBy: { npcs: cote(d.startedBy, 0).map(npcBrief), objects: listNames("object", cote(d.startedBy, 1)), items: listNames("item", cote(d.startedBy, 2)) },
+    finishedBy: { npcs: cote(d.finishedBy, 0).map(npcBrief), objects: listNames("object", cote(d.finishedBy, 1)) },
     objectives: {
       kill: (obj[0] || []).map((o) => ({ ...npcBrief(o[0]), text: o[1] || undefined })),
       objects: (obj[1] || []).map((o) => ({ id: o[0], name: nameOf("object", o[0]) })),

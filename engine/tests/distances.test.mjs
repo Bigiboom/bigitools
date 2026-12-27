@@ -20,3 +20,9 @@ test("distances : l'ordre des cibles proches et lointaines est gardé", () => {
   const de = [4999, 73], l = [[-7000, -3700], [4980, 90], [1600, -4400], [4750, 58]].map(b), r = N.distances(1, b(de), l, { horde: true });
   assert.ok(r[1] < 100 && r[3] < 500 && r[0] > 9000 && r[2] > 3000, JSON.stringify(r));
 });
+test("distances à rebours : du point vers le lieu, comme le joueur les parcourt", () => {
+  // le plateau au sud de Cabestan : on en saute pour revenir (moins de 700 m), on en fait le tour pour y monter (plus de 3000 m)
+  const cabestan = b([-894.6, -3773]), plateau = b([-846, -4208]), autre = b([-1175, -4546]);
+  const [monte, descend] = N.distances(1, plateau, [cabestan, autre], { horde: true, rebours: true }), [retour] = N.distances(1, plateau, [cabestan], { horde: true });
+  assert.ok(monte > 2500 && retour < 900, `${Math.round(monte)} m pour monter, ${Math.round(retour)} m pour revenir`); assert.ok(descend > 0);
+});

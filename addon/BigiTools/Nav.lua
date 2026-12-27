@@ -129,6 +129,7 @@ function Nav.suis(cont, X, Y, vol, dedans, tombe, nage, dt)
     local g = Nav.garde -- étage de la session précédente : il vaut si le personnage est resté là
     Nav.garde = nil
     local pas = etage.c == cont and hypot(X - etage.x, Y - etage.y) or huge
+    if pas > 30 then pas = huge end -- pierre de foyer, portail, cimetière : une arrivée, même sans changer de continent
     if pas == huge then
         M3.FloorReset()
         etage.neuf, etage.doute, etage.trajet, etage.appui, etage.lus = 0, 0, 0, nil, 0
@@ -145,7 +146,7 @@ function Nav.suis(cont, X, Y, vol, dedans, tombe, nage, dt)
             if not loin then M3.FloorReset() colle.z, colle.pts, etage.change = nil, nil, GetTime() + 2 end
         end
     end
-    local z, marge = M3.FloorStep(cont, X, Y, pas == huge and 0 or pas, nil, dt or 0.25, dedans, nage, nil, pas > 30, tombe)
+    local z, marge = M3.FloorStep(cont, X, Y, pas == huge and 0 or pas, nil, dt or 0.25, dedans, nage, nil, false, tombe)
     if g and g.z and g.c == cont and g.p == BigiToolsKey and hypot(X - g.x, Y - g.y) < 20 then
         etage.appui, etage.manqueSol = true, nil -- appui : l'étage vient d'une marche suivie, pas d'une supposition à l'arrivée ; rien à refaire au premier pas
         M3.FloorAnchor(g.z)

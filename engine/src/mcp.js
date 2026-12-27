@@ -113,7 +113,7 @@ tool("guide_etat",
   const key = K.charNomme(perso);
   const st = await GUIDES.guideState({ key, pos: guidePos(key), noRoute: true });
   if (st.none) return { aucun_guide: true, conseil: GUIDES.guideSuggest({ key }) };
-  return { guide: st.guide, id_guide: st.guideId, source: st.src === "polestar" ? "Polestar (GPL-3)" : "RestedXP (CC BY-NC-SA)", etape: st.step, total: st.total, faites: st.doneCount,
+  return { guide: st.guide, id_guide: st.guideId, source: st.src === "polestar" ? "Polestar (GPL-3)" : "RestedXP (CC BY-NC-SA)", etape: st.step + 1, total: st.total, faites: st.doneCount,
     a_faire: st.lines, en_chemin: st.also, pourquoi: st.why, notes_du_guide: st.notes, sans_controle_auto: st.manual, cible: st.target ? { continent: st.target.cont, carte: st.target.uimap } : null,
     guide_termine: st.finished || false, passe_au_guide_suivant: st.switched || null,
     derniere_validation: st.lastWhy ? `${st.lastWhy.text ? `« ${st.lastWhy.text} » : ` : ""}${st.lastWhy.why}` : null, // si le joueur dit que c'est faux : guide_ajuster revenir
@@ -134,18 +134,18 @@ tool("guide_ajuster",
   sans_mort: z.boolean().optional().describe("reglages : ne jamais proposer de mourir exprès pour gagner du temps"),
 }, async ({ perso, action, etape, quete, guide, groupe, donjons, sans_mort }) => {
   const key = K.charNomme(perso);
-  const cur = etape ?? (await GUIDES.guideState({ key, pos: guidePos(key), noRoute: true })).step;
+  const cur = etape != null ? etape - 1 : (await GUIDES.guideState({ key, pos: guidePos(key), noRoute: true })).step; // affichées à partir de 1, rangées à partir de 0
   let r;
   if (action === "etape_faite") r = GUIDES.guideMark({ key, step: cur });
   else if (action === "passer_etape") r = GUIDES.guideSkip({ key, step: cur });
   else if (action === "passer_quete") { if (!quete) return { erreur: "quete manquante" }; r = GUIDES.guideSkip({ key, quest: quete }); }
-  else if (action === "aller_a") { if (etape == null) return { erreur: "etape manquante" }; r = GUIDES.guideGoto({ key, step: etape }); }
-  else if (action === "revenir") r = GUIDES.guideReset({ key, from: etape ?? 0 });
+  else if (action === "aller_a") { if (etape == null) return { erreur: "etape manquante" }; r = GUIDES.guideGoto({ key, step: cur }); }
+  else if (action === "revenir") r = GUIDES.guideReset({ key, from: etape != null ? Math.max(0, cur) : 0 });
   else if (action === "changer_guide") { if (!guide) return { erreur: "guide manquant" }; r = GUIDES.guideStart({ key, guide }); }
   else if (action === "reglages") r = GUIDES.guideSettings({ key, settings: { ...(groupe != null ? { groupQuests: groupe } : {}), ...(donjons ? { dungeons: donjons } : {}), ...(sans_mort != null ? { noDeathSkip: sans_mort } : {}) } });
   if (r?.erreur) return { erreur: r.erreur };
   const st = await GUIDES.guideState({ key, pos: guidePos(key), noRoute: true });
-  return { fait: action, maintenant: st.none ? "aucun guide" : { guide: st.guide, etape: st.step, a_faire: st.lines.map((l) => l.text) } };
+  return { fait: action, maintenant: st.none ? "aucun guide" : { guide: st.guide, etape: st.step + 1, a_faire: st.lines.map((l) => l.text) } };
 });
 tool("guides_liste",
   "Guides disponibles pour ce perso par catégorie (pex, metier, classe, reputation, donjon, aoe, collection, exploration, evenement, divers), " +

@@ -704,7 +704,7 @@ async function sendPrompt(text, chKey = "main", { screen, label, instant, mode, 
   if (chKey === "guide") {
     context = `bulle « Assistant du guide » de l'onglet Guide. ${context}`;
     const d = GUIDE.data;
-    if (d && !d.error && !d.none && !d.finished && Array.isArray(d.lines)) text = `[Guide en cours : « ${d.guide} » (${d.src === "polestar" ? "Polestar" : "RestedXP"}), étape ${d.step} ; affiché : ${d.lines.map((l) => l.text + (l.progress ? ` ${l.progress.have}/${l.progress.need}` : "")).join(" | ")}${d.also?.length ? ` ; en chemin : ${d.also.map((l) => l.text).join(" | ")}` : ""}${d.why ? ` ; pourquoi : ${d.why}` : ""}${d.notes?.length ? ` ; notes du guide : ${d.notes.join(" / ")}` : ""}]\n\n${text}`;
+    if (d && !d.error && !d.none && !d.finished && Array.isArray(d.lines)) text = `[Guide en cours : « ${d.guide} » (${d.src === "polestar" ? "Polestar" : "RestedXP"}), étape ${etapeDe(d)} ; affiché : ${d.lines.map((l) => l.text + (l.progress ? ` ${l.progress.have}/${l.progress.need}` : "")).join(" | ")}${d.also?.length ? ` ; en chemin : ${d.also.map((l) => l.text).join(" | ")}` : ""}${d.why ? ` ; pourquoi : ${d.why}` : ""}${d.notes?.length ? ` ; notes du guide : ${d.notes.join(" / ")}` : ""}]\n\n${text}`;
     else text = `[Aucun guide en cours dans l'onglet Guide]\n\n${text}`;
   }
   // Nouvelle session : l'app joint le dossier du perso (évite à Claude d'aller le chercher)
@@ -3715,12 +3715,14 @@ function qgChoiceHTML(d) {
     <button class="btn small ${c.current === "farm" ? "on" : "ghost"}" data-rc="farm" title="Guide vers les zones de farm">⚔ Farmer</button>
     <button class="btn small ${c.current === "hv" ? "on" : "ghost"}" data-rc="hv" title="Guide vers l'hôtel des ventes">💰 Acheter à l'HV${c.hv ? ` (${esc(c.hv)})` : ""}</button></div>`;
 }
+// place de l'étape dans le guide : le même numéro en jeu, à l'écran et pour le Conseiller. Métiers : pas de place, le nombre d'étapes faites
+const etapeDe = (d) => (d.step >= 0 ? d.step : d.doneCount) + 1;
 function qgStepHTML(d, full) {
   if (d.error) return `<div class="mg-head"><span class="grow">Guide</span><button class="btn small ghost" data-g="close">✕</button></div><div class="muted small">${esc(d.error)}</div>`;
   if (d.finished) return `<div class="mg-head"><span class="grow">${esc(d.guide)}</span>${full ? "" : '<button class="btn small ghost" data-g="close">✕</button>'}</div>
     <div class="mg-line">${esc(d.text)}</div>${full ? '<button class="btn small" data-g="next">Choisir la suite</button>' : ""}`;
   const pct = d.total ? Math.round((d.doneCount / d.total) * 100) : 0;
-  return `<div class="mg-head"><span class="grow">${esc(d.guide)}</span><span class="muted small">étape ${d.doneCount + 1}</span>
+  return `<div class="mg-head"><span class="grow">${esc(d.guide)}</span><span class="muted small">étape ${etapeDe(d)}</span>
       ${d.target?.x != null ? `<button class="btn small ghost" data-g="gps" title="Copie /bt va… En jeu : Entrée, ${COLLER}, Entrée.">📋 GPS</button>` : ""}
       ${/^ps-professions-/.test(d.guideId || "") ? '<button class="btn small ghost" data-g="plan" title="Objectif, coût et achats de ce métier">Plan</button>' : ""}
       <button class="btn small ghost" data-g="back" title="Étape précédente">↶</button>
@@ -3892,7 +3894,7 @@ function qgBannerHTML(d) {
         <button class="btn small ghost" data-g="back" title="Étape précédente">↶</button>
         <button class="btn small ghost" data-g="skip" title="Passer cette étape">Passer</button>
         <button class="btn small" data-g="done" title="Marquer l'étape comme faite">Fait ✓</button></div>
-      <div class="gb-step">étape ${d.doneCount + 1} / ${d.total}</div><div class="gb-bar"><i style="width:${pct}%"></i></div>
+      <div class="gb-step">étape ${etapeDe(d)} / ${d.total}</div><div class="gb-bar"><i style="width:${pct}%"></i></div>
     </div></div>`;
 }
 // cadrage : tout le trajet (le joueur, le chemin, la cible) dans la partie libre de la carte (sous le bandeau) ; près d'une grotte ou d'une
@@ -4053,12 +4055,17 @@ function caveWalk(cont, me, E) {
   const t = MAPV.world.conts[cont];
   if (!t) return null;
   const from = [(me[0] - t.ox) / t.k, (me[1] - t.oy) / t.k], to = [(E[0] - t.ox) / t.k, (E[1] - t.oy) / t.k];
-  const key = `${cont}:${Math.round(from[0] * 18)},${Math.round(from[1] * 18)}:${to[0].toFixed(3)},${to[1].toFixed(3)}`;
-  if (CAVE_WALK.has(key)) return CAVE_WALK.get(key);
+  const vers = `${cont}:${to[0].toFixed(3)},${to[1].toFixed(3)}`, key = `${vers}:${Math.round(from[0] * 18)},${Math.round(from[1] * 18)}`;
+  if (CAVE_WALK.get(key)) return CAVE_WALK.get(key);
+  // en attendant le calcul : le trajet d'avant vers la même entrée, repris au point le plus proche du joueur
+  const avant = CAVE_WALK.dernier?.vers === vers ? CAVE_WALK.get(CAVE_WALK.dernier.key) : null;
+  const suite = () => { if (!avant?.length) return null; let k = 0, dm = Infinity; avant.forEach((p, i) => { const d = (p[0] - me[0]) ** 2 + (p[1] - me[1]) ** 2; if (d < dm) { dm = d; k = i; } }); return avant.slice(k); };
+  if (CAVE_WALK.has(key)) return suite();
+  if (CAVE_WALK.size > 30) { const g = CAVE_WALK.dernier && [CAVE_WALK.dernier.key, CAVE_WALK.get(CAVE_WALK.dernier.key)]; CAVE_WALK.clear(); if (g) CAVE_WALK.set(...g); }
   CAVE_WALK.set(key, null);
-  if (CAVE_WALK.size > 30) CAVE_WALK.clear();
-  call("walkPath", { cont, from, to }).then((r) => { CAVE_WALK.set(key, r?.points?.length ? r.points.map(([bx, by]) => [t.ox + t.k * bx, t.oy + t.k * by]) : []); qgDraw(); qgFrame(true); }).catch(() => CAVE_WALK.set(key, []));
-  return null;
+  const camp = state.raw?.faction ? state.raw.faction === "Horde" : null; // les villes de l'autre camp sont évitées, comme en jeu
+  call("walkPath", { cont, from, to, horde: camp }).then((r) => { CAVE_WALK.dernier = { vers, key }; CAVE_WALK.set(key, r?.points?.length ? r.points.map(([bx, by]) => [t.ox + t.k * bx, t.oy + t.k * by]) : []); qgDraw(); qgFrame(true); }).catch(() => CAVE_WALK.set(key, []));
+  return suite();
 }
 // points du chemin affiché (et cadré) : surface, puis l'intérieur de la grotte si la cible y est et que sa carte est ouverte
 function guidePathPts(d) {
@@ -5507,7 +5514,7 @@ async function bugReport(text) {
   const r = state.raw, d = GUIDE.data;
   const VIEW_FR = { chat: "Conseiller", guide: "Guide", character: "Personnage", quests: "Journal de quêtes", access: "Accès", map: "Carte", inventory: "Sacs et banque", ah: "Hôtel des ventes", whispers: "Messages privés", addons: "Addons", settings: "Réglages" };
   const where = [`Onglet : ${VIEW_FR[state.view] || state.view}${document.body.classList.contains("map-full") ? " (plein écran)" : ""}`,
-    GUIDE.on && d && !d.none ? `Guide : ${d.guide || "?"} (${d.guideId || "?"}), étape ${d.step ?? "?"}${d.lines?.length ? ` : « ${d.lines.map((l) => l.text).join(" | ").slice(0, 200)} »` : ""}` : null].filter(Boolean);
+    GUIDE.on && d && !d.none ? `Guide : ${d.guide || "?"} (${d.guideId || "?"}), étape ${d.step == null ? "?" : etapeDe(d)}${d.lines?.length ? ` : « ${d.lines.map((l) => l.text).join(" | ").slice(0, 200)} »` : ""}` : null].filter(Boolean);
   const tech = [`BigiTools ${info.version || "?"}${info.installed ? " (installé)" : ""} · ${info.platform === "win32" ? "Windows" : info.platform === "darwin" ? "Mac" : info.platform} ${info.os || ""} ${info.arch || ""}`,
     r ? `Personnage : ${r.race || "?"} ${r.class || r.classFile || "?"} niv. ${r.level ?? "?"} (${r.faction || "?"})` : null,
     ctx.bigiui ? `BigiUI ${ctx.bigiui.version}, session enregistrée le ${ctx.bigiui.session}` : null,

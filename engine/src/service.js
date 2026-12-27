@@ -335,7 +335,7 @@ const METHODS = {
   guideSave: (p) => GUIDES.guideSave(p), // nouvel essai après un disque plein
   caveImage: ({ id }) => CAVES.caveImage(id),
   // trajet à pied entre deux points (blocs du continent) : surface jusqu'à l'entrée d'une grotte, par exemple
-  walkPath: ({ cont, from, to }) => walkPath(cont, from, to),
+  walkPath: ({ cont, from, to, horde = null }) => walkPath(cont, from, to, { horde }),
   caveFiles: () => CAVES.caveFiles(),
   cavesPrebuild: () => CAVES.cavesPrebuild(),
   dungeonMapForInstance: ({ map }) => { const d = DM.dungeonForInstance(map); return d ? DMAP.dungeonMapFor(d.name_en || d.name) : null; },

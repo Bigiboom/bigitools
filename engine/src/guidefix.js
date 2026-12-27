@@ -130,6 +130,10 @@ export function fixGuide(src) {
   // 2. prise avant la quête préalable rendue plus loin
   const turnAt = new Map(); // quête -> premières étapes où elle est rendue
   steps.forEach((st, i) => st.actions.forEach((a) => { if (a.t === "turnin" && a.id && !turnAt.has(a.id)) turnAt.set(a.id, i); }));
+  // une prise de quête ne change jamais de public : étape écartée du guide (« skip »), ou réservée à d'autres personnages
+  const memePublic = (a, b) => { const de = JSON.stringify(a.cond || []), vers = JSON.stringify(b.cond || []); return de === vers || (vers === "[]" && !de.includes("skip")); };
+  // déplacée vers une étape ouverte à tous, la prise garde la condition de l'étape d'où elle vient
+  const garde = (a, de, vers) => (JSON.stringify(de.cond || []) === JSON.stringify(vers.cond || []) ? a.cond ?? null : (de.cond || []).reduce(andCond, a.cond || null));
   const usedAt = (id, from, to) => steps.slice(from, to + 1).some((st) => st.actions.some((a) => a.id === id && (a.t === "complete" || a.t === "turnin")));
   const turnedBefore = (p, i) => (turnAt.get(p) ?? Infinity) < i;
   for (let i = 0; i < steps.length; i++) {
@@ -148,10 +152,10 @@ export function fixGuide(src) {
         if (tk > k) { st.actions.splice(k, 1); st.actions.splice(tk, 0, { ...a, moved: { from: i, why: "pre" } }); fixes.push({ kind: "ordre", step: i, quest: a.id, to: i }); }
         continue;
       }
-      if (usedAt(a.id, i, j)) { fixes.push({ kind: "ordre-impossible", step: i, quest: a.id, to: j }); continue; }
+      if (usedAt(a.id, i, j) || !memePublic(st, steps[j])) { fixes.push({ kind: "ordre-impossible", step: i, quest: a.id, to: j }); continue; }
       st.actions.splice(k, 1);
       const dst = steps[j].actions, tk = dst.findIndex((x) => x.t === "turnin" && pre.includes(x.id));
-      dst.splice(tk >= 0 ? tk + 1 : dst.length, 0, { ...a, cond: a.cond ?? null, moved: { from: i, why: "pre" } });
+      dst.splice(tk >= 0 ? tk + 1 : dst.length, 0, { ...a, cond: garde(a, st, steps[j]), moved: { from: i, why: "pre" } });
       fixes.push({ kind: "ordre", step: i, quest: a.id, to: j });
     }
   }
@@ -213,10 +217,10 @@ export function fixGuide(src) {
         if (!req || req <= est[i]) continue;
         const giver = Number(a.npc) || null;
         let j = -1;
-        for (let n = i + 1; n < steps.length; n++) if (est[n] >= req && giver && npcAt(steps[n]).has(giver)) { j = n; break; }
+        for (let n = i + 1; n < steps.length; n++) if (est[n] >= req && giver && npcAt(steps[n]).has(giver) && memePublic(st, steps[n])) { j = n; break; }
         if (j < 0 || usedAt(a.id, i, j)) { fixes.push({ kind: "niveau-en-jeu", step: i, quest: a.id, why: `niveau ${req}, estimé ${est[i]}` }); continue; }
         st.actions.splice(k, 1);
-        steps[j].actions.push({ ...a, moved: { from: i, why: "niveau" } });
+        steps[j].actions.push({ ...a, cond: garde(a, st, steps[j]), moved: { from: i, why: "niveau" } });
         fixes.push({ kind: "niveau", step: i, quest: a.id, to: j });
       }
     }

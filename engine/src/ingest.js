@@ -96,7 +96,8 @@ function ingestBigiTools(db, file) {
   if (g.trainer && typeof g.trainer === "object") {
     try {
       const f = path.join(DATA_DIR, "trainer-costs.json");
-      const old = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : {};
+      let old = {};
+      if (fs.existsSync(f)) { const t = fs.readFileSync(f, "utf8"); try { const o = JSON.parse(t); if (o && typeof o === "object") old = o; } catch { /* fichier abîmé : refait avec les relevés du jeu */ } }
       const bad = /\|(available|unavailable|used)$/; // relevés de l'addon jusqu'à 0.16 : l'état lu à la place du rang
       for (const k of Object.keys(old)) if (bad.test(k)) delete old[k];
       for (const [k, v] of Object.entries(g.trainer)) if (v && !bad.test(k) && typeof v.cost === "number" && (!old[k] || (v.at || 0) >= (old[k].at || 0))) old[k] = v;

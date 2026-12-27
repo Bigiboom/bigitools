@@ -937,7 +937,8 @@ local function prepare(net)
     for k = 1, #g - 2, 3 do
         local a, b, y = g[k] + 2, g[k + 1] + 2, g[k + 2]
         GP[a] = GP[a] or {} GP[b] = GP[b] or {}
-        GP[a][b], GP[b][a] = y, y
+        GP[a][b] = y -- b vers a : même longueur, sauf s'il est donné plus loin
+        if not GP[b][a] then GP[b][a] = y end
     end
     return R
 end

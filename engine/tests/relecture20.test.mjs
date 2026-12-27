@@ -93,3 +93,46 @@ test("mises à jour laissées au joueur : elles ne font pas revenir le cycle tou
   for (const o of [{ refusee: true }, { ancien: true }, { inferieure: true }, { status: "ok" }]) assert.equal(aPoser(a(o)), false, JSON.stringify(o));
   assert.equal(aPoser(null), false);
 });
+
+const T = await import("../src/travel.js"), K = await import("../src/knowledge.js"), { fixGuide } = await import("../src/guidefix.js");
+const perso = (key, change) => { const { P } = K.dbs(), d = JSON.parse(P.prepare("SELECT data FROM character WHERE key = ?").get(key).data); change(d); P.prepare("UPDATE character SET data = ? WHERE key = ?").run(JSON.stringify(d), key); return d; };
+test("quête rendue : plus jamais « à prendre » ; une quête répétable l'est encore", () => {
+  const key = "Rendue-Essai"; joueur(key, "h--1-6-durotar");
+  const rep = K.dbs().G.prepare("SELECT id, data FROM quest").all().find((r) => JSON.parse(r.data || "{}").specialFlags === 1).id;
+  assert.equal(T.questPlan(key, 8).status, "à prendre");
+  for (const forme of [(l) => l, (l) => Object.fromEntries(l.map((x, i) => [i + 1, x]))]) {
+    perso(key, (d) => { d.completedQuests = forme([8, rep]); d.quests = []; });
+    const p = T.questPlan(key, 8); assert.equal(p.status, "rendue"); assert.equal(T.stepTarget(p, null), null);
+    assert.equal(T.questPlan(key, rep).status, "à prendre", "répétable");
+  }
+});
+test("« à faire » : une vraie apparition, jamais une moyenne", () => {
+  const key = "Rendue-Essai"; let vues = 0;
+  for (const id of [17, 6442, 834, 835, 790]) {
+    const p = T.questPlan(key, id); if (!p.doit.length) continue;
+    p.next = "faire"; const c = T.stepTarget(p, p.doit[0]); vues++;
+    assert.ok(p.doit.some((q) => q.wx === c.wx && q.wy === c.wy && q.x === c.x && q.y === c.y), `quête ${id}`);
+  }
+  assert.ok(vues >= 3);
+});
+test("quête donnée par un objet : son origine est dite", () => {
+  const l = K.dbs().G.prepare("SELECT id, data FROM quest").all().filter((r) => { const s = JSON.parse(r.data || "{}").startedBy; return s && !Array.isArray(s) && s["3"]; });
+  assert.ok(l.length > 100); assert.ok(l.slice(0, 40).every((r) => K.questInfo(r.id).startedBy.items.length > 0));
+});
+test("guides corrigés : une prise de quête ne change pas de public", () => {
+  const D = new URL("../data/guides/rxp/", import.meta.url); let n = 0;
+  for (const f of fs.readdirSync(D).filter((x) => x.endsWith(".json"))) {
+    const src = JSON.parse(fs.readFileSync(new URL(f, D), "utf8")); if (!src.steps?.[0]?.actions) continue;
+    const g = fixGuide(src);
+    g.steps.forEach((st, i) => { for (const a of st.actions) if (a.moved) { n++; const de = JSON.stringify(src.steps[a.moved.from].cond || []), ici = JSON.stringify(st.cond || []); assert.ok(de === ici || (ici === "[]" && !de.includes("skip") && a.cond), `${f}, quête ${a.id} : étape ${a.moved.from} vers ${i}`); } });
+  }
+  assert.ok(n > 20);
+});
+test("points de vol : un continent jamais relevé n'est pas pris pour un continent sans vols", () => {
+  const key = "Rendue-Essai", G = K.dbs().G, horde = perso(key, () => {}).faction === "Horde";
+  const l = G.prepare("SELECT id, continent_id c, x, y FROM taxi_node WHERE continent_id IN (0, 1) AND (flags & 1024) != 0 AND (flags & ?) != 0").all(horde ? 2 : 1), kal = l.filter((t) => t.c === 1), est = l.filter((t) => t.c === 0);
+  perso(key, (d) => { d.taxiMaps = { 1414: kal.map((t) => t.id) }; delete d.taxiNames; d.bind = null; d.spells = []; });
+  const loin = est.flatMap((a) => est.map((b) => [a, b, Math.hypot(a.x - b.x, a.y - b.y)])).sort((a, b) => b[2] - a[2])[0];
+  const r = T.route(key, { cont: 0, wx: loin[0].x, wy: loin[0].y }, { cont: 0, wx: loin[1].x, wy: loin[1].y, name: "Essai" });
+  assert.ok(r.steps.some((s) => /vol/i.test(s.mode || s.text)), JSON.stringify(r.steps?.map((s) => s.text))); assert.ok(r.warnings.some((w) => /pas encore relevés/.test(w)));
+});

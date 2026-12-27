@@ -46,20 +46,21 @@ local function etages(c, x, y)
   S.GetTile(st, S.WorldToTile(st, x, y))
   return t, M.SurfacesAt(c, x, y, t) or 0
 end
--- distances à pied d'un point vers plusieurs : yards de chacun, « - » quand il est hors d'atteinte
-function LOIN(c, ax, ay, liste, camp, exact)
+-- distances à pied d'un point vers plusieurs : yards de chacun, « - » quand il est hors d'atteinte. rebours : de chacun vers ce point
+function LOIN(c, ax, ay, liste, camp, exact, rebours)
+  rebours = rebours == "oui"
   NS.Path.exactMany = exact == "oui"
   local cibles, out = {}, {}
   for x, y in liste:gmatch("([^,;]+),([^,;]+)") do cibles[#cibles + 1] = { x = tonumber(x), y = tonumber(y) } end
   local depart, cost, yards, _ = { x = ax, y = ay }
-  cost, _, _, yards = M.FindManySync(c, depart, cibles, { profile = camp })
+  cost, _, _, yards = M.FindManySync(c, depart, cibles, { profile = camp }, rebours)
   local function rien() for i = 1, #cibles do if cost and cost[i] then return false end end return true end
   -- Rien d'atteint : le départ a peut-être été accroché au mauvais étage, lui aussi.
   if rien() then
     local t, n = etages(c, ax, ay)
     if n > 1 then for k = 1, n do
       depart = { x = ax, y = ay, z = t[k] }
-      cost, _, _, yards = M.FindManySync(c, depart, cibles, { profile = camp })
+      cost, _, _, yards = M.FindManySync(c, depart, cibles, { profile = camp }, rebours)
       if not rien() then break end
     end end
   end
@@ -71,7 +72,7 @@ function LOIN(c, ax, ay, liste, camp, exact)
     if n > 1 then for k = 1, n do reprises[#reprises + 1], qui[#qui + 1] = { x = p.x, y = p.y, z = t[k] }, i end end
   end end
   if cost and #reprises > 0 then
-    local c2, _, _, y2 = M.FindManySync(c, depart, reprises, { profile = camp })
+    local c2, _, _, y2 = M.FindManySync(c, depart, reprises, { profile = camp }, rebours)
     yards = yards or {}
     for k, i in ipairs(qui) do if c2 and c2[k] and (not cost[i] or c2[k] < cost[i]) then cost[i], yards[i] = c2[k], y2 and y2[k] or c2[k] end end
   end
@@ -141,8 +142,9 @@ export function chemin(cont, from, to, { horde = null, z = null } = {}) {
   for (let i = 1; i < P.length; i++) m += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
   return { points: P.map((p) => versBloc(p[0], p[1])), hauteurs: P.map((p) => p[2]), meters: Math.round(m) };
 }
-// distances à pied (yards, Infinity hors d'atteinte) d'un point vers plusieurs, sans tracer les chemins ; null sans cartes
-export function distances(cont, from, points, { horde = null } = {}) {
+// distances à pied (yards, Infinity hors d'atteinte) d'un point vers plusieurs, sans tracer les chemins ; null sans cartes.
+// rebours : de chacun vers ce point. Une falaise se descend et ne se remonte pas : les deux sens diffèrent parfois du simple au quadruple.
+export function distances(cont, from, points, { horde = null, rebours = false } = {}) {
   if (!pret(cont)) return null;
   if (!points.length) return [];
   const A = versMonde(from), droit = points.map((p) => Math.hypot(p[0] - from[0], p[1] - from[1]) * BLOC), r = [];
@@ -152,10 +154,10 @@ export function distances(cont, from, points, { horde = null } = {}) {
     const ids = droit.map((d, i) => i).filter((i) => (droit[i] < PROCHE) === exact);
     if (!ids.length) continue;
     const l = ids.map((i) => versMonde(points[i]).map((v) => v.toFixed(2)).join(",")).join(";");
-    moteur().appelle("LOIN", cont, A[0], A[1], l, camp(horde), exact ? "oui" : "non").split(";").forEach((v, k) => { r[ids[k]] = v === "-" ? Infinity : Number(v); });
+    moteur().appelle("LOIN", cont, A[0], A[1], l, camp(horde), exact ? "oui" : "non", rebours ? "oui" : "non").split(";").forEach((v, k) => { r[ids[k]] = v === "-" ? Infinity : Number(v); });
   }
   // Même exact, le calcul groupé peut manquer un raccourci, ou partir du mauvais étage d'une tour : le vrai tracé tranche les cas douteux.
-  const vrai = (i) => { const t = chemin(cont, from, points[i], { horde }); if (t?.points) r[i] = t.meters; return !!t?.points; };
+  const vrai = (i) => { const t = rebours ? chemin(cont, points[i], from, { horde }) : chemin(cont, from, points[i], { horde }); if (t?.points) r[i] = t.meters; return !!t?.points; };
   if (r.every((v) => v === Infinity)) {
     const pres = droit.map((d, i) => i).sort((a, b) => droit[a] - droit[b]);
     if (droit[pres[0]] < 1500 && vrai(pres[0])) for (const i of pres.slice(1)) vrai(i);

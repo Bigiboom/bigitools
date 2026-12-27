@@ -226,11 +226,11 @@ export function guideGoto({ key, guide: id, step }) {
   const s = sess(key); id ||= s.current;
   const G = id && exists(id) ? guide(id) : null, n = Number(step);
   if (!G) return { ok: false, erreur: "aucun guide en cours" };
-  if (!Number.isInteger(n) || n < 0 || n >= G.steps.length) return { ok: false, erreur: `étape ${step} hors du guide (0 à ${G.steps.length - 1})` };
+  if (!Number.isInteger(n) || n < 0 || n >= G.steps.length) return { ok: false, erreur: `étape ${n + 1} hors du guide (1 à ${G.steps.length})` };
   for (const k of [...s.completed, ...s.skipped]) { const [g, i] = k.split(":"); if (g === id && Number(i) >= n) forget(s, k); }
   for (let j = 0; j < n; j++) if (!s.completed.has(`${id}:${j}`)) s.skipped.add(`${id}:${j}`);
   planReset(s);
-  s.lastWhy = { step: n, why: `placé à l'étape ${n} sur demande` };
+  s.lastWhy = { step: n, why: `placé à l'étape ${n + 1} sur demande` };
   return rendu(key, s, { step: n });
 }
 // keepManual (bouton « Recommencer ») : les étapes que le jeu ne peut pas confirmer (maître, marchand, pierre de foyer, vol…) et déjà

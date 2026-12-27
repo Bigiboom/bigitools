@@ -78,11 +78,13 @@ export function route(charKey, from, to) {
   const end = add({ ...to, name: to.name || "Destination", kind: "end" });
   // Points de vol de sa faction (connus d'après l'addon si relevés)
   const known = knownTaxi(d);
-  if (!known) warnings.push("Points de vol connus pas encore relevés (ouvrir la carte d'un maître de vol en jeu, sur chaque continent, puis /reload) : l'itinéraire les suppose tous connus.");
+  // La carte d'un maître de vol ne montre que son continent : l'autre reste inconnu tant qu'elle n'y a pas été ouverte.
+  const releves = new Set(known ? G.prepare("SELECT id, continent_id c FROM taxi_node").all().filter((t) => known.has(t.id)).map((t) => t.c) : []);
+  if ([from.cont, to.cont].some((c) => (c === 0 || c === 1) && !releves.has(c))) warnings.push("Points de vol connus pas encore relevés (ouvrir la carte d'un maître de vol en jeu, sur chaque continent, puis /reload) : l'itinéraire les suppose tous connus.");
   const taxi = new Map();
   for (const t of G.prepare("SELECT * FROM taxi_node WHERE continent_id IN (0, 1) AND (flags & 1024) != 0").all()) {
     if (!(t.flags & (horde ? 2 : 1)) || /^(zz|Quest Path|Chemin de quête|Transport)/i.test(t.name)) continue; // points de vol réels de sa faction
-    if (known && !known.has(t.id)) continue;
+    if (releves.has(t.continent_id) && !known.has(t.id)) continue;
     taxi.set(t.id, add({ cont: t.continent_id, wx: t.x, wy: t.y, name: t.name.replace(/,.*$/, ""), full: t.name, kind: "taxi", taxi: t.id }));
   }
   const edges = nodes.map(() => []);
@@ -148,13 +150,13 @@ export function route(charKey, from, to) {
     cands = cands.filter((i) => i !== origin && nodes[i].cont === nodes[origin].cont && isle[i] === isle[origin]);
     if (!cands.length) return;
     let r = null;
-    try { r = hasPaths(nodes[origin].cont) ? groundDists(nodes[origin].cont, blk(nodes[origin]), cands.map((i) => blk(nodes[i])), { horde }) : null; } catch { r = null; }
+    try { r = hasPaths(nodes[origin].cont) ? groundDists(nodes[origin].cont, blk(nodes[origin]), cands.map((i) => blk(nodes[i])), { horde, rebours: dir === "to" }) : null; } catch { r = null; }
     if (!r) return; // région trop grande ou pas de cartes de marche : estimation à vol d'oiseau
     cands.forEach((i, k) => {
       const [a, b] = dir === "from" ? [origin, i] : [i, origin];
       real.add(`${a}>${b}`);
       if (!(r[k].yards < Infinity)) return; // injoignable par les chemins (autre côté d'une chaîne de montagnes, île…)
-      link(a, b, r[k].yards / ground, "sol", { settle: r[k].settle, pts: dir === "from" ? r[k].pts : () => r[k].pts()?.slice().reverse() || null });
+      link(a, b, r[k].yards / ground, "sol", { settle: r[k].settle, pts: r[k].pts });
     });
   };
   const nearest = (origin, pool) => pool.filter((i) => nodes[i].cont === nodes[origin].cont).sort((x, y) => dist(nodes[x], nodes[origin]) - dist(nodes[y], nodes[origin])).slice(0, 10);
@@ -294,7 +296,7 @@ export function network(d, { ground = true } = {}) {
   return { n: nodes, e: edges, hs, tp, isle: isle ? [isle.map_id, r1(isle.min_x), r1(isle.min_y), r1(isle.max_x), r1(isle.max_y)] : undefined, g: ground ? groundPairs(nodes, horde) : undefined };
 }
 // Vrais trajets au sol (cartes de marche : cols, tunnels, jamais à travers les montagnes) entre les points du réseau d'un même continent :
-// à plat [a, b, mètres, …] (a < b ; -1 = injoignable au sol). Gardé sur disque paire par paire : un point de vol découvert ne fait
+// à plat [a, b, mètres, …] (-1 = injoignable au sol ; b vers a n'est donné que s'il diffère : une falaise ne se passe que dans un sens). Gardé sur disque paire par paire : un point de vol découvert ne fait
 // calculer que ses propres trajets.
 const NETG = path.join(DATA_DIR, "pathing", "reseau");
 const blkOf = (n) => [32 - n.Y / 533.33333, 32 - n.X / 533.33333];
@@ -304,7 +306,7 @@ let trie = false;
 function trieReseau() {
   if (trie) return;
   trie = true;
-  try { for (const f of fs.readdirSync(NETG)) if (/^(paires|cibles)-.*\.json$/.test(f) && !f.includes(signature())) fs.rmSync(path.join(NETG, f), { force: true }); } catch { /* dossier absent */ }
+  try { for (const f of fs.readdirSync(NETG)) if (/^cibles-|^(paires|vers)-.*\.json$/.test(f) && (f.startsWith("cibles-") || !f.includes(signature()))) fs.rmSync(path.join(NETG, f), { force: true }); } catch { /* dossier absent */ }
 }
 const PAIRS = new Map(); // faction -> { "continent:X,Y>X,Y": mètres }
 function pairsOf(horde) {
@@ -312,9 +314,9 @@ function pairsOf(horde) {
   return PAIRS.get(horde);
 }
 const pairKey = (a, b) => `${a.c}:${Math.round(a.X)},${Math.round(a.Y)}>${Math.round(b.X)},${Math.round(b.Y)}`;
-const pairsAfter = (nodes, a) => nodes.slice(a + 1).filter((n) => n.c === nodes[a].c && (n.i || 0) === (nodes[a].i || 0));
+const voisins = (nodes, a) => nodes.filter((n, i) => i !== a && n.c === nodes[a].c && (n.i || 0) === (nodes[a].i || 0));
 function measure(nodes, a, horde) { // trajets manquants du point a ; vrai s'il y a eu un calcul
-  const P = pairsOf(horde), l = pairsAfter(nodes, a).filter((n) => P[pairKey(nodes[a], n)] === undefined);
+  const P = pairsOf(horde), l = voisins(nodes, a).filter((n) => P[pairKey(nodes[a], n)] === undefined);
   if (!l.length || !hasPaths(nodes[a].c)) return false;
   let r = null;
   try { r = groundDists(nodes[a].c, blkOf(nodes[a]), l.map(blkOf), { horde }); } catch { r = null; }
@@ -325,9 +327,12 @@ function savePairs(horde) { try { fs.mkdirSync(NETG, { recursive: true }); saveF
 function groundPairs(nodes, horde) {
   const P = pairsOf(horde), out = [];
   let neuf = false;
-  for (let a = 0; a < nodes.length; a++) {
-    if (measure(nodes, a, horde)) neuf = true;
-    for (let b = a + 1; b < nodes.length; b++) { const m = nodes[b].c === nodes[a].c && (nodes[b].i || 0) === (nodes[a].i || 0) ? P[pairKey(nodes[a], nodes[b])] : undefined; if (m !== undefined) out.push(a + 1, b + 1, m); }
+  for (let a = 0; a < nodes.length; a++) if (measure(nodes, a, horde)) neuf = true;
+  for (let a = 0; a < nodes.length; a++) for (let b = a + 1; b < nodes.length; b++) {
+    if (nodes[b].c !== nodes[a].c || (nodes[b].i || 0) !== (nodes[a].i || 0)) continue;
+    const m = P[pairKey(nodes[a], nodes[b])], r = P[pairKey(nodes[b], nodes[a])];
+    if (m !== undefined) out.push(a + 1, b + 1, m);
+    if (r !== undefined && r !== m) out.push(b + 1, a + 1, r);
   }
   if (neuf) savePairs(horde);
   return out;
@@ -339,12 +344,12 @@ export async function groundReady(d) {
   for (let a = 0; a < nodes.length; a++) if (measure(nodes, a, horde)) { neuf = true; await new Promise((ok) => setTimeout(ok, 20)); }
   if (neuf) savePairs(horde);
 }
-// Vrais trajets au sol entre la cible d'une étape et les points du réseau de son continent : [point, mètres, …] (-1 = injoignable).
-// Gardés sur disque par réseau (data\pathing\reseau\cibles-<calcul>-<réseau>.json) : chaque cible n'est calculée qu'une fois.
+// Vrais trajets au sol des points du réseau vers la cible d'une étape, sur son continent : [point, mètres, …] (-1 = injoignable).
+// Gardés sur disque par réseau (data\pathing\reseau\vers-<calcul>-<réseau>.json) : chaque cible n'est calculée qu'une fois.
 const TGT = new Map();
 let tgtFile = null, tgtDirty = 0;
 function tgtLoad(net, horde) {
-  const f = path.join(NETG, `cibles-${signature()}-${crypto.createHash("sha1").update(JSON.stringify([net.n.map((n) => [n.c, n.X, n.Y]), horde ? 1 : 0])).digest("hex").slice(0, 16)}.json`);
+  const f = path.join(NETG, `vers-${signature()}-${crypto.createHash("sha1").update(JSON.stringify([net.n.map((n) => [n.c, n.X, n.Y]), horde ? 1 : 0])).digest("hex").slice(0, 16)}.json`);
   if (f === tgtFile) return;
   saveTargetCache();
   TGT.clear();
@@ -363,7 +368,7 @@ export function targetGround(net, to, horde) {
   const idx = net.n.map((n, i) => i).filter((i) => net.n[i].c === to.c);
   if (idx.length && hasPaths(to.c)) {
     let r = null;
-    try { r = groundDists(to.c, blkOf(to), idx.map((i) => blkOf(net.n[i])), { horde }); } catch { r = null; }
+    try { r = groundDists(to.c, blkOf(to), idx.map((i) => blkOf(net.n[i])), { horde, rebours: true }); } catch { r = null; }
     if (r) out = idx.flatMap((i, j) => [i + 1, r[j].yards < Infinity ? Math.round(r[j].yards) : -1]);
   }
   TGT.set(k, out || null);
@@ -432,8 +437,10 @@ export function questPlan(charKey, questID) {
   for (const id of eNpc || []) ret.push(...pts(npcPoints(id).slice(0, 2), "rendre", named("npc", id), id));
   for (const id of eObj || []) ret.push(...pts(objPoints(id).slice(0, 2), "rendre", named("object", id)));
   // prochaine étape pour ce perso
-  const status = !inLog ? "à prendre" : inLog.complete ? "à rendre" : "en cours";
-  const next = status === "à prendre" ? "prendre" : status === "à rendre" ? "rendre" : "faire";
+  const finies = Array.isArray(d.completedQuests) ? d.completedQuests : Object.values(d.completedQuests || {});
+  const rendue = !inLog && !(Number(qd.specialFlags) & 1) && finies.some((x) => Number(x) === Number(questID)); // 1 : quête répétable
+  const status = rendue ? "rendue" : !inLog ? "à prendre" : inLog.complete ? "à rendre" : "en cours";
+  const next = rendue ? null : status === "à prendre" ? "prendre" : status === "à rendre" ? "rendre" : "faire";
   return { id: Number(questID), title, level: q?.level ?? inLog?.level ?? null, req: qd.requiredLevel || null, status, next, take, doit, ret,
     objectives: inLog?.objectives?.map((o) => o.text) || null, known: !!q };
 }
@@ -447,7 +454,9 @@ export function stepTarget(plan, from) {
   const near = from ? pool.slice().sort((a, b) => dist(a, from) - dist(b, from))[0] : pool[0];
   if (plan.next !== "faire") return near;
   const cluster = pool.filter((p) => p.label === near.label && dist(p, near) < 400);
-  return { ...near, wx: cluster.reduce((s, p) => s + p.wx, 0) / cluster.length, wy: cluster.reduce((s, p) => s + p.wy, 0) / cluster.length };
+  // une vraie apparition, celle du milieu du groupe : la moyenne seule tombe parfois dans un mur ou un ravin
+  const milieu = { wx: cluster.reduce((s, p) => s + p.wx, 0) / cluster.length, wy: cluster.reduce((s, p) => s + p.wy, 0) / cluster.length };
+  return { ...cluster.sort((a, b) => Math.hypot(a.wx - milieu.wx, a.wy - milieu.wy) - Math.hypot(b.wx - milieu.wx, b.wy - milieu.wy))[0] };
 }
 
 // ---------------------------------------------------------------- ce que la carte du Conseiller affiche
@@ -465,7 +474,7 @@ export function mapPlan(charKey, req = {}) {
   if (req.quete) {
     const plan = questPlan(charKey, req.quete);
     if (live && live.quest === Number(req.quete) && live.questDone) req = { ...req, termine: true }; // liaison en direct
-    if (req.termine && plan.next !== "rendre") { plan.next = "rendre"; plan.status = "à rendre"; } // vu terminé en direct
+    if (req.termine && plan.next && plan.next !== "rendre") { plan.next = "rendre"; plan.status = "à rendre"; } // vu terminé en direct
     out.quest = { id: plan.id, title: plan.title, level: plan.level, req: plan.req, status: plan.status, next: plan.next, objectives: plan.objectives };
     out.points.push(...plan.take, ...plan.doit, ...plan.ret);
     target = stepTarget(plan, me);

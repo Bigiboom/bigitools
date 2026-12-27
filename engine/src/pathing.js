@@ -15,11 +15,11 @@ export async function walkPath(cont, from, to, { horde = null, z = null } = {}) 
 export const hasPaths = (cont) => N3.pret(cont);
 // Distances par les chemins depuis `from` jusqu'à chacun des `points` : [{ yards, pts }] (Infinity si hors d'atteinte à pied) ; null sans
 // cartes. pts est une fonction : le tracé n'est calculé que pour le trajet retenu.
-export function groundDists(cont, from, points, { horde = null } = {}) {
-  const l = N3.distances(cont, from, points, { horde });
+export function groundDists(cont, from, points, { horde = null, rebours = false } = {}) {
+  const l = N3.distances(cont, from, points, { horde, rebours });
   return l && l.map((yards, i) => {
     let t;
-    const trace = () => (t === undefined ? (t = yards < Infinity ? N3.chemin(cont, from, points[i], { horde }) : null) : t);
+    const trace = () => (t === undefined ? (t = yards < Infinity ? (rebours ? N3.chemin(cont, points[i], from, { horde }) : N3.chemin(cont, from, points[i], { horde })) : null) : t);
     return { yards, pts: () => trace()?.points || null, settle: () => trace()?.meters ?? yards };
   });
 }

@@ -255,6 +255,9 @@ test("hauteur du sol, pour le feu follet : l'étage demandé, rien hors des cart
 test("arrivée à l'auberge de Fossoyeuse : l'étage de la salle annoncée par le jeu", () => {
   const la = (x, y, salle) => { oublie(); S.run(`SALLE = "${salle}" VA(${x}, ${y}, 0) VA(${x}, ${y}, 0)`); return Number(S.run(`return BigiToolsNav.etage(0, ${x}, ${y}) or "nil"`)); };
   assert.ok(Math.abs(la(1644, 226, "Quartier des marchands") + 43) < 1.5); assert.ok(Math.abs(la(1644, 226, "Canaux") + 56.8) < 1.5); assert.ok(Math.abs(la(1644, 226, "Canals") + 56.8) < 1.5, "jeu en anglais");
+  // la pierre ramène depuis Tirisfal, sans changer de continent : c'est une arrivée aussi
+  const saut = (salle) => { oublie(); S.run(`SALLE = "" VA(1900, 235, 0) MARCHE({ { 1960, 235 } }) SALLE = "${salle}" VA(1644, 226, 0) VA(1644, 226, 0)`); return Number(S.run('return BigiToolsNav.etage(0, 1644, 226) or "nil"')); };
+  assert.ok(Math.abs(saut("Quartier des marchands") + 43) < 1.5, "pierre de foyer"); assert.ok(Math.abs(saut("Canaux") + 56.8) < 1.5, "pierre de foyer, canaux");
   S.run("SALLE = nil");
 });
 // Relevé en jeu le 27/12 : connecté contre un mur, la carte n'a là que le plancher 24 m au-dessus de la rue.
