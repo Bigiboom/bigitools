@@ -1,5 +1,10 @@
 # Journal des changements
 
+## 1.0.20 (27 décembre 2026)
+
+- BigiUI 1.0.20 inclus.
+- Barre de vie ennemie : un effet sur la durée raté ne laisse plus la vie grisée.
+
 ## 1.0.19 (27 décembre 2026)
 
 Version de corrections, sans nouvelle fonction.
