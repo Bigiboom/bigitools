@@ -248,3 +248,16 @@ test("connexion contre un mur : l'étage n'est pas dit sûr, et la rue est retro
   assert.ok(Math.abs(Number(S.run("return BigiToolsNav.etage(1, J.x, J.y)")) - 3) < 1.5);
   assert.equal(S.run("return tostring(BigiToolsNav.faux(1, { 1656.1, -4293.2, 27 }))"), "true", "le chemin parti du plancher se recalcule");
 });
+
+test("rampe au-dessus du joueur : la flèche en fait le tour, elle ne vise pas son bord à travers la marche", () => {
+  // tour des vols d'Orgrimmar : la rampe passe à 2,4 m au-dessus du sol, à quelques pas
+  oublie();
+  S.M.lance(Buffer.concat([Buffer.from("local function f(...) "), fs.readFileSync(new URL("../../addon/BigiTools/Steps.lua", import.meta.url)), Buffer.from("\nend f('BigiTools', NS)")]), "Steps.lua");
+  const got = S.run(`VA(1610, -4382, 1) MARCHE(BigiToolsNav.walk(1, 1610, -4382, 1669.1, -4324.1, { horde = true, z = 32.5 }).pts)
+    local N, x, y = BigiToolsNav, 1669.1, -4324.1
+    local w = N.walk(1, x, y, 1676.25, -4313.45, { horde = true })
+    local ax, ay = BigiToolsSteps.Aim({ c = 1, X = x, Y = y, z = N.etage(1, x, y, w.pts), vue = function(X, Y, Z) return N.vue(1, x, y, X, Y, Z) end }, { c = 1, X = 1676.25, Y = -4313.45 }, BigiToolsSteps.Route(w.pts))
+    return string.format("%.1f %.1f %.1f", N.etage(1, x, y), ax, ay)`).split(" ").map(Number);
+  assert.ok(Math.abs(got[0] - 32.5) < 0.5, `étage ${got[0]}`);
+  assert.ok(got[1] < 1667 && got[2] < -4329, `la flèche vise ${got[1]}, ${got[2]}`);
+});

@@ -833,19 +833,23 @@ function S.Aim(p, t, rt)
         return dd + 3 * max(0, math.abs(za + (zb - za) * k - p.z) - 3)
     end
     -- tronçon le plus proche, recherché après un déplacement ; à quelques mètres près, celui qui reste le plus court jusqu'à la cible
-    -- (un chemin qui repasse près de lui-même ne renvoie pas en arrière)
+    -- (un chemin qui repasse près de lui-même ne renvoie pas en arrière), sauf si un mur ou une marche trop haute l'en sépare
     if not rt.e or not rt.lx or d(p.X, p.Y, rt.lx, rt.ly) > 4 then
         local D, lo = {}, math.huge
         for i = 1, n do local dd = ecart(i) D[i] = dd if dd < lo then lo = dd end end
-        local best, score
+        local best, score, pres
         for i = 1, n do
             if D[i] <= lo + 8 then
-                local _, qx, qy = proj(i)
+                local dd, qx, qy, k = proj(i)
                 local px, py = at(P[i])
                 local s = d(qx, qy, px, py) + R[P[i]]
-                if not best or s < score then best, score = i, s end
+                local z = rt.Z and rt.Z[i]
+                if z then z = z + ((rt.Z[P[i]] or z) - z) * k end
+                if D[i] == lo then pres = i end
+                if (not best or s < score) and (dd < 1.5 or not p.vue or p.vue(qx, qy, z)) then best, score = i, s end
             end
         end
+        best = best or pres
         rt.e, rt.lx, rt.ly = best, p.X, p.Y
     end
     local e = rt.e
@@ -865,7 +869,7 @@ function S.Aim(p, t, rt)
         local dd = d(p.X, p.Y, x, y)
         if dd >= 14 then break end
         local sx, sy = at(P[i])
-        if dd > 1.5 and p.vue and not p.vue(sx, sy) then break end
+        if dd > 1.5 and p.vue and not p.vue(sx, sy, rt.Z and rt.Z[max(1, P[i])]) then break end
         i, x, y = P[i], sx, sy
     end
     return x, y, d(p.X, p.Y, x, y) + R[i], bd

@@ -186,7 +186,7 @@ local function Log(ev, ...)
 end
 local function Explored(job) return job and job.n or 0 end -- cases explorées par un calcul
 local vuCont, vuX, vuY
-local function voit(X, Y) local ok, r = pcall(BigiToolsNav.vue, vuCont, vuX, vuY, X, Y) return not ok or r end
+local function voit(X, Y, Z) local ok, r = pcall(BigiToolsNav.vue, vuCont, vuX, vuY, X, Y, Z) return not ok or r end
 local function Vue(c, x, y) if BigiToolsNav and BigiToolsNav.vue then vuCont, vuX, vuY = c, x, y return voit end end
 local function Drive(x, y, c, t)
     local N = BigiToolsNav

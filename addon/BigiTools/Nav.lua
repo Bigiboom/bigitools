@@ -219,11 +219,21 @@ function Nav.ground(cont, X, Y)
     return h
 end
 -- sol le plus proche de la hauteur z à cette place ; nil tant que la carte n'y est pas lue (elle se lit alors en fond)
+local place = { n = 0 } -- sols de la dernière place demandée : la même sert souvent plusieurs fois de suite
 function Nav.sol(cont, X, Y, z)
     if not Nav.map(cont) then return nil end
-    local h, _, lu = M3.SurfaceHeight(cont, X, Y, z)
-    if not lu and (X ~= Nav.vide or Y ~= Nav.videY) then Nav.vide, Nav.videY = X, Y Nav.lire(cont, X, Y) end
-    return h
+    if place.c ~= cont or place.X ~= X or place.Y ~= Y then
+        local n = M3.SurfacesAt(cont, X, Y, place, nil, false)
+        place.c = n and cont or nil
+        if not n then
+            if X ~= Nav.vide or Y ~= Nav.videY then Nav.vide, Nav.videY = X, Y Nav.lire(cont, X, Y) end
+            return nil
+        end
+        place.X, place.Y, place.n = X, Y, n
+    end
+    local h = place[1]
+    if z then for i = 2, place.n do if abs(place[i] - z) < abs(h - z) then h = place[i] end end end
+    return place.n > 0 and h or nil
 end
 -- faux quand un mur ou le vide sépare les deux points à hauteur du joueur ; vrai aussi quand on ne sait pas. Z1 : hauteur de l'arrivée
 function Nav.vue(cont, X0, Y0, X1, Y1, Z1)
