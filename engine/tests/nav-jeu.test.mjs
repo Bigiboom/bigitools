@@ -296,3 +296,19 @@ test("étage gardé d'une session à l'autre : les premiers pas ne le perdent pa
     J.dedans = nil return table.concat(rates, ' ')`);
   assert.equal(got, "");
 });
+
+// Relevé en jeu le 27/12 à l'auberge de Brill : la flèche visait à travers la rambarde du comptoir, puis tout droit à travers les murs près du but.
+test("la flèche ne vise pas à travers un obstacle, même frôlé, même à quelques mètres du but", () => {
+  const got = S.run(`local M3, N, mur, pas = NS.Nav3DBackend, BigiToolsNav, 0, 0
+    for _, q in ipairs{ { 1, 1620, -4428, 1638.7, -4436.6 }, { 1, 1638.7, -4436.6, 1677, -4340 }, { 1, 1610, -4382, 1669, -4327.8 }, { 1, -797.7, -4939, -813.9, -4920.3 }, { 1, -7163.4, -3724.5, -7167.6, -3743.3 } } do
+      local c, bx, by = q[1], q[4], q[5]
+      local w = N.walk(c, q[2], q[3], bx, by, { horde = true }) local rt = BigiToolsSteps.Route(w.pts)
+      for k = 2, #w.pts do local a, b = w.pts[k - 1], w.pts[k] local L = math.sqrt((b[1] - a[1]) ^ 2 + (b[2] - a[2]) ^ 2)
+        for m = 0, L, 1.5 do local f = m / math.max(L, .01) local x, y, z = a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f, a[3] + (b[3] - a[3]) * f z = N.sol(c, x, y, z) or z
+          if (x - bx) ^ 2 + (y - by) ^ 2 > 25 then
+            local X, Y = BigiToolsSteps.Aim({ c = c, X = x, Y = y, z = z, vue = function(vx, vy, vz) return M3.SightClear(c, x, y, z, vx, vy, vz, nil, true, .6) ~= false end }, { c = c, X = bx, Y = by }, rt)
+            local u = math.min(1, 10 / math.max(math.sqrt((X - x) ^ 2 + (Y - y) ^ 2), .01)) pas = pas + 1
+            if M3.Sight(c, x, y, z, x + (X - x) * u, y + (Y - y) * u, nil, nil, true) == false then mur = mur + 1 end end end end end
+    return mur .. " " .. pas`).split(" ").map(Number);
+  assert.ok(got[1] > 80 && got[0] / got[1] < 0.05, `${got[0]} visées à travers un mur sur ${got[1]}`);
+});

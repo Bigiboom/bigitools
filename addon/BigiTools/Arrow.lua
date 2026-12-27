@@ -186,7 +186,19 @@ local function Log(ev, ...)
 end
 local function Explored(job) return job and job.n or 0 end -- cases explorées par un calcul
 local vuCont, vuX, vuY
-local function voit(X, Y, Z) local ok, r = pcall(BigiToolsNav.vue, vuCont, vuX, vuY, X, Y, Z) return not ok or r end
+-- réponses gardées tant que le joueur n'a pas bougé d'un demi-mètre, une seconde au plus : la flèche les redemande à chaque image
+local vus, vusX, vusY, vusA = {}, 0, 0, 0
+local function voit(X, Y, Z)
+    if (vuX - vusX) ^ 2 + (vuY - vusY) ^ 2 > 0.25 or GetTime() - vusA > 1 then wipe(vus) vusX, vusY, vusA = vuX, vuY, GetTime() end
+    local k = X + Y * 65536
+    local r = vus[k]
+    if r == nil then
+        local ok, v = pcall(BigiToolsNav.vue, vuCont, vuX, vuY, X, Y, Z, true)
+        r = not ok or v
+        vus[k] = r
+    end
+    return r
+end
 local function Vue(c, x, y) if BigiToolsNav and BigiToolsNav.vue then vuCont, vuX, vuY = c, x, y return voit end end
 local function Drive(x, y, c, t)
     local N = BigiToolsNav

@@ -240,11 +240,14 @@ function Nav.sol(cont, X, Y, z)
     if z then for i = 2, place.n do if abs(place[i] - z) < abs(h - z) then h = place[i] end end end
     return place.n > 0 and h or nil
 end
--- faux quand un mur ou le vide sépare les deux points à hauteur du joueur ; vrai aussi quand on ne sait pas. Z1 : hauteur de l'arrivée
-function Nav.vue(cont, X0, Y0, X1, Y1, Z1)
+-- faux quand un mur ou le vide sépare les deux points à hauteur du joueur ; vrai aussi quand on ne sait pas. Z1 : hauteur de l'arrivée ;
+-- passe : le joueur doit pouvoir y marcher tout droit, avec la largeur d'un personnage (un bout de rambarde frôlé l'arrête)
+local LARGEUR = 0.6
+function Nav.vue(cont, X0, Y0, X1, Y1, Z1, passe)
     if not Nav.map(cont) then return true end
     local z, sur = retenue(cont)
     if not sur then return true end
+    if passe then return M3.SightClear(cont, X0, Y0, z, X1, Y1, Z1, nil, true, LARGEUR) ~= false end
     return M3.Sight(cont, X0, Y0, z, X1, Y1, Z1, nil, true) ~= false
 end
 

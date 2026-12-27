@@ -14,6 +14,7 @@ const ADDON = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "
 // faux client : seulement les fonctions dont Steps.lua se sert ; SIM = état du joueur simulé
 const CLIENT = `
 unpack = unpack or table.unpack
+function wipe(t) for k in pairs(t) do t[k] = nil end return t end
 SIM = { log = {}, done = {}, bag = {} }
 function time() return math.floor(SIM.now) end
 function GetTime() return SIM.now end

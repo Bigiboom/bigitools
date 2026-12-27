@@ -825,7 +825,8 @@ function S.Aim(p, t, rt)
     local direct = d(p.X, p.Y, t.X, t.Y)
     -- à un autre étage que la cible, le chemin compte jusqu'au bout (maître de vol en haut de sa tour)
     local function loin(z) return p.z and z and math.abs(z - p.z) or 0 end
-    if not rt or not rt.X or direct < 25 and loin(rt.Z and rt.Z[1]) < 5 then return t.X, t.Y, direct end
+    -- les derniers mètres, tout droit ; mais pas à travers un mur (cible dans une maison, derrière une palissade)
+    if not rt or not rt.X or direct < 25 and loin(rt.Z and rt.Z[1]) < 5 and (direct < 4 or not p.vue or p.vue(t.X, t.Y, rt.Z and rt.Z[1])) then return t.X, t.Y, direct end
     local X, Y, P, n = rt.X, rt.Y, rt.P, #rt.X
     local function at(i) if i == 0 then return t.X, t.Y end return X[i], Y[i] end
     if rt.tx ~= t.X or rt.ty ~= t.Y then -- longueur restante de chaque point jusqu'à la cible (parents d'abord)
@@ -883,6 +884,15 @@ function S.Aim(p, t, rt)
     end
     local i = P[e]
     local x, y = at(i)
+    -- un peu à côté du chemin, et le prochain virage derrière un obstacle : le chemin d'abord, trois mètres plus loin si l'on y va droit
+    if bd > 0.3 and p.vue and not p.vue(x, y, rt.Z and rt.Z[max(1, i)]) then
+        local reste = d(qx, qy, x, y)
+        rt.jx, rt.jy = qx, qy
+        local f = min(1, 3 / max(reste, 0.01))
+        local vx, vy = qx + (x - qx) * f, qy + (y - qy) * f
+        if bd > 1.5 and not p.vue(vx, vy, rt.qz) then vx, vy = qx, qy end
+        return vx, vy, bd + reste + R[i], bd
+    end
     -- un virage tout proche est passé pour viser le suivant, sauf si un mur le cache encore (p.vue)
     while i ~= 0 and loin(rt.Z and rt.Z[i]) < 4 do
         local dd = d(p.X, p.Y, x, y)
