@@ -178,9 +178,9 @@
         </div>
         <div class="mapview">
           <div class="frame mapframe"><div class="mapstage" id="map-stage">
-            <!-- calque monde : 1 px = 1 bloc de terrain, mis à l'échelle en CSS -->
+            <canvas id="map-fond"></canvas>
+            <!-- repères posés sur le fond : coordonnées du monde multipliées par le zoom en CSS -->
             <div class="map-world" id="map-world">
-              <div id="map-tiles"></div>
               <div id="map-caves"></div>
               <div id="map-labels"></div>
               <svg id="map-route" width="1" height="1"></svg>

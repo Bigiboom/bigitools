@@ -1455,7 +1455,7 @@ async function renderQuestDetail(q, enriched) {
 // Les îles et instances hors des deux continents gardent leur carte dessinée.
 const MAPV = {
   zones: null, world: null, s: 10, cx: 40, cy: 28, zone: null, focus: null, pin: null, next: null, opened: false,
-  markers: {}, loading: new Set(), tiles: new Map(), missing: new Set(), ver: 0, anim: null, drawnZone: null,
+  markers: {}, loading: new Set(), missing: new Map(), ver: 0, anim: null, drawnZone: null,
   layers: { log: true, available: true, flight: true },
 };
 window.__MAPV = MAPV; // diagnostic (tests)
@@ -1583,7 +1583,7 @@ async function showDungeon(key, floor = 1) {
   DMAP.key = key; DMAP.floor = floor;
   $("#map-dungeon").value = key;
   MAPV.drawnZone = "dungeon";
-  $("#map-world").hidden = true;
+  mapFondVisible(false);
   const box = $("#map-drawn");
   box.hidden = false;
   if (DMAP.data?.key !== key) { DMAP.data = null; DMAP.sel = null; }
@@ -1720,7 +1720,7 @@ async function showCave(id, auto = false) {
       + (loading ? ` <span class="muted small"><span class="spinner"></span> chargement de la carte…</span>` : "")
       + ` <button class="btn small ghost" id="map-cave-x" title="Fermer la carte de la grotte">✕</button>`;
     $("#map-stage").appendChild(lab);
-    $("#map-cave-x").addEventListener("click", (e) => { e.stopPropagation(); hideCave(); });
+    $("#map-cave-x").addEventListener("click", (e) => { e.stopPropagation(); MAPV.caveNon = MAPV.cave?.id ?? null; hideCave(); }); // fermée à la main : ne se rouvre pas tant que le joueur n'en est pas sorti
     $$("[data-cave-lv]", lab).forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); showCave(Number(b.dataset.caveLv), auto); }));
   };
   label(!CAVE_IMG.has(id)); // tout de suite, même pendant le téléchargement
@@ -1743,21 +1743,34 @@ function hideCave() {
   qgDraw();
 }
 // grotte où le joueur est : position en direct dans son rectangle, et le jeu dit que le joueur est à l'intérieur
+// (undefined : signal absent, on n'en sait rien ; null : le joueur n'est dans aucune grotte)
 function caveHere() {
   const lv = livePos(), p1 = LIVE.pages?.[1];
-  if (!lv || !p1 || Date.now() - p1.at > 15000 || !p1.indoors) return null;
+  if (!lv || !p1 || Date.now() - p1.at > 15000) return undefined;
+  if (!p1.indoors) return null;
   const z = zoneById(lv.mapID);
   if (!z?.g || lv.x == null) return null;
   const [ax, ay] = zonePt(z, lv.x, lv.y);
   const inside = (MAPV.caves || []).filter((c) => c.cont === z.cont && ax >= c.g[0] && ax <= c.g[2] && ay >= c.g[1] && ay <= c.g[3]);
+  const ouverte = inside.find((c) => c.id === MAPV.cave?.id); // plusieurs niveaux au même endroit : celui déjà ouvert reste
+  if (ouverte) return ouverte;
   inside.sort((a, b) => (a.g[2] - a.g[0]) * (a.g[3] - a.g[1]) - (b.g[2] - b.g[0]) * (b.g[3] - b.g[1])); // la plus petite (plusieurs niveaux)
   return inside[0] || null;
 }
 function caveAuto() {
   if (state.view !== "map" || !MAPV.caves || DMAP.key) return;
-  const c = caveHere();
-  if (c && MAPV.cave?.id !== c.id) showCave(c.id, true);
-  else if (!c && MAPV.cave?.auto === true) hideCave(); // (une grotte ouverte par le guide reste : c'est lui qui la ferme)
+  const c = caveHere(), now = Date.now();
+  if (c === undefined) return;
+  // près d'une entrée, le jeu passe sans arrêt de « dedans » à « dehors » : il faut un état stable avant d'ouvrir (1 s) ou de fermer (4 s)
+  const id = c?.id ?? null;
+  if (MAPV.caveVu !== id) { MAPV.caveVu = id; MAPV.caveVuAt = now; }
+  const tient = now - MAPV.caveVuAt;
+  if (c) {
+    if (tient >= 1000 && (!MAPV.cave || MAPV.cave.auto === true) && MAPV.cave?.id !== c.id && MAPV.caveNon !== c.id) showCave(c.id, true); // une grotte choisie par le joueur ou par le guide n'est pas remplacée
+  } else if (tient >= 4000) {
+    MAPV.caveNon = null;
+    if (MAPV.cave?.auto === true) hideCave(); // (une grotte ouverte par le guide reste : c'est lui qui la ferme)
+  }
 }
 window.__showCave = showCave; window.__caveHere = caveHere; // diagnostic (tests)
 // panneau de droite et filtres : toujours ceux de la zone affichée
@@ -1801,48 +1814,82 @@ function mapNormalize() { const P = MAPV.world.period; MAPV.cx = ((MAPV.cx % P) 
 let mapRaf = 0;
 const mapRedraw = () => { if (!mapRaf) mapRaf = requestAnimationFrame(() => { mapRaf = 0; drawMap(); }); };
 
+// ---- fond de carte : les tuiles sont dessinées dans un canevas à la taille de l'écran, tout de suite et d'un seul coup.
+// Une tuile pas encore lue est remplacée par la même portion d'une tuile plus large (ou plus fine) déjà lue : jamais de vide.
+const FOND = { img: new Map(), rev: 0, key: "", raf: 0, max: 220 };
+function mapFondVisible(on) { $("#map-world").hidden = !on; $("#map-fond").hidden = !on; }
+const fondRedraw = () => { if (!FOND.raf) FOND.raf = requestAnimationFrame(() => { FOND.raf = 0; if (MAPV.world && !MAPV.drawnZone && MAPV.s > 0) fondDraw(); }); };
+function fondLoad(file, t) { // lit (ou relit) une tuile ; l'ancienne image reste affichée jusqu'à l'arrivée de la nouvelle
+  const el = new Image();
+  t.busy = true;
+  el.src = `terrain://c${file}.jpg?v=${MAPV.ver}`;
+  el.decode().then(() => { t.el = el; FOND.rev++; fondRedraw(); }, () => { if (!t.el) { FOND.img.delete(file); MAPV.missing.set(file, Date.now()); } })
+    .finally(() => { t.busy = false; if (t.again) { t.again = false; fondLoad(file, t); } });
+}
+function fondTile(file, load) { // image prête, sinon null (et lecture demandée)
+  let t = FOND.img.get(file);
+  if (t) { FOND.img.delete(file); FOND.img.set(file, t); return t.el; } // la plus récente à la fin
+  if (!load) return null;
+  const vu = MAPV.missing.get(file);
+  if (vu && Date.now() - vu < 60000) return null; // absente : redemandée au bout d'une minute, pas à chaque image
+  MAPV.missing.delete(file);
+  FOND.img.set(file, t = { el: null });
+  fondLoad(file, t);
+  return null;
+}
+function fondDraw() {
+  const cv = $("#map-fond"), { W, H, s } = MAPV, P = MAPV.world.period, dpr = window.devicePixelRatio || 1;
+  const w = Math.round(W * dpr), h = Math.round(H * dpr), key = `${MAPV.cx}|${MAPV.cy}|${s}|${w}|${h}|${FOND.rev}`;
+  if (key === FOND.key || !(w > 0) || !(h > 0)) return;
+  FOND.key = key;
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const g = cv.getContext("2d");
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.clearRect(0, 0, w, h);
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.imageSmoothingQuality = "medium";
+  const x0 = MAPV.cx - W / 2 / s, y0 = MAPV.cy - H / 2 / s, x1 = x0 + W / s, y1 = y0 + H / s;
+  for (const [c, t] of Object.entries(MAPV.world.conts)) {
+    const L = Math.max(0, Math.min(LEVELS, Math.round(Math.log2(TILE / (s * t.k)))));
+    for (let tour = Math.floor(x0 / P) - 1; tour <= Math.floor(x1 / P) + 1; tour++) {
+      const X = t.ox + tour * P, k = t.k * s, bx = (X - x0) * s, by = (t.oy - y0) * s;
+      const lx0 = (x0 - X) / t.k, lx1 = (x1 - X) / t.k, ly0 = (y0 - t.oy) / t.k, ly1 = (y1 - t.oy) / t.k;
+      if (lx1 < 0 || ly1 < 0 || lx0 > 64 || ly0 > 64) continue;
+      const chaque = (lv, f) => {
+        const n = 1 << lv;
+        for (let tx = Math.max(0, Math.floor(lx0 / n)); tx <= Math.min(63 >> lv, Math.floor(lx1 / n)); tx++)
+          for (let ty = Math.max(0, Math.floor(ly0 / n)); ty <= Math.min(63 >> lv, Math.floor(ly1 / n)); ty++) f(tx, ty, `${c}/${lv}/${tx}_${ty}`, n);
+      };
+      const pose = (el, tx, ty, n) => g.drawImage(el, bx + tx * n * k, by + ty * n * k, n * k, n * k);
+      // du plus large au plus fin : le continent entier, puis deux niveaux au-dessus, puis le bon niveau
+      for (const lv of new Set([LEVELS, Math.min(LEVELS, L + 2)])) if (lv > L) chaque(lv, (tx, ty, file, n) => { const el = fondTile(file, true); if (el) pose(el, tx, ty, n); });
+      const attend = [];
+      chaque(L, (tx, ty, file, n) => { const el = fondTile(file, true); if (el) attend.push([el, tx, ty, n]); else attend.push([null, tx, ty, n]); });
+      // bon niveau pas encore lu : le niveau voisin déjà en mémoire
+      for (const [el, tx, ty, n] of attend) if (!el) {
+        const m = 2 * n, sup = L < LEVELS && fondTile(`${c}/${L + 1}/${tx >> 1}_${ty >> 1}`, false);
+        if (sup) { const q = sup.naturalWidth / 2, r = sup.naturalHeight / 2; g.drawImage(sup, (tx & 1) * q, (ty & 1) * r, q, r, bx + (tx >> 1) * m * k + (tx & 1) * n * k, by + (ty >> 1) * m * k + (ty & 1) * n * k, n * k, n * k); }
+        else if (L > 0) for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const e = fondTile(`${c}/${L - 1}/${2 * tx + dx}_${2 * ty + dy}`, false); if (e) pose(e, 2 * tx + dx, 2 * ty + dy, n / 2); }
+      }
+      for (const [el, tx, ty, n] of attend) if (el) pose(el, tx, ty, n);
+    }
+  }
+  // mémoire bornée : les tuiles vues il y a le plus longtemps partent en premier
+  for (const [file, t] of FOND.img) { if (FOND.img.size <= FOND.max) break; if (!t.busy) FOND.img.delete(file); }
+}
+
 function drawMap() {
   if (!MAPV.world || MAPV.drawnZone) return;
   const { W, H } = MAPV, P = MAPV.world.period;
   const minS = W / (P * 1.15), maxS = MAPV.cave ? TILE * 8 : TILE * 1.25; // tout le monde visible / au-delà de la résolution du jeu, c'est flou (sauf une grotte ouverte : son image est fine)
   MAPV.s = Math.max(minS, Math.min(maxS, MAPV.s));
   const s = MAPV.s, ox = W / 2 - MAPV.cx * s, oy = H / 2 - MAPV.cy * s;
-  $("#map-world").style.transform = `translate(${ox}px, ${oy}px) scale(${s})`;
+  $("#map-world").style.setProperty("--ox", ox + "px"); $("#map-world").style.setProperty("--oy", oy + "px");
   $("#map-world").style.setProperty("--s", s);
   const x0 = -ox / s, y0 = -oy / s, x1 = x0 + W / s, y1 = y0 + H / s;
   const copies = [];
   for (let w = Math.floor(x0 / P) - 1; w <= Math.floor(x1 / P) + 1; w++) copies.push(w);
-  // tuiles : le niveau dont la taille à l'écran est la plus proche de 512 px, plus un niveau grossier dessous
-  const want = new Set();
-  for (const [c, t] of Object.entries(MAPV.world.conts)) {
-    const L = Math.max(0, Math.min(LEVELS, Math.round(Math.log2(TILE / (s * t.k)))));
-    for (const w of copies) {
-      const sh = w * P;
-      for (const lv of [Math.min(LEVELS, L + 2), L]) {
-        const n = 1 << lv;
-        const lx0 = (x0 - sh - t.ox) / t.k, lx1 = (x1 - sh - t.ox) / t.k, ly0 = (y0 - t.oy) / t.k, ly1 = (y1 - t.oy) / t.k;
-        for (let tx = Math.max(0, Math.floor(lx0 / n)); tx <= Math.min(63 >> lv, Math.floor(lx1 / n)); tx++) {
-          for (let ty = Math.max(0, Math.floor(ly0 / n)); ty <= Math.min(63 >> lv, Math.floor(ly1 / n)); ty++) {
-            const file = `${c}/${lv}/${tx}_${ty}`;
-            if (MAPV.missing.has(file)) continue;
-            const key = `${w}|${file}`;
-            want.add(key);
-            const cls = `mtile l${lv === L ? "fg" : "bg"}`;
-            if (MAPV.tiles.has(key)) { MAPV.tiles.get(key).el.className = cls; continue; }
-            const el = document.createElement("img");
-            el.className = cls;
-            el.draggable = false;
-            el.style.cssText = `transform:translate(${sh + t.ox + t.k * tx * n}px,${t.oy + t.k * ty * n}px) scale(${t.k});width:${n}px;height:${n}px`; // transform : pas d'arrondi au pixel (1 px = 1 bloc ici)
-            el.onerror = () => { MAPV.missing.add(file); el.remove(); MAPV.tiles.delete(key); };
-            el.src = `terrain://c${c}/${lv}/${tx}_${ty}.jpg?v=${MAPV.ver}`;
-            $("#map-tiles").appendChild(el);
-            MAPV.tiles.set(key, { el, file });
-          }
-        }
-      }
-    }
-  }
-  for (const [key, t] of MAPV.tiles) if (!want.has(key)) { t.el.remove(); MAPV.tiles.delete(key); }
+  fondDraw();
   // zones visibles (avec leur décalage d'un tour du monde) : noms en vue large, points de quêtes en vue rapprochée
   const inView = [];
   for (const z of MAPV.zones) {
@@ -1858,7 +1905,7 @@ function drawMap() {
   }
   else if (s < 70) for (const { z, sh } of inView) if (z.type === 3 && (z.g[2] - z.g[0]) * s > 130)
     labels += `<span class="mlabel${s < 22 ? " small" : ""}" style="--x:${(z.g[0] + z.g[2]) / 2 + sh}px;--y:${(z.g[1] + z.g[3]) / 2}px">${esc(z.name)}</span>`;
-  $("#map-labels").innerHTML = labels;
+  if (labels !== MAPV.labelsHTML) { MAPV.labelsHTML = labels; $("#map-labels").innerHTML = labels; }
   if (s >= 20) for (const { z } of inView) { loadMarkers(z.id); if (MAPV.cats.size) loadPois(z.id); }
   drawMapPins(inView);
   // Zone du centre de l'écran (panneau de droite, sélecteur). Les rectangles se chevauchent : on prend celle dont le
@@ -2221,7 +2268,7 @@ function drawPlan(copiesShift) {
 // ---- îles hors continent (pas de terrain) : carte dessinée de la zone, comme avant
 async function showDrawnZone(z) {
   MAPV.drawnZone = z.id;
-  $("#map-world").hidden = true;
+  mapFondVisible(false);
   const box = $("#map-drawn");
   box.hidden = false;
   box.innerHTML = `<div class="map-status"><span class="spinner"></span>Chargement de la carte…</div>`;
@@ -2233,7 +2280,7 @@ async function showDrawnZone(z) {
   box.innerHTML = img ? `<div class="drawn-stage"><img src="${img}">${(d?.pins || []).map((p, i) => `<b class="mpin ${p.kind}" style="left:${p.x}%;top:${p.y}%" data-z="${z.id}" data-i="${i}">${p.kind === "available" ? "!" : p.kind === "flight" ? "" : "?"}</b>`).join("")}${MAPV.search ? searchHTML(z, (x, y) => `left:${x}%;top:${y}%`) : ""}</div>` : `<div class="map-status">Carte indisponible.</div>`;
   renderMapSide();
 }
-function hideDrawnZone() { MAPV.drawnZone = null; DMAP.key = null; $("#map-dungeon").value = ""; $("#map-drawn").hidden = true; $("#map-world").hidden = false; }
+function hideDrawnZone() { MAPV.drawnZone = null; DMAP.key = null; $("#map-dungeon").value = ""; $("#map-drawn").hidden = true; mapFondVisible(true); }
 
 // ---- panneau de droite : le point choisi, sinon les quêtes de la zone au centre de l'écran
 // Infobulle d'un point d'intérêt
@@ -2520,7 +2567,7 @@ G.terrain.onTiles(({ tiles, status }) => {
   const fresh = new Set(tiles);
   for (const f of fresh) MAPV.missing.delete(f);
   MAPV.ver++;
-  for (const t of MAPV.tiles.values()) if (fresh.has(t.file)) t.el.src = `terrain://c${t.file}.jpg?v=${MAPV.ver}`;
+  for (const [file, t] of FOND.img) if (fresh.has(file)) { if (t.busy) t.again = true; else fondLoad(file, t); }
   if (state.view === "map") mapRedraw();
 });
 G.terrain.onStatus(mapTerrainStatus);
@@ -3822,7 +3869,7 @@ function qgFrame(force) {
   const me = LIVEDOT.me ? [LIVEDOT.me.x, LIVEDOT.me.y] : null;
   const pts = (d.route?.points || []).map(([bx, by]) => blockToWorld(cont, bx, by)).filter(Boolean);
   if (me && pts.length) pts[0] = me;
-  const near = 0.45 * t.k; // ≈ 240 m
+  const near = 0.45 * t.k * (GUIDE.serre ? 1.35 : 1); // ≈ 240 m ; un peu plus pour en sortir, sinon la vue passe sans arrêt de large à serrée au bord de la limite
   const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   let set = [...(me ? [me] : []), ...pts, ...(d.target.cont === cont || !pts.length ? [T] : [])], tight = false;
   if (me && pts.length) {
@@ -3834,6 +3881,7 @@ function qgFrame(force) {
     if (cave && MAPV.cave?.id !== cave.id && (!MAPV.cave || MAPV.cave.auto === "guide")) showCave(cave.id, "guide"); // jamais par-dessus une grotte que le joueur a ouverte
     if (cave) { const gp = MAPV.cave?.id === cave.id ? guidePathPts(d) : null; set = [me, ...(gp?.entry ? gp.pts : []), [cave.g[0], cave.g[1]], [cave.g[2], cave.g[3]]]; } // le joueur, le chemin jusqu'à l'entrée, toute la grotte
   }
+  GUIDE.serre = tight;
   // étape de chasse : toute la zone des mobs dans le cadre (pas seulement le point le plus proche)
   if (!tight) for (const z of d.mobZones || []) if (z.cont === cont) for (const [bx, by] of z.pts) { const w = blockToWorld(z.cont, bx, by); if (w) set.push(w); }
   if (!tight && MAPV.cave?.auto === "guide") hideCave(); // passage fini : retour à la carte normale

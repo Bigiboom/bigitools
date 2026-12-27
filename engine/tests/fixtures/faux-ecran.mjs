@@ -21,7 +21,7 @@ export async function ecran({ ls = {}, moteur, chat = {}, conv = {} }) {
   Object.defineProperty(globalThis, "navigator", { value: { platform: "Win32", mediaDevices: {}, clipboard: {} }, configurable: true });
   const Obs = class { observe() {} disconnect() {} unobserve() {} };
   Object.assign(globalThis, { innerWidth: 1200, innerHeight: 800, requestAnimationFrame: (f) => setTimeout(() => f(performance.now()), 1), cancelAnimationFrame: clearTimeout, addEventListener: rien, removeEventListener: rien, matchMedia: () => ({ matches: false, addEventListener: rien }),
-    getComputedStyle: () => ({ getPropertyValue: () => "" }), ResizeObserver: Obs, IntersectionObserver: Obs, MutationObserver: Obs, Image: class {}, Audio: class { async play() {} }, Worker: class { postMessage() {} terminate() {} }, location: { hash: "", search: "", href: "" }, CSS: { escape: String } });
+    getComputedStyle: () => ({ getPropertyValue: () => "" }), ResizeObserver: Obs, IntersectionObserver: Obs, MutationObserver: Obs, Image: class { decode() { return Promise.resolve(); } }, Audio: class { async play() {} }, Worker: class { postMessage() {} terminate() {} }, location: { hash: "", search: "", href: "" }, CSS: { escape: String } });
   process.on("unhandledRejection", (e) => erreurs.push(String(e?.stack || e))); process.on("uncaughtException", (e) => erreurs.push(String(e?.stack || e)));
   const dossier = fs.mkdtempSync(path.join(os.tmpdir(), "bt-ecran-")), copie = path.join(dossier, "app.mjs");
   fs.writeFileSync(copie, `${fs.readFileSync(new URL("app.js", R), "utf8").replace(/from "\.\//g, `from "${R.href}`)}\nexport const joue = (s) => eval(s);`);
