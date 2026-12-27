@@ -99,7 +99,7 @@ function staticReason(it, level, cls) {
   if (!it) return null;
   if (it.class === 6 && /^(Chasse|Hunter)/.test(cls || "")) return "munitions";
   // consommables (potions, élixirs, flacons, nourriture, bandages…) : à garder s'ils sont du niveau du joueur
-  if (isConsumable(it) && (it.req_level || 0) >= level - 15) return "consommable adapté au niveau";
+  if (isConsumable(it) && (it.req_level || 0) >= level - 15) return (it.req_level || 0) > level ? `consommable utilisable au niveau ${it.req_level}` : "consommable adapté au niveau";
   if (it.id === 6948) return "pierre de foyer";
   if (it.class === 13) return "clé";
   if (it.class === 12) return "objet de quête";

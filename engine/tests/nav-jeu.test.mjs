@@ -240,3 +240,11 @@ test("arrivée à l'auberge de Fossoyeuse : l'étage de la salle annoncée par l
   assert.ok(Math.abs(la(1644, 226, "Quartier des marchands") + 43) < 1.5); assert.ok(Math.abs(la(1644, 226, "Canaux") + 56.8) < 1.5); assert.ok(Math.abs(la(1644, 226, "Canals") + 56.8) < 1.5, "jeu en anglais");
   S.run("SALLE = nil");
 });
+// Relevé en jeu le 27/12 : connecté contre un mur, la carte n'a là que le plancher 24 m au-dessus de la rue.
+test("connexion contre un mur : l'étage n'est pas dit sûr, et la rue est retrouvée au premier pas", () => {
+  oublie(); S.run("VA(1656.1, -4293.2, 1) IMAGES(.6)");
+  S.run('EVT("PLAYER_LOGOUT")'); assert.equal(S.run("return tostring(BigiToolsDB.navEtage)"), "nil", "un étage douteux n'est pas gardé pour la session suivante");
+  S.run("MARCHE({ { 1656.8, -4294 }, { 1658, -4295 } })");
+  assert.ok(Math.abs(Number(S.run("return BigiToolsNav.etage(1, J.x, J.y)")) - 3) < 1.5);
+  assert.equal(S.run("return tostring(BigiToolsNav.faux(1, { 1656.1, -4293.2, 27 }))"), "true", "le chemin parti du plancher se recalcule");
+});

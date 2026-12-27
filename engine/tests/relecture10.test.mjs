@@ -135,3 +135,14 @@ test("13. nouveau joueur sans dossier Logs : les messages de WIM sont rattachés
   const journaux = path.join(WOW, "Logs"); fs.renameSync(journaux, journaux + ".absent");
   try { await LOGS.ingestLogs(); assert.equal(chez("récent"), D); assert.equal(chez("ancien"), null); } finally { fs.renameSync(journaux + ".absent", journaux); }
 });
+test("14. coordonnées de la minicarte : au centre, à côté d'un bouton d'addon rangé en bas, jamais sur le suivi des quêtes", async () => {
+  const { AddonUI } = await import("./sim/addon.mjs"), a = new AddonUI(), src = lit("addon/BigiTools/Ring.lua");
+  const code = src.slice(src.indexOf("        local mx, my = Minimap:GetCenter()"), src.indexOf("        coords:ClearAllPoints()\n".replace("\n", src.includes("\r\n") ? "\r\n" : "\n")));
+  const place = (...bs) => a.run(`local outer, Pixels = 110, function() return 1 end local Minimap = { GetCenter = function() return 0, 0 end } local coords = { CoordText = { GetStringWidth = function() return 40 end } }
+    local L = { ${bs.map(([x, y]) => `{ ${x}, ${y} }`).join(",")} } local lib = { GetButtonList = function() local o = {} for i in ipairs(L) do o[i] = i end return o end, GetMinimapButton = function(_, i) return { IsShown = function() return true end, GetCenter = function() return L[i][1], L[i][2] end, GetHeight = function() return 26 end } end }
+    ${code} return math.floor(px + .5) .. "," .. math.floor(py + .5)`).split(",").map(Number);
+  const autre = place([8, -124]); a.run("BigiToolsScreenButton = { IsShown = function() return true end, GetCenter = function() return -45, -117 end, GetHeight = function() return 26 end }");
+  assert.ok(place([8, -124])[0] > 40, "le bouton de BigiTools compte aussi"); assert.ok(autre[0] < 0); a.run("BigiToolsScreenButton = nil");
+  assert.deepEqual(place(), [0, 123]); assert.deepEqual(place([0, 124]), [0, 123], "bouton en haut");
+  for (const bs of [[[0, -124]], [[8, -124]], [[-44, -117], [8, -124]], [[-8, -124], [40, -118]]]) { const [x, y] = place(...bs); assert.ok(y <= 124, `trop bas : ${y}`); for (const b of bs) assert.ok(Math.abs(x - b[0]) >= 41 || Math.abs(y + b[1]) >= 20, `${x},${y} sur ${b}`); }
+});

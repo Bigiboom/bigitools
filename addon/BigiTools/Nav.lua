@@ -99,6 +99,22 @@ local function autreSalle(cont, X, Y, z, nom)
 end
 -- à appeler plusieurs fois par seconde. vol : en vol, ou place inconnue. dedans : le jeu dit le personnage sous un toit.
 -- Rend vrai tant que la carte se lit : à rappeler dès l'image suivante.
+-- Contre un mur, le sol sous les pieds manque parfois à la carte, et un étage au-dessus passe pour le seul possible.
+-- Vrai si un sol d'une autre hauteur que ceux de cette place existe à deux pas.
+local AUTOUR = { { 2.5, 0 }, { -2.5, 0 }, { 0, 2.5 }, { 0, -2.5 }, { 1.8, 1.8 }, { 1.8, -1.8 }, { -1.8, 1.8 }, { -1.8, -1.8 } }
+local ici = {}
+local function manqueSol(cont, X, Y)
+    local n = M3.SurfacesAt(cont, X, Y, vus, nil, false) or 0
+    for i = 1, n do ici[i] = vus[i] end
+    for _, p in ipairs(AUTOUR) do
+        for i = 1, M3.SurfacesAt(cont, X + p[1], Y + p[2], vus, nil, false) or 0 do
+            local connu = false
+            for k = 1, n do if abs(ici[k] - vus[i]) < 5 then connu = true break end end
+            if not connu then return true end
+        end
+    end
+    return false
+end
 function Nav.suis(cont, X, Y, vol, dedans, tombe, nage, dt)
     if not cont or not Nav.map(cont) then return end
     if vol then etage.z, etage.c, colle.z, colle.pts = nil, nil, nil, nil M3.FloorReset() return end
@@ -119,6 +135,15 @@ function Nav.suis(cont, X, Y, vol, dedans, tombe, nage, dt)
     end
     local nom = annonce()
     if pas < 0.3 and etage.dedans == dedans and etage.nom == nom and not tombe then etage.t = nil return end
+    -- arrivé là où un sol manque : rien n'est sûr, et le choix se refait au premier pas qui le retrouve
+    if pas == huge then etage.manqueSol = manqueSol(cont, X, Y) and { X, Y } or nil
+    elseif etage.manqueSol then
+        local loin = hypot(X - etage.manqueSol[1], Y - etage.manqueSol[2]) > 8
+        if loin or not manqueSol(cont, X, Y) then
+            etage.manqueSol = nil
+            if not loin then M3.FloorReset() colle.z, colle.pts, etage.change = nil, nil, GetTime() + 2 end
+        end
+    end
     local z, marge = M3.FloorStep(cont, X, Y, pas == huge and 0 or pas, nil, dt or 0.25, dedans, nage, nil, pas > 30, tombe)
     if g and g.z and g.c == cont and g.p == BigiToolsKey and hypot(X - g.x, Y - g.y) < 20 then
         M3.FloorAnchor(g.z)
@@ -136,7 +161,7 @@ function Nav.suis(cont, X, Y, vol, dedans, tombe, nage, dt)
         faux = z and abs(z - bon) > 3
     end
     etage.c, etage.x, etage.y, etage.z, etage.dedans, etage.nom = cont, X, Y, z, dedans, nom
-    etage.sur = (marge or 0) >= 2.5 and not (faux and etage.neuf < 3)
+    etage.sur = (marge or 0) >= 2.5 and not (faux and etage.neuf < 3) and not etage.manqueSol
 end
 -- Une rampe au-dessus d'une salle, un pont au-dessus d'une rue : à plat, le même pas convient aux deux. Tant que le joueur suit son
 -- chemin, son étage est celui du chemin ; il le quitte en s'en écartant de quelques mètres, ou là où ce sol n'existe pas.
@@ -180,7 +205,7 @@ end
 -- vrai quand un chemin est parti d'un autre étage que celui du joueur, reconnu depuis : à recalculer. depart : voir Job:step
 function Nav.faux(cont, depart)
     local z, sur = retenue(cont)
-    if not depart or not sur then return false end
+    if not depart or not z or not sur and GetTime() > (etage.change or 0) then return false end
     local d = hypot(etage.x - depart[1], etage.y - depart[2])
     return d < 25 and abs(z - depart[3]) > 4 + 0.6 * d
 end

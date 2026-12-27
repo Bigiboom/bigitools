@@ -145,24 +145,42 @@ local function Clear()
     if lib and lib.SetButtonRadius then pcall(lib.SetButtonRadius, lib, (outer - radius + 15) / Pixels(Minimap)) end
     if BigiToolsPlaceScreenButton then BigiToolsPlaceScreenButton() end
     if coords then
-        -- un bouton d'addon rangé en bas : les coordonnées passent dessous
+        -- un bouton d'addon rangé en bas : les coordonnées se mettent à côté, à la même hauteur ; dessous, elles tomberaient sur le suivi des quêtes
         local mx, my = Minimap:GetCenter()
-        local km, kc, bas = Pixels(Minimap), Pixels(coords), outer + 13
+        local km, kc = Pixels(Minimap), Pixels(coords)
         local large = math.max(28, (coords.CoordText.GetStringWidth and coords.CoordText:GetStringWidth() or 0) * kc / 2)
-        local names = lib and lib.GetButtonList and lib:GetButtonList() or {}
-        for _, n in ipairs(names) do
-            local f = lib.GetMinimapButton and lib:GetMinimapButton(n)
+        local pris, essais = {}, { 0 }
+        local boutons = { _G.BigiToolsScreenButton or false, _G.BIGILUALanceur or false }
+        for _, n in ipairs(lib and lib.GetButtonList and lib:GetButtonList() or {}) do boutons[#boutons + 1] = lib.GetMinimapButton and lib:GetMinimapButton(n) or false end
+        for _, f in ipairs(boutons) do
             local x, y = nil, nil
             if f and f:IsShown() then x, y = f:GetCenter() end
             if x and mx then
                 local kf = Pixels(f)
                 local half = (f:GetHeight() or 0) * kf / 2
-                local dx, dy = x * kf - mx * km, my * km - y * kf
-                if dy > 0 and math.abs(dx) < half + large and dy + half > outer then bas = math.max(bas, dy + half + 8) end
+                local b = { x * kf - mx * km, my * km - y * kf, half }
+                if b[2] > 0 then
+                    pris[#pris + 1] = b
+                    essais[#essais + 1] = b[1] + half + large + 4
+                    essais[#essais + 1] = b[1] - half - large - 4
+                end
             end
         end
+        table.sort(essais, function(a, b) return math.abs(a) < math.abs(b) end)
+        -- hauteur où le texte longe l'anneau sans le toucher, puis la première place sans bouton
+        local px, py
+        for _, x in ipairs(essais) do
+            local pres = math.max(0, math.abs(x) - large)
+            local y, libre = math.sqrt(math.max(0, outer * outer - pres * pres)) + 13, pres < outer
+            for _, b in ipairs(pris) do if math.abs(x - b[1]) < b[3] + large + 2 and math.abs(y - b[2]) < b[3] + 8 then libre = false end end
+            if libre then px, py = x, y break end
+        end
+        if not px then
+            px, py = 0, outer + 13
+            for _, b in ipairs(pris) do if math.abs(b[1]) < b[3] + large then py = math.max(py, b[2] + b[3] + 8) end end
+        end
         coords:ClearAllPoints()
-        coords:SetPoint("CENTER", Minimap, "CENTER", 0, -bas / kc)
+        coords:SetPoint("CENTER", Minimap, "CENTER", px / kc, -py / kc)
     end
 end
 local function Restore()
